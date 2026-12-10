@@ -1,24 +1,20 @@
 /**
- * 设置页（阶段 U5 飞书风无卡片连续长页重构）：
- * - 左侧固定目录（工作台：外观与偏好；当前站点：公开网站 / 目录与备份 / 外部助手与更新 / 版本历史）
- * - 右侧吸顶面包屑头部 + 连续滚动正文（按细线分割章节，禁止嵌套 SurfaceCard 大框）
- * - 按 `useRuntimeContext().runtimeMode` 自动裁剪桌面端与浏览器自托管端条目
- * - 接入 `.lock` 只读保护，锁定期间禁用全部写动作与备份覆盖恢复
+ * 设置页（1:1 对齐原型 #view-settings）：
+ * - 顶层 `.settings-layout`：左栏 `<nav className="settings-nav">` 分组目录锚点 + 右栏 `<div className="settings-pane">`
+ * - 吸顶 `.settings-pane-head`（折叠侧栏按钮 + 面包屑 + `.settings-save-bar` 统一管理未保存数 / 状态点 / 放弃 / 保存）
+ * - 正文按 `.st-scope-title` + `.st-chapter.st-section` 组织章节，行级使用 `.st-row` / `.st-row-spread` 与右对齐控件
+ * - 按 `useRuntimeContext().runtimeMode` 自动裁剪桌面端与自托管端条目，并严格接入 `.lock` 只读保护
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import {
   Checkbox,
-  FieldGroup,
   InlineAlert,
-  SaveDock,
-  Select,
-  Switch,
   readStoredTheme,
   syncPortalThemes,
   writeStoredTheme,
 } from '@psb/ui-kit';
-import type { SaveDockState, ThemeName } from '@psb/ui-kit';
+import type { ThemeName } from '@psb/ui-kit';
 
 import { errorKindLabels, interpolate, messages, uiLanguage } from '../app/messages.js';
 import {
@@ -40,7 +36,6 @@ import type {
   SiteView,
 } from '../data/types.js';
 import { formatBytes } from '../features/import/ImportPage.js';
-import { IconFolder, IconPanelRight } from '../features/library/u3-icons.js';
 import { BlocksStyleCard } from '../features/templates/BlocksStyleCard.js';
 import { formatCommitSummary } from './ProjectOverviewPage.js';
 import type { TimelineBlock } from './ProjectOverviewPage.js';
@@ -56,6 +51,9 @@ export interface UpdateCheckBridge {
 
 /** 清单地址的本地存储键（ADR-0060 §2.1：界面私有，不进项目数据）。 */
 const UPDATE_URL_STORAGE_KEY = 'psb.settings.updateManifestUrl';
+
+/** 部署子路径校验（同步 core-schema `zBasePath`）。 */
+const BASE_PATH_PATTERN = /^(?:|\/[A-Za-z0-9._~-]+(?:\/[A-Za-z0-9._~-]+)*)$/u;
 
 /** 「AI 协作」卡片需要的壳桥窄面（PsbDesktopBridge 结构上是它的超集）。 */
 export interface AiInstructionsBridge {
@@ -108,28 +106,54 @@ export interface SettingsPageProps {
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
-type SettingsTabKey = 'app' | 'site' | 'storage' | 'agent' | 'history';
+type SettingsTabKey = 'app' | 'site' | 'theme' | 'storage' | 'agent' | 'account' | 'history';
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+}
 
 function settingsCopy() {
   return uiLanguage() === 'en'
     ? {
         navTitle: 'Settings',
+        navAria: 'Settings sections',
         scopeApp: 'Workspace',
         scopeSite: 'Current Site',
         tabs: {
           app: 'Appearance & Preferences',
           site: 'Public Site',
+          theme: 'Style & Appearance',
           storage: 'Directory & Backup',
           agent: 'External Assistant & Updates',
+          account: 'Account & Security',
           history: 'Version History',
+        },
+        subheads: {
+          interface: 'Interface & Controls',
+          locales: 'Languages & Localization',
+          navigation: 'Navigation & Access',
+          params: 'Camera Parameters',
+          historyDraft: 'Draft & Version Status',
+          historyRecords: 'Commit History',
+          security: 'Session & Password',
         },
         foldNavOpen: 'Expand settings navigation',
         foldNavClose: 'Collapse settings navigation',
         readonlyBadge: 'Read-only lock active',
+        readonlyNotice:
+          'A read-only lock is active (another process or session holds the project). Saving, theme changes, and backup restore are paused.',
+        savedState: 'Saved',
+        unsavedCount: '{count} unsaved change(s)',
+        invalidForm: 'Invalid input',
+        discardChanges: 'Discard',
+        basePathInvalid:
+          'Leave empty, or start with / without a trailing / (letters, digits, ., _, ~, - only).',
         themeLabel: 'Workbench theme',
         themeSub: 'Only changes the Studio workbench palette; public site theme stays separate.',
-        themeDark: 'Dark (tool blue)',
-        themeLight: 'Light (clean)',
+        themeDark: 'Dark mode',
+        themeLight: 'Light mode',
         sidebarLabel: 'Main sidebar state',
         sidebarSub: 'Keep main navigation compact or expanded while editing.',
         sidebarCollapsedText: 'Collapsed',
@@ -141,6 +165,9 @@ function settingsCopy() {
         runtimeDesktopSub: 'No cloud account, no cloud upload, full local control.',
         runtimeServerTitle: 'Self-hosted server mode · single-owner admin console',
         runtimeServerSub: 'Static releases and backups are persisted in your server volume.',
+        localesSub: 'Declared languages for generated pages and fallback order.',
+        footerLabel: 'Footer & copyright',
+        footerEmpty: 'Managed in Pages & Layout',
         paramsLabel: 'Show camera parameters',
         paramsSub: 'Master toggle for photo detail pages; GPS coordinates are always excluded.',
         navAndBoardLabel: 'Navigation & flow board',
@@ -163,6 +190,21 @@ function settingsCopy() {
         copiedDirPath: 'Copied',
         openDir: 'Open in folder',
         countsHeading: 'Content summary',
+        accountSessionLabel: 'Admin session',
+        accountSessionSub: 'Single-owner cookie session; credentials stay intact across restores.',
+        accountSessionActive: 'Authenticated',
+        accountSessionInactive: 'Signed out',
+        accountPasswordLabel: 'Password management',
+        accountPasswordSub: 'Set during server setup; reset from server shell via CLI when needed.',
+        accountLogoutLabel: 'Sign out',
+        accountLogoutSub: 'Clear this browser session cookie without touching saved site files.',
+        accountLoggingOut: 'Signing out…',
+        historyDraftLabel: 'Unsaved draft',
+        historyDraftDirty: '{count} pending change(s)',
+        historyDraftClean: 'No unsaved changes',
+        historyActiveLabel: 'Latest committed version',
+        historyInitialTitle: 'Initial version',
+        historyCurrentBadge: 'Current',
         historyEmpty: 'No version commits recorded yet.',
         historyLoading: 'Loading version history…',
         historyError: 'Failed to load version history.',
@@ -171,18 +213,37 @@ function settingsCopy() {
       }
     : {
         navTitle: '设置',
+        navAria: '设置分组',
         scopeApp: '工作台',
         scopeSite: '当前站点',
         tabs: {
           app: '外观与偏好',
           site: '公开网站',
+          theme: '风格与外观',
           storage: '目录与备份',
           agent: '外部助手与更新',
+          account: '账户与安全',
           history: '版本历史',
+        },
+        subheads: {
+          interface: '界面与操作',
+          locales: '语言与本地化',
+          navigation: '导航与访问',
+          params: '拍摄参数',
+          historyDraft: '当前草稿与版本',
+          historyRecords: '历史记录',
+          security: '会话与密码安全',
         },
         foldNavOpen: '展开设置目录',
         foldNavClose: '收起设置目录',
         readonlyBadge: '只读保护中',
+        readonlyNotice:
+          '当前处于只读保护状态（可能有其他进程或外部助手正在访问项目），保存、外观修改与恢复已禁用。',
+        savedState: '已保存',
+        unsavedCount: '有 {count} 项未保存更改',
+        invalidForm: '填写有误',
+        discardChanges: '放弃改动',
+        basePathInvalid: '请留空，或以 / 开头、不以 / 结尾（仅含字母、数字、.、_、~、-）。',
         themeLabel: '工作台配色',
         themeSub: '只改变工作台自身深浅界面颜色，不影响生成出去的公开网站风格。',
         themeDark: '深色模式',
@@ -198,6 +259,9 @@ function settingsCopy() {
         runtimeDesktopSub: '不经过任何第三方云端账号或云盘。',
         runtimeServerTitle: '个人自托管服务器模式 · 站长专属后台',
         runtimeServerSub: '原图、草稿与成品网页保存在你的服务器磁盘目录。',
+        localesSub: '公开站点声明的语言列表及默认回退顺序。',
+        footerLabel: '页脚与版权文案',
+        footerEmpty: '可在页面与板块编辑器中配置',
         paramsLabel: '显示拍摄参数',
         paramsSub: '全站总开关；隐藏经纬度坐标，读取不到相机信息时显示未知。',
         navAndBoardLabel: '导航与动线编排',
@@ -219,6 +283,21 @@ function settingsCopy() {
         copiedDirPath: '已复制',
         openDir: '打开文件夹',
         countsHeading: '内容统计',
+        accountSessionLabel: '站长会话状态',
+        accountSessionSub: '单站长签名 Cookie 会话；备份恢复不会覆盖当前登录口令。',
+        accountSessionActive: '已登录',
+        accountSessionInactive: '未登录',
+        accountPasswordLabel: '密码重置方式',
+        accountPasswordSub: '密码于首次部署初始化时设置；如需重置请在服务器终端执行命令。',
+        accountLogoutLabel: '退出登录',
+        accountLogoutSub: '清除当前浏览器登录状态，已保存的站点与照片不受影响。',
+        accountLoggingOut: '正在退出…',
+        historyDraftLabel: '未保存草稿',
+        historyDraftDirty: '有 {count} 项待保存',
+        historyDraftClean: '无未存改动',
+        historyActiveLabel: '当前生效版本',
+        historyInitialTitle: '初始版本',
+        historyCurrentBadge: '当前',
         historyEmpty: '当前还没有版本提交记录。',
         historyLoading: '正在读取版本历史…',
         historyError: '暂时无法读取版本历史。',
@@ -227,22 +306,124 @@ function settingsCopy() {
       };
 }
 
-function sameTheme(left: SiteThemeView | undefined, right: SiteThemeView | undefined): boolean {
-  return (
-    (left?.palette ?? 'darkroom') === (right?.palette ?? 'darkroom') &&
-    (left?.fontPair ?? 'sans-modern') === (right?.fontPair ?? 'sans-modern') &&
-    (left?.radiusTier ?? 'soft') === (right?.radiusTier ?? 'soft') &&
-    (left?.buttonKit ?? 'minimal-rail') === (right?.buttonKit ?? 'minimal-rail') &&
-    (left?.scalePreset ?? 'standard') === (right?.scalePreset ?? 'standard')
-  );
+function countThemeDiffs(
+  left: SiteThemeView | undefined,
+  right: SiteThemeView | undefined,
+): number {
+  let count = 0;
+  if ((left?.palette ?? 'darkroom') !== (right?.palette ?? 'darkroom')) count += 1;
+  if ((left?.fontPair ?? 'sans-modern') !== (right?.fontPair ?? 'sans-modern')) count += 1;
+  if ((left?.radiusTier ?? 'soft') !== (right?.radiusTier ?? 'soft')) count += 1;
+  if ((left?.buttonKit ?? 'minimal-rail') !== (right?.buttonKit ?? 'minimal-rail')) count += 1;
+  if ((left?.scalePreset ?? 'standard') !== (right?.scalePreset ?? 'standard')) count += 1;
+  return count;
 }
 
 function chapterScope(key: SettingsTabKey, copy: ReturnType<typeof settingsCopy>): string {
   return key === 'app' ? copy.scopeApp : copy.scopeSite;
 }
 
+function chapterNumber(visibleTabs: readonly SettingsTabKey[], key: SettingsTabKey): string {
+  const idx = visibleTabs.indexOf(key);
+  const num = idx >= 0 ? idx + 1 : 1;
+  return String(num).padStart(2, '0');
+}
+
+function NavTabIcon(props: { readonly tab: SettingsTabKey }): ReactElement {
+  switch (props.tab) {
+    case 'app':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+          <path d="M5.5 5.5v5M5.5 8h5M10.5 5.5v5" />
+        </svg>
+      );
+    case 'site':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M2.8 8h10.4M8 2.5c1.8 2 1.8 9 0 11M8 2.5c-1.8 2-1.8 9 0 11" />
+        </svg>
+      );
+    case 'theme':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <path d="M8 2.2 9.4 6l3.8 1.4-3.8 1.4L8 12.6 6.6 8.8 2.8 7.4 6.6 6 8 2.2Z" />
+        </svg>
+      );
+    case 'storage':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5H12.5A1.5 1.5 0 0 1 14 6v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12V4.5Z" />
+        </svg>
+      );
+    case 'agent':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="10" rx="1.5" width="12" x="2" y="3" />
+          <path d="m4.5 6.5 2 1.8-2 1.8M8 10h3.5" />
+        </svg>
+      );
+    case 'account':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <path d="M8 2.2 13 4.3v3.5c0 3.1-2.1 5.2-5 6.2-2.9-1-5-3.1-5-6.2V4.3L8 2.2Z" />
+        </svg>
+      );
+    case 'history':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M8 4.8v3.4l2.4 1.4" />
+        </svg>
+      );
+  }
+}
+
 export function SettingsPage(props: SettingsPageProps): ReactElement {
-  const { runtimeMode } = useRuntimeContext();
+  const { runtimeMode, authenticated, onLogout } = useRuntimeContext();
   const isServer = runtimeMode === 'server';
   const copy = settingsCopy();
   const readOnly = props.readOnly === true;
@@ -275,6 +456,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
 
   const [dirCopied, setDirCopied] = useState(false);
   const [historyExpanded, setHistoryExpanded] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const name = editedName ?? props.site.name;
   const author = editedAuthor ?? props.site.author;
@@ -286,20 +468,36 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const trimmedName = name.trim();
   const trimmedAuthor = author.trim();
   const nameEmpty = trimmedName === '';
-  const siteDirty =
-    trimmedName !== props.site.name ||
-    trimmedAuthor !== props.site.author ||
-    basePath !== props.site.basePath;
+  const basePathError = BASE_PATH_PATTERN.test(basePath) ? null : copy.basePathInvalid;
+  const hasValidationError = nameEmpty || basePathError !== null;
+
+  const nameDirty = trimmedName !== props.site.name;
+  const authorDirty = trimmedAuthor !== props.site.author;
+  const basePathDirty = basePath !== props.site.basePath;
+  const siteDirty = nameDirty || authorDirty || basePathDirty;
+
   const paramsDirty =
     props.paramsEnabled !== undefined &&
     props.schemaVersion !== 1 &&
     editedParamsEnabled !== null &&
     editedParamsEnabled !== props.paramsEnabled;
-  const dirty = siteDirty || paramsDirty;
-  const themeDirty = editedTheme !== null && !sameTheme(editedTheme, props.site.theme);
+
+  const themeDirtyCount =
+    props.schemaVersion !== 1 && editedTheme !== null
+      ? countThemeDiffs(editedTheme, props.site.theme)
+      : 0;
+  const themeDirty = themeDirtyCount > 0;
+
+  const dirtyCount =
+    (nameDirty ? 1 : 0) +
+    (authorDirty ? 1 : 0) +
+    (basePathDirty ? 1 : 0) +
+    (paramsDirty ? 1 : 0) +
+    themeDirtyCount;
 
   const presetValue = props.site.styleFamily?.id ?? props.site.preset ?? '';
   const showPresetRow = props.schemaVersion !== 2 && presetValue.length > 0;
+  const footerSummary = (props.site.footer[props.site.sourceLocale] ?? '').trim();
 
   const clearFeedback = (): void => {
     if (status !== 'idle') {
@@ -319,30 +517,62 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     syncPortalThemes(normalized);
   };
 
-  const handleSave = (): void => {
-    if (readOnly) {
+  const handleDiscard = (): void => {
+    if (readOnly || status === 'saving') {
       return;
     }
-    if (nameEmpty) {
+    setEditedName(null);
+    setEditedAuthor(null);
+    setEditedBasePath(null);
+    setEditedParamsEnabled(null);
+    setEditedTheme(null);
+    setStatus('idle');
+    setFailureKind(undefined);
+    setThemeStatus('idle');
+    setThemeFailureKind(undefined);
+  };
+
+  const handleSave = (): void => {
+    if (readOnly || status === 'saving' || dirtyCount === 0) {
+      return;
+    }
+    if (hasValidationError) {
       setStatus('failed');
       setFailureKind('schema');
       return;
     }
+    const savingTheme = themeDirty && props.schemaVersion !== 1 && editedTheme !== null;
     setStatus('saving');
-    const patch: Record<string, unknown> = {
-      site: { name: trimmedName, author: trimmedAuthor, basePath },
-    };
+    setFailureKind(undefined);
+
+    const sitePatch: Record<string, unknown> = {};
+    if (siteDirty || !savingTheme) {
+      sitePatch['name'] = trimmedName;
+      sitePatch['author'] = trimmedAuthor;
+      sitePatch['basePath'] = basePath;
+    }
+    if (savingTheme && editedTheme !== null) {
+      sitePatch['theme'] = editedTheme;
+    }
+
+    const patch: Record<string, unknown> = { site: sitePatch };
     if (paramsDirty) {
       patch['settings'] = { params: { enabled: currentParamsEnabled } };
     }
+
     void props.onSave(patch).then((outcome) => {
       if (outcome.ok) {
         setEditedName(null);
         setEditedAuthor(null);
         setEditedBasePath(null);
         setEditedParamsEnabled(null);
+        setEditedTheme(null);
         setStatus('saved');
         setFailureKind(undefined);
+        if (savingTheme) {
+          setThemeStatus('saved');
+          setThemeFailureKind(undefined);
+        }
       } else {
         setStatus('failed');
         setFailureKind(outcome.errorKind);
@@ -361,6 +591,10 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setEditedTheme(null);
         setThemeStatus('saved');
         setThemeFailureKind(undefined);
+        if (!siteDirty && !paramsDirty) {
+          setStatus('saved');
+          setFailureKind(undefined);
+        }
       } else {
         setThemeStatus('failed');
         setThemeFailureKind(outcome.errorKind);
@@ -374,16 +608,24 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     if (container === null) {
       return;
     }
+    if (key === 'app') {
+      scrollLockUntilRef.current = nowMs() + 500;
+      container.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const target = container.querySelector<HTMLElement>(`#set-sec-${key}`);
     if (target === null) {
       return;
     }
-    scrollLockUntilRef.current = performance.now() + 450;
-    container.scrollTo({ top: Math.max(0, target.offsetTop - 16), behavior: 'smooth' });
+    scrollLockUntilRef.current = nowMs() + 500;
+    const containerRect = container.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
+    const nextTop = Math.max(0, container.scrollTop + (targetRect.top - containerRect.top) - 20);
+    container.scrollTo({ top: nextTop, behavior: 'smooth' });
   };
 
   const handleScrollSpy = (): void => {
-    if (performance.now() < scrollLockUntilRef.current) {
+    if (nowMs() < scrollLockUntilRef.current) {
       return;
     }
     const container = scrollRef.current;
@@ -417,596 +659,842 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     }
   };
 
-  const dockState: SaveDockState =
-    status === 'saving' ? 'saving' : status === 'failed' ? 'failed' : dirty ? 'dirty' : 'saved';
-  const dockMessage =
-    status === 'saving'
-      ? messages.settings.saving
-      : status === 'failed'
-        ? messages.settings.saveFailed
-        : status === 'saved'
-          ? messages.settings.saved
-          : dirty
-            ? messages.settings.dirty
-            : messages.settings.unchanged;
-
-  const siteTabs: readonly SettingsTabKey[] = showAgentChapter
-    ? ['site', 'storage', 'agent', 'history']
-    : ['site', 'storage', 'history'];
+  const siteTabs: readonly SettingsTabKey[] = [
+    'site',
+    'theme',
+    'storage',
+    ...(showAgentChapter ? (['agent'] as const) : []),
+    ...(isServer ? (['account'] as const) : []),
+    'history',
+  ];
+  const visibleTabs: readonly SettingsTabKey[] = ['app', ...siteTabs];
 
   const timeline = props.timeline;
   const allCommits = timeline?.status === 'ready' ? timeline.commits : [];
   const visibleCommits = historyExpanded ? allCommits : allCommits.slice(0, 10);
 
+  let saveBarTone: 'ok' | 'warn' | 'err' = 'ok';
+  let saveDotTone: 'ok' | 'warn' | 'gold' | 'danger' = 'ok';
+  let saveBarText = copy.savedState;
+
+  if (readOnly) {
+    saveBarTone = 'warn';
+    saveDotTone = 'warn';
+    saveBarText = copy.readonlyBadge;
+  } else if (status === 'saving') {
+    saveBarTone = 'warn';
+    saveDotTone = 'gold';
+    saveBarText = messages.settings.saving;
+  } else if (status === 'failed') {
+    saveBarTone = 'err';
+    saveDotTone = 'danger';
+    saveBarText =
+      failureKind !== undefined
+        ? `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}`
+        : messages.settings.saveFailed;
+  } else if (dirtyCount > 0 && hasValidationError) {
+    saveBarTone = 'err';
+    saveDotTone = 'danger';
+    saveBarText = copy.invalidForm;
+  } else if (dirtyCount > 0) {
+    saveBarTone = 'warn';
+    saveDotTone = 'warn';
+    saveBarText = interpolate(copy.unsavedCount, { count: dirtyCount });
+  }
+
   return (
-    <div className="psb-settings-page" data-psb="settings-page">
-      <div
-        className="psb-settings-layout"
-        data-nav-collapsed={navCollapsed ? 'true' : 'false'}
-        data-psb="settings-grid"
-      >
-        {navCollapsed ? null : (
-          <aside aria-label={copy.navTitle} className="psb-settings-nav">
-            <div className="psb-settings-nav-head">{copy.navTitle}</div>
-            <div aria-orientation="vertical" className="psb-settings-nav-list" role="tablist">
-              <div className="psb-settings-nav-group" role="presentation">
-                {copy.scopeApp}
-              </div>
-              <button
-                aria-selected={activeTab === 'app'}
-                className="psb-settings-nav-btn"
-                data-psb="settings-tab-app"
-                onClick={() => {
-                  jumpToChapter('app');
-                }}
-                role="tab"
-                type="button"
+    <div
+      className="settings-layout"
+      data-left-collapsed={navCollapsed ? 'true' : 'false'}
+      data-psb="settings-page"
+    >
+      <nav aria-label={copy.navAria} className="settings-nav" id="settings-nav">
+        <div className="settings-nav-head">{copy.navTitle}</div>
+        <div
+          aria-label={copy.navAria}
+          aria-orientation="vertical"
+          className="settings-nav-list"
+          role="tablist"
+        >
+          <div className="settings-nav-group-label" role="presentation">
+            {copy.scopeApp}
+          </div>
+          <button
+            aria-selected={activeTab === 'app'}
+            className="settings-nav-btn"
+            data-psb="settings-tab-app"
+            onClick={() => {
+              jumpToChapter('app');
+            }}
+            role="tab"
+            type="button"
+          >
+            <NavTabIcon tab="app" />
+            <span className="settings-nav-label">{copy.tabs.app}</span>
+          </button>
+
+          <div className="settings-nav-divider" role="separator" />
+
+          <div className="settings-nav-group-label" role="presentation">
+            {copy.scopeSite}
+          </div>
+          {siteTabs.map((key) => (
+            <button
+              aria-selected={activeTab === key}
+              className="settings-nav-btn"
+              data-psb={`settings-tab-${key}`}
+              key={key}
+              onClick={() => {
+                jumpToChapter(key);
+              }}
+              role="tab"
+              type="button"
+            >
+              <NavTabIcon tab={key} />
+              <span className="settings-nav-label">{copy.tabs[key]}</span>
+              {key === 'history' && allCommits.length > 0 ? (
+                <span className="settings-nav-cnt num">{allCommits.length}</span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <div aria-label={copy.navTitle} className="settings-pane">
+        <header className="settings-pane-head">
+          <div className="settings-pane-crumb">
+            <button
+              aria-expanded={!navCollapsed}
+              aria-label={navCollapsed ? copy.foldNavOpen : copy.foldNavClose}
+              aria-pressed={navCollapsed}
+              className="pane-fold-btn"
+              data-psb="settings-toggle-nav"
+              onClick={() => {
+                setNavCollapsed((prev) => !prev);
+              }}
+              title={navCollapsed ? copy.foldNavOpen : copy.foldNavClose}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                viewBox="0 0 16 16"
               >
-                <span className="psb-settings-nav-label">{copy.tabs.app}</span>
-              </button>
+                <rect height="11" rx="1.6" width="12" x="2" y="2.5" />
+                <path d="M6 2.5v11" />
+              </svg>
+            </button>
+            <span className="settings-pane-root">{chapterScope(activeTab, copy)}</span>
+            <span aria-hidden="true" className="settings-pane-sep">
+              /
+            </span>
+            <h1 className="settings-pane-title">{copy.tabs[activeTab]}</h1>
+          </div>
 
-              <div className="psb-settings-nav-divider" role="separator" />
-
-              <div className="psb-settings-nav-group" role="presentation">
-                {copy.scopeSite}
-              </div>
-              {siteTabs.map((key) => (
-                <button
-                  aria-selected={activeTab === key}
-                  className="psb-settings-nav-btn"
-                  data-psb={`settings-tab-${key}`}
-                  key={key}
-                  onClick={() => {
-                    jumpToChapter(key);
-                  }}
-                  role="tab"
-                  type="button"
-                >
-                  <span className="psb-settings-nav-label">{copy.tabs[key]}</span>
-                  {key === 'history' && allCommits.length > 0 ? (
-                    <span className="psb-settings-nav-cnt">{allCommits.length}</span>
-                  ) : null}
-                </button>
-              ))}
-            </div>
-          </aside>
-        )}
-
-        <section aria-label={copy.navTitle} className="psb-settings-pane">
-          <header className="psb-settings-pane-head">
-            <div className="psb-settings-pane-crumb">
-              <button
-                aria-expanded={!navCollapsed}
-                aria-label={navCollapsed ? copy.foldNavOpen : copy.foldNavClose}
-                className="psb-settings-fold-btn"
-                data-psb="settings-toggle-nav"
-                onClick={() => {
-                  setNavCollapsed((prev) => !prev);
-                }}
-                title={navCollapsed ? copy.foldNavOpen : copy.foldNavClose}
-                type="button"
+          <div className="settings-save-bar" data-psb="settings-save-bar">
+            <span
+              className="st-save-state st-save-state--with-dot"
+              data-psb="settings-save-state"
+              data-tone={saveBarTone}
+              role="status"
+            >
+              <span aria-hidden="true" className="status-dot" data-tone={saveDotTone} />
+              <span>{saveBarText}</span>
+            </span>
+            <button
+              className="btn btn-sm btn-with-icon"
+              data-psb="settings-discard"
+              disabled={readOnly || status === 'saving' || dirtyCount === 0}
+              hidden={dirtyCount === 0 || readOnly}
+              onClick={handleDiscard}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 16 16"
               >
-                <IconPanelRight size={15} />
-              </button>
-              <span className="psb-settings-crumb-root">{chapterScope(activeTab, copy)}</span>
-              <span aria-hidden="true" className="psb-settings-crumb-sep">
-                /
-              </span>
-              <h1 className="psb-settings-crumb-title">{copy.tabs[activeTab]}</h1>
-            </div>
-            {readOnly ? <span className="psb-settings-ro-chip">{copy.readonlyBadge}</span> : null}
-          </header>
+                <path d="M4.5 6.5H10a3.5 3.5 0 1 1 0 7H7.5M4.5 6.5 7 4M4.5 6.5 7 9" />
+              </svg>
+              <span>{copy.discardChanges}</span>
+            </button>
+            <button
+              className="btn btn-primary btn-sm btn-with-icon"
+              data-psb="settings-save"
+              data-testid="settings-save"
+              disabled={readOnly || status === 'saving' || dirtyCount === 0 || hasValidationError}
+              onClick={handleSave}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 16 16"
+              >
+                <path d="M3 2.5h8.2L13.5 4.8V13a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z" />
+                <path d="M5 2.5v3.5h5V2.5M5 14v-4h6v4" />
+              </svg>
+              <span>{status === 'saving' ? messages.settings.saving : messages.settings.save}</span>
+            </button>
+          </div>
+        </header>
 
-          <div className="psb-settings-scroll" onScroll={handleScrollSpy} ref={scrollRef}>
-            <div className="psb-settings-content">
-              {/* 01 工作台：外观与偏好 */}
-              <section className="psb-st-chapter" data-sec-key="app" id="set-sec-app">
-                <header className="psb-st-chapter-head">
-                  <h2 className="psb-st-chapter-title">
-                    <span className="psb-st-chapter-num">01</span>
-                    <span>{copy.tabs.app}</span>
-                  </h2>
-                </header>
+        <div className="settings-scroll" onScroll={handleScrollSpy} ref={scrollRef}>
+          <div className="settings-content">
+            <div className="st-scope-title is-app">{copy.scopeApp}</div>
 
-                <div className="psb-st-row">
-                  <div className="psb-st-row-info">
-                    <label className="psb-st-row-label" htmlFor="settings-workbench-theme">
-                      {copy.themeLabel}
-                    </label>
-                    <p className="psb-st-row-sub">{copy.themeSub}</p>
-                  </div>
-                  <div className="psb-st-row-ctrl">
-                    <Select
-                      dataPsb="settings-workbench-theme"
-                      id="settings-workbench-theme"
-                      label={copy.themeLabel}
-                      onValueChange={handleThemeChange}
-                      options={[
-                        { value: 'dark', label: copy.themeDark },
-                        { value: 'light', label: copy.themeLight },
-                      ]}
-                      size="sm"
-                      value={effectiveTheme}
-                    />
-                  </div>
+            {/* 工作台：外观与偏好 */}
+            <section className="st-chapter st-section" data-sec-key="app" id="set-sec-app">
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'app')}</span>
+                  <NavTabIcon tab="app" />
+                  <span>{copy.tabs.app}</span>
+                </h2>
+              </header>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{copy.subheads.interface}</h3>
+              </div>
+
+              <div className="st-row">
+                <div className="st-row-info">
+                  <label className="st-row-label" htmlFor="settings-workbench-theme">
+                    {copy.themeLabel}
+                  </label>
+                  <div className="st-row-sub">{copy.themeSub}</div>
                 </div>
+                <div className="st-row-ctrl st-row-control">
+                  <select
+                    className="field-select"
+                    data-psb="settings-workbench-theme"
+                    id="settings-workbench-theme"
+                    onChange={(event) => {
+                      handleThemeChange(event.target.value);
+                    }}
+                    value={effectiveTheme}
+                  >
+                    <option value="dark">{copy.themeDark}</option>
+                    <option value="light">{copy.themeLight}</option>
+                  </select>
+                </div>
+              </div>
 
-                {props.onToggleSidebar !== undefined && props.sidebarCollapsed !== undefined ? (
-                  <div className="psb-st-row-spread">
-                    <div className="psb-st-row-info">
-                      <span className="psb-st-row-label">{copy.sidebarLabel}</span>
-                      <p className="psb-st-row-sub">
-                        {copy.sidebarSub}（
-                        {props.sidebarCollapsed
-                          ? copy.sidebarCollapsedText
-                          : copy.sidebarExpandedText}
-                        ）
-                      </p>
-                    </div>
-                    <div className="psb-st-row-actions">
-                      <button
-                        className="psb-button psb-button--secondary psb-button--sm"
-                        data-psb="settings-toggle-sidebar"
-                        onClick={props.onToggleSidebar}
-                        type="button"
-                      >
-                        {props.sidebarCollapsed
-                          ? copy.sidebarToggleExpand
-                          : copy.sidebarToggleCollapse}
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="psb-st-row">
-                  <div className="psb-st-row-info">
-                    <span className="psb-st-row-label">{copy.runtimeLabel}</span>
-                    <p className="psb-st-row-sub">
-                      {isServer ? copy.runtimeServerSub : copy.runtimeDesktopSub}
-                    </p>
-                  </div>
-                  <div className="psb-st-row-ctrl">
-                    <span className="psb-st-ro-value">
-                      {isServer ? copy.runtimeServerTitle : copy.runtimeDesktopTitle}
+              {props.onToggleSidebar !== undefined && props.sidebarCollapsed !== undefined ? (
+                <div className="st-row-spread">
+                  <div className="st-row-spread-text st-row-info">
+                    <span className="st-row-main">{copy.sidebarLabel}</span>
+                    <span className="st-row-sub">
+                      {copy.sidebarSub}（
+                      {props.sidebarCollapsed
+                        ? copy.sidebarCollapsedText
+                        : copy.sidebarExpandedText}
+                      ）
                     </span>
                   </div>
-                </div>
-              </section>
-
-              {/* 02 当前站点：公开网站 */}
-              <section className="psb-st-chapter" data-sec-key="site" id="set-sec-site">
-                <header className="psb-st-chapter-head">
-                  <h2 className="psb-st-chapter-title">
-                    <span className="psb-st-chapter-num">02</span>
-                    <span>{copy.tabs.site}</span>
-                  </h2>
-                  <p className="psb-st-chapter-desc">{messages.settings.siteCardDescription}</p>
-                </header>
-
-                <div className="psb-st-subhead">
-                  <h3 className="psb-st-subhead-label">{messages.settings.siteCardTitle}</h3>
-                </div>
-
-                <div className="psb-st-row">
-                  <div className="psb-st-row-info">
-                    <label className="psb-st-row-label" htmlFor="settings-site-name">
-                      {messages.settings.nameLabel}
-                    </label>
-                    <p className="psb-st-row-sub">{messages.settings.nameHint}</p>
-                  </div>
-                  <div className="psb-st-row-ctrl">
-                    <FieldGroup
-                      htmlFor="settings-site-name"
-                      label={messages.settings.nameLabel}
-                      {...(nameEmpty ? { error: messages.settings.nameRequired } : {})}
+                  <div className="st-row-actions st-row-control">
+                    <button
+                      className="btn btn-sm"
+                      data-psb="settings-toggle-sidebar"
+                      onClick={props.onToggleSidebar}
+                      type="button"
                     >
-                      <input
-                        className="psb-input"
-                        data-testid="settings-site-name"
-                        disabled={readOnly || status === 'saving'}
-                        id="settings-site-name"
-                        onChange={(event) => {
-                          clearFeedback();
-                          setEditedName(event.target.value);
-                        }}
-                        value={name}
-                      />
-                    </FieldGroup>
+                      {props.sidebarCollapsed
+                        ? copy.sidebarToggleExpand
+                        : copy.sidebarToggleCollapse}
+                    </button>
                   </div>
                 </div>
+              ) : null}
 
-                <div className="psb-st-row">
-                  <div className="psb-st-row-info">
-                    <label className="psb-st-row-label" htmlFor="settings-site-author">
-                      {messages.settings.authorLabel}
-                    </label>
-                    <p className="psb-st-row-sub">{messages.settings.authorHint}</p>
-                  </div>
-                  <div className="psb-st-row-ctrl">
-                    <input
-                      className="psb-input"
-                      data-testid="settings-site-author"
-                      disabled={readOnly || status === 'saving'}
-                      id="settings-site-author"
-                      onChange={(event) => {
-                        clearFeedback();
-                        setEditedAuthor(event.target.value);
-                      }}
-                      value={author}
-                    />
+              <div className="st-row">
+                <div className="st-row-info">
+                  <span className="st-row-label">{copy.runtimeLabel}</span>
+                  <div className="st-row-sub">
+                    {isServer ? copy.runtimeServerSub : copy.runtimeDesktopSub}
                   </div>
                 </div>
-
-                <div className="psb-st-row">
-                  <div className="psb-st-row-info">
-                    <label className="psb-st-row-label" htmlFor="settings-base-path">
-                      {messages.settings.basePathLabel}
-                    </label>
-                    <p className="psb-st-row-sub">{messages.settings.basePathHint}</p>
-                  </div>
-                  <div className="psb-st-row-ctrl">
-                    <FieldGroup
-                      htmlFor="settings-base-path"
-                      label={messages.settings.basePathLabel}
-                      {...(failureKind === undefined || nameEmpty
-                        ? {}
-                        : {
-                            error: `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}`,
-                          })}
-                    >
-                      <input
-                        className="psb-input"
-                        disabled={readOnly || status === 'saving'}
-                        id="settings-base-path"
-                        onChange={(event) => {
-                          clearFeedback();
-                          setEditedBasePath(event.target.value);
-                        }}
-                        value={basePath}
-                      />
-                    </FieldGroup>
-                  </div>
+                <div className="st-row-ctrl st-row-control">
+                  <span className="st-ro-text">
+                    {isServer ? copy.runtimeServerTitle : copy.runtimeDesktopTitle}
+                  </span>
                 </div>
+              </div>
+            </section>
 
-                {props.paramsEnabled !== undefined && props.schemaVersion !== 1 ? (
-                  <div className="psb-st-row-spread">
-                    <div className="psb-st-row-info">
-                      <span className="psb-st-row-label">{copy.paramsLabel}</span>
-                      <p className="psb-st-row-sub">{copy.paramsSub}</p>
-                    </div>
-                    <div className="psb-st-row-actions">
-                      <Switch
-                        ariaLabel={copy.paramsLabel}
-                        checked={currentParamsEnabled}
-                        dataPsb="settings-params-switch"
-                        disabled={readOnly || status === 'saving'}
-                        onCheckedChange={(checked) => {
-                          clearFeedback();
-                          setEditedParamsEnabled(checked);
-                        }}
-                      />
-                    </div>
-                  </div>
-                ) : null}
+            <div className="st-scope-title is-site">{copy.scopeSite}</div>
 
-                <dl className="psb-fact-list" data-psb="settings-facts">
-                  <Fact
-                    label={messages.settings.rows.sourceLocale}
-                    value={props.site.sourceLocale}
+            {/* 当前站点：公开网站 */}
+            <section className="st-chapter st-section" data-sec-key="site" id="set-sec-site">
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'site')}</span>
+                  <NavTabIcon tab="site" />
+                  <span>{copy.tabs.site}</span>
+                </h2>
+                <p className="st-row-sub">{messages.settings.siteCardDescription}</p>
+              </header>
+
+              {readOnly ? (
+                <div className="st-callout" data-tone="warn" role="status">
+                  <strong>{copy.readonlyBadge}</strong>
+                  <span>{copy.readonlyNotice}</span>
+                </div>
+              ) : null}
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{messages.settings.siteCardTitle}</h3>
+              </div>
+
+              <div className="st-row">
+                <div className="st-row-info">
+                  <label className="st-row-label" htmlFor="settings-site-name">
+                    {messages.settings.nameLabel}
+                  </label>
+                  <div className="st-row-sub">{messages.settings.nameHint}</div>
+                </div>
+                <div className="st-row-ctrl st-row-control">
+                  <input
+                    aria-invalid={nameEmpty}
+                    className="field-input"
+                    data-testid="settings-site-name"
+                    disabled={readOnly || status === 'saving'}
+                    id="settings-site-name"
+                    onChange={(event) => {
+                      clearFeedback();
+                      setEditedName(event.target.value);
+                    }}
+                    value={name}
                   />
-                  <Fact
-                    label={messages.settings.rows.locales}
-                    value={props.site.locales.join(' + ')}
-                  />
-                  {showPresetRow ? (
-                    <Fact label={messages.settings.rows.preset} value={presetValue} />
+                  {nameEmpty ? (
+                    <div className="st-inline-err" role="alert">
+                      {messages.settings.nameRequired}
+                    </div>
                   ) : null}
-                </dl>
-                <p className="psb-hint">
-                  {props.schemaVersion === 2 ? copy.readOnlyNoteV2 : messages.settings.readOnlyNote}
-                </p>
+                </div>
+              </div>
 
-                <SaveDock
-                  message={dockMessage}
-                  onSave={handleSave}
-                  saveDisabled={readOnly || !dirty || nameEmpty}
-                  saveLabel={
-                    status === 'saving' ? messages.settings.saving : messages.settings.save
-                  }
-                  saveTestId="settings-save"
-                  state={dockState}
+              <div className="st-row">
+                <div className="st-row-info">
+                  <label className="st-row-label" htmlFor="settings-site-author">
+                    {messages.settings.authorLabel}
+                  </label>
+                  <div className="st-row-sub">{messages.settings.authorHint}</div>
+                </div>
+                <div className="st-row-ctrl st-row-control">
+                  <input
+                    className="field-input"
+                    data-testid="settings-site-author"
+                    disabled={readOnly || status === 'saving'}
+                    id="settings-site-author"
+                    onChange={(event) => {
+                      clearFeedback();
+                      setEditedAuthor(event.target.value);
+                    }}
+                    value={author}
+                  />
+                </div>
+              </div>
+
+              <div className="st-row">
+                <div className="st-row-info">
+                  <label className="st-row-label" htmlFor="settings-base-path">
+                    {messages.settings.basePathLabel}
+                  </label>
+                  <div className="st-row-sub">{messages.settings.basePathHint}</div>
+                </div>
+                <div className="st-row-ctrl st-row-control">
+                  <input
+                    aria-invalid={basePathError !== null}
+                    className="field-input num"
+                    data-testid="settings-base-path"
+                    disabled={readOnly || status === 'saving'}
+                    id="settings-base-path"
+                    onChange={(event) => {
+                      clearFeedback();
+                      setEditedBasePath(event.target.value);
+                    }}
+                    placeholder="/"
+                    value={basePath}
+                  />
+                  {basePathError !== null ? (
+                    <div className="st-inline-err" role="alert">
+                      {basePathError}
+                    </div>
+                  ) : null}
+                  {failureKind !== undefined && !nameEmpty && basePathError === null ? (
+                    <div className="st-inline-err" role="alert">
+                      {`${messages.settings.saveFailed}：${errorKindLabels[failureKind]}`}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{copy.subheads.locales}</h3>
+              </div>
+
+              <dl className="st-fact-list" data-psb="settings-facts">
+                <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
+                <Fact
+                  label={messages.settings.rows.locales}
+                  value={props.site.locales.join(' + ')}
                 />
+                {showPresetRow ? (
+                  <Fact label={messages.settings.rows.preset} value={presetValue} />
+                ) : null}
+              </dl>
+              <p className="st-hint">
+                {props.schemaVersion === 2 ? copy.readOnlyNoteV2 : messages.settings.readOnlyNote}
+              </p>
 
-                <div className="psb-st-row-spread">
-                  <div className="psb-st-row-info">
-                    <span className="psb-st-row-label">{copy.navAndBoardLabel}</span>
-                    <p className="psb-st-row-sub">{copy.navAndBoardSub}</p>
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{copy.subheads.navigation}</h3>
+              </div>
+
+              <div className="st-row-spread">
+                <div className="st-row-spread-text st-row-info">
+                  <span className="st-row-main">{copy.navAndBoardLabel}</span>
+                  <span className="st-row-sub">{copy.navAndBoardSub}</span>
+                </div>
+                <div className="st-row-actions st-row-control">
+                  <a className="btn btn-sm" href="#/pages?view=board">
+                    {copy.openBoard}
+                  </a>
+                  <a className="btn btn-sm" href="#/pages">
+                    {copy.openPages}
+                  </a>
+                </div>
+              </div>
+
+              <div className="st-row">
+                <div className="st-row-info">
+                  <span className="st-row-label">{copy.footerLabel}</span>
+                  <div className="st-row-sub">{copy.footerEmpty}</div>
+                </div>
+                <div className="st-row-ctrl st-row-control">
+                  <span className="st-ro-text">
+                    {footerSummary.length > 0 ? footerSummary : copy.footerEmpty}
+                  </span>
+                </div>
+              </div>
+
+              {props.paramsEnabled !== undefined && props.schemaVersion !== 1 ? (
+                <>
+                  <div className="st-subhead">
+                    <h3 className="st-subhead-label">{copy.subheads.params}</h3>
                   </div>
-                  <div className="psb-st-row-actions">
-                    <a
-                      className="psb-button psb-button--secondary psb-button--sm"
-                      href="#/pages?view=board"
-                    >
-                      {copy.openBoard}
-                    </a>
-                    <a className="psb-button psb-button--ghost psb-button--sm" href="#/pages">
-                      {copy.openPages}
-                    </a>
+                  <div className="st-row-spread">
+                    <div className="st-row-spread-text st-row-info">
+                      <span className="st-row-main">{copy.paramsLabel}</span>
+                      <span className="st-row-sub">{copy.paramsSub}</span>
+                    </div>
+                    <div className="st-row-actions st-row-control">
+                      <button
+                        aria-checked={currentParamsEnabled}
+                        aria-label={copy.paramsLabel}
+                        className="st-switch"
+                        data-psb="settings-params-switch"
+                        disabled={readOnly || status === 'saving'}
+                        onClick={() => {
+                          clearFeedback();
+                          setEditedParamsEnabled(!currentParamsEnabled);
+                        }}
+                        role="switch"
+                        type="button"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : null}
+            </section>
+
+            {/* 当前站点：风格与外观 */}
+            <section className="st-chapter st-section" data-sec-key="theme" id="set-sec-theme">
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'theme')}</span>
+                  <NavTabIcon tab="theme" />
+                  <span>{copy.tabs.theme}</span>
+                </h2>
+                <p className="st-row-sub">{messages.settings.themeCardDescription}</p>
+              </header>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{messages.settings.themeCardTitle}</h3>
+              </div>
+
+              <div className="st-theme-wrap" data-psb="settings-theme-card">
+                <SiteThemePanel
+                  disabled={
+                    readOnly ||
+                    props.schemaVersion === 1 ||
+                    status === 'saving' ||
+                    themeStatus === 'saving'
+                  }
+                  onChange={(next) => {
+                    setEditedTheme(next);
+                    clearFeedback();
+                    if (themeStatus !== 'idle') {
+                      setThemeStatus('idle');
+                      setThemeFailureKind(undefined);
+                    }
+                  }}
+                  value={activeTheme}
+                />
+                {props.schemaVersion === 1 ? <p className="st-hint">{copy.themeV1Hint}</p> : null}
+                <div className="st-theme-actions">
+                  <button
+                    className="btn btn-primary btn-sm"
+                    data-psb="settings-theme-save"
+                    disabled={
+                      readOnly ||
+                      props.schemaVersion === 1 ||
+                      !themeDirty ||
+                      status === 'saving' ||
+                      themeStatus === 'saving'
+                    }
+                    onClick={handleSaveTheme}
+                    type="button"
+                  >
+                    {themeStatus === 'saving' ? copy.themeSaving : copy.themeSave}
+                  </button>
+                  {themeStatus === 'saved' ? (
+                    <span className="st-inline-ok" role="status">
+                      {copy.themeSaved}
+                    </span>
+                  ) : null}
+                  {themeStatus === 'failed' && themeFailureKind !== undefined ? (
+                    <span className="st-inline-err" role="alert">
+                      {messages.settings.saveFailed}：{errorKindLabels[themeFailureKind]}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              {props.client === undefined ? null : (
+                <BlocksStyleCard
+                  client={props.client}
+                  flat
+                  readOnly={readOnly}
+                  site={props.site}
+                  {...(props.schemaVersion === undefined
+                    ? {}
+                    : { schemaVersion: props.schemaVersion })}
+                  {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
+                />
+              )}
+            </section>
+
+            {/* 当前站点：目录与备份 */}
+            <section className="st-chapter st-section" data-sec-key="storage" id="set-sec-storage">
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'storage')}</span>
+                  <NavTabIcon tab="storage" />
+                  <span>{copy.tabs.storage}</span>
+                </h2>
+              </header>
+
+              {props.counts === undefined ? null : (
+                <div aria-label={copy.countsHeading} className="st-flat-metrics">
+                  <div className="st-metric-col">
+                    <span className="st-metric-k">{messages.overview.countsLabels.pages}</span>
+                    <span className="st-metric-v num">{props.counts.pages}</span>
+                  </div>
+                  <div className="st-metric-col">
+                    <span className="st-metric-k">{messages.overview.countsLabels.works}</span>
+                    <span className="st-metric-v num">{props.counts.works}</span>
+                  </div>
+                  <div className="st-metric-col">
+                    <span className="st-metric-k">
+                      {messages.overview.countsLabels.collections}
+                    </span>
+                    <span className="st-metric-v num">{props.counts.collections}</span>
+                  </div>
+                  <div className="st-metric-col">
+                    <span className="st-metric-k">{messages.overview.countsLabels.assets}</span>
+                    <span className="st-metric-v num">{props.counts.assets}</span>
                   </div>
                 </div>
+              )}
 
-                {/* 全站视觉外观五维 */}
-                <section className="psb-st-subsection" data-psb="settings-theme-card">
-                  <div className="psb-st-subhead">
-                    <h3 className="psb-st-subhead-label">{messages.settings.themeCardTitle}</h3>
+              {!isServer ? (
+                <>
+                  <div className="st-subhead">
+                    <h3 className="st-subhead-label">{copy.dirHeading}</h3>
                   </div>
-                  <p className="psb-st-row-sub">{messages.settings.themeCardDescription}</p>
-                  <div className="psb-settings-theme-card">
-                    <SiteThemePanel
-                      disabled={readOnly || props.schemaVersion === 1 || themeStatus === 'saving'}
-                      onChange={(next) => {
-                        setEditedTheme(next);
-                        if (themeStatus !== 'idle') {
-                          setThemeStatus('idle');
-                          setThemeFailureKind(undefined);
-                        }
-                      }}
-                      value={activeTheme}
-                    />
-                    {props.schemaVersion === 1 ? (
-                      <p className="psb-hint">{copy.themeV1Hint}</p>
-                    ) : null}
-                    <div className="psb-settings-theme-actions">
-                      <button
-                        className="psb-button psb-button--primary"
-                        data-psb="settings-theme-save"
-                        disabled={
-                          readOnly ||
-                          props.schemaVersion === 1 ||
-                          !themeDirty ||
-                          themeStatus === 'saving'
-                        }
-                        onClick={handleSaveTheme}
-                        type="button"
-                      >
-                        {themeStatus === 'saving' ? copy.themeSaving : copy.themeSave}
-                      </button>
-                      {themeStatus === 'saved' ? (
-                        <span className="psb-inline-ok" role="status">
-                          {copy.themeSaved}
-                        </span>
-                      ) : null}
-                      {themeStatus === 'failed' && themeFailureKind !== undefined ? (
-                        <span className="psb-field-error" role="alert">
-                          {messages.settings.saveFailed}：{errorKindLabels[themeFailureKind]}
-                        </span>
-                      ) : null}
+                  <div className="st-row">
+                    <div className="st-row-info">
+                      <span className="st-row-label">{copy.dirPathLabel}</span>
+                      <div className="st-row-sub">{copy.dirPathSub}</div>
                     </div>
-                  </div>
-                </section>
-
-                {/* 板块与风格 */}
-                {props.client === undefined ? null : (
-                  <BlocksStyleCard
-                    client={props.client}
-                    flat
-                    readOnly={readOnly}
-                    site={props.site}
-                    {...(props.schemaVersion === undefined
-                      ? {}
-                      : { schemaVersion: props.schemaVersion })}
-                    {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
-                  />
-                )}
-              </section>
-
-              {/* 03 当前站点：目录与备份 */}
-              <section className="psb-st-chapter" data-sec-key="storage" id="set-sec-storage">
-                <header className="psb-st-chapter-head">
-                  <h2 className="psb-st-chapter-title">
-                    <span className="psb-st-chapter-num">03</span>
-                    <span>{copy.tabs.storage}</span>
-                  </h2>
-                </header>
-
-                {props.counts === undefined ? null : (
-                  <div aria-label={copy.countsHeading} className="psb-st-flat-metrics">
-                    <div className="psb-st-metric-col">
-                      <span className="psb-st-metric-k">
-                        {messages.overview.countsLabels.pages}
-                      </span>
-                      <span className="psb-st-metric-v">{props.counts.pages}</span>
-                    </div>
-                    <div className="psb-st-metric-col">
-                      <span className="psb-st-metric-k">
-                        {messages.overview.countsLabels.works}
-                      </span>
-                      <span className="psb-st-metric-v">{props.counts.works}</span>
-                    </div>
-                    <div className="psb-st-metric-col">
-                      <span className="psb-st-metric-k">
-                        {messages.overview.countsLabels.collections}
-                      </span>
-                      <span className="psb-st-metric-v">{props.counts.collections}</span>
-                    </div>
-                    <div className="psb-st-metric-col">
-                      <span className="psb-st-metric-k">
-                        {messages.overview.countsLabels.assets}
-                      </span>
-                      <span className="psb-st-metric-v">{props.counts.assets}</span>
-                    </div>
-                  </div>
-                )}
-
-                {!isServer ? (
-                  <>
-                    <div className="psb-st-subhead">
-                      <h3 className="psb-st-subhead-label">{copy.dirHeading}</h3>
-                    </div>
-                    <div className="psb-st-row">
-                      <div className="psb-st-row-info">
-                        <span className="psb-st-row-label">{copy.dirPathLabel}</span>
-                        <p className="psb-st-row-sub">{copy.dirPathSub}</p>
-                      </div>
-                      <div className="psb-st-row-ctrl">
-                        <div className="psb-st-dir-actions">
-                          {props.projectRoot !== undefined && props.projectRoot.length > 0 ? (
-                            <input
-                              aria-label={copy.dirPathLabel}
-                              className="psb-input psb-st-dir-input"
-                              readOnly
-                              value={props.projectRoot}
-                            />
-                          ) : null}
-                          {props.projectRoot !== undefined && props.projectRoot.length > 0 ? (
-                            <button
-                              className="psb-button psb-button--secondary psb-button--sm"
-                              onClick={() => {
-                                const clipboard =
-                                  typeof navigator === 'undefined'
-                                    ? undefined
-                                    : navigator.clipboard;
-                                if (clipboard !== undefined && props.projectRoot !== undefined) {
-                                  void clipboard.writeText(props.projectRoot).then(() => {
-                                    setDirCopied(true);
+                    <div className="st-row-ctrl st-row-control">
+                      <div className="st-dir-actions">
+                        {props.projectRoot !== undefined && props.projectRoot.length > 0 ? (
+                          <input
+                            aria-label={copy.dirPathLabel}
+                            className="field-input num psb-st-dir-input"
+                            readOnly
+                            value={props.projectRoot}
+                          />
+                        ) : null}
+                        {props.projectRoot !== undefined && props.projectRoot.length > 0 ? (
+                          <button
+                            className="btn btn-sm"
+                            onClick={() => {
+                              const clipboard =
+                                typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+                              if (clipboard !== undefined && props.projectRoot !== undefined) {
+                                void clipboard.writeText(props.projectRoot).then(() => {
+                                  setDirCopied(true);
+                                  if (typeof window !== 'undefined') {
                                     window.setTimeout(() => {
                                       setDirCopied(false);
                                     }, 2000);
-                                  });
-                                }
-                              }}
-                              type="button"
-                            >
-                              {dirCopied ? copy.copiedDirPath : copy.copyDirPath}
-                            </button>
-                          ) : null}
-                          {desktopBridgeAvailable ? (
-                            <button
-                              className="psb-button psb-button--secondary psb-button--sm"
-                              data-psb="settings-open-dir"
-                              onClick={() => {
+                                  }
+                                });
+                              }
+                            }}
+                            type="button"
+                          >
+                            {dirCopied ? copy.copiedDirPath : copy.copyDirPath}
+                          </button>
+                        ) : null}
+                        {desktopBridgeAvailable ? (
+                          <button
+                            className="btn btn-sm btn-with-icon"
+                            data-psb="settings-open-dir"
+                            onClick={() => {
+                              if (typeof window !== 'undefined') {
                                 void window.psbDesktop?.revealInFolder('.').catch(() => undefined);
-                              }}
-                              type="button"
+                              }
+                            }}
+                            type="button"
+                          >
+                            <svg
+                              aria-hidden="true"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              viewBox="0 0 16 16"
                             >
-                              <IconFolder size={14} />
-                              <span>{copy.openDir}</span>
-                            </button>
-                          ) : null}
-                        </div>
+                              <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h3l1.5 1.5H12.5A1.5 1.5 0 0 1 14 6v6a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 2 12V4.5Z" />
+                            </svg>
+                            <span>{copy.openDir}</span>
+                          </button>
+                        ) : null}
                       </div>
                     </div>
-                  </>
-                ) : null}
-
-                {isServer && props.client !== undefined ? (
-                  <BackupArchiveSection
-                    client={props.client}
-                    readOnly={readOnly}
-                    {...(props.onRestored === undefined ? {} : { onRestored: props.onRestored })}
-                  />
-                ) : null}
-              </section>
-
-              {/* 04 桌面端专属：外部助手与检查更新 */}
-              {showAgentChapter ? (
-                <section className="psb-st-chapter" data-sec-key="agent" id="set-sec-agent">
-                  <header className="psb-st-chapter-head">
-                    <h2 className="psb-st-chapter-title">
-                      <span className="psb-st-chapter-num">04</span>
-                      <span>{copy.tabs.agent}</span>
-                    </h2>
-                  </header>
-
-                  {hasAiBridge && props.aiBridge != null ? (
-                    <AiInstructionsSection bridge={props.aiBridge} />
-                  ) : null}
-
-                  {hasUpdateBridge && props.updateBridge != null ? (
-                    <CheckUpdateSection bridge={props.updateBridge} />
-                  ) : null}
-                </section>
+                  </div>
+                </>
               ) : null}
 
-              {/* 05 当前站点：版本历史 */}
-              <section className="psb-st-chapter" data-sec-key="history" id="set-sec-history">
-                <header className="psb-st-chapter-head">
-                  <h2 className="psb-st-chapter-title">
-                    <span className="psb-st-chapter-num">{showAgentChapter ? '05' : '04'}</span>
-                    <span>{copy.tabs.history}</span>
+              {isServer && props.client !== undefined ? (
+                <BackupArchiveSection
+                  client={props.client}
+                  readOnly={readOnly}
+                  {...(props.onRestored === undefined ? {} : { onRestored: props.onRestored })}
+                />
+              ) : null}
+            </section>
+
+            {/* 桌面端专属：外部助手与检查更新 */}
+            {showAgentChapter ? (
+              <section className="st-chapter st-section" data-sec-key="agent" id="set-sec-agent">
+                <header className="st-chapter-head">
+                  <h2 className="st-chapter-title">
+                    <span className="st-chapter-num">{chapterNumber(visibleTabs, 'agent')}</span>
+                    <NavTabIcon tab="agent" />
+                    <span>{copy.tabs.agent}</span>
                   </h2>
                 </header>
 
-                {timeline === undefined || timeline.status === 'loading' ? (
-                  <p className="psb-hint">{copy.historyLoading}</p>
-                ) : timeline.status === 'error' ? (
-                  <p className="psb-hint" role="alert">
-                    {copy.historyError}
-                  </p>
-                ) : visibleCommits.length === 0 ? (
-                  <p className="psb-hint">{copy.historyEmpty}</p>
-                ) : (
-                  <>
-                    <ul className="psb-st-hist-list" data-psb="settings-history-list">
-                      {visibleCommits.map((commit, index) => (
-                        <li
-                          className="psb-st-hist-item"
-                          data-current={index === 0 ? 'true' : 'false'}
-                          key={commit.id}
-                        >
-                          <span className="psb-st-hist-title">
-                            {formatCommitSummary(commit.summary, copy.historyDefaultTitle)}
-                          </span>
-                          <span className="psb-st-hist-meta">
-                            <span>{commit.date.slice(0, 16).replace('T', ' ')}</span>
-                            {commit.author.trim().length > 0 ? (
-                              <span>· {commit.author}</span>
-                            ) : null}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    {allCommits.length > 10 && !historyExpanded ? (
-                      <div className="psb-st-hist-more">
-                        <button
-                          className="psb-button psb-button--subtle psb-button--sm"
-                          onClick={() => {
-                            setHistoryExpanded(true);
-                          }}
-                          type="button"
-                        >
-                          {interpolate(copy.historyShowMore, {
-                            count: allCommits.length - 10,
-                          })}
-                        </button>
-                      </div>
-                    ) : null}
-                  </>
-                )}
+                {hasAiBridge && props.aiBridge != null ? (
+                  <AiInstructionsSection bridge={props.aiBridge} />
+                ) : null}
+
+                {hasUpdateBridge && props.updateBridge != null ? (
+                  <CheckUpdateSection bridge={props.updateBridge} />
+                ) : null}
               </section>
-            </div>
+            ) : null}
+
+            {/* 自托管专属：账户与安全 */}
+            {isServer ? (
+              <section
+                className="st-chapter st-section"
+                data-sec-key="account"
+                id="set-sec-account"
+              >
+                <header className="st-chapter-head">
+                  <h2 className="st-chapter-title">
+                    <span className="st-chapter-num">{chapterNumber(visibleTabs, 'account')}</span>
+                    <NavTabIcon tab="account" />
+                    <span>{copy.tabs.account}</span>
+                  </h2>
+                </header>
+
+                <div className="st-subhead">
+                  <h3 className="st-subhead-label">{copy.subheads.security}</h3>
+                </div>
+
+                <div className="st-row">
+                  <div className="st-row-info">
+                    <span className="st-row-label">{copy.accountSessionLabel}</span>
+                    <div className="st-row-sub">{copy.accountSessionSub}</div>
+                  </div>
+                  <div className="st-row-ctrl st-row-control">
+                    <span className="st-badge" data-tone={authenticated ? 'ok' : 'warn'}>
+                      {authenticated ? copy.accountSessionActive : copy.accountSessionInactive}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="st-row">
+                  <div className="st-row-info">
+                    <span className="st-row-label">{copy.accountPasswordLabel}</span>
+                    <div className="st-row-sub">{copy.accountPasswordSub}</div>
+                  </div>
+                  <div className="st-row-ctrl st-row-control">
+                    <span className="st-ro-text num">psb server reset-password</span>
+                  </div>
+                </div>
+
+                <div className="st-row-spread">
+                  <div className="st-row-spread-text st-row-info">
+                    <span className="st-row-main">{copy.accountLogoutLabel}</span>
+                    <span className="st-row-sub">{copy.accountLogoutSub}</span>
+                  </div>
+                  <div className="st-row-actions st-row-control">
+                    <button
+                      className="btn btn-danger btn-sm"
+                      data-psb="settings-logout"
+                      disabled={loggingOut}
+                      onClick={() => {
+                        if (loggingOut) {
+                          return;
+                        }
+                        setLoggingOut(true);
+                        void onLogout().finally(() => {
+                          setLoggingOut(false);
+                        });
+                      }}
+                      type="button"
+                    >
+                      {loggingOut ? copy.accountLoggingOut : messages.topbar.logout}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            {/* 当前站点：版本历史 */}
+            <section className="st-chapter st-section" data-sec-key="history" id="set-sec-history">
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'history')}</span>
+                  <NavTabIcon tab="history" />
+                  <span>{copy.tabs.history}</span>
+                </h2>
+              </header>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{copy.subheads.historyDraft}</h3>
+              </div>
+
+              <div className="st-flat-metrics">
+                <div className="st-metric-col">
+                  <span className="st-metric-k">{copy.historyDraftLabel}</span>
+                  <span className="st-metric-v">
+                    {dirtyCount > 0
+                      ? interpolate(copy.historyDraftDirty, { count: dirtyCount })
+                      : copy.historyDraftClean}
+                  </span>
+                </div>
+                <div className="st-metric-col">
+                  <span className="st-metric-k">{copy.historyActiveLabel}</span>
+                  <span className="st-metric-v">
+                    {allCommits[0] !== undefined
+                      ? formatCommitSummary(allCommits[0].summary, copy.historyDefaultTitle)
+                      : copy.historyInitialTitle}
+                  </span>
+                </div>
+              </div>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{copy.subheads.historyRecords}</h3>
+              </div>
+
+              {timeline === undefined || timeline.status === 'loading' ? (
+                <p className="st-hint">{copy.historyLoading}</p>
+              ) : timeline.status === 'error' ? (
+                <p className="st-hint" role="alert">
+                  {copy.historyError}
+                </p>
+              ) : visibleCommits.length === 0 ? (
+                <p className="st-hint">{copy.historyEmpty}</p>
+              ) : (
+                <>
+                  <ul className="st-hist-list" data-psb="settings-history-list">
+                    {visibleCommits.map((commit, index) => (
+                      <li
+                        className="st-hist-item"
+                        data-current={index === 0 ? 'true' : 'false'}
+                        key={commit.id}
+                      >
+                        <div className="st-hist-main">
+                          <div className="st-hist-title-line">
+                            <span className="st-hist-title">
+                              {formatCommitSummary(commit.summary, copy.historyDefaultTitle)}
+                            </span>
+                            {index === 0 ? (
+                              <span className="st-badge" data-tone="gold">
+                                {copy.historyCurrentBadge}
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="st-hist-meta">
+                            <span className="num">
+                              {commit.date.slice(0, 16).replace('T', ' ')}
+                            </span>
+                            {commit.author.trim().length > 0 ? (
+                              <>
+                                <span>·</span>
+                                <span>{commit.author}</span>
+                              </>
+                            ) : null}
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {allCommits.length > 10 && !historyExpanded ? (
+                    <div className="st-hist-more-wrap">
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => {
+                          setHistoryExpanded(true);
+                        }}
+                        type="button"
+                      >
+                        {interpolate(copy.historyShowMore, {
+                          count: allCommits.length - 10,
+                        })}
+                      </button>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </section>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
@@ -1127,13 +1615,13 @@ function BackupArchiveSection(props: {
     restoreProgress === null ? null : formatRestoreProgressLabel(restoreProgress, text);
 
   return (
-    <section className="psb-st-subsection" data-psb="settings-backup-card">
-      <div className="psb-st-subhead">
-        <h3 className="psb-st-subhead-label">{text.backupCardTitle}</h3>
+    <div data-psb="settings-backup-card">
+      <div className="st-subhead">
+        <h3 className="st-subhead-label">{text.backupCardTitle}</h3>
       </div>
-      <p className="psb-st-row-sub">{text.backupCardDescription}</p>
+      <p className="st-hint">{text.backupCardDescription}</p>
 
-      <div className="psb-backup-card">
+      <div className="st-backup-card">
         <Checkbox
           checked={includeGit}
           dataPsb="settings-backup-include-git"
@@ -1141,9 +1629,9 @@ function BackupArchiveSection(props: {
           label={text.backupIncludeGit}
           onCheckedChange={setIncludeGit}
         />
-        <div className="psb-backup-actions">
+        <div className="st-backup-actions">
           <button
-            className="psb-button psb-button--primary"
+            className="btn btn-primary btn-sm"
             data-psb="settings-backup-btn"
             disabled={downloading || restoring}
             onClick={handleDownload}
@@ -1158,27 +1646,24 @@ function BackupArchiveSection(props: {
           </InlineAlert>
         )}
         {receipt === null ? null : (
-          <div className="psb-backup-receipt" data-psb="settings-backup-result" role="status">
-            <p className="psb-inline-ok">
+          <div className="st-backup-receipt" data-psb="settings-backup-result" role="status">
+            <p className="st-inline-ok">
               {interpolate(text.backupDone, { file: receipt.fileName })}
             </p>
-            <dl className="psb-fact-list">
+            <dl className="st-fact-list">
               <Fact label={copy.backupSizeLabel} value={formatBytes(receipt.bytes)} />
               <Fact label={copy.backupTimeLabel} value={receipt.createdAt} />
             </dl>
           </div>
         )}
 
-        <div className="psb-restore-section" data-psb="settings-restore-section">
-          <h4 className="psb-restore-heading">{text.restoreSectionTitle}</h4>
-          <div className="psb-restore-picker-row">
-            <label
-              className="psb-button psb-button--secondary psb-file-trigger"
-              htmlFor={restoreInputId}
-            >
+        <div className="st-restore-section" data-psb="settings-restore-section">
+          <h4 className="st-restore-heading">{text.restoreSectionTitle}</h4>
+          <div className="st-restore-picker-row">
+            <label className="btn btn-sm st-file-trigger" htmlFor={restoreInputId}>
               <input
                 accept=".tar.gz,.tgz,application/gzip,application/x-gzip"
-                className="psb-sr-file-input"
+                className="st-sr-file-input"
                 data-psb="settings-restore-file"
                 disabled={props.readOnly || restoring || downloading}
                 id={restoreInputId}
@@ -1187,7 +1672,7 @@ function BackupArchiveSection(props: {
               />
               <span>{text.restorePickFile}</span>
             </label>
-            <span className="psb-restore-filename" data-psb="settings-restore-filename">
+            <span className="st-restore-filename num" data-psb="settings-restore-filename">
               {restoreFile === null
                 ? text.restoreNoFile
                 : `${restoreFile.name} (${formatBytes(restoreFile.size)})`}
@@ -1200,9 +1685,9 @@ function BackupArchiveSection(props: {
             label={text.restoreConfirmLabel}
             onCheckedChange={setConfirmReplace}
           />
-          <div className="psb-backup-actions">
+          <div className="st-backup-actions">
             <button
-              className="psb-button psb-button--danger"
+              className="btn btn-danger btn-sm"
               data-psb="settings-restore-btn"
               disabled={
                 props.readOnly ||
@@ -1218,7 +1703,7 @@ function BackupArchiveSection(props: {
             </button>
           </div>
           {progressText === null ? null : (
-            <p className="psb-hint" data-psb="settings-restore-progress" role="status">
+            <p className="st-hint" data-psb="settings-restore-progress" role="status">
               {progressText}
             </p>
           )}
@@ -1228,11 +1713,11 @@ function BackupArchiveSection(props: {
             </InlineAlert>
           )}
           {restoreReceipt === null ? null : (
-            <div className="psb-backup-receipt" data-psb="settings-restore-result" role="status">
-              <p className="psb-inline-ok">
+            <div className="st-backup-receipt" data-psb="settings-restore-result" role="status">
+              <p className="st-inline-ok">
                 {interpolate(text.restoreDone, { site: restoreReceipt.siteName })}
               </p>
-              <dl className="psb-fact-list">
+              <dl className="st-fact-list">
                 <Fact label={text.restoreSiteLabel} value={restoreReceipt.siteName} />
                 <Fact
                   label={text.restoreFilesLabel}
@@ -1256,7 +1741,7 @@ function BackupArchiveSection(props: {
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -1301,34 +1786,36 @@ function CheckUpdateSection(props: { readonly bridge: UpdateCheckBridge }): Reac
   };
 
   return (
-    <section className="psb-st-subsection" data-psb="settings-update-section">
-      <div className="psb-st-subhead">
-        <h3 className="psb-st-subhead-label">{text.updateCardTitle}</h3>
+    <div data-psb="settings-update-section">
+      <div className="st-subhead">
+        <h3 className="st-subhead-label">{text.updateCardTitle}</h3>
       </div>
-      <p className="psb-st-row-sub">{text.updateCardDescription}</p>
+      <p className="st-hint">{text.updateCardDescription}</p>
 
-      <div className="psb-st-row">
-        <div className="psb-st-row-info">
-          <label className="psb-st-row-label" htmlFor="settings-update-url">
+      <div className="st-row">
+        <div className="st-row-info">
+          <label className="st-row-label" htmlFor="settings-update-url">
             {text.updateUrlLabel}
           </label>
-          <p className="psb-st-row-sub">{text.updateUrlHint}</p>
+          <div className="st-row-sub">{text.updateUrlHint}</div>
         </div>
-        <div className="psb-st-row-ctrl">
+        <div className="st-row-ctrl st-row-control">
           <input
-            className="psb-input"
+            className="field-input num"
             data-testid="settings-update-url"
             id="settings-update-url"
             onChange={(event) => {
               setUrl(event.target.value);
-              localStorage.setItem(UPDATE_URL_STORAGE_KEY, event.target.value);
+              if (typeof localStorage !== 'undefined') {
+                localStorage.setItem(UPDATE_URL_STORAGE_KEY, event.target.value);
+              }
             }}
             spellCheck={false}
             value={url}
           />
-          <div className="psb-settings-card-actions">
+          <div className="st-row-actions">
             <button
-              className="psb-button psb-button--secondary"
+              className="btn btn-sm"
               data-testid="settings-update-check"
               disabled={url.trim() === '' || checking}
               onClick={runCheck}
@@ -1337,19 +1824,19 @@ function CheckUpdateSection(props: { readonly bridge: UpdateCheckBridge }): Reac
               {checking ? text.updateChecking : text.updateCheck}
             </button>
           </div>
-          {url.trim() === '' ? <p className="psb-hint">{text.updateIdleHint}</p> : null}
+          {url.trim() === '' ? <p className="st-hint">{text.updateIdleHint}</p> : null}
           {result === null ? null : result.kind === 'latest' ? (
-            <p className="psb-hint" data-testid="settings-update-result" role="status">
+            <p className="st-hint" data-testid="settings-update-result" role="status">
               {text.updateLatest}
             </p>
           ) : result.kind === 'available' ? (
-            <p className="psb-hint" data-testid="settings-update-result" role="status">
+            <p className="st-hint" data-testid="settings-update-result" role="status">
               {interpolate(text.updateAvailable, { version: result.version })}
               {result.downloadUrl === null ? null : (
                 <>
                   {' '}
                   <button
-                    className="psb-button psb-button--secondary psb-button--sm"
+                    className="btn btn-sm"
                     data-testid="settings-update-open"
                     onClick={() => {
                       void props.bridge.openUpdatePage(result.downloadUrl ?? '');
@@ -1362,13 +1849,13 @@ function CheckUpdateSection(props: { readonly bridge: UpdateCheckBridge }): Reac
               )}
             </p>
           ) : (
-            <p className="psb-hint" data-testid="settings-update-result" role="alert">
+            <p className="st-inline-err" data-testid="settings-update-result" role="alert">
               {text.updateFail[result.reason]}
             </p>
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -1403,7 +1890,12 @@ function AiInstructionsSection(props: { readonly bridge: AiInstructionsBridge })
     if (instructions === null || instructions === '') {
       return;
     }
-    void navigator.clipboard
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (clipboard === undefined) {
+      setCopyState('failed');
+      return;
+    }
+    void clipboard
       .writeText(instructions)
       .then(() => {
         setCopyState('copied');
@@ -1414,28 +1906,28 @@ function AiInstructionsSection(props: { readonly bridge: AiInstructionsBridge })
   };
 
   return (
-    <section className="psb-st-subsection" data-psb="settings-ai-section">
-      <div className="psb-st-subhead">
-        <h3 className="psb-st-subhead-label">{text.aiCardTitle}</h3>
+    <div data-psb="settings-ai-section">
+      <div className="st-subhead">
+        <h3 className="st-subhead-label">{text.aiCardTitle}</h3>
       </div>
-      <p className="psb-st-row-sub">{text.aiCardDescription}</p>
+      <p className="st-hint">{text.aiCardDescription}</p>
 
       {instructions === null ? (
-        <p className="psb-hint" role="status">
+        <p className="st-hint" role="status">
           {text.aiLoading}
         </p>
       ) : instructions === '' ? (
-        <p className="psb-hint" role="status">
+        <p className="st-hint" role="status">
           {text.aiUnavailable}
         </p>
       ) : (
-        <div className="psb-settings-ai-wrap">
-          <pre className="psb-settings-ai-pre" data-testid="settings-ai-instructions">
+        <div className="st-ai-wrap">
+          <pre className="st-ai-pre" data-testid="settings-ai-instructions">
             {instructions}
           </pre>
-          <div className="psb-settings-card-actions">
+          <div className="st-row-actions">
             <button
-              className="psb-button psb-button--secondary"
+              className="btn btn-sm"
               data-testid="settings-ai-copy"
               onClick={copy}
               type="button"
@@ -1445,7 +1937,7 @@ function AiInstructionsSection(props: { readonly bridge: AiInstructionsBridge })
           </div>
           {copyState === 'idle' ? null : (
             <p
-              className="psb-hint"
+              className="st-hint"
               data-testid="settings-ai-copy-result"
               role={copyState === 'failed' ? 'alert' : 'status'}
             >
@@ -1454,13 +1946,13 @@ function AiInstructionsSection(props: { readonly bridge: AiInstructionsBridge })
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }
 
 function Fact(props: { readonly label: string; readonly value: string }): ReactElement {
   return (
-    <div className="psb-fact">
+    <div className="st-fact">
       <dt>{props.label}</dt>
       <dd>{props.value}</dd>
     </div>

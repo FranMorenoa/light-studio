@@ -63,8 +63,8 @@ test('S6C-E2E-01 quarantined family stays invisible in the browser despite havin
 
   await page.goto('/#/pages/' + HOME_PAGE_ID);
   await expect(page.getByTestId('block-editor')).toBeVisible();
-  // 族 A 的资源可见：两个块 + 一条 home 配方。
-  const library = page.locator('.psb-block-library');
+  // 族 A 的资源可见：两个块 + 一条 home 配方（默认位于左侧「板块」页签）。
+  const library = page.locator('[data-psb="editor-left-blocks"]');
   await expect(library.getByRole('button', { name: '开场板块', exact: true })).toBeVisible();
   await expect(library.getByRole('button', { name: '作品板块', exact: true })).toBeVisible();
   await expect(page.getByText('测试双板块', { exact: true })).toBeVisible();
@@ -101,11 +101,11 @@ test('S6C-E2E-03 duplicating a v2 page from the browser keeps source bytes and m
   const sourceBefore = await readFile(sourceFile);
   const namesBefore = new Set(await readdir(PAGES_DIR));
 
-  await page.goto('/#/pages');
-  await expect(page.getByRole('table', { name: '页面', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '更多操作：拍摄手记', exact: true }).click();
+  await page.goto('/#/pages/' + CUSTOM_PAGE_ID);
+  await expect(page.getByTestId('block-editor')).toBeVisible();
+  await page.locator('[data-psb="editor-right-tab-page"]').click();
   await page.locator('[data-psb=page-duplicate]').click();
-  await expect(page.getByText('已复制页面。', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(new RegExp('/#/pages/(?!' + CUSTOM_PAGE_ID + ')' + ULID + '$', 'u'));
 
   const copyIds = (await readdir(PAGES_DIR)).filter(
     (name) => name.endsWith('.md') && !namesBefore.has(name),
@@ -113,10 +113,11 @@ test('S6C-E2E-03 duplicating a v2 page from the browser keeps source bytes and m
   expect(copyIds).toHaveLength(1);
   const copyId = copyIds[0]!.slice(0, -3);
 
-  // 副本页能进板块编辑器，装好的两块还在（板块区域存在）。
+  // 副本页能进板块编辑器，切到大纲页签可确认装好的两块还在。
   await page.goto('/#/pages/' + copyId);
   await expect(page.getByTestId('block-editor')).toBeVisible();
-  await expect(page.locator('.psb-block-select')).toHaveCount(2);
+  await page.locator('[data-psb="editor-left-tab-outline"]').click();
+  await expect(page.locator('.outline-row')).toHaveCount(2);
 
   // 读盘：源页字节与复制前一致；副本 instanceId 全新，与源页两两不同。
   const copyText = await readFile(join(PAGES_DIR, copyId + '.md'), 'utf8');
@@ -139,13 +140,18 @@ test('S6C-E2E-04 undo after delete restores exact block instance identity and or
   await page.goto('/#/pages/' + HOME_PAGE_ID);
   await expect(page.getByTestId('block-editor')).toBeVisible();
   await page.getByRole('button', { name: '添加组合', exact: true }).click();
-  const rows = page.locator('.psb-block-select');
+  await page.locator('[data-psb="editor-left-tab-outline"]').click();
+  const rows = page.locator('.outline-row');
   await expect(rows).toHaveCount(2);
   const idsBefore = await rowIdsInOrder(rows);
   expect(idsBefore.every((id) => id.startsWith('block-row-'))).toBe(true);
   expect(new Set(idsBefore).size).toBe(2);
 
   await page.getByRole('button', { name: '删除 开场板块', exact: true }).click();
+  const confirm = page.locator('[data-psb="confirm-dialog"]');
+  await expect(confirm).toBeVisible();
+  await confirm.locator('[data-psb="confirm-dialog-confirm"]').click();
+  await expect(confirm).toHaveCount(0);
   await expect(rows).toHaveCount(1);
   await page.getByRole('button', { name: '撤销删除', exact: true }).click();
   await expect(rows).toHaveCount(2);

@@ -1,21 +1,32 @@
 /**
- * 发布面板（B1 S5 + 阶段 6 自托管回切）：
- * 三步清晰层次：「1 检查 → 2 正式发布 → 3 检查并导出 ZIP」。
+ * 发布面板（1:1 对齐原型 `#publish-rail` + `.pub-body` + 3 张 `.pub-step-box`）：
+ * - Step 1（发布前检查）：真实检查状态、按页待处理、阻塞项列表与「去处理 / 复制路径 / 在文件夹中显示」；
+ * - Step 2（构建预览与正式发布）：预览构建进度、`打开本地预览` 链接、正式发布按钮、SSE 进度、
+ *   成功/失败反馈与人话版最近发布摘要（技术版本号收纳进可折叠详情，不亮刺眼 ULID）；
+ * - Step 3（检查、导出 ZIP 与自托管 K=3 历史版本）：导出成品校验、ZIP 导出（桌面端支持目录打开）、
+ *   自托管模式近 K=3 线上版本清单与秒级回切、`.lock` 只读保护。
  *
- * 结构分两层：
- * - `PublishPanel`（容器）：持有 client 副作用与 RuntimeContext 判断（`server` 模式
- *   隐藏桌面文件夹显示按钮并挂载线上版本回切卡）；
- * - `PublishPanelView`（纯展示）：全部状态走 props，单测用 renderToStaticMarkup 直接驱动。
+ * 结构保持两层（容器 `PublishPanel` + 纯展示 `PublishPanelView`）与全部既有导出符号不变。
  */
+import './publish.css';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
-import { Badge, ConfirmDialog, InlineAlert, Toast } from '@psb/ui-kit';
+import { ConfirmDialog, InlineAlert, Toast } from '@psb/ui-kit';
 
 import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import type { BuildEvent, BuildViewState } from '../../data/build-events.js';
 import type { StudioClient } from '../../data/client.js';
-import type { BuildEvent } from '../../data/build-events.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type { PublishRecordPayload, PublishReleasesPayload } from '../../data/types.js';
+import { IconFolder } from '../library/u3-icons.js';
+import {
+  checkExportStateFromResult,
+  exportStateFromResult,
+  initialCheckExportState,
+  initialExportState,
+} from './export-state.js';
+import type { CheckExportState, ExportState } from './export-state.js';
 import {
   canPublish,
   diagnosticsForPage,
@@ -39,65 +50,172 @@ import type {
   RecordState,
   RollbackState,
 } from './publish-state.js';
-import {
-  checkExportStateFromResult,
-  exportStateFromResult,
-  initialCheckExportState,
-  initialExportState,
-} from './export-state.js';
-import type { CheckExportState, ExportState } from './export-state.js';
 
 export interface PublishPanelProps {
   readonly client: StudioClient;
-  /** 最近一次预览构建的 buildId（发布前状态；null = 还没构建过）。 */
+  /** 最近一次预览构建的 buildId（兼容既有多处调用；界面不裸露 ULID）。 */
   readonly buildId: string | null;
   /** 确认框里的站点名（来自 project.json）。 */
   readonly siteName: string;
   /** 输出语言，拼正式目录 `dist/<locale>/`。 */
   readonly locale: string;
-  /** 预览构建入口（`dist-missing` 的行内提示用它给「先构建再导出」一条出路）。 */
+  /** 预览构建入口（`dist-missing` 的行内提示与 Step 2 重建入口用它）。 */
   readonly onBuild: () => void;
+  /** 预览构建实时状态（可选传入，用于在 Step 2 呈现构建进度与失败提示）。 */
+  readonly build?: BuildViewState;
+  /** 本地预览是否就绪（控制 Step 2 `打开本地预览` 链接可用性）。 */
+  readonly previewReady?: boolean;
+  /** 当前预览页面完整本地地址。 */
+  readonly previewUrl?: string;
   /** 最近编辑的页面（S11「本页待处理」范围；undefined = 没有页面语境）。 */
   readonly pageScope?: Readonly<{ readonly id: string; readonly title: string }>;
-  /** 只读锁定状态（存在他人或会话 .lock 时禁写发布/回切）。 */
+  /** 只读锁定状态（存在他人或会话 .lock 时禁写构建/发布/导出/回切）。 */
   readonly readOnly?: boolean;
   /** 本地项目根目录（用于第 3 步输出目录明确展示）。 */
   readonly projectRoot?: string;
+}
+
+function formatPublishTime(iso: string): string {
+  const trimmed = iso.trim();
+  if (trimmed.length >= 19 && trimmed.includes('T')) {
+    return trimmed.slice(0, 19).replace('T', ' ');
+  }
+  return trimmed;
 }
 
 function publishStepText() {
   return uiLanguage() === 'en'
     ? {
         step1: 'Pre-publish check',
-        step2: 'Publish release',
+        step2: 'Preview build & publish',
         step3: 'Verify & export ZIP',
         rollbackActionLabel: messages.publish.rollbackButton,
         rollbackPickLabel: 'Switch to this version',
         rollbackTargetLabel: 'Target release',
-        rollbackPreviousDefault: 'Previous retained release',
         rollbackCurrentTag: 'Live',
-        precheckIdle:
-          'Pre-publish check has not run yet. Click "Check again" to verify links and pages.',
-        readonlyNotice: 'Read-only lock active: publishing and version switching are disabled.',
+        precheckIdle: 'Pre-publish check has not run yet. Click below to verify links and pages.',
+        readonlyNotice:
+          'Read-only lock active: building, publishing, exporting, and rollback are disabled.',
         backupHintServer:
-          'Static ZIP only contains dist/ output; for full backup (.tar.gz), go to Settings -> Storage & Backup.',
+          'Static ZIP only contains dist/ output; for full backup (.tar.gz), go to Settings -> Directory & Backup.',
         outputDirLabel: 'Output path',
+        openLocalPreview: 'Open local preview',
+        rebuildPreview: 'Rebuild preview',
+        previewReadySummary: 'Local preview is ready',
+        previewNotReadySummary: 'Preview has not been built yet',
+        latestPublishedAt: 'Last published: {time}',
+        liveUpdatedAt: 'Live version updated at {time}',
+        versionDetails: 'Version details',
+        publishIdLabel: 'Release ID',
+        buildIdLabel: 'Build ID',
       }
     : {
         step1: '发布前检查',
-        step2: '正式发布',
+        step2: '构建预览与正式发布',
         step3: '检查并导出 ZIP',
         rollbackActionLabel: '切回上一发布版本',
         rollbackPickLabel: '切回此版本',
         rollbackTargetLabel: '目标版本',
-        rollbackPreviousDefault: '上一保留版本',
         rollbackCurrentTag: '当前线上',
-        precheckIdle: '尚未运行发布前检查，点击右上角「重新检查」核对链接与页面入口。',
-        readonlyNotice: '当前项目处于只读保护状态，发布与线上版本切换已禁用。',
+        precheckIdle: '尚未运行发布前检查，点击下方按钮核对全站链接与页面入口。',
+        readonlyNotice: '当前项目处于只读保护状态，构建、发布、导出与版本切换已禁用。',
         backupHintServer:
           '静态包仅含成品网页与图片（dist/）；完整备份（.tar.gz）请前往「设置 → 目录与备份」。',
         outputDirLabel: '输出目录',
+        openLocalPreview: '打开本地预览',
+        rebuildPreview: '重新生成',
+        previewReadySummary: '本地预览已就绪',
+        previewNotReadySummary: '尚未生成预览页面',
+        latestPublishedAt: '最近发布于 {time}',
+        liveUpdatedAt: '当前线上更新于 {time}',
+        versionDetails: '查看版本详情',
+        publishIdLabel: '发布编号',
+        buildIdLabel: '构建编号',
       };
+}
+
+function IconShield(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <path d="M8 1.8 13.5 4v4c0 3.2-2.3 5.4-5.5 6.2C4.8 13.4 2.5 11.2 2.5 8V4L8 1.8Z" />
+      <path d="m5.8 8.1 1.6 1.6 3-3.2" />
+    </svg>
+  );
+}
+
+function IconPlay(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <path d="M4.5 3.2 12.8 8l-8.3 4.8V3.2Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconPackage(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <path d="M8 1.8 13.5 4.8v6.4L8 14.2l-5.5-3V4.8L8 1.8Z" strokeLinejoin="round" />
+      <path d="M2.5 4.8 8 7.8l5.5-3M8 7.8v6.4" />
+    </svg>
+  );
+}
+
+function IconUndo(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <path d="M3.5 6.5h6.2a3.5 3.5 0 1 1 0 7H6.5" strokeLinecap="round" />
+      <path d="M6 4 3.5 6.5 6 9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function IconExternalLink(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="13"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      viewBox="0 0 16 16"
+      width="13"
+    >
+      <path d="M6.5 3.5h-3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3" />
+      <path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 export function PublishPanel(props: PublishPanelProps): ReactElement {
@@ -251,7 +369,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
 
   const openTarget = useCallback((kind: string, id: string): void => {
     const hash = targetHash(kind, id);
-    if (hash !== null) {
+    if (hash !== null && typeof window !== 'undefined') {
       window.location.hash = hash;
     }
   }, []);
@@ -282,7 +400,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   }, [copiedPath]);
 
   const runExport = useCallback((): void => {
-    if (exportState.status === 'running') {
+    if (props.readOnly === true || exportState.status === 'running') {
       return;
     }
     setExportState({ status: 'running' });
@@ -293,7 +411,7 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
         setExportToast(next.fileName);
       }
     });
-  }, [client, exportState.status]);
+  }, [client, exportState.status, props.readOnly]);
 
   const runCheckExport = useCallback((): void => {
     if (checkExport.status === 'running') return;
@@ -316,6 +434,9 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   }, [exportToast]);
 
   const revealPath = useCallback((path: string): void => {
+    if (typeof window === 'undefined') {
+      return;
+    }
     void window.psbDesktop?.revealInFolder(path).catch(() => undefined);
   }, []);
 
@@ -373,6 +494,9 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
   return (
     <PublishPanelView
       {...(props.pageScope === undefined ? {} : { pageScope: props.pageScope })}
+      {...(props.build === undefined ? {} : { build: props.build })}
+      {...(props.previewReady === undefined ? {} : { previewReady: props.previewReady })}
+      {...(props.previewUrl === undefined ? {} : { previewUrl: props.previewUrl })}
       buildId={props.buildId}
       siteName={props.siteName}
       locale={props.locale}
@@ -432,9 +556,15 @@ export interface PublishPanelViewProps {
   readonly exportToast: string | null;
   /** 「检查导出网站」的状态（与 zip 导出分开）。 */
   readonly checkExport: CheckExportState;
+  /** 预览构建实时状态（可选，用于在 Step 2 展示 SSE 进度与状态）。 */
+  readonly build?: BuildViewState;
+  /** 本地预览是否可打开。 */
+  readonly previewReady?: boolean;
+  /** 本地预览页面地址。 */
+  readonly previewUrl?: string;
   /** 自托管服务端模式：隐藏桌面目录动作并渲染版本回切区。 */
   readonly isServerMode?: boolean;
-  /** 只读锁激活（禁用发布与回切动作）。 */
+  /** 只读锁激活（禁用构建、发布、导出与回切动作）。 */
   readonly readOnly?: boolean;
   /** 项目根目录（用于第 3 步输出路径显示）。 */
   readonly projectRoot?: string;
@@ -471,38 +601,27 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
     props.projectRoot !== undefined && props.projectRoot.trim().length > 0
       ? `${props.projectRoot}/dist/${props.locale}`
       : `dist/${props.locale}/`;
+  const effectivePreviewUrl =
+    props.previewUrl ?? `/api/preview/${encodeURIComponent(props.locale)}/`;
+  const showPreviewCardRow =
+    props.build !== undefined || props.previewReady === true || props.previewUrl !== undefined;
 
   return (
     <>
-      <div className="psb-publish-panel" data-psb="publish-panel">
-        {readOnly ? <InlineAlert tone="warning">{stepText.readonlyNotice}</InlineAlert> : null}
-
-        <div className="psb-publish-meta">
-          <span>
-            {text.latestBuild}：<code>{props.buildId ?? text.noBuild}</code>
-          </span>
-        </div>
-
-        <section className="psb-publish-step" data-psb="publish-step-check">
-          <div className="psb-publish-step-head">
-            <h3 className="psb-publish-step-title">
-              <span aria-hidden="true" className="psb-publish-step-idx">
-                1
-              </span>
-              <span>{stepText.step1}</span>
-            </h3>
-            {running ? null : (
-              <button
-                className="psb-button psb-button--subtle psb-button--sm"
-                data-testid="publish-recheck"
-                disabled={props.precheck.status === 'loading'}
-                onClick={props.onRecheck}
-                type="button"
-              >
-                {text.recheck}
-              </button>
-            )}
+      <div className="pub-body psb-publish-panel" data-psb="publish-panel">
+        {readOnly ? (
+          <div className="pub-readonly-bar" role="status">
+            {stepText.readonlyNotice}
           </div>
+        ) : null}
+
+        <section className="pub-step-box" data-psb="publish-step-check">
+          <h3 className="pub-step-title">
+            <span aria-hidden="true" className="pub-step-idx">
+              1
+            </span>
+            <span>{stepText.step1}</span>
+          </h3>
 
           <PrecheckBlock idleText={stepText.precheckIdle} state={props.precheck} />
 
@@ -515,7 +634,7 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
                 }
                 return (
                   <div
-                    className="psb-publish-page-pending"
+                    className="pub-page-pending"
                     data-testid="publish-page-pending"
                     role="status"
                   >
@@ -525,19 +644,18 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
                         count: pageItems.length,
                       })}
                     </p>
-                    <ul className="psb-issue-list">
+                    <ul>
                       {pageItems.map((item, index) => (
                         <li key={`${item.code}:${String(index)}`}>
                           <code>{item.code}</code> <span>{item.message}</span>
                         </li>
                       ))}
                     </ul>
-                    <a
-                      className="psb-button psb-button--secondary psb-button--sm"
-                      href={`#/pages/${scope.id}`}
-                    >
-                      {text.goCheckPage}
-                    </a>
+                    <div>
+                      <a className="btn btn-sm" href={`#/pages/${scope.id}`}>
+                        {text.goCheckPage}
+                      </a>
+                    </div>
                   </div>
                 );
               })()
@@ -545,42 +663,98 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
 
           {props.precheck.status === 'ready' && props.precheck.blocking.length > 0 ? (
             <BlockingList
-              items={props.precheck.blocking}
               canReveal={props.canReveal}
-              onOpenTarget={props.onOpenTarget}
+              items={props.precheck.blocking}
               onCopyPath={props.onCopyPath}
+              onOpenTarget={props.onOpenTarget}
               onRevealPath={props.onRevealPath}
             />
           ) : null}
+
+          {running ? null : (
+            <button
+              className="btn btn-with-icon"
+              data-testid="publish-recheck"
+              disabled={props.precheck.status === 'loading'}
+              onClick={props.onRecheck}
+              type="button"
+            >
+              <IconShield />
+              <span>{text.recheck}</span>
+            </button>
+          )}
         </section>
 
-        <section className="psb-publish-step" data-psb="publish-step-release">
-          <div className="psb-publish-step-head">
-            <h3 className="psb-publish-step-title">
-              <span aria-hidden="true" className="psb-publish-step-idx">
-                2
-              </span>
-              <span>{stepText.step2}</span>
-            </h3>
-          </div>
+        <section className="pub-step-box" data-psb="publish-step-release">
+          <h3 className="pub-step-title">
+            <span aria-hidden="true" className="pub-step-idx">
+              2
+            </span>
+            <span>{stepText.step2}</span>
+          </h3>
 
-          <div className="psb-publish-actions">
+          {showPreviewCardRow ? (
+            <div className="pub-preview-row" data-psb="publish-preview-status">
+              <span>
+                {props.build?.status === 'running'
+                  ? interpolate(exportText.buildRunning, {
+                      phase: exportText.phaseLabels[props.build.phase],
+                      done: props.build.done,
+                      total: props.build.total,
+                    })
+                  : props.build?.status === 'failed'
+                    ? interpolate(exportText.buildFailedDetail, { kind: props.build.errorKind })
+                    : props.previewReady === true
+                      ? stepText.previewReadySummary
+                      : stepText.previewNotReadySummary}
+              </span>
+              <div className="pub-preview-row-actions">
+                {props.previewReady === true ? (
+                  <a
+                    className="btn btn-sm btn-with-icon"
+                    data-psb="publish-open-preview"
+                    href={effectivePreviewUrl}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    <IconExternalLink />
+                    <span>{stepText.openLocalPreview}</span>
+                  </a>
+                ) : null}
+                <button
+                  className="btn btn-sm"
+                  data-psb="publish-rebuild-preview"
+                  disabled={readOnly || props.build?.status === 'running'}
+                  onClick={props.onBuild}
+                  type="button"
+                >
+                  {stepText.rebuildPreview}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="pub-step-actions">
             <button
-              className="psb-button psb-button--primary"
+              className="btn btn-primary btn-with-icon"
               data-testid="publish-button"
               disabled={!publishable}
               onClick={props.onOpenConfirm}
               type="button"
             >
-              {props.action.status === 'running'
-                ? interpolate(text.publishing, {
-                    phase:
-                      (text.phaseLabels as Readonly<Record<string, string>>)[props.action.phase] ??
-                      props.action.phase,
-                    done: props.action.done,
-                    total: props.action.total,
-                  })
-                : text.publish}
+              <IconPlay />
+              <span>
+                {props.action.status === 'running'
+                  ? interpolate(text.publishing, {
+                      phase:
+                        (text.phaseLabels as Readonly<Record<string, string>>)[
+                          props.action.phase
+                        ] ?? props.action.phase,
+                      done: props.action.done,
+                      total: props.action.total,
+                    })
+                  : text.publish}
+              </span>
             </button>
           </div>
 
@@ -589,18 +763,85 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
           {props.action.status === 'failed' ? (
             <div data-testid="publish-failure">
               <InlineAlert
-                tone="danger"
                 title={failureText(props.action.errorKind, props.action.reason)}
+                tone="danger"
               />
             </div>
           ) : null}
 
-          <RecordBlock state={props.record} hideFacts={props.action.status === 'done'} />
+          <RecordBlock
+            hideFacts={props.action.status === 'done'}
+            state={props.record}
+            stepText={stepText}
+          />
+        </section>
+
+        <section className="pub-step-box" data-psb="publish-step-export">
+          <h3 className="pub-step-title">
+            <span aria-hidden="true" className="pub-step-idx">
+              3
+            </span>
+            <span>{stepText.step3}</span>
+          </h3>
+
+          <p className="pub-muted-note">
+            {stepText.outputDirLabel}：<code>{outputPathDisplay}</code>
+          </p>
+
+          <div className="pub-step-actions">
+            <button
+              className="btn btn-sm btn-with-icon"
+              data-testid="check-export-site"
+              disabled={running || props.checkExport.status === 'running'}
+              onClick={props.onCheckExport}
+              type="button"
+            >
+              {props.checkExport.status === 'running' ? text.checkingExport : text.checkExport}
+            </button>
+            <button
+              className="btn btn-sm btn-with-icon"
+              data-psb="export-zip"
+              data-testid="export-zip"
+              disabled={readOnly || running || props.exportState.status === 'running'}
+              onClick={props.onExport}
+              type="button"
+            >
+              <IconPackage />
+              {props.exportState.status === 'running' ? exportText.exporting : exportText.exportZip}
+            </button>
+            {props.canReveal ? (
+              <button
+                className="btn btn-sm btn-with-icon"
+                data-psb="publish-reveal-dist"
+                onClick={() => {
+                  props.onRevealPath(`dist/${props.locale}`);
+                }}
+                type="button"
+              >
+                <IconFolder size={13} />
+                <span>{text.revealFolder}</span>
+              </button>
+            ) : null}
+          </div>
+
+          {props.isServerMode === true ? (
+            <p className="pub-muted-note">{stepText.backupHintServer}</p>
+          ) : null}
+
+          <ExportResult
+            canReveal={props.canReveal}
+            onBuild={props.onBuild}
+            onRevealPath={props.onRevealPath}
+            state={props.exportState}
+          />
+
+          <CheckExportResult onBuild={props.onBuild} state={props.checkExport} />
 
           {props.isServerMode === true ? (
             <RollbackPanel
               actionLabel={stepText.rollbackActionLabel}
               currentTag={stepText.rollbackCurrentTag}
+              liveUpdatedTemplate={stepText.liveUpdatedAt}
               onOpenRollback={(targetId) => {
                 props.onOpenRollbackConfirm?.(targetId);
               }}
@@ -612,70 +853,8 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
               rollback={rollbackState}
             />
           ) : null}
-        </section>
 
-        <section className="psb-publish-step" data-psb="publish-step-export">
-          <div className="psb-publish-step-head">
-            <h3 className="psb-publish-step-title">
-              <span aria-hidden="true" className="psb-publish-step-idx">
-                3
-              </span>
-              <span>{stepText.step3}</span>
-            </h3>
-          </div>
-
-          <p className="psb-publish-note">
-            {stepText.outputDirLabel}：<code>{outputPathDisplay}</code>
-          </p>
-
-          <div className="psb-publish-actions">
-            <button
-              className="psb-button psb-button--secondary"
-              data-testid="check-export-site"
-              disabled={running || props.checkExport.status === 'running'}
-              onClick={props.onCheckExport}
-              type="button"
-            >
-              {props.checkExport.status === 'running' ? text.checkingExport : text.checkExport}
-            </button>
-            <button
-              className="psb-button psb-button--secondary"
-              data-psb="export-zip"
-              data-testid="export-zip"
-              disabled={running || props.exportState.status === 'running'}
-              onClick={props.onExport}
-              type="button"
-            >
-              {props.exportState.status === 'running' ? exportText.exporting : exportText.exportZip}
-            </button>
-            {props.canReveal ? (
-              <button
-                className="psb-button psb-button--ghost psb-button--sm"
-                data-psb="publish-reveal-dist"
-                onClick={() => {
-                  props.onRevealPath(`dist/${props.locale}`);
-                }}
-                type="button"
-              >
-                {text.revealFolder}
-              </button>
-            ) : null}
-          </div>
-
-          {props.isServerMode === true ? (
-            <p className="psb-publish-note">{stepText.backupHintServer}</p>
-          ) : null}
-
-          <ExportResult
-            state={props.exportState}
-            canReveal={props.canReveal}
-            onBuild={props.onBuild}
-            onRevealPath={props.onRevealPath}
-          />
-
-          <CheckExportResult state={props.checkExport} onBuild={props.onBuild} />
-
-          <details aria-label={text.nextHeading} className="psb-publish-next" open>
+          <details aria-label={text.nextHeading} className="pub-details">
             <summary>{text.nextHeading}</summary>
             <ol>
               {text.nextItems.map((item) => (
@@ -703,41 +882,41 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
       />
 
       <ConfirmDialog
-        open={props.confirmOpen}
-        title={text.confirmTitle}
-        message={text.confirmIntro}
-        confirmLabel={text.confirmPublish}
         cancelLabel={text.confirmCancel}
         confirmDisabled={!publishable}
+        confirmLabel={text.confirmPublish}
+        message={text.confirmIntro}
         onCancel={props.onCancelConfirm}
         onConfirm={props.onConfirmPublish}
+        open={props.confirmOpen}
+        title={text.confirmTitle}
       >
         <PublishConfirmContent
-          siteName={props.siteName}
           locale={props.locale}
           record={props.record}
+          siteName={props.siteName}
         />
       </ConfirmDialog>
 
       {props.isServerMode === true ? (
         <ConfirmDialog
-          open={props.rollbackConfirmOpen === true}
-          title={text.rollbackConfirmTitle}
+          cancelLabel={text.rollbackCancel}
+          confirmLabel={text.rollbackConfirmYes}
           message={
             props.selectedRollbackTarget !== undefined
               ? `${text.rollbackConfirmMessage} (${stepText.rollbackTargetLabel}: ${props.selectedRollbackTarget})`
               : text.rollbackConfirmMessage
           }
-          confirmLabel={text.rollbackConfirmYes}
-          cancelLabel={text.rollbackCancel}
-          pending={rollbackRunning}
-          pendingLabel={text.rollbackRunning}
           onCancel={() => {
             props.onCancelRollbackConfirm?.();
           }}
           onConfirm={() => {
             props.onConfirmRollback?.();
           }}
+          open={props.rollbackConfirmOpen === true}
+          pending={rollbackRunning}
+          pendingLabel={text.rollbackRunning}
+          title={text.rollbackConfirmTitle}
         />
       ) : null}
     </>
@@ -753,6 +932,7 @@ function RollbackPanel(props: {
   readonly actionLabel: string;
   readonly pickLabel: string;
   readonly currentTag: string;
+  readonly liveUpdatedTemplate: string;
   readonly onOpenRollback: (targetPublishId?: string) => void;
 }): ReactElement {
   const text = messages.publish;
@@ -763,12 +943,6 @@ function RollbackPanel(props: {
       ? rollbackResult.publishId
       : (props.releases?.currentPublishId ??
         (props.record.status === 'ready' ? props.record.record.publishId : null));
-  const previousPublishId =
-    rollbackResult !== null
-      ? rollbackResult.previousPublishId
-      : props.record.status === 'ready'
-        ? props.record.record.previousPublishId
-        : null;
   const publishedAt =
     rollbackResult !== null
       ? rollbackResult.rolledBackAt
@@ -790,14 +964,14 @@ function RollbackPanel(props: {
         : [];
 
   return (
-    <div className="psb-publish-rollback" data-psb="publish-rollback-panel">
-      <div className="psb-publish-rollback-head">
+    <div className="pub-rollback-section" data-psb="publish-rollback-panel">
+      <div className="pub-rollback-head">
         <div>
-          <h4 className="psb-publish-rollback-title">{text.rollbackHeading}</h4>
-          <p className="psb-publish-note">{text.rollbackDescription}</p>
+          <h4 className="pub-rollback-title">{text.rollbackHeading}</h4>
+          <p className="pub-muted-note">{text.rollbackDescription}</p>
         </div>
         <button
-          className="psb-button psb-button--secondary psb-button--sm"
+          className="btn btn-sm btn-with-icon"
           data-psb="publish-rollback-btn"
           data-testid="publish-rollback-btn"
           disabled={props.readOnly || props.publishRunning || rollbackRunning}
@@ -806,29 +980,19 @@ function RollbackPanel(props: {
           }}
           type="button"
         >
-          {rollbackRunning ? text.rollbackRunning : props.actionLabel}
+          <IconUndo />
+          <span>{rollbackRunning ? text.rollbackRunning : props.actionLabel}</span>
         </button>
       </div>
 
-      {livePublishId === null ? null : (
-        <dl className="psb-publish-facts">
-          <dt>{text.publishIdLabel}</dt>
-          <dd>
-            <code>{livePublishId}</code>
-          </dd>
-          {publishedAt === null ? null : (
-            <>
-              <dt>{text.publishedAtLabel}</dt>
-              <dd>{publishedAt}</dd>
-            </>
-          )}
-          <dt>{text.previousLabel}</dt>
-          <dd>{previousPublishId ?? text.previousNone}</dd>
-        </dl>
+      {publishedAt === null ? null : (
+        <p className="pub-muted-note num">
+          {interpolate(props.liveUpdatedTemplate, { time: formatPublishTime(publishedAt) })}
+        </p>
       )}
 
       {rollbackResult !== null ? (
-        <div className="psb-publish-rollback-done" data-psb="publish-rollback-result" role="status">
+        <div data-psb="publish-rollback-result" role="status">
           <InlineAlert tone="success">
             {interpolate(text.rollbackSuccess, { publishId: rollbackResult.publishId })}
           </InlineAlert>
@@ -836,8 +1000,8 @@ function RollbackPanel(props: {
       ) : null}
 
       {retainedEntries.length > 0 ? (
-        <div className="psb-publish-rollback-list-wrap">
-          <p className="psb-publish-note" data-psb="publish-retained-releases">
+        <div className="pub-record-summary">
+          <p className="pub-muted-note" data-psb="publish-retained-releases">
             {interpolate(text.retainedReleases, {
               count: retainedEntries.length,
             })}
@@ -846,20 +1010,20 @@ function RollbackPanel(props: {
             {retainedEntries.map((entry) => {
               const isLive = entry.publishId === livePublishId;
               return (
-                <li className="psb-rollback-release-item" key={entry.publishId}>
-                  <div className="psb-rollback-release-meta">
-                    <code>{entry.publishId}</code>
+                <li className="pub-release-row" key={entry.publishId}>
+                  <div className="pub-release-meta">
                     {entry.publishedAt === undefined ? null : (
-                      <span className="psb-rollback-release-time">
-                        {entry.publishedAt.slice(0, 19).replace('T', ' ')}
+                      <span className="pub-release-time">
+                        {formatPublishTime(entry.publishedAt)}
                       </span>
                     )}
+                    <code className="pub-release-id">{entry.publishId}</code>
                   </div>
                   {isLive ? (
-                    <Badge tone="info">{props.currentTag}</Badge>
+                    <span className="pub-live-pill">{props.currentTag}</span>
                   ) : (
                     <button
-                      className="psb-button psb-button--subtle psb-button--sm"
+                      className="btn btn-sm"
                       data-psb="publish-rollback-target"
                       disabled={props.readOnly || props.publishRunning || rollbackRunning}
                       onClick={() => {
@@ -901,13 +1065,9 @@ function ExportResult(props: {
       return null;
     case 'dist-missing':
       return (
-        <div className="psb-publish-export-issue" data-testid="export-dist-missing">
+        <div className="pub-export-issue" data-testid="export-dist-missing">
           <InlineAlert tone="warning">{text.exportNeedBuild}</InlineAlert>
-          <button
-            className="psb-button psb-button--secondary"
-            onClick={props.onBuild}
-            type="button"
-          >
+          <button className="btn btn-sm" onClick={props.onBuild} type="button">
             {text.build}
           </button>
         </div>
@@ -926,16 +1086,17 @@ function ExportResult(props: {
       }
       const { outPath } = props.state;
       return (
-        <div className="psb-publish-export" data-testid="export-success">
+        <div className="pub-step-actions" data-testid="export-success">
           <button
-            className="psb-button psb-button--secondary"
+            className="btn btn-sm btn-with-icon"
             data-psb="export-reveal"
             onClick={() => {
               props.onRevealPath(outPath);
             }}
             type="button"
           >
-            {messages.publish.revealFolder}
+            <IconFolder size={13} />
+            <span>{messages.publish.revealFolder}</span>
           </button>
         </div>
       );
@@ -955,13 +1116,9 @@ function CheckExportResult(props: {
       return null;
     case 'dist-missing':
       return (
-        <div className="psb-publish-export-issue" data-testid="check-export-need-build">
+        <div className="pub-export-issue" data-testid="check-export-need-build">
           <InlineAlert tone="warning">{text.checkExportNeedBuild}</InlineAlert>
-          <button
-            className="psb-button psb-button--secondary"
-            onClick={props.onBuild}
-            type="button"
-          >
+          <button className="btn btn-sm" onClick={props.onBuild} type="button">
             {messages.preview.build}
           </button>
         </div>
@@ -977,14 +1134,14 @@ function CheckExportResult(props: {
     case 'done': {
       const { value } = props.state;
       return (
-        <section className="psb-publish-export-check" data-testid="check-export-result">
-          <h3>
+        <section className="pub-export-check" data-testid="check-export-result">
+          <h4>
             {value.status === 'ok'
               ? text.checkExportOk
               : value.status === 'stale' || value.status === 'incomplete'
                 ? text.checkExportStale
                 : interpolate(text.checkExportIssues, { count: String(value.counts.problems) })}
-          </h3>
+          </h4>
           {value.artifacts.map((artifact) => (
             <p key={artifact.dir}>
               {interpolate(text.checkExportArtifact, {
@@ -1029,31 +1186,43 @@ function PrecheckBlock(props: { state: PrecheckState; idleText: string }): React
   switch (props.state.status) {
     case 'idle':
       return (
-        <div data-psb="publish-precheck-idle">
-          <InlineAlert tone="info">{props.idleText}</InlineAlert>
-        </div>
+        <p className="pub-status-line" data-psb="publish-precheck-idle" role="status">
+          {props.idleText}
+        </p>
       );
     case 'loading':
-      return <InlineAlert tone="info">{text.precheckRunning}</InlineAlert>;
+      return (
+        <p className="pub-status-line" role="status">
+          {text.precheckRunning}
+        </p>
+      );
     case 'failed':
       return (
-        <InlineAlert tone="danger">
+        <p className="pub-status-line" data-tone="danger" role="alert">
           {interpolate(text.precheckFailed, { kind: props.state.errorKind })}
-        </InlineAlert>
+        </p>
       );
-    case 'ready':
+    case 'ready': {
+      const blocked = props.state.blocking.length > 0;
       return (
-        <div data-testid="publish-precheck">
-          <InlineAlert tone={props.state.blocking.length > 0 ? 'danger' : 'success'}>
-            {props.state.blocking.length > 0
+        <p
+          className="pub-status-line"
+          data-testid="publish-precheck"
+          data-tone={blocked ? 'danger' : 'ok'}
+          role={blocked ? 'alert' : 'status'}
+        >
+          <span>{blocked ? '!' : '✓'}</span>
+          <span>
+            {blocked
               ? interpolate(text.precheckBlocked, {
                   errors: props.state.errors,
                   warnings: props.state.warnings,
                 })
               : interpolate(text.precheckOk, { warnings: props.state.warnings })}
-          </InlineAlert>
-        </div>
+          </span>
+        </p>
       );
+    }
   }
 }
 
@@ -1066,25 +1235,25 @@ function BlockingList(props: {
 }): ReactElement {
   const text = messages.publish;
   return (
-    <div className="psb-publish-blockers">
-      <p className="psb-publish-blockers-heading">
+    <div className="pub-record-summary">
+      <p className="pub-muted-note">
         {interpolate(text.blockingHeading, { count: props.items.length })}
       </p>
-      <ul data-testid="publish-blocking-list">
+      <ul className="pub-issues-list" data-testid="publish-blocking-list">
         {props.items.map((item) => {
           const hash = targetHash(item.targetKind, item.targetId);
           const filePath = filePathForTarget(item.targetKind, item.targetId, item.evidencePath);
           return (
-            <li className="psb-publish-blocker" key={`${item.code}:${item.target}`}>
-              <div className="psb-publish-blocker-main">
+            <li className="pub-issue-card" key={`${item.code}:${item.target}`}>
+              <p className="pub-issue-msg">{item.message}</p>
+              <div className="pub-issue-meta">
                 <code>{item.code}</code>
-                <span className="psb-publish-blocker-target">{item.target}</span>
-                <p>{item.message}</p>
+                <span>{item.target}</span>
               </div>
-              <div className="psb-publish-blocker-actions">
+              <div className="pub-issue-actions">
                 {hash === null ? null : (
                   <button
-                    className="psb-button psb-button--secondary"
+                    className="btn btn-sm"
                     onClick={() => {
                       props.onOpenTarget(item.targetKind, item.targetId);
                     }}
@@ -1096,7 +1265,7 @@ function BlockingList(props: {
                 {filePath === null ? null : (
                   <>
                     <button
-                      className="psb-button psb-button--secondary"
+                      className="btn btn-sm"
                       onClick={() => {
                         props.onCopyPath(filePath);
                       }}
@@ -1106,7 +1275,7 @@ function BlockingList(props: {
                     </button>
                     {props.canReveal ? (
                       <button
-                        className="psb-button psb-button--secondary"
+                        className="btn btn-sm"
                         onClick={() => {
                           props.onRevealPath(filePath);
                         }}
@@ -1133,8 +1302,8 @@ function PublishProgress(props: {
   const { phase, done, total } = props.action;
   const label = (text.phaseLabels as Readonly<Record<string, string>>)[phase] ?? phase;
   return (
-    <div className="psb-publish-progress" data-testid="publish-progress">
-      <div className="psb-publish-progress-head">
+    <div className="pub-progress" data-testid="publish-progress">
+      <div className="pub-progress-head">
         <span>{interpolate(text.publishing, { phase: label, done, total })}</span>
         <span>{total > 0 ? `${done}/${total}` : '—'}</span>
       </div>
@@ -1146,16 +1315,15 @@ function PublishProgress(props: {
 
 function SuccessCard(props: PublishPanelViewProps): ReactElement {
   const text = messages.publish;
+  const stepText = publishStepText();
   const output = `dist/${props.locale}/`;
   return (
-    <div className="psb-publish-success" data-testid="publish-success">
-      <div className="psb-publish-success-head">
-        <Badge tone="success">{text.successTitle}</Badge>
-        <p>{text.successHint}</p>
-      </div>
+    <div className="pub-success-box" data-testid="publish-success">
+      <p className="pub-success-title">{text.successTitle}</p>
+      <p className="pub-success-hint">{text.successHint}</p>
       {props.record.status === 'ready' ? (
-        <dl className="psb-publish-facts">
-          <dt>{text.publishIdLabel}</dt>
+        <dl className="pub-facts">
+          <dt>{stepText.publishIdLabel}</dt>
           <dd>
             <code>{props.record.record.publishId}</code>
           </dd>
@@ -1169,36 +1337,43 @@ function SuccessCard(props: PublishPanelViewProps): ReactElement {
           </dd>
         </dl>
       ) : (
-        <p>
+        <p className="pub-muted-note">
           {text.confirmOutput}：<code>{output}</code>
         </p>
       )}
       {props.canReveal ? (
-        <button
-          className="psb-button psb-button--secondary"
-          onClick={() => {
-            props.onRevealPath(`dist/${props.locale}`);
-          }}
-          type="button"
-        >
-          {text.revealFolder}
-        </button>
+        <div>
+          <button
+            className="btn btn-sm btn-with-icon"
+            onClick={() => {
+              props.onRevealPath(`dist/${props.locale}`);
+            }}
+            type="button"
+          >
+            <IconFolder size={13} />
+            <span>{text.revealFolder}</span>
+          </button>
+        </div>
       ) : null}
     </div>
   );
 }
 
-function RecordBlock(props: { state: RecordState; hideFacts: boolean }): ReactElement | null {
+function RecordBlock(props: {
+  state: RecordState;
+  hideFacts: boolean;
+  stepText: ReturnType<typeof publishStepText>;
+}): ReactElement | null {
   const text = messages.publish;
   switch (props.state.status) {
     case 'idle':
     case 'loading':
-      return <p className="psb-publish-note">{text.recordLoading}</p>;
+      return <p className="pub-muted-note">{text.recordLoading}</p>;
     case 'missing':
-      return <p className="psb-publish-note">{text.recordNone}</p>;
+      return <p className="pub-muted-note">{text.recordNone}</p>;
     case 'failed':
       return (
-        <p className="psb-publish-note" role="alert">
+        <p className="pub-muted-note" role="alert">
           {interpolate(text.recordFailed, { kind: props.state.errorKind })}
         </p>
       );
@@ -1209,32 +1384,39 @@ function RecordBlock(props: { state: RecordState; hideFacts: boolean }): ReactEl
         return null;
       }
       return (
-        <div className="psb-publish-record" data-testid="publish-record">
+        <div className="pub-record-summary" data-testid="publish-record">
           {props.hideFacts ? null : (
             <>
-              <h3>{text.recordHeading}</h3>
-              <dl className="psb-publish-facts">
-                <dt>{text.publishIdLabel}</dt>
-                <dd>
-                  <code>{record.publishId}</code>
-                </dd>
-                <dt>{text.buildIdLabel}</dt>
-                <dd>
-                  <code>{record.buildId}</code>
-                </dd>
-                <dt>{text.previousLabel}</dt>
-                <dd>{record.previousPublishId ?? text.previousNone}</dd>
-                <dt>{text.publishedAtLabel}</dt>
-                <dd>{record.publishedAt}</dd>
-              </dl>
+              <p className="pub-muted-note num">
+                {interpolate(props.stepText.latestPublishedAt, {
+                  time: formatPublishTime(record.publishedAt),
+                })}
+              </p>
+              <details className="pub-details" data-testid="publish-record-details">
+                <summary>{props.stepText.versionDetails}</summary>
+                <dl className="pub-facts">
+                  <dt>{props.stepText.publishIdLabel}</dt>
+                  <dd>
+                    <code>{record.publishId}</code>
+                  </dd>
+                  <dt>{props.stepText.buildIdLabel}</dt>
+                  <dd>
+                    <code>{record.buildId}</code>
+                  </dd>
+                  <dt>{text.previousLabel}</dt>
+                  <dd>{record.previousPublishId ?? text.previousNone}</dd>
+                  <dt>{text.publishedAtLabel}</dt>
+                  <dd>{record.publishedAt}</dd>
+                </dl>
+              </details>
             </>
           )}
           {record.excluded.length > 0 ? (
             <div>
-              <p className="psb-publish-note">
+              <p className="pub-muted-note">
                 {interpolate(text.excludedHeading, { count: record.excluded.length })}
               </p>
-              <ul data-testid="publish-excluded-list">
+              <ul className="pub-record-list" data-testid="publish-excluded-list">
                 {record.excluded.map((item) => (
                   <li key={`${item.kind}:${item.id}`}>
                     {item.kind}:{item.id}
@@ -1245,10 +1427,10 @@ function RecordBlock(props: { state: RecordState; hideFacts: boolean }): ReactEl
           ) : null}
           {record.blocking.length > 0 ? (
             <div>
-              <p className="psb-publish-note">
+              <p className="pub-muted-note">
                 {interpolate(text.blockingArchiveHeading, { count: record.blocking.length })}
               </p>
-              <ul data-testid="publish-blocking-archive">
+              <ul className="pub-record-list" data-testid="publish-blocking-archive">
                 {record.blocking.map((item) => (
                   <li key={`${item.target}:${item.pageId}`}>
                     <code>{item.code}</code> {item.target}:{item.pageId} →{' '}
@@ -1284,8 +1466,8 @@ export function PublishConfirmContent(props: PublishConfirmContentProps): ReactE
         ? text.confirmFirst
         : text.confirmUnknown;
   return (
-    <div className="psb-publish-confirm">
-      <dl className="psb-publish-facts">
+    <div className="pub-confirm">
+      <dl className="pub-facts">
         <dt>{text.confirmSite}</dt>
         <dd>{site}</dd>
         <dt>{text.confirmOutput}</dt>

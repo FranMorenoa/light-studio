@@ -228,6 +228,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '设置', exact: true })
     .click();
+  await studio.locator('[data-psb="settings-tab-agent"]').click();
   const instructions = studio.getByTestId('settings-ai-instructions');
   await expect(instructions).toBeVisible({ timeout: 30_000 });
   await expect(instructions).toContainText(siteRoot);
@@ -240,14 +241,14 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   await studio.getByTestId('settings-ai-copy').click();
   await expect(studio.getByTestId('settings-ai-copy-result')).toContainText('已复制');
 
-  // 真实窗口操作：改标题并保存。
+  // 真实窗口操作：点「页面」直接进首页全屏编辑器，改标题并保存。
   await studio
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '页面' })
     .click();
-  await studio.getByRole('link', { name: '首页', exact: true }).click();
+  await studio.locator('[data-psb="editor-right-tab-page"]').click();
   await studio.locator('#page-editor-title').fill('打包态站点');
-  await studio.getByRole('button', { name: '保存', exact: true }).click();
+  await studio.locator('[data-psb="save-page"]').click();
   await expect(studio.getByText(/^已保存/u)).toBeVisible({ timeout: 30_000 });
 
   const rawSourceLocale = (project['site'] as Record<string, unknown> | undefined)?.[
@@ -278,7 +279,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   const page2 = await app2.firstWindow({ timeout: 120_000 });
   await expect(page2).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
   await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
-  await page2.getByRole('link', { name: '打包态站点', exact: true }).click();
+  await page2.locator('[data-psb="editor-right-tab-page"]').click();
   await expect(page2.locator('#page-editor-title')).toHaveValue('打包态站点');
 
   handoffSiteRoot = siteRoot;
@@ -359,11 +360,11 @@ test('桌面关闭后外部 psb.cmd 接手：check → 建合集 → 随包 Git 
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '合集管理' })
     .click();
-  await expect(page.getByRole('list', { name: '合集树' })).toContainText('未命名合集', {
+  await expect(page.getByRole('tree', { name: '合集树' })).toContainText('未命名合集', {
     timeout: 30_000,
   });
   await page.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
-  await page.getByRole('link', { name: '打包态站点', exact: true }).click();
+  await page.locator('[data-psb="editor-right-tab-page"]').click();
   await expect(page.locator('#page-editor-title')).toHaveValue('打包态站点');
 });
 

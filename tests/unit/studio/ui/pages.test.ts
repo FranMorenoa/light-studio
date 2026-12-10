@@ -33,7 +33,6 @@ import type {
   PageSummaryView,
   ProjectView,
   SiteView,
-  WorkSummaryView,
 } from '../../../../apps/studio/src/ui/data/types.js';
 
 const SITE: SiteView = {
@@ -73,28 +72,48 @@ function renderWithImages(component: React.ReactElement): string {
 }
 
 describe('ProjectOverviewPage', () => {
-  it('展示名称、作者与双语，不在概览卡片泄露技术版本号或风格代号', () => {
+  it('展示站点名称与 1:1 双栏骨架，不在概览泄露技术版本号或风格代号', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
+    expect(html).toContain('class="overview-wrap"');
+    expect(html).toContain('data-psb="overview-page"');
+    expect(html).toContain('data-right-collapsed="false"');
+    expect(html).toContain('class="overview-left"');
+    expect(html).toContain('data-psb="overview-changelog-pane"');
+    expect(html).toContain('class="overview-right"');
     expect(html).toContain('临水映像');
-    expect(html).toContain('林晚');
-    expect(html).toContain('zh-CN + en');
+    expect(html).toContain('data-psb="overview-import"');
+    expect(html).toContain('data-psb="overview-edit"');
+    expect(html).toContain('data-psb="overview-toggle-changelog"');
     expect(html).not.toContain('data-schema-version');
     expect(html).not.toContain('data-preset');
     expect(html).not.toContain('>v1<');
     expect(html).not.toContain('editorial-black');
   });
 
-  it('四项指标卡展示内容计数，并保留「内容计数」可访问标题', () => {
+  it('四格 stat-strip 展示真实内容计数', () => {
     const html = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
-    expect(html).toContain(messages.overview.countsHeading);
-    // 四项指标：页面 3 / 作品 2 / 合集 1 / 素材 12
-    expect(html.split('data-psb="metric-card"').length - 1).toBe(4);
-    expect(html).toContain(`${messages.overview.countsLabels.works}</span>`);
-    expect(html).toContain('>2</strong>');
-    expect(html).toContain('>12</strong>');
+    expect(html).toContain('class="stat-strip"');
+    // 四格统计：页面 3 / 作品 2 / 合集 1 / 照片 12
+    expect(html.match(/class="stat-cell"/gu)).toHaveLength(4);
+    expect(html).toContain('data-psb="overview-stat-pages"');
+    expect(html).toContain(
+      '<span class="stat-label">页面</span><span class="stat-num num">3</span>',
+    );
+    expect(html).toContain('data-psb="overview-stat-works"');
+    expect(html).toContain(
+      '<span class="stat-label">作品</span><span class="stat-num num">2</span>',
+    );
+    expect(html).toContain('data-psb="overview-stat-collections"');
+    expect(html).toContain(
+      '<span class="stat-label">合集</span><span class="stat-num num">1</span>',
+    );
+    expect(html).toContain('data-psb="overview-stat-photos"');
+    expect(html).toContain(
+      '<span class="stat-label">照片</span><span class="stat-num num">12</span>',
+    );
   });
 
-  it('最近素材：11 份以内逐条显示标题；没有素材时给出导入引导', () => {
+  it('最近照片：12 份以内接触印样逐张带标题占位与图片加载通道；没有照片时给出导入引导', () => {
     const assets: readonly AssetSummaryView[] = [
       {
         id: '01JCQK5M7N9P2R4T6V8W0X8A',
@@ -113,41 +132,67 @@ describe('ProjectOverviewPage', () => {
         assets,
       }),
     );
-    expect(withAssets).toContain(messages.overview.recentHeading);
-    expect(withAssets).toContain('巷口');
-    expect(withAssets).toContain('psb-overview-recent-item');
+    expect(withAssets).toContain('最近照片');
+    expect(withAssets).toContain('data-psb="overview-viewall"');
+    expect(withAssets).toContain('class="photo-contact-sheet"');
+    expect(withAssets).toContain('data-psb="overview-contact-sheet"');
+    expect(withAssets).toContain('data-psb="overview-sheet-tile"');
+    expect(withAssets).toContain('title="巷口"');
+    expect(withAssets).toContain('aria-label="预览 巷口"');
+    expect(withAssets).toContain('sheet-tile-placeholder');
 
     const empty = render(createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS }));
-    expect(empty).toContain(messages.overview.recentEmptyTitle);
-    expect(empty).not.toContain('psb-overview-recent-item');
+    expect(empty).toContain('data-psb="overview-empty"');
+    expect(empty).toContain('还没有照片');
+    expect(empty).toContain('data-psb="overview-empty-import"');
+    expect(empty).not.toContain('overview-contact-sheet');
   });
 
-  it('待办卡只列有计数的作品状态，全部干净时给「没有待办」', () => {
-    const works: readonly WorkSummaryView[] = [
-      { id: 'w1', kind: 'single', title: '巷口', badge: 'dirty', coverAssetId: null },
-      { id: 'w2', kind: 'series', title: '潮汐之间', badge: 'stale', coverAssetId: null },
-      { id: 'w3', kind: 'single', title: '窗', badge: 'idle', coverAssetId: null },
-    ];
-    const html = render(
-      createElement(ProjectOverviewPage, { project: PROJECT, counts: COUNTS, works }),
-    );
-    expect(html).toContain(messages.overview.todoHeading);
-    expect(html).toContain(messages.overview.todoDirty);
-    expect(html).toContain(messages.overview.todoStale);
-    expect(html).not.toContain(messages.overview.todoFailed);
-    expect(html).toContain(interpolate(messages.overview.todoCount, { count: 1 }));
-
-    const clean = render(
+  it('右栏最近改动区分加载中、失败与空状态；接触印样最多展示 12 张并兼容视频条目', () => {
+    const manyAssets: readonly AssetSummaryView[] = Array.from({ length: 14 }, (_, idx) => ({
+      id: `01JCQK5M7N9P2R4T6V8W0X${String(idx).padStart(2, '0')}`,
+      path: idx === 0 ? 'assets/originals/clip.mp4' : `assets/originals/p${idx}.png`,
+      mime: idx === 0 ? 'video/mp4' : 'image/png',
+      width: 1200,
+      height: 800,
+      sha256: String(idx).padStart(8, '0'),
+      title: `样张 ${idx + 1}`,
+    }));
+    const cappedHtml = renderWithImages(
       createElement(ProjectOverviewPage, {
         project: PROJECT,
         counts: COUNTS,
-        works: [{ id: 'w3', kind: 'single', title: '窗', badge: 'idle', coverAssetId: null }],
+        assets: manyAssets,
+        timeline: { status: 'loading' },
       }),
     );
-    expect(clean).toContain(messages.overview.todoNone);
+    expect(cappedHtml.match(/data-psb="overview-sheet-tile"/gu)).toHaveLength(12);
+    expect(cappedHtml).toContain('▶');
+    expect(cappedHtml).toContain('样张 12');
+    expect(cappedHtml).not.toContain('样张 13');
+    expect(cappedHtml).toContain('正在读取最近改动…');
+
+    const errorHtml = render(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        timeline: { status: 'error' },
+      }),
+    );
+    expect(errorHtml).toContain('暂时无法读取最近改动');
+    expect(errorHtml).toContain('role="alert"');
+
+    const emptyCommitHtml = render(
+      createElement(ProjectOverviewPage, {
+        project: PROJECT,
+        counts: COUNTS,
+        timeline: { status: 'ready', commits: [] },
+      }),
+    );
+    expect(emptyCommitHtml).toContain('还没有改动记录');
   });
 
-  it('四项指标卡为可点击导航链接；server 模式隐藏桌面目录打开入口并展示自托管快捷入口', () => {
+  it('四格计数条为可点击导航链接，右栏时间线清洗哈希与 CLI 命令', () => {
     const html = render(
       createElement(
         RuntimeProvider,
@@ -184,15 +229,17 @@ describe('ProjectOverviewPage', () => {
       ),
     );
     expect(html).toContain('href="#/pages"');
-    expect(html).toContain('href="#/works"');
+    expect(html).toContain('href="#/media"');
     expect(html).toContain('href="#/collections"');
-    expect(html).toContain('href="#/library"');
+    expect(html).toContain('href="#/media?tab=library"');
     expect(html).toContain('href="#/import"');
-    expect(html).toContain('href="#/preview"');
     expect(html).not.toContain('data-psb="overview-reveal-folder"');
     // 提交摘要转为干净的自然语言，不粘连短哈希也不露出原始 CLI 命令
+    expect(html).toContain('data-psb="overview-timeline"');
     expect(html).toContain('保存「潮汐之间」的封面');
     expect(html).toContain('导入 12 张照片');
+    expect(html).toContain('2026-10-18 21:30');
+    expect(html).toContain('林晚');
     expect(html).not.toContain('a1b2c3d');
     expect(html).not.toContain('psb import');
     expect(formatCommitSummary('deadbeef · feat(page): 更新首页标题')).toBe('更新首页标题');
@@ -208,7 +255,7 @@ describe('WorksPage', () => {
     expect(html).toContain(messages.works.emptyDescription);
   });
 
-  it('有作品时显示标题、单图/组照与状态徽标文案（组照成员数异步补齐前先显示「组照」）', () => {
+  it('有作品时显示标题、单图/组照与引用状态胶囊文案（组照成员数异步补齐前先显示「组照」）', () => {
     const client = createClientFixture();
     return client.state().then((state) => {
       if (!state.ok) {
@@ -218,10 +265,14 @@ describe('WorksPage', () => {
       const html = renderWithImages(
         createElement(WorksPage, { client, works, total: state.value.counts.works }),
       );
+      expect(html).toContain('data-psb="works-gallery"');
+      expect(html.match(/data-psb="works-card"/gu)).toHaveLength(works.length);
       expect(html).toContain('潮汐之间');
       expect(html).toContain('巷口');
       expect(html).toContain(messages.works.kindSeries);
-      expect(html).toContain(messages.works.badges.dirty);
+      expect(html).toContain(messages.works.kindSingle);
+      expect(html).toContain('未入页面');
+      expect(html).toContain('data-psb="work-card-edit"');
     });
   });
 
@@ -676,7 +727,7 @@ describe('PagesPage 设为首页入口判据（ADR-0086 / D-242）', () => {
 });
 
 describe('SettingsPage', () => {
-  it('两栏：站点信息 + 可编辑 basePath + 吸底保存 + 版式卡区域', () => {
+  it('两栏：settings-layout + settings-nav + 吸顶 settings-save-bar + 表单验证 + 板块风格区', () => {
     const html = render(
       createElement(SettingsPage, {
         site: SITE,
@@ -685,17 +736,39 @@ describe('SettingsPage', () => {
       }),
     );
     expect(html).toContain('data-psb="settings-page"');
-    expect(html).toContain('data-psb="settings-grid"');
+    expect(html).toContain('class="settings-layout"');
+    expect(html).toContain('class="settings-nav"');
+    expect(html).toContain('id="settings-nav"');
     expect(html).toContain(messages.settings.siteCardTitle);
-    expect(html).toContain(messages.templates.heading);
+    expect(html).toContain('data-psb="blocks-style-section"');
+    expect(html).toContain('板块与风格');
+    expect(html).toContain('editorial-black');
     expect(html).toContain(messages.settings.basePathLabel);
     expect(html).toContain('value="/photo"');
     expect(html).toContain(messages.settings.save);
-    expect(html).toContain('data-psb="save-dock"');
+    expect(html).toContain('data-psb="settings-save-bar"');
+    expect(html).toContain('data-psb="settings-save-state"');
+    expect(html).toContain('data-psb="settings-save"');
+    expect(html).toContain('data-psb="settings-discard"');
+    expect(html).toContain('data-testid="settings-save"');
     expect(html).toContain('data-testid="settings-site-name"');
     expect(html).toContain('data-testid="settings-site-author"');
+    expect(html).toContain('data-testid="settings-base-path"');
     expect(html).toContain('临水映像');
     expect(html).toContain(messages.settings.authorLabel);
+
+    // 表单校验：空站点名称与非法 basePath 渲染 aria-invalid、错误提示且保存按钮禁用
+    const invalidHtml = render(
+      createElement(SettingsPage, {
+        site: { ...SITE, name: '   ', basePath: 'no-leading-slash/' },
+        onSave: () => Promise.resolve({ ok: true as const, value: { savedAt: '', revision: 1 } }),
+      }),
+    );
+    expect(invalidHtml).toMatch(/aria-invalid="true"[^>]*data-testid="settings-site-name"/u);
+    expect(invalidHtml).toContain(messages.settings.nameRequired);
+    expect(invalidHtml).toMatch(/aria-invalid="true"[^>]*data-testid="settings-base-path"/u);
+    expect(invalidHtml).toContain('role="alert"');
+    expect(invalidHtml).toMatch(/data-testid="settings-save"[^>]*disabled=""/u);
   });
 
   it('空白站（schemaVersion=2 且 styleFamily=null）不弹旧版升级提示；v1 项目才显示（D-279）', () => {

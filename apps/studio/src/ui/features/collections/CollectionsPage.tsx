@@ -1,12 +1,12 @@
 /**
- * 合集管理容器（U3 重构版）：连接 StudioClient 与纯视图；自动探测 `.lock` 只读保护状态，
- * 支持视觉化缩略图多选归类（`assignTopic`）、移出合集与合集内顺序微调（`saveCollection({ workIds })`）。
+ * 合集管理容器（1:1 原型版）：连接 StudioClient 与 CollectionsView；
+ * 自动探测 `.lock` 只读保护状态，支持新建/改名/调上级/排序/删除（含子合集提升、改挂或底向上递归解绑）、
+ * 作品多选加入（`assignTopic` / `saveCollection`）、未归类作品直接归类与合集内顺序微调。
  */
 import { useMemo, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
-import { EmptyState, SurfaceCard } from '@psb/ui-kit';
 
-import { uiLanguage } from '../../app/messages.js';
+import { interpolate, uiLanguage } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
 import type {
   AssetSummaryView,
@@ -19,7 +19,11 @@ import { IconCamera, IconSearch } from '../library/u3-icons.js';
 import { explainStudioFailure, useReadOnlyLock } from '../library/use-readonly-lock.js';
 import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
 import { CollectionsView } from './CollectionsView.js';
-import type { CollectionsDeleteState, CollectionsOutcome } from './CollectionsView.js';
+import type {
+  CollectionDeleteStrategy,
+  CollectionsDeleteState,
+  CollectionsOutcome,
+} from './CollectionsView.js';
 import {
   canReparentTo,
   defaultSelectedCollectionId,
@@ -37,6 +41,8 @@ export interface CollectionsPageProps {
   readonly onSaved?: () => void;
 }
 
+const UNASSIGNED_COLLECTION_ID = '__unassigned__';
+
 interface DraftOverride {
   readonly collectionId: string;
   readonly snapshotName: string;
@@ -45,9 +51,41 @@ interface DraftOverride {
   readonly reparent: string;
 }
 
+function collectDeletePostOrder(
+  collections: readonly CollectionSummaryView[],
+  rootId: string,
+): readonly string[] {
+  const byParent = new Map<string, CollectionSummaryView[]>();
+  for (const col of collections) {
+    if (col.parentId === null) {
+      continue;
+    }
+    const list = byParent.get(col.parentId);
+    if (list === undefined) {
+      byParent.set(col.parentId, [col]);
+    } else {
+      list.push(col);
+    }
+  }
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const visit = (id: string): void => {
+    if (seen.has(id)) {
+      return;
+    }
+    seen.add(id);
+    for (const child of byParent.get(id) ?? []) {
+      visit(child.id);
+    }
+    order.push(id);
+  };
+  visit(rootId);
+  return order;
+}
+
 export function CollectionsPage(props: CollectionsPageProps): ReactElement {
   const client = useStudioClient();
-  const { collections, works, assets = [], onSaved } = props;
+  const { collections, works, onSaved } = props;
   const { locked: readOnly } = useReadOnlyLock(client);
 
   const [selectedId, setSelectedId] = useState<string | null>(() =>
@@ -68,14 +106,23 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
 
   const rows = useMemo(() => treeRows(collections), [collections]);
   const effectiveSelectedId = useMemo(() => {
+    if (selectedId === UNASSIGNED_COLLECTION_ID) {
+      return UNASSIGNED_COLLECTION_ID;
+    }
     if (selectedId !== null && collections.some((c) => c.id === selectedId)) {
       return selectedId;
     }
-    return defaultSelectedCollectionId(collections);
-  }, [collections, selectedId]);
+    return (
+      defaultSelectedCollectionId(collections) ??
+      (works.length > 0 ? UNASSIGNED_COLLECTION_ID : null)
+    );
+  }, [collections, selectedId, works.length]);
 
   const selected = useMemo(
-    () => collections.find((c) => c.id === effectiveSelectedId) ?? null,
+    () =>
+      effectiveSelectedId === UNASSIGNED_COLLECTION_ID
+        ? null
+        : (collections.find((c) => c.id === effectiveSelectedId) ?? null),
     [collections, effectiveSelectedId],
   );
 
@@ -99,6 +146,13 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
     selected !== null && deleteState.collectionId === selected.id
       ? deleteState.value
       : { phase: 'idle' };
+
+  const handleCreateNameChange = (value: string): void => {
+    setCreateName(value);
+    if (createError !== null) {
+      setCreateError(null);
+    }
+  };
 
   const setRenameDraftValue = (value: string): void => {
     if (selected === null) {
@@ -326,52 +380,215 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
     });
   };
 
-  const handleDelete = (): void => {
+  const handleUpdateCollectionWorks = async (
+    collectionId: string,
+    nextWorkIds: readonly string[],
+  ): Promise<boolean> => {
+    if (readOnly || opSaving) {
+      return false;
+    }
+    const target = collections.find((c) => c.id === collectionId);
+    if (target === undefined) {
+      return false;
+    }
+    const currentSet = new Set(target.workIds);
+    const nextSet = new Set(nextWorkIds);
+    const added = nextWorkIds.filter((id) => !currentSet.has(id));
+    const removedAny = target.workIds.some((id) => !nextSet.has(id));
+    const reordered =
+      !removedAny &&
+      target.workIds.length === nextWorkIds.length - added.length &&
+      target.workIds.some((id, idx) => nextWorkIds[idx] !== id);
+
+    setOpSaving(true);
+    setOutcome(null);
+
+    // 仅新增且保持原有顺序时直接走 assignTopic，确保站点地址映射同步补齐
+    if (added.length > 0 && !removedAny && !reordered) {
+      const assignRes = await client.assignTopic({
+        collectionId,
+        mode: 'works',
+        ids: added,
+      });
+      setOpSaving(false);
+      if (!assignRes.ok) {
+        setOutcome({
+          kind: 'failed',
+          errorKind: assignRes.errorKind,
+          detail: explainStudioFailure(assignRes),
+        });
+        return false;
+      }
+      setOutcome({ kind: 'saved' });
+      onSaved?.();
+      return true;
+    }
+
+    if (added.length > 0) {
+      const assignRes = await client.assignTopic({
+        collectionId,
+        mode: 'works',
+        ids: added,
+      });
+      if (!assignRes.ok) {
+        setOpSaving(false);
+        setOutcome({
+          kind: 'failed',
+          errorKind: assignRes.errorKind,
+          detail: explainStudioFailure(assignRes),
+        });
+        return false;
+      }
+    }
+
+    const saveRes = await client.saveCollection(collectionId, { workIds: nextWorkIds });
+    setOpSaving(false);
+    if (!saveRes.ok) {
+      setOutcome({
+        kind: 'failed',
+        errorKind: saveRes.errorKind,
+        detail: explainStudioFailure(saveRes),
+      });
+      if (added.length > 0) {
+        onSaved?.();
+      }
+      return false;
+    }
+    setOutcome({ kind: 'saved' });
+    onSaved?.();
+    return true;
+  };
+
+  const handleQuickAssignWork = async (workId: string, collectionId: string): Promise<boolean> => {
+    if (readOnly || opSaving) {
+      return false;
+    }
+    setOpSaving(true);
+    setOutcome(null);
+    const result = await client.assignTopic({
+      collectionId,
+      mode: 'works',
+      ids: [workId],
+    });
+    setOpSaving(false);
+    if (!result.ok) {
+      setOutcome({
+        kind: 'failed',
+        errorKind: result.errorKind,
+        detail: explainStudioFailure(result),
+      });
+      return false;
+    }
+    setOutcome({ kind: 'saved' });
+    onSaved?.();
+    return true;
+  };
+
+  const executeDeleteWithStrategy = async (strategy: CollectionDeleteStrategy): Promise<void> => {
     if (readOnly || selected === null || currentDeleteState.phase === 'running') {
       return;
     }
     const targetId = selected.id;
     const siblingOrder = rows.map((row) => row.collection.id);
     const currentIndex = siblingOrder.indexOf(targetId);
+    const removedSet =
+      strategy.kind === 'recursive'
+        ? new Set(collectDeletePostOrder(collections, targetId))
+        : new Set([targetId]);
+    const remainingOrder = siblingOrder.filter((id) => !removedSet.has(id));
     const nextId =
-      siblingOrder[currentIndex + 1] ?? (currentIndex > 0 ? siblingOrder[currentIndex - 1] : null);
+      siblingOrder.slice(currentIndex + 1).find((id) => !removedSet.has(id)) ??
+      remainingOrder[remainingOrder.length - 1] ??
+      (works.length > 0 ? UNASSIGNED_COLLECTION_ID : null);
+
     setDeleteState({ collectionId: targetId, value: { phase: 'running' } });
-    void client.deleteCollection(targetId).then((result) => {
-      if (result.ok) {
-        setDeleteState({ collectionId: nextId ?? '', value: { phase: 'idle' } });
-        setSelectedId(nextId ?? null);
-        setFocusRequest(nextId ?? 'create-anchor');
-        setOutcome(null);
-        onSaved?.();
+
+    const directChildren = collections.filter((c) => c.parentId === targetId);
+    let mutatedAny = false;
+
+    if (strategy.kind === 'promote' || strategy.kind === 'reparent') {
+      const nextParentId = strategy.kind === 'reparent' ? strategy.targetParentId : null;
+      if (nextParentId !== null && !canReparentTo(collections, targetId, nextParentId)) {
+        setDeleteState({
+          collectionId: targetId,
+          value: { phase: 'failed', errorKind: 'precondition' },
+        });
         return;
       }
-      setDeleteState({
-        collectionId: targetId,
-        value: {
-          phase: 'failed',
-          errorKind: result.errorKind,
-          ...(result.children === undefined ? {} : { children: result.children }),
-          ...(result.paths === undefined ? {} : { paths: result.paths }),
-        },
-      });
+      for (const child of directChildren) {
+        const res = await client.saveCollection(child.id, { parentId: nextParentId });
+        if (!res.ok) {
+          if (mutatedAny) {
+            onSaved?.();
+          }
+          setDeleteState({
+            collectionId: targetId,
+            value: { phase: 'failed', errorKind: res.errorKind },
+          });
+          return;
+        }
+        mutatedAny = true;
+      }
+    }
+
+    if (strategy.kind === 'recursive') {
+      const postOrder = collectDeletePostOrder(collections, targetId);
+      for (const id of postOrder) {
+        const res = await client.deleteCollection(id);
+        if (!res.ok) {
+          if (mutatedAny) {
+            onSaved?.();
+          }
+          setDeleteState({
+            collectionId: targetId,
+            value: {
+              phase: 'failed',
+              errorKind: res.errorKind,
+              ...(res.children === undefined ? {} : { children: res.children }),
+              ...(res.paths === undefined ? {} : { paths: res.paths }),
+            },
+          });
+          return;
+        }
+        mutatedAny = true;
+      }
+      setDeleteState({ collectionId: nextId ?? '', value: { phase: 'idle' } });
+      setSelectedId(nextId ?? null);
+      setFocusRequest(
+        nextId === UNASSIGNED_COLLECTION_ID || nextId === null ? 'create-anchor' : nextId,
+      );
+      setOutcome(null);
+      onSaved?.();
+      return;
+    }
+
+    const result = await client.deleteCollection(targetId);
+    if (result.ok) {
+      setDeleteState({ collectionId: nextId ?? '', value: { phase: 'idle' } });
+      setSelectedId(nextId ?? null);
+      setFocusRequest(
+        nextId === UNASSIGNED_COLLECTION_ID || nextId === null ? 'create-anchor' : nextId,
+      );
+      setOutcome(null);
+      onSaved?.();
+      return;
+    }
+    if (mutatedAny) {
+      onSaved?.();
+    }
+    setDeleteState({
+      collectionId: targetId,
+      value: {
+        phase: 'failed',
+        errorKind: result.errorKind,
+        ...(result.children === undefined ? {} : { children: result.children }),
+        ...(result.paths === undefined ? {} : { paths: result.paths }),
+      },
     });
   };
 
-  const assignmentNode =
-    selected === null ? undefined : (
-      <TopicAssignmentPanel
-        assets={assets}
-        assignedWorkIds={selected.workIds}
-        collectionId={selected.id}
-        onSaved={onSaved}
-        readOnly={readOnly}
-        works={works}
-      />
-    );
-
   return (
     <CollectionsView
-      assignment={assignmentNode}
       createError={createError}
       createName={createName}
       createParentId={createParentId}
@@ -389,19 +606,27 @@ export function CollectionsPage(props: CollectionsPageProps): ReactElement {
           setDeleteState({ collectionId: selected.id, value: { phase: 'idle' } });
         }
       }}
+      onClearOutcome={() => setOutcome(null)}
       onCreate={handleCreate}
-      onCreateNameChange={setCreateName}
+      onCreateNameChange={handleCreateNameChange}
       onCreateParentChange={setCreateParentId}
-      onDelete={handleDelete}
+      onDelete={() => {
+        void executeDeleteWithStrategy({ kind: 'direct' });
+      }}
+      onDeleteWithStrategy={(strategy) => {
+        void executeDeleteWithStrategy(strategy);
+      }}
       onFocused={() => setFocusRequest(null)}
       onMove={handleMove}
       onMoveWork={handleMoveWork}
+      onQuickAssignWork={handleQuickAssignWork}
       onRemoveWork={handleRemoveWork}
       onRename={handleRename}
       onRenameDraftChange={setRenameDraftValue}
       onReparent={handleReparent}
       onReparentDraftChange={setReparentDraftValue}
       onSelect={handleSelect}
+      onUpdateCollectionWorks={handleUpdateCollectionWorks}
       opSaving={opSaving}
       outcome={outcome}
       readOnly={readOnly}
@@ -552,12 +777,100 @@ export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactEle
   };
 
   return (
-    <SurfaceCard
-      description={copy.collections.pickerTitle}
-      title={copy.collections.addWorksBtn}
-      actions={
+    <div className="col-topic-panel">
+      <div className="picker-source-tabs" role="tablist">
+        {(
+          [
+            { key: 'works', label: copy.collections.pickerTabWorks },
+            { key: 'single', label: copy.collections.pickerTabSingles },
+            { key: 'series', label: copy.collections.pickerTabSeries },
+          ] as const
+        ).map((tab) => (
+          <button
+            aria-selected={mode === tab.key}
+            className="picker-source-tab"
+            key={tab.key}
+            onClick={() => setMode(tab.key)}
+            role="tab"
+            type="button"
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="picker-toolbar">
+        <div className="col-topic-search-wrap">
+          <IconSearch size={14} />
+          <input
+            aria-label={copy.collections.pickerSearchPlaceholder}
+            className="field-input"
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
+            placeholder={copy.collections.pickerSearchPlaceholder}
+            value={query}
+          />
+        </div>
+      </div>
+
+      {candidateCards.length === 0 ? (
+        <div className="col-empty-box empty-state">
+          <strong>{isEn ? 'Nothing to pick yet' : '暂无可挑选的内容'}</strong>
+          <span>{copy.collections.pickerEmpty}</span>
+        </div>
+      ) : (
+        <div className="picker-grid picker-grid-works" data-psb="collection-assignment-grid">
+          {candidateCards.map((card) => {
+            const checked = selectedIds.includes(card.id);
+            return (
+              <button
+                aria-pressed={checked}
+                className="picker-work-card"
+                data-assigned={card.assigned ? 'true' : 'false'}
+                data-psb="collection-assignment-card"
+                data-selected={checked ? 'true' : 'false'}
+                disabled={readOnly || card.assigned}
+                key={card.id}
+                onClick={() => toggleSelect(card.id)}
+                type="button"
+              >
+                <div className="picker-work-stage">
+                  <TopicCardThumb assetId={card.assetId} title={card.title} />
+                  <span aria-hidden="true" className="picker-work-check">
+                    {checked ? '✓' : ''}
+                  </span>
+                  <span className="picker-work-kind">{card.kindLabel}</span>
+                </div>
+                <div className="picker-work-foot">
+                  <span className="picker-work-name">{card.title}</span>
+                  {card.assigned ? (
+                    <span className="picker-work-cols" data-psb="collection-assigned-badge">
+                      已归类
+                    </span>
+                  ) : null}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {statusMsg !== null ? (
+        <p className="col-topic-status" role="status">
+          {statusMsg}
+        </p>
+      ) : null}
+      {errorMsg !== null ? (
+        <p className="col-modal-error" role="alert">
+          {errorMsg}
+        </p>
+      ) : null}
+
+      <div className="picker-foot">
+        <span className="picker-sel-count num">
+          {interpolate(copy.collections.pickerSelectedCount, { count: selectedIds.length })}
+        </span>
         <button
-          className="psb-button psb-button--primary psb-button--sm"
+          className="btn btn-primary"
           data-psb="collection-assign-submit"
           disabled={readOnly || selectedIds.length === 0 || saving}
           onClick={handleAssign}
@@ -567,100 +880,8 @@ export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactEle
             ? copy.common.saving
             : `${copy.collections.pickerConfirm} (${selectedIds.length})`}
         </button>
-      }
-    >
-      <div className="psb-topic-assignment">
-        <div className="psb-topic-assignment__bar">
-          <div className="psb-topic-assignment__tabs" role="tablist">
-            {(
-              [
-                { key: 'works', label: copy.collections.pickerTabWorks },
-                { key: 'single', label: copy.collections.pickerTabSingles },
-                { key: 'series', label: copy.collections.pickerTabSeries },
-              ] as const
-            ).map((tab) => (
-              <button
-                aria-selected={mode === tab.key}
-                className="psb-topic-tab"
-                data-active={mode === tab.key ? 'true' : 'false'}
-                key={tab.key}
-                onClick={() => setMode(tab.key)}
-                role="tab"
-                type="button"
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="psb-topic-assignment__search">
-            <IconSearch size={14} />
-            <input
-              aria-label={copy.collections.pickerSearchPlaceholder}
-              className="psb-input"
-              onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
-              placeholder={copy.collections.pickerSearchPlaceholder}
-              value={query}
-            />
-          </div>
-        </div>
-
-        {candidateCards.length === 0 ? (
-          <EmptyState
-            compact
-            description={copy.collections.pickerEmpty}
-            title={isEn ? 'Nothing to pick yet' : '暂无可挑选的内容'}
-          />
-        ) : (
-          <div className="psb-topic-assignment__grid" data-psb="collection-assignment-grid">
-            {candidateCards.map((card) => {
-              const checked = selectedIds.includes(card.id);
-              return (
-                <button
-                  aria-pressed={checked}
-                  className="psb-topic-card"
-                  data-assigned={card.assigned ? 'true' : 'false'}
-                  data-psb="collection-assignment-card"
-                  data-selected={checked ? 'true' : 'false'}
-                  disabled={readOnly || card.assigned}
-                  key={card.id}
-                  onClick={() => toggleSelect(card.id)}
-                  type="button"
-                >
-                  <TopicCardThumb assetId={card.assetId} title={card.title} />
-                  <div className="psb-topic-card__meta">
-                    <span className="psb-topic-card__title">{card.title}</span>
-                    <span className="psb-topic-card__sub">
-                      {card.assigned ? (
-                        <span
-                          className="psb-topic-card__assigned"
-                          data-psb="collection-assigned-badge"
-                        >
-                          已归类
-                        </span>
-                      ) : (
-                        card.kindLabel
-                      )}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {statusMsg !== null ? (
-          <p className="psb-collections-status" role="status">
-            {statusMsg}
-          </p>
-        ) : null}
-        {errorMsg !== null ? (
-          <p className="psb-collections-error" role="alert">
-            {errorMsg}
-          </p>
-        ) : null}
       </div>
-    </SurfaceCard>
+    </div>
   );
 }
 
@@ -669,15 +890,12 @@ function TopicCardThumb(props: {
   readonly title: string;
 }): ReactElement {
   const url = useSafeAssetImageUrl(props.assetId, 480);
-  return (
-    <span className="psb-topic-card__thumb">
-      {url === null ? (
-        <span aria-hidden="true" className="psb-topic-card__placeholder">
-          <IconCamera size={18} />
-        </span>
-      ) : (
-        <img alt={props.title} loading="lazy" src={url} />
-      )}
-    </span>
-  );
+  if (url === null) {
+    return (
+      <span aria-hidden="true" className="col-picker-stage-placeholder">
+        <IconCamera size={18} />
+      </span>
+    );
+  }
+  return <img alt={props.title} loading="lazy" src={url} />;
 }

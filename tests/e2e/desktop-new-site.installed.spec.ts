@@ -21,15 +21,17 @@ async function openApp(userData: string, site: string): Promise<ElectronApplicat
 
 async function savePage(page: Page): Promise<void> {
   const response = page.waitForResponse((item) => item.url().endsWith('/api/save'));
-  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await page.locator('[data-psb="save-page"]').click();
   const result: unknown = await (await response).json();
   expect(result).toMatchObject({ ok: true });
   await expect(page.getByText(/^已保存/u)).toBeVisible();
+  await expect(page.getByTestId('builder-preview-building')).toHaveCount(0, { timeout: 60_000 });
 }
 
 async function exportSite(page: Page, root: string, portfolio: boolean): Promise<string> {
   await navigation(page, '发布').click();
-  await page.getByRole('button', { name: '构建预览', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '预览与发布', exact: true })).toBeVisible();
+  await page.locator('[data-psb="preview-build-btn"]').click();
   await expect(page.locator('.psb-preview-status')).toContainText('构建完成');
   const preview = page.frameLocator('iframe.psb-preview-frame');
   await expect(preview.getByRole('heading', { name: '我的摄影档案', level: 1 })).toBeVisible();
@@ -72,73 +74,153 @@ for (const template of ['blank', 'photography-portfolio']) {
     const portfolio = template !== 'blank';
     let app = await openApp(userData, site);
     try {
-      const launcher = await app.firstWindow();
-      await launcher.locator('#site-template').selectOption(template);
+      const launcher = await app.firstWindow({ timeout: 120_000 });
+      await launcher.locator(`[data-template="${template}"]`).click();
+      await expect(launcher.locator('#site-template')).toHaveValue(template);
       const [page] = await Promise.all([
-        app.waitForEvent('window'),
-        launcher.getByRole('button', { name: '新建站点' }).click(),
+        app.waitForEvent('window', { timeout: 180_000 }),
+        launcher.getByRole('button', { name: /新建站点/u }).click(),
       ]);
+      await expect(page).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+      await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible({
+        timeout: 120_000,
+      });
       if (portfolio) {
         await navigation(page, '导入照片').click();
-        await page.getByRole('textbox', { name: '照片目录' }).fill(photos);
-        await page.getByRole('button', { name: '扫描目录' }).click();
+        await expect(page.getByRole('heading', { name: '导入照片', exact: true })).toBeVisible();
+        await page
+          .locator('.imp-hidden-input')
+          .setInputFiles(
+            ['Photo1.png', 'Photo2.png', 'Photo3.png', 'Photo4.png'].map((n) => join(photos, n)),
+          );
         await expect(page.getByRole('checkbox', { name: 'Photo4.png' })).toBeVisible();
         const imported = page.waitForResponse((item) => item.url().endsWith('/api/import/apply'));
-        await page.getByRole('button', { name: '导入所选' }).click();
+        await page.getByRole('button', { name: '开始导入', exact: true }).click();
         expect(await (await imported).json()).toMatchObject({ ok: true });
         await expect.poll(() => readdirSync(join(site, 'assets', 'originals')).length).toBe(4);
-        await navigation(page, '合集管理').click();
-        await page.locator('[data-psb="collection-select"]').filter({ hasText: '街头' }).click();
-        const assign = page.getByRole('group', { name: '加入合集' });
-        const add = async (mode: string, names: RegExp[]): Promise<void> => {
-          await assign.getByLabel('加入方式').selectOption(mode);
-          for (const name of names) await assign.getByRole('checkbox', { name }).check();
-          await assign.getByRole('button', { name: '加入所选内容' }).click();
-          await expect(assign.getByRole('status')).toHaveText('已加入合集。');
+
+        await navigation(page, '照片与作品').click();
+        await page.locator('[data-psb="media-tab-library"]').click();
+        const checkLibraryPhoto = async (photoTitle: string): Promise<void> => {
+          const card = page.locator('[data-psb="library-card"]').filter({
+            has: page.locator('[data-psb="library-card-open"]', {
+              hasText: new RegExp(`^${photoTitle}$`, 'u'),
+            }),
+          });
+          await card.locator('[data-psb="library-card-check"]').click();
         };
-        await add('single', [/^Photo1/u, /^Photo2/u]);
-        await page.locator('[data-psb="collection-select"]').filter({ hasText: '风光' }).click();
-        await add('series', [/^Photo3/u, /^Photo4/u]);
-        await add('works', [/^Photo1/u]);
+        await checkLibraryPhoto('Photo1');
+        await checkLibraryPhoto('Photo2');
+        await page.locator('[data-psb="batch-create-singles"]').click();
+        await expect(page.locator('[data-psb="media-batch-dock"]')).toBeHidden();
+        await checkLibraryPhoto('Photo3');
+        await checkLibraryPhoto('Photo4');
+        await page.locator('[data-psb="batch-create-series"]').click();
+        const seriesModal = page.locator('[data-psb="create-series-modal"]');
+        await expect(seriesModal).toBeVisible();
+        await seriesModal.locator('[data-psb="create-series-confirm"]').click();
+        await expect(seriesModal).toBeHidden();
+        await expect(page).toHaveURL(/#\/works\//u);
+
+        await navigation(page, '合集管理').click();
+        await expect(page.getByRole('tree', { name: '合集树' })).toBeVisible();
+        const addToCollection = async (
+          collectionName: string,
+          workTitles: readonly RegExp[],
+        ): Promise<void> => {
+          await page
+            .locator('[data-psb="collection-select"]')
+            .filter({ hasText: collectionName })
+            .click();
+          await page.locator('[data-psb="collection-add-works"]').click();
+          const picker = page.locator('[data-psb="collection-picker-dialog"]');
+          await expect(picker).toBeVisible();
+          for (const workTitle of workTitles) {
+            await picker
+              .locator('[data-psb="collection-assignment-card"]')
+              .filter({ has: page.locator('.picker-work-name', { hasText: workTitle }) })
+              .click();
+          }
+          await picker.locator('[data-psb="collection-assign-submit"]').click();
+          await expect(picker).toBeHidden();
+        };
+        await addToCollection('街头', [/^Photo1$/u, /^Photo2$/u]);
+        await addToCollection('风光', [/^未命名组照$/u, /^Photo1$/u]);
+
         await navigation(page, '页面').click();
-        await page.getByRole('link', { name: '街头', exact: true }).click();
+        await page.locator('[data-psb="editor-left-tab-pages"]').click();
+        await page
+          .locator('[data-psb="editor-left-pages"] button.ed-tree-main')
+          .filter({ has: page.locator('.ed-tree-name', { hasText: /^街头$/u }) })
+          .click();
+        await page.locator('[data-psb="editor-right-tab-page"]').click();
         await page.locator('#page-editor-title').fill('城市漫游');
         await savePage(page);
-        await page.getByRole('button', { name: '预览', exact: true }).click();
+        await page.locator('[data-psb="editor-preview-toggle"]').click();
         await expect(
           page
             .frameLocator('iframe.psb-preview-frame')
             .getByRole('heading', { name: '城市漫游', level: 1 }),
         ).toBeVisible();
+        await page.locator('[data-psb="editor-preview-toggle"]').click();
       }
-      await navigation(page, '页面').click();
-      await page.getByRole('link', { name: '首页', exact: true }).click();
+      if (portfolio) {
+        await page.locator('[data-psb="editor-left-tab-pages"]').click();
+        await page
+          .locator('[data-psb="editor-left-pages"] button.ed-tree-main')
+          .filter({ has: page.locator('.ed-tree-name', { hasText: /^首页$/u }) })
+          .click();
+      } else {
+        await navigation(page, '页面').click();
+      }
+      await page.locator('[data-psb="editor-right-tab-page"]').click();
       await page.locator('#page-editor-title').fill('我的摄影档案');
       if (portfolio) {
-        const blocks = page.locator('.psb-block-list');
-        await blocks.getByRole('button', { name: '作品集开场', exact: true }).click();
-        const replacement = page.getByLabel('替换板块');
-        await replacement.selectOption({ label: '主题入口' });
-        await expect(blocks.getByRole('button', { name: '主题入口', exact: true })).toHaveCount(3);
-        await replacement.selectOption({ label: '作品集开场' });
-        await page
-          .getByRole('group', { name: 'headline', exact: true })
+        await page.locator('[data-psb="editor-left-tab-outline"]').click();
+        const outline = page.locator('[data-psb="editor-left-outline"]');
+        const inspector = page.locator('[data-psb="builder-inspector"]');
+        await outline
+          .locator('.outline-row')
+          .filter({ has: page.locator('.outline-title', { hasText: /^作品集开场$/u }) })
+          .click();
+        const replacement = inspector.getByLabel('替换板块');
+        await replacement.selectOption({ label: '主题入口 (官方板块)' });
+        await expect(
+          outline
+            .locator('.outline-row')
+            .filter({ has: page.locator('.outline-title', { hasText: /^主题入口$/u }) }),
+        ).toHaveCount(3);
+        await replacement.selectOption({ label: '作品集开场 (官方板块)' });
+        await inspector
+          .getByRole('group', { name: '主标题', exact: true })
           .getByRole('combobox')
           .selectOption('text');
-        await page.getByRole('textbox', { name: 'headline', exact: true }).fill('摄影作品集');
-        await page
-          .getByRole('group', { name: 'caption', exact: true })
+        await inspector.getByRole('textbox', { name: 'headline', exact: true }).fill('摄影作品集');
+        await inspector
+          .getByRole('group', { name: '副标题/说明', exact: true })
           .getByRole('combobox')
           .selectOption('text');
-        await page.getByRole('textbox', { name: 'caption', exact: true }).fill('把城市和远方留下');
-        await blocks.getByRole('button', { name: '下移 作品集开场' }).click();
-        await blocks.getByRole('button', { name: '主题入口', exact: true }).first().click();
-        await page
-          .getByRole('listbox', { name: 'cover', exact: true })
-          .selectOption({ label: 'Photo1' });
+        await inspector
+          .getByRole('textbox', { name: 'caption', exact: true })
+          .fill('把城市和远方留下');
+        await outline.getByRole('button', { name: '下移 作品集开场', exact: true }).click();
+        await outline
+          .locator('.outline-row')
+          .filter({ has: page.locator('.outline-title', { hasText: /^主题入口$/u }) })
+          .first()
+          .click();
+        await inspector.locator('[data-psb="open-picker-cover"]').click();
+        const coverPicker = page.locator('[data-psb="media-picker-dialog"]');
+        await expect(coverPicker).toBeVisible();
+        await coverPicker
+          .locator('[data-psb="media-picker-grid"] button')
+          .filter({ has: page.locator('.psb-bi-picker-card-title', { hasText: /^Photo1$/u }) })
+          .click();
+        await coverPicker.locator('[data-psb="media-picker-done"]').click();
+        await expect(coverPicker).toBeHidden();
       }
       await savePage(page);
-      await page.getByRole('button', { name: '预览', exact: true }).click();
+      await page.locator('[data-psb="editor-preview-toggle"]').click();
       await expect(
         page
           .frameLocator('iframe.psb-preview-frame')
@@ -146,10 +228,12 @@ for (const template of ['blank', 'photography-portfolio']) {
       ).toBeVisible();
       await app.close();
       app = await openApp(userData, site);
-      const reopened = await app.firstWindow();
+      const reopened = await app.firstWindow({ timeout: 120_000 });
+      await expect(reopened).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
       await navigation(reopened, '页面').click();
-      await reopened.getByRole('link', { name: '我的摄影档案', exact: true }).click();
+      await reopened.locator('[data-psb="editor-right-tab-page"]').click();
       await expect(reopened.locator('#page-editor-title')).toHaveValue('我的摄影档案');
+      await reopened.locator('[data-psb="editor-back"]').click();
       const zipped = await exportSite(reopened, root, portfolio);
       expect(browserName).toBe('chromium');
       const browser = await chromium.launch();

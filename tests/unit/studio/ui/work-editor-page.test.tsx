@@ -93,78 +93,72 @@ function renderView(
 }
 
 describe('WorkEditorView 就绪态', () => {
-  it('统一骨架：页头返回、标题/正文表单、吸底保存条都在', () => {
+  it('统一骨架：顶部工具条返回、单图徽章、标题/正文表单与保存状态都在', () => {
     const html = renderView(CLEAN);
-    expect(html).toContain(TEXT.heading);
-    expect(html).toContain('href="#/works"');
-    expect(html).toContain(TEXT.backToList);
-    expect(html).toContain('data-psb="save-dock"');
+    expect(html).toContain('data-psb="work-editor-toolbar"');
+    expect(html).toContain('href="#/media"');
+    expect(html).toContain('返回照片与作品');
+    expect(html).toContain('单图');
+    expect(html).toContain('data-psb="work-save-status"');
+    expect(html).toContain('data-psb="work-save"');
+    expect(html).toContain('>保存更改</span>');
     expect(html).toContain(`value="山径八帧"`);
     expect(html).toContain(BODY);
     expect(html).toContain(TEXT.titleLabel);
-    expect(html).toContain(TEXT.bodyLabel);
-    expect(html).toContain(`>${TEXT.save}</button>`);
+    expect(html).toContain('完整拍摄故事');
+    expect(html).toContain('作品文字与故事');
   });
 
-  it('页头面包屑：作品 → 当前标题；空标题用「未命名作品」，读取中没有当前项', () => {
+  it('顶部工具条标题：就绪展示当前标题，空标题用「未命名作品」，读取中提示正在读取', () => {
     const html = renderView(CLEAN);
-    expect(html).toContain('data-psb="page-breadcrumbs"');
-    expect(html).toContain('href="#/works"');
-    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('href="#/media"');
     expect(html).toContain('>山径八帧</span>');
 
     const empty = renderView({ ...CLEAN, title: '', savedTitle: '' });
-    expect(empty).toContain(`>${TEXT.untitled}</span>`);
+    expect(empty).toContain('>未命名作品</span>');
 
     const loading = renderView({ status: 'loading' });
-    expect(loading).not.toContain('data-psb="page-breadcrumbs"');
+    expect(loading).toContain(`>${TEXT.loading}</span>`);
   });
 
-  it('媒体台 960 档占位、6 列缩略图条标出当前作品、使用位置给出组照链接', () => {
+  it('媒体台大图容器、相邻作品缩略图条标出当前作品、使用位置给出组照链接', () => {
     const html = renderView(CLEAN);
-    expect(html).toContain('data-psb="work-editor-media"');
-    expect(html).toContain('data-psb="work-editor-stage"');
-    expect(html).toContain('data-image="placeholder"');
-    expect(html).toContain(TEXT.photoPreview);
-    expect(html).toContain(TEXT.originalRatio);
-    expect(html).toContain('data-psb="work-editor-strip"');
+    expect(html).toContain('class="ed-stage"');
+    expect(html).toContain('class="ed-hero-box"');
+    expect(html).toContain('class="media-card-placeholder"');
+    expect(html).toContain('class="ed-strip-list"');
+    expect(html).toContain('class="ed-strip-btn"');
     expect(html).toContain(`href="#/works/${WORK_ID}"`);
-    expect(html).toContain('data-current="true"');
-    expect(html).toContain(TEXT.stripLabel);
-    expect(html).toContain(TEXT.usageTitle);
+    expect(html).toContain('data-active="true"');
+    expect(html).toContain('同时属于组照');
     expect(html).toContain(`href="#/works/${SERIES_ID}"`);
     expect(html).toContain('山与雾');
   });
 
   it('照片信息只读展示尺寸、格式、文件、校验和与拍摄参数（不含内部接口术语）', () => {
     const html = renderView(CLEAN);
-    expect(html).toContain(TEXT.photoInfoTitle);
-    expect(html).toContain(TEXT.metaSize);
-    expect(html).toContain('6000 × 4000');
-    expect(html).toContain(TEXT.metaFormat);
+    expect(html).toContain('data-psb="work-file-info"');
+    expect(html).toContain('照片拍摄参数与档案信息');
+    expect(html).toContain('分辨率');
+    expect(html).toContain('6000×4000');
+    expect(html).toContain('文件格式');
     expect(html).toContain('JPEG');
-    expect(html).toContain(TEXT.metaPath);
+    expect(html).not.toContain('>image/jpeg<');
     expect(html).toContain('photos/2026/ridge-08.jpg');
-    expect(html).toContain(TEXT.metaChecksum);
     expect(html).toContain('aaaaaaaaaaaaaaaa…');
     expect(html).not.toContain('素材接口');
     expect(html).not.toContain('asset API');
-    if (!TEXT.photoInfoHint.includes('素材接口')) {
-      expect(html).toContain(TEXT.photoInfoHint);
-    } else {
-      expect(html).toContain('只读');
-    }
   });
 
-  it('找不到素材时照片台与照片信息都给出占位说明，而不是伪造字段', () => {
+  it('找不到素材时照片台给出缺图说明，不渲染档案与组照假数据', () => {
     const html = renderView(CLEAN, 'zh-CN', {
       photo: null,
       strip: [{ workId: WORK_ID, title: '山径八帧', assetId: null, current: true }],
       usages: [],
     });
-    expect(html).toContain('data-image="missing"');
-    expect(html).toContain(TEXT.photoInfoUnavailable);
-    expect(html).toContain(TEXT.usageEmpty);
+    expect(html).toContain('当前作品尚未关联可用照片');
+    expect(html).not.toContain('data-psb="work-file-info"');
+    expect(html).not.toContain('同时属于组照');
   });
 
   it('标题实时字素计数 n/20，emoji 组合序列算 1', () => {
@@ -176,28 +170,27 @@ describe('WorkEditorView 就绪态', () => {
     const html = renderView({ ...CLEAN, title: '一二三四五六七八九十一二三四五六七八九十多' });
     expect(html).toContain('21 / 20');
     expect(html).toContain(interpolate(TEXT.titleLimit, { limit: 20 }));
-    expect(html).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
+    expect(html).toMatch(/data-psb="work-save"[^>]*disabled/);
   });
 
-  it('未落盘的改动让保存条变「未保存」，干净时显示已保存状态', () => {
+  it('未落盘的改动让保存状态变「有未保存更改」，干净时显示「已同步」并禁用保存', () => {
     const dirty = renderView({ ...CLEAN, title: '山径八帧（改）' });
-    expect(dirty).toContain('data-state="dirty"');
-    expect(dirty).toContain(TEXT.dirty);
+    expect(dirty).toContain('data-tone="dirty"');
+    expect(dirty).toContain('有未保存更改');
 
     const clean = renderView(CLEAN);
-    expect(clean).toContain('data-state="saved"');
-    expect(clean).toContain(TEXT.clean);
-    expect(clean).not.toContain(TEXT.dirty);
-    expect(clean).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
+    expect(clean).toContain('data-tone="idle"');
+    expect(clean).toContain('已同步');
+    expect(clean).not.toContain('有未保存更改');
+    expect(clean).toMatch(/data-psb="work-save"[^>]*disabled/);
   });
 
   it('保存中：按钮换文案并禁用，状态条 aria-busy', () => {
     const html = renderView({ ...CLEAN, saving: true });
-    expect(html).toContain('data-state="saving"');
-    expect(html).toContain(TEXT.saving);
-    expect(html).not.toContain(`>${TEXT.save}</button>`);
+    expect(html).toContain('正在保存…');
+    expect(html).not.toContain('>保存更改</span>');
     expect(html).toContain('aria-busy="true"');
-    expect(html).toMatch(/data-psb="save-dock-save"[^>]*disabled/);
+    expect(html).toMatch(/data-psb="work-save"[^>]*disabled/);
   });
 
   it('保存成功显示「已保存 HH:mm」', () => {
@@ -208,7 +201,8 @@ describe('WorkEditorView 就绪态', () => {
 
   it('保存失败按信封 errorKind 显示摘要，带 invalid-state 路径', () => {
     const locked = renderView({ ...CLEAN, outcome: { kind: 'failed', errorKind: 'locked' } });
-    expect(locked).toContain('data-state="failed"');
+    expect(locked).toContain('data-tone="error"');
+    expect(locked).toContain('data-psb="work-save-error"');
     expect(locked).toContain(TEXT.errorKinds.locked);
     expect(locked).toContain('role="alert"');
 
@@ -224,18 +218,17 @@ describe('WorkEditorView 就绪态', () => {
     expect(schema).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
   });
 
-  it('支持 Work.text、Work.customFields、灯箱放大按钮、只读 EXIF/地点与默认折叠「文件信息」', () => {
+  it('支持 Work.text、Work.customFields、灯箱放大按钮、只读 EXIF/地点与默认折叠「照片拍摄参数与档案信息」', () => {
     const html = renderView(CLEAN);
-    expect(html).toContain('data-psb="work-editor-zoom"');
-    expect(html).toContain('id="work-editor-text"');
+    expect(html).toContain('data-psb="work-open-lightbox"');
+    expect(html).toContain('data-psb="work-caption-input"');
     expect(html).toContain('清晨山脊上的微光。');
-    expect(html).toContain('data-psb="work-custom-fields"');
-    expect(html).toContain('data-psb="work-custom-field-add"');
-    expect(html).toContain('value="year"');
+    expect(html).toContain('data-psb="work-add-custom-field"');
+    expect(html).toContain('class="ed-custom-row"');
     expect(html).toContain('value="年份"');
     expect(html).toContain('value="2026"');
     // 只读 EXIF 与只读地点/附注，绝不输出 GPS 经纬度
-    expect(html).toContain('data-psb="work-editor-exif"');
+    expect(html).toContain('class="ed-exif-kv"');
     expect(html).toContain('Nikon Z8');
     expect(html).toContain('杭州西湖');
     expect(html).toContain('素材原始附注');
@@ -244,17 +237,17 @@ describe('WorkEditorView 就绪态', () => {
     // 文件信息默认折叠（<details> 不带 open 属性）
     expect(html).toMatch(/<details[^>]*data-psb="work-file-info"[^>]*>/);
     expect(html).not.toMatch(/<details[^>]*data-psb="work-file-info"[^>]*open/);
-    expect(html).toContain('文件信息');
+    expect(html).toContain('照片拍摄参数与档案信息');
 
     // 修改 textValue 或 customFields 应触发脏标记
     const dirtyText = renderView({ ...CLEAN, textValue: '改后的说明' });
-    expect(dirtyText).toContain('data-state="dirty"');
+    expect(dirtyText).toContain('data-tone="dirty"');
 
     const dirtyFields = renderView({
       ...CLEAN,
       customFields: [{ key: 'year', label: '年份', value: '2027' }],
     });
-    expect(dirtyFields).toContain('data-state="dirty"');
+    expect(dirtyFields).toContain('data-tone="dirty"');
   });
 
   it('照片信息友好展示 TIFF / HEIC 及全部 8 种相机 RAW 格式名', () => {
@@ -282,14 +275,13 @@ describe('WorkEditorView 就绪态', () => {
 });
 
 describe('WorkEditorView 读取失败与语言', () => {
-  it('loading：页头骨架 + 读取中，不出现输入框与媒体台', () => {
+  it('loading：顶部工具条 + 读取中提示，不出现输入框与媒体台', () => {
     const html = renderView({ status: 'loading' }, 'zh-CN', undefined);
-    expect(html).toContain(TEXT.heading);
     expect(html).toContain(TEXT.loading);
-    expect(html).toContain('data-psb="skeleton"');
-    expect(html).toContain('href="#/works"');
+    expect(html).toContain('data-psb="work-loading"');
+    expect(html).toContain('href="#/media"');
     expect(html).not.toContain('<input');
-    expect(html).not.toContain('data-psb="work-editor-stage"');
+    expect(html).not.toContain('class="ed-hero-box"');
   });
 
   it('loadFailed：errorKind 文案 + 文件路径提示', () => {
@@ -307,15 +299,17 @@ describe('WorkEditorView 读取失败与语言', () => {
     expect(html).toContain('content/works/01JD8Q2W3X4Y5Z6A7B8C9DZZZZ.md');
   });
 
-  it('en 表：标题、按钮、脏标记与照片信息都是英文', () => {
-    const text = workEditorMessages.en;
+  it('en 表：返回链接、徽章、按钮、脏标记与照片信息都应尊重 props.lang="en"', () => {
     const html = renderView({ ...CLEAN, title: '山径八帧（改）' }, 'en');
-    expect(html).toContain(text.heading);
-    expect(html).toContain(text.dirty);
-    expect(html).toContain(`>${text.save}</button>`);
-    expect(html).toContain(text.photoInfoTitle);
+    expect(html).toContain('Back to Photos &amp; Works');
+    expect(html).toContain('Single');
+    expect(html).toContain('Unsaved changes');
+    expect(html).toContain('>Save changes</span>');
+    expect(html).toContain('Camera &amp; file details');
     expect(html).not.toContain('asset API');
-    expect(html).not.toContain(TEXT.dirty);
+    expect(html).not.toContain('返回照片与作品');
+    expect(html).not.toContain('保存更改');
+    expect(html).not.toContain('有未保存更改');
   });
 });
 
@@ -330,8 +324,8 @@ describe('WorkEditorPage 容器（mock client）', () => {
         ),
       ),
     );
-    expect(html).toContain(TEXT.heading);
     expect(html).toContain(TEXT.loading);
+    expect(html).toContain('data-psb="work-loading"');
     expect(html).not.toContain('<input');
   });
 });

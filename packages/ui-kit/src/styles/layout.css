@@ -61,6 +61,24 @@
   display: none;
 }
 
+.psb-app-shell[data-editor='true'],
+.psb-app-shell[data-editor='true'][data-drawer='open'],
+.psb-app-shell[data-editor='true'][data-sidebar-collapsed='true'] {
+  grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.psb-app-shell[data-editor='true'] .psb-sidebar {
+  display: none;
+}
+
+.psb-app-shell[data-editor='true'] .psb-workspace {
+  grid-column: 1 / -1;
+}
+
+.psb-app-shell[data-editor='true'][data-topbar='true'] .psb-workspace {
+  margin: 0 8px 8px 8px;
+}
+
 @media (min-width: 900px) and (min-height: 600px) {
   .psb-app-shell {
     height: 100%;
@@ -245,29 +263,24 @@
   font-weight: var(--psb-weight-medium);
 }
 
-.psb-nav-item[aria-current='page']::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 7px;
-  bottom: 7px;
-  width: 2.5px;
-  border-radius: 0 2px 2px 0;
-  background-color: var(--psb-accent);
+.psb-nav-item[aria-current='page']::before,
+.psb-nav-item--publish[aria-current='page']::before {
+  display: none;
 }
 
 .psb-nav-item--publish {
-  color: var(--psb-accent);
+  color: var(--psb-text-muted);
 }
 
 .psb-nav-item--publish:hover {
-  color: var(--psb-accent);
-  background-color: var(--psb-accent-dim);
+  color: var(--psb-text);
+  background-color: var(--psb-hover-subtle);
 }
 
 .psb-nav-item--publish[aria-current='page'] {
-  color: var(--psb-accent);
-  background-color: var(--psb-accent-dim);
+  color: var(--psb-text);
+  background-color: var(--psb-surface-raised);
+  font-weight: var(--psb-weight-medium);
 }
 
 .psb-nav-icon {
@@ -383,6 +396,24 @@
   margin-inline: auto;
   padding: var(--psb-page-pad-top) var(--psb-page-pad-inline) var(--psb-page-pad-bottom);
   container-type: inline-size;
+}
+
+.psb-app-shell[data-flush='true'] .psb-main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.psb-app-shell[data-flush='true'] .psb-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* 坏文件提示：列表照常渲染，只在页顶留一行错误色说明。 */

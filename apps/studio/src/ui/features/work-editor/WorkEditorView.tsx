@@ -1,37 +1,39 @@
 /**
- * 作品编辑页的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
- *
- * - 左栏：大图看片台（带灯箱放大按钮）+ 缩略图条 + 所属组照使用位置；
- * - 右栏：统一 100% 宽度卡片——作品核心文本（标题、图注说明 Work.text、Markdown 正文）、
- *   自定义字段（Work.customFields 增删改）、只读拍摄参数（EXIF 摘要 + 只读地点/素材说明，
- *   严禁 GPS 经纬度）与默认折叠的「文件信息」`<details>` 披露区。
+ * 单图作品详情编辑纯视图（1:1 对齐原型单行 `.sub-toolbar` + 双栏舞台）：
+ * - 拆除旧 PageHeader、SurfaceCard 与底部突兀 SaveDock；
+ * - 顶部单行 `.sub-toolbar`：左「← 返回照片与作品」跳 `#/media`、标题与类型徽标，右保存状态与 `.btn.btn-primary`「保存」；
+ * - 下方双栏保留完整真实编辑能力：作品标题（20 字限）、可见性、多语言简介、正文、自定义字段、
+ *   EXIF 刷新、图片替换、原生灯箱大图预览、离开未保存弹窗与只读 `.lock` 保护；
+ * - 隐私红线：绝不渲染 GPS 经纬度。
  */
-import { useState } from 'react';
-import type { ChangeEvent, ReactElement } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Badge,
-  ConfirmDialog,
-  FieldGroup,
-  InlineAlert,
-  Lightbox,
-  PageHeader,
-  SaveDock,
-  Skeleton,
-  SurfaceCard,
-  Switch,
-} from '@psb/ui-kit';
-import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
-import { interpolate, workEditorMessages } from '../../app/messages.js';
-import type { StudioLang } from '../../app/messages.js';
+import {
+  enMessages,
+  interpolate,
+  uiLanguage,
+  workEditorMessages,
+  zhCNMessages,
+} from '../../app/messages.js';
+import type { StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash, workEditorHash } from '../../app/router.js';
-import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
-import { u3Copy } from '../library/u3-copy.js';
-import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
+import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
+import { u3Copy } from '../library/u3-copy.js';
+import {
+  IconArrowLeft,
+  IconCamera,
+  IconCheck,
+  IconChevronRight,
+  IconPlus,
+  IconTrash,
+  IconZoomIn,
+} from '../library/u3-icons.js';
+import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
 
 export interface CustomFieldItem {
   readonly key: string;
@@ -39,11 +41,9 @@ export interface CustomFieldItem {
   readonly value: string;
 }
 
-/** 一次保存的结局；失败保留信封的 errorKind 与可选文件路径。 */
 export type WorkSaveOutcome =
   Readonly<{ kind: 'saved' }> | Readonly<{ kind: 'failed'; errorKind: ErrorKind; path?: string }>;
 
-/** 编辑页的三种局面：读取中 / 读取失败 / 就绪（含编辑与保存的进行态）。 */
 export type WorkEditorViewState =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'loadFailed'; errorKind: ErrorKind; path?: string }>
@@ -54,7 +54,6 @@ export type WorkEditorViewState =
       textValue?: string;
       customFields?: readonly CustomFieldItem[];
       withdrawn?: boolean;
-      /** 上次保存落盘的值：脏标记 = 当前值 ≠ 落盘值。 */
       savedTitle: string;
       savedBody: string;
       savedTextValue?: string;
@@ -62,11 +61,9 @@ export type WorkEditorViewState =
       savedWithdrawn?: boolean;
       saving: boolean;
       outcome: WorkSaveOutcome | null;
-      /** 本次会话保存成功的时刻（HH:mm）；失败或未保存时缺省。 */
       savedAt?: string;
     }>;
 
-/** 媒体列只需要的素材字段（来自 `/api/state` 的 assets 投影）。 */
 export interface WorkEditorPhoto {
   readonly assetId: string;
   readonly width: number;
@@ -92,7 +89,6 @@ export interface WorkEditorUsageRef {
   readonly title: string;
 }
 
-/** 左媒体列的全部输入；容器一次算好，视图不做数据请求。 */
 export interface WorkEditorMedia {
   readonly photo: WorkEditorPhoto | null;
   readonly strip: readonly WorkEditorStripItem[];
@@ -100,12 +96,21 @@ export interface WorkEditorMedia {
 }
 
 export interface WorkEditorViewProps {
-  readonly lang: StudioLang;
+  readonly lang?: StudioLang | undefined;
   readonly sourceLocale?: string;
   readonly state: WorkEditorViewState;
   readonly media?: WorkEditorMedia;
-  /** 未保存离开的确认框是否打开（容器拦截导航后置真）。 */
   readonly leaveOpen?: boolean;
+  readonly locales?: readonly string[];
+  readonly activeLocale?: string;
+  readonly onLocaleChange?: (locale: string) => void;
+  readonly availableReplacementAssets?: readonly WorkEditorPhoto[];
+  readonly onReplaceAsset?: (assetId: string) => void;
+  readonly hasPendingPhotoReplacement?: boolean;
+  readonly dirty?: boolean;
+  readonly onRescanExif?: () => void;
+  readonly rescanningExif?: boolean;
+  readonly rescanExifMessage?: string | null;
   readonly onTitleChange: (title: string) => void;
   readonly onBodyChange: (body: string) => void;
   readonly onTextChange?: (textValue: string) => void;
@@ -122,18 +127,19 @@ interface WorkEditorExtraText {
   readonly zoomOpen: string;
   readonly lightboxLabel: string;
   readonly lightboxClose: string;
-  readonly lightboxPrev: string;
-  readonly lightboxNext: string;
-  readonly workTextLabel: string;
-  readonly workTextHint: string;
-  readonly workTextPlaceholder: string;
-  readonly customFieldsTitle: string;
-  readonly customFieldsEmpty: string;
-  readonly customFieldAdd: string;
-  readonly customFieldKey: string;
-  readonly customFieldLabel: string;
-  readonly customFieldValue: string;
-  readonly customFieldRemove: string;
+  readonly replacePhoto: string;
+  readonly replaceModalTitle: string;
+  readonly replaceEmpty: string;
+  readonly refreshExif: string;
+  readonly refreshingExif: string;
+  readonly dirtyLabel: string;
+  readonly savedLabel: string;
+  readonly cleanLabel: string;
+  readonly leaveTitle: string;
+  readonly leaveDesc: string;
+  readonly leaveStay: string;
+  readonly leaveDiscard: string;
+  readonly leaveSave: string;
   readonly exifHeading: string;
   readonly exifUnknown: string;
   readonly exifCapturedAt: string;
@@ -143,97 +149,242 @@ interface WorkEditorExtraText {
   readonly exifAperture: string;
   readonly exifShutter: string;
   readonly exifIso: string;
-  readonly paramsHeading: string;
-  readonly paramSourceExif: string;
-  readonly paramSourceManual: string;
-  readonly locationNameLabel: string;
+  readonly locationLabel: string;
   readonly assetCaptionLabel: string;
-  readonly fileInfoSummary: string;
-  readonly photoInfoReadonlyHint: string;
+  readonly paramsHeading: string;
+  readonly noPhotoTitle: string;
+  readonly dimensionsLabel: string;
+  readonly formatLabel: string;
+  readonly stripHeading: string;
+  readonly usagesHeading: string;
 }
 
-const EXTRA_TEXT: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
+const EXTRA: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
   'zh-CN': {
-    zoomOpen: '放大看图',
+    zoomOpen: '查看大图',
     lightboxLabel: '作品大图预览',
     lightboxClose: '关闭',
-    lightboxPrev: '上一张',
-    lightboxNext: '下一张',
-    workTextLabel: '作品说明（{locale}）',
-    workTextHint: '展陈时配合图片展示的简短说明文字。',
-    workTextPlaceholder: '补充作品说明或创作笔记…',
-    customFieldsTitle: '自定义字段',
-    customFieldsEmpty: '还没有自定义字段；可按需要添加「年份 / 媒材 / 尺寸」等展签信息。',
-    customFieldAdd: '添加字段',
-    customFieldKey: '字段标识',
-    customFieldLabel: '显示名称',
-    customFieldValue: '字段内容',
-    customFieldRemove: '删除',
-    exifHeading: '拍摄参数（只读）',
-    exifUnknown: '未知',
+    replacePhoto: '替换照片',
+    replaceModalTitle: '选择要替换的未展出照片',
+    replaceEmpty: '暂无未用于其他单图作品的照片可供替换。',
+    refreshExif: '刷新 EXIF',
+    refreshingExif: '刷新中…',
+    dirtyLabel: '有未保存更改',
+    savedLabel: '已保存 {time}',
+    cleanLabel: '已同步',
+    leaveTitle: '离开前保存修改？',
+    leaveDesc: '这件作品还有未保存的文字或照片改动，离开后未保存的内容会丢失。',
+    leaveStay: '继续编辑',
+    leaveDiscard: '放弃修改并离开',
+    leaveSave: '保存并离开',
+    exifHeading: '相机参数（只读）',
+    exifUnknown: '未记录',
     exifCapturedAt: '拍摄时间',
-    exifCamera: '相机机身',
+    exifCamera: '相机',
     exifLens: '镜头',
-    exifFocalLength: '焦段',
+    exifFocalLength: '焦距',
     exifAperture: '光圈',
     exifShutter: '快门',
-    exifIso: '感光度',
-    paramsHeading: '展示参数',
-    paramSourceExif: '相机参数',
-    paramSourceManual: '手工补充',
-    locationNameLabel: '拍摄地点（只读）',
-    assetCaptionLabel: '素材附注（只读）',
-    fileInfoSummary: '文件信息',
-    photoInfoReadonlyHint: '只读；展示照片尺寸、拍摄参数与地点附注。',
+    exifIso: 'ISO',
+    locationLabel: '拍摄地点文字',
+    assetCaptionLabel: '原图备注',
+    paramsHeading: '附加参数',
+    noPhotoTitle: '当前作品尚未关联可用照片',
+    dimensionsLabel: '分辨率',
+    formatLabel: '文件格式',
+    stripHeading: '相邻作品',
+    usagesHeading: '同时属于组照',
   },
   en: {
-    zoomOpen: 'Zoom',
-    lightboxLabel: 'Work photo preview',
+    zoomOpen: 'Preview large',
+    lightboxLabel: 'Work preview',
     lightboxClose: 'Close',
-    lightboxPrev: 'Previous',
-    lightboxNext: 'Next',
-    workTextLabel: 'Work caption ({locale})',
-    workTextHint: 'Short caption displayed alongside the work.',
-    workTextPlaceholder: 'Add a short caption or note…',
-    customFieldsTitle: 'Custom fields',
-    customFieldsEmpty: 'No custom fields yet. Add fields like Year, Medium, or Print size.',
-    customFieldAdd: 'Add field',
-    customFieldKey: 'Key',
-    customFieldLabel: 'Label',
-    customFieldValue: 'Value',
-    customFieldRemove: 'Remove',
+    replacePhoto: 'Replace photo',
+    replaceModalTitle: 'Choose an unexhibited photo',
+    replaceEmpty: 'No other unused photos are available to swap.',
+    refreshExif: 'Refresh EXIF',
+    refreshingExif: 'Refreshing…',
+    dirtyLabel: 'Unsaved changes',
+    savedLabel: 'Saved at {time}',
+    cleanLabel: 'Saved',
+    leaveTitle: 'Save changes before leaving?',
+    leaveDesc: 'You have unsaved edits on this work. Leaving now will discard them.',
+    leaveStay: 'Keep editing',
+    leaveDiscard: 'Discard & leave',
+    leaveSave: 'Save & leave',
     exifHeading: 'Camera EXIF (read-only)',
     exifUnknown: 'Unknown',
-    exifCapturedAt: 'Captured at',
+    exifCapturedAt: 'Captured',
     exifCamera: 'Camera',
     exifLens: 'Lens',
     exifFocalLength: 'Focal length',
     exifAperture: 'Aperture',
     exifShutter: 'Shutter',
     exifIso: 'ISO',
+    locationLabel: 'Location text',
+    assetCaptionLabel: 'Photo note',
     paramsHeading: 'Parameters',
-    paramSourceExif: 'EXIF',
-    paramSourceManual: 'Manual',
-    locationNameLabel: 'Location (read-only)',
-    assetCaptionLabel: 'Asset note (read-only)',
-    fileInfoSummary: 'File details',
-    photoInfoReadonlyHint: 'Read-only photo dimensions, camera EXIF, and location notes.',
+    noPhotoTitle: 'No photo linked to this work yet',
+    dimensionsLabel: 'Dimensions',
+    formatLabel: 'Format',
+    stripHeading: 'Nearby works',
+    usagesHeading: 'Also included in series',
   },
 };
 
-const EXIF_EXTRA_KEYS: Readonly<Record<ExifDisplayFieldKey, keyof WorkEditorExtraText>> = {
-  capturedAt: 'exifCapturedAt',
-  camera: 'exifCamera',
-  lens: 'exifLens',
-  focalLength: 'exifFocalLength',
-  aperture: 'exifAperture',
-  shutter: 'exifShutter',
-  iso: 'exifIso',
+interface WorkEditorCopySubset {
+  readonly common: {
+    readonly readonlyBanner: string;
+    readonly saving: string;
+    readonly save: string;
+    readonly cancel: string;
+    readonly close: string;
+    readonly untitledWork: string;
+  };
+  readonly editors: {
+    readonly backToMedia: string;
+    readonly storySection: string;
+    readonly captionLabel: string;
+    readonly captionPlaceholder: string;
+    readonly detailStoryLabel: string;
+    readonly detailStoryPlaceholder: string;
+    readonly customFieldsSection: string;
+    readonly customFieldName: string;
+    readonly customFieldValue: string;
+    readonly customFieldAdd: string;
+    readonly customFieldRemove: string;
+    readonly visibilitySection: string;
+    readonly cameraDetailsToggle: string;
+  };
+}
+
+const WORK_COPY_FALLBACK: Readonly<Record<StudioLang, WorkEditorCopySubset>> = {
+  'zh-CN': {
+    common: {
+      readonlyBanner:
+        '当前处于只读保护模式（可能有其它窗口或检查工具正在读取本项目），保存与改动已暂停。',
+      saving: '正在保存…',
+      save: '保存更改',
+      cancel: '取消',
+      close: '关闭',
+      untitledWork: '未命名作品',
+    },
+    editors: {
+      backToMedia: '返回照片与作品',
+      storySection: '作品文字与故事',
+      captionLabel: '简短说明',
+      captionPlaceholder: '简短的一两句话，适合画廊和图片下方展示…',
+      detailStoryLabel: '完整拍摄故事',
+      detailStoryPlaceholder: '记录当时的光线、灵感或完整创作过程（进入单页详情时显示）…',
+      customFieldsSection: '展览附注信息',
+      customFieldName: '栏位名称（如：媒介、冲扫）',
+      customFieldValue: '填写内容',
+      customFieldAdd: '添加一条附注',
+      customFieldRemove: '删除',
+      visibilitySection: '网站公开状态',
+      cameraDetailsToggle: '照片拍摄参数与档案信息',
+    },
+  },
+  en: {
+    common: {
+      readonlyBanner: 'Read-only protection is active because another process holds this project.',
+      saving: 'Saving…',
+      save: 'Save changes',
+      cancel: 'Cancel',
+      close: 'Close',
+      untitledWork: 'Untitled work',
+    },
+    editors: {
+      backToMedia: 'Back to Photos & Works',
+      storySection: 'Story & captions',
+      captionLabel: 'Short caption',
+      captionPlaceholder: 'Brief caption for galleries…',
+      detailStoryLabel: 'Full story',
+      detailStoryPlaceholder: 'Longer notes shown on the work detail page…',
+      customFieldsSection: 'Exhibition notes',
+      customFieldName: 'Label (e.g. Medium)',
+      customFieldValue: 'Value',
+      customFieldAdd: 'Add note row',
+      customFieldRemove: 'Remove',
+      visibilitySection: 'Visibility',
+      cameraDetailsToggle: 'Camera & file details',
+    },
+  },
 };
 
-const EMPTY_MEDIA: WorkEditorMedia = { photo: null, strip: [], usages: [] };
+const MIME_FORMAT_LABELS: Readonly<Record<string, string>> = {
+  'image/jpeg': 'JPEG',
+  'image/jpg': 'JPEG',
+  'image/png': 'PNG',
+  'image/webp': 'WebP',
+  'image/avif': 'AVIF',
+  'image/tiff': 'TIFF',
+  'image/heic': 'HEIC',
+  'image/heif': 'HEIF',
+  'image/x-adobe-dng': 'DNG (RAW)',
+  'image/x-canon-cr2': 'Canon CR2',
+  'image/x-canon-cr3': 'Canon CR3',
+  'image/x-nikon-nef': 'Nikon NEF',
+  'image/x-sony-arw': 'Sony ARW',
+  'image/x-fuji-raf': 'Fujifilm RAF',
+  'image/x-olympus-orf': 'Olympus ORF',
+  'image/x-panasonic-rw2': 'Panasonic RW2',
+  'video/mp4': 'MP4',
+  'video/quicktime': 'MOV',
+  'video/webm': 'WebM',
+};
 
-function customFieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[]): boolean {
+function formatMimeLabel(mime: string): string {
+  const normalized = mime.trim().toLowerCase();
+  return MIME_FORMAT_LABELS[normalized] ?? mime;
+}
+
+function formatChecksum(sha256: string | undefined): string {
+  if (sha256 === undefined || sha256.length === 0) {
+    return '—';
+  }
+  return `${sha256.slice(0, 16)}…`;
+}
+
+/** 供单图与组照详情共用的档案明细行（分辨率、友好格式名、路径、sha256 缩略）。 */
+export function AssetFileMetaRows(props: {
+  readonly lang: StudioLang;
+  readonly mime?: string | undefined;
+  readonly path?: string | undefined;
+  readonly sha256?: string | undefined;
+  readonly width?: number | undefined;
+  readonly height?: number | undefined;
+  readonly showDimensions?: boolean | undefined;
+}): ReactElement {
+  const extra = EXTRA[props.lang];
+  const weMsg = workEditorMessages[props.lang];
+  const showDims = props.showDimensions ?? false;
+  const dimsText =
+    props.width !== undefined && props.width > 0 && props.height !== undefined && props.height > 0
+      ? `${props.width}×${props.height}`
+      : '—';
+
+  return (
+    <>
+      {showDims ? (
+        <>
+          <dt>{extra.dimensionsLabel}</dt>
+          <dd>{dimsText}</dd>
+        </>
+      ) : null}
+      <dt>{extra.formatLabel}</dt>
+      <dd>
+        {props.mime !== undefined && props.mime.length > 0 ? formatMimeLabel(props.mime) : '—'}
+      </dd>
+      <dt>{weMsg.metaPath}</dt>
+      <dd>{props.path !== undefined && props.path.length > 0 ? props.path : '—'}</dd>
+      <dt>{weMsg.metaChecksum}</dt>
+      <dd>{formatChecksum(props.sha256)}</dd>
+    </>
+  );
+}
+
+function fieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[]): boolean {
   if (a.length !== b.length) {
     return false;
   }
@@ -245,622 +396,826 @@ function customFieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFiel
 
 export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const text = workEditorMessages[props.lang];
-  const extra = EXTRA_TEXT[props.lang];
+  const [replaceOpen, setReplaceOpen] = useState(false);
+  const lang = props.lang ?? uiLanguage();
+  const copy: WorkEditorCopySubset = lang === uiLanguage() ? u3Copy() : WORK_COPY_FALLBACK[lang];
+  const msg: UiMessages = lang === 'en' ? enMessages : zhCNMessages;
+  const extra = EXTRA[lang];
+  const weMsg = workEditorMessages[lang];
+  const readOnly = props.readOnly ?? false;
   const sourceLocale = props.sourceLocale ?? 'zh-CN';
-  const backLink = (
-    <a className="psb-button psb-button--subtle" href={routeToHash('works')}>
-      {text.backToList}
-    </a>
-  );
-  const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
-    props.state.status === 'ready'
-      ? [
-          { label: text.worksLabel, href: routeToHash('works') },
-          { label: props.state.title.trim() || text.untitled },
-        ]
-      : undefined;
+  const activeLocale = props.activeLocale ?? sourceLocale;
+  const locales =
+    props.locales !== undefined && props.locales.length > 0 ? props.locales : [sourceLocale];
 
-  if (props.state.status === 'loading') {
-    return (
-      <div className="psb-editor-page" data-psb="work-editor">
-        <PageHeader
-          breadcrumb={breadcrumb}
-          breadcrumbLabel={text.breadcrumbLabel}
-          title={text.heading}
-          actions={backLink}
-        />
-        <Skeleton label={text.loading} variant="card" lines={4} />
-      </div>
-    );
-  }
-  if (props.state.status === 'loadFailed') {
-    return (
-      <div className="psb-editor-page" data-psb="work-editor">
-        <PageHeader
-          breadcrumb={breadcrumb}
-          breadcrumbLabel={text.breadcrumbLabel}
-          title={text.heading}
-          actions={backLink}
-        />
-        <InlineAlert tone="danger" title={text.loadFailed}>
-          <p>
-            {text.errorKinds[props.state.errorKind]}
-            {props.state.path === undefined
-              ? null
-              : ' ' + interpolate(text.fileMissing, { path: props.state.path })}
-          </p>
-        </InlineAlert>
-      </div>
-    );
-  }
+  const isDirty =
+    props.state.status === 'ready' &&
+    ((props.dirty ?? false) ||
+      props.state.title !== props.state.savedTitle ||
+      props.state.body !== props.state.savedBody ||
+      (props.state.textValue ?? '') !== (props.state.savedTextValue ?? '') ||
+      (props.state.withdrawn ?? false) !== (props.state.savedWithdrawn ?? false) ||
+      !fieldsEqual(props.state.customFields ?? [], props.state.savedCustomFields ?? []) ||
+      (props.hasPendingPhotoReplacement ?? false));
 
-  const current = props.state;
-  const media = props.media ?? EMPTY_MEDIA;
-  const readOnly = props.readOnly === true;
-  const copy = u3Copy();
-  const textValue = current.textValue ?? '';
-  const savedTextValue = current.savedTextValue ?? '';
-  const customFields = current.customFields ?? [];
-  const savedCustomFields = current.savedCustomFields ?? [];
-  const withdrawn = current.withdrawn === true;
-  const savedWithdrawn = current.savedWithdrawn === true;
-  const dirty =
-    current.title !== current.savedTitle ||
-    current.body !== current.savedBody ||
-    textValue !== savedTextValue ||
-    withdrawn !== savedWithdrawn ||
-    !customFieldsEqual(customFields, savedCustomFields);
+  const titleLength = props.state.status === 'ready' ? countGraphemes(props.state.title) : 0;
+  const overLimit = titleLength > TITLE_LIMIT;
+  const saving = props.state.status === 'ready' ? props.state.saving : false;
+  const canSave = props.state.status === 'ready' && !readOnly && isDirty && !overLimit && !saving;
 
-  const titleCount = countGraphemes(current.title);
-  const overLimit = titleCount > TITLE_LIMIT;
-  const dockState: SaveDockState = current.saving
-    ? 'saving'
-    : current.outcome?.kind === 'failed'
-      ? 'failed'
-      : dirty
-        ? 'dirty'
-        : 'saved';
-  const dockError =
-    current.outcome?.kind === 'failed'
-      ? text.errorKinds[current.outcome.errorKind] +
-        (current.outcome.path === undefined
-          ? ''
-          : ' ' + interpolate(text.fileMissing, { path: current.outcome.path }))
-      : undefined;
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const onKeyDown = (event: globalThis.KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (canSave) {
+          props.onSave();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canSave, props]);
 
-  const exifRows = buildExifRows(media.photo?.exif, extra.exifUnknown);
-  const locationText = pickLocalizedText(media.photo?.locationName, sourceLocale);
-  const assetCaptionText = pickLocalizedText(media.photo?.assetText, sourceLocale);
-  const paramsList = media.photo?.params ?? [];
-  const photoInfoHintText =
-    text.photoInfoHint.includes('素材接口') || text.photoInfoHint.includes('asset API')
-      ? extra.photoInfoReadonlyHint
-      : text.photoInfoHint;
+  const photo = props.media?.photo ?? null;
+  const strip = props.media?.strip ?? [];
+  const usages = props.media?.usages ?? [];
+
+  const statusText =
+    props.state.status !== 'ready'
+      ? ''
+      : readOnly
+        ? copy.common.readonlyBanner
+        : props.state.saving
+          ? copy.common.saving
+          : props.state.outcome?.kind === 'failed'
+            ? weMsg.errorKinds[props.state.outcome.errorKind]
+            : isDirty
+              ? extra.dirtyLabel
+              : props.state.savedAt !== undefined
+                ? interpolate(extra.savedLabel, { time: props.state.savedAt })
+                : extra.cleanLabel;
+
+  const statusTone =
+    props.state.status !== 'ready'
+      ? 'idle'
+      : props.state.saving
+        ? 'saving'
+        : props.state.outcome?.kind === 'failed'
+          ? 'error'
+          : isDirty
+            ? 'dirty'
+            : props.state.savedAt !== undefined
+              ? 'ok'
+              : 'idle';
 
   return (
-    <div className="psb-editor-page" data-psb="work-editor">
-      <PageHeader
-        breadcrumb={breadcrumb}
-        breadcrumbLabel={text.breadcrumbLabel}
-        title={text.heading}
-        actions={backLink}
-      />
+    <div className="ed-shell" data-psb="work-editor">
+      <div className="ed-sub-toolbar sub-toolbar" data-psb="work-editor-toolbar">
+        <div className="tb-cluster">
+          <a className="btn btn-sm ed-back-link" data-psb="work-back" href={routeToHash('media')}>
+            <IconArrowLeft size={14} />
+            <span>{copy.editors.backToMedia}</span>
+          </a>
+          <span className="ed-tb-title">
+            {props.state.status === 'ready'
+              ? props.state.title.trim() || copy.common.untitledWork
+              : weMsg.loading}
+          </span>
+          <span className="ed-kind-badge">{msg.works.kindSingle}</span>
+        </div>
+
+        <div className="tb-cluster">
+          {statusText.length > 0 ? (
+            <span
+              aria-busy={saving ? 'true' : undefined}
+              className="ed-status-text"
+              data-psb="work-save-status"
+              data-tone={statusTone}
+              role="status"
+            >
+              {statusText}
+            </span>
+          ) : null}
+          <button
+            aria-busy={saving ? 'true' : undefined}
+            className="btn btn-primary btn-sm"
+            data-psb="work-save"
+            disabled={!canSave}
+            onClick={props.onSave}
+            type="button"
+          >
+            <IconCheck size={14} />
+            <span>{saving ? copy.common.saving : copy.common.save}</span>
+          </button>
+        </div>
+      </div>
+
       {readOnly ? (
-        <div className="psb-editor-readonly-banner" data-psb="work-editor-readonly" role="status">
-          {copy.common.readonlyBanner}
+        <div
+          className="ed-alert-bar"
+          data-psb="work-readonly-banner"
+          data-tone="readonly"
+          role="status"
+        >
+          <span>{copy.common.readonlyBanner}</span>
         </div>
       ) : null}
-      <div className="psb-editor-grid" data-psb="work-editor-grid">
-        <section className="psb-editor-media" data-psb="work-editor-media">
-          <div className="psb-editor-panel-head">
-            <h2 className="psb-editor-panel-title">{text.photoPreview}</h2>
-            <div className="psb-editor-stage-actions">
-              <span className="psb-editor-panel-note">{text.originalRatio}</span>
-            </div>
-          </div>
-          <MediaStage
-            photo={media.photo}
-            text={text}
-            onZoom={
-              media.photo === null
-                ? undefined
-                : () => {
-                    setLightboxOpen(true);
-                  }
-            }
-          />
-          <p className="psb-media-caption">
-            {media.photo === null
-              ? text.photoInfoUnavailable
-              : `${String(media.photo.width)} × ${String(media.photo.height)} · ${mimeLabel(media.photo.mime)}`}
+
+      {props.state.status === 'ready' && props.state.outcome?.kind === 'failed' ? (
+        <div className="ed-alert-bar" data-psb="work-save-error" role="alert">
+          <span>
+            {`${weMsg.saveFailed}${lang === 'en' ? ': ' : '：'}${weMsg.errorKinds[props.state.outcome.errorKind]}`}
+            {props.state.outcome.path !== undefined ? ` (${props.state.outcome.path})` : ''}
+          </span>
+        </div>
+      ) : null}
+
+      {props.rescanExifMessage !== undefined && props.rescanExifMessage !== null ? (
+        <div className="ed-alert-bar" data-tone="info" role="status">
+          <span>{props.rescanExifMessage}</span>
+        </div>
+      ) : null}
+
+      {props.state.status === 'loading' ? (
+        <div className="ed-state-box" data-psb="work-loading">
+          <p className="media-empty-title">{weMsg.loading}</p>
+        </div>
+      ) : props.state.status === 'loadFailed' ? (
+        <div className="ed-state-box" data-psb="work-load-failed" role="alert">
+          <p className="media-empty-title">{weMsg.loadFailed}</p>
+          <p className="media-empty-desc">
+            {weMsg.errorKinds[props.state.errorKind]}
+            {props.state.path !== undefined ? ` (${props.state.path})` : ''}
           </p>
-          <div className="psb-media-strip-block">
-            <h2 className="psb-editor-subhead">{text.stripLabel}</h2>
-            <ul className="psb-media-strip" data-psb="work-editor-strip">
-              {media.strip.map((item) => (
+          <a className="btn btn-sm" href={routeToHash('media')}>
+            {copy.editors.backToMedia}
+          </a>
+        </div>
+      ) : (
+        <ReadyWorkBody
+          activeLocale={activeLocale}
+          availableReplacementAssets={props.availableReplacementAssets ?? []}
+          copy={copy}
+          extra={extra}
+          lang={lang}
+          locales={locales}
+          onBodyChange={props.onBodyChange}
+          onCustomFieldsChange={props.onCustomFieldsChange}
+          onLocaleChange={props.onLocaleChange}
+          onOpenLightbox={() => setLightboxOpen(true)}
+          onOpenReplace={() => setReplaceOpen(true)}
+          onRescanExif={props.onRescanExif}
+          onTextChange={props.onTextChange}
+          onTitleChange={props.onTitleChange}
+          onWithdrawnChange={props.onWithdrawnChange}
+          overLimit={overLimit}
+          photo={photo}
+          readOnly={readOnly}
+          rescanningExif={props.rescanningExif ?? false}
+          sourceLocale={sourceLocale}
+          state={props.state}
+          strip={strip}
+          titleLength={titleLength}
+          usages={usages}
+        />
+      )}
+
+      {lightboxOpen && photo !== null && typeof document !== 'undefined'
+        ? createPortal(
+            <WorkNativeLightbox
+              closeLabel={extra.lightboxClose}
+              label={extra.lightboxLabel}
+              onClose={() => setLightboxOpen(false)}
+              photo={photo}
+              title={
+                props.state.status === 'ready'
+                  ? props.state.title.trim() || fileNameOf(photo.path)
+                  : fileNameOf(photo.path)
+              }
+            />,
+            document.body,
+          )
+        : null}
+
+      {replaceOpen && props.onReplaceAsset !== undefined && typeof document !== 'undefined'
+        ? createPortal(
+            <ReplaceAssetModal
+              assets={props.availableReplacementAssets ?? []}
+              cancelLabel={copy.common.cancel}
+              closeLabel={copy.common.close}
+              currentAssetId={photo?.assetId ?? null}
+              extra={extra}
+              onClose={() => setReplaceOpen(false)}
+              onPick={(assetId) => {
+                props.onReplaceAsset?.(assetId);
+                setReplaceOpen(false);
+              }}
+            />,
+            document.body,
+          )
+        : null}
+
+      {(props.leaveOpen ?? false) && typeof document !== 'undefined'
+        ? createPortal(
+            <LeaveGuardDialog
+              extra={extra}
+              onDiscard={() => props.onLeaveDiscard?.()}
+              onSave={() => props.onLeaveSave?.()}
+              onStay={() => props.onLeaveStay?.()}
+            />,
+            document.body,
+          )
+        : null}
+    </div>
+  );
+}
+
+function ReadyWorkBody(props: {
+  readonly state: Extract<WorkEditorViewState, { status: 'ready' }>;
+  readonly photo: WorkEditorPhoto | null;
+  readonly strip: readonly WorkEditorStripItem[];
+  readonly usages: readonly WorkEditorUsageRef[];
+  readonly copy: WorkEditorCopySubset;
+  readonly extra: WorkEditorExtraText;
+  readonly lang: StudioLang;
+  readonly sourceLocale: string;
+  readonly activeLocale: string;
+  readonly locales: readonly string[];
+  readonly readOnly: boolean;
+  readonly titleLength: number;
+  readonly overLimit: boolean;
+  readonly availableReplacementAssets: readonly WorkEditorPhoto[];
+  readonly rescanningExif: boolean;
+  readonly onTitleChange: (val: string) => void;
+  readonly onBodyChange: (val: string) => void;
+  readonly onTextChange?: ((val: string) => void) | undefined;
+  readonly onCustomFieldsChange?: ((fields: readonly CustomFieldItem[]) => void) | undefined;
+  readonly onWithdrawnChange?: ((val: boolean) => void) | undefined;
+  readonly onLocaleChange?: ((locale: string) => void) | undefined;
+  readonly onOpenLightbox: () => void;
+  readonly onOpenReplace: () => void;
+  readonly onRescanExif?: (() => void) | undefined;
+}): ReactElement {
+  const { photo, state, copy, extra } = props;
+  const weMsg = workEditorMessages[props.lang];
+  const heroUrl = useSafeAssetImageUrl(photo?.assetId ?? null, 960);
+  const customFields = state.customFields ?? [];
+  const exifRows = buildExifRows(photo?.exif, extra.exifUnknown);
+  const exifLabels: Readonly<Record<ExifDisplayFieldKey, string>> = {
+    capturedAt: extra.exifCapturedAt,
+    camera: extra.exifCamera,
+    lens: extra.exifLens,
+    focalLength: extra.exifFocalLength,
+    aperture: extra.exifAperture,
+    shutter: extra.exifShutter,
+    iso: extra.exifIso,
+  };
+
+  const addCustomField = (): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    const nextIdx = customFields.length + 1;
+    props.onCustomFieldsChange([
+      ...customFields,
+      { key: `field_${nextIdx}`, label: '', value: '' },
+    ]);
+  };
+
+  const updateCustomField = (
+    idx: number,
+    patch: Partial<Pick<CustomFieldItem, 'label' | 'value'>>,
+  ): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    props.onCustomFieldsChange(
+      customFields.map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+    );
+  };
+
+  const removeCustomField = (idx: number): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    props.onCustomFieldsChange(customFields.filter((_, i) => i !== idx));
+  };
+
+  return (
+    <div className="ed-wrap">
+      <div className="ed-stage">
+        <div className="ed-hero-box">
+          {photo === null ? (
+            <p className="media-empty-desc">{extra.noPhotoTitle}</p>
+          ) : heroUrl === null ? (
+            <span className="media-card-placeholder">
+              <IconCamera size={32} />
+            </span>
+          ) : (
+            <button
+              aria-label={extra.zoomOpen}
+              className="ed-hero-btn"
+              data-psb="work-hero-zoom"
+              onClick={props.onOpenLightbox}
+              type="button"
+            >
+              <img alt={state.title || fileNameOf(photo.path)} src={heroUrl} />
+            </button>
+          )}
+        </div>
+
+        <div className="ed-hero-actions">
+          <div className="tb-cluster">
+            {photo !== null ? (
+              <button
+                className="btn btn-sm"
+                data-psb="work-open-lightbox"
+                onClick={props.onOpenLightbox}
+                type="button"
+              >
+                <IconZoomIn size={14} />
+                <span>{extra.zoomOpen}</span>
+              </button>
+            ) : null}
+            {props.availableReplacementAssets.length > 0 ? (
+              <button
+                className="btn btn-sm"
+                data-psb="work-replace-photo"
+                disabled={props.readOnly}
+                onClick={props.onOpenReplace}
+                type="button"
+              >
+                <IconCamera size={14} />
+                <span>{extra.replacePhoto}</span>
+              </button>
+            ) : null}
+            {props.onRescanExif !== undefined ? (
+              <button
+                className="btn btn-sm"
+                data-psb="work-rescan-exif"
+                disabled={props.readOnly || props.rescanningExif}
+                onClick={props.onRescanExif}
+                type="button"
+              >
+                <span>{props.rescanningExif ? extra.refreshingExif : extra.refreshExif}</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {props.strip.length > 1 ? (
+          <div className="ed-section">
+            <h2 className="ed-section-title">{extra.stripHeading}</h2>
+            <ul className="ed-strip-list">
+              {props.strip.map((item) => (
                 <li key={item.workId}>
                   <a
-                    aria-current={item.current ? 'page' : undefined}
-                    aria-label={item.title.length === 0 ? text.untitled : item.title}
-                    className="psb-media-strip-item"
-                    data-current={item.current ? 'true' : undefined}
+                    className="ed-strip-btn"
+                    data-active={item.current ? 'true' : 'false'}
                     href={workEditorHash(item.workId)}
+                    title={item.title || copy.common.untitledWork}
                   >
-                    <StripThumb assetId={item.assetId} />
+                    <StripThumb assetId={item.assetId} title={item.title} />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="psb-media-usage" data-psb="work-editor-usage">
-            <h2 className="psb-editor-subhead">{text.usageTitle}</h2>
-            {media.usages.length === 0 ? (
-              <p className="psb-editor-muted">{text.usageEmpty}</p>
-            ) : (
-              <p className="psb-media-usage-links">
-                {media.usages.map((usage, index) => (
-                  <span key={usage.workId}>
-                    {index > 0 ? ' · ' : null}
-                    <a href={workEditorHash(usage.workId)}>
-                      {usage.title.length === 0 ? text.untitled : usage.title}
-                    </a>
-                  </span>
-                ))}
-              </p>
-            )}
+        ) : null}
+
+        {props.usages.length > 0 ? (
+          <div className="ed-section">
+            <h2 className="ed-section-title">{extra.usagesHeading}</h2>
+            <ul className="media-usage-list">
+              {props.usages.map((usage) => (
+                <li key={usage.workId}>
+                  <a className="media-usage-link" href={workEditorHash(usage.workId)}>
+                    <span>{usage.title || copy.common.untitledWork}</span>
+                    <IconChevronRight size={13} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-        </section>
+        ) : null}
+      </div>
 
-        <div className="psb-editor-form">
-          <SurfaceCard>
-            <div className="psb-editor-card-fields">
-              <FieldGroup
-                label={text.titleLabel}
-                hint={text.titleHint}
-                htmlFor="work-editor-title"
-                {...(overLimit
-                  ? { error: interpolate(text.titleLimit, { limit: TITLE_LIMIT }) }
-                  : {})}
-              >
-                <div className="psb-title-field">
-                  <input
-                    aria-describedby="work-editor-title-count"
-                    aria-invalid={overLimit ? true : undefined}
-                    className="psb-input"
-                    disabled={readOnly}
-                    id="work-editor-title"
-                    onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                      props.onTitleChange(event.currentTarget.value)
-                    }
-                    value={current.title}
-                  />
-                  <span
-                    className="psb-title-counter"
-                    data-over={overLimit ? 'true' : undefined}
-                    id="work-editor-title-count"
-                  >
-                    {titleCount} / {TITLE_LIMIT}
-                  </span>
-                </div>
-              </FieldGroup>
-
-              {props.onWithdrawnChange === undefined ? null : (
-                <div className="psb-editor-visibility-card">
-                  <div className="psb-editor-visibility-text">
-                    <span className="psb-editor-visibility-label">
-                      {copy.editors.visibilitySection}
-                    </span>
-                    <span className="psb-editor-visibility-hint">
-                      {withdrawn ? copy.editors.visibilityOff : copy.editors.visibilityOn}
-                    </span>
-                  </div>
-                  <Switch
-                    aria-label={copy.editors.visibilitySection}
-                    checked={!withdrawn}
-                    disabled={readOnly}
-                    onCheckedChange={(checked) => props.onWithdrawnChange?.(!checked)}
-                  />
-                </div>
-              )}
-
-              {props.onTextChange === undefined ? null : (
-                <FieldGroup
-                  label={interpolate(extra.workTextLabel, { locale: sourceLocale })}
-                  hint={extra.workTextHint}
-                  htmlFor="work-editor-text"
-                >
-                  <textarea
-                    className="psb-input psb-editor-caption-input"
-                    id="work-editor-text"
-                    placeholder={extra.workTextPlaceholder}
-                    rows={3}
-                    value={textValue}
-                    onChange={(event: ChangeEvent<HTMLTextAreaElement>) => {
-                      props.onTextChange?.(event.currentTarget.value);
-                    }}
-                  />
-                </FieldGroup>
-              )}
-
-              <FieldGroup label={text.bodyLabel} htmlFor="work-editor-body">
-                <textarea
-                  className="psb-input psb-editor-body"
-                  id="work-editor-body"
-                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                    props.onBodyChange(event.currentTarget.value)
-                  }
-                  spellCheck={false}
-                  value={current.body}
-                />
-              </FieldGroup>
-            </div>
-          </SurfaceCard>
-
-          {props.onCustomFieldsChange === undefined ? null : (
-            <SurfaceCard
-              title={extra.customFieldsTitle}
-              actions={
-                <button
-                  type="button"
-                  className="psb-button psb-button--secondary psb-button--sm"
-                  data-psb="work-custom-field-add"
-                  onClick={() => {
-                    props.onCustomFieldsChange?.([
-                      ...customFields,
-                      { key: '', label: '', value: '' },
-                    ]);
-                  }}
-                >
-                  {extra.customFieldAdd}
-                </button>
+      <aside className="ed-inspector">
+        <div className="ed-section">
+          <label className="ed-field">
+            <span className="ed-field-label">
+              <span>{weMsg.titleLabel}</span>
+              <span className="ed-field-count" data-over={props.overLimit ? 'true' : 'false'}>
+                {`${props.titleLength} / ${TITLE_LIMIT}`}
+              </span>
+            </span>
+            <input
+              aria-invalid={props.overLimit ? 'true' : undefined}
+              className="field-input"
+              data-psb="work-title-input"
+              disabled={props.readOnly}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                props.onTitleChange(event.target.value)
               }
-            >
-              <div className="psb-custom-fields" data-psb="work-custom-fields">
-                {customFields.length === 0 ? (
-                  <p className="psb-editor-muted">{extra.customFieldsEmpty}</p>
-                ) : (
-                  <ul className="psb-custom-fields-list">
-                    {customFields.map((field, index) => (
-                      <li
-                        className="psb-custom-field-row"
-                        data-psb="work-custom-field-row"
-                        key={index}
-                      >
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldKey} ${index + 1}`}
-                          placeholder={extra.customFieldKey}
-                          value={field.key}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, key: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldLabel} ${index + 1}`}
-                          placeholder={extra.customFieldLabel}
-                          value={field.label}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, label: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldValue} ${index + 1}`}
-                          placeholder={extra.customFieldValue}
-                          value={field.value}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, value: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="psb-button psb-button--danger psb-button--sm"
-                          data-psb="work-custom-field-remove"
-                          onClick={() => {
-                            props.onCustomFieldsChange?.(
-                              customFields.filter((_, idx) => idx !== index),
-                            );
-                          }}
-                        >
-                          {extra.customFieldRemove}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
+              value={state.title}
+            />
+          </label>
+          {props.overLimit ? (
+            <p className="ed-status-text" data-tone="error" role="alert">
+              {interpolate(weMsg.titleLimit, { limit: TITLE_LIMIT })}
+            </p>
+          ) : null}
+
+          {props.onWithdrawnChange !== undefined ? (
+            <label className="ed-field-label" style={{ cursor: 'pointer' }}>
+              <span>{copy.editors.visibilitySection}</span>
+              <input
+                checked={!(state.withdrawn ?? false)}
+                data-psb="work-visible-switch"
+                disabled={props.readOnly}
+                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                  props.onWithdrawnChange?.(!event.target.checked)
+                }
+                type="checkbox"
+              />
+            </label>
+          ) : null}
+        </div>
+
+        <div className="ed-section">
+          <div className="ed-field-label">
+            <h2 className="ed-section-title">{copy.editors.storySection}</h2>
+            {props.locales.length > 1 && props.onLocaleChange !== undefined ? (
+              <div className="ed-locale-tabs" role="tablist">
+                {props.locales.map((loc) => (
+                  <button
+                    aria-selected={props.activeLocale === loc}
+                    className="ed-locale-tab"
+                    data-active={props.activeLocale === loc ? 'true' : 'false'}
+                    key={loc}
+                    onClick={() => props.onLocaleChange?.(loc)}
+                    role="tab"
+                    type="button"
+                  >
+                    {loc}
+                  </button>
+                ))}
               </div>
-            </SurfaceCard>
-          )}
-
-          <SurfaceCard title={text.photoInfoTitle}>
-            <div className="psb-work-photo-info" data-psb="work-editor-photo-info">
-              <p className="psb-editor-muted">{photoInfoHintText}</p>
-              {media.photo === null ? (
-                <p className="psb-editor-muted">{text.photoInfoUnavailable}</p>
-              ) : (
-                <>
-                  <dl className="psb-meta-list">
-                    <div>
-                      <dt>{text.metaSize}</dt>
-                      <dd>
-                        {media.photo.width} × {media.photo.height}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{text.metaFormat}</dt>
-                      <dd>{mimeLabel(media.photo.mime)}</dd>
-                    </div>
-                    <div>
-                      <dt>{extra.locationNameLabel}</dt>
-                      <dd>{locationText || extra.exifUnknown}</dd>
-                    </div>
-                    <div>
-                      <dt>{extra.assetCaptionLabel}</dt>
-                      <dd>{assetCaptionText || extra.exifUnknown}</dd>
-                    </div>
-                  </dl>
-
-                  <h3 className="psb-editor-subhead psb-work-exif-subhead">{extra.exifHeading}</h3>
-                  <dl className="psb-meta-list" data-psb="work-editor-exif">
-                    {exifRows.map((row) => (
-                      <div key={row.key}>
-                        <dt>{extra[EXIF_EXTRA_KEYS[row.key]]}</dt>
-                        <dd>{row.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  {paramsList.length > 0 ? (
-                    <>
-                      <h3 className="psb-editor-subhead psb-work-exif-subhead">
-                        {extra.paramsHeading}
-                      </h3>
-                      <ul className="psb-library-params-list">
-                        {paramsList.map((param) => (
-                          <li
-                            className="psb-library-param-item"
-                            key={`${param.source}:${param.key}`}
-                          >
-                            <span className="psb-library-param-label">{param.label}</span>
-                            <span className="psb-library-param-value">{param.value}</span>
-                            <Badge tone={param.source === 'manual' ? 'gold' : 'neutral'}>
-                              {param.source === 'manual'
-                                ? extra.paramSourceManual
-                                : extra.paramSourceExif}
-                            </Badge>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : null}
-
-                  <details className="psb-file-info-disclosure" data-psb="work-file-info">
-                    <summary className="psb-file-info-summary">{extra.fileInfoSummary}</summary>
-                    <dl className="psb-meta-list">
-                      <div>
-                        <dt>{text.metaPath}</dt>
-                        <dd>{media.photo.path}</dd>
-                      </div>
-                      <div>
-                        <dt>{text.metaChecksum}</dt>
-                        <dd title={media.photo.sha256}>{shortChecksum(media.photo.sha256)}</dd>
-                      </div>
-                    </dl>
-                  </details>
-                </>
-              )}
-            </div>
-          </SurfaceCard>
-        </div>
-      </div>
-
-      <SaveDock
-        saveDisabled={readOnly || !dirty || overLimit}
-        saveLabel={current.saving ? text.saving : text.save}
-        shortcutLabel={saveShortcutLabel()}
-        state={dockState}
-        message={dockMessage(dockState, current, text)}
-        {...(dockError === undefined ? {} : { error: dockError })}
-        onSave={props.onSave}
-      />
-
-      <ConfirmDialog
-        open={props.leaveOpen === true}
-        title={text.leaveTitle}
-        message={text.leaveMessage}
-        cancelLabel={text.leaveStay}
-        confirmLabel={text.leaveSaveAndLeave}
-        pending={current.saving}
-        pendingLabel={text.saving}
-        alternateAction={{
-          label: text.leaveDiscard,
-          onClick: props.onLeaveDiscard ?? (() => undefined),
-        }}
-        onCancel={props.onLeaveStay ?? (() => undefined)}
-        onConfirm={props.onLeaveSave ?? (() => undefined)}
-      />
-
-      {media.photo === null ? null : (
-        <WorkLightbox
-          open={lightboxOpen}
-          assetId={media.photo.assetId}
-          title={current.title.trim() || text.untitled}
-          caption={`${String(media.photo.width)} × ${String(media.photo.height)}`}
-          failedLabel={fileNameOf(media.photo.path)}
-          extra={extra}
-          onClose={() => {
-            setLightboxOpen(false);
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-function WorkLightbox(props: {
-  readonly open: boolean;
-  readonly assetId: string;
-  readonly title: string;
-  readonly caption: string;
-  readonly failedLabel: string;
-  readonly extra: WorkEditorExtraText;
-  readonly onClose: () => void;
-}): ReactElement {
-  const imageUrl = useSafeAssetImageUrl(props.open ? props.assetId : null, 1440);
-  const node = (
-    <Lightbox
-      open={props.open}
-      items={[
-        {
-          id: props.assetId,
-          title: props.title,
-          imageUrl,
-          caption: props.caption,
-        },
-      ]}
-      index={0}
-      onIndexChange={() => undefined}
-      onClose={props.onClose}
-      label={props.extra.lightboxLabel}
-      closeLabel={props.extra.lightboxClose}
-      prevLabel={props.extra.lightboxPrev}
-      nextLabel={props.extra.lightboxNext}
-      failedLabel={props.failedLabel}
-    />
-  );
-  if (props.open && typeof document !== 'undefined') {
-    return createPortal(node, document.body);
-  }
-  return node;
-}
-
-type TextTable = (typeof workEditorMessages)[StudioLang];
-
-function dockMessage(
-  state: SaveDockState,
-  current: Extract<WorkEditorViewState, { status: 'ready' }>,
-  text: TextTable,
-): string {
-  if (state === 'saving') {
-    return text.saving;
-  }
-  if (state === 'failed') {
-    return text.saveFailed;
-  }
-  if (state === 'dirty') {
-    return text.dirty;
-  }
-  return current.savedAt === undefined
-    ? text.clean
-    : interpolate(text.savedAt, { time: current.savedAt });
-}
-
-function MediaStage(props: {
-  readonly photo: WorkEditorPhoto | null;
-  readonly text: TextTable;
-  readonly onZoom?: (() => void) | undefined;
-}): ReactElement {
-  const url = useSafeAssetImageUrl(props.photo?.assetId, 960);
-  if (props.photo === null) {
-    return (
-      <div className="psb-media-stage" data-image="missing" data-psb="work-editor-stage">
-        <span className="psb-media-stage-empty">{props.text.photoInfoUnavailable}</span>
-      </div>
-    );
-  }
-  if (url === null) {
-    return (
-      <div className="psb-media-stage" data-image="placeholder" data-psb="work-editor-stage">
-        <span className="psb-media-stage-empty">{props.text.loading}</span>
-        {props.onZoom === undefined ? null : (
-          <div className="psb-media-stage-corner-bar">
-            <button
-              className="psb-media-stage-corner-btn"
-              data-psb="work-editor-zoom"
-              onClick={props.onZoom}
-              type="button"
-            >
-              {u3Copy().media.zoomPhoto}
-            </button>
+            ) : null}
           </div>
-        )}
-      </div>
-    );
-  }
-  return (
-    <div className="psb-media-stage" data-image="ready" data-psb="work-editor-stage">
-      {props.onZoom === undefined ? (
-        <img alt="" src={url} />
-      ) : (
-        <button type="button" className="psb-media-stage-trigger" onClick={props.onZoom}>
-          <img alt="" src={url} />
-        </button>
-      )}
-      {props.onZoom === undefined ? null : (
-        <div className="psb-media-stage-corner-bar">
-          <button
-            className="psb-media-stage-corner-btn"
-            data-psb="work-editor-zoom"
-            onClick={props.onZoom}
-            type="button"
-          >
-            {u3Copy().media.zoomPhoto}
-          </button>
+
+          {props.onTextChange !== undefined ? (
+            <label className="ed-field">
+              <span className="ed-field-label">{copy.editors.captionLabel}</span>
+              <textarea
+                className="field-input"
+                data-psb="work-caption-input"
+                disabled={props.readOnly}
+                onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                  props.onTextChange?.(event.target.value)
+                }
+                placeholder={copy.editors.captionPlaceholder}
+                rows={3}
+                value={state.textValue ?? ''}
+              />
+            </label>
+          ) : null}
+
+          <label className="ed-field">
+            <span className="ed-field-label">{copy.editors.detailStoryLabel}</span>
+            <textarea
+              className="field-input"
+              data-psb="work-body-input"
+              disabled={props.readOnly}
+              onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                props.onBodyChange(event.target.value)
+              }
+              placeholder={copy.editors.detailStoryPlaceholder}
+              rows={6}
+              value={state.body}
+            />
+          </label>
         </div>
-      )}
+
+        {props.onCustomFieldsChange !== undefined ? (
+          <div className="ed-section">
+            <div className="ed-field-label">
+              <h2 className="ed-section-title">{copy.editors.customFieldsSection}</h2>
+              <button
+                className="btn btn-sm"
+                data-psb="work-add-custom-field"
+                disabled={props.readOnly}
+                onClick={addCustomField}
+                type="button"
+              >
+                <IconPlus size={12} />
+                <span>{copy.editors.customFieldAdd}</span>
+              </button>
+            </div>
+            {customFields.map((field, idx) => (
+              <div className="ed-custom-row" key={field.key || String(idx)}>
+                <input
+                  aria-label={copy.editors.customFieldName}
+                  className="field-input"
+                  disabled={props.readOnly}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    updateCustomField(idx, { label: event.target.value })
+                  }
+                  placeholder={copy.editors.customFieldName}
+                  value={field.label}
+                />
+                <input
+                  aria-label={copy.editors.customFieldValue}
+                  className="field-input"
+                  disabled={props.readOnly}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    updateCustomField(idx, { value: event.target.value })
+                  }
+                  placeholder={copy.editors.customFieldValue}
+                  value={field.value}
+                />
+                <button
+                  aria-label={copy.editors.customFieldRemove}
+                  className="icon-btn icon-btn-sm"
+                  disabled={props.readOnly}
+                  onClick={() => removeCustomField(idx)}
+                  type="button"
+                >
+                  <IconTrash size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {photo !== null ? (
+          <div className="ed-section">
+            <h2 className="ed-section-title">{extra.exifHeading}</h2>
+            <dl className="ed-exif-kv">
+              {exifRows.map((row) => (
+                <div key={row.key} style={{ display: 'contents' }}>
+                  <dt>{exifLabels[row.key]}</dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+              {pickLocalizedText(photo.locationName, props.sourceLocale).length > 0 ? (
+                <>
+                  <dt>{extra.locationLabel}</dt>
+                  <dd>{pickLocalizedText(photo.locationName, props.sourceLocale)}</dd>
+                </>
+              ) : null}
+              {pickLocalizedText(photo.assetText, props.sourceLocale).length > 0 ? (
+                <>
+                  <dt>{extra.assetCaptionLabel}</dt>
+                  <dd>{pickLocalizedText(photo.assetText, props.sourceLocale)}</dd>
+                </>
+              ) : null}
+            </dl>
+
+            {photo.params !== undefined && photo.params.length > 0 ? (
+              <>
+                <span className="ed-section-title">{extra.paramsHeading}</span>
+                <dl className="ed-exif-kv">
+                  {photo.params.map((item) => (
+                    <div key={item.key} style={{ display: 'contents' }}>
+                      <dt>{item.label}</dt>
+                      <dd>{item.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : null}
+
+            <details className="ed-details" data-psb="work-file-info">
+              <summary>{copy.editors.cameraDetailsToggle}</summary>
+              <dl className="ed-exif-kv" style={{ marginTop: 8 }}>
+                <AssetFileMetaRows
+                  height={photo.height}
+                  lang={props.lang}
+                  mime={photo.mime}
+                  path={photo.path}
+                  sha256={photo.sha256}
+                  showDimensions
+                  width={photo.width}
+                />
+              </dl>
+            </details>
+          </div>
+        ) : null}
+      </aside>
     </div>
   );
 }
 
-function StripThumb(props: { readonly assetId: string | null }): ReactElement {
+function StripThumb(props: {
+  readonly assetId: string | null;
+  readonly title: string;
+}): ReactElement {
   const url = useSafeAssetImageUrl(props.assetId, 480);
   if (url === null) {
-    return <span className="psb-media-strip-placeholder" />;
+    return (
+      <span className="media-card-placeholder">
+        <IconCamera size={16} />
+      </span>
+    );
   }
-  return <img alt="" src={url} />;
+  return <img alt={props.title} loading="lazy" src={url} />;
 }
 
-const MIME_LABELS: Readonly<Record<string, string>> = {
-  'image/jpeg': 'JPEG',
-  'image/png': 'PNG',
-  'image/webp': 'WebP',
-  'image/tiff': 'TIFF',
-  'image/heic': 'HEIC',
-  'image/x-adobe-dng': 'DNG (RAW)',
-  'image/x-canon-cr2': 'Canon CR2',
-  'image/x-canon-cr3': 'Canon CR3',
-  'image/x-nikon-nef': 'Nikon NEF',
-  'image/x-sony-arw': 'Sony ARW',
-  'image/x-fuji-raf': 'Fujifilm RAF',
-  'image/x-olympus-orf': 'Olympus ORF',
-  'image/x-panasonic-rw2': 'Panasonic RW2',
-  'image/gif': 'GIF',
-  'image/avif': 'AVIF',
-};
+function WorkNativeLightbox(props: {
+  readonly photo: WorkEditorPhoto;
+  readonly title: string;
+  readonly label: string;
+  readonly closeLabel: string;
+  readonly onClose: () => void;
+}): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const url = useSafeAssetImageUrl(props.photo.assetId, 1440);
 
-function mimeLabel(mime: string): string {
-  return MIME_LABELS[mime] ?? mime;
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  const handleStageClick = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target === event.currentTarget) {
+      props.onClose();
+    }
+  };
+
+  return (
+    <dialog
+      aria-label={props.label}
+      className="lightbox-dialog"
+      data-psb="work-lightbox"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDialogElement>) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          props.onClose();
+        }
+      }}
+      ref={dialogRef}
+      tabIndex={-1}
+    >
+      <div className="lb-bar">
+        <span className="num lb-info">{props.title}</span>
+        <button
+          aria-label={props.closeLabel}
+          className="lb-close-btn"
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="lb-stage" onClick={handleStageClick}>
+        {url !== null ? <img alt={props.title} src={url} /> : <IconCamera size={32} />}
+      </div>
+    </dialog>
+  );
 }
 
-function shortChecksum(sha256: string): string {
-  return sha256.length <= 16 ? sha256 : `${sha256.slice(0, 16)}…`;
+function ReplaceAssetModal(props: {
+  readonly assets: readonly WorkEditorPhoto[];
+  readonly currentAssetId: string | null;
+  readonly closeLabel: string;
+  readonly cancelLabel: string;
+  readonly extra: WorkEditorExtraText;
+  readonly onClose: () => void;
+  readonly onPick: (assetId: string) => void;
+}): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={props.extra.replaceModalTitle}
+      className="modal-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{props.extra.replaceModalTitle}</h3>
+        <button
+          aria-label={props.closeLabel}
+          className="icon-btn icon-btn-sm"
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        {props.assets.length === 0 ? (
+          <p className="media-empty-desc">{props.extra.replaceEmpty}</p>
+        ) : (
+          <ul className="media-picker-list">
+            {props.assets.map((asset) => (
+              <li key={asset.assetId}>
+                <button
+                  className="media-picker-tile"
+                  data-picked={props.currentAssetId === asset.assetId ? 'true' : 'false'}
+                  onClick={() => props.onPick(asset.assetId)}
+                  title={fileNameOf(asset.path)}
+                  type="button"
+                >
+                  <StripThumb assetId={asset.assetId} title={fileNameOf(asset.path)} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" onClick={props.onClose} type="button">
+          {props.cancelLabel}
+        </button>
+      </div>
+    </dialog>
+  );
 }
 
-function saveShortcutLabel(): string {
-  const platform = typeof navigator === 'undefined' ? '' : navigator.platform;
-  return /Mac/i.test(platform) ? '⌘S' : 'Ctrl+S';
+function LeaveGuardDialog(props: {
+  readonly extra: WorkEditorExtraText;
+  readonly onStay: () => void;
+  readonly onDiscard: () => void;
+  readonly onSave: () => void;
+}): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={props.extra.leaveTitle}
+      className="modal-dialog"
+      data-psb="work-leave-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onStay();
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{props.extra.leaveTitle}</h3>
+        <button
+          aria-label={props.extra.leaveStay}
+          className="icon-btn icon-btn-sm"
+          onClick={props.onStay}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <p className="media-empty-desc">{props.extra.leaveDesc}</p>
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" onClick={props.onStay} type="button">
+          {props.extra.leaveStay}
+        </button>
+        <button className="btn btn-danger btn-sm" onClick={props.onDiscard} type="button">
+          {props.extra.leaveDiscard}
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={props.onSave} type="button">
+          {props.extra.leaveSave}
+        </button>
+      </div>
+    </dialog>
+  );
 }

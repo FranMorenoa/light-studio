@@ -422,7 +422,7 @@ describe('BlockEditorView 4-Zone 工作台与 BlockLibrary (Stage 6 M2)', () => 
     expect(html).toContain('aria-label="柔弧极简画廊"');
   });
 
-  it('BlockEditorView 渲染 4 区工作台、3 模式切换、全站外观页签与 D1 页头冲突提示', () => {
+  it('BlockEditorView 渲染 4 区工作台、TopbarPortal 回退条、设备画布、全站外观与 D1 页头冲突提示', () => {
     const draft = {
       title: '首页',
       intro: '导语',
@@ -470,21 +470,39 @@ describe('BlockEditorView 4-Zone 工作台与 BlockLibrary (Stage 6 M2)', () => 
         preview: createElement('div', { className: 'stub-preview' }),
       }),
     );
-    expect(html).toContain('分屏实时预览');
-    expect(html).toContain('aria-label="编辑"');
-    expect(html).toContain('aria-label="预览"');
-    expect(html).toContain('data-psb="builder-left-tabs"');
+    expect(html).toContain('class="editor-wrap"');
+    expect(html).toContain('data-psb="editor-fallback-bar"');
+    expect(html).toContain('data-psb="editor-top-left"');
+    expect(html).toContain('data-psb="editor-center-controls"');
+    expect(html).toContain('data-psb="editor-save-cluster"');
+    expect(html).toContain('data-psb="editor-mode-edit"');
+    expect(html).toContain('data-psb="editor-mode-board"');
+    expect(html).toContain('data-psb="device-toggle-desktop"');
+    expect(html).toContain('data-psb="device-toggle-tablet"');
+    expect(html).toContain('data-psb="device-toggle-mobile"');
+    expect(html).toContain('data-psb="editor-preview-toggle"');
+    expect(html).toContain('data-psb="device-mockup"');
+    expect(html).toContain('data-psb="editor-left-tabs"');
+    expect(html).toContain('data-psb="editor-left-tab-pages"');
+    expect(html).toContain('data-psb="editor-left-tab-outline"');
+    expect(html).toContain('data-psb="editor-left-tab-blocks"');
+    expect(html).toContain('data-psb="editor-left-tab-collections"');
     expect(html).toContain('data-psb="builder-left-panel"');
     expect(html).toContain('data-psb="builder-stage"');
     expect(html).toContain('data-psb="builder-inspector"');
+    expect(html).toContain('data-psb="editor-right-tabs"');
     expect(html).toContain('page-editor-title');
+    expect(html).toContain('data-psb="editor-theme-shortcut"');
     expect(html).toContain('全站外观');
     expect(html).toContain('双标题重叠');
-    // siteThemeDirty === true 时保存按钮亮起（primary）
-    expect(html).toContain('psb-button--primary');
+    // siteThemeDirty === true 时保存状态点亮起警告色且保存按钮可用
+    expect(html).toContain('data-tone="warn"');
+    expect(html).toContain('有未保存的修改');
+    expect(html).toContain('data-psb="save-page"');
+    expect(html).not.toMatch(/<button[^>]*data-psb="save-page"[^>]*disabled/u);
   });
 
-  it('窄屏模式折叠左右栏并呈现抽屉打开按钮', () => {
+  it('窄屏模式折叠左右栏为闭态抽屉并呈现顶栏抽屉切换按钮', () => {
     const draft = {
       title: '首页',
       intro: '',
@@ -518,10 +536,19 @@ describe('BlockEditorView 4-Zone 工作台与 BlockLibrary (Stage 6 M2)', () => 
         preview: createElement('div'),
       }),
     );
-    expect(html).toContain('data-testid="builder-open-structure"');
-    expect(html).toContain('data-testid="builder-open-inspector"');
-    expect(html).not.toContain('data-psb="builder-left-panel"');
-    expect(html).not.toContain('data-psb="builder-inspector"');
+    expect(html).toContain('data-psb="editor-toggle-left"');
+    expect(html).toContain('data-psb="editor-toggle-right"');
+    expect(html).toMatch(/aria-pressed="false"[^>]*data-psb="editor-toggle-left"/u);
+    expect(html).toMatch(/aria-pressed="false"[^>]*data-psb="editor-toggle-right"/u);
+    expect(html).toMatch(
+      /class="editor-left"[^>]*data-open="false"[^>]*data-psb="builder-left-panel"/u,
+    );
+    expect(html).toMatch(
+      /class="editor-right"[^>]*data-open="false"[^>]*data-psb="builder-inspector"/u,
+    );
+    expect(html).toContain('narrow-drawer-head');
+    expect(html).not.toContain('psb-ed-inline-fold');
+    expect(html).not.toContain('narrow-backdrop');
   });
 });
 

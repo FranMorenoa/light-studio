@@ -1,18 +1,21 @@
 /**
- * 动线白板（Stage U4）：
- * 统一服务于 `#/pages?view=board` / `#/navigation`（NavigationPage）与 `#/pages` 白板模式（PagesPage）。
- * - 彻底移除绿框“全站入口通畅”胶囊及卡片右上角彩色状态胶囊；
- * - 真实异步读取 `client.getPageContent(pageId)` 与 `project.navigation[]` 构建出入边；
- * - 全图 BFS 从首页+顶部菜单出发排查孤岛页与脱离主循环环路；
- * - 支持多链接出口圆点 `.anchor-dot`、非页面出边文本角标、往左不穿卡外绕 SVG 曲线、
- *   曲线中点 `×` 取消连线、圆点拖线或点击连线（含 `elementFromPoint` 兜底）、
- *   6px 拖动死区与本地坐标缓存（不污染内容文件）、动态扩边 + ResizeObserver、全只读锁保护。
+ * 动线白板（1:1 原型 `#ed-board-view` 重构版）：
+ * - 通过 `<TopbarPortal>` 共享全屏 `editorMode={true}` 顶栏骨架：
+ *   - `left`：`← 退出编辑`（跳 `#/project`）+ 画布身份与页面数提示；
+ *   - `center`：原型 `.ed-mode-tabs` 分段切换（`编辑视图` ↔ `动线白板`）；
+ *   - `rightSave`：仅在异步保存或抽屉有未保存改动时投影状态，平时保持克制；
+ * - 画布工具（连线提示、孤岛排查、缩放 `- 100% +` 与适应视口、全站页脚、一键整齐排布、新建页面）
+ *   全部收纳进 `.ed-board-view` 内部的 `.board-toolbar`；
+ * - 真实异步读取 `client.getPageContent(pageId)` 与 `project.navigation[]` 构建出入边，
+ *   全图 BFS 排查孤岛与脱离主循环环路，支持多链接圆点 `.anchor-dot` 拖放/点击连线、
+ *   SVG 贝塞尔曲线与起点圆点、曲线中点 `×` 取消连线、6px 拖拽死区与本地坐标缓存、
+ *   卡片真实操作（进入编辑 / 导航开关 / 复制 / 设为首页 / 删除）、只读 `.lock` 保护与错误回显。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
-import { ConfirmDialog, InlineAlert, ReadOnlyBanner, SideDialog } from '@psb/ui-kit';
+import { ConfirmDialog, InlineAlert } from '@psb/ui-kit';
 
-import { errorKindLabels, messages, uiLanguage } from '../../app/messages.js';
+import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
 import type { StudioClient } from '../../data/client.js';
 import type {
@@ -25,15 +28,6 @@ import type {
 import { PageCreateWizard } from '../page-create/PageCreateWizard.js';
 import { TopbarPortal } from '../page-editor/TopbarPortal.js';
 import { boardText, formatBoardMsg } from '../page-editor/board-messages.js';
-import {
-  addEntry,
-  buildNavigationPatch,
-  moveEntryTo,
-  readNavigationDraft,
-  removeEntryAt,
-  updateEntryLabel,
-} from './navigation-model.js';
-import type { NavigationEntryDraft } from './navigation-model.js';
 import {
   buildToggledNavigation,
   clearBoardPositions,
@@ -55,6 +49,10 @@ import type {
   BoardSourceSlotSpec,
   PageOutgoingLink,
 } from '../../routes/pages-page-model.js';
+import { BoardCard } from './BoardCard.js';
+import { NavOrderDrawer, SiteFooterDialog } from './BoardDialogs.js';
+
+export { SiteFooterDialog } from './BoardDialogs.js';
 
 export interface FlowWhiteboardProps {
   readonly schemaVersion?: number;
@@ -77,6 +75,7 @@ export interface FlowWhiteboardProps {
 interface ConnectingState {
   readonly fromPageId: string;
   readonly fromTitle: string;
+  readonly slotKey: string;
   readonly sourceSlot?: BoardSourceSlotSpec;
   readonly dotOffsetX: number;
   readonly dotOffsetY: number;
@@ -92,10 +91,17 @@ interface CardDragPending {
   readonly moved: boolean;
 }
 
-const DEFAULT_CARD_WIDTH = 244;
+const DEFAULT_CARD_WIDTH = 248;
 const DEFAULT_CARD_HEIGHT = 184;
 const CARD_DRAG_DEADZONE_PX = 6;
 const DOT_DRAG_THRESHOLD_PX = 8;
+const MIN_ZOOM = 0.5;
+const MAX_ZOOM = 1.6;
+const ZOOM_STEP = 0.15;
+
+function clampZoom(value: number): number {
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(value * 100) / 100));
+}
 
 function isEdgeBetweenBoardCards(
   fromPageId: string,
@@ -152,7 +158,10 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     readonly clientY: number;
     readonly dragged: boolean;
   } | null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [focusedOrphanId, setFocusedOrphanId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dialogDirty, setDialogDirty] = useState(false);
   const [statusNotice, setStatusNotice] = useState<{
     readonly tone: 'info' | 'danger';
     readonly message: string;
@@ -160,9 +169,18 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   const [createOpen, setCreateOpen] = useState(false);
   const [footerOpen, setFooterOpen] = useState(false);
   const [navDrawerOpen, setNavDrawerOpen] = useState(false);
+  const [confirmHomeTarget, setConfirmHomeTarget] = useState<PageSummaryView | null>(null);
+  const [confirmDeleteTarget, setConfirmDeleteTarget] = useState<PageSummaryView | null>(null);
 
+  const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const cardElMap = useRef<Map<string, HTMLElement>>(new Map());
+  const boardPositionsRef = useRef<Readonly<Record<string, BoardNodePosition>> | null>(
+    boardPositions,
+  );
+  useEffect(() => {
+    boardPositionsRef.current = boardPositions;
+  }, [boardPositions]);
 
   const refreshAllContent = useCallback(async () => {
     const blocksPromise =
@@ -357,7 +375,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   }, [boardCards, resolvedPositions, cardSizes]);
 
   const canvasBounds = useMemo(
-    () => computeBoardCanvasBounds(resolvedPositions, cardSizes, 1080, 620),
+    () => computeBoardCanvasBounds(resolvedPositions, cardSizes, 1180, 680),
     [resolvedPositions, cardSizes],
   );
 
@@ -513,18 +531,173 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         });
         return;
       }
+      setStatusNotice({
+        tone: 'info',
+        message: putIn
+          ? isEn
+            ? `Added "${page.title}" to top navigation.`
+            : `已将「${page.title}」放入顶部导航。`
+          : isEn
+            ? `Removed "${page.title}" from top navigation.`
+            : `已将「${page.title}」移出顶部导航。`,
+      });
       await refreshAllContent();
       props.onSaved?.();
     },
-    [readOnly, busy, effectiveNav, props, bt.boardSaveFailAlert, refreshAllContent],
+    [readOnly, busy, effectiveNav, props, bt.boardSaveFailAlert, isEn, refreshAllContent],
   );
+
+  const handleDuplicatePage = useCallback(
+    async (page: PageSummaryView) => {
+      if (readOnly || busy) return;
+      setBusy(true);
+      setStatusNotice(null);
+      const res = await props.client.duplicatePage(page.id);
+      setBusy(false);
+      if (!res.ok) {
+        setStatusNotice({
+          tone: 'danger',
+          message: `${text.duplicateFailed} (${errorKindLabels[res.errorKind] ?? res.errorKind})`,
+        });
+        return;
+      }
+      setStatusNotice({
+        tone: 'info',
+        message: isEn ? `Duplicated "${page.title}".` : `已复制页面「${page.title}」。`,
+      });
+      await refreshAllContent();
+      props.onSaved?.();
+    },
+    [readOnly, busy, props, text.duplicateFailed, isEn, refreshAllContent],
+  );
+
+  const handleConfirmSetHome = useCallback(async () => {
+    const target = confirmHomeTarget;
+    setConfirmHomeTarget(null);
+    if (target === null || readOnly || busy) return;
+    setBusy(true);
+    setStatusNotice(null);
+    const res = await props.client.setHomePage(target.id);
+    setBusy(false);
+    if (!res.ok) {
+      const pageMap = new Map(props.pages.map((p) => [p.id, p.title] as const));
+      let detail = `${text.setHomeFailed} (${errorKindLabels[res.errorKind] ?? res.errorKind})`;
+      if (res.children !== undefined && res.children.length > 0) {
+        detail = interpolate(text.setHomeBlockedChildren, {
+          titles: res.children.map((id) => pageMap.get(id) ?? id).join('、'),
+        });
+      } else if (res.incompatible !== undefined && res.incompatible.length > 0) {
+        detail = interpolate(text.setHomeBlockedBlocks, {
+          details: res.incompatible
+            .map(
+              (entry) =>
+                `「${pageMap.get(entry.pageId) ?? entry.pageId}」：${entry.blocks.join('、')}`,
+            )
+            .join('；'),
+        });
+      }
+      setStatusNotice({ tone: 'danger', message: detail });
+      return;
+    }
+    setStatusNotice({
+      tone: 'info',
+      message: isEn
+        ? `Set "${target.title}" as home page.`
+        : `已将「${target.title}」设为网站首页。`,
+    });
+    await refreshAllContent();
+    props.onSaved?.();
+  }, [confirmHomeTarget, readOnly, busy, props, text, isEn, refreshAllContent]);
+
+  const handleConfirmDelete = useCallback(async () => {
+    const target = confirmDeleteTarget;
+    setConfirmDeleteTarget(null);
+    if (target === null || readOnly || busy) return;
+    setBusy(true);
+    setStatusNotice(null);
+    const res = await props.client.deletePage(target.id);
+    setBusy(false);
+    if (!res.ok) {
+      const pageMap = new Map(props.pages.map((p) => [p.id, p.title] as const));
+      let detail = `${text.deleteFailed} (${errorKindLabels[res.errorKind] ?? res.errorKind})`;
+      if (res.precondition?.reason === 'home-protected') {
+        detail = text.deleteBlockedHome;
+      } else if (
+        res.precondition?.reason === 'has-children' ||
+        (res.children !== undefined && res.children.length > 0)
+      ) {
+        detail = interpolate(text.deleteBlockedChildren, {
+          titles: (res.children ?? []).map((id) => pageMap.get(id) ?? id).join('、'),
+        });
+      }
+      setStatusNotice({ tone: 'danger', message: detail });
+      return;
+    }
+    setBoardPositions((prev) => {
+      if (prev === null || prev[target.id] === undefined) return prev;
+      const next = { ...prev };
+      delete next[target.id];
+      writeBoardPositions(siteStorageKey, next);
+      return next;
+    });
+    setStatusNotice({
+      tone: 'info',
+      message: isEn ? `Deleted "${target.title}".` : `已删除页面「${target.title}」。`,
+    });
+    await refreshAllContent();
+    props.onSaved?.();
+  }, [confirmDeleteTarget, readOnly, busy, props, text, siteStorageKey, isEn, refreshAllContent]);
 
   const handleTidyBoard = useCallback(() => {
     clearBoardPositions(siteStorageKey);
-    const tidy = computeDefaultBoardPositions(navPages, innerPages);
+    const tidy = computeDefaultBoardPositions(navPages, innerPages, cardSizes);
     setBoardPositions(tidy);
     writeBoardPositions(siteStorageKey, tidy);
-  }, [siteStorageKey, navPages, innerPages]);
+    setStatusNotice({
+      tone: 'info',
+      message: isEn ? 'Board cards tidied.' : '已整齐排布动线白板。',
+    });
+  }, [siteStorageKey, navPages, innerPages, cardSizes, isEn]);
+
+  const handleFitViewport = useCallback(() => {
+    const vp = viewportRef.current;
+    if (vp === null || vp.clientWidth <= 0 || vp.clientHeight <= 0) {
+      setZoom(1);
+      return;
+    }
+    const availW = Math.max(240, vp.clientWidth - 32);
+    const availH = Math.max(200, vp.clientHeight - 32);
+    let maxX = 1150;
+    let maxY = 120;
+    for (const page of boardCards) {
+      const rect = cardRects[page.id];
+      if (rect === undefined) continue;
+      maxX = Math.max(maxX, rect.x + rect.width + 48);
+      maxY = Math.max(maxY, rect.y + rect.height + 48);
+    }
+    const rawFit = Math.min(availW / maxX, availH / maxY);
+    const nextZoom = Math.max(MIN_ZOOM, Math.min(1.25, Math.floor(rawFit * 20) / 20));
+    setZoom(nextZoom);
+    if (typeof vp.scrollTo === 'function') {
+      vp.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+    }
+  }, [boardCards, cardRects]);
+
+  const handleFocusNextOrphan = useCallback(() => {
+    const orphans = linkGraph.orphanPageIds;
+    if (orphans.length === 0) return;
+    const currentIndex = focusedOrphanId === null ? -1 : orphans.indexOf(focusedOrphanId);
+    const nextId = orphans[(currentIndex + 1) % orphans.length] ?? orphans[0];
+    if (nextId === undefined) return;
+    setFocusedOrphanId(nextId);
+    const vp = viewportRef.current;
+    const rect = cardRects[nextId];
+    if (vp !== null && rect !== undefined && typeof vp.scrollTo === 'function') {
+      const left = Math.max(0, Math.round((rect.x + rect.width / 2) * zoom - vp.clientWidth / 2));
+      const top = Math.max(0, Math.round((rect.y + rect.height / 2) * zoom - vp.clientHeight / 2));
+      vp.scrollTo({ left, top, behavior: 'smooth' });
+    }
+  }, [linkGraph.orphanPageIds, focusedOrphanId, cardRects, zoom]);
 
   // 全局指针移动 / 抬起：处理卡片拖动（6px 死区）与圆点连线拖放（含 elementFromPoint 兜底）
   useEffect(() => {
@@ -534,16 +707,16 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
 
     const onPointerMove = (event: PointerEvent): void => {
       if (cardDrag !== null) {
-        const dx = event.clientX - cardDrag.startClientX;
-        const dy = event.clientY - cardDrag.startClientY;
-        if (!cardDrag.moved && Math.hypot(dx, dy) < CARD_DRAG_DEADZONE_PX) {
+        const rawDx = event.clientX - cardDrag.startClientX;
+        const rawDy = event.clientY - cardDrag.startClientY;
+        if (!cardDrag.moved && Math.hypot(rawDx, rawDy) < CARD_DRAG_DEADZONE_PX) {
           return;
         }
         if (!cardDrag.moved) {
           setCardDrag((cur) => (cur === null ? null : { ...cur, moved: true }));
         }
-        const nextX = Math.max(16, Math.round(cardDrag.origX + dx));
-        const nextY = Math.max(96, Math.round(cardDrag.origY + dy));
+        const nextX = Math.max(16, Math.round(cardDrag.origX + rawDx / zoom));
+        const nextY = Math.max(96, Math.round(cardDrag.origY + rawDy / zoom));
         setBoardPositions((prev) => ({
           ...(prev ?? defaultPositions),
           [cardDrag.pageId]: { x: nextX, y: nextY },
@@ -564,8 +737,8 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
               : {
                   ...prev,
                   dragPointer: {
-                    x: event.clientX - rect.left,
-                    y: event.clientY - rect.top,
+                    x: (event.clientX - rect.left) / zoom,
+                    y: (event.clientY - rect.top) / zoom,
                   },
                 },
           );
@@ -575,8 +748,8 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
 
     const onPointerUp = (event: PointerEvent): void => {
       if (cardDrag !== null) {
-        if (cardDrag.moved && boardPositions !== null) {
-          writeBoardPositions(siteStorageKey, boardPositions);
+        if (cardDrag.moved && boardPositionsRef.current !== null) {
+          writeBoardPositions(siteStorageKey, boardPositionsRef.current);
         }
         setCardDrag(null);
       }
@@ -613,9 +786,9 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     cardDrag,
     dotPointerStart,
     connecting,
-    boardPositions,
     defaultPositions,
     siteStorageKey,
+    zoom,
     completeConnectionTo,
   ]);
 
@@ -634,18 +807,32 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   const startDotInteraction = (
     event: ReactPointerEvent<HTMLButtonElement>,
     page: PageSummaryView,
+    slotKey: string,
     sourceSlot?: BoardSourceSlotSpec,
   ): void => {
     event.stopPropagation();
     event.preventDefault();
     if (readOnly || busy || page.withdrawn) return;
+    // 再次点击同一个起点圆点则退出连线状态
+    if (
+      connecting !== null &&
+      connecting.slotKey === slotKey &&
+      connecting.dragPointer === undefined
+    ) {
+      setConnecting(null);
+      setDotPointerStart(null);
+      return;
+    }
     const rect = canvasRef.current?.getBoundingClientRect();
     const dotRect = event.currentTarget.getBoundingClientRect();
-    const dotOffsetX = rect === undefined ? 0 : dotRect.left - rect.left + dotRect.width / 2;
-    const dotOffsetY = rect === undefined ? 0 : dotRect.top - rect.top + dotRect.height / 2;
+    const dotOffsetX =
+      rect === undefined ? 0 : (dotRect.left - rect.left + dotRect.width / 2) / zoom;
+    const dotOffsetY =
+      rect === undefined ? 0 : (dotRect.top - rect.top + dotRect.height / 2) / zoom;
     setConnecting({
       fromPageId: page.id,
       fromTitle: page.title,
+      slotKey,
       ...(sourceSlot === undefined ? {} : { sourceSlot }),
       dotOffsetX,
       dotOffsetY,
@@ -657,19 +844,50 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     });
   };
 
-  // 顶部投影栏内容
+  // 顶部 Portal 左区：← 退出编辑 + 画布身份/页面数提示（与页面编辑器统一顶栏）
+  const portalLeft = (
+    <div className="psb-board-top-left" data-psb="board-topbar-left">
+      <a
+        className="btn btn-sm btn-with-icon psb-board-exit-link"
+        data-psb="board-exit-editor"
+        href={routeToHash('project')}
+        title={isEn ? 'Exit editor and return to overview' : '退出编辑并返回项目概览'}
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          viewBox="0 0 16 16"
+        >
+          <path d="M10 3 5 8l5 5" />
+        </svg>
+        <span>{isEn ? 'Exit editor' : '退出编辑'}</span>
+      </a>
+      <span className="psb-board-top-identity" data-psb="board-topbar-identity">
+        {effectiveSite?.name?.trim()
+          ? `${effectiveSite.name.trim()} · ${isEn ? `${boardCards.length} pages` : `${boardCards.length} 页`}`
+          : isEn
+            ? `Flow Board · ${boardCards.length} pages`
+            : `全站动线 · ${boardCards.length} 页`}
+      </span>
+    </div>
+  );
+
+  // 顶部 Portal 中区：原型 .ed-mode-tabs 分段切换（编辑视图 | 动线白板）
   const portalCenter = (
     <div
-      className="psb-board-topbar-switch"
+      aria-label={isEn ? 'Pages view mode' : '页面编排视图'}
+      className="ed-mode-tabs"
+      data-psb="board-mode-tabs"
+      id="ed-mode-tabs"
       role="tablist"
-      aria-label={isEn ? 'Pages view mode' : '页面视图切换'}
     >
       <button
-        role="tab"
         aria-selected={props.currentView === 'tree'}
-        className={`psb-board-mode-btn${props.currentView === 'tree' ? ' is-active' : ''}`}
+        className="ed-mode-btn"
+        data-ed-workspace="tree"
         data-psb="board-switch-tree"
-        type="button"
         onClick={() => {
           if (props.onSwitchToTree !== undefined) {
             props.onSwitchToTree();
@@ -677,51 +895,57 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
             window.location.hash = routeToHash('pages');
           }
         }}
-      >
-        {bt.topbarPagesList}
-      </button>
-      <button
         role="tab"
-        aria-selected={props.currentView !== 'tree'}
-        className={`psb-board-mode-btn${props.currentView !== 'tree' ? ' is-active' : ''}`}
-        data-psb="board-switch-board"
         type="button"
       >
-        {bt.topbarFlowBoard}
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="11" rx="1.4" width="12" x="2" y="2.5" />
+          <path d="M6 2.5v11M6 7h8" />
+        </svg>
+        <span>{isEn ? 'Edit view' : '编辑视图'}</span>
+      </button>
+      <button
+        aria-selected={props.currentView !== 'tree'}
+        className="ed-mode-btn"
+        data-ed-workspace="board"
+        data-psb="board-switch-board"
+        role="tab"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="4" rx="1" width="4.4" x="1.8" y="3" />
+          <rect height="4" rx="1" width="4.4" x="9.8" y="2.2" />
+          <rect height="4" rx="1" width="4.4" x="9.8" y="9.8" />
+          <path d="M6.2 5h1.5c.8 0 1.2-.8 2.1-.8M6.2 5h1.5c.8 0 1.2 6.8 2.1 6.8" />
+        </svg>
+        <span>{bt.topbarFlowBoard}</span>
       </button>
     </div>
   );
 
-  const toolbarActions = (
-    <div className="psb-board-topbar-actions">
-      <button
-        className="psb-board-top-btn"
-        data-psb="board-tidy"
-        onClick={handleTidyBoard}
-        type="button"
+  // 顶部 Portal 右区保存状态：平时保持克制（null），仅在正在保存或抽屉存在未保存变动时呈现
+  const portalRightSave =
+    busy || dialogDirty ? (
+      <span
+        className="psb-board-topbar-save-state"
+        data-psb="board-topbar-save-state"
+        role="status"
       >
-        {bt.topbarTidyBoard}
-      </button>
-      <button
-        className="psb-board-top-btn"
-        data-psb="board-footer-open"
-        disabled={readOnly}
-        onClick={() => setFooterOpen(true)}
-        type="button"
-      >
-        {bt.topbarSiteFooter}
-      </button>
-      <button
-        className="psb-button psb-button--primary psb-button--sm"
-        data-psb="board-create-page"
-        disabled={readOnly}
-        onClick={() => setCreateOpen(true)}
-        type="button"
-      >
-        {bt.topbarCreatePage}
-      </button>
-    </div>
-  );
+        {busy ? (isEn ? 'Saving…' : '正在保存…') : isEn ? 'Unsaved draft' : '有待保存修改'}
+      </span>
+    ) : null;
 
   // 预计算页面间出边曲线几何
   const renderedEdges = useMemo(() => {
@@ -751,65 +975,240 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     return items;
   }, [boardCards, cardRects, outgoingByPageId]);
 
+  const orphanCount = linkGraph.orphanPageIds.length;
+  const navHubWidth = Math.max(760, canvasBounds.width - 60);
+
   return (
     <section
-      className="psb-flow-board-shell"
+      aria-label={isEn ? 'Site flow whiteboard' : '全站动线白板'}
+      className="ed-board-view"
       data-psb="flow-whiteboard"
       data-readonly={readOnly ? 'true' : undefined}
     >
       <TopbarPortal
         center={portalCenter}
-        left={toolbarActions}
         fallback={
           <div className="psb-board-fallback-bar">
-            <div className="psb-board-fallback-left">{portalCenter}</div>
-            {toolbarActions}
+            {portalLeft}
+            <div className="psb-board-fallback-center">{portalCenter}</div>
+            {portalRightSave}
           </div>
         }
+        left={portalLeft}
+        rightSave={portalRightSave}
       />
 
-      {readOnly ? (
-        <div className="psb-board-lock-wrap">
-          <ReadOnlyBanner reason={`${bt.readOnlyBannerTitle}：${bt.readOnlyBannerDetail}`} />
-        </div>
-      ) : null}
-
-      <div className="psb-board-subbar">
-        <div className="psb-board-legend">
-          <span className="psb-board-legend-item">
-            <span className="psb-board-legend-dot is-ok" aria-hidden="true" />
-            <span>{bt.boardLegendReachable}</span>
+      {/* 原型 .board-toolbar：将全部画布工具、孤岛排查、缩放与建页操作收归白板内部 */}
+      <div className="board-toolbar" data-psb="board-toolbar">
+        <div className="board-toolbar-left">
+          <span
+            className={`board-mode-badge${connecting !== null ? ' is-linking' : ''}`}
+            data-psb="board-mode-badge"
+          >
+            {connecting !== null
+              ? formatBoardMsg(bt.boardConnectingFrom, { title: connecting.fromTitle })
+              : readOnly
+                ? bt.boardHintReadOnly
+                : isEn
+                  ? 'Drag an anchor dot or click a dot then a card to link'
+                  : '拖拽圆点或先点圆点再点卡片即可连线'}
           </span>
-          <span className="psb-board-legend-item">
-            <span className="psb-board-legend-dot is-orphan" aria-hidden="true" />
-            <span>{bt.boardLegendOrphan}</span>
-          </span>
+          {connecting !== null ? (
+            <button
+              className="btn btn-sm"
+              data-psb="board-cancel-link"
+              onClick={() => {
+                setConnecting(null);
+                setDotPointerStart(null);
+              }}
+              type="button"
+            >
+              {bt.boardCancelConnect}
+            </button>
+          ) : null}
+          {orphanCount > 0 ? (
+            <button
+              className="board-orphan-summary is-warn"
+              data-psb="board-orphan-summary"
+              onClick={handleFocusNextOrphan}
+              title={
+                isEn ? 'Click to locate unreachable pages' : '点击定位当前没有访问入口的孤岛页面'
+              }
+              type="button"
+            >
+              <span aria-hidden="true" className="board-status-dot is-orphan" />
+              <span>
+                {isEn
+                  ? `Orphan check: ${orphanCount} unreachable`
+                  : `孤岛排查：${orphanCount} 页暂无入口`}
+              </span>
+            </button>
+          ) : (
+            <span className="board-orphan-summary is-ok" data-psb="board-orphan-summary">
+              <span aria-hidden="true" className="board-status-dot is-ok" />
+              <span>{isEn ? 'All pages linked' : '各页均有访问入口'}</span>
+            </span>
+          )}
         </div>
-        <p className="psb-board-tip">{readOnly ? bt.boardHintReadOnly : bt.boardHintLine1}</p>
-      </div>
 
-      {connecting !== null ? (
-        <div className="psb-board-connect-banner" role="status">
-          <span>{formatBoardMsg(bt.boardConnectingFrom, { title: connecting.fromTitle })}</span>
+        <div className="board-toolbar-right">
+          <div
+            aria-label={isEn ? 'Canvas zoom' : '画布缩放'}
+            className="board-zoom-group"
+            role="group"
+          >
+            <button
+              aria-label={isEn ? 'Zoom out' : '缩小画布'}
+              className="icon-btn icon-btn-sm"
+              data-psb="board-zoom-out"
+              disabled={zoom <= MIN_ZOOM}
+              onClick={() => setZoom((cur) => clampZoom(cur - ZOOM_STEP))}
+              title={isEn ? 'Zoom out' : '缩小'}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                viewBox="0 0 16 16"
+              >
+                <path d="M3.5 8h9" />
+              </svg>
+            </button>
+            <button
+              className="board-zoom-readout"
+              data-psb="board-zoom-reset"
+              onClick={() => setZoom(1)}
+              title={isEn ? 'Reset to 100%' : '重置为 100%'}
+              type="button"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+            <button
+              aria-label={isEn ? 'Zoom in' : '放大画布'}
+              className="icon-btn icon-btn-sm"
+              data-psb="board-zoom-in"
+              disabled={zoom >= MAX_ZOOM}
+              onClick={() => setZoom((cur) => clampZoom(cur + ZOOM_STEP))}
+              title={isEn ? 'Zoom in' : '放大'}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                viewBox="0 0 16 16"
+              >
+                <path d="M8 3.5v9M3.5 8h9" />
+              </svg>
+            </button>
+          </div>
           <button
-            className="psb-button psb-button--subtle psb-button--sm"
-            onClick={() => {
-              setConnecting(null);
-              setDotPointerStart(null);
-            }}
+            className="btn btn-sm btn-with-icon"
+            data-psb="board-fit-view"
+            onClick={handleFitViewport}
+            title={isEn ? 'Fit all cards into view' : '适应视口'}
             type="button"
           >
-            {bt.boardCancelConnect}
+            <svg
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              viewBox="0 0 16 16"
+            >
+              <path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3" />
+            </svg>
+            <span>{isEn ? 'Fit view' : '适应视口'}</span>
           </button>
+
+          <div aria-orientation="vertical" className="tb-sep" role="separator" />
+
+          <button
+            className="btn btn-sm btn-with-icon"
+            data-psb="board-footer-open"
+            disabled={readOnly}
+            onClick={() => setFooterOpen(true)}
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              viewBox="0 0 16 16"
+            >
+              <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+              <path d="M2 10h12" />
+            </svg>
+            <span>{bt.topbarSiteFooter}</span>
+          </button>
+          <button
+            className="btn btn-sm btn-with-icon"
+            data-psb="board-tidy"
+            onClick={handleTidyBoard}
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              viewBox="0 0 16 16"
+            >
+              <rect height="4.5" rx="0.8" width="5" x="2" y="2.5" />
+              <rect height="4.5" rx="0.8" width="5" x="9" y="2.5" />
+              <rect height="4.5" rx="0.8" width="5" x="2" y="9" />
+              <rect height="4.5" rx="0.8" width="5" x="9" y="9" />
+            </svg>
+            <span>{bt.topbarTidyBoard}</span>
+          </button>
+          <button
+            className="btn btn-primary btn-sm btn-with-icon"
+            data-psb="board-create-page"
+            disabled={readOnly}
+            onClick={() => setCreateOpen(true)}
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              viewBox="0 0 16 16"
+            >
+              <path d="M8 3v10M3 8h10" />
+            </svg>
+            <span>{bt.topbarCreatePage}</span>
+          </button>
+        </div>
+      </div>
+
+      {readOnly ? (
+        <div className="readonly-banner board-readonly-banner" role="status">
+          <div className="readonly-banner-info">
+            <span className="readonly-banner-badge">{bt.readOnlyBannerTitle}</span>
+            <span className="readonly-banner-sub">{bt.readOnlyBannerDetail}</span>
+          </div>
         </div>
       ) : null}
 
       {statusNotice !== null ? (
-        <div className="psb-board-alert-wrap">
+        <div className="board-alert-strip">
           <InlineAlert
             title={statusNotice.message}
             tone={statusNotice.tone === 'danger' ? 'danger' : 'info'}
           />
+          <button
+            aria-label={isEn ? 'Dismiss notice' : '关闭提示'}
+            className="icon-btn icon-btn-sm board-alert-dismiss"
+            onClick={() => setStatusNotice(null)}
+            type="button"
+          >
+            ×
+          </button>
         </div>
       ) : null}
 
@@ -817,7 +1216,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         <div className="psb-board-empty">
           <p>{bt.boardEmptyPageHint}</p>
           <button
-            className="psb-button psb-button--primary"
+            className="btn btn-primary btn-sm"
             disabled={readOnly}
             onClick={() => setCreateOpen(true)}
             type="button"
@@ -826,367 +1225,268 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
           </button>
         </div>
       ) : (
-        <div className="psb-board-viewport">
+        <div className="board-viewport" ref={viewportRef}>
           <div
-            ref={canvasRef}
-            className="psb-board-canvas"
-            data-psb="board-canvas"
+            className="board-zoom-sizer"
             style={{
-              width: `${canvasBounds.width}px`,
-              minWidth: `${canvasBounds.width}px`,
-              height: `${canvasBounds.height}px`,
-              minHeight: `${canvasBounds.height}px`,
+              width: `${Math.round(canvasBounds.width * zoom)}px`,
+              height: `${Math.round(canvasBounds.height * zoom)}px`,
             }}
           >
-            {/* SVG 层位于卡片底层 (z-index: 1)，避免遮挡卡片点击 */}
-            <svg
-              aria-hidden="true"
-              className="psb-board-svg"
-              height={canvasBounds.height}
-              viewBox={`0 0 ${canvasBounds.width} ${canvasBounds.height}`}
-              width={canvasBounds.width}
+            <div
+              ref={canvasRef}
+              className="board-canvas"
+              data-psb="board-canvas"
+              onClick={(event) => {
+                if (connecting === null) return;
+                const target = event.target as HTMLElement;
+                if (!target.closest('[data-board-card-id], button, a')) {
+                  setConnecting(null);
+                  setDotPointerStart(null);
+                }
+              }}
+              style={{
+                width: `${canvasBounds.width}px`,
+                height: `${canvasBounds.height}px`,
+                ...(zoom === 1
+                  ? {}
+                  : {
+                      transform: `scale(${zoom})`,
+                      transformOrigin: 'top left',
+                    }),
+              }}
             >
-              <defs>
-                <marker
-                  id="psb-board-arrow"
-                  markerHeight="7"
-                  markerWidth="8"
-                  orient="auto-start-reverse"
-                  refX="6"
-                  refY="3.5"
-                >
-                  <path d="M0 0.5 L7 3.5 L0 6.5 z" fill="var(--psb-accent)" />
-                </marker>
-                <marker
-                  id="psb-board-arrow-muted"
-                  markerHeight="6"
-                  markerWidth="7"
-                  orient="auto-start-reverse"
-                  refX="5"
-                  refY="3"
-                >
-                  <path d="M0 0.5 L6 3 L0 5.5 z" fill="var(--psb-text-subtle)" />
-                </marker>
-              </defs>
-
-              {/* 顶部导航 Hub -> 首页与顶栏页面虚线箭头 */}
-              {hubPages.map((page) => {
-                const rect = cardRects[page.id];
-                if (rect === undefined) return null;
-                const x1 = Math.min(Math.max(rect.x + rect.width * 0.5, 140), 740);
-                const y1 = 92;
-                const x2 = rect.x + rect.width * 0.5;
-                const y2 = rect.y;
-                const midY = y1 + (y2 - y1) * 0.5;
-                return (
-                  <path
-                    className="psb-board-hub-edge"
-                    d={`M ${Math.round(x1)} ${y1} C ${Math.round(x1)} ${Math.round(midY)}, ${Math.round(x2)} ${Math.round(midY)}, ${Math.round(x2)} ${Math.round(y2)}`}
-                    fill="none"
-                    key={`hub-${page.id}`}
-                    markerEnd="url(#psb-board-arrow-muted)"
-                    stroke="var(--psb-line-strong)"
-                    strokeDasharray="4 4"
-                    strokeWidth="1.4"
-                  />
-                );
-              })}
-
-              {/* 页面间出边三次贝塞尔曲线 */}
-              {renderedEdges.map((item) => (
-                <path
-                  className={`psb-board-edge-path${item.geometry.isLeftward ? ' is-loopback' : ''}`}
-                  d={item.geometry.path}
-                  fill="none"
-                  key={item.key}
-                  markerEnd="url(#psb-board-arrow)"
-                  stroke="var(--psb-accent)"
-                  strokeWidth="1.9"
-                />
-              ))}
-
-              {/* 实时拖线预览 */}
-              {connecting?.dragPointer !== undefined ? (
-                <path
-                  className="psb-board-edge-preview"
-                  d={`M ${Math.round(connecting.dotOffsetX)} ${Math.round(connecting.dotOffsetY)} L ${Math.round(connecting.dragPointer.x)} ${Math.round(connecting.dragPointer.y)}`}
-                  fill="none"
-                  stroke="var(--psb-accent)"
-                  strokeDasharray="5 4"
-                  strokeWidth="2"
-                />
-              ) : null}
-            </svg>
-
-            {/* 顶部导航虚拟 Hub (z-index: 2) */}
-            <div className="psb-board-nav-hub" data-psb="board-nav-hub">
-              <div className="psb-board-nav-hub-head">
-                <div className="psb-board-nav-hub-titles">
-                  <strong>{bt.boardNavHubTitle}</strong>
-                  <span>{bt.boardNavHubSub}</span>
-                </div>
-                <button
-                  className="psb-button psb-button--subtle psb-button--sm"
-                  data-psb="board-nav-drawer-open"
-                  onClick={() => setNavDrawerOpen(true)}
-                  type="button"
-                >
-                  {isEn ? 'Menu order' : '菜单顺序与名称'}
-                </button>
-              </div>
-              <div className="psb-board-nav-hub-chips">
-                {hubPages.map((page) => (
-                  <a className="psb-board-hub-chip" href={pageEditorHash(page.id)} key={page.id}>
-                    {page.kind === 'home' ? (
-                      <span aria-hidden="true" className="psb-board-home-glyph">
-                        ⌂
-                      </span>
-                    ) : null}
-                    <span>{page.title}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {/* 卡片层 (z-index: 3)：干净标题栏，禁止右上角彩色状态胶囊 */}
-            <div className="psb-board-cards-layer">
-              {boardCards.map((page) => {
-                const rect = cardRects[page.id] ?? {
-                  x: 40,
-                  y: 120,
-                  width: DEFAULT_CARD_WIDTH,
-                  height: DEFAULT_CARD_HEIGHT,
-                };
-                const isOrphan = orphanSet.has(page.id);
-                const isHome = page.kind === 'home';
-                const inNav = navSet.has(page.id);
-                const isConnectSource = connecting?.fromPageId === page.id;
-                const isConnectCandidate =
-                  connecting !== null && connecting.fromPageId !== page.id && !page.withdrawn;
-                const outgoing = outgoingByPageId[page.id] ?? [];
-                const pageEdges = outgoing.filter((link) =>
-                  isEdgeBetweenBoardCards(page.id, link, boardCards),
-                );
-                const nonPageLinks = outgoing.filter(
-                  (link) =>
-                    link.targetType === 'work' ||
-                    link.targetType === 'external' ||
-                    (link.targetType === 'block-anchor' && link.targetId === page.id),
-                );
-                const addr = effectiveAddresses[props.sourceLocale]?.[page.id] ?? '';
-
-                return (
-                  <article
-                    ref={(el) => {
-                      if (el !== null) cardElMap.current.set(page.id, el);
-                      else cardElMap.current.delete(page.id);
-                    }}
-                    className={[
-                      'psb-board-card',
-                      isHome ? 'is-home' : '',
-                      isOrphan ? 'is-orphan' : '',
-                      page.withdrawn ? 'is-withdrawn' : '',
-                      isConnectSource ? 'is-connect-source' : '',
-                      isConnectCandidate ? 'is-connect-candidate' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    data-board-card-id={page.id}
-                    data-psb="board-card"
-                    key={page.id}
-                    onClick={() => {
-                      if (isConnectCandidate) {
-                        void completeConnectionTo(page.id);
-                      }
-                    }}
-                    onDoubleClick={(event) => {
-                      const target = event.target as HTMLElement;
-                      if (target.closest('button, a')) return;
-                      if (typeof window !== 'undefined') {
-                        window.location.hash = pageEditorHash(page.id);
-                      }
-                    }}
-                    onPointerDown={(event) => {
-                      if (event.button !== 0 || isConnectCandidate) return;
-                      const target = event.target as HTMLElement;
-                      if (target.closest('button, a, .anchor-dot')) return;
-                      setCardDrag({
-                        pageId: page.id,
-                        startClientX: event.clientX,
-                        startClientY: event.clientY,
-                        origX: rect.x,
-                        origY: rect.y,
-                        moved: false,
-                      });
-                    }}
-                    style={{ left: `${rect.x}px`, top: `${rect.y}px` }}
+              {/* SVG 连线层：顶部菜单虚线 + 页面出边贝塞尔曲线 + 起点圆点 + 实时拖线预览 */}
+              <svg
+                aria-hidden="true"
+                className="board-svg psb-board-svg"
+                height={canvasBounds.height}
+                viewBox={`0 0 ${canvasBounds.width} ${canvasBounds.height}`}
+                width={canvasBounds.width}
+              >
+                <defs>
+                  <marker
+                    id="psb-board-arrow"
+                    markerHeight="7"
+                    markerWidth="8"
+                    orient="auto-start-reverse"
+                    refX="6"
+                    refY="3.5"
                   >
-                    <header className="psb-board-card-head">
-                      <div className="psb-board-card-title-wrap">
-                        {isHome ? (
-                          <span
-                            aria-label={bt.homeTag}
-                            className="psb-board-home-icon"
-                            title={bt.homeTag}
-                          >
-                            <svg
-                              aria-hidden="true"
-                              fill="none"
-                              height="13"
-                              stroke="currentColor"
-                              strokeWidth="1.6"
-                              viewBox="0 0 16 16"
-                              width="13"
-                            >
-                              <path d="M2.5 7.5 8 3l5.5 4.5V13a1 1 0 0 1-1 1h-3v-3.5h-3V14h-3a1 1 0 0 1-1-1z" />
-                            </svg>
+                    <path d="M0 0.5 L7 3.5 L0 6.5 z" fill="var(--psb-accent)" />
+                  </marker>
+                  <marker
+                    id="psb-board-arrow-muted"
+                    markerHeight="6"
+                    markerWidth="7"
+                    orient="auto-start-reverse"
+                    refX="5"
+                    refY="3"
+                  >
+                    <path d="M0 0.5 L6 3 L0 5.5 z" fill="var(--psb-text-subtle)" />
+                  </marker>
+                </defs>
+
+                {hubPages.map((page) => {
+                  const rect = cardRects[page.id];
+                  if (rect === undefined) return null;
+                  const x1 = Math.min(
+                    Math.max(rect.x + rect.width * 0.5, 80),
+                    canvasBounds.width - 80,
+                  );
+                  const y1 = 72;
+                  const x2 = rect.x + rect.width * 0.5;
+                  const y2 = rect.y;
+                  const midY = y1 + (y2 - y1) * 0.5;
+                  return (
+                    <path
+                      className="psb-board-hub-edge"
+                      d={`M ${Math.round(x1)} ${y1} C ${Math.round(x1)} ${Math.round(midY)}, ${Math.round(x2)} ${Math.round(midY)}, ${Math.round(x2)} ${Math.round(y2)}`}
+                      fill="none"
+                      key={`hub-${page.id}`}
+                      markerEnd="url(#psb-board-arrow-muted)"
+                      stroke="var(--psb-line-strong)"
+                      strokeDasharray="4 4"
+                      strokeWidth="1.4"
+                    />
+                  );
+                })}
+
+                {renderedEdges.map((item) => (
+                  <g key={item.key}>
+                    <path
+                      className={`psb-board-edge-path${item.geometry.isLeftward ? ' is-loopback' : ''}`}
+                      d={item.geometry.path}
+                      fill="none"
+                      markerEnd="url(#psb-board-arrow)"
+                      stroke="var(--psb-accent)"
+                      strokeWidth="1.9"
+                    />
+                    <circle
+                      className="psb-board-edge-origin"
+                      cx={Math.round(item.geometry.x1)}
+                      cy={Math.round(item.geometry.y1)}
+                      fill="var(--psb-accent)"
+                      r="3.5"
+                    />
+                  </g>
+                ))}
+
+                {connecting?.dragPointer !== undefined ? (
+                  <g>
+                    <circle
+                      cx={Math.round(connecting.dotOffsetX)}
+                      cy={Math.round(connecting.dotOffsetY)}
+                      fill="var(--psb-accent)"
+                      r="4"
+                    />
+                    <path
+                      className="psb-board-edge-preview"
+                      d={(() => {
+                        const x1 = Math.round(connecting.dotOffsetX);
+                        const y1 = Math.round(connecting.dotOffsetY);
+                        const x2 = Math.round(connecting.dragPointer.x);
+                        const y2 = Math.round(connecting.dragPointer.y);
+                        const dx = Math.max(40, Math.round(Math.abs(x2 - x1) * 0.45));
+                        return `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+                      })()}
+                      fill="none"
+                      stroke="var(--psb-accent)"
+                      strokeDasharray="5 4"
+                      strokeWidth="2"
+                    />
+                  </g>
+                ) : null}
+              </svg>
+
+              {/* 节点层 (z-index: 3)：顶部导航 Hub + 页面卡片 */}
+              <div className="board-nodes">
+                <div
+                  className="board-nav-hub"
+                  data-psb="board-nav-hub"
+                  style={{ width: `${navHubWidth}px` }}
+                >
+                  <strong className="board-nav-hub-title">{bt.boardNavHubTitle}</strong>
+                  <div className="board-nav-pills">
+                    {hubPages.map((page) => (
+                      <a className="board-nav-chip" href={pageEditorHash(page.id)} key={page.id}>
+                        {page.kind === 'home' ? (
+                          <span aria-hidden="true" className="board-home-glyph">
+                            ⌂
                           </span>
                         ) : null}
-                        <strong className="psb-board-card-title">{page.title}</strong>
-                      </div>
-                      <a
-                        className="psb-board-card-edit-link"
-                        data-psb="board-card-edit"
-                        href={pageEditorHash(page.id)}
-                      >
-                        {bt.boardEditPageBtn}
+                        <span>{page.title}</span>
                       </a>
-                    </header>
-
-                    <div className="psb-board-card-slug">
-                      {page.kind === 'home' ? '/' : addr !== '' ? `/${addr}` : '—'}
-                      {page.withdrawn ? ` · ${text.withdrawn}` : ''}
-                    </div>
-
-                    <div className="psb-board-card-body">
-                      {pageEdges.length === 0 && nonPageLinks.length === 0 ? (
-                        <p className="psb-board-card-empty">{bt.boardNoOutgoing}</p>
-                      ) : (
-                        <ul className="psb-board-link-list">
-                          {pageEdges.map((link, idx) => (
-                            <li
-                              className="psb-board-link-item"
-                              key={`page-out-${idx}-${link.slotName ?? 'b'}`}
-                            >
-                              <span className="psb-board-link-text">
-                                <span className="psb-board-link-slot">{link.sourceLabel}</span>
-                                <span className="psb-board-link-arrow">→ {link.label}</span>
-                              </span>
-                              {readOnly || page.withdrawn ? null : (
-                                <button
-                                  aria-label={`${bt.boardOutgoingTitle} ${link.sourceLabel}`}
-                                  className="anchor-dot"
-                                  data-psb="board-anchor-dot"
-                                  data-slot-origin={link.linkOrigin ?? 'blockLink'}
-                                  onPointerDown={(event) =>
-                                    startDotInteraction(event, page, {
-                                      ...(link.blockInstanceId === undefined
-                                        ? {}
-                                        : { blockInstanceId: link.blockInstanceId }),
-                                      ...(link.linkOrigin === 'blockLink' ||
-                                      link.linkOrigin === 'links'
-                                        ? { linkOrigin: link.linkOrigin }
-                                        : {}),
-                                      ...(link.slotName === undefined
-                                        ? {}
-                                        : { slotName: link.slotName }),
-                                      ...(link.entryIndex === undefined
-                                        ? {}
-                                        : { entryIndex: link.entryIndex }),
-                                    })
-                                  }
-                                  title={formatBoardMsg(bt.boardSlotSummary, {
-                                    source: link.sourceLabel,
-                                  })}
-                                  type="button"
-                                />
-                              )}
-                            </li>
-                          ))}
-
-                          {nonPageLinks.slice(0, 4).map((link, idx) => (
-                            <li
-                              className="psb-board-link-item is-non-page"
-                              data-non-page-type={link.targetType}
-                              key={`nonpage-${idx}-${link.targetId ?? link.url ?? idx}`}
-                            >
-                              <span className="psb-board-nonpage-kind">
-                                {bt.boardNonPageLabels[link.targetType] ?? link.targetType}
-                              </span>
-                              <span className="psb-board-link-arrow" title={link.url ?? link.label}>
-                                {link.label}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-
-                      {readOnly || page.withdrawn ? null : (
-                        <div className="psb-board-add-dot-row">
-                          <span className="psb-board-add-dot-label">
-                            {isEn ? 'Link to page' : '连向其他页面'}
-                          </span>
-                          <button
-                            aria-label={
-                              isEn ? `Link ${page.title} to a page` : `从「${page.title}」连出跳转`
-                            }
-                            className="anchor-dot is-add"
-                            data-psb="board-anchor-dot-add"
-                            onPointerDown={(event) => startDotInteraction(event, page)}
-                            type="button"
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <footer className="psb-board-card-foot">
-                      {isOrphan ? (
-                        <>
-                          <span className="psb-board-orphan-note">{bt.boardOrphanBadge}</span>
-                          <button
-                            className="psb-button psb-button--secondary psb-button--sm"
-                            data-psb="board-put-in-nav"
-                            disabled={readOnly || busy}
-                            onClick={() => void handlePutInNav(page, true)}
-                            type="button"
-                          >
-                            {bt.boardPutInNav}
-                          </button>
-                        </>
-                      ) : (
-                        <span className="psb-board-kind-text">
-                          {isHome ? bt.homeTag : inNav ? text.inNavigation : bt.sectionInnerPages}
-                        </span>
-                      )}
-                    </footer>
-                  </article>
-                );
-              })}
-            </div>
-
-            {/* 曲线中点 `×` 取消连线浮层 (z-index: 4) */}
-            {readOnly ? null : (
-              <div className="psb-board-unlink-layer">
-                {renderedEdges.map((item) => (
+                    ))}
+                  </div>
                   <button
-                    aria-label={bt.boardUnlinkLabel}
-                    className="psb-board-edge-unlink"
-                    data-psb="board-edge-unlink"
-                    disabled={busy}
-                    key={`unlink-${item.key}`}
-                    onClick={() => void handleUnlinkEdge(item.fromPageId, item.link)}
-                    style={{
-                      left: `${Math.round(item.geometry.midX)}px`,
-                      top: `${Math.round(item.geometry.midY)}px`,
-                    }}
-                    title={bt.boardUnlinkLabel}
+                    className="btn btn-sm"
+                    data-psb="board-nav-drawer-open"
+                    onClick={() => setNavDrawerOpen(true)}
                     type="button"
                   >
-                    ×
+                    {isEn ? 'Menu order' : '菜单顺序与名称'}
                   </button>
-                ))}
+                </div>
+
+                {boardCards.map((page) => {
+                  const rect = cardRects[page.id] ?? {
+                    x: 40,
+                    y: 120,
+                    width: DEFAULT_CARD_WIDTH,
+                    height: DEFAULT_CARD_HEIGHT,
+                  };
+                  const outgoing = outgoingByPageId[page.id] ?? [];
+                  const pageEdges = outgoing.filter((link) =>
+                    isEdgeBetweenBoardCards(page.id, link, boardCards),
+                  );
+                  const nonPageLinks = outgoing.filter(
+                    (link) =>
+                      link.targetType === 'work' ||
+                      link.targetType === 'external' ||
+                      (link.targetType === 'block-anchor' && link.targetId === page.id),
+                  );
+                  const incomingCount = (linkGraph.incomingByPageId[page.id] ?? []).length;
+
+                  return (
+                    <BoardCard
+                      activeSlotKey={connecting?.fromPageId === page.id ? connecting.slotKey : null}
+                      address={effectiveAddresses[props.sourceLocale]?.[page.id] ?? ''}
+                      allPages={props.pages}
+                      busy={busy}
+                      inNav={navSet.has(page.id)}
+                      incomingCount={incomingCount}
+                      isConnectCandidate={
+                        connecting !== null && connecting.fromPageId !== page.id && !page.withdrawn
+                      }
+                      isConnectSource={connecting?.fromPageId === page.id}
+                      isHome={page.kind === 'home'}
+                      isOrphan={orphanSet.has(page.id)}
+                      isOrphanFocused={focusedOrphanId === page.id}
+                      key={page.id}
+                      nonPageLinks={nonPageLinks}
+                      onCompleteConnect={(targetId) => void completeConnectionTo(targetId)}
+                      onDuplicate={(targetPage) => void handleDuplicatePage(targetPage)}
+                      onPutInNav={(targetPage, putIn) => void handlePutInNav(targetPage, putIn)}
+                      onRequestDelete={(targetPage) => setConfirmDeleteTarget(targetPage)}
+                      onRequestSetHome={(targetPage) => setConfirmHomeTarget(targetPage)}
+                      onSelfLinkAttempt={() =>
+                        setStatusNotice({ tone: 'danger', message: bt.boardSameTargetAlert })
+                      }
+                      onStartCardDrag={(event) => {
+                        setCardDrag({
+                          pageId: page.id,
+                          startClientX: event.clientX,
+                          startClientY: event.clientY,
+                          origX: rect.x,
+                          origY: rect.y,
+                          moved: false,
+                        });
+                      }}
+                      onStartDot={(event, slotKey, sourceSlot) =>
+                        startDotInteraction(event, page, slotKey, sourceSlot)
+                      }
+                      outgoing={outgoing}
+                      page={page}
+                      pageEdges={pageEdges}
+                      readOnly={readOnly}
+                      rect={rect}
+                      registerCardEl={(el) => {
+                        if (el !== null) cardElMap.current.set(page.id, el);
+                        else cardElMap.current.delete(page.id);
+                      }}
+                    />
+                  );
+                })}
               </div>
-            )}
+
+              {/* 曲线中点 `×` 取消连线浮层 (z-index: 5) */}
+              {readOnly ? null : (
+                <div className="psb-board-unlink-layer">
+                  {renderedEdges.map((item) => (
+                    <button
+                      aria-label={bt.boardUnlinkLabel}
+                      className="psb-board-edge-unlink"
+                      data-psb="board-edge-unlink"
+                      disabled={busy}
+                      key={`unlink-${item.key}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void handleUnlinkEdge(item.fromPageId, item.link);
+                      }}
+                      style={{
+                        left: `${Math.round(item.geometry.midX)}px`,
+                        top: `${Math.round(item.geometry.midY)}px`,
+                      }}
+                      title={bt.boardUnlinkLabel}
+                      type="button"
+                    >
+                      ×
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -1197,6 +1497,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         client={props.client}
         onClose={() => setCreateOpen(false)}
         onCreated={(id) => {
+          void refreshAllContent();
           props.onSaved?.();
           if (typeof window !== 'undefined') {
             window.location.hash = pageEditorHash(id);
@@ -1214,6 +1515,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
           client={props.client}
           locales={locales}
           onClose={() => setFooterOpen(false)}
+          onDirtyChange={setDialogDirty}
           onSaved={async () => {
             await refreshAllContent();
             props.onSaved?.();
@@ -1228,11 +1530,11 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       {/* 顶部导航顺序与多语言标题抽屉 */}
       {navDrawerOpen ? (
         <NavOrderDrawer
-          addresses={effectiveAddresses}
           client={props.client}
           locales={locales}
           navigation={effectiveNav}
           onClose={() => setNavDrawerOpen(false)}
+          onDirtyChange={setDialogDirty}
           onSaved={async () => {
             await refreshAllContent();
             props.onSaved?.();
@@ -1243,309 +1545,37 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
           sourceLocale={props.sourceLocale}
         />
       ) : null}
+
+      {/* 设为首页确认弹窗 */}
+      <ConfirmDialog
+        cancelLabel={text.setHomeCancel}
+        confirmLabel={bt.setHomeConfirmOk}
+        message={
+          confirmHomeTarget === null
+            ? ''
+            : formatBoardMsg(bt.setHomeConfirmBody, { title: confirmHomeTarget.title })
+        }
+        onCancel={() => setConfirmHomeTarget(null)}
+        onConfirm={() => void handleConfirmSetHome()}
+        open={confirmHomeTarget !== null}
+        title={bt.setHomeConfirmTitle}
+      />
+
+      {/* 删除页面确认弹窗 */}
+      <ConfirmDialog
+        cancelLabel={text.deleteCancel}
+        confirmLabel={bt.deletePageConfirmOk}
+        message={
+          confirmDeleteTarget === null
+            ? ''
+            : formatBoardMsg(bt.deletePageConfirmBody, { title: confirmDeleteTarget.title })
+        }
+        onCancel={() => setConfirmDeleteTarget(null)}
+        onConfirm={() => void handleConfirmDelete()}
+        open={confirmDeleteTarget !== null}
+        title={bt.deletePageConfirmTitle}
+        tone="danger"
+      />
     </section>
-  );
-}
-
-/** 全站页脚版权说明编辑弹框（支持多语言）。 */
-export function SiteFooterDialog(props: {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly client: StudioClient;
-  readonly site: SiteView | undefined;
-  readonly sourceLocale: string;
-  readonly locales: readonly string[];
-  readonly readOnly: boolean;
-  readonly onSaved: () => Promise<void> | void;
-}): ReactElement | null {
-  const bt = boardText();
-  const [draftFooter, setDraftFooter] = useState<Record<string, string>>(() => {
-    const out: Record<string, string> = {};
-    for (const [k, v] of Object.entries(props.site?.footer ?? {})) {
-      if (typeof v === 'string') out[k] = v;
-    }
-    return out;
-  });
-  const [activeLocale, setActiveLocale] = useState(props.sourceLocale);
-  const [saving, setSaving] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-
-  if (!props.open) return null;
-
-  const handleSave = async (): Promise<void> => {
-    if (props.readOnly || props.site === undefined || saving) return;
-    setSaving(true);
-    setNote(null);
-    const cleaned: Record<string, string> = {};
-    for (const [loc, val] of Object.entries(draftFooter)) {
-      if (val.trim() !== '') {
-        cleaned[loc] = val;
-      }
-    }
-    const res = await props.client.save({
-      kind: 'project',
-      id: 'project.json',
-      patch: { site: { ...props.site, footer: cleaned } },
-    });
-    setSaving(false);
-    if (!res.ok) {
-      setNote(bt.boardSaveFailAlert);
-      return;
-    }
-    setNote(bt.footerSaved);
-    await props.onSaved();
-  };
-
-  return (
-    <SideDialog
-      closeLabel={messages.pages.deleteCancel}
-      dataPsb="site-footer-dialog"
-      onClose={props.onClose}
-      open={props.open}
-      title={bt.topbarSiteFooter}
-    >
-      <div className="psb-board-dialog-body">
-        {props.locales.length > 1 ? (
-          <div className="psb-inline-row">
-            {props.locales.map((loc) => (
-              <button
-                aria-pressed={activeLocale === loc}
-                className="psb-button psb-button--subtle psb-button--sm"
-                key={loc}
-                onClick={() => setActiveLocale(loc)}
-                type="button"
-              >
-                {loc}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        <label className="psb-block-field">
-          <span>{bt.footerSummaryLabel}</span>
-          <input
-            className="psb-input"
-            data-psb="site-footer-input"
-            disabled={props.readOnly || saving}
-            onChange={(event) =>
-              setDraftFooter((prev) => ({ ...prev, [activeLocale]: event.target.value }))
-            }
-            placeholder={bt.footerPlaceholder}
-            value={draftFooter[activeLocale] ?? ''}
-          />
-        </label>
-        {note === null ? null : (
-          <p className="psb-builder-hint" role="status">
-            {note}
-          </p>
-        )}
-        <div className="psb-inline-row">
-          <button
-            className="psb-button psb-button--primary psb-button--sm"
-            data-psb="site-footer-save"
-            disabled={props.readOnly || saving || props.site === undefined}
-            onClick={() => void handleSave()}
-            type="button"
-          >
-            {bt.footerSave}
-          </button>
-        </div>
-      </div>
-    </SideDialog>
-  );
-}
-
-/** 顶部导航排序与多语言标签抽屉（复用 navigation-model.ts）。 */
-function NavOrderDrawer(props: {
-  readonly open: boolean;
-  readonly onClose: () => void;
-  readonly client: StudioClient;
-  readonly navigation: ProjectView['navigation'];
-  readonly pages: readonly PageSummaryView[];
-  readonly addresses: Readonly<Record<string, Readonly<Record<string, string>>>>;
-  readonly locales: readonly string[];
-  readonly sourceLocale: string;
-  readonly readOnly: boolean;
-  readonly onSaved: () => Promise<void> | void;
-}): ReactElement | null {
-  const bt = boardText();
-  const navText = messages.navigationEditor;
-  const [draft, setDraft] = useState<readonly NavigationEntryDraft[]>(() =>
-    readNavigationDraft(props.navigation),
-  );
-  const [candidateId, setCandidateId] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [deleteTargetIndex, setDeleteTargetIndex] = useState<number | null>(null);
-
-  if (!props.open) return null;
-
-  const pageMap = new Map(props.pages.map((p) => [p.id, p] as const));
-  const usedIds = new Set(draft.map((d) => d.pageId));
-  const candidates = props.pages.filter((p) => p.kind !== 'detail-preset' && !usedIds.has(p.id));
-
-  const handleSave = async (): Promise<void> => {
-    if (props.readOnly || saving) return;
-    setSaving(true);
-    setErrorMsg(null);
-    const fallbackTitles: Record<string, string> = {};
-    for (const p of props.pages) {
-      fallbackTitles[p.id] = p.title;
-    }
-    const patchNav = buildNavigationPatch(draft, {
-      sourceLocale: props.sourceLocale,
-      fallbackTitles,
-    });
-    const res = await props.client.save({
-      kind: 'project',
-      id: 'project.json',
-      patch: { navigation: patchNav },
-    });
-    setSaving(false);
-    if (!res.ok) {
-      setErrorMsg(navText.saveFailed);
-      return;
-    }
-    await props.onSaved();
-    props.onClose();
-  };
-
-  return (
-    <SideDialog
-      closeLabel={messages.pages.deleteCancel}
-      dataPsb="board-nav-order-drawer"
-      onClose={props.onClose}
-      open={props.open}
-      title={bt.boardNavOrderDrawerTitle}
-    >
-      <div className="psb-board-dialog-body">
-        {draft.length === 0 ? (
-          <p className="psb-builder-hint">{navText.emptyDescription}</p>
-        ) : (
-          <ol className="psb-board-nav-drawer-list">
-            {draft.map((entry, index) => {
-              const page = pageMap.get(entry.pageId);
-              const title = page?.title ?? entry.pageId;
-              return (
-                <li className="psb-board-nav-drawer-item" key={entry.pageId}>
-                  <div className="psb-board-nav-drawer-head">
-                    <span>
-                      <strong>{index + 1}.</strong> {title}
-                    </span>
-                    <div className="psb-inline-row">
-                      <button
-                        className="psb-button psb-button--subtle psb-button--sm"
-                        disabled={props.readOnly || index === 0}
-                        onClick={() => setDraft((cur) => moveEntryTo(cur, index, index - 1))}
-                        type="button"
-                      >
-                        {navText.moveUp}
-                      </button>
-                      <button
-                        className="psb-button psb-button--subtle psb-button--sm"
-                        disabled={props.readOnly || index === draft.length - 1}
-                        onClick={() => setDraft((cur) => moveEntryTo(cur, index, index + 1))}
-                        type="button"
-                      >
-                        {navText.moveDown}
-                      </button>
-                      <button
-                        className="psb-button psb-button--subtle psb-button--sm"
-                        disabled={props.readOnly || page?.kind === 'home'}
-                        onClick={() => setDeleteTargetIndex(index)}
-                        type="button"
-                      >
-                        {navText.remove}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="psb-board-nav-drawer-locales">
-                    {props.locales.map((loc) => (
-                      <label className="psb-block-field" key={loc}>
-                        <span>{loc}</span>
-                        <input
-                          className="psb-input"
-                          disabled={props.readOnly}
-                          onChange={(event) =>
-                            setDraft((cur) =>
-                              updateEntryLabel(cur, index, loc, event.currentTarget.value),
-                            )
-                          }
-                          placeholder={title}
-                          value={entry.label[loc] ?? ''}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-
-        {candidates.length > 0 && !props.readOnly ? (
-          <div className="psb-inline-row">
-            <select
-              className="psb-select"
-              onChange={(event) => setCandidateId(event.target.value)}
-              value={candidateId}
-            >
-              <option value="">{navText.addChoose}</option>
-              {candidates.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title}
-                </option>
-              ))}
-            </select>
-            <button
-              className="psb-button psb-button--secondary psb-button--sm"
-              disabled={candidateId === ''}
-              onClick={() => {
-                const chosen = pageMap.get(candidateId);
-                if (!chosen) return;
-                setDraft((cur) => addEntry(cur, chosen.id, props.sourceLocale, chosen.title));
-                setCandidateId('');
-              }}
-              type="button"
-            >
-              {navText.addLabel}
-            </button>
-          </div>
-        ) : null}
-
-        {errorMsg === null ? null : <InlineAlert title={errorMsg} tone="danger" />}
-
-        <div className="psb-inline-row">
-          <button
-            className="psb-button psb-button--primary psb-button--sm"
-            disabled={props.readOnly || saving}
-            onClick={() => void handleSave()}
-            type="button"
-          >
-            {navText.save}
-          </button>
-        </div>
-
-        <ConfirmDialog
-          message={
-            deleteTargetIndex === null
-              ? ''
-              : `${navText.remove}「${
-                  pageMap.get(draft[deleteTargetIndex]?.pageId ?? '')?.title ?? ''
-                }」？`
-          }
-          cancelLabel={messages.pages.deleteCancel}
-          confirmLabel={navText.remove}
-          onCancel={() => setDeleteTargetIndex(null)}
-          onConfirm={() => {
-            if (deleteTargetIndex !== null) {
-              setDraft((cur) => removeEntryAt(cur, deleteTargetIndex));
-            }
-            setDeleteTargetIndex(null);
-          }}
-          open={deleteTargetIndex !== null}
-          title={navText.remove}
-        />
-      </div>
-    </SideDialog>
   );
 }

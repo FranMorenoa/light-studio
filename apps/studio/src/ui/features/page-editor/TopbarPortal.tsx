@@ -12,6 +12,7 @@ import { createPortal } from 'react-dom';
 export interface TopbarPortalProps {
   readonly left?: ReactNode;
   readonly center?: ReactNode;
+  readonly rightSave?: ReactNode;
   readonly fallback?: ReactNode;
 }
 
@@ -29,8 +30,12 @@ export function TopbarPortal(props: TopbarPortalProps): ReactElement | null {
     mounted && typeof document !== 'undefined'
       ? document.getElementById('psb-topbar-center-slot')
       : null;
+  const rightSaveEl =
+    mounted && typeof document !== 'undefined'
+      ? document.getElementById('psb-topbar-right-save-slot')
+      : null;
 
-  if (leftEl === null && centerEl === null) {
+  if (leftEl === null && centerEl === null && rightSaveEl === null) {
     return props.fallback === undefined ? null : <>{props.fallback}</>;
   }
 
@@ -39,6 +44,9 @@ export function TopbarPortal(props: TopbarPortalProps): ReactElement | null {
       {leftEl !== null && props.left !== undefined ? createPortal(props.left, leftEl) : null}
       {centerEl !== null && props.center !== undefined
         ? createPortal(props.center, centerEl)
+        : null}
+      {rightSaveEl !== null && props.rightSave !== undefined
+        ? createPortal(props.rightSave, rightSaveEl)
         : null}
     </>
   );

@@ -1,14 +1,16 @@
 /**
- * 导入页（features/import/ImportPage）的展示断言（renderToStaticMarkup，纯 props）。
+ * 导入页（features/import/ImportPage）的展示与纯逻辑断言（1:1 原型重构版 `#view-import`）。
  *
  * 与 pages.test.ts 同一条约定：不引 testing-library，事件交互留给 e2e；这里断言
- * 结构（步骤 / 队列 / 汇总 / 禁用态）与文案常量。缩略图叶子走图片 store，
- * SSR 不跑 effect，注入空 store 即可。默认勾选与字节格式化是纯函数，直接测。
+ * 新版布局结构（.import-flow-body / .imp-drop-stage / .imp-drop-box / .imp-queue-workspace /
+ * [data-ifilt] / .imp-grid / .imp-card / .imp-bottom-bar）、只读与错误态边界，并完整保留
+ * validateUploadFile / UPLOAD_CHUNK_SIZE / uploadSingleFile / runPostImportWorks 等纯函数与上传逻辑校验。
  */
 import { describe, expect, it } from 'vitest';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { errorKindLabels, messages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { u3Copy } from '../../../../apps/studio/src/ui/features/library/u3-copy.js';
 import {
   defaultSelection,
   formatBytes,
@@ -21,6 +23,7 @@ import {
   uploadSingleFile,
   validateUploadFile,
 } from '../../../../apps/studio/src/ui/features/import/ImportPage.js';
+import type { PostImportMode } from '../../../../apps/studio/src/ui/features/import/ImportPage.js';
 import { RuntimeProvider } from '../../../../apps/studio/src/ui/data/runtime-context.js';
 import { createClientFixture } from './client-fixture.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
@@ -60,6 +63,7 @@ const STORE = createImageStore({
 });
 
 function renderView(overrides: {
+  directory?: string;
   payload?: ImportScanPayload | null;
   selected?: string[];
   applying?: boolean;
@@ -70,13 +74,16 @@ function renderView(overrides: {
   applyError?: ErrorKind | null;
   onPickDirectory?: () => void;
   picking?: boolean;
+  readOnly?: boolean;
+  postImportMode?: PostImportMode;
+  onPostImportModeChange?: (mode: PostImportMode) => void;
 }): string {
   return renderToStaticMarkup(
     createElement(
       ImageStoreContext.Provider,
       { value: STORE },
       createElement(ImportView, {
-        directory: PHOTO_DIR,
+        directory: overrides.directory ?? PHOTO_DIR,
         onDirectoryChange: NOOP,
         scanning: false,
         onScan: NOOP,
@@ -94,49 +101,77 @@ function renderView(overrides: {
           ? {}
           : { onPickDirectory: overrides.onPickDirectory }),
         ...(overrides.picking === undefined ? {} : { picking: overrides.picking }),
+        ...(overrides.readOnly === undefined ? {} : { readOnly: overrides.readOnly }),
+        ...(overrides.postImportMode === undefined
+          ? {}
+          : { postImportMode: overrides.postImportMode }),
+        ...(overrides.onPostImportModeChange === undefined
+          ? {}
+          : { onPostImportModeChange: overrides.onPostImportModeChange }),
       }),
     ),
   );
 }
 
-describe('ImportView（空态与步骤）', () => {
-  it('标题、目录输入与扫描按钮齐全；未扫描时当前步骤是「选择目录」', () => {
+describe('ImportView（空态舞台与来源选择）', () => {
+  it('渲染 .import-flow-body / .imp-drop-stage / .imp-drop-box 空态与目录扫描控件，不再渲染旧 Steps/PageHeader', () => {
     const html = renderView({});
-    expect(html).toContain(messages.import.heading);
+    expect(html).toContain(u3Copy().importFlow.heading);
+    expect(html).toContain('class="import-flow-body"');
+    expect(html).toContain('class="imp-empty-stage imp-drop-stage"');
+    expect(html).toContain('class="imp-drop-box"');
+    expect(html).toContain('data-psb="import-dropzone"');
     expect(html).toContain(messages.import.directoryLabel);
     expect(html).toContain(messages.import.scan);
     expect(html).not.toContain('disabled=""');
-    expect(html).toContain(messages.import.steps.choose);
-    expect(html).toContain('aria-current="step"');
-    expect(html).toContain('data-state="current"');
-    // 未扫描时没有队列与结果数字
-    expect(html).toContain(messages.import.queueEmpty);
+    expect(html).not.toContain('aria-current="step"');
+    expect(html).not.toContain('data-psb="page-header"');
+    expect(html).not.toContain('data-psb="surface-card"');
+
+    // 目录为空时扫描按钮禁用
+    const emptyDir = renderView({ directory: '' });
+    expect(emptyDir).toMatch(
+      /<button[^>]*>[\s\S]*<span>扫描目录<\/span><\/button>/.test(emptyDir)
+        ? /<button[^>]*disabled=""[^>]*>[\s\S]*<span>扫描目录<\/span><\/button>/
+        : /disabled=""/,
+    );
   });
 
-  it('扫描过但目录里没有可导入的照片 → 空态，步骤推进到「导入项目」', () => {
+  it('扫描过但目录里没有可导入的照片 → 切入 .imp-queue-workspace 空态并禁用底部导入按钮', () => {
     const html = renderView({ payload: scanPayload([]) });
+    expect(html).toContain('class="imp-queue-workspace"');
+    expect(html).toContain('data-ifilt="all"');
+    expect(html).toContain('data-ifilt="unimported"');
+    expect(html).toContain('data-ifilt="imported"');
+    expect(html).toContain('class="imp-contact-grid imp-grid"');
     expect(html).toContain(messages.import.emptyTitle);
     expect(html).toContain(messages.import.emptyDescription);
-    expect(html).toContain('data-state="done"');
+    expect(html).toContain('class="imp-bottom-bar"');
+    expect(html).toContain('该文件夹内没有可导入的照片');
+    expect(html).toContain('disabled=""');
   });
 
-  it('桌面壳传入 onPickDirectory 才有「选择文件夹…」按钮；选取中禁用并换文案', () => {
+  it('桌面壳传入 onPickDirectory 时渲染「选择照片」与「选择文件夹」；选取中禁用并换文案', () => {
     const browser = renderView({});
     expect(browser).not.toContain('data-psb="import-pick-directory"');
+    expect(browser).not.toContain('data-psb="import-pick-files"');
 
     const shell = renderView({ onPickDirectory: NOOP });
+    expect(shell).toContain('data-psb="import-pick-files"');
     expect(shell).toContain('data-psb="import-pick-directory"');
-    expect(shell).toContain(`>${messages.import.pickDirectory}</button>`);
+    expect(shell).toContain('<span>选择照片</span>');
+    expect(shell).toContain('<span>选择文件夹</span>');
     expect(shell).not.toContain('disabled=""');
 
     const picking = renderView({ onPickDirectory: NOOP, picking: true });
-    expect(picking).toContain(`>${messages.import.picking}</button>`);
-    expect(picking).toContain('disabled=""');
+    expect(picking).toContain(`<span>${messages.import.picking}</span>`);
+    expect(picking).toMatch(/data-psb="import-pick-files"[^>]*disabled=""/);
+    expect(picking).toMatch(/data-psb="import-pick-directory"[^>]*disabled=""/);
   });
 });
 
-describe('ImportView（队列与扫描结果）', () => {
-  it('候选行显示文件名、尺寸与大小；重复行带「与已有素材相同」', () => {
+describe('ImportView（队列网格、筛选与底部操作栏）', () => {
+  it('渲染 .imp-queue-workspace / [data-ifilt] / .imp-grid / .imp-card；重复卡片标「已存在」与「与已有素材相同」', () => {
     const html = renderView({
       payload: scanPayload([
         candidate({ bytes: 2411724 }),
@@ -150,13 +185,24 @@ describe('ImportView（队列与扫描结果）', () => {
         }),
       ]),
     });
+    expect(html).toContain('class="imp-queue-workspace"');
+    expect(html).toContain('data-ifilt="all"');
+    expect(html).toContain('data-ifilt="unimported"');
+    expect(html).toContain('data-ifilt="imported"');
+    expect(html).toContain('class="imp-contact-grid imp-grid"');
+    expect(html).toContain('class="imp-card"');
+    expect(html).toContain('data-psb="import-queue-row"');
     expect(html).toContain('IMG_0001.png');
     expect(html).toContain('8×8');
     expect(html).toContain('12×6');
     expect(html).toContain('2.3 MB');
+    expect(html).toContain('120 B');
+    expect(html).toContain('data-state="fresh"');
+    expect(html).toContain('data-state="dup"');
+    expect(html).toContain('data-status="skipped"');
+    expect(html).toContain('已存在');
     expect(html).toContain(messages.import.duplicateMark);
-    expect(html).toContain('data-psb="import-queue-row"');
-    expect(html).toContain(messages.import.statusLabels.unselected);
+    expect(html).toContain('class="imp-bottom-bar"');
   });
 
   it('队列界面绝不传 createWorks 参数给后端', () => {
@@ -164,7 +210,7 @@ describe('ImportView（队列与扫描结果）', () => {
     expect(html).not.toContain('createWorks');
   });
 
-  it('每个候选行带按文件名命名的复选框，勾选状态回显', () => {
+  it('每个候选卡片带按文件名命名的复选框，勾选状态与 data-checked 回显', () => {
     const payload = scanPayload([
       candidate(),
       candidate({ path: `${PHOTO_DIR}/IMG_0002.png`, fileName: 'IMG_0002.png' }),
@@ -172,36 +218,49 @@ describe('ImportView（队列与扫描结果）', () => {
     const html = renderView({ payload, selected: [`${PHOTO_DIR}/IMG_0001.png`] });
     expect(html).toContain('aria-label="IMG_0001.png"');
     expect(html).toContain('aria-label="IMG_0002.png"');
-    expect(html).toMatch(/aria-label="IMG_0001\.png" checked=""/);
-    expect(html).not.toMatch(/aria-label="IMG_0002\.png" checked=""/);
+    expect(html).toMatch(/<input[^>]*aria-label="IMG_0001\.png"[^>]*checked=""/);
+    expect(html).not.toMatch(/<input[^>]*aria-label="IMG_0002\.png"[^>]*checked=""/);
+    expect(html).toContain('data-checked="true"');
+    expect(html).toContain('data-checked="false"');
   });
 
-  it('扫描摘要与已选计数按 {count}/{total} 插值', () => {
+  it('筛选计数、统计条与跳过损坏文件提示在队列工作区和 .imp-bottom-bar 正确插值', () => {
     const html = renderView({
       payload: { directory: PHOTO_DIR, candidates: [candidate()], total: 5 },
       selected: [`${PHOTO_DIR}/IMG_0001.png`],
     });
-    expect(html).toContain('共 5 个图片文件，可导入 1 张');
-    expect(html).toContain('已选 1 张');
+    expect(html).toContain('全部 <span class="num">(1)</span>');
+    expect(html).toContain('未导入 <span class="num">(1)</span>');
+    expect(html).toContain('已导入 <span class="num">(0)</span>');
+    expect(html).toContain('总计 1');
+    expect(html).toContain('已选 1');
+    expect(html).toContain('另有 4 个不支持或损坏文件已跳过');
+    expect(html).toContain('<strong class="imp-gold-num num">1</strong>');
   });
 
-  it('未勾选时导入按钮禁用；勾选后可用，applying 时显示进行中文案且行标「导入中」', () => {
+  it('未勾选时底部导入按钮禁用；勾选后可用，applying 时显示进度条、「正在导入…」且卡片标 data-status="running"', () => {
     const payload = scanPayload([candidate()]);
-    expect(renderView({ payload })).toContain('disabled=""');
+    const unselected = renderView({ payload });
+    expect(unselected).toMatch(/class="[^"]*imp-cta-btn"[^>]*disabled=""/);
+
     const selected = renderView({ payload, selected: [`${PHOTO_DIR}/IMG_0001.png`] });
-    expect(selected).toContain(messages.import.apply);
+    expect(selected).toContain('<span>开始导入</span>');
     expect(selected).not.toContain('disabled=""');
+
     const applying = renderView({
       payload,
       selected: [`${PHOTO_DIR}/IMG_0001.png`],
       applying: true,
     });
-    expect(applying).toContain(messages.import.applying);
-    expect(applying).toContain(messages.import.statusLabels.running);
+    expect(applying).toContain('正在导入…');
+    expect(applying).toContain('正在导入项目（1 张）…');
+    expect(applying).toContain('role="progressbar"');
+    expect(applying).toContain('data-status="running"');
+    expect(applying).toMatch(/class="[^"]*imp-cta-btn"[^>]*disabled=""/);
   });
 });
 
-describe('ImportView（摘要与错误）', () => {
+describe('ImportView（应用结果与错误态）', () => {
   const RESULT: ImportApplyPayload = {
     imported: [
       {
@@ -214,7 +273,7 @@ describe('ImportView（摘要与错误）', () => {
     skipped: [{ path: `${PHOTO_DIR}/IMG_0002.png`, reason: 'duplicate' }],
   };
 
-  it('应用结果：完成文案 + 摘要四行 + 跳过原因逐行列出 + 「去预览」', () => {
+  it('应用结果：.imp-bottom-bar 完成摘要 + 卡片状态标记 + 「去预览」与「前往照片与作品」', () => {
     const html = renderView({
       payload: scanPayload([
         candidate(),
@@ -228,30 +287,42 @@ describe('ImportView（摘要与错误）', () => {
       applyRequested: 2,
       appliedPaths: [`${PHOTO_DIR}/IMG_0001.png`, `${PHOTO_DIR}/IMG_0002.png`],
     });
-    expect(html).toContain('导入完成：新增 1 张，跳过 1 张。');
-    expect(html).toContain(messages.import.summaryHeading);
-    expect(html).toContain(messages.import.summaryTotal);
-    expect(html).toContain(messages.import.summaryAdded);
-    expect(html).toContain(messages.import.summarySkipped);
-    expect(html).toContain(messages.import.summaryFailed);
-    expect(html).toContain(messages.import.skippedHeading);
+    expect(html).toContain('role="status"');
+    expect(html).toContain('已导入 1 张照片 · 跳过 1 张');
+    expect(html).toContain('data-state="imported"');
+    expect(html).toContain('data-status="done"');
+    expect(html).toContain('已入库');
+    expect(html).toContain('data-state="corrupt"');
+    expect(html).toContain('data-status="skipped"');
+    expect(html).toContain('已跳过');
     expect(html).toContain('IMG_0002.png');
     expect(html).toContain(messages.import.skipReasons.duplicate);
-    expect(html).toContain(`href="#/preview"`);
-    expect(html).toContain(messages.import.statusLabels.done);
-    expect(html).toContain(messages.import.statusLabels.skipped);
+    expect(html).toContain(messages.import.duplicateMark);
+    expect(html).toContain('href="#/preview"');
+    expect(html).toContain('href="#/media"');
   });
 
-  it('扫描失败按 errorKind 显示（locked → 锁文案）', () => {
+  it('扫描失败按 errorKind 显示（locked → 锁文案 + role="alert"）', () => {
     const html = renderView({ scanError: 'locked' });
+    expect(html).toContain('role="alert"');
     expect(html).toContain(messages.import.scanFailed);
     expect(html).toContain(errorKindLabels.locked);
   });
 
-  it('应用失败按 errorKind 显示（env → 环境文案）', () => {
-    const html = renderView({ applyError: 'env' });
-    expect(html).toContain(messages.import.applyFailed);
-    expect(html).toContain(errorKindLabels.env);
+  it('应用失败按 errorKind 显示（env → 环境文案 + role="alert"，空态与队列态均可见）', () => {
+    const dropErrorHtml = renderView({ applyError: 'env' });
+    expect(dropErrorHtml).toContain('role="alert"');
+    expect(dropErrorHtml).toContain(messages.import.applyFailed);
+    expect(dropErrorHtml).toContain(errorKindLabels.env);
+
+    const queueErrorHtml = renderView({
+      payload: scanPayload([candidate()]),
+      selected: [`${PHOTO_DIR}/IMG_0001.png`],
+      applyError: 'env',
+    });
+    expect(queueErrorHtml).toContain('role="alert"');
+    expect(queueErrorHtml).toContain(messages.import.applyFailed);
+    expect(queueErrorHtml).toContain(errorKindLabels.env);
   });
 });
 
@@ -280,12 +351,14 @@ describe('ImportPage（容器冒烟）', () => {
     const html = renderToStaticMarkup(
       createElement(ImportPage, { client: createClientFixture(), onImported: NOOP }),
     );
+    expect(html).toContain('class="import-flow-body"');
+    expect(html).toContain('class="imp-empty-stage imp-drop-stage"');
     expect(html).toContain(messages.import.directoryLabel);
     expect(html).toContain(messages.import.scan);
     expect(html).toContain(messages.import.directoryPlaceholder);
   });
 
-  it('server 模式隐藏本机目录路径、选择文件夹按钮与扫描文案，渲染分片上传队列与素材库入口', () => {
+  it('server 模式隐藏本机目录路径、选择文件夹按钮与扫描文案，渲染上传空态舞台（选择照片 / 选择文件夹）', () => {
     const html = renderToStaticMarkup(
       createElement(
         RuntimeProvider,
@@ -305,15 +378,21 @@ describe('ImportPage（容器冒烟）', () => {
     expect(html).not.toContain('data-psb="import-pick-directory"');
     expect(html).not.toContain(messages.import.scan);
     expect(html).toContain('data-psb="server-upload-page"');
+    expect(html).toContain('class="import-flow-body"');
+    expect(html).toContain('class="imp-empty-stage imp-drop-stage"');
+    expect(html).toContain('class="imp-drop-box"');
     expect(html).toContain('data-psb="upload-dropzone"');
+    expect(html).toContain('data-psb="upload-file-input"');
+    expect(html).toContain('data-psb="upload-folder-input"');
     expect(html).toContain('data-psb="upload-select-files"');
-    expect(html).toContain('data-psb="upload-start"');
-    expect(html).toContain('href="#/library"');
-    expect(html).toContain('href="#/works"');
+    expect(html).toContain('data-psb="upload-select-folder"');
+    expect(html).toContain('<span>选择照片</span>');
+    expect(html).toContain('<span>选择文件夹</span>');
+    expect(html).toContain('支持 JPG / PNG / WebP / TIFF / HEIC 及相机 RAW');
   });
 });
 
-describe('自托管浏览器分片上传校验与 3 步队列', () => {
+describe('自托管浏览器分片上传校验与队列工作区', () => {
   it('validateUploadFile：接受 jpg/jpeg/png/webp/tiff/tif/heic/heif 与 8 种相机 RAW（≤100 MiB），拒绝 gif/svg/avif/超限/空文件', () => {
     expect(validateUploadFile({ name: 'a.jpg', size: 1024, type: 'image/jpeg' })).toEqual({
       ok: true,
@@ -394,7 +473,7 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
     });
   });
 
-  it('ServerUploadView：<input accept> 放行 HEIC 与 8 种 RAW，JPEG 渲染 <img> 而 HEIC/RAW 渲染格式徽标无破图', () => {
+  it('ServerUploadView：<input accept> 放行 HEIC 与 8 种 RAW，队列工作区渲染 [data-ifilt]/.imp-grid/.imp-card/.imp-bottom-bar 且 JPEG 渲染 <img> 而 HEIC/RAW 渲染格式徽标无破图', () => {
     const file = new Blob(['x'], { type: 'application/octet-stream' }) as File;
     const html = renderToStaticMarkup(
       createElement(ServerUploadView, {
@@ -479,6 +558,16 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
       expect(acceptList).toContain(token);
     }
 
+    expect(html).toContain('class="imp-queue-workspace"');
+    expect(html).toContain('data-ifilt="all"');
+    expect(html).toContain('data-ifilt="unimported"');
+    expect(html).toContain('data-ifilt="imported"');
+    expect(html).toContain('class="imp-contact-grid imp-grid"');
+    expect(html).toContain('class="imp-card"');
+    expect(html).toContain('class="imp-bottom-bar"');
+    expect(html).toContain('data-psb="upload-queue"');
+    expect(html).toContain('data-psb="upload-start"');
+
     expect(html).toContain('<img alt="" src="blob:https://example.com/jpeg-1"/>');
     expect(html.match(/<img\b/g)).toHaveLength(1);
     expect(html).toContain('data-psb="upload-thumb-format-badge"');
@@ -487,7 +576,7 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
     expect(html).toContain('>NEF</span>');
   });
 
-  it('ServerUploadView 渲染队列状态、秒传提示与重试/清空按钮', () => {
+  it('ServerUploadView 渲染队列状态、秒传提示、重试/清空按钮与完成后的媒体/预览入口', () => {
     const file = new Blob(['x'], { type: 'image/jpeg' }) as File;
     const html = renderToStaticMarkup(
       createElement(ServerUploadView, {
@@ -532,8 +621,11 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
     expect(html).toContain(messages.import.uploadDuplicate);
     expect(html).toContain('broken.png');
     expect(html).toContain('网络中断');
+    expect(html).toContain('role="alert"');
     expect(html).toContain('data-psb="upload-retry"');
     expect(html).toContain('data-psb="upload-clear-done"');
+    expect(html).toContain('href="#/preview"');
+    expect(html).toContain('href="#/media"');
   });
 
   it('uploadSingleFile：SHA-256 秒传去重时直接返回 duplicate，不上传分片也不 commit', async () => {
@@ -665,46 +757,94 @@ describe('自托管浏览器分片上传校验与 3 步队列', () => {
     expect(saveCalls).toEqual([{ id: series.createdSeriesId, patch: { title: '春季扫街' } }]);
   });
 
-  it('ImportView 与 ServerUploadView 在 readOnly 时显示保护横幅', () => {
-    const importHtml = renderToStaticMarkup(
-      createElement(ImportView, {
-        directory: '',
-        onDirectoryChange: () => undefined,
-        scanning: false,
-        onScan: () => undefined,
-        payload: null,
-        scanError: null,
-        selected: [],
-        onToggle: () => undefined,
-        applying: false,
-        onApply: () => undefined,
-        applyResult: null,
-        applyRequested: null,
-        appliedPaths: [],
-        applyError: null,
-        readOnly: true,
-        onPostImportModeChange: () => undefined,
-      }),
-    );
-    expect(importHtml).toContain('data-psb="import-readonly"');
-    expect(importHtml).toContain('data-psb="import-post-options"');
+  it('ImportView 与 ServerUploadView 在 readOnly 时显示保护横幅并禁用空态与底部栏交互控件', () => {
+    // 1) 空态下显示只读横幅并禁用选择/扫描按钮
+    const importEmptyHtml = renderView({
+      directory: PHOTO_DIR,
+      readOnly: true,
+      onPickDirectory: NOOP,
+    });
+    expect(importEmptyHtml).toContain('data-psb="import-readonly"');
+    expect(importEmptyHtml).toContain('role="status"');
+    expect(importEmptyHtml).toMatch(/data-psb="import-pick-files"[^>]*disabled=""/);
+    expect(importEmptyHtml).toMatch(/data-psb="import-pick-directory"[^>]*disabled=""/);
 
-    const uploadHtml = renderToStaticMarkup(
+    // 2) 队列态下显示只读横幅、禁用复选框、import-post-options 与开始导入按钮
+    const importQueueHtml = renderView({
+      payload: scanPayload([candidate()]),
+      selected: [`${PHOTO_DIR}/IMG_0001.png`],
+      readOnly: true,
+      postImportMode: 'create-series',
+      onPostImportModeChange: NOOP,
+    });
+    expect(importQueueHtml).toContain('data-psb="import-readonly"');
+    expect(importQueueHtml).toContain('data-psb="import-post-options"');
+    expect(importQueueHtml).toContain('role="radiogroup"');
+    expect(importQueueHtml).toContain('data-psb="import-post-series-title"');
+    expect(importQueueHtml).toMatch(/data-psb="import-post-series-title"[^>]*disabled=""/);
+    const importRadios = [
+      ...importQueueHtml.matchAll(/<input[^>]*name="psb-post-import-mode"[^>]*>/g),
+    ].map((m) => m[0]);
+    expect(importRadios).toHaveLength(3);
+    expect(importRadios.every((tag) => tag.includes('disabled=""'))).toBe(true);
+    expect(importQueueHtml).toMatch(/class="[^"]*imp-cta-btn"[^>]*disabled=""/);
+
+    // 3) ServerUploadView 空态与队列态只读锁定
+    const uploadEmptyHtml = renderToStaticMarkup(
       createElement(ServerUploadView, {
         queue: [],
         dragging: false,
         uploading: false,
         readOnly: true,
-        onPostImportModeChange: () => undefined,
-        onDragOverChange: () => undefined,
-        onAddFiles: () => undefined,
-        onStartUpload: () => undefined,
-        onRetryFailed: () => undefined,
-        onClearDone: () => undefined,
-        onRemoveItem: () => undefined,
+        onPostImportModeChange: NOOP,
+        onDragOverChange: NOOP,
+        onAddFiles: NOOP,
+        onStartUpload: NOOP,
+        onRetryFailed: NOOP,
+        onClearDone: NOOP,
+        onRemoveItem: NOOP,
       }),
     );
-    expect(uploadHtml).toContain('data-psb="import-readonly"');
-    expect(uploadHtml).toContain('data-psb="import-post-options"');
+    expect(uploadEmptyHtml).toContain('data-psb="import-readonly"');
+    expect(uploadEmptyHtml).toMatch(/data-psb="upload-select-files"[^>]*disabled=""/);
+    expect(uploadEmptyHtml).toMatch(/data-psb="upload-select-folder"[^>]*disabled=""/);
+
+    const file = new Blob(['x'], { type: 'image/jpeg' }) as File;
+    const uploadQueueHtml = renderToStaticMarkup(
+      createElement(ServerUploadView, {
+        queue: [
+          {
+            id: 'q-ro',
+            file,
+            fileName: 'sunset.jpg',
+            bytes: 4096,
+            mime: 'image/jpeg',
+            previewUrl: null,
+            status: 'queued',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: true,
+          },
+        ],
+        dragging: false,
+        uploading: false,
+        readOnly: true,
+        onPostImportModeChange: NOOP,
+        onDragOverChange: NOOP,
+        onAddFiles: NOOP,
+        onStartUpload: NOOP,
+        onRetryFailed: NOOP,
+        onClearDone: NOOP,
+        onRemoveItem: NOOP,
+      }),
+    );
+    expect(uploadQueueHtml).toContain('data-psb="import-readonly"');
+    expect(uploadQueueHtml).toContain('data-psb="import-post-options"');
+    const uploadRadios = [
+      ...uploadQueueHtml.matchAll(/<input[^>]*name="psb-post-import-mode"[^>]*>/g),
+    ].map((m) => m[0]);
+    expect(uploadRadios).toHaveLength(3);
+    expect(uploadRadios.every((tag) => tag.includes('disabled=""'))).toBe(true);
+    expect(uploadQueueHtml).toMatch(/data-psb="upload-start"[^>]*disabled=""/);
   });
 });

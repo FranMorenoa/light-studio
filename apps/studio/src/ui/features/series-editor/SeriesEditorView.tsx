@@ -1,40 +1,32 @@
 /**
- * 组照编辑页的纯展示层：全部状态由 props 给出，无数据请求、无副作用。
- *
- * - 左栏：成员有序编排（序号、94×115 缩略图 + 灯箱预览、位置、封面单选、
- *   逐张分镜说明 SeriesWork.sceneNotes、只读 EXIF 摘要、上移/下移/移出 + 封面跟随首张）；
- * - 右栏：统一 100% 宽度卡片——整组信息（标题、封面与成员数、封面只读 EXIF 摘要、
- *   默认折叠的「文件信息」`<details>`）、自定义字段（Work.customFields 增删改）、解散整组。
- *
- * 隐私红线：严禁渲染或编辑任何 GPS 经纬度坐标（`exif.location` 绝不输出）。
+ * 组照详情编辑纯视图（1:1 对齐原型单行 `.sub-toolbar` + 双栏舞台）：
+ * - 拆除旧 PageHeader、SurfaceCard 与底部突兀 SaveDock；
+ * - 顶部单行 `.sub-toolbar`：左「← 返回照片与作品」跳 `#/media`、组照标题与「组照 · N 张」徽标，右保存状态与 `.btn.btn-primary`「保存」；
+ * - 下方双栏保留完整真实编辑能力：成员增删排序、设封面/随首张、逐张说明、标题/多语言简介/正文/自定义字段、
+ *   EXIF 刷新、原生灯箱多张切换、解散组照弹窗与页面引用拦截、只读 `.lock` 保护。
  */
-import { useState } from 'react';
-import type { ChangeEvent, ReactElement } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  Badge,
-  ConfirmDialog,
-  FieldGroup,
-  InlineAlert,
-  Lightbox,
-  PageHeader,
-  SaveDock,
-  SideDialog,
-  Skeleton,
-  SurfaceCard,
-  Switch,
-} from '@psb/ui-kit';
-import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
-import { interpolate, messages, uiLanguage } from '../../app/messages.js';
-import type { StudioLang } from '../../app/messages.js';
+import { enMessages, interpolate, uiLanguage, zhCNMessages } from '../../app/messages.js';
+import type { StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
-import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
-import { u3Copy } from '../library/u3-copy.js';
 import type { ErrorKind, ExifSummaryView, Localized } from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
+import { u3Copy } from '../library/u3-copy.js';
+import {
+  IconArrowLeft,
+  IconCamera,
+  IconCheck,
+  IconPlus,
+  IconTrash,
+  IconZoomIn,
+} from '../library/u3-icons.js';
+import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import { AssetFileMetaRows } from '../work-editor/WorkEditorView.js';
 import type { MemberMove, SeriesCustomField, SeriesDraft } from './series-editor-model.js';
 import { canRemoveMember, isDirty, memberLabel } from './series-editor-model.js';
 
@@ -50,11 +42,9 @@ export interface SeriesAssetInfo {
   readonly locationName?: Localized<string>;
 }
 
-/** 一次保存的结局；失败保留信封的 errorKind 与可选文件路径。 */
 export type SeriesSaveOutcome =
   Readonly<{ kind: 'saved' }> | Readonly<{ kind: 'failed'; errorKind: ErrorKind; path?: string }>;
 
-/** 解散（delete 路由）的进行态与结局；失败带被哪些页面引用的 paths。 */
 export type DissolveState =
   | Readonly<{ phase: 'idle' }>
   | Readonly<{ phase: 'armed' }>
@@ -65,29 +55,31 @@ export type DissolveState =
       paths?: readonly string[];
     }>;
 
-/** 编辑页的三种局面：读取中 / 读取失败 / 就绪（草稿 + 上次落盘值 + 各进行态）。 */
 export type SeriesEditorViewState =
   | Readonly<{ status: 'loading' }>
   | Readonly<{ status: 'loadFailed'; errorKind: ErrorKind; path?: string }>
   | Readonly<{
       status: 'ready';
       draft: SeriesDraft;
-      /** 上次保存落盘的值：脏标记 = 草稿 ≠ 落盘值（series-editor-model 的 isDirty）。 */
       saved: SeriesDraft;
       saving: boolean;
       outcome: SeriesSaveOutcome | null;
       dissolve: DissolveState;
-      /** 本次会话保存成功的时刻（HH:mm）；失败或未保存时缺省。 */
       savedAt?: string;
     }>;
 
 export interface SeriesEditorViewProps {
+  readonly lang?: StudioLang | undefined;
   readonly state: SeriesEditorViewState;
-  /** 素材列表（`/api/state` 的 assets 投影）：成员 id 翻标题与 EXIF 展示用。 */
   readonly assets: readonly SeriesAssetInfo[];
   readonly availableAssets?: readonly SeriesAssetInfo[];
   readonly sourceLocale?: string;
-  /** 未保存离开的确认框是否打开（容器拦截导航后置真）。 */
+  readonly locales?: readonly string[];
+  readonly activeLocale?: string;
+  readonly onLocaleChange?: (locale: string) => void;
+  readonly onRescanExif?: () => void;
+  readonly rescanningExif?: boolean;
+  readonly rescanExifMessage?: string | null;
   readonly leaveOpen?: boolean;
   readonly readOnly?: boolean;
   readonly onTitleChange: (title: string) => void;
@@ -111,23 +103,23 @@ export interface SeriesEditorViewProps {
 }
 
 type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
-type SeriesText = typeof messages.series;
 
 interface SeriesExtraText {
-  readonly sceneNoteLabel: string;
-  readonly sceneNotePlaceholder: string;
+  readonly dirtyLabel: string;
+  readonly savedLabel: string;
+  readonly cleanLabel: string;
+  readonly refreshExif: string;
+  readonly refreshingExif: string;
   readonly zoomThumbAria: string;
   readonly lightboxLabel: string;
   readonly lightboxClose: string;
   readonly lightboxPrev: string;
   readonly lightboxNext: string;
-  readonly customFieldsTitle: string;
-  readonly customFieldsEmpty: string;
-  readonly customFieldAdd: string;
-  readonly customFieldKey: string;
-  readonly customFieldLabel: string;
-  readonly customFieldValue: string;
-  readonly customFieldRemove: string;
+  readonly coverBadge: string;
+  readonly setCover: string;
+  readonly moveEarlier: string;
+  readonly moveLater: string;
+  readonly removeMember: string;
   readonly exifHeading: string;
   readonly exifUnknown: string;
   readonly exifCapturedAt: string;
@@ -137,831 +129,1268 @@ interface SeriesExtraText {
   readonly exifAperture: string;
   readonly exifShutter: string;
   readonly exifIso: string;
-  readonly locationNameLabel: string;
-  readonly fileInfoSummary: string;
-  readonly filePathLabel: string;
-  readonly checksumLabel: string;
-  readonly fileInfoEmpty: string;
+  readonly locationLabel: string;
+  readonly leaveTitle: string;
+  readonly leaveDesc: string;
+  readonly leaveStay: string;
+  readonly leaveDiscard: string;
+  readonly leaveSave: string;
 }
 
-const EXTRA_TEXT: Readonly<Record<StudioLang, SeriesExtraText>> = {
+const EXTRA: Readonly<Record<StudioLang, SeriesExtraText>> = {
   'zh-CN': {
-    sceneNoteLabel: '分镜说明',
-    sceneNotePlaceholder: '记录这张照片在本组照中的位置与现场故事…',
-    zoomThumbAria: '放大查看「{title}」',
-    lightboxLabel: '组照大图预览',
+    dirtyLabel: '有未保存更改',
+    savedLabel: '已保存 {time}',
+    cleanLabel: '已同步',
+    refreshExif: '刷新 EXIF',
+    refreshingExif: '刷新中…',
+    zoomThumbAria: '查看大图',
+    lightboxLabel: '组照成员大图预览',
     lightboxClose: '关闭',
     lightboxPrev: '上一张',
     lightboxNext: '下一张',
-    customFieldsTitle: '自定义字段',
-    customFieldsEmpty: '还没有自定义字段；可按需要添加「年份 / 媒材 / 尺寸」等展签信息。',
-    customFieldAdd: '添加字段',
-    customFieldKey: '字段标识',
-    customFieldLabel: '显示名称',
-    customFieldValue: '字段内容',
-    customFieldRemove: '删除',
-    exifHeading: '封面拍摄参数（只读）',
-    exifUnknown: '未知',
+    coverBadge: '封面',
+    setCover: '设为封面',
+    moveEarlier: '前移',
+    moveLater: '后移',
+    removeMember: '移出组照',
+    exifHeading: '封面相机参数（只读）',
+    exifUnknown: '未记录',
     exifCapturedAt: '拍摄时间',
-    exifCamera: '相机机身',
+    exifCamera: '相机',
     exifLens: '镜头',
-    exifFocalLength: '焦段',
+    exifFocalLength: '焦距',
     exifAperture: '光圈',
     exifShutter: '快门',
-    exifIso: '感光度',
-    locationNameLabel: '拍摄地点（只读）',
-    fileInfoSummary: '文件信息',
-    filePathLabel: '文件',
-    checksumLabel: '校验和',
-    fileInfoEmpty: '暂无成员文件详情。',
+    exifIso: 'ISO',
+    locationLabel: '拍摄地点文字',
+    leaveTitle: '离开前保存修改？',
+    leaveDesc: '这组作品还有未保存的顺序或文字改动，离开后未保存的内容会丢失。',
+    leaveStay: '继续编辑',
+    leaveDiscard: '放弃修改并离开',
+    leaveSave: '保存并离开',
   },
   en: {
-    sceneNoteLabel: 'Scene note',
-    sceneNotePlaceholder: 'Describe this frame within the series…',
-    zoomThumbAria: 'Preview "{title}"',
-    lightboxLabel: 'Series lightbox preview',
+    dirtyLabel: 'Unsaved changes',
+    savedLabel: 'Saved at {time}',
+    cleanLabel: 'Saved',
+    refreshExif: 'Refresh EXIF',
+    refreshingExif: 'Refreshing…',
+    zoomThumbAria: 'Preview large',
+    lightboxLabel: 'Series photo preview',
     lightboxClose: 'Close',
     lightboxPrev: 'Previous',
     lightboxNext: 'Next',
-    customFieldsTitle: 'Custom fields',
-    customFieldsEmpty: 'No custom fields yet. Add fields like Year, Medium, or Size.',
-    customFieldAdd: 'Add field',
-    customFieldKey: 'Key',
-    customFieldLabel: 'Label',
-    customFieldValue: 'Value',
-    customFieldRemove: 'Remove',
+    coverBadge: 'Cover',
+    setCover: 'Set cover',
+    moveEarlier: 'Move earlier',
+    moveLater: 'Move later',
+    removeMember: 'Remove',
     exifHeading: 'Cover EXIF (read-only)',
     exifUnknown: 'Unknown',
-    exifCapturedAt: 'Captured at',
+    exifCapturedAt: 'Captured',
     exifCamera: 'Camera',
     exifLens: 'Lens',
     exifFocalLength: 'Focal length',
     exifAperture: 'Aperture',
     exifShutter: 'Shutter',
     exifIso: 'ISO',
-    locationNameLabel: 'Location (read-only)',
-    fileInfoSummary: 'File details',
-    filePathLabel: 'File',
-    checksumLabel: 'Checksum',
-    fileInfoEmpty: 'No member file details available.',
+    locationLabel: 'Location text',
+    leaveTitle: 'Save changes before leaving?',
+    leaveDesc: 'You have unsaved edits on this series. Leaving now will discard them.',
+    leaveStay: 'Keep editing',
+    leaveDiscard: 'Discard & leave',
+    leaveSave: 'Save & leave',
   },
 };
 
-const EXIF_EXTRA_KEYS: Readonly<Record<ExifDisplayFieldKey, keyof SeriesExtraText>> = {
-  capturedAt: 'exifCapturedAt',
-  camera: 'exifCamera',
-  lens: 'exifLens',
-  focalLength: 'exifFocalLength',
-  aperture: 'exifAperture',
-  shutter: 'exifShutter',
-  iso: 'exifIso',
-};
-
-const noop = (): void => undefined;
-
-function compactExifChip(asset: SeriesAssetInfo | undefined): string | null {
-  const exif = asset?.exif;
-  if (exif === undefined || exif === null || !exif.readOk) {
-    return null;
-  }
-  const parts = [exif.camera, exif.focalLength, exif.aperture, exif.shutter].filter(
-    (part): part is string => typeof part === 'string' && part.trim().length > 0,
-  );
-  if (exif.iso !== null && Number.isFinite(exif.iso)) {
-    parts.push(`ISO ${String(exif.iso)}`);
-  }
-  return parts.length > 0 ? parts.join(' · ') : null;
+interface SeriesCopySubset {
+  readonly common: {
+    readonly readonlyBanner: string;
+    readonly saving: string;
+    readonly save: string;
+    readonly cancel: string;
+    readonly close: string;
+    readonly untitledWork: string;
+  };
+  readonly editors: {
+    readonly backToMedia: string;
+    readonly storySection: string;
+    readonly captionLabel: string;
+    readonly captionPlaceholder: string;
+    readonly detailStoryLabel: string;
+    readonly detailStoryPlaceholder: string;
+    readonly sceneNoteLabel: string;
+    readonly sceneNotePlaceholder: string;
+    readonly customFieldsSection: string;
+    readonly customFieldName: string;
+    readonly customFieldValue: string;
+    readonly customFieldAdd: string;
+    readonly customFieldRemove: string;
+    readonly visibilitySection: string;
+    readonly cameraDetailsToggle: string;
+    readonly addSeriesMembersBtn: string;
+    readonly addSeriesMembersTitle: string;
+    readonly addSeriesMembersConfirm: string;
+  };
 }
 
+const SERIES_COPY_FALLBACK: Readonly<Record<StudioLang, SeriesCopySubset>> = {
+  'zh-CN': {
+    common: {
+      readonlyBanner:
+        '当前处于只读保护模式（可能有其它窗口或检查工具正在读取本项目），保存与改动已暂停。',
+      saving: '正在保存…',
+      save: '保存更改',
+      cancel: '取消',
+      close: '关闭',
+      untitledWork: '未命名作品',
+    },
+    editors: {
+      backToMedia: '返回照片与作品',
+      storySection: '作品文字与故事',
+      captionLabel: '简短说明',
+      captionPlaceholder: '简短的一两句话，适合画廊和图片下方展示…',
+      detailStoryLabel: '完整拍摄故事',
+      detailStoryPlaceholder: '记录当时的光线、灵感或完整创作过程（进入单页详情时显示）…',
+      sceneNoteLabel: '当前照片旁白',
+      sceneNotePlaceholder: '为当前选中的这张成员照片写一句说明…',
+      customFieldsSection: '展览附注信息',
+      customFieldName: '栏位名称（如：媒介、冲扫）',
+      customFieldValue: '填写内容',
+      customFieldAdd: '添加一条附注',
+      customFieldRemove: '删除',
+      visibilitySection: '网站公开状态',
+      cameraDetailsToggle: '照片拍摄参数与档案信息',
+      addSeriesMembersBtn: '添加成员照片',
+      addSeriesMembersTitle: '从照片库挑选照片加入这组作品',
+      addSeriesMembersConfirm: '加入组照',
+    },
+  },
+  en: {
+    common: {
+      readonlyBanner: 'Read-only protection is active because another process holds this project.',
+      saving: 'Saving…',
+      save: 'Save changes',
+      cancel: 'Cancel',
+      close: 'Close',
+      untitledWork: 'Untitled work',
+    },
+    editors: {
+      backToMedia: 'Back to Photos & Works',
+      storySection: 'Story & captions',
+      captionLabel: 'Short caption',
+      captionPlaceholder: 'Brief caption for galleries…',
+      detailStoryLabel: 'Full story',
+      detailStoryPlaceholder: 'Longer notes shown on the work detail page…',
+      sceneNoteLabel: 'Selected photo note',
+      sceneNotePlaceholder: 'Caption for the currently selected photo…',
+      customFieldsSection: 'Exhibition notes',
+      customFieldName: 'Label (e.g. Medium)',
+      customFieldValue: 'Value',
+      customFieldAdd: 'Add note row',
+      customFieldRemove: 'Remove',
+      visibilitySection: 'Visibility',
+      cameraDetailsToggle: 'Camera & file details',
+      addSeriesMembersBtn: 'Add photos',
+      addSeriesMembersTitle: 'Pick photos from library to append to this series',
+      addSeriesMembersConfirm: 'Add to series',
+    },
+  },
+};
+
 export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [addPickerOpen, setAddPickerOpen] = useState(false);
   const [pickedAssetIds, setPickedAssetIds] = useState<readonly string[]>([]);
-  const text = messages.series;
-  const copy = u3Copy();
-  const readOnly = props.readOnly === true;
-  const extra = EXTRA_TEXT[uiLanguage()];
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const lang = props.lang ?? uiLanguage();
+  const copy: SeriesCopySubset = lang === uiLanguage() ? u3Copy() : SERIES_COPY_FALLBACK[lang];
+  const msg: UiMessages = lang === 'en' ? enMessages : zhCNMessages;
+  const extra = EXTRA[lang];
+  const readOnly = props.readOnly ?? false;
   const sourceLocale = props.sourceLocale ?? 'zh-CN';
-  const backLink = (
-    <a className="psb-button psb-button--subtle" href={routeToHash('works')}>
-      {text.backToList}
-    </a>
+  const activeLocale = props.activeLocale ?? sourceLocale;
+  const locales =
+    props.locales !== undefined && props.locales.length > 0 ? props.locales : [sourceLocale];
+
+  const assetById = new Map<string, SeriesAssetInfo>();
+  for (const item of props.assets) {
+    assetById.set(item.id, item);
+  }
+  for (const item of props.availableAssets ?? []) {
+    if (!assetById.has(item.id)) {
+      assetById.set(item.id, item);
+    }
+  }
+
+  const ready = props.state.status === 'ready' ? props.state : null;
+  const dirty = ready !== null && isDirty(ready.draft, ready.saved);
+  const titleLength = ready !== null ? countGraphemes(ready.draft.title) : 0;
+  const overLimit = titleLength > TITLE_LIMIT;
+  const saving = ready?.saving ?? false;
+  const canSave = ready !== null && !readOnly && dirty && !overLimit && !saving;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const onKeyDown = (event: globalThis.KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (canSave) {
+          props.onSave();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [canSave, props]);
+
+  const statusText =
+    ready === null
+      ? ''
+      : readOnly
+        ? copy.common.readonlyBanner
+        : ready.saving
+          ? copy.common.saving
+          : ready.outcome?.kind === 'failed'
+            ? msg.series.errorKinds[ready.outcome.errorKind]
+            : dirty
+              ? extra.dirtyLabel
+              : ready.savedAt !== undefined
+                ? interpolate(extra.savedLabel, { time: ready.savedAt })
+                : extra.cleanLabel;
+
+  const statusTone =
+    ready === null
+      ? 'idle'
+      : ready.saving
+        ? 'saving'
+        : ready.outcome?.kind === 'failed'
+          ? 'error'
+          : dirty
+            ? 'dirty'
+            : ready.savedAt !== undefined
+              ? 'ok'
+              : 'idle';
+
+  const existingSet = new Set(ready?.draft.members ?? []);
+  const addableAssets = (props.availableAssets ?? props.assets).filter(
+    (asset) => !existingSet.has(asset.id),
   );
-  const breadcrumb: readonly PageHeaderBreadcrumb[] | undefined =
-    props.state.status === 'ready'
-      ? [
-          { label: messages.nav.works, href: routeToHash('works') },
-          { label: props.state.draft.title.trim() || text.untitled },
-        ]
-      : undefined;
-
-  if (props.state.status === 'loading') {
-    return (
-      <div className="psb-editor-page" data-psb="series-editor">
-        <PageHeader
-          breadcrumb={breadcrumb}
-          breadcrumbLabel={messages.app.breadcrumbLabel}
-          title={text.heading}
-          actions={backLink}
-        />
-        <Skeleton label={text.loading} variant="card" lines={4} />
-      </div>
-    );
-  }
-  if (props.state.status === 'loadFailed') {
-    return (
-      <div className="psb-editor-page" data-psb="series-editor">
-        <PageHeader
-          breadcrumb={breadcrumb}
-          breadcrumbLabel={messages.app.breadcrumbLabel}
-          title={text.heading}
-          actions={backLink}
-        />
-        <InlineAlert tone="danger" title={text.loadFailed}>
-          <p>
-            {text.errorKinds[props.state.errorKind]}
-            {props.state.path === undefined
-              ? null
-              : ' ' + interpolate(text.fileMissing, { path: props.state.path })}
-          </p>
-        </InlineAlert>
-      </div>
-    );
-  }
-
-  const current = props.state;
-  const dirty = isDirty(current.draft, current.saved);
-  const removable = canRemoveMember(current.draft.members);
-  const titleCount = countGraphemes(current.draft.title);
-  const overLimit = titleCount > TITLE_LIMIT;
-  const coverValue =
-    current.draft.coverAssetId === null
-      ? text.coverFollowsFirst
-      : memberLabel(props.assets, current.draft.coverAssetId);
-  const effectiveCoverId = current.draft.coverAssetId ?? current.draft.members[0] ?? null;
-  const coverAsset =
-    effectiveCoverId === null
-      ? undefined
-      : props.assets.find((asset) => asset.id === effectiveCoverId);
-  const coverExifRows = buildExifRows(coverAsset?.exif, extra.exifUnknown);
-  const coverLocation = pickLocalizedText(coverAsset?.locationName, sourceLocale);
-  const customFields = current.draft.customFields ?? [];
-
-  const dockState: SaveDockState = current.saving
-    ? 'saving'
-    : current.outcome?.kind === 'failed'
-      ? 'failed'
-      : dirty
-        ? 'dirty'
-        : 'saved';
-  const dockError =
-    current.outcome?.kind === 'failed'
-      ? text.errorKinds[current.outcome.errorKind] +
-        (current.outcome.path === undefined
-          ? ''
-          : ' ' + interpolate(text.fileMissing, { path: current.outcome.path }))
-      : undefined;
-
-  const memberAssetsWithFiles = current.draft.members
-    .map((id) => props.assets.find((asset) => asset.id === id))
-    .filter((asset): asset is SeriesAssetInfo => asset !== undefined && asset.path !== undefined);
 
   return (
-    <div className="psb-editor-page" data-psb="series-editor">
-      <PageHeader
-        breadcrumb={breadcrumb}
-        breadcrumbLabel={messages.app.breadcrumbLabel}
-        title={text.heading}
-        actions={backLink}
-      />
-      {readOnly ? (
-        <div className="psb-editor-readonly-banner" data-psb="series-editor-readonly" role="status">
-          {copy.common.readonlyBanner}
+    <div className="ed-shell" data-psb="series-editor">
+      <div className="ed-sub-toolbar sub-toolbar" data-psb="series-editor-toolbar">
+        <div className="tb-cluster">
+          <a className="btn btn-sm ed-back-link" data-psb="series-back" href={routeToHash('media')}>
+            <IconArrowLeft size={14} />
+            <span>{copy.editors.backToMedia}</span>
+          </a>
+          <span className="ed-tb-title">
+            {ready !== null
+              ? ready.draft.title.trim() || copy.common.untitledWork
+              : msg.series.loading}
+          </span>
+          <span className="ed-kind-badge">
+            {ready !== null
+              ? interpolate(msg.works.seriesCount, { count: ready.draft.members.length })
+              : msg.works.kindSeries}
+          </span>
         </div>
-      ) : null}
-      <div className="psb-series-grid" data-psb="series-editor-grid">
-        <section className="psb-series-members" data-psb="series-members">
-          <div className="psb-editor-panel-head">
-            <h2 className="psb-editor-panel-title">{text.membersHeading}</h2>
-            <div className="psb-editor-stage-actions">
-              <span className="psb-editor-panel-note">
-                {interpolate(text.memberCount, { count: current.draft.members.length })}
-              </span>
-              {props.onAddMembers !== undefined &&
-              props.availableAssets !== undefined &&
-              !readOnly ? (
-                <button
-                  className="psb-button psb-button--secondary psb-button--sm"
-                  data-psb="series-add-members"
-                  onClick={() => {
-                    setPickedAssetIds([]);
-                    setAddPickerOpen(true);
-                  }}
-                  type="button"
-                >
-                  {copy.editors.addSeriesMembersBtn}
-                </button>
-              ) : null}
-            </div>
-          </div>
-          {current.draft.members.length === 0 ? (
-            <p className="psb-editor-muted">{text.membersEmpty}</p>
-          ) : (
-            <ol className="psb-series-list">
-              {current.draft.members.map((id, index) => {
-                const isCover = current.draft.coverAssetId === id;
-                const label = memberLabel(props.assets, id);
-                const assetInfo = props.assets.find((asset) => asset.id === id);
-                const exifLine = compactExifChip(assetInfo);
-                const noteValue = current.draft.sceneNotes?.[id] ?? '';
-                return (
-                  <li
-                    className="psb-series-member"
-                    data-cover={isCover ? 'true' : undefined}
-                    data-psb="series-member"
-                    key={id}
-                  >
-                    <span className="psb-series-index">{String(index + 1).padStart(2, '0')}</span>
-                    <button
-                      type="button"
-                      className="psb-series-thumb-btn"
-                      data-psb="series-thumb-zoom"
-                      aria-label={interpolate(extra.zoomThumbAria, { title: label })}
-                      onClick={() => {
-                        setLightboxIndex(index);
-                      }}
-                    >
-                      <MemberThumb assetId={id} />
-                    </button>
-                    <div className="psb-series-member-main">
-                      <strong className="psb-series-member-title">{label}</strong>
-                      <label className="psb-series-cover">
-                        <input
-                          checked={isCover}
-                          data-asset={id}
-                          data-psb="series-cover-radio"
-                          name="series-cover"
-                          onChange={() => props.onSetCover(id)}
-                          type="radio"
-                        />
-                        <span>{text.coverRadio}</span>
-                      </label>
-                      <span className="psb-series-member-meta">
-                        <span className="psb-series-position" data-psb="series-position">
-                          {index + 1} / {current.draft.members.length}
-                        </span>
-                        {isCover ? <Badge tone="gold">{text.coverMark}</Badge> : null}
-                      </span>
-                      {exifLine === null ? null : (
-                        <span className="psb-series-member-exif" data-psb="series-member-exif">
-                          {exifLine}
-                        </span>
-                      )}
-                      {props.onSceneNoteChange === undefined ? null : (
-                        <div className="psb-series-scene-note">
-                          <input
-                            type="text"
-                            className="psb-input"
-                            data-psb="series-scene-note"
-                            aria-label={`${extra.sceneNoteLabel}：${label}`}
-                            placeholder={extra.sceneNotePlaceholder}
-                            value={noteValue}
-                            onChange={(event) => {
-                              props.onSceneNoteChange?.(id, event.currentTarget.value);
-                            }}
-                          />
-                        </div>
-                      )}
-                    </div>
-                    <div className="psb-series-member-actions">
-                      <button
-                        className="psb-button psb-button--sm"
-                        data-psb="series-up"
-                        disabled={index === 0}
-                        onClick={() => props.onMoveMember(id, 'up')}
-                        type="button"
-                      >
-                        {text.moveUp}
-                      </button>
-                      <button
-                        className="psb-button psb-button--sm"
-                        data-psb="series-down"
-                        disabled={index === current.draft.members.length - 1}
-                        onClick={() => props.onMoveMember(id, 'down')}
-                        type="button"
-                      >
-                        {text.moveDown}
-                      </button>
-                      <button
-                        className="psb-button psb-button--sm"
-                        data-psb="series-remove"
-                        disabled={!removable}
-                        onClick={() => props.onRemoveMember(id)}
-                        title={removable ? undefined : text.removeLastHint}
-                        type="button"
-                      >
-                        {text.removeMember}
-                      </button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          <label className="psb-series-cover-mode">
-            <input
-              checked={current.draft.coverAssetId === null}
-              data-psb="series-cover-follow"
-              name="series-cover"
-              onChange={props.onCoverFollowsFirst}
-              type="radio"
-            />
-            <span>{text.coverFollowsFirst}</span>
-            <span className="psb-series-cover-hint">{text.coverFollowsFirstHint}</span>
-          </label>
-          {removable ? null : <InlineAlert tone="warning" title={text.removeLastHint} />}
-        </section>
 
-        <div className="psb-editor-form">
-          <SurfaceCard
-            actions={
-              <Badge tone="gold">
-                {interpolate(text.memberCountBadge, { count: current.draft.members.length })}
-              </Badge>
-            }
-            title={text.infoHeading}
+        <div className="tb-cluster">
+          {statusText.length > 0 ? (
+            <span
+              aria-busy={saving ? 'true' : undefined}
+              className="ed-status-text"
+              data-psb="series-save-status"
+              data-tone={statusTone}
+              role="status"
+            >
+              {statusText}
+            </span>
+          ) : null}
+          <button
+            aria-busy={saving ? 'true' : undefined}
+            className="btn btn-primary btn-sm"
+            data-psb="series-save"
+            disabled={!canSave}
+            onClick={props.onSave}
+            type="button"
           >
-            <FieldGroup
-              {...(overLimit
-                ? { error: interpolate(text.titleLimit, { limit: TITLE_LIMIT }) }
-                : {})}
-              hint={text.titleHint}
-              htmlFor="series-editor-title"
-              label={text.titleLabel}
-            >
-              <div className="psb-title-field">
-                <input
-                  aria-describedby="series-title-count"
-                  aria-invalid={overLimit ? true : undefined}
-                  className="psb-input"
-                  id="series-editor-title"
-                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    props.onTitleChange(event.currentTarget.value)
-                  }
-                  value={current.draft.title}
-                />
-                <span
-                  className="psb-title-counter"
-                  data-over={overLimit ? 'true' : undefined}
-                  id="series-title-count"
-                >
-                  {titleCount} / {TITLE_LIMIT}
-                </span>
-              </div>
-            </FieldGroup>
-            {props.onWithdrawnChange === undefined ? null : (
-              <div className="psb-editor-visibility-card">
-                <div className="psb-editor-visibility-text">
-                  <span className="psb-editor-visibility-label">
-                    {copy.editors.visibilitySection}
-                  </span>
-                  <span className="psb-editor-visibility-hint">
-                    {current.draft.withdrawn === true
-                      ? copy.editors.visibilityOff
-                      : copy.editors.visibilityOn}
-                  </span>
-                </div>
-                <Switch
-                  aria-label={copy.editors.visibilitySection}
-                  checked={current.draft.withdrawn !== true}
-                  disabled={readOnly}
-                  onCheckedChange={(checked) => props.onWithdrawnChange?.(!checked)}
-                />
-              </div>
-            )}
-            {props.onTextChange === undefined ? null : (
-              <FieldGroup label={copy.editors.captionLabel} htmlFor="series-editor-text">
-                <textarea
-                  className="psb-input psb-editor-caption-input"
-                  id="series-editor-text"
-                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                    props.onTextChange?.(event.currentTarget.value)
-                  }
-                  placeholder={copy.editors.captionPlaceholder}
-                  rows={2}
-                  value={current.draft.text?.[sourceLocale] ?? ''}
-                />
-              </FieldGroup>
-            )}
-            {props.onBodyChange === undefined ? null : (
-              <FieldGroup label={copy.editors.detailStoryLabel} htmlFor="series-editor-body">
-                <textarea
-                  className="psb-input psb-editor-body"
-                  id="series-editor-body"
-                  onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
-                    props.onBodyChange?.(event.currentTarget.value)
-                  }
-                  placeholder={copy.editors.detailStoryPlaceholder}
-                  rows={3}
-                  value={current.draft.body ?? ''}
-                />
-              </FieldGroup>
-            )}
-            <dl className="psb-meta-list">
-              <div>
-                <dt>{text.coverLabel}</dt>
-                <dd data-psb="series-cover-value">{coverValue}</dd>
-              </div>
-              <div>
-                <dt>{text.membersLabel}</dt>
-                <dd>
-                  {interpolate(text.memberCountBadge, { count: current.draft.members.length })}
-                </dd>
-              </div>
-              {coverAsset === undefined ? null : (
-                <div>
-                  <dt>{extra.locationNameLabel}</dt>
-                  <dd>{coverLocation || extra.exifUnknown}</dd>
-                </div>
-              )}
-            </dl>
-            <p className="psb-editor-muted">{text.seriesNote}</p>
-
-            {coverAsset === undefined ? null : (
-              <div className="psb-series-exif-section" data-psb="series-cover-exif">
-                <h3 className="psb-editor-subhead psb-work-exif-subhead">{extra.exifHeading}</h3>
-                <dl className="psb-meta-list">
-                  {coverExifRows.map((row) => (
-                    <div key={row.key}>
-                      <dt>{extra[EXIF_EXTRA_KEYS[row.key]]}</dt>
-                      <dd>{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-
-            <details className="psb-file-info-disclosure" data-psb="series-file-info">
-              <summary className="psb-file-info-summary">{extra.fileInfoSummary}</summary>
-              {memberAssetsWithFiles.length === 0 ? (
-                <p className="psb-editor-muted">{extra.fileInfoEmpty}</p>
-              ) : (
-                <dl className="psb-meta-list">
-                  {memberAssetsWithFiles.map((asset) => (
-                    <div key={asset.id}>
-                      <dt>{asset.title}</dt>
-                      <dd title={asset.sha256}>
-                        {asset.path}
-                        {asset.sha256 ? ` (${asset.sha256.slice(0, 8)})` : ''}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </details>
-          </SurfaceCard>
-
-          {props.onCustomFieldsChange === undefined ? null : (
-            <SurfaceCard
-              title={extra.customFieldsTitle}
-              actions={
-                <button
-                  type="button"
-                  className="psb-button psb-button--secondary psb-button--sm"
-                  data-psb="series-custom-field-add"
-                  onClick={() => {
-                    props.onCustomFieldsChange?.([
-                      ...customFields,
-                      { key: '', label: '', value: '' },
-                    ]);
-                  }}
-                >
-                  {extra.customFieldAdd}
-                </button>
-              }
-            >
-              <div className="psb-custom-fields" data-psb="series-custom-fields">
-                {customFields.length === 0 ? (
-                  <p className="psb-editor-muted">{extra.customFieldsEmpty}</p>
-                ) : (
-                  <ul className="psb-custom-fields-list">
-                    {customFields.map((field, index) => (
-                      <li
-                        className="psb-custom-field-row"
-                        data-psb="series-custom-field-row"
-                        key={index}
-                      >
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldKey} ${index + 1}`}
-                          placeholder={extra.customFieldKey}
-                          value={field.key}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, key: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldLabel} ${index + 1}`}
-                          placeholder={extra.customFieldLabel}
-                          value={field.label}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, label: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <input
-                          type="text"
-                          className="psb-input"
-                          aria-label={`${extra.customFieldValue} ${index + 1}`}
-                          placeholder={extra.customFieldValue}
-                          value={field.value}
-                          onChange={(event) => {
-                            const next = customFields.map((item, idx) =>
-                              idx === index ? { ...item, value: event.currentTarget.value } : item,
-                            );
-                            props.onCustomFieldsChange?.(next);
-                          }}
-                        />
-                        <button
-                          type="button"
-                          className="psb-button psb-button--danger psb-button--sm"
-                          data-psb="series-custom-field-remove"
-                          onClick={() => {
-                            props.onCustomFieldsChange?.(
-                              customFields.filter((_, idx) => idx !== index),
-                            );
-                          }}
-                        >
-                          {extra.customFieldRemove}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </SurfaceCard>
-          )}
-
-          <DissolveCard
-            dissolve={current.dissolve}
-            onArm={props.onArmDissolve}
-            readOnly={readOnly}
-            text={text}
-          />
+            <IconCheck size={14} />
+            <span>{saving ? copy.common.saving : copy.common.save}</span>
+          </button>
         </div>
       </div>
 
-      <SaveDock
-        {...(dockError === undefined ? {} : { error: dockError })}
-        message={dockMessage(dockState, current, text)}
-        onSave={props.onSave}
-        saveDisabled={readOnly || !dirty || overLimit}
-        saveLabel={current.saving ? text.saving : text.save}
-        shortcutLabel={saveShortcutLabel()}
-        state={dockState}
-      />
+      {readOnly ? (
+        <div
+          className="ed-alert-bar"
+          data-psb="series-readonly-banner"
+          data-tone="readonly"
+          role="status"
+        >
+          <span>{copy.common.readonlyBanner}</span>
+        </div>
+      ) : null}
 
-      <SideDialog
-        closeLabel={copy.common.close}
-        onClose={() => setAddPickerOpen(false)}
-        open={addPickerOpen}
-        title={copy.editors.addSeriesMembersTitle}
-        footer={
-          <div className="psb-media-dialog-footer">
-            <button
-              className="psb-button psb-button--ghost psb-button--sm"
-              onClick={() => setAddPickerOpen(false)}
-              type="button"
-            >
-              {copy.common.cancel}
-            </button>
-            <button
-              className="psb-button psb-button--primary psb-button--sm"
-              disabled={readOnly || pickedAssetIds.length === 0}
-              onClick={() => {
+      {ready !== null && ready.outcome?.kind === 'failed' ? (
+        <div className="ed-alert-bar" data-psb="series-save-error" role="alert">
+          <span>
+            {`${msg.series.saveFailed}${lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[ready.outcome.errorKind]}`}
+            {ready.outcome.path !== undefined ? ` (${ready.outcome.path})` : ''}
+          </span>
+        </div>
+      ) : null}
+
+      {props.rescanExifMessage !== undefined && props.rescanExifMessage !== null ? (
+        <div className="ed-alert-bar" data-tone="info" role="status">
+          <span>{props.rescanExifMessage}</span>
+        </div>
+      ) : null}
+
+      {props.state.status === 'loading' ? (
+        <div className="ed-state-box" data-psb="series-loading">
+          <p className="media-empty-title">{msg.series.loading}</p>
+        </div>
+      ) : props.state.status === 'loadFailed' ? (
+        <div className="ed-state-box" data-psb="series-load-failed" role="alert">
+          <p className="media-empty-title">{msg.series.loadFailed}</p>
+          <p className="media-empty-desc">
+            {msg.series.errorKinds[props.state.errorKind]}
+            {props.state.path !== undefined ? ` (${props.state.path})` : ''}
+          </p>
+          <a className="btn btn-sm" href={routeToHash('media')}>
+            {copy.editors.backToMedia}
+          </a>
+        </div>
+      ) : (
+        <ReadySeriesBody
+          activeLocale={activeLocale}
+          addableCount={addableAssets.length}
+          assetById={assetById}
+          assets={props.assets}
+          copy={copy}
+          extra={extra}
+          lang={lang}
+          locales={locales}
+          msg={msg}
+          onArmDissolve={props.onArmDissolve}
+          onBodyChange={props.onBodyChange}
+          onCoverFollowsFirst={props.onCoverFollowsFirst}
+          onCustomFieldsChange={props.onCustomFieldsChange}
+          onLocaleChange={props.onLocaleChange}
+          onMoveMember={props.onMoveMember}
+          onOpenAddPicker={() => {
+            setPickedAssetIds([]);
+            setAddPickerOpen(true);
+          }}
+          onOpenLightbox={(index) => setLightboxIndex(index)}
+          onRemoveMember={props.onRemoveMember}
+          onRescanExif={props.onRescanExif}
+          onSceneNoteChange={props.onSceneNoteChange}
+          onSetCover={props.onSetCover}
+          onTextChange={props.onTextChange}
+          onTitleChange={props.onTitleChange}
+          onWithdrawnChange={props.onWithdrawnChange}
+          overLimit={overLimit}
+          readOnly={readOnly}
+          rescanningExif={props.rescanningExif ?? false}
+          sourceLocale={sourceLocale}
+          state={props.state}
+          titleLength={titleLength}
+        />
+      )}
+
+      {lightboxIndex !== null && ready !== null && typeof document !== 'undefined'
+        ? createPortal(
+            <SeriesNativeLightbox
+              assetById={assetById}
+              extra={extra}
+              index={lightboxIndex}
+              members={ready.draft.members}
+              onClose={() => setLightboxIndex(null)}
+              onNext={() =>
+                setLightboxIndex((lightboxIndex + 1) % Math.max(1, ready.draft.members.length))
+              }
+              onPrev={() =>
+                setLightboxIndex(
+                  (lightboxIndex - 1 + ready.draft.members.length) %
+                    Math.max(1, ready.draft.members.length),
+                )
+              }
+            />,
+            document.body,
+          )
+        : null}
+
+      {addPickerOpen && props.onAddMembers !== undefined && typeof document !== 'undefined'
+        ? createPortal(
+            <AddMembersDialog
+              assets={addableAssets}
+              copy={copy}
+              onClose={() => setAddPickerOpen(false)}
+              onConfirm={() => {
                 props.onAddMembers?.(pickedAssetIds);
                 setAddPickerOpen(false);
               }}
-              type="button"
-            >
-              {copy.editors.addSeriesMembersConfirm}
-            </button>
-          </div>
-        }
-      >
-        <div className="psb-series-picker-grid">
-          {(props.availableAssets ?? [])
-            .filter((asset) => !current.draft.members.includes(asset.id))
-            .map((asset) => {
-              const picked = pickedAssetIds.includes(asset.id);
-              return (
-                <SeriesAddThumb
-                  asset={asset}
-                  key={asset.id}
-                  onToggle={() =>
-                    setPickedAssetIds((prev) =>
-                      prev.includes(asset.id)
-                        ? prev.filter((id) => id !== asset.id)
-                        : [...prev, asset.id],
-                    )
-                  }
-                  picked={picked}
-                />
-              );
-            })}
-        </div>
-      </SideDialog>
+              onToggle={(id) =>
+                setPickedAssetIds((prev) =>
+                  prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+                )
+              }
+              picked={pickedAssetIds}
+            />,
+            document.body,
+          )
+        : null}
 
-      <ConfirmDialog
-        cancelLabel={text.dissolveCancel}
-        confirmLabel={text.dissolveConfirmYes}
-        message={text.dissolveConfirm}
-        onCancel={props.onCancelDissolve}
-        onConfirm={props.onDissolve}
-        open={current.dissolve.phase === 'armed' || current.dissolve.phase === 'running'}
-        pending={current.dissolve.phase === 'running'}
-        pendingLabel={text.dissolving}
-        title={text.dissolve}
-        tone="danger"
-      />
+      {ready !== null && ready.dissolve.phase !== 'idle' && typeof document !== 'undefined'
+        ? createPortal(
+            <DissolveModal
+              closeLabel={copy.common.close}
+              dissolve={ready.dissolve}
+              lang={lang}
+              msg={msg}
+              onCancel={props.onCancelDissolve}
+              onConfirm={props.onDissolve}
+              readOnly={readOnly}
+            />,
+            document.body,
+          )
+        : null}
 
-      <ConfirmDialog
-        alternateAction={{
-          label: text.leaveDiscard,
-          onClick: props.onLeaveDiscard ?? noop,
-        }}
-        cancelLabel={text.leaveStay}
-        confirmLabel={text.leaveSaveAndLeave}
-        message={text.leaveMessage}
-        onCancel={props.onLeaveStay ?? noop}
-        onConfirm={props.onLeaveSave ?? noop}
-        open={props.leaveOpen === true}
-        pending={current.saving}
-        pendingLabel={text.saving}
-        title={text.leaveTitle}
-      />
-
-      <SeriesLightbox
-        members={current.draft.members}
-        assets={props.assets}
-        index={lightboxIndex}
-        onIndexChange={setLightboxIndex}
-        onClose={() => {
-          setLightboxIndex(null);
-        }}
-        extra={extra}
-      />
+      {(props.leaveOpen ?? false) && typeof document !== 'undefined'
+        ? createPortal(
+            <SeriesLeaveDialog
+              extra={extra}
+              onDiscard={() => props.onLeaveDiscard?.()}
+              onSave={() => props.onLeaveSave?.()}
+              onStay={() => props.onLeaveStay?.()}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
 
-function SeriesLightbox(props: {
-  readonly members: readonly string[];
+function ReadySeriesBody(props: {
+  readonly state: ReadyState;
   readonly assets: readonly SeriesAssetInfo[];
-  readonly index: number | null;
-  readonly onIndexChange: (index: number) => void;
-  readonly onClose: () => void;
+  readonly assetById: ReadonlyMap<string, SeriesAssetInfo>;
+  readonly addableCount: number;
+  readonly copy: SeriesCopySubset;
   readonly extra: SeriesExtraText;
-}): ReactElement {
-  const count = props.members.length;
-  const clamped =
-    props.index === null || count === 0 ? null : Math.min(Math.max(props.index, 0), count - 1);
-  const currentId = clamped === null ? null : (props.members[clamped] ?? null);
-  const imageUrl = useSafeAssetImageUrl(currentId, 1440);
-  const currentAsset =
-    currentId === null ? undefined : props.assets.find((asset) => asset.id === currentId);
-  const node = (
-    <Lightbox
-      open={clamped !== null}
-      items={props.members.map((id) => {
-        const info = props.assets.find((asset) => asset.id === id);
-        return {
-          id,
-          title: info?.title ?? id,
-          imageUrl: currentId === id ? imageUrl : null,
-          ...(info?.width !== undefined && info?.height !== undefined
-            ? { caption: `${String(info.width)} × ${String(info.height)}` }
-            : {}),
-        };
-      })}
-      index={clamped ?? 0}
-      onIndexChange={props.onIndexChange}
-      onClose={props.onClose}
-      label={props.extra.lightboxLabel}
-      closeLabel={props.extra.lightboxClose}
-      prevLabel={props.extra.lightboxPrev}
-      nextLabel={props.extra.lightboxNext}
-      failedLabel={currentAsset?.path === undefined ? undefined : fileNameOf(currentAsset.path)}
-    />
-  );
-  if (clamped !== null && typeof document !== 'undefined') {
-    return createPortal(node, document.body);
-  }
-  return node;
-}
-
-function SeriesAddThumb(props: {
-  readonly asset: SeriesAssetInfo;
-  readonly picked: boolean;
-  readonly onToggle: () => void;
-}): ReactElement {
-  const url = useSafeAssetImageUrl(props.asset.id, 480);
-  return (
-    <button
-      aria-pressed={props.picked}
-      className="psb-series-picker-item"
-      data-picked={props.picked ? 'true' : 'false'}
-      onClick={props.onToggle}
-      type="button"
-    >
-      <span className="psb-series-picker-thumb">
-        {url === null ? null : <img alt={props.asset.title} src={url} />}
-      </span>
-      <span className="psb-series-picker-label">{props.asset.title || props.asset.id}</span>
-    </button>
-  );
-}
-
-function dockMessage(state: SaveDockState, current: ReadyState, text: SeriesText): string {
-  if (state === 'saving') {
-    return text.saving;
-  }
-  if (state === 'failed') {
-    return text.saveFailed;
-  }
-  if (state === 'dirty') {
-    return text.dirty;
-  }
-  return current.savedAt === undefined
-    ? text.clean
-    : interpolate(text.savedAt, { time: current.savedAt });
-}
-
-function MemberThumb(props: { readonly assetId: string }): ReactElement {
-  const url = useSafeAssetImageUrl(props.assetId, 480);
-  return (
-    <span
-      className="psb-series-thumb"
-      data-image={url === null ? 'placeholder' : 'ready'}
-      data-psb="series-thumb"
-    >
-      {url === null ? (
-        <span aria-hidden="true" className="psb-series-thumb-placeholder" />
-      ) : (
-        <img alt="" src={url} />
-      )}
-    </span>
-  );
-}
-
-function DissolveCard(props: {
-  readonly dissolve: DissolveState;
-  readonly onArm: () => void;
+  readonly lang: StudioLang;
+  readonly msg: UiMessages;
+  readonly sourceLocale: string;
+  readonly activeLocale: string;
+  readonly locales: readonly string[];
   readonly readOnly: boolean;
-  readonly text: SeriesText;
+  readonly titleLength: number;
+  readonly overLimit: boolean;
+  readonly rescanningExif: boolean;
+  readonly onTitleChange: (title: string) => void;
+  readonly onMoveMember: (id: string, direction: MemberMove) => void;
+  readonly onSetCover: (id: string) => void;
+  readonly onCoverFollowsFirst: () => void;
+  readonly onRemoveMember: (id: string) => void;
+  readonly onSceneNoteChange?: ((assetId: string, note: string) => void) | undefined;
+  readonly onTextChange?: ((value: string) => void) | undefined;
+  readonly onBodyChange?: ((body: string) => void) | undefined;
+  readonly onWithdrawnChange?: ((withdrawn: boolean) => void) | undefined;
+  readonly onCustomFieldsChange?: ((fields: readonly SeriesCustomField[]) => void) | undefined;
+  readonly onLocaleChange?: ((locale: string) => void) | undefined;
+  readonly onRescanExif?: (() => void) | undefined;
+  readonly onOpenAddPicker: () => void;
+  readonly onOpenLightbox: (index: number) => void;
+  readonly onArmDissolve: () => void;
 }): ReactElement {
-  const text = props.text;
+  const { draft } = props.state;
+  const { copy, extra, msg } = props;
+  const effectiveCoverId = draft.coverAssetId ?? draft.members[0] ?? null;
+  const coverAsset = effectiveCoverId !== null ? props.assetById.get(effectiveCoverId) : undefined;
+  const customFields = draft.customFields ?? [];
+  const exifRows = buildExifRows(coverAsset?.exif, extra.exifUnknown);
+  const exifLabels: Readonly<Record<ExifDisplayFieldKey, string>> = {
+    capturedAt: extra.exifCapturedAt,
+    camera: extra.exifCamera,
+    lens: extra.exifLens,
+    focalLength: extra.exifFocalLength,
+    aperture: extra.exifAperture,
+    shutter: extra.exifShutter,
+    iso: extra.exifIso,
+  };
+
+  const addCustomField = (): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    const nextIdx = customFields.length + 1;
+    props.onCustomFieldsChange([
+      ...customFields,
+      { key: `field_${nextIdx}`, label: '', value: '' },
+    ]);
+  };
+
+  const updateCustomField = (
+    idx: number,
+    patch: Partial<Pick<SeriesCustomField, 'label' | 'value'>>,
+  ): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    props.onCustomFieldsChange(
+      customFields.map((item, i) => (i === idx ? { ...item, ...patch } : item)),
+    );
+  };
+
+  const removeCustomField = (idx: number): void => {
+    if (props.readOnly || props.onCustomFieldsChange === undefined) {
+      return;
+    }
+    props.onCustomFieldsChange(customFields.filter((_, i) => i !== idx));
+  };
+
   return (
-    <SurfaceCard description={text.dissolveHint} title={text.dissolveHeading}>
-      {props.dissolve.phase === 'failed' ? (
-        <InlineAlert tone="danger" title={text.dissolveBlocked}>
-          <p>{text.errorKinds[props.dissolve.errorKind]}</p>
-          {props.dissolve.paths === undefined ? null : (
-            <p>
-              {interpolate(text.referencedPaths, {
-                paths: props.dissolve.paths.join('、'),
-              })}
+    <div className="ed-wrap">
+      <div className="ed-stage">
+        <div className="ed-hero-actions">
+          <div className="tb-cluster">
+            <span className="ed-section-title">
+              {interpolate(msg.series.membersHeading, { count: draft.members.length })}
+            </span>
+            <button
+              className="btn btn-sm"
+              data-psb="series-cover-follows-first"
+              disabled={props.readOnly || draft.coverAssetId === null}
+              onClick={props.onCoverFollowsFirst}
+              type="button"
+            >
+              {msg.series.coverFollowsFirst}
+            </button>
+          </div>
+          <div className="tb-cluster">
+            {props.onRescanExif !== undefined ? (
+              <button
+                className="btn btn-sm"
+                data-psb="series-rescan-exif"
+                disabled={props.readOnly || props.rescanningExif}
+                onClick={props.onRescanExif}
+                type="button"
+              >
+                <IconCamera size={14} />
+                <span>{props.rescanningExif ? extra.refreshingExif : extra.refreshExif}</span>
+              </button>
+            ) : null}
+            {props.addableCount > 0 ? (
+              <button
+                className="btn btn-primary btn-sm"
+                data-psb="series-add-members"
+                disabled={props.readOnly}
+                onClick={props.onOpenAddPicker}
+                type="button"
+              >
+                <IconPlus size={14} />
+                <span>{copy.editors.addSeriesMembersBtn}</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        {draft.members.length === 0 ? (
+          <p className="media-empty-desc" data-psb="series-members-empty">
+            {msg.series.membersEmpty}
+          </p>
+        ) : (
+          <ul className="ed-series-grid" data-psb="series-members-grid">
+            {draft.members.map((memberId, index) => {
+              const info = props.assetById.get(memberId);
+              const label = memberLabel(props.assets, memberId);
+              const isCover = effectiveCoverId === memberId;
+              const removable = canRemoveMember(draft.members) && !props.readOnly;
+              const noteValue = draft.sceneNotes?.[memberId] ?? '';
+
+              return (
+                <li
+                  className="ed-series-member"
+                  data-cover={isCover ? 'true' : 'false'}
+                  data-psb="series-member"
+                  data-psb-id={memberId}
+                  key={memberId}
+                >
+                  <div className="ed-series-thumb">
+                    <button
+                      aria-label={`${extra.zoomThumbAria}: ${label}`}
+                      className="ed-series-thumb-btn"
+                      onClick={() => props.onOpenLightbox(index)}
+                      type="button"
+                    >
+                      <MemberThumb assetId={memberId} title={label} />
+                    </button>
+                    <span className="ed-series-order">{`#${index + 1}`}</span>
+                    {isCover ? (
+                      <span className="ed-series-cover-badge">{extra.coverBadge}</span>
+                    ) : null}
+                  </div>
+
+                  <span className="media-card-title-btn" title={info?.path ?? label}>
+                    {label}
+                  </span>
+
+                  {props.onSceneNoteChange !== undefined ? (
+                    <input
+                      aria-label={copy.editors.sceneNoteLabel}
+                      className="field-input"
+                      disabled={props.readOnly}
+                      onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                        props.onSceneNoteChange?.(memberId, event.target.value)
+                      }
+                      placeholder={copy.editors.sceneNotePlaceholder}
+                      value={noteValue}
+                    />
+                  ) : null}
+
+                  <div className="ed-series-controls">
+                    <div className="tb-cluster">
+                      <button
+                        aria-label={extra.moveEarlier}
+                        className="btn btn-sm"
+                        disabled={props.readOnly || index === 0}
+                        onClick={() => props.onMoveMember(memberId, 'up')}
+                        type="button"
+                      >
+                        ←
+                      </button>
+                      <button
+                        aria-label={extra.moveLater}
+                        className="btn btn-sm"
+                        disabled={props.readOnly || index === draft.members.length - 1}
+                        onClick={() => props.onMoveMember(memberId, 'down')}
+                        type="button"
+                      >
+                        →
+                      </button>
+                    </div>
+                    <div className="tb-cluster">
+                      <button
+                        aria-label={extra.zoomThumbAria}
+                        className="icon-btn icon-btn-sm"
+                        onClick={() => props.onOpenLightbox(index)}
+                        type="button"
+                      >
+                        <IconZoomIn size={13} />
+                      </button>
+                      <button
+                        className="btn btn-sm"
+                        disabled={props.readOnly || isCover}
+                        onClick={() => props.onSetCover(memberId)}
+                        type="button"
+                      >
+                        {extra.setCover}
+                      </button>
+                      <button
+                        aria-label={extra.removeMember}
+                        className="icon-btn icon-btn-sm"
+                        disabled={!removable}
+                        onClick={() => props.onRemoveMember(memberId)}
+                        title={
+                          canRemoveMember(draft.members)
+                            ? extra.removeMember
+                            : msg.series.removeLastHint
+                        }
+                        type="button"
+                      >
+                        <IconTrash size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <aside className="ed-inspector">
+        <div className="ed-section">
+          <label className="ed-field">
+            <span className="ed-field-label">
+              <span>{msg.series.titleLabel}</span>
+              <span className="ed-field-count" data-over={props.overLimit ? 'true' : 'false'}>
+                {`${props.titleLength} / ${TITLE_LIMIT}`}
+              </span>
+            </span>
+            <input
+              aria-invalid={props.overLimit ? 'true' : undefined}
+              className="field-input"
+              data-psb="series-title-input"
+              disabled={props.readOnly}
+              onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                props.onTitleChange(event.target.value)
+              }
+              value={draft.title}
+            />
+          </label>
+          {props.overLimit ? (
+            <p className="ed-status-text" data-tone="error" role="alert">
+              {interpolate(msg.series.titleLimit, { limit: TITLE_LIMIT })}
             </p>
-          )}
-        </InlineAlert>
-      ) : null}
-      {props.dissolve.phase === 'running' ? (
-        <p className="psb-editor-muted" role="status">
-          {text.dissolving}
-        </p>
-      ) : null}
-      <button
-        className="psb-button psb-button--danger"
-        data-psb="series-dissolve"
-        disabled={props.readOnly || props.dissolve.phase !== 'idle'}
-        onClick={props.onArm}
-        type="button"
-      >
-        {text.dissolve}
-      </button>
-    </SurfaceCard>
+          ) : null}
+
+          {props.onWithdrawnChange !== undefined ? (
+            <label className="ed-field-label" style={{ cursor: 'pointer' }}>
+              <span>{copy.editors.visibilitySection}</span>
+              <input
+                checked={!(draft.withdrawn ?? false)}
+                data-psb="series-visible-switch"
+                disabled={props.readOnly}
+                onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                  props.onWithdrawnChange?.(!event.target.checked)
+                }
+                type="checkbox"
+              />
+            </label>
+          ) : null}
+        </div>
+
+        <div className="ed-section">
+          <div className="ed-field-label">
+            <h2 className="ed-section-title">{copy.editors.storySection}</h2>
+            {props.locales.length > 1 && props.onLocaleChange !== undefined ? (
+              <div className="ed-locale-tabs" role="tablist">
+                {props.locales.map((loc) => (
+                  <button
+                    aria-selected={props.activeLocale === loc}
+                    className="ed-locale-tab"
+                    data-active={props.activeLocale === loc ? 'true' : 'false'}
+                    key={loc}
+                    onClick={() => props.onLocaleChange?.(loc)}
+                    role="tab"
+                    type="button"
+                  >
+                    {loc}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          {props.onTextChange !== undefined ? (
+            <label className="ed-field">
+              <span className="ed-field-label">{copy.editors.captionLabel}</span>
+              <textarea
+                className="field-input"
+                data-psb="series-caption-input"
+                disabled={props.readOnly}
+                onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                  props.onTextChange?.(event.target.value)
+                }
+                placeholder={copy.editors.captionPlaceholder}
+                rows={3}
+                value={draft.text?.[props.activeLocale] ?? ''}
+              />
+            </label>
+          ) : null}
+
+          {props.onBodyChange !== undefined ? (
+            <label className="ed-field">
+              <span className="ed-field-label">{copy.editors.detailStoryLabel}</span>
+              <textarea
+                className="field-input"
+                data-psb="series-body-input"
+                disabled={props.readOnly}
+                onChange={(event: ChangeEvent<HTMLTextAreaElement>) =>
+                  props.onBodyChange?.(event.target.value)
+                }
+                placeholder={copy.editors.detailStoryPlaceholder}
+                rows={5}
+                value={draft.body ?? ''}
+              />
+            </label>
+          ) : null}
+        </div>
+
+        {props.onCustomFieldsChange !== undefined ? (
+          <div className="ed-section">
+            <div className="ed-field-label">
+              <h2 className="ed-section-title">{copy.editors.customFieldsSection}</h2>
+              <button
+                className="btn btn-sm"
+                data-psb="series-add-custom-field"
+                disabled={props.readOnly}
+                onClick={addCustomField}
+                type="button"
+              >
+                <IconPlus size={12} />
+                <span>{copy.editors.customFieldAdd}</span>
+              </button>
+            </div>
+            {customFields.map((field, idx) => (
+              <div className="ed-custom-row" key={field.key || String(idx)}>
+                <input
+                  aria-label={copy.editors.customFieldName}
+                  className="field-input"
+                  disabled={props.readOnly}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    updateCustomField(idx, { label: event.target.value })
+                  }
+                  placeholder={copy.editors.customFieldName}
+                  value={field.label}
+                />
+                <input
+                  aria-label={copy.editors.customFieldValue}
+                  className="field-input"
+                  disabled={props.readOnly}
+                  onChange={(event: ChangeEvent<HTMLInputElement>) =>
+                    updateCustomField(idx, { value: event.target.value })
+                  }
+                  placeholder={copy.editors.customFieldValue}
+                  value={field.value}
+                />
+                <button
+                  aria-label={copy.editors.customFieldRemove}
+                  className="icon-btn icon-btn-sm"
+                  disabled={props.readOnly}
+                  onClick={() => removeCustomField(idx)}
+                  type="button"
+                >
+                  <IconTrash size={13} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {coverAsset !== undefined || draft.members.length > 0 ? (
+          <div className="ed-section">
+            {coverAsset !== undefined ? (
+              <>
+                <h2 className="ed-section-title">{extra.exifHeading}</h2>
+                <dl className="ed-exif-kv">
+                  {exifRows.map((row) => (
+                    <div key={row.key} style={{ display: 'contents' }}>
+                      <dt>{exifLabels[row.key]}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                  {pickLocalizedText(coverAsset.locationName, props.sourceLocale).length > 0 ? (
+                    <>
+                      <dt>{extra.locationLabel}</dt>
+                      <dd>{pickLocalizedText(coverAsset.locationName, props.sourceLocale)}</dd>
+                    </>
+                  ) : null}
+                </dl>
+              </>
+            ) : null}
+            {draft.members.length > 0 ? (
+              <details className="ed-details" data-psb="series-file-info">
+                <summary>{copy.editors.cameraDetailsToggle}</summary>
+                <dl className="ed-exif-kv" style={{ marginTop: 8 }}>
+                  {draft.members.map((memberId, index) => {
+                    const info = props.assetById.get(memberId);
+                    const label = memberLabel(props.assets, memberId);
+                    const hasDims =
+                      info?.width !== undefined &&
+                      info.width > 0 &&
+                      info.height !== undefined &&
+                      info.height > 0;
+                    return (
+                      <div key={memberId} style={{ display: 'contents' }}>
+                        <dt>{`#${index + 1}`}</dt>
+                        <dd>{label}</dd>
+                        <AssetFileMetaRows
+                          height={info?.height}
+                          lang={props.lang}
+                          mime={info?.mime}
+                          path={info?.path}
+                          sha256={info?.sha256}
+                          showDimensions={hasDims}
+                          width={info?.width}
+                        />
+                      </div>
+                    );
+                  })}
+                </dl>
+              </details>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="ed-section">
+          <div className="ed-dissolve-box">
+            <h2 className="ed-section-title">{msg.series.dissolveHeading}</h2>
+            <p className="media-empty-desc">{msg.series.dissolveHint}</p>
+            {props.state.dissolve.phase === 'running' ? (
+              <p className="ed-status-text" data-tone="saving" role="status">
+                {msg.series.dissolving}
+              </p>
+            ) : props.state.dissolve.phase === 'failed' ? (
+              <div className="media-notice-banner" data-tone="error" role="alert">
+                <span>
+                  {`${msg.series.dissolveBlocked}${props.lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[props.state.dissolve.errorKind]}`}
+                  {props.state.dissolve.paths !== undefined && props.state.dissolve.paths.length > 0
+                    ? interpolate(msg.series.referencedPaths, {
+                        paths: props.state.dissolve.paths.join(' · '),
+                      })
+                    : ''}
+                </span>
+              </div>
+            ) : null}
+            <button
+              className="btn btn-danger btn-sm"
+              data-psb="series-dissolve-trigger"
+              disabled={props.readOnly || props.state.dissolve.phase !== 'idle'}
+              onClick={props.onArmDissolve}
+              type="button"
+            >
+              <IconTrash size={13} />
+              <span>{msg.series.dissolve}</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
   );
 }
 
-function saveShortcutLabel(): string {
-  const platform = typeof navigator === 'undefined' ? '' : navigator.platform;
-  return /Mac/i.test(platform) ? '⌘S' : 'Ctrl+S';
+function MemberThumb(props: { readonly assetId: string; readonly title: string }): ReactElement {
+  const url = useSafeAssetImageUrl(props.assetId, 480);
+  if (url === null) {
+    return (
+      <span className="media-card-placeholder">
+        <IconCamera size={18} />
+      </span>
+    );
+  }
+  return <img alt={props.title} loading="lazy" src={url} />;
+}
+
+function SeriesNativeLightbox(props: {
+  readonly members: readonly string[];
+  readonly index: number;
+  readonly assetById: ReadonlyMap<string, SeriesAssetInfo>;
+  readonly extra: SeriesExtraText;
+  readonly onClose: () => void;
+  readonly onPrev: () => void;
+  readonly onNext: () => void;
+}): ReactElement | null {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const memberId = props.members[props.index];
+  const info = memberId !== undefined ? props.assetById.get(memberId) : undefined;
+  const imageUrl = useSafeAssetImageUrl(memberId ?? null, 1440);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  if (memberId === undefined) {
+    return null;
+  }
+
+  const label = info?.title || (info?.path ? fileNameOf(info.path) : memberId);
+
+  return (
+    <dialog
+      aria-label={props.extra.lightboxLabel}
+      className="lightbox-dialog"
+      data-psb="series-lightbox"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+      onKeyDown={(event: KeyboardEvent<HTMLDialogElement>) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          props.onClose();
+        } else if (event.key === 'ArrowLeft' && props.members.length > 1) {
+          event.preventDefault();
+          props.onPrev();
+        } else if (event.key === 'ArrowRight' && props.members.length > 1) {
+          event.preventDefault();
+          props.onNext();
+        }
+      }}
+      ref={dialogRef}
+      tabIndex={-1}
+    >
+      <div className="lb-bar">
+        <span className="num lb-info">{`${label} · ${props.index + 1} / ${props.members.length}`}</span>
+        <button
+          aria-label={props.extra.lightboxClose}
+          className="lb-close-btn"
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div
+        className="lb-stage"
+        onClick={(event: MouseEvent<HTMLDivElement>) => {
+          if (event.target === event.currentTarget) {
+            props.onClose();
+          }
+        }}
+      >
+        {props.members.length > 1 ? (
+          <button
+            aria-label={props.extra.lightboxPrev}
+            className="icon-btn lb-arrow lb-prev"
+            onClick={props.onPrev}
+            type="button"
+          >
+            ←
+          </button>
+        ) : null}
+        {imageUrl !== null ? <img alt={label} src={imageUrl} /> : <IconCamera size={32} />}
+        {props.members.length > 1 ? (
+          <button
+            aria-label={props.extra.lightboxNext}
+            className="icon-btn lb-arrow lb-next"
+            onClick={props.onNext}
+            type="button"
+          >
+            →
+          </button>
+        ) : null}
+      </div>
+    </dialog>
+  );
+}
+
+function AddMembersDialog(props: {
+  readonly assets: readonly SeriesAssetInfo[];
+  readonly picked: readonly string[];
+  readonly copy: SeriesCopySubset;
+  readonly onToggle: (id: string) => void;
+  readonly onClose: () => void;
+  readonly onConfirm: () => void;
+}): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={props.copy.editors.addSeriesMembersTitle}
+      className="modal-dialog"
+      data-psb="series-add-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onClose();
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{props.copy.editors.addSeriesMembersTitle}</h3>
+        <button
+          aria-label={props.copy.common.close}
+          className="icon-btn icon-btn-sm"
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <ul className="media-picker-list">
+          {props.assets.map((asset) => {
+            const isPicked = props.picked.includes(asset.id);
+            const label = asset.title || (asset.path ? fileNameOf(asset.path) : asset.id);
+            return (
+              <li key={asset.id}>
+                <button
+                  aria-pressed={isPicked}
+                  className="media-picker-tile"
+                  data-picked={isPicked ? 'true' : 'false'}
+                  onClick={() => props.onToggle(asset.id)}
+                  title={label}
+                  type="button"
+                >
+                  <MemberThumb assetId={asset.id} title={label} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" onClick={props.onClose} type="button">
+          {props.copy.common.cancel}
+        </button>
+        <button
+          className="btn btn-primary btn-sm"
+          data-psb="series-add-confirm"
+          disabled={props.picked.length === 0}
+          onClick={props.onConfirm}
+          type="button"
+        >
+          <IconCheck size={13} />
+          <span>{props.copy.editors.addSeriesMembersConfirm}</span>
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function DissolveModal(props: {
+  readonly dissolve: Exclude<DissolveState, { phase: 'idle' }>;
+  readonly readOnly: boolean;
+  readonly lang: StudioLang;
+  readonly closeLabel: string;
+  readonly msg: UiMessages;
+  readonly onCancel: () => void;
+  readonly onConfirm: () => void;
+}): ReactElement {
+  const { msg } = props;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  const running = props.dissolve.phase === 'running';
+
+  return (
+    <dialog
+      aria-label={msg.series.dissolveHeading}
+      className="modal-dialog"
+      data-psb="series-dissolve-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!running) {
+          props.onCancel();
+        }
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{msg.series.dissolveHeading}</h3>
+        <button
+          aria-label={props.closeLabel}
+          className="icon-btn icon-btn-sm"
+          disabled={running}
+          onClick={props.onCancel}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <p className="media-empty-desc">{msg.series.dissolveConfirm}</p>
+        {props.dissolve.phase === 'failed' ? (
+          <div className="media-notice-banner" data-tone="error" role="alert">
+            <span>
+              {`${msg.series.dissolveBlocked}${props.lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[props.dissolve.errorKind]}`}
+              {props.dissolve.paths !== undefined && props.dissolve.paths.length > 0
+                ? interpolate(msg.series.referencedPaths, {
+                    paths: props.dissolve.paths.join(' · '),
+                  })
+                : ''}
+            </span>
+          </div>
+        ) : null}
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" disabled={running} onClick={props.onCancel} type="button">
+          {msg.series.dissolveCancel}
+        </button>
+        <button
+          className="btn btn-danger btn-sm"
+          data-psb="series-dissolve-confirm"
+          disabled={props.readOnly || running}
+          onClick={props.onConfirm}
+          type="button"
+        >
+          {running ? msg.series.dissolving : msg.series.dissolveConfirmYes}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function SeriesLeaveDialog(props: {
+  readonly extra: SeriesExtraText;
+  readonly onStay: () => void;
+  readonly onDiscard: () => void;
+  readonly onSave: () => void;
+}): ReactElement {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={props.extra.leaveTitle}
+      className="modal-dialog"
+      data-psb="series-leave-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        props.onStay();
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{props.extra.leaveTitle}</h3>
+        <button
+          aria-label={props.extra.leaveStay}
+          className="icon-btn icon-btn-sm"
+          onClick={props.onStay}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <p className="media-empty-desc">{props.extra.leaveDesc}</p>
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" onClick={props.onStay} type="button">
+          {props.extra.leaveStay}
+        </button>
+        <button className="btn btn-danger btn-sm" onClick={props.onDiscard} type="button">
+          {props.extra.leaveDiscard}
+        </button>
+        <button className="btn btn-primary btn-sm" onClick={props.onSave} type="button">
+          {props.extra.leaveSave}
+        </button>
+      </div>
+    </dialog>
+  );
 }

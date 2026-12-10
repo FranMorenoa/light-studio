@@ -1,12 +1,8 @@
 /**
- * 搭建器窄屏降抽屉（Wave 13 S1 → Stage 6 M2）：视口宽 <1200px 时结构栏与
- * 检查器降为 SideDialog，画布常驻占满，0 横向滚动条。
+ * 搭建器窄屏降抽屉（Wave 13 S1 → 1:1 原型抽屉适配）：
+ * 视口宽 <1200px 时左右栏降为侧滑抽屉，画布常驻占满且 0 横向滚动条。
  */
 .psb-builder-grid[data-narrow='true'] {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.psb-builder-workbench[data-narrow='true'] {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -20,12 +16,29 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .psb-builder-workbench {
-    grid-template-columns: minmax(0, 1fr);
+  .psb-block-editor,
+  .psb-block-editor > .editor-wrap,
+  .psb-block-editor .editor-stage {
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
-  .psb-builder-modebar {
+  .psb-editor-top-left,
+  .psb-editor-top-center,
+  .psb-editor-top-save {
+    gap: 4px;
+  }
+
+  .psb-editor-switcher-title {
+    max-width: 112px;
+  }
+
+  .psb-editor-save-indicator {
+    display: none;
+  }
+
+  .preview-route-bar {
     flex-wrap: wrap;
-    gap: 8px;
+    row-gap: 6px;
   }
 }

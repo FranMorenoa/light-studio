@@ -1,9 +1,9 @@
 /**
  * 素材库页的展示断言（renderToStaticMarkup，纯 props 驱动）。
  *
- * 覆盖任务书 S2 的局面：「空库」「有图」「筛选后为空」；工具栏（搜索 / 类型 /
- * 计数 / 视图）、320px 详情卡（未选时占位）、多选条（全选当前筛选 / 清除 /
- * 建组照）、卡片选中态与「已选但不在当前筛选」提示。输入与点击的交互归 e2e
+ * 覆盖任务书 S2 的局面：「空库」「有图」「筛选后为空」；顶部单行工具栏（分段切换 /
+ * 双下拉筛选 / 搜索 / 主操作）、按需右侧详情栏（未选时为空抽屉）、底部多选浮条（全选当前筛选 /
+ * 清除 / 建组照 / 建单作 / 加入合集）、卡片选中态与「已选但不在当前筛选」提示。输入与点击的交互归 e2e
  * （D-112），这里不引 testing-library。
  *
  * 卡片与灯箱都走 `useAssetImageUrl`，所以视图渲染要包一层 ImageStoreContext
@@ -27,11 +27,7 @@ import {
   isUsed,
   pickLocalizedText,
 } from '../../../../apps/studio/src/ui/features/library/library-filter.js';
-import {
-  interpolate,
-  messages,
-  zhCNMessages,
-} from '../../../../apps/studio/src/ui/app/messages.js';
+import { interpolate, zhCNMessages } from '../../../../apps/studio/src/ui/app/messages.js';
 import { createClientFixture } from './client-fixture.js';
 import { ImageStoreContext } from '../../../../apps/studio/src/ui/data/image-context.js';
 import { createImageStore } from '../../../../apps/studio/src/ui/data/images.js';
@@ -142,50 +138,49 @@ function renderView(props: LibraryViewProps): string {
 }
 
 describe('LibraryView 三态', () => {
-  it('空库：显示空态文案，没有网格与被引用标记；详情卡给出占位提示', () => {
+  it('空库：显示空态文案，没有网格与被引用标记；未打开详情时右侧为空抽屉', () => {
     const html = renderView(baseProps({ assets: [], filtered: [] }));
     expect(html).toContain(TEXT.emptyTitle);
     expect(html).toContain(TEXT.emptyDescription);
-    expect(html).not.toContain(TEXT.usageMark);
-    expect(html).not.toContain(`data-psb="asset-card"`);
-    expect(html).toContain(`aria-label="${TEXT.detailHeading}"`);
-    expect(html).toContain(TEXT.detailPlaceholder);
-    // 空库也显示「共 0 份素材」
-    expect(html).toContain(interpolatedTotal(0));
+    expect(html).not.toContain('data-used="true"');
+    expect(html).not.toContain(`data-psb="library-card"`);
+    expect(html).not.toContain(`data-psb="library-detail"`);
+    expect(html).toContain(`data-has-inspector="false"`);
+    // 空库时素材库分段计数为 0
+    expect(html).toContain('<span class="media-seg-cnt">0</span>');
   });
 
-  it('有图：页头、工具栏、卡片网格与被引用标记齐全', () => {
+  it('有图：分段工具栏、双下拉、卡片网格与被引用标记齐全', () => {
     const html = renderView(
       baseProps({
         usageById: { [ALLEY.id]: { singleWorkId: WORKS[1]?.id ?? null, seriesWorkIds: [] } },
       }),
     );
-    expect(html).toContain(`>${TEXT.heading}</h1>`);
-    expect(html).toContain(`aria-label="${TEXT.searchLabel}"`);
-    expect(html).toContain(`aria-label="${TEXT.filterLabel}"`);
-    expect(html).toContain(`aria-label="${TEXT.viewLabel}"`);
-    expect(html).toContain(TEXT.viewGrid);
-    expect(html).toContain(TEXT.viewList);
-    expect(html).toContain(`data-view="grid"`);
-    expect(html.split(`data-psb="asset-card"`).length - 1).toBe(3);
+    expect(html).toContain('data-psb="media-tab-works"');
+    expect(html).toContain('data-psb="media-tab-library"');
+    expect(html).toContain(TEXT.heading);
+    expect(html).toContain(`aria-label="${TEXT.searchPlaceholder}"`);
+    expect(html).toContain('data-psb="library-filter-usage"');
+    expect(html).toContain('data-psb="library-filter-kind"');
+    expect(html).toContain('data-psb="library-search"');
+    expect(html).toContain('data-psb="library-grid"');
+    expect(html.split(`data-psb="library-card"`).length - 1).toBe(3);
     expect(html).toContain(ALLEY.title);
     expect(html).toContain(CLIP.title);
-    expect(html).toContain('1200×800');
-    expect(html).toContain('1920×1080');
-    expect(html).toContain(`data-psb="asset-card-video"`);
-    expect(html).toContain(`data-psb="asset-card-fallback"`);
-    // 只有一个素材被引用：标记恰好出现一次
-    expect(html.split(TEXT.usageMark).length - 1).toBe(1);
-    expect(html).toContain(interpolatedTotal(3));
+    expect(html).toContain('data-image="video"');
+    expect(html).toContain('data-image="placeholder"');
+    // 只有一个素材被引用：data-used="true" 恰好出现一次
+    expect(html.split('data-used="true"').length - 1).toBe(1);
+    expect(html).toContain('<span class="media-seg-cnt">3</span>');
   });
 
-  it('筛选后为空：全量非空、过滤为空时显示「没有匹配」，不是空库文案', () => {
+  it('筛选后为空：全量非空、过滤为空时显示「没有符合筛选的照片」，不是空库文案', () => {
     const html = renderView(baseProps({ query: '不存在的文件名', filtered: [] }));
-    expect(html).toContain(TEXT.noMatchTitle);
-    expect(html).toContain(TEXT.noMatchDescription);
+    expect(html).toContain('data-psb="library-no-match"');
+    expect(html).toContain('没有符合筛选的照片');
+    expect(html).toContain('重置筛选');
     expect(html).not.toContain(TEXT.emptyTitle);
-    expect(html).not.toContain(TEXT.usageMark);
-    expect(html).toContain(interpolatedTotal(0));
+    expect(html).not.toContain('data-used="true"');
   });
 });
 
@@ -270,7 +265,7 @@ describe('filterAssets 过滤规则（纯函数）', () => {
 });
 
 describe('LibraryView 详情卡', () => {
-  it('就绪态：尺寸、sha256 前 8 位、单图与组照引用都翻成作品标题', () => {
+  it('就绪态：尺寸、单图与组照引用翻成作品标题，并渲染 EXIF、拍摄参数与地点说明（无 GPS）', () => {
     const detail: LibraryDetailState = {
       phase: 'ready',
       assetId: ALLEY.id,
@@ -288,27 +283,21 @@ describe('LibraryView 详情卡', () => {
       },
     };
     const html = renderView(baseProps({ detail }));
-    expect(html).toContain(`aria-label="${TEXT.detailHeading}"`);
-    expect(html).toContain(`class="psb-library-detail"`);
+    expect(html).toContain(`data-psb="library-detail"`);
+    expect(html).toContain(`data-has-inspector="true"`);
     expect(html).toContain('1200×800');
-    expect(html).toContain(ALLEY.sha256.slice(0, 8));
-    expect(html).toContain(TEXT.usageSingleLabel);
-    expect(html).toContain(TEXT.usageSeriesLabel);
+    expect(html).toContain('media-usage-list');
     expect(html).toContain('巷口');
     expect(html).toContain('潮汐之间');
     expect(html).not.toContain(TEXT.usageNone);
-    // 只读 EXIF、展示参数与只读地点/说明渲染，且绝不泄露 GPS 经纬度
+    // 只读 EXIF、展示参数与只读地点/说明渲染，且绝不泄露 GPS 经纬度（B 类缺口保留检查）
     expect(html).toContain('Leica M11');
     expect(html).toContain('Summilux 35mm');
     expect(html).toContain('Kodak Portra');
-    expect(html).toContain('手工补充');
+    expect(html).toContain('手动补充');
     expect(html).toContain('上海外滩');
     expect(html).toContain('清晨光影');
-    expect(html).toContain('data-psb="library-meta-form"');
-    expect(html).toContain('data-psb="asset-location-input"');
-    expect(html).toContain('data-psb="asset-caption-input"');
-    expect(html).toContain('data-psb="asset-privacy-note"');
-    expect(html).toContain('data-psb="asset-meta-save"');
+    expect(html).toContain(TEXT.privacyNotice);
     expect(html).not.toContain('31.2304');
     expect(html).not.toContain('121.4737');
   });
@@ -332,7 +321,7 @@ describe('LibraryView 详情卡', () => {
     expect(html).not.toContain(TEXT.usageSingleLabel);
   });
 
-  it('读取中与失败各有状态条；未打开时详情卡显示占位而不是空白', () => {
+  it('读取中与失败各有状态条；未打开时详情抽屉为空态（data-has-inspector="false"）', () => {
     const loading = renderView(baseProps({ detail: { phase: 'loading', assetId: ALLEY.id } }));
     expect(loading).toContain(TEXT.detailLoading);
     expect(loading).toContain('role="status"');
@@ -344,45 +333,38 @@ describe('LibraryView 详情卡', () => {
     expect(failed).toContain('role="alert"');
 
     const idle = renderView(baseProps());
-    expect(idle).toContain(`aria-label="${TEXT.detailHeading}"`);
-    expect(idle).toContain(TEXT.detailPlaceholder);
+    expect(idle).not.toContain('data-psb="library-detail"');
+    expect(idle).toContain('data-has-inspector="false"');
   });
 });
 
 describe('LibraryView 多选建组照', () => {
-  it('无勾选：多选条仍在，建组照禁用；卡片没有选中态', () => {
+  it('无勾选：底部多选浮条不出现，卡片没有选中态，保留悬停复选与多选入口', () => {
     const html = renderView(baseProps());
-    expect(html).toContain(`aria-label="${TEXT.createSeriesBarLabel}"`);
-    expect(html).toContain(TEXT.selectAll);
-    expect(html).toContain(interpolate(TEXT.selectedCount, { count: 0 }));
-    expect(html).toContain(TEXT.createSeries);
-    expect(html).toContain('disabled');
-    expect(html).not.toContain(`data-selected="true"`);
-    expect(html).not.toContain(`data-psb="asset-card-corner"`);
-    expect(html).toContain(`type="checkbox"`);
+    expect(html).not.toContain('data-psb="library-selection-bar"');
+    expect(html).toContain('data-psb="library-batch-toggle"');
+    expect(html).toContain('多选建组照');
+    expect(html).not.toContain(`data-checked="true"`);
+    expect(html).not.toContain('>封面</span>');
+    expect(html).toContain(`data-psb="library-card-check"`);
+    expect(html).toContain(`aria-pressed="false"`);
   });
 
-  it('有勾选：卡片金框与角标、封面下拉（跟随首张 + 已选素材）与「建组照」', () => {
+  it('有勾选：卡片选中态与封面角标、底部多选浮条与操作按钮齐全', () => {
     const html = renderView(
       baseProps({
         selectedIds: [TIDE.id, ALLEY.id],
         coverAssetId: ALLEY.id,
       }),
     );
-    expect(html).toContain(`aria-label="${TEXT.createSeriesBarLabel}"`);
-    expect(html).toContain(interpolate(TEXT.selectedCount, { count: 2 }));
-    expect(html).toContain(TEXT.createSeries);
-    expect(html).toContain(TEXT.clearSelection);
-    expect(html).toContain(TEXT.coverLabel);
-    // 卡片选中态：两张卡片带 data-selected 与角标
-    expect(html.split(`data-selected="true"`).length - 1).toBe(2);
-    expect(html.split(`data-psb="asset-card-corner"`).length - 1).toBe(2);
-    // 封面下拉：跟随首张 + 两个已选素材（选项集合即 cover ∈ members 的界面侧保证）
-    expect(html).toContain(`<option value="">${TEXT.coverFollowFirst}</option>`);
-    // 当前封面（巷口）带 selected，另一个已选素材是普通选项
-    expect(html).toContain(`<option value="${ALLEY.id}" selected="">${ALLEY.title}</option>`);
-    expect(html).toContain(`<option value="${TIDE.id}">${TIDE.title}</option>`);
-    expect(html).not.toContain(`<option value="${CLIP.id}"`);
+    expect(html).toContain('data-psb="library-selection-bar"');
+    expect(html).toContain('已选 2 张');
+    expect(html).toContain('data-psb="library-batch-create-series"');
+    expect(html).toContain('data-psb="library-select-all"');
+    expect(html).toContain('data-psb="library-clear-selection"');
+    // 卡片选中态：两张卡片带 data-checked="true"，封面卡片带「封面」角标
+    expect(html.split(`data-checked="true"`).length - 1).toBe(2);
+    expect(html.split('>封面</span>').length - 1).toBe(1);
   });
 
   it('筛选变化保留已选，并提示其中多少张不在当前筛选', () => {
@@ -393,7 +375,6 @@ describe('LibraryView 多选建组照', () => {
       }),
     );
     expect(hidden).toContain(interpolate(TEXT.selectedHidden, { count: 2, hidden: 1 }));
-    expect(hidden).toContain('psb-library-hint');
 
     const visible = renderView(
       baseProps({ selectedIds: [ALLEY.id, TIDE.id], filtered: [ALLEY, TIDE] }),
@@ -411,28 +392,41 @@ describe('LibraryView 多选建组照', () => {
     expect(failed).toContain('role="alert"');
   });
 
-  it('批量操作条：仅选中 1 张时启用「建单图作品」，有选中时启用「加入合集」', () => {
+  it('批量操作条：选中 1 张或多张均启用「建单作」，有合集且有选中时启用「加入合集」', () => {
+    const cols = [
+      {
+        id: '01JCQK5M7N9P2R4T6V8W0X9C1',
+        parentId: null,
+        name: '山河',
+        order: 0,
+        memberCount: 0,
+        workIds: [],
+      },
+    ];
     const one = renderView(
       baseProps({
         selectedIds: [ALLEY.id],
+        collections: cols,
         onCreateSingle: () => undefined,
         onOpenCollectionPicker: () => undefined,
       }),
     );
-    expect(one).toContain('data-psb="library-create-single"');
-    expect(one).not.toMatch(/data-psb="library-create-single"[^>]*disabled/);
-    expect(one).toContain('data-psb="library-assign-collection"');
-    expect(one).not.toMatch(/data-psb="library-assign-collection"[^>]*disabled/);
+    expect(one).toContain('data-psb="library-batch-create-single"');
+    expect(one).not.toMatch(/data-psb="library-batch-create-single"[^>]*disabled/);
+    expect(one).toContain('data-psb="library-batch-assign-collection"');
+    expect(one).not.toMatch(/data-psb="library-batch-assign-collection"[^>]*disabled/);
 
     const two = renderView(
       baseProps({
         selectedIds: [ALLEY.id, TIDE.id],
+        collections: cols,
         onCreateSingle: () => undefined,
         onOpenCollectionPicker: () => undefined,
       }),
     );
-    expect(two).toMatch(/data-psb="library-create-single"[^>]*disabled/);
-    expect(two).not.toMatch(/data-psb="library-assign-collection"[^>]*disabled/);
+    expect(two).toContain('data-psb="library-batch-create-single"');
+    expect(two).not.toMatch(/data-psb="library-batch-create-single"[^>]*disabled/);
+    expect(two).not.toMatch(/data-psb="library-batch-assign-collection"[^>]*disabled/);
   });
 
   it('一键补扫相机参数按钮与四计数回显', () => {
@@ -464,7 +458,7 @@ describe('LibraryPage 容器（client fixture）', () => {
     );
     expect(withAssets).toContain(TEXT.heading);
     expect(withAssets).toContain(ALLEY.title);
-    expect(withAssets).not.toContain(TEXT.usageMark);
+    expect(withAssets).not.toContain('data-used="true"');
 
     const empty = renderWithImages(
       createElement(LibraryPage, { client: createClientFixture(), assets: [], works: [] }),
@@ -472,8 +466,3 @@ describe('LibraryPage 容器（client fixture）', () => {
     expect(empty).toContain(TEXT.emptyTitle);
   });
 });
-
-/** 「共 {count} 份素材」的插值结果（走生产入口 messages，防键漏传）。 */
-function interpolatedTotal(count: number): string {
-  return interpolate(messages.library.total, { count });
-}

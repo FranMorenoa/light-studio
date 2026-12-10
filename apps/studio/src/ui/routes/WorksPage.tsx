@@ -1,78 +1,116 @@
 /**
- * 作品列表（容器 + 纯视图）：支持「画廊网格 / 精简表格」双视图、搜索、单图/组照筛选，
- * 主行动入口导向素材库选片建作品（`#/library`）。
- *
- * 缩略图与「所属组照」来自 `GET /api/library` 的 usage 与 `work.coverAssetId`。
- * 保留 `data-psb-id`、`data-psb="empty-state-action"` 与焦点迁移逻辑。
+ * 作品视图（1:1 对齐原型 2 列横向策展条目 + 单行 .sub-toolbar）：
+ * - 拆除 PageHeader、SurfaceCard 与旧筛选胶囊；
+ * - 顶部单行 `.sub-toolbar`（作品/素材库分段按钮 + 仅 2 个下拉筛选 + 搜索框 + 右侧 `+ 新建组照` 主按钮）；
+ * - 2 列 `.works-list` + `.work-card`（左缩略图 + 右标题/副标题/类型计数/被页面引用标记/快捷打开编辑）；
+ * - 保留焦点迁移、合集指派、删除保护与只读 `.lock` 保护。
  */
-import { useEffect, useRef, useState } from 'react';
-import type { ReactElement } from 'react';
-import {
-  Badge,
-  EmptyState,
-  PageHeader,
-  StatusBadge,
-  SurfaceCard,
-  WorkbenchTable,
-} from '@psb/ui-kit';
-import type { WorkbenchTableColumn } from '@psb/ui-kit';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 
 import { interpolate, messages, uiLanguage } from '../app/messages.js';
 import type { StudioLang } from '../app/messages.js';
-import { routeToHash, workEditorHash } from '../app/router.js';
+import { mediaRouteHash, workEditorHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
+import type {
+  AssetSummaryView,
+  AssetUsageView,
+  CollectionSummaryView,
+  PageSummaryView,
+  WorkSummaryView,
+} from '../data/types.js';
+import { fileNameOf, pickLocalizedText } from '../features/library/library-filter.js';
+import { u3Copy } from '../features/library/u3-copy.js';
+import {
+  IconCamera,
+  IconCheck,
+  IconChevronRight,
+  IconFolder,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+} from '../features/library/u3-icons.js';
+import { explainStudioFailure, useReadOnlyLock } from '../features/library/use-readonly-lock.js';
 import { useSafeAssetImageUrl } from '../features/library/use-safe-image.js';
-import type { AssetSummaryView, AssetUsageView, WorkSummaryView } from '../data/types.js';
 
 export type WorksViewMode = 'gallery' | 'table';
 export type WorksKindFilter = 'all' | 'single' | 'series';
+export type WorksUsageFilter = 'all' | 'used' | 'unused';
 
 interface WorksExtraText {
-  readonly selectFromLibrary: string;
-  readonly searchLabel: string;
-  readonly searchPlaceholder: string;
+  readonly worksTab: string;
+  readonly libraryTab: string;
+  readonly usageFilterLabel: string;
+  readonly usageAll: string;
+  readonly usageUsed: string;
+  readonly usageUnused: string;
   readonly typeFilterLabel: string;
   readonly typeAll: string;
-  readonly viewModeLabel: string;
-  readonly viewGallery: string;
-  readonly viewTable: string;
+  readonly searchPlaceholder: string;
+  readonly newSeries: string;
+  readonly selectFromLibrary: string;
   readonly noMatchTitle: string;
   readonly noMatchDescription: string;
   readonly resetFilter: string;
-  readonly shownCount: string;
-  readonly matchedCount: string;
+  readonly usedInPages: string;
+  readonly notInPages: string;
+  readonly hiddenTag: string;
+  readonly openEdit: string;
+  readonly addToCollection: string;
+  readonly removeWork: string;
+  readonly deleteProtectedHint: string;
+  readonly deleteBlockedMsg: string;
 }
 
 const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
   'zh-CN': {
+    worksTab: '作品',
+    libraryTab: '素材库',
+    usageFilterLabel: '按引用状态筛选',
+    usageAll: '全部状态',
+    usageUsed: '已被引用',
+    usageUnused: '未被引用',
+    typeFilterLabel: '按作品类型筛选',
+    typeAll: '全部类型',
+    searchPlaceholder: '搜索作品标题…',
+    newSeries: '+ 新建组照',
     selectFromLibrary: '去素材库选片建作品',
-    searchLabel: '搜索作品',
-    searchPlaceholder: '按作品标题搜索…',
-    typeFilterLabel: '作品类型筛选',
-    typeAll: '全部',
-    viewModeLabel: '作品视图',
-    viewGallery: '画廊网格',
-    viewTable: '精简表格',
     noMatchTitle: '没有匹配的作品',
-    noMatchDescription: '换个关键词，或切换作品类型筛选再试。',
+    noMatchDescription: '换个关键词，或重置两个下拉筛选再试。',
     resetFilter: '重置筛选',
-    shownCount: '当前显示 {count} 件',
-    matchedCount: '筛选结果：{count} / {total} 件',
+    usedInPages: '被 {count} 个页面引用',
+    notInPages: '未入页面',
+    hiddenTag: '已撤下',
+    openEdit: '打开编辑',
+    addToCollection: '加入合集',
+    removeWork: '移出作品',
+    deleteProtectedHint: '该作品正被页面引用，请先到对应页面移除引用后再移出作品。',
+    deleteBlockedMsg: '无法移出：作品仍被以下页面引用：',
   },
   en: {
-    selectFromLibrary: 'Select photos in Library',
-    searchLabel: 'Search works',
+    worksTab: 'Works',
+    libraryTab: 'Library',
+    usageFilterLabel: 'Filter by usage',
+    usageAll: 'All status',
+    usageUsed: 'Referenced',
+    usageUnused: 'Unreferenced',
+    typeFilterLabel: 'Filter by kind',
+    typeAll: 'All kinds',
     searchPlaceholder: 'Filter by work title…',
-    typeFilterLabel: 'Filter by work type',
-    typeAll: 'All',
-    viewModeLabel: 'Works view',
-    viewGallery: 'Gallery grid',
-    viewTable: 'Compact table',
+    newSeries: '+ New series',
+    selectFromLibrary: 'Select photos in Library',
     noMatchTitle: 'No matching works',
-    noMatchDescription: 'Try a different keyword or reset the type filter.',
+    noMatchDescription: 'Try another keyword or reset both dropdown filters.',
     resetFilter: 'Reset filters',
-    shownCount: 'Showing {count}',
-    matchedCount: 'Filtered: {count} / {total}',
+    usedInPages: 'Used in {count} page(s)',
+    notInPages: 'Not in pages',
+    hiddenTag: 'Hidden',
+    openEdit: 'Edit',
+    addToCollection: 'Add to collection',
+    removeWork: 'Remove work',
+    deleteProtectedHint: 'Referenced by pages. Remove those page references first before removing.',
+    deleteBlockedMsg: 'Cannot remove while referenced by:',
   },
 };
 
@@ -80,14 +118,11 @@ export interface WorksPageProps {
   readonly client: StudioClient;
   readonly works: readonly WorkSummaryView[];
   readonly total: number;
-  /** `/api/state` 的素材投影：缩略图与所属组照用。 */
   readonly assets?: readonly AssetSummaryView[];
-  /**
-   * 组照解散后的焦点迁移目标：StudioApp 在解散成功时算好相邻作品 id 传入；
-   * 本页在列表落地后聚焦其标题链接，清空后聚焦空态主按钮。
-   */
   readonly focusWorkId?: string | null | undefined;
   readonly onFocused?: () => void;
+  readonly onChanged?: () => void;
+  readonly onOpenWork?: (workId: string) => void;
 }
 
 interface LibraryIndex {
@@ -98,30 +133,129 @@ interface LibraryIndex {
 const EMPTY_INDEX: LibraryIndex = { seriesCounts: {}, usageByAssetId: {} };
 
 export function WorksPage(props: WorksPageProps): ReactElement {
+  const { client, focusWorkId, onFocused, onChanged, onOpenWork } = props;
+  const { locked: readOnly } = useReadOnlyLock(client);
   const [index, setIndex] = useState<LibraryIndex>(EMPTY_INDEX);
+  const [collections, setCollections] = useState<readonly CollectionSummaryView[]>([]);
+  const [pages, setPages] = useState<readonly PageSummaryView[]>([]);
+  const [pageRefCounts, setPageRefCounts] = useState<Readonly<Record<string, number>>>({});
+  const [workSubtitleById, setWorkSubtitleById] = useState<Readonly<Record<string, string>>>({});
+  const [workWithdrawnById, setWorkWithdrawnById] = useState<Readonly<Record<string, boolean>>>({});
+  const [notice, setNotice] = useState<{
+    readonly tone: 'ok' | 'error';
+    readonly text: string;
+  } | null>(null);
+  const [createSeriesOpen, setCreateSeriesOpen] = useState(false);
+  const [collectionModalWorkId, setCollectionModalWorkId] = useState<string | null>(null);
+  const [deleteWorkId, setDeleteWorkId] = useState<string | null>(null);
+  const [deleteBlockedPaths, setDeleteBlockedPaths] = useState<readonly string[]>([]);
+  const [busy, setBusy] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void props.client.library().then((result) => {
-      if (cancelled || !result.ok) {
-        return; // 取不到只影响缩略图与组照标注，列表照常显示
+
+  const loadPageUsageAndMeta = useCallback(
+    async (
+      loadedPages: readonly PageSummaryView[],
+      loadedCols: readonly CollectionSummaryView[],
+      sourceLocale: string,
+    ): Promise<void> => {
+      if (typeof client.getPageContent === 'function' && loadedPages.length > 0) {
+        const pageContents = await Promise.all(loadedPages.map((p) => client.getPageContent(p.id)));
+        const colWorkSetMap = new Map<string, readonly string[]>(
+          loadedCols.map((c) => [c.id, c.workIds]),
+        );
+        const counts: Record<string, number> = {};
+        for (const res of pageContents) {
+          if (!res.ok) {
+            continue;
+          }
+          const refWorkIds = collectReferencedWorkIds(res.value.frontmatter, colWorkSetMap);
+          for (const wId of refWorkIds) {
+            counts[wId] = (counts[wId] ?? 0) + 1;
+          }
+        }
+        setPageRefCounts(counts);
       }
+      if (typeof client.getWorkContent === 'function' && props.works.length > 0) {
+        const workContents = await Promise.all(props.works.map((w) => client.getWorkContent(w.id)));
+        const subs: Record<string, string> = {};
+        const hidden: Record<string, boolean> = {};
+        workContents.forEach((res, idx) => {
+          const work = props.works[idx];
+          if (!res.ok || work === undefined) {
+            return;
+          }
+          const fm = res.value.frontmatter;
+          if (fm['withdrawn'] === true) {
+            hidden[work.id] = true;
+          }
+          const locText = pickLocalizedText(
+            fm['text'] as Readonly<Record<string, string>> | undefined,
+            sourceLocale,
+          );
+          const snippet = locText || res.value.body.trim().split('\n')[0] || '';
+          if (snippet.length > 0) {
+            subs[work.id] = snippet;
+          }
+        });
+        setWorkSubtitleById(subs);
+        setWorkWithdrawnById(hidden);
+      }
+    },
+    [client, props.works],
+  );
+
+  const refreshData = useCallback(async (): Promise<void> => {
+    const [libRes, stateRes] = await Promise.all([client.library(), client.state()]);
+    if (libRes.ok) {
       const seriesCounts: Record<string, number> = {};
-      result.value.series.forEach((entry) => {
+      libRes.value.series.forEach((entry) => {
         seriesCounts[entry.id] = entry.memberCount;
       });
       const usageByAssetId: Record<string, AssetUsageView> = {};
-      result.value.assets.forEach((entry) => {
+      libRes.value.assets.forEach((entry) => {
         usageByAssetId[entry.id] = entry.usage;
       });
       setIndex({ seriesCounts, usageByAssetId });
+    }
+    if (stateRes.ok) {
+      const nextCols = stateRes.value.collections ?? [];
+      const nextPages = stateRes.value.pages ?? [];
+      setCollections(nextCols);
+      setPages(nextPages);
+      await loadPageUsageAndMeta(nextPages, nextCols, stateRes.value.project.site.sourceLocale);
+    }
+  }, [client, loadPageUsageAndMeta]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([client.library(), client.state()]).then(async ([libRes, stateRes]) => {
+      if (cancelled) {
+        return;
+      }
+      if (libRes.ok) {
+        const seriesCounts: Record<string, number> = {};
+        libRes.value.series.forEach((entry) => {
+          seriesCounts[entry.id] = entry.memberCount;
+        });
+        const usageByAssetId: Record<string, AssetUsageView> = {};
+        libRes.value.assets.forEach((entry) => {
+          usageByAssetId[entry.id] = entry.usage;
+        });
+        setIndex({ seriesCounts, usageByAssetId });
+      }
+      if (stateRes.ok) {
+        const nextCols = stateRes.value.collections ?? [];
+        const nextPages = stateRes.value.pages ?? [];
+        setCollections(nextCols);
+        setPages(nextPages);
+        await loadPageUsageAndMeta(nextPages, nextCols, stateRes.value.project.site.sourceLocale);
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [props.client, props.works]);
+  }, [client, loadPageUsageAndMeta, props.works]);
 
-  const { focusWorkId, onFocused } = props;
   useEffect(() => {
     if (focusWorkId === undefined || focusWorkId === null) {
       return;
@@ -132,9 +266,7 @@ export function WorksPage(props: WorksPageProps): ReactElement {
     }
     const target =
       root.querySelector<HTMLElement>(
-        focusWorkId === ''
-          ? '[data-psb="empty-state-action"] a'
-          : `a[data-psb-id="${focusWorkId}"]`,
+        focusWorkId === '' ? '[data-psb="empty-state-action"]' : `a[data-psb-id="${focusWorkId}"]`,
       ) ?? null;
     if (target === null) {
       return;
@@ -143,15 +275,158 @@ export function WorksPage(props: WorksPageProps): ReactElement {
     onFocused?.();
   }, [focusWorkId, props.works, onFocused]);
 
+  const pageUsageCounts = useMemo(() => {
+    if (Object.keys(pageRefCounts).length > 0 || pages.length === 0) {
+      return pageRefCounts;
+    }
+    return pageRefCounts;
+  }, [pageRefCounts, pages.length]);
+
+  const collectionWorkIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const col of collections) {
+      for (const id of col.workIds) {
+        set.add(id);
+      }
+    }
+    return set;
+  }, [collections]);
+
+  const handleAssignCollection = async (workId: string, collectionId: string): Promise<void> => {
+    if (readOnly || busy) {
+      return;
+    }
+    const col = collections.find((item) => item.id === collectionId);
+    if (col === undefined) {
+      return;
+    }
+    setBusy(true);
+    const nextIds = col.workIds.includes(workId) ? col.workIds : [...col.workIds, workId];
+    const res = await client.saveCollection(collectionId, { workIds: nextIds });
+    setBusy(false);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return;
+    }
+    setCollectionModalWorkId(null);
+    setNotice({ tone: 'ok', text: `已加入合集「${col.name}」` });
+    await refreshData();
+    onChanged?.();
+  };
+
+  const handleConfirmDeleteWork = async (): Promise<void> => {
+    if (readOnly || deleteWorkId === null || busy) {
+      return;
+    }
+    setBusy(true);
+    const res = await client.deleteWork(deleteWorkId);
+    setBusy(false);
+    if (!res.ok) {
+      if (res.errorKind === 'precondition' && res.paths !== undefined && res.paths.length > 0) {
+        setDeleteBlockedPaths(res.paths);
+        return;
+      }
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      setDeleteWorkId(null);
+      setDeleteBlockedPaths([]);
+      return;
+    }
+    setDeleteWorkId(null);
+    setDeleteBlockedPaths([]);
+    setNotice({ tone: 'ok', text: '作品已移入项目回收区，照片原图安全保留。' });
+    await refreshData();
+    onChanged?.();
+  };
+
+  const handleCreateSeries = async (title: string, memberIds: readonly string[]): Promise<void> => {
+    if (readOnly || busy || memberIds.length === 0) {
+      return;
+    }
+    setBusy(true);
+    const created = await client.createWork({
+      kind: 'series',
+      members: memberIds,
+      coverAssetId: memberIds[0] ?? '',
+    });
+    if (!created.ok) {
+      setBusy(false);
+      setNotice({ tone: 'error', text: explainStudioFailure(created) });
+      return;
+    }
+    if (title.trim().length > 0) {
+      await client.saveWork(created.value.id, { title: title.trim() });
+    }
+    setBusy(false);
+    setCreateSeriesOpen(false);
+    await refreshData();
+    onChanged?.();
+    onOpenWork?.(created.value.id);
+  };
+
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} style={{ display: 'contents' }}>
       <WorksView
-        works={props.works}
-        total={props.total}
         assets={props.assets ?? []}
+        collectionWorkIds={collectionWorkIds}
+        collectionsCount={collections.length}
+        focusWorkId={focusWorkId}
+        notice={notice}
+        onAssignToCollection={(workId) => setCollectionModalWorkId(workId)}
+        onOpenCreateSeries={() => setCreateSeriesOpen(true)}
+        onRequestDeleteWork={(workId) => {
+          setDeleteBlockedPaths([]);
+          setDeleteWorkId(workId);
+        }}
+        pageUsageCounts={pageUsageCounts}
+        readOnly={readOnly}
         seriesCounts={index.seriesCounts}
+        total={props.total}
         usageByAssetId={index.usageByAssetId}
+        workSubtitleById={workSubtitleById}
+        workWithdrawnById={workWithdrawnById}
+        works={props.works}
       />
+
+      {createSeriesOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <WorksCreateSeriesModal
+              assets={props.assets ?? []}
+              busy={busy}
+              onClose={() => setCreateSeriesOpen(false)}
+              onSubmit={(title, ids) => void handleCreateSeries(title, ids)}
+            />,
+            document.body,
+          )
+        : null}
+
+      {collectionModalWorkId !== null && typeof document !== 'undefined'
+        ? createPortal(
+            <WorksCollectionPickerModal
+              busy={busy}
+              collections={collections}
+              onClose={() => setCollectionModalWorkId(null)}
+              onConfirm={(collectionId) =>
+                void handleAssignCollection(collectionModalWorkId, collectionId)
+              }
+            />,
+            document.body,
+          )
+        : null}
+
+      {deleteWorkId !== null && typeof document !== 'undefined'
+        ? createPortal(
+            <WorksDeleteModal
+              blockedPaths={deleteBlockedPaths}
+              busy={busy}
+              onClose={() => {
+                setDeleteWorkId(null);
+                setDeleteBlockedPaths([]);
+              }}
+              onConfirm={() => void handleConfirmDeleteWork()}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
@@ -160,306 +435,390 @@ export interface WorksViewProps {
   readonly works: readonly WorkSummaryView[];
   readonly total: number;
   readonly assets: readonly AssetSummaryView[];
-  /** 组照 id → 成员数；缺项回退显示不带数量的「组照」。 */
   readonly seriesCounts: Readonly<Record<string, number>>;
-  /** 素材 id → usage；缺项只影响缩略图与所属组照。 */
   readonly usageByAssetId: Readonly<Record<string, AssetUsageView>>;
   readonly initialViewMode?: WorksViewMode;
   readonly initialKindFilter?: WorksKindFilter;
   readonly initialQuery?: string;
-}
-
-function columns(): readonly WorkbenchTableColumn[] {
-  return [
-    { key: 'title', label: messages.works.columns.title },
-    { key: 'kind', label: messages.works.columns.kind },
-    { key: 'series', label: messages.works.columns.series },
-    { key: 'status', label: messages.works.columns.status },
-    { key: 'actions', label: messages.works.columns.actions },
-  ];
+  readonly focusWorkId?: string | null | undefined;
+  readonly readOnly?: boolean;
+  readonly collectionsCount?: number;
+  readonly collectionWorkIds?: ReadonlySet<string>;
+  readonly pageUsageCounts?: Readonly<Record<string, number>>;
+  readonly workSubtitleById?: Readonly<Record<string, string>>;
+  readonly workWithdrawnById?: Readonly<Record<string, boolean>>;
+  readonly notice?: { readonly tone: 'ok' | 'error'; readonly text: string } | null;
+  readonly onOpenCreateSeries?: () => void;
+  readonly onAssignToCollection?: (workId: string) => void;
+  readonly onRequestDeleteWork?: (workId: string) => void;
+  readonly onNavigateToLibrary?: () => void;
 }
 
 export function WorksView(props: WorksViewProps): ReactElement {
-  const [viewMode, setViewMode] = useState<WorksViewMode>(props.initialViewMode ?? 'gallery');
   const [kindFilter, setKindFilter] = useState<WorksKindFilter>(props.initialKindFilter ?? 'all');
+  const [usageFilter, setUsageFilter] = useState<WorksUsageFilter>('all');
   const [query, setQuery] = useState(props.initialQuery ?? '');
-  const extra = WORKS_EXTRA_TEXT[uiLanguage()];
-
-  const createCta = (
-    <a
-      className="psb-button psb-button--primary"
-      data-psb="works-create-cta"
-      href={routeToHash('library')}
-    >
-      {extra.selectFromLibrary}
-    </a>
-  );
-
-  const header = (
-    <PageHeader
-      title={messages.nav.works}
-      description={interpolate(messages.works.description, { count: props.total })}
-      actions={createCta}
-    />
-  );
-
-  if (props.works.length === 0) {
-    return (
-      <div className="psb-page" data-psb="works-page">
-        <PageHeader
-          title={messages.nav.works}
-          description={interpolate(messages.works.description, { count: props.total })}
-        />
-        <EmptyState
-          title={messages.works.emptyTitle}
-          description={messages.works.emptyDescription}
-          action={createCta}
-        />
-      </div>
-    );
-  }
+  const lang = uiLanguage();
+  const extra = WORKS_EXTRA_TEXT[lang];
+  const copy = u3Copy();
+  const readOnly = props.readOnly ?? false;
+  const { assetByWork } = indexLibrary(props.assets, props.usageByAssetId);
 
   const needle = query.trim().toLowerCase();
-  const filteredWorks = props.works.filter((work) => {
+  const filtered = props.works.filter((work) => {
     if (kindFilter !== 'all' && work.kind !== kindFilter) {
       return false;
+    }
+    if (usageFilter !== 'all') {
+      const pageRefs = props.pageUsageCounts?.[work.id] ?? 0;
+      const inCollection = props.collectionWorkIds?.has(work.id) ?? false;
+      const used = pageRefs > 0 || inCollection;
+      if (usageFilter === 'used' && !used) {
+        return false;
+      }
+      if (usageFilter === 'unused' && used) {
+        return false;
+      }
     }
     if (needle.length === 0) {
       return true;
     }
-    return work.title.toLowerCase().includes(needle);
+    const subtitle = props.workSubtitleById?.[work.id] ?? '';
+    return work.title.toLowerCase().includes(needle) || subtitle.toLowerCase().includes(needle);
   });
 
-  const index = indexLibrary(props.assets, props.usageByAssetId, props.works);
-  const rows = filteredWorks.map((work) => {
-    const asset = index.assetByWork.get(work.id);
-    const thumbAssetId = asset?.id ?? work.coverAssetId;
-    const seriesRefs = work.kind === 'single' ? (index.seriesByWork.get(work.id) ?? []) : [];
-    return {
-      id: work.id,
-      cells: {
-        title: (
-          <span className="psb-works-title-cell">
-            <WorkThumb assetId={thumbAssetId} variant="compact" />
-            <a
-              className="psb-works-title-link"
-              data-psb-id={work.id}
-              href={workEditorHash(work.id)}
-            >
-              {work.title}
-            </a>
-          </span>
-        ),
-        kind: kindLabel(work, props.seriesCounts),
-        series:
-          seriesRefs.length === 0 ? (
-            <span className="psb-works-muted">{messages.works.noSeries}</span>
-          ) : (
-            <span className="psb-works-series">
-              {seriesRefs.map((ref, position) => (
-                <span key={ref.id}>
-                  {position > 0 ? '、' : null}
-                  <a className="psb-works-series-link" href={workEditorHash(ref.id)}>
-                    {ref.title}
-                  </a>
-                </span>
-              ))}
-            </span>
-          ),
-        status: <StatusBadge state={work.badge} label={messages.works.badges[work.badge]} />,
-        actions: (
-          <a
-            className="psb-button psb-button--subtle psb-button--sm"
-            href={workEditorHash(work.id)}
-          >
-            {work.kind === 'series' ? messages.works.editSeriesAction : messages.works.editAction}
-          </a>
-        ),
-      },
-    };
-  });
+  const hasFilters = kindFilter !== 'all' || usageFilter !== 'all' || query.trim().length > 0;
 
   return (
-    <div className="psb-page" data-psb="works-page">
-      {header}
-      <div className="psb-works-toolbar" data-psb="works-toolbar">
-        <input
-          type="search"
-          className="psb-input psb-works-search"
-          data-psb="works-search"
-          value={query}
-          placeholder={extra.searchPlaceholder}
-          aria-label={extra.searchLabel}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-        />
-        <div
-          className="psb-works-filter-chips"
-          role="group"
-          aria-label={extra.typeFilterLabel}
-          data-psb="works-type-filter"
-        >
-          {(
-            [
-              ['all', extra.typeAll],
-              ['single', messages.works.kindSingle],
-              ['series', messages.works.kindSeries],
-            ] as const
-          ).map(([value, label]) => (
+    <div className="media-browse-pane" data-psb="media-page">
+      <div className="media-sub-toolbar sub-toolbar">
+        <div className="tb-cluster">
+          <div className="media-seg-tabs" data-psb="media-host-tabs" role="tablist">
             <button
-              key={value}
+              aria-selected="true"
+              className="media-seg-btn"
+              data-psb="media-tab-works"
+              role="tab"
               type="button"
-              className="psb-button psb-button--subtle psb-button--sm"
-              data-active={kindFilter === value ? 'true' : undefined}
-              aria-pressed={kindFilter === value}
-              onClick={() => {
-                setKindFilter(value);
-              }}
             >
-              {label}
+              <span>{extra.worksTab}</span>
+              <span className="media-seg-cnt">{props.total}</span>
             </button>
-          ))}
+            {props.onNavigateToLibrary !== undefined ? (
+              <button
+                aria-selected="false"
+                className="media-seg-btn"
+                data-psb="media-tab-library"
+                onClick={props.onNavigateToLibrary}
+                role="tab"
+                type="button"
+              >
+                <span>{extra.libraryTab}</span>
+                <span className="media-seg-cnt">{props.assets.length}</span>
+              </button>
+            ) : (
+              <a
+                aria-selected="false"
+                className="media-seg-btn"
+                data-psb="media-tab-library"
+                href={mediaRouteHash('library')}
+                role="tab"
+              >
+                <span>{extra.libraryTab}</span>
+                <span className="media-seg-cnt">{props.assets.length}</span>
+              </a>
+            )}
+          </div>
+
+          <select
+            aria-label={extra.usageFilterLabel}
+            className="field-select media-filter-select"
+            data-psb="works-filter-usage"
+            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+              setUsageFilter(event.target.value as WorksUsageFilter)
+            }
+            value={usageFilter}
+          >
+            <option value="all">{extra.usageAll}</option>
+            <option value="used">{extra.usageUsed}</option>
+            <option value="unused">{extra.usageUnused}</option>
+          </select>
+
+          <select
+            aria-label={extra.typeFilterLabel}
+            className="field-select media-filter-select"
+            data-psb="works-filter-kind"
+            onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+              setKindFilter(event.target.value as WorksKindFilter)
+            }
+            value={kindFilter}
+          >
+            <option value="all">{extra.typeAll}</option>
+            <option value="single">{messages.works.kindSingle}</option>
+            <option value="series">{messages.works.kindSeries}</option>
+          </select>
+
+          <span className="media-search-wrap">
+            <span aria-hidden="true" className="media-search-icon">
+              <IconSearch size={14} />
+            </span>
+            <input
+              aria-label={extra.searchPlaceholder}
+              className="field-input media-search-input"
+              data-psb="works-search"
+              onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
+              placeholder={extra.searchPlaceholder}
+              type="search"
+              value={query}
+            />
+          </span>
         </div>
-        <span className="psb-works-toolbar-count">
-          {filteredWorks.length === props.works.length
-            ? interpolate(extra.shownCount, { count: props.works.length })
-            : interpolate(extra.matchedCount, {
-                count: filteredWorks.length,
-                total: props.works.length,
-              })}
-        </span>
-        <div
-          className="psb-works-view-toggle"
-          role="group"
-          aria-label={extra.viewModeLabel}
-          data-psb="works-view-toggle"
-        >
-          <button
-            type="button"
-            className="psb-button psb-button--subtle psb-button--sm"
-            data-active={viewMode === 'gallery' ? 'true' : undefined}
-            aria-pressed={viewMode === 'gallery'}
-            onClick={() => {
-              setViewMode('gallery');
-            }}
-          >
-            {extra.viewGallery}
-          </button>
-          <button
-            type="button"
-            className="psb-button psb-button--subtle psb-button--sm"
-            data-active={viewMode === 'table' ? 'true' : undefined}
-            aria-pressed={viewMode === 'table'}
-            onClick={() => {
-              setViewMode('table');
-            }}
-          >
-            {extra.viewTable}
-          </button>
+
+        <div className="tb-cluster">
+          {props.onOpenCreateSeries !== undefined ? (
+            <button
+              className="btn btn-primary btn-sm"
+              data-psb="works-new-series"
+              disabled={readOnly || props.assets.length === 0}
+              onClick={props.onOpenCreateSeries}
+              type="button"
+            >
+              <IconPlus size={14} />
+              <span>{copy.media.newSeries}</span>
+            </button>
+          ) : (
+            <a
+              className="btn btn-primary btn-sm"
+              data-psb="works-go-library"
+              href={mediaRouteHash('library')}
+            >
+              <IconPlus size={14} />
+              <span>{extra.selectFromLibrary}</span>
+            </a>
+          )}
         </div>
       </div>
 
-      {filteredWorks.length === 0 ? (
-        <EmptyState
-          title={extra.noMatchTitle}
-          description={extra.noMatchDescription}
-          action={
-            <button
-              type="button"
-              className="psb-button psb-button--secondary"
-              onClick={() => {
-                setQuery('');
-                setKindFilter('all');
-              }}
+      {readOnly ? (
+        <div className="media-readonly-banner" data-psb="works-readonly-banner" role="status">
+          <span>{copy.common.readonlyBanner}</span>
+        </div>
+      ) : null}
+
+      {props.notice !== undefined && props.notice !== null ? (
+        <div className="media-notice-banner" data-tone={props.notice.tone} role="status">
+          <span>{props.notice.text}</span>
+        </div>
+      ) : null}
+
+      <div className="media-scroll-area" data-psb="works-page">
+        {props.works.length === 0 ? (
+          <div className="media-empty-state" data-psb="works-empty">
+            <p className="media-empty-title">{messages.works.emptyTitle}</p>
+            <p className="media-empty-desc">{messages.works.emptyDescription}</p>
+            <a
+              className="btn btn-primary"
+              data-psb="empty-state-action"
+              href={mediaRouteHash('library')}
             >
-              {extra.resetFilter}
-            </button>
-          }
-        />
-      ) : viewMode === 'table' ? (
-        <SurfaceCard flush>
-          <WorkbenchTable columns={columns()} label={messages.nav.works} rows={rows} />
-        </SurfaceCard>
-      ) : (
-        <ul className="psb-works-gallery" data-psb="works-gallery">
-          {filteredWorks.map((work) => {
-            const asset = index.assetByWork.get(work.id);
-            const thumbAssetId = asset?.id ?? work.coverAssetId;
-            const seriesRefs =
-              work.kind === 'single' ? (index.seriesByWork.get(work.id) ?? []) : [];
-            return (
-              <li className="psb-works-card" data-psb="works-card" key={work.id}>
-                <a
-                  className="psb-works-card-media-link"
-                  href={workEditorHash(work.id)}
-                  tabIndex={-1}
-                  aria-hidden="true"
+              <span>{extra.selectFromLibrary}</span>
+            </a>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="media-empty-state" data-psb="works-no-match">
+            <p className="media-empty-title">{extra.noMatchTitle}</p>
+            <p className="media-empty-desc">{extra.noMatchDescription}</p>
+            {hasFilters ? (
+              <button
+                className="btn btn-sm"
+                onClick={() => {
+                  setKindFilter('all');
+                  setUsageFilter('all');
+                  setQuery('');
+                }}
+                type="button"
+              >
+                {extra.resetFilter}
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <ul className="works-list" data-psb="works-gallery">
+            {filtered.map((work) => {
+              const coverId = work.coverAssetId ?? assetByWork.get(work.id)?.id ?? null;
+              const pageCount = props.pageUsageCounts?.[work.id] ?? 0;
+              const title = work.title || copy.common.untitledWork;
+              const subtitle = props.workSubtitleById?.[work.id] ?? '';
+              const withdrawn = props.workWithdrawnById?.[work.id] ?? false;
+              const kindText = kindLabel(work, props.seriesCounts);
+
+              return (
+                <li
+                  className="work-card"
+                  data-focused={props.focusWorkId === work.id ? 'true' : 'false'}
+                  data-psb="works-card"
+                  data-psb-id={work.id}
+                  data-withdrawn={withdrawn ? 'true' : 'false'}
+                  key={work.id}
                 >
-                  <WorkThumb assetId={thumbAssetId} variant="card" />
-                </a>
-                <div className="psb-works-card-body">
-                  <div className="psb-works-card-head">
+                  <div className="work-card-media">
                     <a
-                      className="psb-works-title-link"
-                      data-psb-id={work.id}
+                      aria-label={title}
+                      className="work-card-thumb-btn"
                       href={workEditorHash(work.id)}
                     >
-                      {work.title}
+                      <WorkThumb assetId={coverId} />
                     </a>
-                    <Badge tone={work.kind === 'series' ? 'gold' : 'neutral'}>
-                      {kindLabel(work, props.seriesCounts)}
-                    </Badge>
+                    <span className="work-card-kind-mark">{kindText}</span>
                   </div>
-                  <div className="psb-works-card-meta">
-                    <StatusBadge state={work.badge} label={messages.works.badges[work.badge]} />
-                    {seriesRefs.length === 0 ? null : (
-                      <span className="psb-works-series">
-                        {seriesRefs.map((ref, position) => (
-                          <span key={ref.id}>
-                            {position > 0 ? '、' : null}
-                            <a className="psb-works-series-link" href={workEditorHash(ref.id)}>
-                              {ref.title}
-                            </a>
+
+                  <div className="work-card-body">
+                    <div className="work-card-main">
+                      <div className="work-card-head">
+                        <h3 className="work-card-title">
+                          <a
+                            className="work-card-title-link"
+                            data-psb-id={work.id}
+                            href={workEditorHash(work.id)}
+                          >
+                            {title}
+                          </a>
+                        </h3>
+                        {withdrawn ? (
+                          <span className="work-card-pill" data-tone="hidden">
+                            {extra.hiddenTag}
                           </span>
-                        ))}
-                      </span>
-                    )}
+                        ) : null}
+                      </div>
+
+                      {subtitle.trim().length > 0 ? (
+                        <p className="work-card-sub">{subtitle}</p>
+                      ) : null}
+
+                      <div className="work-card-meta">
+                        <span className="work-card-pill">{kindText}</span>
+                        <span
+                          className="work-card-pill"
+                          data-tone={pageCount > 0 ? 'used' : 'neutral'}
+                        >
+                          {pageCount > 0
+                            ? interpolate(extra.usedInPages, { count: pageCount })
+                            : extra.notInPages}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="work-card-foot">
+                      <a
+                        className="btn btn-sm"
+                        data-psb="work-card-edit"
+                        href={workEditorHash(work.id)}
+                      >
+                        <span>{extra.openEdit}</span>
+                        <IconChevronRight size={13} />
+                      </a>
+                      <div className="work-card-actions">
+                        {props.onAssignToCollection !== undefined &&
+                        (props.collectionsCount ?? 0) > 0 ? (
+                          <button
+                            aria-label={extra.addToCollection}
+                            className="icon-btn icon-btn-sm"
+                            disabled={readOnly}
+                            onClick={() => props.onAssignToCollection?.(work.id)}
+                            title={extra.addToCollection}
+                            type="button"
+                          >
+                            <IconFolder size={13} />
+                          </button>
+                        ) : null}
+                        {props.onRequestDeleteWork !== undefined ? (
+                          <button
+                            aria-label={extra.removeWork}
+                            className="icon-btn icon-btn-sm"
+                            disabled={readOnly}
+                            onClick={() => props.onRequestDeleteWork?.(work.id)}
+                            title={pageCount > 0 ? extra.deleteProtectedHint : extra.removeWork}
+                            type="button"
+                          >
+                            <IconTrash size={13} />
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="psb-works-card-footer">
-                  <a
-                    className="psb-button psb-button--subtle psb-button--sm"
-                    href={workEditorHash(work.id)}
-                  >
-                    {work.kind === 'series'
-                      ? messages.works.editSeriesAction
-                      : messages.works.editAction}
-                  </a>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
 
-interface WorkLibraryIndex {
-  readonly assetByWork: ReadonlyMap<string, AssetSummaryView>;
-  readonly seriesByWork: ReadonlyMap<
-    string,
-    readonly { readonly id: string; readonly title: string }[]
-  >;
+function collectReferencedWorkIds(
+  frontmatter: Readonly<Record<string, unknown>>,
+  collectionWorks: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const result = new Set<string>();
+  const visitBinding = (binding: unknown): void => {
+    if (typeof binding !== 'object' || binding === null) {
+      return;
+    }
+    const rec = binding as Readonly<Record<string, unknown>>;
+    if (rec['type'] === 'works' && Array.isArray(rec['workIds'])) {
+      for (const item of rec['workIds']) {
+        if (typeof item === 'string') {
+          result.add(item);
+        }
+      }
+    } else if (rec['type'] === 'collection' && typeof rec['collectionId'] === 'string') {
+      for (const id of collectionWorks.get(rec['collectionId']) ?? []) {
+        result.add(id);
+      }
+    } else if (rec['type'] === 'links' && Array.isArray(rec['entries'])) {
+      for (const entry of rec['entries']) {
+        if (typeof entry === 'object' && entry !== null) {
+          const target = (entry as Readonly<Record<string, unknown>>)['target'];
+          if (
+            typeof target === 'object' &&
+            target !== null &&
+            (target as Readonly<Record<string, unknown>>)['type'] === 'work'
+          ) {
+            const wId = (target as Readonly<Record<string, unknown>>)['workId'];
+            if (typeof wId === 'string') {
+              result.add(wId);
+            }
+          }
+        }
+      }
+    }
+  };
+  const layout = frontmatter['layout'];
+  if (
+    typeof layout === 'object' &&
+    layout !== null &&
+    Array.isArray((layout as Record<string, unknown>)['blocks'])
+  ) {
+    for (const block of (layout as { readonly blocks: readonly unknown[] }).blocks) {
+      if (typeof block !== 'object' || block === null) {
+        continue;
+      }
+      const bindings = (block as Readonly<Record<string, unknown>>)['bindings'];
+      if (typeof bindings === 'object' && bindings !== null) {
+        for (const val of Object.values(bindings as Readonly<Record<string, unknown>>)) {
+          visitBinding(val);
+        }
+      }
+    }
+  }
+  return result;
 }
 
-/** 一次摊平：作品 id → 行内素材；单图 id → 引用它的组照（标题按作品投影翻）。 */
 function indexLibrary(
   assets: readonly AssetSummaryView[],
   usageByAssetId: Readonly<Record<string, AssetUsageView>>,
-  works: readonly WorkSummaryView[],
-): WorkLibraryIndex {
+): { readonly assetByWork: ReadonlyMap<string, AssetSummaryView> } {
   const assetByWork = new Map<string, AssetSummaryView>();
   for (const asset of assets) {
     const usage = usageByAssetId[asset.id];
@@ -475,53 +834,22 @@ function indexLibrary(
       }
     }
   }
-
-  const seriesById = new Map(
-    works.filter((work) => work.kind === 'series').map((work) => [work.id, work]),
-  );
-  const seriesByWork = new Map<
-    string,
-    readonly { readonly id: string; readonly title: string }[]
-  >();
-  for (const work of works) {
-    if (work.kind !== 'single') {
-      continue;
-    }
-    const asset = assetByWork.get(work.id);
-    const usage = asset === undefined ? undefined : usageByAssetId[asset.id];
-    if (usage === undefined || usage.seriesWorkIds.length === 0) {
-      continue;
-    }
-    seriesByWork.set(
-      work.id,
-      usage.seriesWorkIds.map((id) => ({
-        id,
-        title: seriesById.get(id)?.title ?? messages.works.kindSeries,
-      })),
-    );
-  }
-  return { assetByWork, seriesByWork };
+  return { assetByWork };
 }
 
-function WorkThumb(props: {
-  readonly assetId: string | null | undefined;
-  readonly variant: 'compact' | 'card';
-}): ReactElement {
+function WorkThumb(props: { readonly assetId: string | null | undefined }): ReactElement {
   const url = useSafeAssetImageUrl(props.assetId, 480);
   const ready = props.assetId !== undefined && props.assetId !== null && url !== null;
-  const className = props.variant === 'card' ? 'psb-works-card-thumb' : 'psb-works-thumb';
-  return (
-    <span className={className} data-image={ready ? 'ready' : 'placeholder'}>
-      {ready ? (
-        <img alt="" src={url} />
-      ) : (
-        <span className="psb-works-thumb-placeholder">{messages.works.thumbnailPlaceholder}</span>
-      )}
-    </span>
-  );
+  if (!ready) {
+    return (
+      <span className="work-card-placeholder" data-image="placeholder">
+        <IconCamera size={22} />
+      </span>
+    );
+  }
+  return <img alt="" loading="lazy" src={url} />;
 }
 
-/** kind 文案：单图「单图」；组照有成员数给「组照 · N 张」，没有就「组照」。 */
 function kindLabel(work: WorkSummaryView, seriesCounts: Readonly<Record<string, number>>): string {
   if (work.kind === 'single') {
     return messages.works.kindSingle;
@@ -530,4 +858,265 @@ function kindLabel(work: WorkSummaryView, seriesCounts: Readonly<Record<string, 
   return count === undefined
     ? messages.works.kindSeries
     : interpolate(messages.works.seriesCount, { count });
+}
+
+function WorksCreateSeriesModal(props: {
+  readonly assets: readonly AssetSummaryView[];
+  readonly busy: boolean;
+  readonly onClose: () => void;
+  readonly onSubmit: (title: string, memberIds: readonly string[]) => void;
+}): ReactElement {
+  const copy = u3Copy();
+  const [title, setTitle] = useState('');
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  const toggleAsset = (id: string): void => {
+    setPicked((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+  };
+
+  return (
+    <dialog
+      aria-label={copy.media.createSeriesTitle}
+      className="modal-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!props.busy) {
+          props.onClose();
+        }
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{copy.media.createSeriesTitle}</h3>
+        <button
+          aria-label={copy.common.close}
+          className="icon-btn icon-btn-sm"
+          disabled={props.busy}
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <label className="ed-field">
+          <span className="ed-field-label">{copy.media.createSeriesNameLabel}</span>
+          <input
+            className="field-input"
+            onChange={(event: ChangeEvent<HTMLInputElement>) => setTitle(event.target.value)}
+            placeholder={copy.media.createSeriesNamePlaceholder}
+            value={title}
+          />
+        </label>
+        <ul className="media-picker-list">
+          {props.assets.map((asset) => {
+            const isPicked = picked.includes(asset.id);
+            return (
+              <li key={asset.id}>
+                <button
+                  aria-pressed={isPicked}
+                  className="media-picker-tile"
+                  data-picked={isPicked ? 'true' : 'false'}
+                  onClick={() => toggleAsset(asset.id)}
+                  title={asset.title || fileNameOf(asset.path)}
+                  type="button"
+                >
+                  <PickerThumb asset={asset} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
+          {copy.common.cancel}
+        </button>
+        <button
+          className="btn btn-primary btn-sm"
+          disabled={props.busy || picked.length === 0}
+          onClick={() => props.onSubmit(title, picked)}
+          type="button"
+        >
+          <IconCheck size={13} />
+          <span>{props.busy ? copy.common.saving : copy.media.createSeriesSubmit}</span>
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function PickerThumb(props: { readonly asset: AssetSummaryView }): ReactElement {
+  const url = useSafeAssetImageUrl(props.asset.id, 480);
+  if (url === null) {
+    return (
+      <span className="media-card-placeholder">
+        <IconCamera size={18} />
+      </span>
+    );
+  }
+  return <img alt={props.asset.title || fileNameOf(props.asset.path)} src={url} />;
+}
+
+function WorksCollectionPickerModal(props: {
+  readonly collections: readonly CollectionSummaryView[];
+  readonly busy: boolean;
+  readonly onClose: () => void;
+  readonly onConfirm: (collectionId: string) => void;
+}): ReactElement {
+  const copy = u3Copy();
+  const [selectedId, setSelectedId] = useState(props.collections[0]?.id ?? '');
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={copy.media.addCollectionModalTitle}
+      className="modal-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!props.busy) {
+          props.onClose();
+        }
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{copy.media.addCollectionModalTitle}</h3>
+        <button
+          aria-label={copy.common.close}
+          className="icon-btn icon-btn-sm"
+          disabled={props.busy}
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <ul className="media-collection-list">
+          {props.collections.map((col) => (
+            <li key={col.id}>
+              <button
+                className="media-collection-option"
+                data-selected={selectedId === col.id ? 'true' : 'false'}
+                onClick={() => setSelectedId(col.id)}
+                type="button"
+              >
+                <span>{col.name}</span>
+                <span className="media-card-tag">{col.workIds.length}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
+          {copy.common.cancel}
+        </button>
+        <button
+          className="btn btn-primary btn-sm"
+          disabled={props.busy || selectedId.length === 0}
+          onClick={() => props.onConfirm(selectedId)}
+          type="button"
+        >
+          {props.busy ? copy.common.saving : copy.media.addCollectionConfirm}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+function WorksDeleteModal(props: {
+  readonly blockedPaths: readonly string[];
+  readonly busy: boolean;
+  readonly onClose: () => void;
+  readonly onConfirm: () => void;
+}): ReactElement {
+  const copy = u3Copy();
+  const extra = WORKS_EXTRA_TEXT[uiLanguage()];
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (el !== null && !el.open && typeof el.showModal === 'function') {
+      try {
+        el.showModal();
+      } catch {
+        el.setAttribute('open', '');
+      }
+    }
+  }, []);
+
+  return (
+    <dialog
+      aria-label={copy.media.deleteWorkConfirmTitle}
+      className="modal-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!props.busy) {
+          props.onClose();
+        }
+      }}
+      ref={dialogRef}
+    >
+      <div className="col-modal-head">
+        <h3>{copy.media.deleteWorkConfirmTitle}</h3>
+        <button
+          aria-label={copy.common.close}
+          className="icon-btn icon-btn-sm"
+          disabled={props.busy}
+          onClick={props.onClose}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="media-modal-body">
+        <p className="media-empty-desc">{copy.media.deleteWorkConfirmMsg}</p>
+        {props.blockedPaths.length > 0 ? (
+          <div className="media-notice-banner" data-tone="error" role="alert">
+            <span>
+              {extra.deleteBlockedMsg} {props.blockedPaths.join(' · ')}
+            </span>
+          </div>
+        ) : null}
+      </div>
+      <div className="media-modal-foot">
+        <button className="btn btn-sm" disabled={props.busy} onClick={props.onClose} type="button">
+          {copy.common.cancel}
+        </button>
+        <button
+          className="btn btn-danger btn-sm"
+          disabled={props.busy}
+          onClick={props.onConfirm}
+          type="button"
+        >
+          {props.busy ? copy.common.saving : copy.media.deleteWorkConfirmYes}
+        </button>
+      </div>
+    </dialog>
+  );
 }

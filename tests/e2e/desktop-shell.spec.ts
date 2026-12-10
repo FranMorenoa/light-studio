@@ -172,26 +172,27 @@ test('起窗：标题正确、preload 桥存在，--project 自动打开夹具�
   await expect(page.locator('[data-psb="drawer"]')).toHaveAttribute('data-open', 'false');
   // 素材库灯箱遮罩隔离：打开大图时遮罩覆盖中心视口，无底层卡片或详情卡穿透。
   await nav.getByRole('link', { name: '照片与作品', exact: true }).click();
-  await page.locator('[data-psb="media-tab-all"]').click();
-  await page.getByRole('button', { name: '查看「山径八帧」大图' }).click();
-  const lightbox = page.locator('[data-psb="lightbox"]');
+  await page.locator('[data-psb="media-tab-library"]').click();
+  await page.getByRole('button', { name: '大图预览: 山径 01', exact: true }).click();
+  const lightbox = page.locator('[data-psb="media-lightbox"]');
   await expect(lightbox).toBeVisible();
   const centerInsideLightbox = await page.evaluate(() => {
     const hit = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
-    return hit !== null && hit.closest('[data-psb="lightbox"]') !== null;
+    return hit !== null && hit.closest('[data-psb="media-lightbox"]') !== null;
   });
   expect(centerInsideLightbox).toBe(true);
   await page.keyboard.press('Escape');
   await expect(lightbox).toBeHidden();
   await page.locator('[data-psb="media-tab-works"]').click();
-  await expect(page.getByText('共 3 件')).toBeVisible();
+  await expect(page.locator('[data-psb="media-tab-works"] .media-seg-cnt')).toHaveText('5');
+  await expect(page.locator('[data-psb="works-card"]')).toHaveCount(5);
 });
 
 test('拖拽：CDP 注入项目内图片路径 → 导入页扫描到 11 张', async () => {
   const { page } = await launchApp('drop');
   const nav = page.getByRole('list', { name: '工作台导航' });
   await nav.getByRole('link', { name: '导入照片', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '导入素材' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '导入照片', exact: true })).toBeVisible();
 
   const hint = page.getByText('把照片或文件夹拖到这里，直接扫描');
   await expect(hint).toBeVisible();
@@ -220,8 +221,8 @@ test('拖拽：CDP 注入项目内图片路径 → 导入页扫描到 11 张', a
     await cdp.send('Input.dispatchDragEvent', { type: 'drop', x, y, data });
 
     // 路径由 webUtils.getPathForFile 从真实 drag 数据里取；目录收敛到 assets/originals。
-    await expect(page.getByLabel('照片目录')).toHaveValue(assetDir, { timeout: 120_000 });
-    await expect(page.getByText(/目录里共 11 个图片文件/)).toBeVisible({ timeout: 120_000 });
+    await expect(page.locator('#imp-top-meta')).toHaveText(assetDir, { timeout: 120_000 });
+    await expect(page.locator('.imp-bar-stats')).toContainText('总计 11', { timeout: 120_000 });
   } finally {
     await cdp.detach().catch(() => undefined);
   }
@@ -345,16 +346,14 @@ test('通知：窗口隐藏时构建完成才通知，点击回到窗口', async
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '发布', exact: true })
     .click();
-  await expect(page.getByRole('heading', { name: '整站效果预览', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '预览与发布', exact: true })).toBeVisible();
   await app.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]?.hide();
   });
   // 窗口已隐藏，Playwright 的可见性检查会拦住 click；直接触发 DOM click，
   // 模拟「用户点了构建之后把窗口收进托盘」。
   await page.evaluate(() => {
-    const button = [...document.querySelectorAll('button')].find(
-      (node) => node.textContent === '构建预览',
-    );
+    const button = document.querySelector('[data-psb="preview-build-btn"]');
     if (!(button instanceof HTMLButtonElement)) {
       throw new Error('没有构建预览按钮');
     }
@@ -400,6 +399,7 @@ test('检查更新：本地清单服务喂新版本 → 设置页手动检查 �
     const { page } = await launchApp('update');
     const nav = page.getByRole('list', { name: '工作台导航' });
     await nav.getByRole('link', { name: '设置', exact: true }).click();
+    await page.locator('[data-psb="settings-tab-agent"]').click();
     // 有壳桥：检查更新行在场；地址未配置按钮置灰。
     await expect(page.getByTestId('settings-update-check')).toBeDisabled();
     await page

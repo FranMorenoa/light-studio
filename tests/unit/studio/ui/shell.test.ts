@@ -11,7 +11,7 @@ import {
 } from '../../../../apps/studio/src/ui/app/DiagnosticsPanel.js';
 import { StudioApp } from '../../../../apps/studio/src/ui/app/StudioApp.js';
 import { interpolate, messages } from '../../../../apps/studio/src/ui/app/messages.js';
-import { NAV_GROUPS } from '../../../../apps/studio/src/ui/app/navigation.js';
+import { DEFAULT_DRAWER_OPEN, NAV_GROUPS } from '../../../../apps/studio/src/ui/app/navigation.js';
 import { routeToHash } from '../../../../apps/studio/src/ui/app/router.js';
 import { SiteThemePanel } from '../../../../apps/studio/src/ui/components/SiteThemePanel.js';
 import {
@@ -69,14 +69,21 @@ describe('StudioApp 壳结构', () => {
 
   it('渲染 42px 一体化顶栏：PS 徽标、折叠侧栏按钮、站点触发器、主题切换、Portal 插槽与检查入口', () => {
     const html = renderShell();
+    expect(Object.values(DEFAULT_DRAWER_OPEN).every((open) => open === false)).toBe(true);
+    expect(html).toContain('data-drawer="closed"');
     expect(html).toContain('data-psb="topbar"');
     expect(html).toContain('data-psb="topbar-logo"');
     expect(html).toContain('data-psb="sidebar-toggle"');
     expect(html).toContain('data-psb="topbar-site-trigger"');
     expect(html).toContain('id="psb-topbar-left-slot"');
     expect(html).toContain('id="psb-topbar-center-slot"');
+    expect(html).toContain('id="psb-topbar-right-save-slot"');
     expect(html).toContain('data-psb="theme-toggle"');
     expect(html).toContain('data-psb="drawer-trigger"');
+    expect(html).toContain('psb-topbar-check-btn');
+    expect(html).toContain('psb-topbar-check-dot');
+    expect(html).toMatch(/aria-expanded="false"[^>]*data-psb="drawer-trigger"/u);
+    expect(html).toContain('data-check-state="idle"');
     expect(html).toContain(messages.status.idle);
     expect(html).not.toContain(messages.status.pass);
     expect(html).toContain('data-psb="topbar-preview"');
@@ -105,14 +112,28 @@ describe('MediaHostPage 宿主页签', () => {
     const worksHtml = renderToStaticMarkup(
       withImageStore(createElement(MediaHostPage, { ...baseProps, activeTab: 'works' })),
     );
-    expect(worksHtml).toContain('data-psb="media-host"');
+    expect(worksHtml).toContain('class="media-browse-pane"');
+    expect(worksHtml).toContain('data-psb="media-page"');
+    expect(worksHtml).toContain('data-media-tab="works"');
+    expect(worksHtml).toContain('data-psb="media-host-tabs"');
     expect(worksHtml).toContain('data-psb="works-page"');
     expect(worksHtml).toContain('data-psb="media-tab-works"');
+    expect(worksHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-works"/u);
+    expect(worksHtml).toContain('data-psb="media-tab-library"');
+    expect(worksHtml).toContain('data-psb="media-filter-usage"');
+    expect(worksHtml).toContain('data-psb="media-filter-kind"');
+    expect(worksHtml).toContain('data-psb="media-search"');
+    expect(worksHtml).toContain('data-psb="new-series-btn"');
 
     const libraryHtml = renderToStaticMarkup(
       withImageStore(createElement(MediaHostPage, { ...baseProps, activeTab: 'library' })),
     );
+    expect(libraryHtml).toContain('data-media-tab="library"');
     expect(libraryHtml).toContain('data-psb="library-page"');
+    expect(libraryHtml).toMatch(/aria-selected="true"[^>]*data-psb="media-tab-library"/u);
+    expect(libraryHtml).toContain('data-psb="library-rescan-exif"');
+    expect(libraryHtml).toContain('data-psb="library-batch-toggle"');
+    expect(libraryHtml).toContain('data-psb="media-import-link"');
   });
 });
 

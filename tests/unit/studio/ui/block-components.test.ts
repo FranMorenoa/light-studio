@@ -118,7 +118,13 @@ describe('block builder accessible states', () => {
     expect(html).toContain('尚无可用板块');
     expect(html).toContain('尚无可用组合');
     expect(html).toContain('page-editor-title');
-    expect(html).not.toContain('review');
+    expect(html).toContain('data-psb="save-page"');
+    expect(html).toContain('data-psb="device-mockup"');
+    expect(html).toContain('data-preview="false"');
+    expect(html).toContain('data-preview-only="false"');
+    expect(html).toMatch(/aria-pressed="false"[^>]*data-psb="editor-preview-toggle"/u);
+    expect(html).not.toContain('class="tpl-card"');
+    expect(html).not.toMatch(/quarantined|full-frame/u);
   });
   it('shows a truthful empty library without review assets or another family', () => {
     const html = renderToStaticMarkup(
@@ -755,12 +761,16 @@ describe('block builder accessible states', () => {
         preview: createElement('div'),
       }),
     );
-    expect(roEditorHtml).toContain('data-psb="builder-left-tab-pages"');
-    expect(roEditorHtml).toContain('data-psb="builder-left-tab-templates"');
-    expect(roEditorHtml).toContain('data-psb="builder-left-tab-order"');
-    expect(roEditorHtml).toContain('data-psb="builder-left-tab-assets"');
+    expect(roEditorHtml).toContain('data-psb="editor-left-tabs"');
+    expect(roEditorHtml).toContain('data-psb="editor-left-tab-pages"');
+    expect(roEditorHtml).toContain('data-psb="editor-left-tab-outline"');
+    expect(roEditorHtml).toContain('data-psb="editor-left-tab-blocks"');
+    expect(roEditorHtml).toContain('data-psb="editor-left-tab-collections"');
+    expect(roEditorHtml).toContain('class="device-mockup"');
     expect(roEditorHtml).toContain('data-readonly="true"');
     expect(roEditorHtml).toContain('只读保护');
+    expect(roEditorHtml).toMatch(/data-psb="save-page"[^>]*disabled=""/u);
+    expect(roEditorHtml).toMatch(/disabled=""[^>]*id="page-editor-title"/u);
 
     // BlockInspector 电影感滚动转场（focus-dissolve / prism-diamond）包含对应 filter 与 polygon
     const renderTrans = (scrollTransition: 'focus-dissolve' | 'prism-diamond') =>

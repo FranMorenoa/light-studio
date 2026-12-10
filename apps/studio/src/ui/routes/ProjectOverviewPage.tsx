@@ -1,16 +1,15 @@
 /**
- * 项目概览：左主工作区（站点标题与去技术词摘要 + 可点四项指标 + 左对齐大照片联系表）
- * + 右可折叠变更记录栏（自动清洗哈希 / CLI 命令 / ULID 与路径）。
+ * 项目概览（1:1 对齐原型 `#view-overview`）：
+ * - 左栏 `.overview-left`：纯无衬线站点标题 + 头部快捷动作 + 4 格可点击计数条 + 4 列无文字接触印样（点击进全屏看片灯箱）；
+ * - 右栏 `.overview-right`：贴边全高可折叠面板，展示真实「最近改动」提交历史（清洗哈希 / CLI 命令 / ULID 与内部路径）。
  *
- * 严格保持对 U1 状态投影（GET /api/state + GET /api/timeline）只读；只读锁存在时
- * 在顶部展示友好保护提示。
+ * 严格保持对状态投影只读，SSR 渲染安全，且兼容 `exactOptionalPropertyTypes: true`。
  */
-import { useState } from 'react';
-import type { ReactElement } from 'react';
-import { EmptyState } from '@psb/ui-kit';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 
-import { interpolate, messages, uiLanguage } from '../app/messages.js';
-import { useRuntimeContext } from '../data/runtime-context.js';
+import { uiLanguage } from '../app/messages.js';
 import type {
   AssetSummaryView,
   CountsPayload,
@@ -19,16 +18,9 @@ import type {
   TimelineCommitView,
   WorkSummaryView,
 } from '../data/types.js';
-import { u3Copy } from '../features/library/u3-copy.js';
-import { useSafeAssetImageUrl } from '../features/library/use-safe-image.js';
-import {
-  IconCamera,
-  IconChevronRight,
-  IconFolder,
-  IconPanelRight,
-  IconUpload,
-} from '../features/library/u3-icons.js';
+import { IconCamera, IconChevronRight } from '../features/library/u3-icons.js';
 import { useReadOnlyLock } from '../features/library/use-readonly-lock.js';
+import { useSafeAssetImageUrl } from '../features/library/use-safe-image.js';
 
 /** 「最近提交」块的三态（StudioApp 拉取后传入；undefined = 界面还没开始拉）。 */
 export type TimelineBlock =
@@ -49,374 +41,480 @@ export interface ProjectOverviewPageProps {
 
 const RECENT_LIMIT = 12;
 
-const SHORT_FORMAT_LABELS: Readonly<Record<string, string>> = {
-  'image/jpeg': 'JPEG',
-  'image/png': 'PNG',
-  'image/webp': 'WebP',
-  'image/tiff': 'TIFF',
-  'image/heic': 'HEIC',
-  'image/avif': 'AVIF',
-  'image/gif': 'GIF',
-  'image/x-adobe-dng': 'DNG',
-  'image/x-canon-cr2': 'CR2',
-  'image/x-canon-cr3': 'CR3',
-  'image/x-nikon-nef': 'NEF',
-  'image/x-sony-arw': 'ARW',
-  'image/x-fuji-raf': 'RAF',
-};
+const OVERVIEW_COPY_BY_LANG = {
+  'zh-CN': {
+    siteFallbackName: '摄影站点',
+    readonlyBanner:
+      '当前处于只读保护模式（可能有其它窗口或检查工具正在读取本项目），保存与改动已暂停。',
+    importPhotos: '导入照片',
+    editPages: '编辑',
+    toggleRightCollapse: '折叠最近改动',
+    toggleRightExpand: '展开最近改动',
+    statPages: '页面',
+    statWorks: '作品',
+    statCollections: '合集',
+    statPhotos: '照片',
+    recentHeading: '最近照片',
+    recentViewAll: '查看全部',
+    recentViewAllAria: '查看全部照片',
+    emptyTitle: '还没有照片',
+    emptyDesc: '把照片导入项目后，最近导入的照片会显示在这里。',
+    emptyAction: '去导入照片',
+    untitledPhoto: '未命名照片',
+    previewPhotoPrefix: '预览 ',
+    changelogHeading: '最近改动',
+    changelogLoading: '正在读取最近改动…',
+    changelogFailed: '暂时无法读取最近改动',
+    changelogEmpty: '还没有改动记录，保存或导入照片后会出现在这里。',
+    unknownCommitSummary: '更新了项目内容',
+    lightboxAria: '大图预览',
+    lightboxCloseAria: '关闭大图预览',
+    lightboxCloseTitle: '关闭 (Esc)',
+    lightboxPrev: '上一张',
+    lightboxNext: '下一张',
+    lightboxVideoUnsupported: '视频文件暂不支持在此放大预览',
+    lightboxNoPreview: '正在加载大图或暂无可用预览…',
+  },
+  en: {
+    siteFallbackName: 'Photography Site',
+    readonlyBanner:
+      'Read-only protection active (another window or checker may be reading this project). Editing is paused.',
+    importPhotos: 'Import photos',
+    editPages: 'Edit',
+    toggleRightCollapse: 'Collapse recent changes',
+    toggleRightExpand: 'Expand recent changes',
+    statPages: 'Pages',
+    statWorks: 'Works',
+    statCollections: 'Collections',
+    statPhotos: 'Photos',
+    recentHeading: 'Recent photos',
+    recentViewAll: 'View all',
+    recentViewAllAria: 'View all photos',
+    emptyTitle: 'No photos yet',
+    emptyDesc: 'Import photos into this project to see recent shots here.',
+    emptyAction: 'Import photos',
+    untitledPhoto: 'Untitled photo',
+    previewPhotoPrefix: 'Preview ',
+    changelogHeading: 'Recent changes',
+    changelogLoading: 'Loading recent changes…',
+    changelogFailed: 'Unable to read recent changes',
+    changelogEmpty: 'No change records yet. Save or import photos to record history.',
+    unknownCommitSummary: 'Updated project content',
+    lightboxAria: 'Photo preview',
+    lightboxCloseAria: 'Close preview',
+    lightboxCloseTitle: 'Close (Esc)',
+    lightboxPrev: 'Previous',
+    lightboxNext: 'Next',
+    lightboxVideoUnsupported: 'Video preview is not supported in lightbox yet',
+    lightboxNoPreview: 'Loading full image or preview unavailable…',
+  },
+} as const;
 
-function shortFormatLabel(mime: string): string {
-  return SHORT_FORMAT_LABELS[mime] ?? mime.replace(/^image\//u, '').toUpperCase();
+type OverviewCopy = (typeof OVERVIEW_COPY_BY_LANG)['zh-CN'] | (typeof OVERVIEW_COPY_BY_LANG)['en'];
+
+function getOverviewCopy(): OverviewCopy {
+  return OVERVIEW_COPY_BY_LANG[uiLanguage()];
 }
 
-function overviewText() {
-  const copy = u3Copy();
-  return uiLanguage() === 'en'
-    ? {
-        ...copy.overview,
-        unknownCommitSummary: 'Updated project files',
-      }
-    : {
-        ...copy.overview,
-        unknownCommitSummary: '更新了项目内容',
-      };
+function photoTitle(asset: AssetSummaryView, untitledLabel: string): string {
+  const trimmed = asset.title.trim();
+  return trimmed.length > 0 ? trimmed : untitledLabel;
 }
 
 export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactElement {
-  const { project } = props;
-  const { runtimeMode } = useRuntimeContext();
-  const isServer = runtimeMode === 'server';
-  const hasDesktopBridge =
-    !isServer && typeof window !== 'undefined' && window.psbDesktop !== undefined;
+  const { project, counts } = props;
+  const copy = getOverviewCopy();
   const [changelogCollapsed, setChangelogCollapsed] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const { locked } = useReadOnlyLock();
-  const copy = overviewText();
-  const u3 = u3Copy();
 
   const assets = props.assets ?? [];
-  const works = props.works ?? [];
-  const pages = props.pages ?? [];
+  const recentAssets = assets.slice(0, RECENT_LIMIT);
+  const siteName = project.site.name.trim().length > 0 ? project.site.name : copy.siteFallbackName;
 
-  // 可见副标题只放作者名与自然语言范围，绝不露出 v1/v2 或模板英文内码。
-  const languageSummary = project.site.locales.join(' + ');
-  const metaParts = [project.site.author.trim(), languageSummary].filter((part) => part.length > 0);
+  const activeLightboxIndex =
+    lightboxIndex !== null && recentAssets.length > 0
+      ? Math.min(Math.max(lightboxIndex, 0), recentAssets.length - 1)
+      : null;
+
+  const handleCloseLightbox = useCallback((): void => {
+    setLightboxIndex(null);
+  }, []);
+
+  const handlePrevLightbox = useCallback((): void => {
+    if (recentAssets.length <= 1) {
+      return;
+    }
+    setLightboxIndex((prev) => {
+      const current = prev ?? 0;
+      return (current - 1 + recentAssets.length) % recentAssets.length;
+    });
+  }, [recentAssets.length]);
+
+  const handleNextLightbox = useCallback((): void => {
+    if (recentAssets.length <= 1) {
+      return;
+    }
+    setLightboxIndex((prev) => {
+      const current = prev ?? 0;
+      return (current + 1) % recentAssets.length;
+    });
+  }, [recentAssets.length]);
+
+  const lightboxNode =
+    activeLightboxIndex !== null && typeof document !== 'undefined'
+      ? createPortal(
+          <OverviewLightbox
+            assets={recentAssets}
+            index={activeLightboxIndex}
+            onClose={handleCloseLightbox}
+            onNext={handleNextLightbox}
+            onPrev={handlePrevLightbox}
+          />,
+          document.body,
+        )
+      : null;
 
   return (
-    <div className="psb-overview-page" data-psb="overview-page">
-      {locked ? (
-        <div className="psb-overview-readonly-banner" role="status">
-          {u3.common.readonlyBanner}
-        </div>
-      ) : null}
+    <div
+      className="overview-wrap"
+      data-psb="overview-page"
+      data-right-collapsed={changelogCollapsed ? 'true' : 'false'}
+    >
+      <div className="overview-left">
+        {locked ? (
+          <div className="overview-readonly-banner" role="status">
+            {copy.readonlyBanner}
+          </div>
+        ) : null}
 
-      <div
-        className="psb-overview-grid"
-        data-changelog-collapsed={changelogCollapsed ? 'true' : 'false'}
-      >
-        <div className="psb-overview-main">
-          <header className="psb-overview-hero">
-            <div className="psb-overview-hero-title-wrap">
-              <h1 className="psb-overview-site-title">{project.site.name}</h1>
-              {metaParts.length > 0 ? (
-                <p className="psb-overview-site-meta">{metaParts.join(' · ')}</p>
-              ) : null}
-            </div>
-
-            <div className="psb-overview-header-actions">
-              <a className="psb-button psb-button--secondary psb-button--sm" href="#/import">
-                <IconUpload size={14} />
-                <span>{copy.importPhotos}</span>
-              </a>
-              <a className="psb-button psb-button--primary psb-button--sm" href="#/pages">
-                <span>{copy.editPages}</span>
-              </a>
-              {isServer ? (
-                <a className="psb-button psb-button--subtle psb-button--sm" href="#/preview">
-                  <span>{copy.openPublish}</span>
-                </a>
-              ) : null}
-              {hasDesktopBridge ? (
-                <button
-                  className="psb-button psb-button--ghost psb-button--sm"
-                  data-psb="overview-reveal-folder"
-                  onClick={() => {
-                    void window.psbDesktop?.revealInFolder('.').catch(() => undefined);
-                  }}
-                  type="button"
-                >
-                  <IconFolder size={14} />
-                  <span>{copy.revealFolder}</span>
-                </button>
-              ) : null}
-              <button
-                aria-expanded={!changelogCollapsed}
-                aria-label={
-                  changelogCollapsed ? copy.changelogToggleOpen : copy.changelogToggleClose
-                }
-                className="psb-button psb-button--ghost psb-button--sm psb-overview-fold-btn"
-                data-psb="overview-toggle-changelog"
-                onClick={() => setChangelogCollapsed((prev) => !prev)}
-                title={changelogCollapsed ? copy.changelogToggleOpen : copy.changelogToggleClose}
-                type="button"
+        <div className="overview-head">
+          <h1 className="overview-title">{siteName}</h1>
+          <div className="overview-head-actions">
+            <a
+              aria-label={copy.importPhotos}
+              className="icon-btn"
+              data-psb="overview-import"
+              href="#/import"
+              title={copy.importPhotos}
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                viewBox="0 0 16 16"
               >
-                <IconPanelRight size={16} />
-              </button>
-            </div>
-          </header>
-
-          <section aria-labelledby="psb-overview-counts" className="psb-overview-metrics-wrap">
-            <h2 className="psb-visually-hidden" id="psb-overview-counts">
-              {messages.overview.countsHeading}
-            </h2>
-            <div className="psb-overview-metrics">
-              <OverviewMetricCard
-                href="#/pages"
-                label={messages.overview.countsLabels.pages}
-                value={props.counts.pages}
-              />
-              <OverviewMetricCard
-                href="#/works"
-                label={messages.overview.countsLabels.works}
-                value={props.counts.works}
-              />
-              <OverviewMetricCard
-                href="#/collections"
-                label={messages.overview.countsLabels.collections}
-                value={props.counts.collections}
-              />
-              <OverviewMetricCard
-                href="#/library"
-                label={messages.overview.countsLabels.assets}
-                value={props.counts.assets}
-              />
-            </div>
-          </section>
-
-          <OverviewStatusStrip pages={pages} works={works} />
-
-          <section
-            aria-labelledby="psb-overview-recent-heading"
-            className="psb-overview-recent-card"
-          >
-            <div className="psb-overview-section-head">
-              <div>
-                <h2 className="psb-overview-section-title" id="psb-overview-recent-heading">
-                  {messages.overview.recentHeading}
-                </h2>
-                <p className="psb-overview-section-desc">{messages.overview.recentDescription}</p>
-              </div>
-              <a className="psb-overview-viewall-link" href="#/media">
-                <span>{copy.recentViewAll}</span>
-                <IconChevronRight size={14} />
-              </a>
-            </div>
-
-            {assets.length === 0 ? (
-              <div className="psb-overview-recent-empty">
-                <EmptyState
-                  compact
-                  description={messages.overview.recentEmptyDescription}
-                  title={messages.overview.recentEmptyTitle}
-                  action={
-                    <a className="psb-button psb-button--primary psb-button--sm" href="#/import">
-                      <IconUpload size={14} />
-                      <span>{copy.importPhotos}</span>
-                    </a>
-                  }
-                />
-              </div>
-            ) : (
-              <ul aria-label={messages.overview.recentHeading} className="psb-overview-recent-wall">
-                {assets.slice(0, RECENT_LIMIT).map((asset) => (
-                  <li className="psb-overview-recent-item" key={asset.id}>
-                    <a
-                      className="psb-overview-recent-tile"
-                      href={`#/media?selected=${encodeURIComponent(asset.id)}`}
-                    >
-                      <ContactSheetThumb asset={asset} />
-                      <div className="psb-overview-recent-meta-row">
-                        <span className="psb-overview-recent-title">
-                          {asset.title.trim().length > 0 ? asset.title : u3.common.untitledPhoto}
-                        </span>
-                        <span className="psb-overview-recent-format">
-                          {shortFormatLabel(asset.mime)}
-                        </span>
-                      </div>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 11.5v1.5A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5v-1.5" />
+              </svg>
+            </a>
+            <a className="btn btn-primary" data-psb="overview-edit" href="#/pages">
+              {copy.editPages}
+            </a>
+            <button
+              aria-controls="overview-right-pane"
+              aria-expanded={!changelogCollapsed}
+              aria-label={changelogCollapsed ? copy.toggleRightExpand : copy.toggleRightCollapse}
+              className="pane-fold-btn"
+              data-psb="overview-toggle-changelog"
+              onClick={() => setChangelogCollapsed((prev) => !prev)}
+              title={changelogCollapsed ? copy.toggleRightExpand : copy.toggleRightCollapse}
+              type="button"
+            >
+              <svg
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                viewBox="0 0 16 16"
+              >
+                <rect height="11" rx="1.6" width="12" x="2" y="2.5" />
+                <path d="M10 2.5v11" />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        {changelogCollapsed ? null : (
-          <aside
-            aria-label={copy.changelogHeading}
-            className="psb-overview-side"
-            data-psb="overview-changelog-pane"
+        <div className="stat-strip">
+          <a className="stat-cell" data-psb="overview-stat-pages" href="#/pages">
+            <span className="stat-label">{copy.statPages}</span>
+            <span className="stat-num num">{counts.pages}</span>
+          </a>
+          <a className="stat-cell" data-psb="overview-stat-works" href="#/media">
+            <span className="stat-label">{copy.statWorks}</span>
+            <span className="stat-num num">{counts.works}</span>
+          </a>
+          <a className="stat-cell" data-psb="overview-stat-collections" href="#/collections">
+            <span className="stat-label">{copy.statCollections}</span>
+            <span className="stat-num num">{counts.collections}</span>
+          </a>
+          <a className="stat-cell" data-psb="overview-stat-photos" href="#/media?tab=library">
+            <span className="stat-label">{copy.statPhotos}</span>
+            <span className="stat-num num">{counts.assets}</span>
+          </a>
+        </div>
+
+        <div className="section-bar">
+          <h2 className="section-name">{copy.recentHeading}</h2>
+          <a
+            aria-label={copy.recentViewAllAria}
+            className="overview-viewall-link"
+            data-psb="overview-viewall"
+            href="#/media?tab=library"
           >
-            <div className="psb-overview-side-head">
-              <h2 className="psb-overview-side-title">{copy.changelogHeading}</h2>
-              <button
-                aria-label={copy.changelogToggleClose}
-                className="psb-button psb-button--ghost psb-button--sm psb-overview-fold-btn"
-                onClick={() => setChangelogCollapsed(true)}
-                title={copy.changelogToggleClose}
-                type="button"
-              >
-                <IconPanelRight size={15} />
-              </button>
-            </div>
-            <TimelineSection
-              copy={copy}
-              fallbackSummary={copy.unknownCommitSummary}
-              timeline={props.timeline}
-            />
-          </aside>
+            <span>{copy.recentViewAll}</span>
+            <IconChevronRight size={13} />
+          </a>
+        </div>
+
+        {recentAssets.length === 0 ? (
+          <div className="empty-state" data-psb="overview-empty">
+            <p className="empty-state-title">{copy.emptyTitle}</p>
+            <p className="empty-state-desc">{copy.emptyDesc}</p>
+            <a className="btn btn-primary" data-psb="overview-empty-import" href="#/import">
+              {copy.emptyAction}
+            </a>
+          </div>
+        ) : (
+          <div
+            aria-label={copy.recentHeading}
+            className="photo-contact-sheet"
+            data-psb="overview-contact-sheet"
+          >
+            {recentAssets.map((asset, index) => (
+              <ContactSheetTile
+                asset={asset}
+                key={asset.id}
+                onOpen={() => setLightboxIndex(index)}
+              />
+            ))}
+          </div>
         )}
       </div>
+
+      <aside
+        aria-hidden={changelogCollapsed}
+        aria-label={copy.changelogHeading}
+        className="overview-right"
+        data-psb="overview-changelog-pane"
+        id="overview-right-pane"
+      >
+        <h2 className="section-name">{copy.changelogHeading}</h2>
+        <TimelineSection fallbackSummary={copy.unknownCommitSummary} timeline={props.timeline} />
+      </aside>
+
+      {lightboxNode}
     </div>
   );
 }
 
-function OverviewMetricCard(props: {
-  readonly href: string;
-  readonly label: string;
-  readonly value: number;
+function ContactSheetTile(props: {
+  readonly asset: AssetSummaryView;
+  readonly onOpen: () => void;
 }): ReactElement {
-  return (
-    <a className="psb-overview-metric-link" data-psb="metric-card" href={props.href}>
-      <span className="psb-overview-metric-top">
-        <span className="psb-overview-metric-label">{props.label}</span>
-        <span aria-hidden="true" className="psb-overview-metric-arrow">
-          <IconChevronRight size={13} />
-        </span>
-      </span>
-      <strong className="psb-overview-metric-value">{props.value}</strong>
-    </a>
-  );
-}
-
-function ContactSheetThumb(props: { readonly asset: AssetSummaryView }): ReactElement {
-  const url = useSafeAssetImageUrl(props.asset.id, 480);
+  const copy = getOverviewCopy();
   const isVideo = props.asset.mime.startsWith('video/');
+  const url = useSafeAssetImageUrl(isVideo ? null : props.asset.id, 480);
+  const title = photoTitle(props.asset, copy.untitledPhoto);
+
   return (
-    <span className="psb-overview-recent-thumb">
+    <button
+      aria-label={`${copy.previewPhotoPrefix}${title}`}
+      className="sheet-tile"
+      data-psb="overview-sheet-tile"
+      onClick={props.onOpen}
+      title={title}
+      type="button"
+    >
       {isVideo ? (
-        <span aria-hidden="true" className="psb-overview-recent-placeholder">
+        <span aria-hidden="true" className="sheet-tile-placeholder">
           ▶
         </span>
       ) : url === null ? (
-        <span aria-hidden="true" className="psb-overview-recent-placeholder">
+        <span aria-hidden="true" className="sheet-tile-placeholder">
           <IconCamera size={20} />
         </span>
       ) : (
-        <img alt={props.asset.title} loading="lazy" src={url} />
+        <img alt={title} loading="lazy" src={url} />
       )}
-    </span>
+    </button>
   );
 }
 
-/** 单行静默状态条：只当作品/页面存在待整理状态时轻声提示，全部干净时仅留一句静默说明。 */
-function OverviewStatusStrip(props: {
-  readonly works: readonly WorkSummaryView[];
-  readonly pages: readonly PageSummaryView[];
-}): ReactElement {
-  const countByBadge = (badge: WorkSummaryView['badge']): number =>
-    props.works.filter((work) => work.badge === badge).length;
+function OverviewLightbox(props: {
+  readonly assets: readonly AssetSummaryView[];
+  readonly index: number;
+  readonly onClose: () => void;
+  readonly onPrev: () => void;
+  readonly onNext: () => void;
+}): ReactElement | null {
+  const { assets, index, onClose, onPrev, onNext } = props;
+  const copy = getOverviewCopy();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const current = assets[index];
+  const isVideo = current?.mime.startsWith('video/') ?? false;
+  const imageUrl = useSafeAssetImageUrl(
+    current !== undefined && !isVideo ? current.id : null,
+    1440,
+  );
 
-  const items = [
-    {
-      key: 'dirty',
-      label: messages.overview.todoDirty,
-      count: countByBadge('dirty'),
-      href: '#/works',
-    },
-    {
-      key: 'failed',
-      label: messages.overview.todoFailed,
-      count: countByBadge('failed'),
-      href: '#/works',
-    },
-    {
-      key: 'stale',
-      label: messages.overview.todoStale,
-      count: countByBadge('stale'),
-      href: '#/works',
-    },
-    {
-      key: 'withdrawn',
-      label: messages.overview.todoWithdrawn,
-      count: props.pages.filter((page) => page.withdrawn).length,
-      href: '#/pages',
-    },
-  ].filter((item) => item.count > 0);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog === null) {
+      return;
+    }
+    if (typeof dialog.showModal === 'function') {
+      if (!dialog.open) {
+        try {
+          dialog.showModal();
+        } catch {
+          dialog.setAttribute('open', '');
+        }
+      }
+    } else {
+      dialog.setAttribute('open', '');
+    }
+    if (typeof document !== 'undefined' && !dialog.contains(document.activeElement)) {
+      dialog.focus();
+    }
+  }, []);
 
-  if (items.length === 0) {
-    return (
-      <div className="psb-overview-status-strip" data-clean="true">
-        <span className="psb-overview-status-heading">{messages.overview.todoHeading}</span>
-        <span className="psb-overview-status-clean">{messages.overview.todoNone}</span>
-      </div>
-    );
+  if (current === undefined) {
+    return null;
   }
 
+  const title = photoTitle(current, copy.untitledPhoto);
+  const dimText =
+    current.width > 0 && current.height > 0 ? `${current.width}×${current.height}` : null;
+  const infoParts = [title, dimText, `${index + 1} / ${assets.length}`].filter(
+    (part): part is string => part !== null,
+  );
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      onClose();
+    } else if (event.key === 'ArrowLeft' && assets.length > 1) {
+      event.preventDefault();
+      onPrev();
+    } else if (event.key === 'ArrowRight' && assets.length > 1) {
+      event.preventDefault();
+      onNext();
+    }
+  };
+
+  const handleStageClick = (event: MouseEvent<HTMLDivElement>): void => {
+    if (event.target === event.currentTarget) {
+      onClose();
+    }
+  };
+
   return (
-    <div className="psb-overview-status-strip" data-clean="false">
-      <span className="psb-overview-status-heading">{messages.overview.todoHeading}</span>
-      <ul className="psb-overview-status-list">
-        {items.map((item) => (
-          <li className="psb-overview-status-item" key={item.key}>
-            <a className="psb-overview-status-link" href={item.href}>
-              <span>{item.label}</span>
-              <span className="psb-overview-status-count">
-                {interpolate(messages.overview.todoCount, { count: item.count })}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <dialog
+      aria-label={copy.lightboxAria}
+      className="lightbox-dialog"
+      data-psb="overview-lightbox"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClose={(event) => {
+        if (!event.currentTarget.open) {
+          onClose();
+        }
+      }}
+      onKeyDown={handleKeyDown}
+      ref={dialogRef}
+      tabIndex={-1}
+    >
+      <div className="lb-bar">
+        <span className="num lb-info" data-psb="lightbox-info">
+          {infoParts.join(' · ')}
+        </span>
+        <button
+          aria-label={copy.lightboxCloseAria}
+          className="lb-close-btn"
+          data-psb="lightbox-close"
+          onClick={onClose}
+          title={copy.lightboxCloseTitle}
+          type="button"
+        >
+          ✕
+        </button>
+      </div>
+      <div className="lb-stage" onClick={handleStageClick}>
+        {assets.length > 1 ? (
+          <button
+            aria-label={copy.lightboxPrev}
+            className="icon-btn lb-arrow lb-prev"
+            data-psb="lightbox-prev"
+            onClick={onPrev}
+            title={copy.lightboxPrev}
+            type="button"
+          >
+            ←
+          </button>
+        ) : null}
+        {isVideo ? (
+          <p className="lb-fallback">{copy.lightboxVideoUnsupported}</p>
+        ) : imageUrl === null ? (
+          <p className="lb-fallback">{copy.lightboxNoPreview}</p>
+        ) : (
+          <img alt={title} data-psb="lightbox-image" src={imageUrl} />
+        )}
+        {assets.length > 1 ? (
+          <button
+            aria-label={copy.lightboxNext}
+            className="icon-btn lb-arrow lb-next"
+            data-psb="lightbox-next"
+            onClick={onNext}
+            title={copy.lightboxNext}
+            type="button"
+          >
+            →
+          </button>
+        ) : null}
+      </div>
+    </dialog>
   );
 }
 
-/** 右侧变更记录（GET /api/timeline，只读）：清洗内部哈希、CLI 命令、ULID 与项目内部路径。 */
+/** 右侧最近改动（GET /api/timeline，只读）：清洗内部哈希、CLI 命令、ULID 与项目内部路径。 */
 function TimelineSection(props: {
   readonly timeline?: TimelineBlock | undefined;
   readonly fallbackSummary: string;
-  readonly copy: ReturnType<typeof overviewText>;
 }): ReactElement {
+  const copy = getOverviewCopy();
   const timeline = props.timeline;
   if (timeline === undefined || timeline.status === 'loading') {
-    return <p className="psb-overview-side-empty">{props.copy.changelogLoading}</p>;
+    return <p className="overview-timeline-state">{copy.changelogLoading}</p>;
   }
   if (timeline.status === 'error') {
     return (
-      <p className="psb-overview-side-empty" role="alert">
-        {props.copy.changelogFailed}
+      <p className="overview-timeline-state" role="alert">
+        {copy.changelogFailed}
       </p>
     );
   }
   if (timeline.commits.length === 0) {
-    return <p className="psb-overview-side-empty">{props.copy.changelogEmpty}</p>;
+    return <p className="overview-timeline-state">{copy.changelogEmpty}</p>;
   }
   return (
-    <ul className="psb-overview-timeline" data-psb="overview-timeline">
-      {timeline.commits.map((commit) => (
-        <li className="psb-overview-timeline-item" key={commit.id}>
-          <span aria-hidden="true" className="psb-overview-timeline-dot" />
-          <div className="psb-overview-timeline-body">
-            <span className="psb-overview-timeline-summary">
+    <ul className="timeline-list" data-psb="overview-timeline">
+      {timeline.commits.map((commit) => {
+        const author = commit.author.trim();
+        return (
+          <li className="timeline-item" key={commit.id}>
+            <div className="timeline-title">
               {formatCommitSummary(commit.summary, props.fallbackSummary)}
-            </span>
-            <span className="psb-overview-timeline-meta">
+            </div>
+            <div className="timeline-time">
               <span>{formatCommitDate(commit.date)}</span>
-              {commit.author.trim().length > 0 ? <span> · {commit.author}</span> : null}
-            </span>
-          </div>
-        </li>
-      ))}
+              {author.length > 0 ? <span> · {author}</span> : null}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

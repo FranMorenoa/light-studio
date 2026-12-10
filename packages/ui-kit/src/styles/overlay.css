@@ -117,6 +117,58 @@
   font-size: var(--psb-text-note);
 }
 
+/* 悬浮覆盖模式：诊断抽屉永不挤占工作区列宽（与原型 `#diag-drawer` 一致）。 */
+.psb-app-shell[data-overlay-drawer='true'],
+.psb-app-shell[data-overlay-drawer='true'][data-drawer='open'] {
+  grid-template-columns: var(--psb-sidebar-width) minmax(0, 1fr);
+}
+
+.psb-app-shell[data-overlay-drawer='true'][data-sidebar-collapsed='true'],
+.psb-app-shell[data-overlay-drawer='true'][data-sidebar-collapsed='true'][data-drawer='open'] {
+  grid-template-columns: var(--psb-sidebar-collapsed-width, 56px) minmax(0, 1fr);
+}
+
+.psb-app-shell[data-overlay-drawer='true'][data-editor='true'],
+.psb-app-shell[data-overlay-drawer='true'][data-editor='true'][data-drawer='open'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.psb-app-shell[data-overlay-drawer='true'] .psb-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  width: 312px;
+  border-left: 1px solid var(--psb-line-strong);
+  box-shadow: var(--psb-shadow-overlay);
+}
+
+.psb-app-shell[data-overlay-drawer='true'][data-topbar='true'] .psb-drawer {
+  top: var(--psb-topbar-height);
+  right: 8px;
+  bottom: 8px;
+  width: 312px;
+  margin: 0;
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-workspace, 10px);
+}
+
+.psb-app-shell[data-overlay-drawer='true'] .psb-drawer-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.psb-app-shell[data-overlay-drawer='true'][data-drawer='open'] .psb-drawer-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 /* <1366px 退化为覆盖式：抽屉脱离栅格、带遮罩；Esc 与焦点归还仍由组件负责。 */
 @media (max-width: 1365.98px) {
   .psb-app-shell,
@@ -127,6 +179,11 @@
   .psb-app-shell[data-sidebar-collapsed='true'],
   .psb-app-shell[data-sidebar-collapsed='true'][data-drawer='open'] {
     grid-template-columns: var(--psb-sidebar-collapsed-width, 56px) minmax(0, 1fr);
+  }
+
+  .psb-app-shell[data-editor='true'],
+  .psb-app-shell[data-editor='true'][data-drawer='open'] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .psb-drawer {

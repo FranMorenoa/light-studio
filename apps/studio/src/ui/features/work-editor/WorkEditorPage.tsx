@@ -20,6 +20,7 @@ import { WorkEditorView } from './WorkEditorView.js';
 import type {
   CustomFieldItem,
   WorkEditorMedia,
+  WorkEditorPhoto,
   WorkEditorStripItem,
   WorkEditorUsageRef,
   WorkEditorViewState,
@@ -120,7 +121,13 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
   const [state, setState] = useState<WorkEditorViewState>({ status: 'loading' });
   const [assetId, setAssetId] = useState<string | null>(null);
   const [sourceLocale, setSourceLocale] = useState('zh-CN');
+  const [locales, setLocales] = useState<readonly string[]>(['zh-CN']);
+  const [activeLocale, setActiveLocale] = useState('zh-CN');
+  const [rescanningExif, setRescanningExif] = useState(false);
+  const [rescanExifMessage, setRescanExifMessage] = useState<string | null>(null);
+  const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
   const [textMap, setTextMap] = useState<Readonly<Record<string, string>>>({});
+  const [draftTextMap, setDraftTextMap] = useState<Localized<string>>({});
   const textMapRef = useRef<Readonly<Record<string, string>>>({});
   const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
   const [index, setIndex] = useState<LibraryIndex>(EMPTY_INDEX);
@@ -149,6 +156,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       setAssetId(readAssetId(result.value.frontmatter));
       textMapRef.current = loadedTextMap;
       setTextMap(loadedTextMap);
+      setDraftTextMap(loadedTextMap);
       setState({
         status: 'ready',
         title,
@@ -191,6 +199,9 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         return;
       }
       const locale = result.value.project.site.sourceLocale;
+      const nextLocales = result.value.project.site.locales ?? [locale];
+      setLocales(nextLocales);
+      setActiveLocale(locale);
       setSourceLocale(locale);
       setStateAssets(result.value.assets ?? []);
       setState((current) => {
@@ -226,8 +237,22 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     [patchReady],
   );
   const onTextChange = useCallback(
-    (textValue: string): void => patchReady((current) => ({ ...current, textValue })),
-    [patchReady],
+    (textValue: string): void => {
+      setDraftTextMap((prev) => ({ ...prev, [activeLocale]: textValue }));
+      patchReady((current) => ({ ...current, textValue }));
+    },
+    [activeLocale, patchReady],
+  );
+  const onLocaleChange = useCallback(
+    (nextLocale: string): void => {
+      setActiveLocale(nextLocale);
+      patchReady((current) => ({
+        ...current,
+        textValue: draftTextMap[nextLocale] ?? textMap[nextLocale] ?? '',
+        savedTextValue: textMap[nextLocale] ?? '',
+      }));
+    },
+    [draftTextMap, patchReady, textMap],
   );
   const onCustomFieldsChange = useCallback(
     (customFields: readonly CustomFieldItem[]): void =>
@@ -250,28 +275,43 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     const textValue = state.textValue ?? '';
     const customFields = state.customFields ?? [];
     const withdrawn = state.withdrawn === true;
-    const nextText: Localized<string> = {
-      ...textMap,
-      [sourceLocale]: textValue,
-    };
+    const nextText: Record<string, string> = {};
+    for (const [key, value] of Object.entries(textMap)) {
+      if (typeof value === 'string') {
+        nextText[key] = value;
+      }
+    }
+    for (const [key, value] of Object.entries(draftTextMap)) {
+      if (typeof value === 'string') {
+        nextText[key] = value;
+      }
+    }
+    nextText[activeLocale] = textValue;
     const nextCustomFields = customFields.map((field) => ({
       key: field.key,
       label: field.label,
       value: field.value,
     }));
+    const hasPhotoSwap = pendingAssetId !== null && pendingAssetId !== assetId;
     const patch: Record<string, unknown> = {
       title,
       body,
       text: nextText,
       customFields: nextCustomFields,
       withdrawn,
+      ...(hasPhotoSwap ? { assetId: pendingAssetId } : {}),
     };
     patchReady((current) => ({ ...current, saving: true }));
     void client.saveWork(props.workId, patch).then((result) => {
       if (result.ok) {
-        const updatedMap = { ...textMap, [sourceLocale]: textValue };
+        const updatedMap = nextText;
         textMapRef.current = updatedMap;
         setTextMap(updatedMap);
+        setDraftTextMap(updatedMap);
+        if (hasPhotoSwap && pendingAssetId !== null) {
+          setAssetId(pendingAssetId);
+          setPendingAssetId(null);
+        }
         patchReady((current) => ({
           ...current,
           saving: false,
@@ -304,7 +344,24 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         }));
       }
     });
-  }, [client, patchReady, props, readOnly, sourceLocale, state, textMap]);
+  }, [
+    activeLocale,
+    assetId,
+    client,
+    draftTextMap,
+    patchReady,
+    pendingAssetId,
+    props,
+    readOnly,
+    state,
+    textMap,
+  ]);
+
+  const effectiveAssetId = pendingAssetId ?? assetId;
+  const hasPendingPhotoReplacement = pendingAssetId !== null && pendingAssetId !== assetId;
+  const hasMultiLocaleTextDiff = Object.keys({ ...textMap, ...draftTextMap }).some(
+    (loc) => (draftTextMap[loc] ?? '') !== (textMap[loc] ?? ''),
+  );
 
   const dirty =
     state.status === 'ready' &&
@@ -312,7 +369,9 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       state.body !== state.savedBody ||
       (state.textValue ?? '') !== (state.savedTextValue ?? '') ||
       (state.withdrawn === true) !== (state.savedWithdrawn === true) ||
-      !customFieldsEqual(state.customFields ?? [], state.savedCustomFields ?? []));
+      !customFieldsEqual(state.customFields ?? [], state.savedCustomFields ?? []) ||
+      hasPendingPhotoReplacement ||
+      hasMultiLocaleTextDiff);
 
   useEffect(() => {
     if (!dirty) {
@@ -399,12 +458,76 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
     return propAssets.map((asset) => ({ ...asset, ...(byId.get(asset.id) ?? {}) }));
   }, [props.assets, stateAssets]);
 
+  const availableReplacementAssets = useMemo((): readonly WorkEditorPhoto[] => {
+    const usedByOtherSingle = new Set<string>();
+    for (const work of props.works ?? []) {
+      if (work.kind === 'single' && work.id !== props.workId) {
+        const aId = index.assetBySingleWorkId[work.id] ?? work.coverAssetId;
+        if (aId !== null) {
+          usedByOtherSingle.add(aId);
+        }
+      }
+    }
+    return mergedAssets
+      .filter((asset) => asset.id !== effectiveAssetId && !usedByOtherSingle.has(asset.id))
+      .map((asset) => ({
+        assetId: asset.id,
+        width: asset.width,
+        height: asset.height,
+        mime: asset.mime,
+        path: asset.path,
+        sha256: asset.sha256,
+        ...(asset.exif === undefined ? {} : { exif: asset.exif }),
+        ...(asset.params === undefined ? {} : { params: asset.params }),
+        ...(asset.locationName === undefined ? {} : { locationName: asset.locationName }),
+        ...(asset.text === undefined ? {} : { assetText: asset.text }),
+      }));
+  }, [effectiveAssetId, index.assetBySingleWorkId, mergedAssets, props.workId, props.works]);
+
+  const handleRescanExif = useCallback((): void => {
+    if (readOnly || rescanningExif) {
+      return;
+    }
+    setRescanningExif(true);
+    setRescanExifMessage(null);
+    void client.rescanAssetsExif().then(async (res) => {
+      setRescanningExif(false);
+      if (res.ok) {
+        setRescanExifMessage(`已刷新拍摄参数（更新 ${res.value.updated} 项）`);
+        const stateRes = await client.state();
+        if (stateRes.ok) {
+          setStateAssets(stateRes.value.assets ?? []);
+        }
+        props.onSaved?.();
+      } else {
+        setRescanExifMessage('刷新拍摄参数失败，请稍后再试');
+      }
+    });
+  }, [client, props, readOnly, rescanningExif]);
+
   return (
     <WorkEditorView
       lang={props.lang ?? uiLanguage()}
       sourceLocale={sourceLocale}
+      locales={locales}
+      activeLocale={activeLocale}
+      onLocaleChange={onLocaleChange}
+      availableReplacementAssets={availableReplacementAssets}
+      onReplaceAsset={setPendingAssetId}
+      hasPendingPhotoReplacement={hasPendingPhotoReplacement}
+      dirty={dirty}
+      onRescanExif={handleRescanExif}
+      rescanningExif={rescanningExif}
+      rescanExifMessage={rescanExifMessage}
       state={state}
-      media={buildMedia(props.workId, props.works ?? [], mergedAssets, state, assetId, index)}
+      media={buildMedia(
+        props.workId,
+        props.works ?? [],
+        mergedAssets,
+        state,
+        effectiveAssetId,
+        index,
+      )}
       leaveOpen={pendingHash !== null}
       onTitleChange={onTitleChange}
       onBodyChange={onBodyChange}

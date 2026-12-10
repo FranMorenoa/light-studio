@@ -26,6 +26,12 @@ export interface AppShellProps {
   readonly desktopShell?: boolean;
   /** 可选收窄侧栏为图标轨（向后兼容，默认 false）。 */
   readonly sidebarCollapsed?: boolean;
+  /** 编辑器全屏模式：彻底隐藏主侧栏，画布工作区铺满全宽（原型 `data-editor="true"`）。 */
+  readonly editorMode?: boolean;
+  /** 主区零内边距贴合铺满（让内部双栏/全高容器直接贴合 10px 圆角外壳）。 */
+  readonly flush?: boolean;
+  /** 诊断抽屉永远以浮层覆盖展示，不挤压主工作区宽度。 */
+  readonly overlayDrawer?: boolean;
   readonly brand?: ReactNode;
   readonly nav: ReactNode;
   readonly status?: ReactNode;
@@ -47,6 +53,9 @@ export function AppShell(props: AppShellProps): ReactElement {
     brand,
     desktopShell = false,
     drawerOpen = false,
+    editorMode = false,
+    flush = false,
+    overlayDrawer = false,
     sidebarCollapsed = false,
     topbar,
   } = props;
@@ -55,6 +64,9 @@ export function AppShell(props: AppShellProps): ReactElement {
       className="psb-app-shell"
       data-desktop-shell={desktopShell ? 'true' : undefined}
       data-drawer={aside === undefined ? 'none' : drawerOpen ? 'open' : 'closed'}
+      data-editor={editorMode ? 'true' : undefined}
+      data-flush={flush ? 'true' : undefined}
+      data-overlay-drawer={overlayDrawer ? 'true' : undefined}
       data-psb="app-shell"
       data-sidebar-collapsed={sidebarCollapsed ? 'true' : undefined}
       data-topbar={topbar === undefined ? undefined : 'true'}

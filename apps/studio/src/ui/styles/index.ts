@@ -1,5 +1,5 @@
 /*
- * Studio 工作台页面级与顶栏样式聚合入口（阶段 3-1 从 ui-kit.css 拆出）。
+ * Studio 工作台页面级与顶栏样式聚合入口（最后加载 1:1 原型样式与桥接规则以保证覆盖优先级）。
  */
 import './topbar.css';
 import '../components/site-theme-panel.css';
@@ -13,3 +13,4 @@ import './page-builder.css';
 import './navigation.css';
 import './settings-preview.css';
 import './responsive.css';
+import './prototype-theme.css';

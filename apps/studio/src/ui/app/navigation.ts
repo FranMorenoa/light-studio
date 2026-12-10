@@ -51,14 +51,14 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 /** 抽屉与触发按钮共用同一个 id（`aria-controls`）。 */
 export const DIAGNOSTICS_DRAWER_ID = 'psb-diagnostics-drawer';
 
-/** 抽屉按路由记默认开合：总览与发布默认展开，其余收起；手动开合在本会话内保留。 */
+/** 抽屉按路由记默认开合：与原型对齐，默认全部收起，只按需由顶栏按钮展开；手动开合在本会话内保留。 */
 export const DEFAULT_DRAWER_OPEN: Readonly<Record<RouteId, boolean>> = {
-  project: true,
+  project: false,
   pages: false,
   media: false,
   collections: false,
   import: false,
-  preview: true,
+  preview: false,
   settings: false,
 };
 

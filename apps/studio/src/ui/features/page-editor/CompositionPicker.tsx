@@ -19,9 +19,10 @@ export function CompositionPicker(props: {
   useEffect(() => {
     if (pending === null || dialog.current === null) return;
     const element = dialog.current;
-    element.showModal();
+    if (!element.open && typeof element.showModal === 'function') {
+      element.showModal();
+    }
     cancel.current?.focus();
-    return () => element.close();
   }, [pending]);
   return (
     <section aria-label={text.compositions} className="psb-composition-picker">

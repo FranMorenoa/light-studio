@@ -1,14 +1,14 @@
 /**
- * 导航与动线白板页（Stage U4，路由 `#/pages?view=board` 与 `#/navigation`）：
- * 委托 `FlowWhiteboard` 渲染交互式站点动线画布（真实出边、多链接圆点、全图 BFS 孤岛排查、
- * 本地坐标缓存、顶栏 Portal 投影、全站页脚、新建页面与只读锁保护）。
+ * 导航与动线白板页（1:1 原型 `#ed-board-view` 路由宿主 `#/pages?view=board` 与 `#/navigation`）：
+ * 委托 `FlowWhiteboard` 渲染共享全屏顶栏的交互式站点动线画布（真实出边、多链接圆点、
+ * 全图 BFS 孤岛排查、缩放与适应视口、全站页脚、新建页面、卡片操作与只读锁保护）。
  */
 import type { ReactElement } from 'react';
 
 import type { StudioClient } from '../data/client.js';
 import type { LockSnapshotView, PageSummaryView, WorkSummaryView } from '../data/types.js';
-import type { NavigationSourceEntry } from '../features/navigation/navigation-model.js';
 import { FlowWhiteboard } from '../features/navigation/FlowWhiteboard.js';
+import type { NavigationSourceEntry } from '../features/navigation/navigation-model.js';
 import type { PageOutgoingLink } from './pages-page-model.js';
 
 export interface NavigationPageProps {
@@ -29,7 +29,7 @@ export interface NavigationPageProps {
 
 export function NavigationPage(props: NavigationPageProps): ReactElement {
   return (
-    <div data-psb="navigation-page">
+    <div className="psb-navigation-page" data-psb="navigation-page">
       <FlowWhiteboard
         addresses={props.addresses}
         client={props.client}

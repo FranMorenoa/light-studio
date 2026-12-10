@@ -51,6 +51,10 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   const [state, setState] = useState<SeriesEditorViewState>({ status: 'loading' });
   const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
   const [sourceLocale, setSourceLocale] = useState('zh-CN');
+  const [locales, setLocales] = useState<readonly string[]>(['zh-CN']);
+  const [activeLocale, setActiveLocale] = useState('zh-CN');
+  const [rescanningExif, setRescanningExif] = useState(false);
+  const [rescanExifMessage, setRescanExifMessage] = useState<string | null>(null);
   const [pendingHash, setPendingHash] = useState<string | null>(null);
   const leaveTargetRef = useRef<string | null>(null);
 
@@ -87,6 +91,11 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         return;
       }
       setSourceLocale(result.value.project.site.sourceLocale);
+      const nextLocales = result.value.project.site.locales ?? [
+        result.value.project.site.sourceLocale,
+      ];
+      setLocales(nextLocales);
+      setActiveLocale(result.value.project.site.sourceLocale);
       setStateAssets(result.value.assets ?? []);
     });
     return () => {
@@ -146,9 +155,9 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
     (value: string): void =>
       patchReady((current) => ({
         ...current,
-        draft: setSeriesText(current.draft, sourceLocale, value),
+        draft: setSeriesText(current.draft, activeLocale, value),
       })),
-    [patchReady, sourceLocale],
+    [activeLocale, patchReady],
   );
 
   const onBodyChange = useCallback(
@@ -342,6 +351,31 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       assets={mergedAssets}
       availableAssets={stateAssets.length > 0 ? stateAssets : props.assets}
       sourceLocale={sourceLocale}
+      locales={locales}
+      activeLocale={activeLocale}
+      onLocaleChange={setActiveLocale}
+      onRescanExif={() => {
+        if (readOnly || rescanningExif) {
+          return;
+        }
+        setRescanningExif(true);
+        setRescanExifMessage(null);
+        void client.rescanAssetsExif().then(async (res) => {
+          setRescanningExif(false);
+          if (res.ok) {
+            setRescanExifMessage(`已刷新拍摄参数（更新 ${res.value.updated} 项）`);
+            const stateRes = await client.state();
+            if (stateRes.ok) {
+              setStateAssets(stateRes.value.assets ?? []);
+            }
+            props.onSaved?.();
+          } else {
+            setRescanExifMessage('刷新拍摄参数失败，请稍后再试');
+          }
+        });
+      }}
+      rescanningExif={rescanningExif}
+      rescanExifMessage={rescanExifMessage}
       leaveOpen={pendingHash !== null}
       readOnly={readOnly}
       onAddMembers={onAddMembers}

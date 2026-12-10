@@ -1,0 +1,373 @@
+/**
+ * 动线白板页面节点卡片（1:1 原型 `.board-card`）：
+ * - 头部：首页标识图标 + 标题 + 更多操作菜单（进入编辑 / 导航开关 / 复制 / 设为首页 / 删除）；
+ * - 信息带：页面地址 + 导航进出状态文字（不使用彩色状态胶囊）；
+ * - 主体：页面出边（带 `.anchor-dot` 起点圆点）、作品/外链/页内锚点文本行、追加连线圆点；
+ * - 底部：孤岛「放入顶栏」或出入计数 + 一键「编辑此页」。
+ */
+import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
+import { Menu } from '@psb/ui-kit';
+
+import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { pageEditorHash } from '../../app/router.js';
+import type { PageSummaryView } from '../../data/types.js';
+import { canOfferDeletePage, canOfferSetHome } from '../../routes/pages-page-model.js';
+import type {
+  BoardCardRect,
+  BoardSourceSlotSpec,
+  PageOutgoingLink,
+} from '../../routes/pages-page-model.js';
+import { boardText, formatBoardMsg } from '../page-editor/board-messages.js';
+
+export interface BoardCardProps {
+  readonly page: PageSummaryView;
+  readonly allPages: readonly PageSummaryView[];
+  readonly rect: BoardCardRect;
+  readonly address: string;
+  readonly isHome: boolean;
+  readonly inNav: boolean;
+  readonly isOrphan: boolean;
+  readonly isOrphanFocused: boolean;
+  readonly isConnectSource: boolean;
+  readonly isConnectCandidate: boolean;
+  readonly activeSlotKey: string | null;
+  readonly incomingCount: number;
+  readonly outgoing: readonly PageOutgoingLink[];
+  readonly pageEdges: readonly PageOutgoingLink[];
+  readonly nonPageLinks: readonly PageOutgoingLink[];
+  readonly readOnly: boolean;
+  readonly busy: boolean;
+  readonly registerCardEl: (el: HTMLElement | null) => void;
+  readonly onStartCardDrag: (event: ReactPointerEvent<HTMLElement>) => void;
+  readonly onCompleteConnect: (pageId: string) => void;
+  readonly onSelfLinkAttempt: () => void;
+  readonly onStartDot: (
+    event: ReactPointerEvent<HTMLButtonElement>,
+    slotKey: string,
+    sourceSlot?: BoardSourceSlotSpec,
+  ) => void;
+  readonly onPutInNav: (page: PageSummaryView, putIn: boolean) => void;
+  readonly onDuplicate: (page: PageSummaryView) => void;
+  readonly onRequestSetHome: (page: PageSummaryView) => void;
+  readonly onRequestDelete: (page: PageSummaryView) => void;
+}
+
+export function BoardCard({
+  page,
+  allPages,
+  rect,
+  address,
+  isHome,
+  inNav,
+  isOrphan,
+  isOrphanFocused,
+  isConnectSource,
+  isConnectCandidate,
+  activeSlotKey,
+  incomingCount,
+  outgoing,
+  pageEdges,
+  nonPageLinks,
+  readOnly,
+  busy,
+  registerCardEl,
+  onStartCardDrag,
+  onCompleteConnect,
+  onSelfLinkAttempt,
+  onStartDot,
+  onPutInNav,
+  onDuplicate,
+  onRequestSetHome,
+  onRequestDelete,
+}: BoardCardProps): ReactElement {
+  const bt = boardText();
+  const text = messages.pages;
+  const isEn = uiLanguage() === 'en';
+  const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
+  const canToggleNav = page.kind !== 'home' && page.kind !== 'detail-preset';
+  const canSetHome = canOfferSetHome(page, allPages);
+  const canDelete = canOfferDeletePage(page);
+
+  const slugText = page.kind === 'home' ? '/' : address !== '' ? `/${address}` : '—';
+  const statusTagText = isOrphan
+    ? bt.boardOrphanBadge
+    : isHome
+      ? bt.homeTag
+      : inNav
+        ? text.inNavigation
+        : bt.sectionInnerPages;
+  const flowSummary = isEn
+    ? `In ${incomingCount} · Out ${outgoing.length}`
+    : `进 ${incomingCount} · 出 ${outgoing.length}`;
+
+  return (
+    <article
+      ref={(node) => {
+        registerCardEl(node);
+      }}
+      className={[
+        'board-card',
+        isHome ? 'is-home' : '',
+        isOrphan ? 'is-orphan' : '',
+        isOrphanFocused ? 'is-orphan-focus' : '',
+        page.withdrawn ? 'is-withdrawn' : '',
+        isConnectSource ? 'is-connect-source' : '',
+        isConnectCandidate ? 'is-link-target' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      data-board-card-id={page.id}
+      data-psb="board-card"
+      onClick={(event) => {
+        if (isConnectCandidate) {
+          event.stopPropagation();
+          onCompleteConnect(page.id);
+          return;
+        }
+        if (isConnectSource) {
+          const target = event.target as HTMLElement;
+          if (!target.closest('button, a, .anchor-dot')) {
+            event.stopPropagation();
+            onSelfLinkAttempt();
+          }
+        }
+      }}
+      onDoubleClick={(event) => {
+        if (isConnectCandidate || isConnectSource) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('button, a, [role="menuitem"]')) return;
+        if (typeof window !== 'undefined') {
+          window.location.hash = pageEditorHash(page.id);
+        }
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || isConnectCandidate) return;
+        const target = event.target as HTMLElement;
+        if (target.closest('button, a, .anchor-dot, [role="menuitem"]')) return;
+        onStartCardDrag(event);
+      }}
+      style={{ left: `${rect.x}px`, top: `${rect.y}px` }}
+    >
+      <header className="board-card-head">
+        <div className="board-card-head-left">
+          {isHome ? (
+            <span aria-label={bt.homeTag} className="board-home-icon" title={bt.homeTag}>
+              <svg
+                aria-hidden="true"
+                fill="none"
+                height="13"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                viewBox="0 0 16 16"
+                width="13"
+              >
+                <path d="M2.5 7.5 8 3l5.5 4.5V13a1 1 0 0 1-1 1h-3v-3.5h-3V14h-3a1 1 0 0 1-1-1z" />
+              </svg>
+            </span>
+          ) : null}
+          <strong className="board-card-title" title={page.title}>
+            {page.title}
+          </strong>
+        </div>
+
+        <Menu.Root>
+          <Menu.Trigger
+            aria-label={interpolate(text.menuAria, { title: page.title })}
+            className="icon-btn icon-btn-sm board-card-more-btn"
+            data-psb="board-card-menu"
+            onClick={(event) => event.stopPropagation()}
+            onPointerDown={(event) => event.stopPropagation()}
+            title={text.menuSummary}
+          >
+            <svg aria-hidden="true" fill="currentColor" height="14" viewBox="0 0 16 16" width="14">
+              <circle cx="3.5" cy="8" r="1.2" />
+              <circle cx="8" cy="8" r="1.2" />
+              <circle cx="12.5" cy="8" r="1.2" />
+            </svg>
+          </Menu.Trigger>
+          <Menu.Portal className="psb-dialog-portal">
+            <Menu.Positioner
+              align="end"
+              className="psb-row-menu-positioner"
+              side="bottom"
+              sideOffset={4}
+            >
+              <Menu.Popup className="psb-row-menu-list">
+                <Menu.LinkItem className="psb-row-menu-item" href={pageEditorHash(page.id)}>
+                  {bt.boardEditPageBtn}
+                </Menu.LinkItem>
+                {canToggleNav ? (
+                  <Menu.Item
+                    className="psb-row-menu-item"
+                    data-psb="board-card-toggle-nav"
+                    disabled={readOnly || busy}
+                    onClick={() => onPutInNav(page, !inNav)}
+                  >
+                    {inNav ? bt.removeFromNav : bt.addToNav}
+                  </Menu.Item>
+                ) : null}
+                {canDuplicate ? (
+                  <Menu.Item
+                    className="psb-row-menu-item"
+                    data-psb="board-card-duplicate"
+                    disabled={readOnly || busy}
+                    onClick={() => onDuplicate(page)}
+                  >
+                    {text.duplicate}
+                  </Menu.Item>
+                ) : null}
+                {canSetHome ? (
+                  <Menu.Item
+                    className="psb-row-menu-item"
+                    data-psb="board-card-set-home"
+                    disabled={readOnly || busy}
+                    onClick={() => onRequestSetHome(page)}
+                  >
+                    {bt.setHomeAction}
+                  </Menu.Item>
+                ) : null}
+                {canDelete ? (
+                  <Menu.Item
+                    className="psb-row-menu-item psb-row-menu-item--danger"
+                    data-psb="board-card-delete"
+                    disabled={readOnly || busy}
+                    onClick={() => onRequestDelete(page)}
+                  >
+                    {bt.deletePageAction}
+                  </Menu.Item>
+                ) : null}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </header>
+
+      <div className="board-card-meta">
+        <span className="board-card-slug" title={slugText}>
+          {slugText}
+          {page.withdrawn ? ` · ${text.withdrawn}` : ''}
+        </span>
+        <span
+          className={
+            isOrphan
+              ? 'board-orphan-note'
+              : isHome
+                ? 'board-meta-tag is-home'
+                : inNav
+                  ? 'board-meta-tag is-nav'
+                  : 'board-meta-tag'
+          }
+        >
+          {statusTagText}
+        </span>
+      </div>
+
+      <div className="board-card-body">
+        {pageEdges.length === 0 && nonPageLinks.length === 0 ? (
+          <p className="board-card-empty">{bt.boardNoOutgoing}</p>
+        ) : (
+          <>
+            {pageEdges.map((link, idx) => {
+              const slotKey = `slot:${page.id}:${idx}:${link.blockInstanceId ?? ''}:${link.slotName ?? ''}`;
+              return (
+                <div className="board-blk-row" key={`page-out-${idx}-${link.slotName ?? 'b'}`}>
+                  <span className="board-blk-label" title={`${link.sourceLabel} → ${link.label}`}>
+                    <span className="board-blk-source">{link.sourceLabel}</span>
+                    <span className="board-blk-arrow"> → {link.label}</span>
+                  </span>
+                  {readOnly || page.withdrawn ? null : (
+                    <button
+                      aria-label={`${bt.boardOutgoingTitle} ${link.sourceLabel}`}
+                      className={`anchor-dot${activeSlotKey === slotKey ? ' is-active' : ''}`}
+                      data-psb="board-anchor-dot"
+                      data-slot-origin={link.linkOrigin ?? 'blockLink'}
+                      onPointerDown={(event) =>
+                        onStartDot(event, slotKey, {
+                          ...(link.blockInstanceId === undefined
+                            ? {}
+                            : { blockInstanceId: link.blockInstanceId }),
+                          ...(link.linkOrigin === 'blockLink' || link.linkOrigin === 'links'
+                            ? { linkOrigin: link.linkOrigin }
+                            : {}),
+                          ...(link.slotName === undefined ? {} : { slotName: link.slotName }),
+                          ...(link.entryIndex === undefined ? {} : { entryIndex: link.entryIndex }),
+                        })
+                      }
+                      title={formatBoardMsg(bt.boardSlotSummary, { source: link.sourceLabel })}
+                      type="button"
+                    />
+                  )}
+                </div>
+              );
+            })}
+
+            {nonPageLinks.slice(0, 4).map((link, idx) => (
+              <div
+                className="board-blk-row is-non-page"
+                data-non-page-type={link.targetType}
+                key={`nonpage-${idx}-${link.targetId ?? link.url ?? idx}`}
+              >
+                <span className="board-blk-meta">
+                  {bt.boardNonPageLabels[link.targetType] ?? link.targetType}
+                </span>
+                <span className="board-blk-label" title={link.url ?? link.label}>
+                  {link.label}
+                </span>
+              </div>
+            ))}
+          </>
+        )}
+
+        {readOnly || page.withdrawn ? null : (
+          <div className="board-add-dot-row">
+            <span className="board-add-dot-label">{isEn ? 'Link to page' : '连向其他页面'}</span>
+            <button
+              aria-label={isEn ? `Link ${page.title} to a page` : `从「${page.title}」连出跳转`}
+              className={`anchor-dot is-add${activeSlotKey === `add:${page.id}` ? ' is-active' : ''}`}
+              data-psb="board-anchor-dot-add"
+              onPointerDown={(event) => onStartDot(event, `add:${page.id}`)}
+              title={isEn ? 'Drag or click a card to link' : '拖拽或点击连向目标页'}
+              type="button"
+            />
+          </div>
+        )}
+      </div>
+
+      <footer className="board-card-foot">
+        {isOrphan ? (
+          <button
+            className="btn btn-sm"
+            data-psb="board-put-in-nav"
+            disabled={readOnly || busy}
+            onClick={(event) => {
+              event.stopPropagation();
+              onPutInNav(page, true);
+            }}
+            type="button"
+          >
+            {bt.boardPutInNav}
+          </button>
+        ) : (
+          <span className="board-foot-flow">{flowSummary}</span>
+        )}
+        <a
+          className="btn btn-sm btn-with-icon board-card-edit-btn"
+          data-psb="board-card-edit"
+          href={pageEditorHash(page.id)}
+          onClick={(event) => event.stopPropagation()}
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            viewBox="0 0 16 16"
+          >
+            <path d="M11.3 2.7a1.5 1.5 0 0 1 2.1 2.1L5.5 12.7l-3 .8.8-3 8-7.8Z" />
+          </svg>
+          <span>{bt.boardEditPageBtn}</span>
+        </a>
+      </footer>
+    </article>
+  );
+}

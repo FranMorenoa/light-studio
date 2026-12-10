@@ -34,7 +34,7 @@ import type {
   WorkSummaryView,
 } from '../../data/types.js';
 import { buildToggledNavigation } from '../../routes/pages-page-model.js';
-import { PageEditorView, PreviewPane } from './PageEditorView.js';
+import { PageEditorView } from './PageEditorView.js';
 import { LegacyPageSummary } from './LegacyPageSummary.js';
 import { BlockEditorView } from './BlockEditorView.js';
 import { filterBlockCatalog } from './block-editor-model.js';
@@ -102,6 +102,8 @@ export interface PageEditorPageProps {
 type ReadyState = Extract<PageEditorViewState, { status: 'ready' }>;
 
 const NO_COLLECTIONS: readonly CollectionSummaryView[] = [];
+const MAX_UNDO_STEPS = 50;
+const TEXT_COALESCE_MS = 450;
 
 function sameSiteTheme(a: SiteThemeView | undefined, b: SiteThemeView | undefined): boolean {
   if (a === b) return true;
@@ -117,6 +119,11 @@ function sameSiteTheme(a: SiteThemeView | undefined, b: SiteThemeView | undefine
 export function PageEditorPage(props: PageEditorPageProps): ReactElement {
   const client = useStudioClient();
   const [state, setState] = useState<PageEditorViewState>({ status: 'loading' });
+  const [history, setHistory] = useState<{
+    readonly past: readonly PageDraft[];
+    readonly future: readonly PageDraft[];
+  }>({ past: [], future: [] });
+  const lastTextEditAtRef = useRef(0);
   const [loadedSiteTheme, setLoadedSiteTheme] = useState<SiteThemeView | undefined>(undefined);
   const [savedSiteThemeOverride, setSavedSiteThemeOverride] = useState<SiteThemeView | undefined>(
     undefined,
@@ -342,6 +349,8 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         initialLoadedLayoutRef.current = saved.layout;
         initialDigestsLoadedRef.current = result.value.fallbackDigests !== undefined;
         setFallbackDigests(result.value.fallbackDigests ?? {});
+        lastTextEditAtRef.current = 0;
+        setHistory({ past: [], future: [] });
         setState({
           status: 'ready',
           draft: saved,
@@ -419,17 +428,91 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
       patchReady((current) => ({ ...current, draft: { ...current.draft, intro } })),
     [patchReady],
   );
+  const applyDraftWithHistory = useCallback(
+    (nextDraft: PageDraft): void => {
+      if (state.status !== 'ready' || nextDraft === state.draft) {
+        return;
+      }
+      const prevDraft = state.draft;
+      const isTextOnlyChange =
+        prevDraft.layout === nextDraft.layout &&
+        prevDraft.withdrawn === nextDraft.withdrawn &&
+        prevDraft.modules === nextDraft.modules &&
+        (prevDraft.title !== nextDraft.title ||
+          prevDraft.intro !== nextDraft.intro ||
+          prevDraft.introLocales !== nextDraft.introLocales);
+      const now = Date.now();
+      const coalesce =
+        isTextOnlyChange &&
+        history.past.length > 0 &&
+        now - lastTextEditAtRef.current < TEXT_COALESCE_MS;
+      lastTextEditAtRef.current = isTextOnlyChange ? now : 0;
+      if (!coalesce) {
+        setHistory((current) => ({
+          past: [...current.past.slice(-(MAX_UNDO_STEPS - 1)), prevDraft],
+          future: [],
+        }));
+      } else {
+        setHistory((current) =>
+          current.future.length === 0 ? current : { ...current, future: [] },
+        );
+      }
+      setState((current) =>
+        current.status === 'ready' ? { ...current, draft: nextDraft } : current,
+      );
+    },
+    [history.past.length, state],
+  );
+
+  const canUndo = state.status === 'ready' && history.past.length > 0;
+  const canRedo = state.status === 'ready' && history.future.length > 0;
+
+  const undoDraft = useCallback((): void => {
+    if (state.status !== 'ready' || history.past.length === 0) {
+      return;
+    }
+    const previous = history.past[history.past.length - 1];
+    if (previous === undefined) {
+      return;
+    }
+    const currentDraft = state.draft;
+    lastTextEditAtRef.current = 0;
+    setHistory((current) => ({
+      past: current.past.slice(0, -1),
+      future: [currentDraft, ...current.future.slice(0, MAX_UNDO_STEPS - 1)],
+    }));
+    setState((current) => (current.status === 'ready' ? { ...current, draft: previous } : current));
+  }, [history.past, state]);
+
+  const redoDraft = useCallback((): void => {
+    if (state.status !== 'ready' || history.future.length === 0) {
+      return;
+    }
+    const next = history.future[0];
+    if (next === undefined) {
+      return;
+    }
+    const currentDraft = state.draft;
+    lastTextEditAtRef.current = 0;
+    setHistory((current) => ({
+      past: [...current.past.slice(-(MAX_UNDO_STEPS - 1)), currentDraft],
+      future: current.future.slice(1),
+    }));
+    setState((current) => (current.status === 'ready' ? { ...current, draft: next } : current));
+  }, [history.future, state]);
+
   // S9 多语言填充：非源语言的 intro 键逐语言改（源语言那条走 onIntroChange）。
   const onIntroLocaleChange = useCallback(
-    (locale: string, text: string): void =>
-      patchReady((current) => ({
-        ...current,
-        draft: {
-          ...current.draft,
-          introLocales: { ...current.draft.introLocales, [locale]: text },
-        },
-      })),
-    [patchReady],
+    (locale: string, text: string): void => {
+      if (state.status !== 'ready') {
+        return;
+      }
+      applyDraftWithHistory({
+        ...state.draft,
+        introLocales: { ...state.draft.introLocales, [locale]: text },
+      });
+    },
+    [applyDraftWithHistory, state],
   );
   const onWithdrawnChange = useCallback(
     (withdrawn: boolean): void =>
@@ -585,6 +668,20 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
     },
     [client, onSaved, props.pageId],
   );
+
+  const onDuplicatePage = useCallback(async (): Promise<{
+    readonly ok: boolean;
+    readonly id?: string;
+    readonly errorKind?: ErrorKind;
+  }> => {
+    const res = await client.duplicatePage(props.pageId);
+    if (res.ok) {
+      await refreshProjectMeta();
+      onSaved?.();
+      return { ok: true, id: res.value.id };
+    }
+    return { ok: false, errorKind: res.errorKind };
+  }, [client, onSaved, props.pageId, refreshProjectMeta]);
 
   const pageReadOnly = projectMeta.lock !== null;
 
@@ -746,9 +843,28 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
         onPageStructureChange={onPageStructureChange}
         onPageAddressSave={onPageAddressSave}
         building={building.status === 'running'}
-        onDraftChange={(draft) => patchReady((current) => ({ ...current, draft }))}
-        onSave={onSave}
+        {...(building.status === 'failed' ? { buildFailed: true } : {})}
+        onDraftChange={applyDraftWithHistory}
+        onSave={() => {
+          lastTextEditAtRef.current = 0;
+          onSave();
+        }}
         onBuild={startAutoBuild}
+        {...(preview === undefined ? {} : { previewState: preview })}
+        previewLocale={previewLocale}
+        onPreviewLocaleChange={setPreviewLocale}
+        previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
+        onOpenPreviewWindow={(url) => {
+          if (typeof window !== 'undefined') {
+            window.open(url, '_blank', 'noopener');
+          }
+        }}
+        {...(props.styleFamily === undefined ? {} : { styleFamily: props.styleFamily })}
+        onDuplicatePage={onDuplicatePage}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undoDraft}
+        onRedo={redoDraft}
         onPagesUpdated={() => {
           void refreshProjectMeta();
           props.onSaved?.();
@@ -817,23 +933,6 @@ export function PageEditorPage(props: PageEditorPageProps): ReactElement {
           if (recipes.ok) setCatalog((current) => ({ ...current, compositions: recipes.value }));
           return true;
         }}
-        preview={
-          <PreviewPane
-            preview={preview}
-            locales={props.locales ?? [props.sourceLocale]}
-            previewLocale={previewLocale}
-            onPreviewLocaleChange={setPreviewLocale}
-            previewAddress={props.addresses?.[previewLocale]?.[props.pageId] ?? ''}
-            sourceLocale={props.sourceLocale}
-            dirty={
-              isPageDirty(state.draft, state.saved) ||
-              !sameSiteTheme(siteThemeDraft, siteThemeSaved)
-            }
-            building={building.status === 'running'}
-            buildFailed={building.status === 'failed'}
-            onRefresh={startAutoBuild}
-          />
-        }
       />
     );
   }

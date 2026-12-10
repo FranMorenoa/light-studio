@@ -32,7 +32,7 @@ export function DiagnosticsPanel(props: DiagnosticsPanelProps): ReactElement {
     >
       <div>
         <button
-          className="psb-button psb-button--secondary"
+          className="btn btn-primary"
           data-psb="run-check"
           disabled={props.checking}
           onClick={props.onRunCheck}
@@ -116,22 +116,59 @@ export function DiagnosticsTrigger(props: DiagnosticsTriggerProps): ReactElement
     counts[item.severity] += 1;
   }
   const total = props.items.length;
-  const className = variant === 'topbar' ? 'psb-topbar-check-pill' : 'psb-status-button';
+  if (variant === 'topbar') {
+    const dotTone =
+      summary.tone === 'success'
+        ? 'ok'
+        : summary.tone === 'warning'
+          ? 'warn'
+          : summary.tone === 'danger'
+            ? 'danger'
+            : 'neutral';
+    return (
+      <button
+        aria-controls={DIAGNOSTICS_DRAWER_ID}
+        aria-expanded={props.open}
+        aria-label={summary.label}
+        className="psb-topbar-icon-btn icon-btn psb-topbar-check-btn"
+        data-check-state={summary.state}
+        data-psb="drawer-trigger"
+        data-tone={summary.tone}
+        onClick={props.onToggle}
+        title={summary.label}
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="15"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          viewBox="0 0 16 16"
+          width="15"
+        >
+          <path d="M8 1.5 3 3.5v4.2c0 3.2 2.1 5.6 5 6.8 2.9-1.2 5-3.6 5-6.8V3.5L8 1.5Z" />
+          <path d="m6 8.2 1.4 1.4 2.8-3" />
+        </svg>
+        <span aria-hidden="true" className="status-dot psb-topbar-check-dot" data-tone={dotTone} />
+        <span className="psb-sr-only">{summary.label}</span>
+      </button>
+    );
+  }
 
   return (
     <button
       aria-controls={DIAGNOSTICS_DRAWER_ID}
       aria-expanded={props.open}
-      className={className}
+      className="psb-status-button"
       data-check-state={summary.state}
       data-psb="drawer-trigger"
       data-tone={summary.tone}
       onClick={props.onToggle}
       type="button"
     >
-      {variant === 'topbar' ? <span aria-hidden="true" className="psb-topbar-check-dot" /> : null}
       <span>{summary.label}</span>
-      {variant === 'sidebar' && total > 0 ? (
+      {total > 0 ? (
         <span aria-hidden="true" className="psb-status-dots">
           {SEVERITIES.filter((severity) => counts[severity] > 0).map((severity) => (
             <span className="psb-status-dot" data-severity={severity} key={severity} />

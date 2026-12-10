@@ -35,7 +35,6 @@ import {
 import {
   BEFORE_ROUTE_CHANGE,
   mediaRouteHash,
-  pagesBoardHash,
   readCurrentRoute,
   routeToHash,
   workEditorHash,
@@ -67,11 +66,11 @@ import type {
 import { CollectionsPage } from '../features/collections/CollectionsPage.js';
 import { ImportPage } from '../features/import/ImportPage.js';
 import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
+import { TopbarPortal } from '../features/page-editor/TopbarPortal.js';
 import { SeriesEditorPage } from '../features/series-editor/SeriesEditorPage.js';
 import { WorkEditorPage } from '../features/work-editor/WorkEditorPage.js';
 import { MediaHostPage } from '../routes/MediaHostPage.js';
 import { NavigationPage } from '../routes/NavigationPage.js';
-import { PagesPage } from '../routes/PagesPage.js';
 import { PreviewPage } from '../routes/PreviewPage.js';
 import { ProjectOverviewPage } from '../routes/ProjectOverviewPage.js';
 import type { TimelineBlock } from '../routes/ProjectOverviewPage.js';
@@ -693,20 +692,6 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       : messages.topbar.siteFallback;
 
   const secondaryContext = useMemo(() => {
-    if (route.page === 'pages' && route.pageId !== null) {
-      const pageTitle =
-        snapshot.status === 'ready'
-          ? (snapshot.data.pages ?? []).find((item) => item.id === route.pageId)?.title
-          : undefined;
-      return {
-        backLabel: messages.topbar.backToPages,
-        backHash: routeToHash('pages'),
-        title:
-          pageTitle !== undefined && pageTitle.trim().length > 0
-            ? pageTitle
-            : messages.topbar.untitledPage,
-      };
-    }
     if (route.page === 'media' && route.workId !== null) {
       const workTitle =
         snapshot.status === 'ready'
@@ -726,6 +711,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
   const isServerMode = authBoot.runtimeMode === 'server';
   const isDesktop = !isServerMode && desktopBridge() !== undefined;
+  const isEditorRoute = route.page === 'pages';
   const showAuthGate =
     authBoot.status === 'ready' &&
     authBoot.authMode === 'server-session' &&
@@ -763,6 +749,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
               ) : (
                 <AppShell
                   desktopShell={isDesktop}
+                  editorMode={isEditorRoute}
+                  flush
+                  overlayDrawer
                   sidebarCollapsed={sidebarCollapsed}
                   skipLabel={messages.app.skipToMain}
                   topbar={
@@ -771,136 +760,140 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                         <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
                           PS
                         </span>
-                        <button
-                          aria-label={
-                            sidebarCollapsed
-                              ? messages.topbar.expandSidebar
-                              : messages.topbar.collapseSidebar
-                          }
-                          aria-pressed={sidebarCollapsed}
-                          className="psb-topbar-icon-btn"
-                          data-psb="sidebar-toggle"
-                          onClick={toggleSidebar}
-                          title={
-                            sidebarCollapsed
-                              ? messages.topbar.expandSidebar
-                              : messages.topbar.collapseSidebar
-                          }
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            fill="none"
-                            height="15"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            viewBox="0 0 16 16"
-                            width="15"
-                          >
-                            <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
-                            <path d="M6 2.5v11" />
-                          </svg>
-                        </button>
-                        {isServerMode ? (
-                          <span className="psb-topbar-site-label" data-psb="topbar-site-label">
-                            <span className="psb-topbar-site-name">{siteTitle}</span>
-                          </span>
-                        ) : (
-                          <Menu.Root
-                            onOpenChange={(open) => {
-                              if (open) {
-                                loadRecentProjects();
+                        {isEditorRoute ? null : (
+                          <>
+                            <button
+                              aria-label={
+                                sidebarCollapsed
+                                  ? messages.topbar.expandSidebar
+                                  : messages.topbar.collapseSidebar
                               }
-                            }}
-                          >
-                            <Menu.Trigger
-                              aria-label={messages.topbar.siteMenuLabel}
-                              className="psb-topbar-site-trigger"
-                              data-psb="topbar-site-trigger"
+                              aria-pressed={sidebarCollapsed}
+                              className="psb-topbar-icon-btn icon-btn"
+                              data-psb="sidebar-toggle"
+                              onClick={toggleSidebar}
+                              title={
+                                sidebarCollapsed
+                                  ? messages.topbar.expandSidebar
+                                  : messages.topbar.collapseSidebar
+                              }
+                              type="button"
                             >
-                              <span className="psb-topbar-site-name">{siteTitle}</span>
                               <svg
                                 aria-hidden="true"
                                 fill="none"
-                                height="12"
+                                height="15"
                                 stroke="currentColor"
-                                strokeWidth="1.6"
+                                strokeWidth="1.5"
                                 viewBox="0 0 16 16"
-                                width="12"
+                                width="15"
                               >
-                                <path d="m4 6 4 4 4-4" />
+                                <rect x="2" y="2.5" width="12" height="11" rx="1.6" />
+                                <path d="M6 2.5v11" />
                               </svg>
-                            </Menu.Trigger>
-                            <Menu.Portal className="psb-dialog-portal">
-                              <Menu.Positioner
-                                align="start"
-                                className="psb-row-menu-positioner"
-                                sideOffset={6}
+                            </button>
+                            {isServerMode ? (
+                              <span className="psb-topbar-site-label" data-psb="topbar-site-label">
+                                <span className="psb-topbar-site-name">{siteTitle}</span>
+                              </span>
+                            ) : (
+                              <Menu.Root
+                                onOpenChange={(open) => {
+                                  if (open) {
+                                    loadRecentProjects();
+                                  }
+                                }}
                               >
-                                <Menu.Popup
-                                  className="psb-row-menu-list psb-topbar-menu-popup"
-                                  data-psb="topbar-site-menu"
+                                <Menu.Trigger
+                                  aria-label={messages.topbar.siteMenuLabel}
+                                  className="psb-topbar-site-trigger"
+                                  data-psb="topbar-site-trigger"
                                 >
-                                  <div className="psb-topbar-menu-heading">
-                                    {messages.topbar.recentHeading}
-                                  </div>
-                                  {recentProjects.length === 0 ? (
-                                    <div className="psb-topbar-menu-heading">
-                                      {messages.topbar.recentEmpty}
-                                    </div>
-                                  ) : (
-                                    recentProjects.map((item) => (
+                                  <span className="psb-topbar-site-name">{siteTitle}</span>
+                                  <svg
+                                    aria-hidden="true"
+                                    fill="none"
+                                    height="12"
+                                    stroke="currentColor"
+                                    strokeWidth="1.6"
+                                    viewBox="0 0 16 16"
+                                    width="12"
+                                  >
+                                    <path d="m4 6 4 4 4-4" />
+                                  </svg>
+                                </Menu.Trigger>
+                                <Menu.Portal className="psb-dialog-portal">
+                                  <Menu.Positioner
+                                    align="start"
+                                    className="psb-row-menu-positioner"
+                                    sideOffset={6}
+                                  >
+                                    <Menu.Popup
+                                      className="psb-row-menu-list psb-topbar-menu-popup"
+                                      data-psb="topbar-site-menu"
+                                    >
+                                      <div className="psb-topbar-menu-heading">
+                                        {messages.topbar.recentHeading}
+                                      </div>
+                                      {recentProjects.length === 0 ? (
+                                        <div className="psb-topbar-menu-heading">
+                                          {messages.topbar.recentEmpty}
+                                        </div>
+                                      ) : (
+                                        recentProjects.map((item) => (
+                                          <Menu.Item
+                                            className="psb-row-menu-item psb-topbar-menu-recent"
+                                            data-psb="topbar-recent-item"
+                                            key={item.root}
+                                            onClick={() => {
+                                              handleSwitchProject(item.root);
+                                            }}
+                                          >
+                                            <span className="psb-topbar-menu-recent-name">
+                                              {item.name}
+                                            </span>
+                                            <span className="psb-topbar-menu-recent-path">
+                                              {item.root}
+                                            </span>
+                                          </Menu.Item>
+                                        ))
+                                      )}
+                                      <div className="psb-topbar-menu-sep" role="separator" />
                                       <Menu.Item
-                                        className="psb-row-menu-item psb-topbar-menu-recent"
-                                        data-psb="topbar-recent-item"
-                                        key={item.root}
-                                        onClick={() => {
-                                          handleSwitchProject(item.root);
-                                        }}
+                                        className="psb-row-menu-item"
+                                        data-psb="topbar-open-site"
+                                        disabled={!isDesktop}
+                                        onClick={handleOpenOtherSite}
                                       >
-                                        <span className="psb-topbar-menu-recent-name">
-                                          {item.name}
-                                        </span>
-                                        <span className="psb-topbar-menu-recent-path">
-                                          {item.root}
-                                        </span>
+                                        {messages.topbar.openOtherSite}
                                       </Menu.Item>
-                                    ))
-                                  )}
-                                  <div className="psb-topbar-menu-sep" role="separator" />
-                                  <Menu.Item
-                                    className="psb-row-menu-item"
-                                    data-psb="topbar-open-site"
-                                    disabled={!isDesktop}
-                                    onClick={handleOpenOtherSite}
-                                  >
-                                    {messages.topbar.openOtherSite}
-                                  </Menu.Item>
-                                  <Menu.Item
-                                    className="psb-row-menu-item"
-                                    data-psb="topbar-new-site"
-                                    disabled={!isDesktop}
-                                    onClick={handleNewSite}
-                                  >
-                                    {messages.topbar.newSite}
-                                  </Menu.Item>
-                                  <Menu.Item
-                                    className="psb-row-menu-item"
-                                    data-psb="topbar-reveal-site"
-                                    disabled={!isDesktop}
-                                    onClick={handleRevealSiteDir}
-                                  >
-                                    {messages.topbar.revealSiteDir}
-                                  </Menu.Item>
-                                  {siteMenuNote === null ? null : (
-                                    <div className="psb-topbar-menu-heading" role="status">
-                                      {siteMenuNote}
-                                    </div>
-                                  )}
-                                </Menu.Popup>
-                              </Menu.Positioner>
-                            </Menu.Portal>
-                          </Menu.Root>
+                                      <Menu.Item
+                                        className="psb-row-menu-item"
+                                        data-psb="topbar-new-site"
+                                        disabled={!isDesktop}
+                                        onClick={handleNewSite}
+                                      >
+                                        {messages.topbar.newSite}
+                                      </Menu.Item>
+                                      <Menu.Item
+                                        className="psb-row-menu-item"
+                                        data-psb="topbar-reveal-site"
+                                        disabled={!isDesktop}
+                                        onClick={handleRevealSiteDir}
+                                      >
+                                        {messages.topbar.revealSiteDir}
+                                      </Menu.Item>
+                                      {siteMenuNote === null ? null : (
+                                        <div className="psb-topbar-menu-heading" role="status">
+                                          {siteMenuNote}
+                                        </div>
+                                      )}
+                                    </Menu.Popup>
+                                  </Menu.Positioner>
+                                </Menu.Portal>
+                              </Menu.Root>
+                            )}
+                          </>
                         )}
 
                         {secondaryContext === null ? null : (
@@ -939,49 +932,17 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
                       <div className="psb-topbar-center">
                         <div className="psb-topbar-slot" id="psb-topbar-center-slot" />
-                        {route.page === 'pages' && route.pageId === null ? (
-                          <div
-                            aria-label={messages.topbar.pagesViewLabel}
-                            className="psb-topbar-mode-tabs"
-                            data-psb="pages-view-tabs"
-                            role="tablist"
-                          >
-                            <button
-                              aria-selected={route.pageView !== 'board'}
-                              className="psb-topbar-mode-tab"
-                              data-psb="pages-view-edit"
-                              onClick={() => {
-                                navigateHash(routeToHash('pages'));
-                              }}
-                              role="tab"
-                              type="button"
-                            >
-                              {messages.topbar.pagesViewEdit}
-                            </button>
-                            <button
-                              aria-selected={route.pageView === 'board'}
-                              className="psb-topbar-mode-tab"
-                              data-psb="pages-view-board"
-                              onClick={() => {
-                                navigateHash(pagesBoardHash());
-                              }}
-                              role="tab"
-                              type="button"
-                            >
-                              {messages.topbar.pagesViewBoard}
-                            </button>
-                          </div>
-                        ) : null}
                       </div>
 
                       <div className="psb-topbar-right">
+                        <div className="psb-topbar-slot" id="psb-topbar-right-save-slot" />
                         <button
                           aria-label={
                             theme === 'dark'
                               ? messages.topbar.themeToLight
                               : messages.topbar.themeToDark
                           }
-                          className="psb-topbar-icon-btn"
+                          className="psb-topbar-icon-btn icon-btn"
                           data-psb="theme-toggle"
                           data-theme-mode={theme}
                           onClick={toggleTheme}
@@ -1030,7 +991,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                         />
                         <button
                           aria-label={messages.topbar.previewShortcut}
-                          className="psb-topbar-icon-btn"
+                          className="psb-topbar-icon-btn icon-btn"
                           data-psb="topbar-preview"
                           onClick={() => {
                             navigateHash(routeToHash('preview'));
@@ -1055,7 +1016,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                         {isServerMode && authBoot.authenticated ? (
                           <button
                             aria-label={messages.topbar.logout}
-                            className="psb-topbar-icon-btn"
+                            className="psb-topbar-icon-btn icon-btn"
                             data-psb="topbar-logout"
                             onClick={() => {
                               void handleLogout();
@@ -1297,28 +1258,12 @@ function MainArea(props: {
           />
         </>
       );
-    case 'pages':
-      return (
-        <>
-          {banner}
-          {problemsBanner}
-          {props.route.pageId !== null ? (
-            <PageEditorPage
-              key={props.route.pageId}
-              pageId={props.route.pageId}
-              {...(data.project.site.styleFamily == null
-                ? {}
-                : { styleFamily: data.project.site.styleFamily })}
-              sourceLocale={data.project.site.sourceLocale}
-              locales={data.project.site.locales}
-              addresses={data.project.addresses}
-              pages={data.pages ?? []}
-              collections={data.collections ?? []}
-              works={data.works ?? []}
-              assets={data.assets ?? []}
-              onSaved={props.onWorkSaved}
-            />
-          ) : props.route.pageView === 'board' ? (
+    case 'pages': {
+      if (props.route.pageView === 'board') {
+        return (
+          <>
+            {banner}
+            {problemsBanner}
             <NavigationPage
               client={props.client}
               navigation={data.project.navigation}
@@ -1327,21 +1272,82 @@ function MainArea(props: {
               locales={data.project.site.locales}
               sourceLocale={data.project.site.sourceLocale}
               locale={props.previewLocale}
+              works={data.works ?? []}
+              lock={data.lock}
               onSaved={props.onWorkSaved}
             />
+          </>
+        );
+      }
+      const pages = data.pages ?? [];
+      const lastValidId =
+        props.lastPageView !== null && pages.some((item) => item.id === props.lastPageView?.id)
+          ? props.lastPageView.id
+          : null;
+      const fallbackPage =
+        pages.find((item) => item.kind === 'home') ??
+        pages.find((item) => item.kind !== 'detail-preset') ??
+        pages[0] ??
+        null;
+      const targetPageId =
+        props.route.pageId ?? lastValidId ?? (fallbackPage === null ? null : fallbackPage.id);
+      return (
+        <>
+          {banner}
+          {problemsBanner}
+          {targetPageId === null ? (
+            <>
+              <TopbarPortal
+                left={
+                  <a className="btn btn-sm" data-psb="editor-exit" href={routeToHash('project')}>
+                    ← 退出编辑
+                  </a>
+                }
+              />
+              <div className="empty-state" data-psb="pages-empty">
+                <h3>暂无页面</h3>
+                <p>当前站点还没有任何页面，可先创建一个初始页面。</p>
+                <button
+                  className="btn btn-primary"
+                  data-psb="pages-create-starter"
+                  onClick={() => {
+                    void props.client
+                      .createPage({
+                        kind: 'about',
+                        title: '关于',
+                        address: 'about',
+                        inNavigation: true,
+                      })
+                      .then(() => {
+                        props.onWorkSaved();
+                      });
+                  }}
+                  type="button"
+                >
+                  新建页面
+                </button>
+              </div>
+            </>
           ) : (
-            <PagesPage
-              schemaVersion={data.project.schemaVersion}
-              client={props.client}
-              pages={data.pages ?? []}
+            <PageEditorPage
+              key={targetPageId}
+              pageId={targetPageId}
+              {...(data.project.site.styleFamily == null
+                ? {}
+                : { styleFamily: data.project.site.styleFamily })}
               sourceLocale={data.project.site.sourceLocale}
+              locales={data.project.site.locales}
               addresses={data.project.addresses}
-              previewLocale={props.previewLocale}
+              pages={pages}
+              collections={data.collections ?? []}
+              works={data.works ?? []}
+              assets={data.assets ?? []}
               onSaved={props.onWorkSaved}
             />
           )}
         </>
       );
+    }
     case 'settings':
       return (
         <>

@@ -101,37 +101,52 @@ function buttonTags(html: string, hook: string): string[] {
   );
 }
 
-describe('编辑面骨架（1.5fr/1fr + SaveDock）', () => {
-  it('页头、返回列表、网格、成员列与信息表单同时在场', () => {
+function buttonsByAria(html: string, label: string): string[] {
+  return [...html.matchAll(new RegExp(`<button[^>]*aria-label="${label}"[^>]*>`, 'g'))].map(
+    (match) => match[0],
+  );
+}
+
+function buttonsByText(html: string, text: string): string[] {
+  return [...html.matchAll(new RegExp(`<button[^>]*>${text}</button>`, 'g'))].map(
+    (match) => match[0],
+  );
+}
+
+describe('编辑面骨架（1:1 原型顶部工具条 + 成员卡片网格 + 信息卡）', () => {
+  it('顶部工具条、返回照片与作品、成员网格与信息表单同时在场', () => {
     const html = renderView(baseProps());
     expect(html).toContain('data-psb="series-editor"');
-    expect(html).toContain('data-psb="page-header"');
-    expect(html).toContain('data-psb="series-editor-grid"');
-    expect(html).toContain('data-psb="save-dock"');
-    expect(html).toContain('href="#/works"');
-    expect(html).toContain(TEXT.heading);
-    expect(html).toContain(TEXT.membersHeading);
-    expect(html).toContain(TEXT.infoHeading);
-    expect(html).toContain(`id="series-editor-title"`);
+    expect(html).toContain('data-psb="series-editor-toolbar"');
+    expect(html).toContain('data-psb="series-back"');
+    expect(html).toContain('href="#/media"');
+    expect(html).toContain('返回照片与作品');
+    expect(html).toContain('data-psb="series-save-status"');
+    expect(html).toContain('data-psb="series-save"');
+    expect(html).toContain('>保存更改</span>');
+    expect(html).toContain('data-psb="series-members-grid"');
+    expect(html).toContain(interpolate(TEXT.membersHeading, { count: 3 }));
+    expect(html).toContain('data-psb="series-title-input"');
   });
 
-  it('页头面包屑：作品 → 草稿标题；读取中没有当前项', () => {
+  it('顶部工具条标题：就绪显示草稿标题，空标题用「未命名作品」，读取中提示正在读取', () => {
     const html = renderView(baseProps());
-    expect(html).toContain('data-psb="page-breadcrumbs"');
-    expect(html).toContain('href="#/works"');
-    expect(html).toContain('aria-current="page"');
+    expect(html).toContain('href="#/media"');
     expect(html).toContain('>潮汐之间</span>');
 
+    const empty = renderView(baseProps(readyState({ draft: { ...DRAFT, title: '' } })));
+    expect(empty).toContain('>未命名作品</span>');
+
     const loading = renderView(baseProps({ status: 'loading' }));
-    expect(loading).not.toContain('data-psb="page-breadcrumbs"');
+    expect(loading).toContain(`>${TEXT.loading}</span>`);
   });
 
-  it('成员按顺序渲染：序号、94×115 缩略图、位置「n / total」与标题', () => {
+  it('成员按顺序渲染：序号 #1..#3、缩略图、组照数量徽章与标题', () => {
     const html = renderView(baseProps());
     expect(html.match(/data-psb="series-member"/g)).toHaveLength(3);
-    expect(html.match(/data-psb="series-thumb"/g)).toHaveLength(3);
+    expect(html.match(/class="ed-series-thumb"/g)).toHaveLength(3);
     // SSR 不跑 effect，取图 URL 恒为 null → 三张都走占位（e2e 验真图）
-    expect(html.match(/data-image="placeholder"/g)).toHaveLength(3);
+    expect(html.match(/class="media-card-placeholder"/g)).toHaveLength(3);
 
     const first = html.indexOf('潮汐之间 01');
     const second = html.indexOf('潮汐之间 02');
@@ -140,37 +155,37 @@ describe('编辑面骨架（1.5fr/1fr + SaveDock）', () => {
     expect(first).toBeLessThan(second);
     expect(second).toBeLessThan(third);
 
-    expect(html).toContain('>01<');
-    expect(html).toContain('>02<');
-    expect(html).toContain('>03<');
-    expect(html).toContain('data-psb="series-position">1 / 3<');
-    expect(html).toContain('data-psb="series-position">2 / 3<');
-    expect(html).toContain('data-psb="series-position">3 / 3<');
-    expect(html).toContain(interpolate(TEXT.memberCount, { count: 3 }));
+    expect(html).toContain('>#1<');
+    expect(html).toContain('>#2<');
+    expect(html).toContain('>#3<');
+    expect(html).toContain(interpolate(TEXT.membersHeading, { count: 3 }));
     expect(html).toContain(interpolate(TEXT.memberCountBadge, { count: 3 }));
   });
 
-  it('首行上移、末行下移禁用；干净草稿保存按钮禁用（恰 3 处）', () => {
+  it('首张前移、末张后移禁用；封面跟随首张、干净保存与当前封面按钮禁用（恰 5 处）', () => {
     const html = renderView(baseProps());
-    const ups = buttonTags(html, 'series-up');
-    const downs = buttonTags(html, 'series-down');
+    const ups = buttonsByAria(html, '前移');
+    const downs = buttonsByAria(html, '后移');
+    const removes = buttonsByAria(html, '移出组照');
+    const covers = buttonsByText(html, '设为封面');
     expect(ups).toHaveLength(3);
     expect(downs).toHaveLength(3);
+    expect(removes).toHaveLength(3);
+    expect(covers).toHaveLength(3);
     expect(ups.filter((tag) => tag.includes('disabled'))).toHaveLength(1);
     expect(downs.filter((tag) => tag.includes('disabled'))).toHaveLength(1);
-    expect(
-      buttonTags(html, 'series-remove').filter((tag) => tag.includes('disabled')),
-    ).toHaveLength(0);
-    expect(html.split('disabled').length - 1).toBe(3);
-    expect(html).toContain(TEXT.moveUp);
-    expect(html).toContain(TEXT.moveDown);
+    expect(removes.filter((tag) => tag.includes('disabled'))).toHaveLength(0);
+    expect(covers.filter((tag) => tag.includes('disabled'))).toHaveLength(1);
+    expect(buttonTags(html, 'series-cover-follows-first')[0]).toContain('disabled');
+    expect(buttonTags(html, 'series-save')[0]).toContain('disabled');
+    expect(html.split('disabled').length - 1).toBe(5);
   });
 
   it('读取中 / 读取失败两种局面各有状态，不渲染输入框', () => {
     const loading = renderView(baseProps({ status: 'loading' }));
     expect(loading).toContain(TEXT.loading);
-    expect(loading).toContain('data-psb="skeleton"');
-    expect(loading).not.toContain('id="series-editor-title"');
+    expect(loading).toContain('data-psb="series-loading"');
+    expect(loading).not.toContain('data-psb="series-title-input"');
 
     const failed = renderView(
       baseProps({
@@ -181,39 +196,39 @@ describe('编辑面骨架（1.5fr/1fr + SaveDock）', () => {
     );
     expect(failed).toContain(TEXT.loadFailed);
     expect(failed).toContain('role="alert"');
-    expect(failed).toContain(
-      TEXT.fileMissing.replace('{path}', 'content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md'),
-    );
-    expect(failed).not.toContain('id="series-editor-title"');
+    expect(failed).toContain('content/works/01JCQK5M7N9P2R4T6V8W0X2ZA1.md');
+    expect(failed).not.toContain('data-psb="series-title-input"');
   });
 
-  it('成员为空的坏文件也能进编辑面：空提示 + 跟随首张选中 + 移出提示', () => {
+  it('成员为空的坏文件也能进编辑面：空提示 + 跟随首张禁用（已是默认）', () => {
     const emptyDraft: SeriesDraft = { ...DRAFT, members: [] };
     const html = renderView(baseProps(readyState({ draft: emptyDraft, saved: emptyDraft })));
     expect(html).toContain(TEXT.membersEmpty);
     expect(html.match(/data-psb="series-member"/g)).toBeNull();
-    expect(html).toMatch(/data-psb="series-cover-follow"[^>]*checked/);
-    expect(html).toContain(TEXT.removeLastHint);
+    expect(buttonTags(html, 'series-cover-follows-first')[0]).toContain('disabled');
   });
 });
 
-describe('封面（单选 + 跟随首张）', () => {
-  it('钉住封面时该成员的「用作封面」选中，跟随首张未选中', () => {
+describe('封面（卡片封面标记 + 跟随首张）', () => {
+  it('钉住封面时该成员带 data-cover="true" 与封面角标，跟随首张按钮启用', () => {
     const html = renderView(baseProps(readyState({ draft: { ...DRAFT, coverAssetId: ASSET_B } })));
-    expect(html.match(/checked=""/g)).toHaveLength(1);
-    const memberRadio = html.match(new RegExp(`<input[^>]*data-asset="${ASSET_B}"[^>]*>`))?.[0];
-    expect(memberRadio).toContain('checked=""');
-    expect(html.match(/data-psb="series-cover-follow"[^>]*checked/g)).toBeNull();
-    expect(html).toContain(TEXT.coverMark);
-    expect(html).toMatch(new RegExp(`data-psb="series-cover-value">${'潮汐之间 02'}<`));
+    expect(html.match(/data-cover="true"/g)).toHaveLength(1);
+    const memberCard = html.match(
+      new RegExp(`<li[^>]*data-psb="series-member"[^>]*data-psb-id="${ASSET_B}"[^>]*>`),
+    )?.[0];
+    expect(memberCard).toContain('data-cover="true"');
+    expect(buttonTags(html, 'series-cover-follows-first')[0]).not.toContain('disabled');
+    expect(html).toContain('class="ed-series-cover-badge">封面<');
   });
 
-  it('未钉封面时跟随首张选中，信息卡显示「封面跟随首张」', () => {
+  it('未钉封面时默认首张为封面，跟随首张按钮禁用', () => {
     const html = renderView(baseProps());
-    expect(html.match(/checked=""/g)).toHaveLength(1);
-    expect(html).toMatch(/data-psb="series-cover-follow"[^>]*checked/);
-    expect(html).toMatch(new RegExp(`data-psb="series-cover-value">${TEXT.coverFollowsFirst}<`));
-    expect(html).toContain(TEXT.coverFollowsFirstHint);
+    expect(html.match(/data-cover="true"/g)).toHaveLength(1);
+    const firstCard = html.match(
+      new RegExp(`<li[^>]*data-psb="series-member"[^>]*data-psb-id="${ASSET_A}"[^>]*>`),
+    )?.[0];
+    expect(firstCard).toContain('data-cover="true"');
+    expect(buttonTags(html, 'series-cover-follows-first')[0]).toContain('disabled');
   });
 
   it('setCover 把封面钉到成员上；buildPatch 只含 coverAssetId', () => {
@@ -250,28 +265,27 @@ describe('标题字素计数与保存条', () => {
     expect(over).toContain('data-over="true"');
     expect(over).toContain(interpolate(TEXT.titleLimit, { limit: 20 }));
     expect(over).toContain('aria-invalid="true"');
-    expect(buttonTags(over, 'save-dock-save')[0]).toContain('disabled');
+    expect(buttonTags(over, 'series-save')[0]).toContain('disabled');
   });
 
   it('保存条按 clean / dirty / saving / savedAt / failed 切换', () => {
     const clean = renderView(baseProps());
-    expect(clean).toContain('data-state="saved"');
-    expect(clean).toContain(TEXT.clean);
+    expect(clean).toContain('data-tone="idle"');
+    expect(clean).toContain('已同步');
 
     const dirty = renderView(baseProps(readyState({ draft: { ...DRAFT, title: '改名' } })));
-    expect(dirty).toContain('data-state="dirty"');
-    expect(dirty).toContain(TEXT.dirty);
-    expect(buttonTags(dirty, 'save-dock-save')[0]).not.toContain('disabled');
+    expect(dirty).toContain('data-tone="dirty"');
+    expect(dirty).toContain('有未保存更改');
+    expect(buttonTags(dirty, 'series-save')[0]).not.toContain('disabled');
 
     const saving = renderView(
       baseProps(readyState({ draft: { ...DRAFT, title: '改名' }, saving: true })),
     );
-    expect(saving).toContain('data-state="saving"');
-    expect(saving).toContain(TEXT.saving);
-    expect(buttonTags(saving, 'save-dock-save')[0]).toContain('disabled');
+    expect(saving).toContain('正在保存…');
+    expect(buttonTags(saving, 'series-save')[0]).toContain('disabled');
 
     const saved = renderView(baseProps(readyState({ savedAt: '09:41' })));
-    expect(saved).toContain('data-state="saved"');
+    expect(saved).toContain('data-tone="ok"');
     expect(saved).toContain(interpolate(TEXT.savedAt, { time: '09:41' }));
 
     const failed = renderView(
@@ -282,7 +296,8 @@ describe('标题字素计数与保存条', () => {
         }),
       ),
     );
-    expect(failed).toContain('data-state="failed"');
+    expect(failed).toContain('data-tone="error"');
+    expect(failed).toContain('data-psb="series-save-error"');
     expect(failed).toContain(TEXT.saveFailed);
     expect(failed).toContain(TEXT.errorKinds.schema);
     expect(failed).toContain('role="alert"');
@@ -297,13 +312,13 @@ describe('移出与解散', () => {
     const one: SeriesDraft = { ...DRAFT, members: [ASSET_A] };
     const html = renderView(baseProps(readyState({ draft: one, saved: one })));
     expect(html).toContain(TEXT.removeLastHint);
-    expect(buttonTags(html, 'series-remove')[0]).toContain('disabled');
+    expect(buttonsByAria(html, '移出组照')[0]).toContain('disabled');
     expect(html).toContain(`title="${TEXT.removeLastHint}"`);
 
     const twoDraft: SeriesDraft = { ...DRAFT, members: [ASSET_A, ASSET_B] };
     const two = renderView(baseProps(readyState({ draft: twoDraft, saved: twoDraft })));
     expect(two).not.toContain(TEXT.removeLastHint);
-    expect(buttonTags(two, 'series-remove')[0]).not.toContain('disabled');
+    expect(buttonsByAria(two, '移出组照')[0]).not.toContain('disabled');
   });
 
   it('removeMember 移出普通成员只改 members；移出的是封面时封面回落 null（跟随首张）', () => {
@@ -327,19 +342,19 @@ describe('移出与解散', () => {
     const idle = renderView(baseProps());
     expect(idle).toContain(TEXT.dissolveHeading);
     expect(idle).toContain(TEXT.dissolveHint);
-    expect(buttonTags(idle, 'series-dissolve')).toHaveLength(1);
-    expect(buttonTags(idle, 'series-dissolve')[0]).not.toContain('disabled');
+    expect(buttonTags(idle, 'series-dissolve-trigger')).toHaveLength(1);
+    expect(buttonTags(idle, 'series-dissolve-trigger')[0]).not.toContain('disabled');
 
     const armed = renderView(
       baseProps(readyState({ dissolve: { phase: 'armed' } satisfies DissolveState })),
     );
-    expect(buttonTags(armed, 'series-dissolve')[0]).toContain('disabled');
+    expect(buttonTags(armed, 'series-dissolve-trigger')[0]).toContain('disabled');
 
     const running = renderView(
       baseProps(readyState({ dissolve: { phase: 'running' } satisfies DissolveState })),
     );
     expect(running).toContain(TEXT.dissolving);
-    expect(buttonTags(running, 'series-dissolve')[0]).toContain('disabled');
+    expect(buttonTags(running, 'series-dissolve-trigger')[0]).toContain('disabled');
 
     const blocked = renderView(
       baseProps(
@@ -464,10 +479,11 @@ describe('草稿解析与顺序运算', () => {
         },
       ),
     );
-    expect(html).toContain('data-psb="series-thumb-zoom"');
-    expect(html).toContain('data-psb="series-scene-note"');
+    expect(buttonsByAria(html, '查看大图').length).toBeGreaterThanOrEqual(3);
+    expect(html).toContain('aria-label="当前照片旁白"');
     expect(html).toContain('value="山脊晨雾"');
-    expect(html).toContain('data-psb="series-custom-fields"');
+    expect(html).toContain('data-psb="series-add-custom-field"');
+    expect(html).toContain('class="ed-custom-row"');
     expect(html).toContain('value="收藏级微喷"');
     expect(html).toContain('GFX 100S');
     expect(html).toContain('宁波东钱湖');

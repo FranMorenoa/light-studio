@@ -1,7 +1,7 @@
 /**
  * U3 照片与作品统一策展工作台 + 精编页扩展单测：
- * - 四档分段栏（全部 / 单图 / 组照 / 未展出原图 + 数量）
- * - 老照片一键补扫相机参数、新建组照、右侧细节栏折叠开关
+ * - 双档分段栏（作品 / 素材库 + 数量）、双下拉筛选（引用状态 / 类型）与搜索
+ * - 作品列表新建组照按钮、素材库补扫相机参数 / 批量模式与按需弹出的右侧细节栏
  * - 单图/组照精编页新增公开显示切换、整组文案、追加成员模型与只读保护
  */
 import { describe, expect, it } from 'vitest';
@@ -80,10 +80,10 @@ function renderWithImages(node: React.ReactElement): string {
   return renderToStaticMarkup(createElement(ImageStoreContext.Provider, { value: store }, node));
 }
 
-describe('MediaHostPage 四档统一工作台（U3）', () => {
-  it('展示四档分段栏、计数、补扫相机参数与可折叠右侧详情栏', () => {
+describe('MediaHostPage 双档统一工作台（1:1 原型）', () => {
+  it('作品档与素材库档展示双分段栏、双下拉筛选、补扫相机参数与按需详情栏', () => {
     const client = createClientFixture();
-    const html = renderWithImages(
+    const worksHtml = renderWithImages(
       createElement(MediaHostPage, {
         activeTab: 'all',
         assets: ASSETS,
@@ -95,18 +95,36 @@ describe('MediaHostPage 四档统一工作台（U3）', () => {
         works: WORKS,
       }),
     );
-    expect(html).toContain('data-psb="media-tab-all"');
-    expect(html).toContain('data-psb="media-tab-works"');
-    expect(html).toContain('data-psb="media-tab-series"');
-    expect(html).toContain('data-psb="media-tab-library"');
-    expect(html).toContain('data-psb="library-rescan-exif"');
-    expect(html).toContain('data-psb="media-new-series"');
-    expect(html).toContain('data-psb="media-toggle-inspector"');
-    expect(html).toContain('data-psb="media-inspector"');
-    expect(html).toContain('港湾晨光');
-    expect(html).toContain('冬日组曲');
-    expect(html).toContain('未入作品的原图');
-    expect(html).not.toContain('exif.location');
+    expect(worksHtml).toContain('data-psb="media-tab-works"');
+    expect(worksHtml).toContain('data-psb="media-tab-library"');
+    expect(worksHtml).toContain('data-psb="media-filter-usage"');
+    expect(worksHtml).toContain('data-psb="media-filter-kind"');
+    expect(worksHtml).toContain('data-psb="media-search"');
+    expect(worksHtml).toContain('data-psb="new-series-btn"');
+    expect(worksHtml).toContain('data-psb="works-gallery"');
+    expect(worksHtml).toContain('港湾晨光');
+    expect(worksHtml).toContain('冬日组曲');
+    expect(worksHtml).not.toContain('exif.location');
+
+    const libraryHtml = renderWithImages(
+      createElement(MediaHostPage, {
+        activeTab: 'library',
+        assets: ASSETS,
+        client,
+        onImported: () => undefined,
+        onOpenWork: () => undefined,
+        onTabChange: () => undefined,
+        totalWorks: WORKS.length,
+        works: WORKS,
+      }),
+    );
+    expect(libraryHtml).toContain('data-psb="library-rescan-exif"');
+    expect(libraryHtml).toContain('data-psb="library-batch-toggle"');
+    expect(libraryHtml).toContain('data-psb="media-import-link"');
+    expect(libraryHtml).toContain('data-psb="library-grid"');
+    expect(libraryHtml).toContain('未入作品的原图');
+    expect(libraryHtml).not.toContain('data-psb="media-inspector"');
+    expect(libraryHtml).not.toContain('exif.location');
   });
 });
 
@@ -165,7 +183,7 @@ describe('WorkEditor & SeriesEditor U3 增强与只读保护', () => {
         onSave: () => undefined,
       }),
     );
-    expect(workHtml).toContain('data-psb="work-editor-readonly"');
+    expect(workHtml).toContain('data-psb="work-readonly-banner"');
     expect(workHtml).toContain('网站公开状态');
 
     const seriesHtml = renderWithImages(
@@ -192,7 +210,7 @@ describe('WorkEditor & SeriesEditor U3 增强与只读保护', () => {
         onDissolve: () => undefined,
       }),
     );
-    expect(seriesHtml).toContain('data-psb="series-editor-readonly"');
+    expect(seriesHtml).toContain('data-psb="series-readonly-banner"');
     expect(seriesHtml).toContain('网站公开状态');
   });
 });

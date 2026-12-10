@@ -1,7 +1,7 @@
 /**
  * U-：作品列表（renderToStaticMarkup，纯 props 驱动）。
  *
- * 覆盖画廊网格默认视图、精简表格视图、搜索与类型筛选、以及去素材库选片建作品主入口（#/library）。
+ * 覆盖顶部工具条与 2 档分段切换、双下拉与搜索筛选、作品卡片列表与编辑入口，以及去素材库选片建作品主入口（#/media?tab=library）。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -63,49 +63,48 @@ function render(next: WorksViewProps): string {
   return renderToStaticMarkup(withImageStore(createElement(WorksView, next)));
 }
 
-describe('作品列表：画廊网格与精简表格双视图', () => {
-  it('默认画廊网格视图：页头导出去素材库选片入口，渲染缩略图卡片、徽章与编辑链接', () => {
+describe('作品列表：双下拉筛选与作品卡片列表', () => {
+  it('默认列表视图：工具条提供分段切换、双下拉与去素材库选片入口，渲染卡片与编辑链接', () => {
     const html = render(props());
-    expect(html).toContain(messages.nav.works);
-    expect(html.match(/共 2 件/g)).toHaveLength(1);
-    expect(html).toContain('当前显示 2 件');
-    expect(html).toContain('href="#/library"');
+    expect(html).toContain('data-psb="media-tab-works"');
+    expect(html).toContain('data-psb="media-tab-library"');
+    expect(html).toContain('data-psb="works-filter-usage"');
+    expect(html).toContain('data-psb="works-filter-kind"');
+    expect(html).toContain('data-psb="works-search"');
+    expect(html).toContain('data-psb="works-go-library"');
+    expect(html).toContain('href="#/media?tab=library"');
     expect(html).not.toContain('href="#/import"');
-    expect(html).toContain('去素材库选片建作品');
     expect(html).toContain('data-psb="works-gallery"');
     expect(html.match(/data-psb="works-card"/g)).toHaveLength(2);
     expect(html).toContain('href="#/works/' + SINGLE + '"');
+    expect(html).toContain('href="#/works/' + SERIES + '"');
     expect(html).toContain('旷野独帧');
     expect(html).toContain('山径八帧');
     expect(html).toContain(messages.works.kindSingle);
     expect(html).toContain('组照 · 8 张');
-    expect(html).toContain(messages.works.badges.idle);
-    expect(html).toContain(messages.works.editAction);
-    expect(html).toContain(messages.works.editSeriesAction);
+    expect(html).toContain('未入页面');
+    expect(html.match(/data-psb="work-card-edit"/g)).toHaveLength(2);
+    expect(html).toContain('打开编辑');
     expect(html).toContain('data-image="placeholder"');
   });
 
-  it('精简表格视图：五列表头齐全，单图显示所属组照与破折号', () => {
-    const html = render(props({ initialViewMode: 'table' }));
-    expect(html).toContain('psb-workbench-table');
-    for (const label of [
-      messages.works.columns.title,
-      messages.works.columns.kind,
-      messages.works.columns.series,
-      messages.works.columns.status,
-      messages.works.columns.actions,
-    ]) {
-      expect(html).toContain(label);
-    }
-    expect(html).toContain('山径八帧');
-    expect(html).toContain(messages.works.noSeries);
+  it('卡片元数据：展示页面引用状态与已撤下徽章，不再使用旧 5 列表格', () => {
+    const html = render(
+      props({
+        pageUsageCounts: { [SINGLE]: 1, [SERIES]: 0 },
+        workWithdrawnById: { [SERIES]: true },
+      }),
+    );
+    expect(html).not.toContain('psb-workbench-table');
+    expect(html).toContain('被 1 个页面引用');
+    expect(html).toContain('未入页面');
+    expect(html).toContain('已撤下');
   });
 
   it('搜索与类型筛选：按单图/组照与关键词精确过滤，无匹配给重置提示', () => {
     const singleOnly = render(props({ initialKindFilter: 'single' }));
     expect(singleOnly).toContain('旷野独帧');
     expect(singleOnly).not.toContain('山径八帧');
-    expect(singleOnly).toContain('筛选结果：1 / 2 件');
 
     const seriesQuery = render(props({ initialQuery: '山径' }));
     expect(seriesQuery).toContain('山径八帧');
@@ -116,11 +115,11 @@ describe('作品列表：画廊网格与精简表格双视图', () => {
     expect(emptyMatch).toContain('重置筛选');
   });
 
-  it('空态主行动导向素材库选片建作品（#/library）', () => {
+  it('空态主行动导向素材库选片建作品（#/media?tab=library）', () => {
     const html = render(props({ works: [], total: 0, seriesCounts: {}, usageByAssetId: {} }));
     expect(html).toContain(messages.works.emptyTitle);
     expect(html).toContain(messages.works.emptyDescription);
-    expect(html).toContain('href="#/library"');
+    expect(html).toContain('href="#/media?tab=library"');
     expect(html).not.toContain('href="#/import"');
     expect(html).not.toContain('psb-workbench-table');
   });

@@ -173,20 +173,26 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
   expect(commits).toHaveLength(1);
   expect(git(root, ['status', '--porcelain']).trim()).toBe('');
 
-  // 真实窗口操作：页面 → 首页（检查顶栏出现返回与当前页标题）→ 改标题 → 保存。
+  // 真实窗口操作：点「页面」直接进入首页全屏编辑器 → 改标题 → 保存 → 退回外壳切设置页。
   const nav = studio.getByRole('list', { name: '工作台导航' });
   await expect(nav).toBeVisible({ timeout: 120_000 });
   await nav.getByRole('link', { name: '页面', exact: true }).click();
-  await studio.getByRole('link', { name: '首页', exact: true }).click();
-  await expect(studio.locator('[data-psb="topbar-back"]')).toContainText('返回页面列表');
+  await expect(studio.locator('[data-psb="editor-back"]')).toContainText('退出编辑');
+  await expect(studio.locator('[data-psb="builder-page-switcher"]')).toContainText('首页');
+  await expect(studio.locator('[data-psb="editor-right-tab-page"]')).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   const title = studio.locator('#page-editor-title');
   await expect(title).toHaveValue('首页');
   await title.fill('我的第一站');
-  await studio.getByRole('button', { name: '保存', exact: true }).click();
+  await studio.locator('[data-psb="save-page"]').click();
   await expect(studio.getByText(/^已保存/u)).toBeVisible({ timeout: 30_000 });
+  await studio.locator('[data-psb="editor-back"]').click();
 
   // 设置页「AI 协作」（ADR-0089）：本机说明含站点目录、正式入口与冲突处理。
   await nav.getByRole('link', { name: '设置', exact: true }).click();
+  await studio.locator('[data-psb="settings-tab-agent"]').click();
   const instructions = studio.getByTestId('settings-ai-instructions');
   await expect(instructions).toBeVisible({ timeout: 30_000 });
   await expect(instructions).toContainText(root);
@@ -224,8 +230,9 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
     timeout: 120_000,
   });
   await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
-  // 保存后页面列表按新标题显示，点它进编辑器核对持久化结果；同时验证 getRecentProjects 与无框启动页直达。
-  await page2.getByRole('link', { name: '我的第一站', exact: true }).click();
+  // 重开后点「页面」直接进首页编辑器，右栏「页面」页签里核对持久化结果；同时验证 getRecentProjects。
+  await page2.locator('[data-psb="editor-right-tab-page"]').click();
+  await expect(page2.locator('[data-psb="builder-page-switcher"]')).toContainText('我的第一站');
   await expect(page2.locator('#page-editor-title')).toHaveValue('我的第一站');
   const recents = await page2.evaluate(() =>
     (

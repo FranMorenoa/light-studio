@@ -1,29 +1,21 @@
 /**
- * 导入页：
- * - `desktop` 模式：选择目录 → 扫描 → 导入项目（保留既有桌面壳拖拽与目录扫描队列）。
- * - `server` 模式：隐藏本机目录选择与扫描文案，改为浏览器多选 / 拖拽 3 步断点分片上传队列
- *   （客户端格式与 100 MiB 上限校验 → 可选 SHA-256 秒传去重 → 4 MiB 分片 ≤3 路并发
- *   含单分片重试 → commit 入库并刷新状态，绝不传 `createWorks: true`）。
+ * 导入照片页（1:1 原型重构版 `#view-import`）：
+ * - `desktop` 模式：空态选片舞台（选择照片 / 选择文件夹 / 拖拽文件夹）→ 挑片队列网格（筛选胶囊 / EXIF 与格式标签 / 灯箱大图 / 原地导入 + 建单作或建组照）。
+ * - `server` 模式：浏览器多选 / 选文件夹 / 拖拽队列 → 客户端校验 → 4 MiB 分片断点上传（含 SHA-256 秒传与单分片重试）→ commit 入库 + 可选建作品。
+ * - 完整保留全部既有导出符号与真实后端调用链，严禁复制原型的假示例批次。
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, DragEvent, ReactElement } from 'react';
-import {
-  Badge,
-  EmptyState,
-  ImportQueueRow,
-  InlineAlert,
-  PageHeader,
-  Steps,
-  SurfaceCard,
-} from '@psb/ui-kit';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  ChangeEvent,
+  DragEvent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  ReactElement,
+} from 'react';
 
 import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
-import { workEditorHash } from '../../app/router.js';
 import { computeFileSha256 } from '../../data/client.js';
 import type { StudioClient } from '../../data/client.js';
-import { useSafeImportThumbUrl } from '../library/use-safe-image.js';
-import { useReadOnlyLock } from '../library/use-readonly-lock.js';
-import { u3Copy } from '../library/u3-copy.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type {
   ApiFailure,
@@ -32,12 +24,24 @@ import type {
   ImportCandidateView,
   ImportScanPayload,
 } from '../../data/types.js';
-import { DropZone } from './dropzone.js';
+import { u3Copy } from '../library/u3-copy.js';
+import { IconFolder, IconPlus } from '../library/u3-icons.js';
+import { useReadOnlyLock } from '../library/use-readonly-lock.js';
+import { useSafeImportThumbUrl } from '../library/use-safe-image.js';
+import { ImportBottomBar } from './ImportBottomBar.js';
+import type { ImportBottomBarCopy, ServerChunkProgressItem } from './ImportBottomBar.js';
+import { ImportLightbox } from './ImportLightbox.js';
+import type { ImportLightboxItem } from './ImportLightbox.js';
 
 export const UPLOAD_CHUNK_SIZE = 4_194_304; // 4 MiB
 export const MAX_UPLOAD_FILE_BYTES = 104_857_600; // 100 MiB
 export const MAX_UPLOAD_CONCURRENCY = 3;
 export const MAX_CHUNK_RETRIES = 2;
+
+const IMPORT_ACCEPT_ATTR =
+  '.jpg,.jpeg,.png,.webp,.tiff,.tif,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif';
+
+const WEBKIT_DIRECTORY_ATTR = { webkitdirectory: '' } as InputHTMLAttributes<HTMLInputElement>;
 
 const EXT_TO_MIME: Readonly<Record<string, string>> = {
   '.jpg': 'image/jpeg',
@@ -64,6 +68,17 @@ const BROWSER_PREVIEWABLE_MIMES: ReadonlySet<string> = new Set([
   'image/webp',
 ]);
 
+const RAW_MIMES: ReadonlySet<string> = new Set([
+  'image/x-adobe-dng',
+  'image/x-canon-cr2',
+  'image/x-canon-cr3',
+  'image/x-nikon-nef',
+  'image/x-sony-arw',
+  'image/x-fuji-raf',
+  'image/x-olympus-orf',
+  'image/x-panasonic-rw2',
+]);
+
 const UPLOAD_THUMB_FORMAT_LABELS: Readonly<Record<string, string>> = {
   'image/jpeg': 'JPG',
   'image/png': 'PNG',
@@ -80,7 +95,9 @@ const UPLOAD_THUMB_FORMAT_LABELS: Readonly<Record<string, string>> = {
   'image/x-panasonic-rw2': 'RW2',
 };
 
-function uploadThumbFormatBadge(mime: string, fileName: string): string {
+type ImportFilter = 'all' | 'unimported' | 'imported';
+
+function formatBadgeLabel(mime: string, fileName: string): string {
   const mapped = UPLOAD_THUMB_FORMAT_LABELS[mime];
   if (mapped !== undefined) {
     return mapped;
@@ -131,7 +148,7 @@ export interface UploadQueueItemState {
 
 type ScanState =
   | Readonly<{ phase: 'idle' }>
-  | Readonly<{ phase: 'scanning' }>
+  | Readonly<{ phase: 'scanning'; directory: string }>
   | Readonly<{ phase: 'ready'; payload: ImportScanPayload }>
   | Readonly<{ phase: 'failed'; errorKind: ErrorKind }>;
 
@@ -157,43 +174,150 @@ export interface ImportPageProps {
   readonly onImported: () => void;
 }
 
-function uploadExtras() {
-  return uiLanguage() === 'en'
+function importUiCopy() {
+  const isEn = uiLanguage() === 'en';
+  const bottomBar: ImportBottomBarCopy = isEn
     ? {
-        summaryHeading: 'Upload summary',
-        totalCount: 'Files in queue',
-        doneCount: 'Imported',
-        duplicateCount: 'Duplicates',
-        failedCount: 'Failed',
-        goLibrary: 'Open library',
-        goWorks: 'View works',
-        chunkProgress: '{done}/{total} chunks',
-        emptyFileError: 'File is empty and cannot be uploaded',
-        removeItem: 'Remove',
-        stepSelect: 'Select photos',
-        stepSelectHint: 'JPG / PNG / WebP / TIFF / HEIC / RAW, max 100 MB',
-        stepUpload: 'Chunked upload',
-        stepUploadHint: '4 MB chunks with dedup & retry',
-        stepDone: 'Saved to library',
-        stepDoneHint: 'Ready to curate works & series',
+        modeLibraryOnly: 'Library only',
+        modeCreateSingles: 'As single works',
+        modeCreateSeries: 'As one series',
+        modeGroupAria: 'After import',
+        startLabel: 'Start import',
+        runningLabel: 'Importing…',
+        continueNextLabel: 'Import another batch',
+        goMediaLabel: 'Open Photos & Works',
+        goPreviewLabel: 'Preview',
+        retryFailedLabel: 'Retry failed',
+        clearDoneLabel: 'Clear completed',
+        openSeriesEditorLabel: 'Open series editor',
       }
     : {
-        summaryHeading: '上传摘要',
-        totalCount: '队列总数',
-        doneCount: '已入库',
-        duplicateCount: '已存在（秒传）',
-        failedCount: '失败',
-        goLibrary: '去素材库选片',
-        goWorks: '查看作品',
-        chunkProgress: '{done}/{total} 分片',
+        modeLibraryOnly: '不建作品',
+        modeCreateSingles: '每张建单作',
+        modeCreateSeries: '合并建组照',
+        modeGroupAria: '导入后处理方式',
+        startLabel: '开始导入',
+        runningLabel: '正在导入…',
+        continueNextLabel: '继续导入下一批',
+        goMediaLabel: '前往照片与作品',
+        goPreviewLabel: '去预览',
+        retryFailedLabel: '重试失败项',
+        clearDoneLabel: '清空已完成',
+        openSeriesEditorLabel: '打开组照编排',
+      };
+
+  return isEn
+    ? {
+        desktopHeroTitle: 'Select or drop original photos to import',
+        serverHeroTitle: 'Drop photos here or browse to upload to the library',
+        pickPhotosBtn: 'Choose photos',
+        pickFolderBtn: 'Choose folder',
+        appendPhotosBtn: 'Add photos',
+        reselectBtn: 'Reselect',
+        selectAllBtn: 'Select all',
+        deselectAllBtn: 'Clear selection',
+        filterAria: 'Filter queue by import status',
+        filterAll: 'All',
+        filterUnimported: 'Unimported',
+        filterImported: 'Imported',
+        filterEmpty: 'No photos match this filter',
+        statTotal: 'Total',
+        statSelected: 'Selected',
+        statUnimported: 'Unimported',
+        statImported: 'Imported',
+        selectedSummary: 'Selected',
+        readySummary: 'Ready',
+        dupSummary: 'Already in library',
+        failedSummary: 'Failed',
+        skippedScanNote: 'Skipped {count} unsupported or unreadable file(s)',
+        noPhotosFound: 'No importable photos found in this folder',
+        rawHint: 'Camera RAW · decoded on import',
+        heicHint: 'HEIC · transcoded on import',
+        exifOnImportHint: 'EXIF read on import',
+        serverQuotaLeft: 'Supports JPG / PNG / WebP / TIFF / HEIC & Camera RAW',
+        serverQuotaRight: 'Max 100 MB per file · 4 MB chunked resume',
+        serverSourcePrefix: 'Local photos ({count})',
+        multiFolderError: 'Please choose photos from a single folder at a time.',
+        emptyFileError: 'File is empty and cannot be uploaded',
+        chunkProgress: '{done}/{total} chunks',
+        removeItem: 'Remove',
+        tagImported: 'Imported',
+        tagDuplicate: 'Exists',
+        tagCorrupt: 'Skipped',
+        tagFailed: 'Failed',
+        zoomAria: 'View full size {name}',
+        zoomTitle: 'View full size',
+        lightboxDialogAria: 'Photo preview',
+        lightboxCloseAria: 'Close preview (Esc)',
+        lightboxPrevAria: 'Previous photo',
+        lightboxNextAria: 'Next photo',
+        lightboxNoPreview: 'Original format preview is generated after import.',
+        scanningFolder: 'Scanning folder…',
+        importingProgress: 'Importing into project ({count} photos)…',
+        uploadingProgress: 'Uploading chunks ({done}/{total})…',
+        doneDesktop: 'Imported {added} photo(s)',
+        doneDesktopSkipped: 'Skipped {skipped} photo(s)',
+        doneDesktopFailed: 'Failed {failed} photo(s)',
+        doneServer: 'Uploaded {done} photo(s)',
+        doneServerDup: 'Instant matched {dup} existing',
+        doneServerFailed: '{failed} failed',
+        bottomBar,
+      }
+    : {
+        desktopHeroTitle: '选择或拖入要存入照片库的原片',
+        serverHeroTitle: '拖拽照片到浏览器，或点选原图上传到站点',
+        pickPhotosBtn: '选择照片',
+        pickFolderBtn: '选择文件夹',
+        appendPhotosBtn: '追加照片',
+        reselectBtn: '重新选择',
+        selectAllBtn: '全选',
+        deselectAllBtn: '取消全选',
+        filterAria: '按导入状态筛选',
+        filterAll: '全部',
+        filterUnimported: '未导入',
+        filterImported: '已导入',
+        filterEmpty: '当前筛选条件下没有照片',
+        statTotal: '总计',
+        statSelected: '已选',
+        statUnimported: '未导入',
+        statImported: '已导入',
+        selectedSummary: '已选',
+        readySummary: '待导入',
+        dupSummary: '已存在跳过',
+        failedSummary: '失败',
+        skippedScanNote: '另有 {count} 个不支持或损坏文件已跳过',
+        noPhotosFound: '该文件夹内没有可导入的照片',
+        rawHint: '相机 RAW · 导入后自动解析',
+        heicHint: 'HEIC 原片 · 导入后自动转码',
+        exifOnImportHint: '导入后自动读取参数',
+        serverQuotaLeft: '支持 JPG / PNG / WebP / TIFF / HEIC 及相机 RAW',
+        serverQuotaRight: '单张上限 100 MB · 4 MB 分片断点续传',
+        serverSourcePrefix: '本机照片 ({count} 张)',
+        multiFolderError: '请一次选择同一个文件夹里的照片。',
         emptyFileError: '文件大小为 0，无法上传',
+        chunkProgress: '{done}/{total} 分片',
         removeItem: '移除',
-        stepSelect: '选择照片',
-        stepSelectHint: 'JPG / PNG / WebP / TIFF / HEIC / RAW，单张 ≤ 100 MB',
-        stepUpload: '分片上传',
-        stepUploadHint: '4 MB 分片并发上传与秒传去重',
-        stepDone: '入库完成',
-        stepDoneHint: '可去素材库组照或建作品',
+        tagImported: '已入库',
+        tagDuplicate: '已存在',
+        tagCorrupt: '已跳过',
+        tagFailed: '上传失败',
+        zoomAria: '查看大图 {name}',
+        zoomTitle: '查看大图',
+        lightboxDialogAria: '大图预览',
+        lightboxCloseAria: '关闭大图预览 (Esc)',
+        lightboxPrevAria: '上一张',
+        lightboxNextAria: '下一张',
+        lightboxNoPreview: '该原片格式将在导入后由后台解码生成预览图。',
+        scanningFolder: '正在扫描文件夹…',
+        importingProgress: '正在导入项目（{count} 张）…',
+        uploadingProgress: '正在分片上传（{done}/{total}）…',
+        doneDesktop: '已导入 {added} 张照片',
+        doneDesktopSkipped: '跳过 {skipped} 张',
+        doneDesktopFailed: '异常 {failed} 个',
+        doneServer: '已入库 {done} 张照片',
+        doneServerDup: '秒传匹配 {dup} 张',
+        doneServerFailed: '失败 {failed} 个',
+        bottomBar,
       };
 }
 
@@ -431,9 +555,98 @@ export async function runPostImportWorks(
   };
 }
 
+function dropFailureText(
+  reason: 'no-project' | 'outside-root' | 'expect-one-directory' | 'bridge',
+): string {
+  switch (reason) {
+    case 'no-project':
+      return messages.import.drop.failures.noProject;
+    case 'outside-root':
+      return messages.import.drop.failures.outsideRoot;
+    case 'expect-one-directory':
+      return messages.import.drop.failures.expectOneDirectory;
+    case 'bridge':
+      return messages.import.drop.failures.bridge;
+  }
+}
+
+function parentDirectoryOf(filePath: string): string {
+  const trimmed = filePath.replace(/[\\/]+$/u, '');
+  const idx = Math.max(trimmed.lastIndexOf('/'), trimmed.lastIndexOf('\\'));
+  return idx > 0 ? trimmed.slice(0, idx) : trimmed;
+}
+
+function normalizePathKey(filePath: string): string {
+  const normalized = filePath.replace(/\\/gu, '/');
+  return /^[A-Za-z]:\//u.test(normalized) ? normalized.toLowerCase() : normalized;
+}
+
+async function readAllEntryFiles(entry: FileSystemEntry): Promise<File[]> {
+  if (entry.isFile) {
+    return new Promise((resolve) => {
+      (entry as FileSystemFileEntry).file(
+        (file) => resolve([file]),
+        () => resolve([]),
+      );
+    });
+  }
+  if (!entry.isDirectory) {
+    return [];
+  }
+  const reader = (entry as FileSystemDirectoryEntry).createReader();
+  const collected: File[] = [];
+  const readBatch = (): Promise<FileSystemEntry[]> =>
+    new Promise((resolve) => {
+      reader.readEntries(
+        (entries) => resolve(entries),
+        () => resolve([]),
+      );
+    });
+  while (true) {
+    const entries = await readBatch();
+    if (entries.length === 0) {
+      break;
+    }
+    for (const child of entries) {
+      const nested = await readAllEntryFiles(child);
+      collected.push(...nested);
+    }
+  }
+  return collected;
+}
+
+async function extractDroppedFiles(dataTransfer: DataTransfer): Promise<File[]> {
+  const items = dataTransfer.items;
+  if (items !== undefined && items.length > 0) {
+    const entries: FileSystemEntry[] = [];
+    for (const item of Array.from(items)) {
+      const entryItem = item as DataTransferItem & {
+        webkitGetAsEntry?: () => FileSystemEntry | null;
+      };
+      const entry = entryItem.webkitGetAsEntry?.() ?? null;
+      if (entry !== null) {
+        entries.push(entry);
+      }
+    }
+    if (entries.length > 0) {
+      const nested = await Promise.all(entries.map((entry) => readAllEntryFiles(entry)));
+      const flat = nested.flat();
+      if (flat.length > 0) {
+        return flat;
+      }
+    }
+  }
+  return Array.from(dataTransfer.files);
+}
+
 function ServerUploadPage(props: ImportPageProps): ReactElement {
   const { locked: readOnly } = useReadOnlyLock(props.client);
   const [queue, setQueue] = useState<readonly UploadQueueItemState[]>([]);
+  const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
+  const [dimensionsById, setDimensionsById] = useState<
+    Readonly<Record<string, Readonly<{ width: number; height: number }>>>
+  >({});
+  const [sourceLabel, setSourceLabel] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [postMode, setPostMode] = useState<PostImportMode>('library-only');
@@ -441,26 +654,18 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
   const [creatingWorks, setCreatingWorks] = useState(false);
   const [postSummary, setPostSummary] = useState<PostImportSummary | null>(null);
   const queueRef = useRef<readonly UploadQueueItemState[]>([]);
+  const selectedIdsRef = useRef<readonly string[]>([]);
   const postModeRef = useRef<PostImportMode>('library-only');
   const postSeriesTitleRef = useRef('');
   const objectUrlsRef = useRef<Set<string>>(new Set());
   const fileCounterRef = useRef(0);
+  const aliveRef = useRef(true);
 
   useEffect(() => {
-    queueRef.current = queue;
-  }, [queue]);
-
-  useEffect(() => {
-    postModeRef.current = postMode;
-  }, [postMode]);
-
-  useEffect(() => {
-    postSeriesTitleRef.current = postSeriesTitle;
-  }, [postSeriesTitle]);
-
-  useEffect(() => {
+    aliveRef.current = true;
     const urls = objectUrlsRef.current;
     return () => {
+      aliveRef.current = false;
       for (const url of urls) {
         if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
           URL.revokeObjectURL(url);
@@ -470,62 +675,119 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
     };
   }, []);
 
-  const addFiles = useCallback((files: FileList | readonly File[]): void => {
-    const incoming = Array.from(files);
-    if (incoming.length === 0) {
-      return;
-    }
-    const items: UploadQueueItemState[] = incoming.map((file) => {
-      fileCounterRef.current += 1;
-      const id = `upload-item-${String(fileCounterRef.current)}`;
-      const validation = validateUploadFile(file);
-      let previewUrl: string | null = null;
-      if (
-        validation.ok &&
-        BROWSER_PREVIEWABLE_MIMES.has(validation.mime) &&
-        typeof URL !== 'undefined' &&
-        typeof URL.createObjectURL === 'function'
-      ) {
-        previewUrl = URL.createObjectURL(file);
-        objectUrlsRef.current.add(previewUrl);
+  useEffect(() => {
+    queueRef.current = queue;
+  }, [queue]);
+
+  useEffect(() => {
+    selectedIdsRef.current = selectedIds;
+  }, [selectedIds]);
+
+  useEffect(() => {
+    postModeRef.current = postMode;
+  }, [postMode]);
+
+  useEffect(() => {
+    postSeriesTitleRef.current = postSeriesTitle;
+  }, [postSeriesTitle]);
+
+  const addFiles = useCallback(
+    (files: FileList | readonly File[], labelOverride?: string): void => {
+      const incoming = Array.from(files);
+      if (incoming.length === 0) {
+        return;
       }
-      if (!validation.ok) {
-        const extras = uploadExtras();
-        const error =
-          validation.reason === 'format'
-            ? messages.import.uploadSupportedFormats
-            : validation.reason === 'size-limit'
-              ? messages.import.uploadSizeLimit
-              : extras.emptyFileError;
+      const newlyQueuedIds: string[] = [];
+      const items: UploadQueueItemState[] = incoming.map((file) => {
+        fileCounterRef.current += 1;
+        const id = `upload-item-${String(fileCounterRef.current)}`;
+        const validation = validateUploadFile(file);
+        let previewUrl: string | null = null;
+        if (
+          validation.ok &&
+          BROWSER_PREVIEWABLE_MIMES.has(validation.mime) &&
+          typeof URL !== 'undefined' &&
+          typeof URL.createObjectURL === 'function'
+        ) {
+          previewUrl = URL.createObjectURL(file);
+          objectUrlsRef.current.add(previewUrl);
+          if (typeof Image !== 'undefined') {
+            const urlSnapshot = previewUrl;
+            const probe = new Image();
+            probe.onload = () => {
+              if (!aliveRef.current || !objectUrlsRef.current.has(urlSnapshot)) {
+                return;
+              }
+              if (probe.naturalWidth > 0 && probe.naturalHeight > 0) {
+                setDimensionsById((prev) => ({
+                  ...prev,
+                  [id]: { width: probe.naturalWidth, height: probe.naturalHeight },
+                }));
+              }
+            };
+            probe.src = urlSnapshot;
+          }
+        }
+        if (!validation.ok) {
+          const copy = importUiCopy();
+          const error =
+            validation.reason === 'format'
+              ? messages.import.uploadSupportedFormats
+              : validation.reason === 'size-limit'
+                ? messages.import.uploadSizeLimit
+                : copy.emptyFileError;
+          return {
+            id,
+            file,
+            fileName: file.name,
+            bytes: file.size,
+            mime: file.type,
+            previewUrl: null,
+            status: 'failed',
+            uploadedChunks: 0,
+            totalChunks: 1,
+            retryable: false,
+            error,
+          };
+        }
+        newlyQueuedIds.push(id);
         return {
           id,
           file,
           fileName: file.name,
           bytes: file.size,
-          mime: file.type,
-          previewUrl: null,
-          status: 'failed',
+          mime: validation.mime,
+          previewUrl,
+          status: 'queued',
           uploadedChunks: 0,
-          totalChunks: 1,
-          retryable: false,
-          error,
+          totalChunks: Math.max(1, Math.ceil(file.size / UPLOAD_CHUNK_SIZE)),
+          retryable: true,
         };
+      });
+      setQueue((current) => {
+        const next = [...current, ...items];
+        if (labelOverride !== undefined) {
+          setSourceLabel(labelOverride);
+        } else if (current.length === 0) {
+          const firstRel = (incoming[0] as (File & { webkitRelativePath?: string }) | undefined)
+            ?.webkitRelativePath;
+          const folder =
+            firstRel !== undefined && firstRel.includes('/') ? firstRel.split('/')[0] : undefined;
+          if (folder !== undefined && folder.length > 0) {
+            setSourceLabel(folder);
+          } else {
+            setSourceLabel(null);
+          }
+        }
+        return next;
+      });
+      if (newlyQueuedIds.length > 0) {
+        setSelectedIds((current) => [...current, ...newlyQueuedIds]);
       }
-      return {
-        id,
-        file,
-        fileName: file.name,
-        bytes: file.size,
-        mime: validation.mime,
-        previewUrl,
-        status: 'queued',
-        uploadedChunks: 0,
-        totalChunks: Math.max(1, Math.ceil(file.size / UPLOAD_CHUNK_SIZE)),
-        retryable: true,
-      };
-    });
-    setQueue((current) => [...current, ...items]);
-  }, []);
+      setPostSummary(null);
+    },
+    [],
+  );
 
   const updateItem = useCallback((id: string, patch: Partial<UploadQueueItemState>): void => {
     setQueue((current) =>
@@ -558,6 +820,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
           if (outcome.status === 'done') {
             importedAny = true;
             importedAssetIds.push(outcome.assetId);
+            setSelectedIds((current) => current.filter((id) => id !== item.id));
             updateItem(item.id, {
               status: 'done',
               uploadedChunks: outcome.totalChunks,
@@ -565,6 +828,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
               assetId: outcome.assetId,
             });
           } else if (outcome.status === 'duplicate') {
+            setSelectedIds((current) => current.filter((id) => id !== item.id));
             updateItem(item.id, {
               status: 'duplicate',
               uploadedChunks: outcome.totalChunks,
@@ -572,6 +836,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
               assetId: outcome.assetId,
             });
           } else {
+            setSelectedIds((current) => current.filter((id) => id !== item.id));
             updateItem(item.id, {
               status: 'failed',
               error: outcome.error,
@@ -608,7 +873,10 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
     if (uploading) {
       return;
     }
-    const pending = queueRef.current.filter((item) => item.status === 'queued');
+    const selectedSet = new Set(selectedIdsRef.current);
+    const pending = queueRef.current.filter(
+      (item) => item.status === 'queued' && selectedSet.has(item.id),
+    );
     void runQueue(pending);
   }, [runQueue, uploading]);
 
@@ -636,6 +904,13 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
         };
       }),
     );
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      for (const id of retryIds) {
+        next.add(id);
+      }
+      return [...next];
+    });
     void runQueue(retryItems);
   }, [runQueue, uploading]);
 
@@ -656,11 +931,15 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
         }
         next.push(entry);
       }
+      if (next.length === 0) {
+        setSourceLabel(null);
+      }
       return next;
     });
   }, []);
 
   const removeItem = useCallback((id: string): void => {
+    setSelectedIds((current) => current.filter((entry) => entry !== id));
     setQueue((current) => {
       const target = current.find((entry) => entry.id === id);
       if (
@@ -672,13 +951,52 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
         URL.revokeObjectURL(target.previewUrl);
         objectUrlsRef.current.delete(target.previewUrl);
       }
-      return current.filter((entry) => entry.id !== id);
+      const next = current.filter((entry) => entry.id !== id);
+      if (next.length === 0) {
+        setSourceLabel(null);
+      }
+      return next;
     });
   }, []);
+
+  const toggleSelect = useCallback((id: string): void => {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id],
+    );
+  }, []);
+
+  const toggleAllSelect = useCallback((): void => {
+    const selectableIds = queueRef.current
+      .filter((item) => item.status === 'queued')
+      .map((item) => item.id);
+    if (selectableIds.length === 0) {
+      return;
+    }
+    const allSelected = selectableIds.every((id) => selectedIdsRef.current.includes(id));
+    setSelectedIds(allSelected ? [] : selectableIds);
+  }, []);
+
+  const resetQueue = useCallback((): void => {
+    if (uploading) {
+      return;
+    }
+    for (const url of objectUrlsRef.current) {
+      if (typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(url);
+      }
+    }
+    objectUrlsRef.current.clear();
+    setQueue([]);
+    setSelectedIds([]);
+    setDimensionsById({});
+    setSourceLabel(null);
+    setPostSummary(null);
+  }, [uploading]);
 
   return (
     <ServerUploadView
       creatingWorks={creatingWorks}
+      dimensionsById={dimensionsById}
       dragging={dragging}
       onAddFiles={addFiles}
       onClearDone={clearDone}
@@ -686,13 +1004,18 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
       onPostImportModeChange={setPostMode}
       onPostSeriesTitleChange={setPostSeriesTitle}
       onRemoveItem={removeItem}
+      onReset={resetQueue}
       onRetryFailed={retryFailed}
       onStartUpload={startUpload}
+      onToggleAll={toggleAllSelect}
+      onToggleSelect={toggleSelect}
       postImportMode={postMode}
       postSeriesTitle={postSeriesTitle}
       postSummary={postSummary}
       queue={queue}
       readOnly={readOnly}
+      selectedIds={selectedIds}
+      sourceLabel={sourceLabel}
       uploading={uploading}
     />
   );
@@ -709,6 +1032,12 @@ export interface ServerUploadViewProps {
   readonly onPostSeriesTitleChange?: (title: string) => void;
   readonly creatingWorks?: boolean;
   readonly postSummary?: PostImportSummary | null;
+  readonly selectedIds?: readonly string[];
+  readonly onToggleSelect?: (id: string) => void;
+  readonly onToggleAll?: () => void;
+  readonly onReset?: () => void;
+  readonly sourceLabel?: string | null;
+  readonly dimensionsById?: Readonly<Record<string, Readonly<{ width: number; height: number }>>>;
   readonly onDragOverChange: (dragging: boolean) => void;
   readonly onAddFiles: (files: FileList | readonly File[]) => void;
   readonly onStartUpload: () => void;
@@ -720,11 +1049,19 @@ export interface ServerUploadViewProps {
 export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
   const text = messages.import;
   const copy = u3Copy();
-  const extras = uploadExtras();
+  const ui = importUiCopy();
   const readOnly = props.readOnly === true;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
+  const [filter, setFilter] = useState<ImportFilter>('all');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const queuedCount = props.queue.filter((item) => item.status === 'queued').length;
+  const isImportedItem = (item: UploadQueueItemState): boolean =>
+    item.status === 'done' || item.status === 'duplicate';
+
+  const queuedItems = props.queue.filter((item) => item.status === 'queued');
+  const importedItems = props.queue.filter(isImportedItem);
+  const unimportedItems = props.queue.filter((item) => !isImportedItem(item));
   const doneCount = props.queue.filter((item) => item.status === 'done').length;
   const duplicateCount = props.queue.filter((item) => item.status === 'duplicate').length;
   const retryableFailedCount = props.queue.filter(
@@ -733,19 +1070,56 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
   const failedCount = props.queue.filter((item) => item.status === 'failed').length;
   const completedCount = doneCount + duplicateCount;
 
-  const currentStep =
-    completedCount > 0 && queuedCount === 0 && !props.uploading
-      ? 2
-      : props.uploading || props.queue.length > 0
-        ? 1
-        : 0;
+  const selectedSet = useMemo(() => {
+    if (props.selectedIds !== undefined) {
+      return new Set(props.selectedIds);
+    }
+    return new Set(queuedItems.map((item) => item.id));
+  }, [props.selectedIds, queuedItems]);
+
+  const selectedQueuedItems = queuedItems.filter((item) => selectedSet.has(item.id));
+  const selectedBytes = selectedQueuedItems.reduce((sum, item) => sum + item.bytes, 0);
+  const allQueuedSelected =
+    queuedItems.length > 0 && selectedQueuedItems.length === queuedItems.length;
+
+  const visibleItems = props.queue.filter((item) => {
+    if (filter === 'unimported') {
+      return !isImportedItem(item);
+    }
+    if (filter === 'imported') {
+      return isImportedItem(item);
+    }
+    return true;
+  });
+
+  const lightboxItems: ImportLightboxItem[] = useMemo(
+    () =>
+      visibleItems
+        .filter((item) => !(item.status === 'failed' && !item.retryable))
+        .map((item) => {
+          const dim = props.dimensionsById?.[item.id];
+          return {
+            id: item.id,
+            name: item.fileName,
+            dimLabel: dim !== undefined ? `${dim.width}×${dim.height}` : formatBytes(item.bytes),
+            formatLabel: formatBadgeLabel(item.mime, item.fileName),
+            previewUrl: BROWSER_PREVIEWABLE_MIMES.has(item.mime) ? item.previewUrl : null,
+          };
+        }),
+    [props.dimensionsById, visibleItems],
+  );
 
   const handleDrop = (event: DragEvent<HTMLDivElement>): void => {
     event.preventDefault();
     props.onDragOverChange(false);
-    if (event.dataTransfer.files.length > 0) {
-      props.onAddFiles(event.dataTransfer.files);
+    if (readOnly || props.uploading) {
+      return;
     }
+    void extractDroppedFiles(event.dataTransfer).then((files) => {
+      if (files.length > 0) {
+        props.onAddFiles(files);
+      }
+    });
   };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -755,245 +1129,580 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
     }
   };
 
+  const isRunning = props.uploading || props.creatingWorks === true;
+  const bottomPhase: 'pick' | 'running' | 'done' = isRunning
+    ? 'running'
+    : completedCount > 0 && queuedItems.length === 0 && !props.uploading
+      ? 'done'
+      : 'pick';
+
+  const activeItems = props.queue.filter(
+    (item) =>
+      item.status === 'hashing' || item.status === 'uploading' || item.status === 'committing',
+  );
+  const finishedOrActive = doneCount + duplicateCount + failedCount;
+  const totalInRun = finishedOrActive + activeItems.length + selectedQueuedItems.length;
+  const uploadProgressPct = (() => {
+    if (props.creatingWorks === true) {
+      return 92;
+    }
+    if (props.queue.length === 0) {
+      return 0;
+    }
+    let chunkUnits = 0;
+    let totalUnits = 0;
+    for (const item of props.queue) {
+      if (item.status === 'queued' && !selectedSet.has(item.id)) {
+        continue;
+      }
+      const chunks = Math.max(1, item.totalChunks);
+      totalUnits += chunks;
+      if (item.status === 'done' || item.status === 'duplicate' || item.status === 'failed') {
+        chunkUnits += chunks;
+      } else {
+        chunkUnits += Math.min(chunks, item.uploadedChunks);
+      }
+    }
+    if (totalUnits === 0) {
+      return 12;
+    }
+    return Math.max(6, Math.min(98, Math.round((chunkUnits / totalUnits) * 100)));
+  })();
+
+  const activeChunkRows: ServerChunkProgressItem[] = activeItems.map((item) => ({
+    id: item.id,
+    fileName: item.fileName,
+    statusLabel:
+      item.status === 'uploading'
+        ? interpolate(ui.chunkProgress, { done: item.uploadedChunks, total: item.totalChunks })
+        : text.uploadStatusLabels[item.status],
+  }));
+
+  const topMetaLabel =
+    props.queue.length === 0
+      ? null
+      : (props.sourceLabel ?? interpolate(ui.serverSourcePrefix, { count: props.queue.length }));
+
   return (
-    <div className="psb-upload-page" data-psb="server-upload-page" id="view-import">
-      <PageHeader title={text.uploadHeading} description={copy.importFlow.serverLead} />
-
-      {readOnly ? (
-        <div className="psb-import-readonly-banner" data-psb="import-readonly" role="status">
-          {copy.common.readonlyBanner}
+    <div className="main-pane" data-psb="server-upload-page" id="view-import">
+      <div className="sub-toolbar">
+        <div className="tb-cluster">
+          <h1 className="imp-top-title">{copy.importFlow.heading}</h1>
+          {topMetaLabel === null ? null : (
+            <span className="imp-top-meta" id="imp-top-meta" title={topMetaLabel}>
+              <IconFolder size={13} />
+              <span>{topMetaLabel}</span>
+            </span>
+          )}
         </div>
-      ) : null}
-
-      <div className="psb-import-steps">
-        <Steps
-          current={currentStep}
-          label={text.stepLabel}
-          items={[
-            { label: extras.stepSelect, description: extras.stepSelectHint },
-            { label: extras.stepUpload, description: extras.stepUploadHint },
-            { label: extras.stepDone, description: extras.stepDoneHint },
-          ]}
-        />
+        <div className="tb-cluster" id="imp-top-actions">
+          {props.queue.length > 0 ? (
+            <>
+              <button
+                className="btn btn-sm btn-with-icon"
+                disabled={readOnly || isRunning}
+                onClick={() => {
+                  fileInputRef.current?.click();
+                }}
+                type="button"
+              >
+                <IconPlus size={13} />
+                <span>{ui.appendPhotosBtn}</span>
+              </button>
+              {props.onReset === undefined ? null : (
+                <button
+                  className="btn btn-sm btn-with-icon"
+                  disabled={isRunning}
+                  onClick={() => {
+                    setFilter('all');
+                    props.onReset?.();
+                  }}
+                  type="button"
+                >
+                  <IconReset />
+                  <span>{ui.reselectBtn}</span>
+                </button>
+              )}
+            </>
+          ) : null}
+        </div>
       </div>
 
-      <div className="psb-import-layout">
-        <div className="psb-import-main">
-          <SurfaceCard title={text.uploadHeading} description={text.uploadDescription}>
+      <div
+        className="import-flow-body"
+        data-drag-over={props.dragging ? 'true' : undefined}
+        data-psb="import-page"
+        id="import-flow-body"
+        onDragLeave={(event) => {
+          if (
+            event.relatedTarget === null ||
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            props.onDragOverChange(false);
+          }
+        }}
+        onDragOver={(event) => {
+          if (readOnly || isRunning) {
+            return;
+          }
+          event.preventDefault();
+          props.onDragOverChange(true);
+        }}
+        onDrop={handleDrop}
+      >
+        {readOnly ? (
+          <div
+            className="readonly-banner imp-readonly-banner"
+            data-psb="import-readonly"
+            role="status"
+          >
+            <span className="readonly-banner-sub">{copy.common.readonlyBanner}</span>
+          </div>
+        ) : null}
+
+        <input
+          accept={IMPORT_ACCEPT_ATTR}
+          className="imp-hidden-input"
+          data-psb="upload-file-input"
+          disabled={readOnly}
+          multiple
+          onChange={handleFileChange}
+          ref={fileInputRef}
+          tabIndex={-1}
+          type="file"
+        />
+        <input
+          accept={IMPORT_ACCEPT_ATTR}
+          className="imp-hidden-input"
+          data-psb="upload-folder-input"
+          disabled={readOnly}
+          multiple
+          onChange={handleFileChange}
+          ref={folderInputRef}
+          tabIndex={-1}
+          type="file"
+          {...WEBKIT_DIRECTORY_ATTR}
+        />
+
+        {props.queue.length === 0 ? (
+          <div className="imp-empty-stage imp-drop-stage">
+            <div className="server-quota-bar" id="imp-server-quota">
+              <span>{ui.serverQuotaLeft}</span>
+              <span>{ui.serverQuotaRight}</span>
+            </div>
             <div
-              className="psb-upload-dropzone"
+              className="imp-drop-box"
               data-drag={props.dragging ? 'true' : undefined}
               data-psb="upload-dropzone"
-              onDragLeave={() => {
-                props.onDragOverChange(false);
-              }}
-              onDragOver={(event) => {
-                event.preventDefault();
-                props.onDragOverChange(true);
-              }}
-              onDrop={handleDrop}
             >
-              <p className="psb-upload-dropzone-hint">{text.uploadDropHint}</p>
-              <p className="psb-hint">{text.uploadSupportedFormats}</p>
-              <input
-                accept=".jpg,.jpeg,.png,.webp,.tiff,.tif,.heic,.heif,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2,image/jpeg,image/png,image/webp,image/tiff,image/heic,image/heif"
-                className="psb-visually-hidden"
-                data-psb="upload-file-input"
-                multiple
-                onChange={handleFileChange}
-                ref={fileInputRef}
-                type="file"
-              />
-              <div className="psb-upload-actions">
+              <span aria-hidden="true" className="imp-corner imp-corner-tl" />
+              <span aria-hidden="true" className="imp-corner imp-corner-tr" />
+              <span aria-hidden="true" className="imp-corner imp-corner-bl" />
+              <span aria-hidden="true" className="imp-corner imp-corner-br" />
+              <div aria-hidden="true" className="imp-drop-emblem">
+                <IconDropEmblem />
+              </div>
+              <h2 className="imp-drop-heading">{ui.serverHeroTitle}</h2>
+              <p className="imp-drop-sub">{text.uploadDropHint}</p>
+              <div className="imp-hero-actions">
                 <button
-                  className="psb-button psb-button--secondary"
+                  className="btn btn-primary btn-with-icon imp-hero-btn"
                   data-psb="upload-select-files"
-                  disabled={readOnly || props.uploading}
+                  disabled={readOnly || isRunning}
                   onClick={() => {
                     fileInputRef.current?.click();
                   }}
                   type="button"
                 >
-                  {text.uploadSelectFiles}
+                  <IconPhoto />
+                  <span>{ui.pickPhotosBtn}</span>
                 </button>
                 <button
-                  className="psb-button psb-button--primary"
-                  data-psb="upload-start"
-                  disabled={readOnly || props.uploading || queuedCount === 0}
-                  onClick={props.onStartUpload}
+                  className="btn btn-with-icon imp-hero-btn"
+                  data-psb="upload-select-folder"
+                  disabled={readOnly || isRunning}
+                  onClick={() => {
+                    folderInputRef.current?.click();
+                  }}
                   type="button"
                 >
-                  {props.uploading ? text.uploadUploading : text.uploadStart}
+                  <IconFolder size={14} />
+                  <span>{ui.pickFolderBtn}</span>
                 </button>
-                {retryableFailedCount > 0 ? (
-                  <button
-                    className="psb-button psb-button--secondary"
-                    data-psb="upload-retry"
-                    disabled={readOnly || props.uploading}
-                    onClick={props.onRetryFailed}
-                    type="button"
-                  >
-                    {text.uploadRetry}
-                  </button>
-                ) : null}
-                {completedCount > 0 ? (
-                  <button
-                    className="psb-button psb-button--subtle"
-                    data-psb="upload-clear-done"
-                    disabled={props.uploading}
-                    onClick={props.onClearDone}
-                    type="button"
-                  >
-                    {text.uploadClearDone}
-                  </button>
-                ) : null}
               </div>
             </div>
-          </SurfaceCard>
+          </div>
+        ) : (
+          <div className="imp-queue-workspace">
+            <div className="imp-filter-bar">
+              <div aria-label={ui.filterAria} className="imp-filter-pills" role="group">
+                <button
+                  aria-pressed={filter === 'all'}
+                  className="btn btn-sm"
+                  data-ifilt="all"
+                  onClick={() => {
+                    setFilter('all');
+                  }}
+                  type="button"
+                >
+                  {ui.filterAll} <span className="num">({props.queue.length})</span>
+                </button>
+                <button
+                  aria-pressed={filter === 'unimported'}
+                  className="btn btn-sm"
+                  data-ifilt="unimported"
+                  onClick={() => {
+                    setFilter('unimported');
+                  }}
+                  type="button"
+                >
+                  {ui.filterUnimported} <span className="num">({unimportedItems.length})</span>
+                </button>
+                <button
+                  aria-pressed={filter === 'imported'}
+                  className="btn btn-sm"
+                  data-ifilt="imported"
+                  onClick={() => {
+                    setFilter('imported');
+                  }}
+                  type="button"
+                >
+                  {ui.filterImported} <span className="num">({importedItems.length})</span>
+                </button>
+              </div>
 
-          {props.onPostImportModeChange === undefined ? null : (
-            <PostImportOptionsCard
-              disabled={readOnly || props.uploading || props.creatingWorks === true}
-              mode={props.postImportMode ?? 'library-only'}
-              onModeChange={props.onPostImportModeChange}
-              onSeriesTitleChange={props.onPostSeriesTitleChange}
-              seriesTitle={props.postSeriesTitle ?? ''}
-            />
-          )}
-
-          {props.creatingWorks ? (
-            <div className="psb-import-post-status" role="status">
-              {copy.importFlow.creatingWorksProgress}
+              <div className="tb-cluster">
+                <span className="imp-bar-stats">
+                  <span>
+                    {ui.statTotal} {props.queue.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statSelected} {selectedQueuedItems.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statUnimported} {unimportedItems.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statImported} {importedItems.length}
+                  </span>
+                </span>
+                {props.onToggleAll === undefined ? null : (
+                  <button
+                    className="btn btn-sm btn-with-icon"
+                    disabled={readOnly || isRunning || queuedItems.length === 0}
+                    onClick={props.onToggleAll}
+                    type="button"
+                  >
+                    <span>{allQueuedSelected ? ui.deselectAllBtn : ui.selectAllBtn}</span>
+                  </button>
+                )}
+                {props.onReset === undefined ? null : (
+                  <button
+                    className="btn btn-sm btn-with-icon"
+                    disabled={isRunning}
+                    onClick={() => {
+                      setFilter('all');
+                      props.onReset?.();
+                    }}
+                    type="button"
+                  >
+                    <span>{ui.reselectBtn}</span>
+                  </button>
+                )}
+              </div>
             </div>
-          ) : null}
 
-          {props.postSummary !== undefined && props.postSummary !== null ? (
-            <PostImportSummaryBanner summary={props.postSummary} />
-          ) : null}
+            <div className="imp-contact-scroll">
+              <div className="imp-contact-grid imp-grid" data-psb="upload-queue">
+                {visibleItems.length === 0 ? (
+                  <div className="imp-filter-empty">{ui.filterEmpty}</div>
+                ) : (
+                  visibleItems.map((item) => {
+                    const isActive =
+                      item.status === 'hashing' ||
+                      item.status === 'uploading' ||
+                      item.status === 'committing';
+                    const isInvalid = item.status === 'failed' && !item.retryable;
+                    const isSelectable = item.status === 'queued' && !isRunning && !readOnly;
+                    const isChecked = item.status === 'queued' && selectedSet.has(item.id);
+                    const stateKind =
+                      item.status === 'done'
+                        ? 'imported'
+                        : item.status === 'duplicate'
+                          ? 'dup'
+                          : item.status === 'failed'
+                            ? 'corrupt'
+                            : 'fresh';
+                    const formatLabel = formatBadgeLabel(item.mime, item.fileName);
+                    const dim = props.dimensionsById?.[item.id];
+                    const dimText =
+                      dim !== undefined ? `${dim.width}×${dim.height}` : formatBytes(item.bytes);
+                    const ratio =
+                      item.totalChunks > 0
+                        ? Math.min(1, item.uploadedChunks / item.totalChunks)
+                        : 0;
+                    const lbIdx = lightboxItems.findIndex((x) => x.id === item.id);
 
-          <SurfaceCard title={text.queueHeading}>
-            {props.queue.length === 0 ? (
-              <p className="psb-overview-empty">{text.uploadQueueEmpty}</p>
-            ) : (
-              <ul className="psb-upload-queue" data-psb="upload-queue">
-                {props.queue.map((item) => {
-                  const isActive =
-                    item.status === 'hashing' ||
-                    item.status === 'uploading' ||
-                    item.status === 'committing';
-                  const ratio =
-                    item.totalChunks > 0 ? Math.min(1, item.uploadedChunks / item.totalChunks) : 0;
-                  const tone =
-                    item.status === 'done'
-                      ? 'success'
-                      : item.status === 'duplicate'
-                        ? 'info'
-                        : item.status === 'failed'
-                          ? 'danger'
-                          : isActive
-                            ? 'gold'
-                            : 'neutral';
-                  return (
-                    <li
-                      className="psb-upload-queue-item"
-                      data-psb="upload-queue-row"
-                      data-status={item.status}
-                      key={item.id}
-                    >
-                      <span aria-hidden="true" className="psb-upload-thumb">
-                        {item.previewUrl !== null && BROWSER_PREVIEWABLE_MIMES.has(item.mime) ? (
-                          <img alt="" src={item.previewUrl} />
-                        ) : (
-                          <span
-                            className="psb-badge"
-                            data-psb="upload-thumb-format-badge"
-                            data-tone="neutral"
-                          >
-                            {uploadThumbFormatBadge(item.mime, item.fileName)}
-                          </span>
-                        )}
-                      </span>
-                      <div className="psb-upload-item-main">
-                        <div className="psb-upload-item-head">
-                          <span className="psb-upload-item-name">{item.fileName}</span>
-                          <Badge tone={tone}>{text.uploadStatusLabels[item.status]}</Badge>
+                    const toggleCard = (): void => {
+                      if (!isSelectable || props.onToggleSelect === undefined) {
+                        return;
+                      }
+                      props.onToggleSelect(item.id);
+                    };
+
+                    return (
+                      <div
+                        className="imp-card"
+                        data-checked={String(isChecked)}
+                        data-psb="upload-queue-row"
+                        data-selectable={String(isSelectable)}
+                        data-state={stateKind}
+                        data-status={item.status}
+                        key={item.id}
+                        onClick={(event) => {
+                          if (
+                            event.target instanceof HTMLElement &&
+                            event.target.closest('button, input, a') !== null
+                          ) {
+                            return;
+                          }
+                          toggleCard();
+                        }}
+                      >
+                        <div className="imp-photo-stage">
+                          {isInvalid ? (
+                            <div className="imp-card-corrupt">
+                              <IconWarn />
+                              <span>{item.error ?? ui.tagFailed}</span>
+                            </div>
+                          ) : item.previewUrl !== null &&
+                            BROWSER_PREVIEWABLE_MIMES.has(item.mime) ? (
+                            <img alt="" src={item.previewUrl} />
+                          ) : (
+                            <div className="imp-card-format-stage">
+                              <span
+                                className="imp-format-badge"
+                                data-psb="upload-thumb-format-badge"
+                                data-tone="neutral"
+                              >
+                                {formatLabel}
+                              </span>
+                              {item.mime === 'image/heic' ? (
+                                <span className="imp-format-note">{ui.heicHint}</span>
+                              ) : RAW_MIMES.has(item.mime) ? (
+                                <span className="imp-format-note">{ui.rawHint}</span>
+                              ) : null}
+                            </div>
+                          )}
+
+                          {item.status === 'queued' ? (
+                            <>
+                              <input
+                                aria-label={item.fileName}
+                                checked={isChecked}
+                                className="imp-card-checkbox-input"
+                                disabled={!isSelectable || props.onToggleSelect === undefined}
+                                onChange={toggleCard}
+                                type="checkbox"
+                              />
+                              <span aria-hidden="true" className="imp-card-check">
+                                {isChecked ? '✓' : ''}
+                              </span>
+                            </>
+                          ) : null}
+
+                          {item.status === 'done' ? (
+                            <div className="imp-card-status">
+                              <span className="imp-tag imp-tag-ok">{ui.tagImported}</span>
+                            </div>
+                          ) : item.status === 'duplicate' ? (
+                            <div className="imp-card-status">
+                              <span className="imp-tag imp-tag-dup">{ui.tagDuplicate}</span>
+                            </div>
+                          ) : item.status === 'failed' ? (
+                            <div className="imp-card-status">
+                              <span className="imp-tag imp-tag-bad">{ui.tagFailed}</span>
+                            </div>
+                          ) : isActive ? (
+                            <div className="imp-card-status">
+                              <span className="imp-tag imp-tag-active">
+                                {text.uploadStatusLabels[item.status]}
+                              </span>
+                            </div>
+                          ) : null}
+
+                          {!isInvalid && lbIdx >= 0 ? (
+                            <button
+                              aria-label={interpolate(ui.zoomAria, { name: item.fileName })}
+                              className="icon-btn icon-btn-sm imp-card-zoom"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setLightboxIndex(lbIdx);
+                              }}
+                              title={ui.zoomTitle}
+                              type="button"
+                            >
+                              <IconEye />
+                            </button>
+                          ) : null}
                         </div>
-                        <div className="psb-upload-item-meta">
-                          <span>{formatBytes(item.bytes)}</span>
-                          <span>
-                            {interpolate(extras.chunkProgress, {
-                              done: item.uploadedChunks,
-                              total: item.totalChunks,
-                            })}
+
+                        {isActive ? (
+                          <progress className="imp-card-progress" max={1} value={ratio} />
+                        ) : null}
+
+                        <div className="imp-card-foot">
+                          <span className="imp-card-fname" title={item.fileName}>
+                            {item.fileName}
                           </span>
+                          <span className="imp-card-dim num">{dimText}</span>
                         </div>
-                        {item.status === 'duplicate' ? (
-                          <p className="psb-hint">{text.uploadDuplicate}</p>
-                        ) : null}
-                        {item.error !== undefined ? (
-                          <p className="psb-field-error" role="alert">
-                            {item.error}
-                          </p>
-                        ) : null}
-                        <progress className="psb-upload-progress" max={1} value={ratio} />
+
+                        <div className="imp-card-exif">
+                          <span className="imp-exif-chip">{formatLabel}</span>
+                          <span className="imp-exif-chip">{formatBytes(item.bytes)}</span>
+                          {item.status === 'duplicate' ? (
+                            <span className="imp-exif-chip is-empty">{text.uploadDuplicate}</span>
+                          ) : item.error !== undefined ? (
+                            <span className="imp-exif-chip is-error" role="alert">
+                              {item.error}
+                            </span>
+                          ) : isActive || item.status === 'done' ? (
+                            <span className="imp-exif-chip">
+                              {interpolate(ui.chunkProgress, {
+                                done: item.uploadedChunks,
+                                total: item.totalChunks,
+                              })}
+                            </span>
+                          ) : null}
+                          {!isActive ? (
+                            <button
+                              aria-label={`${ui.removeItem} ${item.fileName}`}
+                              className="imp-card-remove"
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                props.onRemoveItem(item.id);
+                              }}
+                              type="button"
+                            >
+                              {ui.removeItem}
+                            </button>
+                          ) : null}
+                        </div>
                       </div>
-                      {!isActive ? (
-                        <button
-                          aria-label={`${extras.removeItem} ${item.fileName}`}
-                          className="psb-button psb-button--subtle psb-button--sm"
-                          onClick={() => {
-                            props.onRemoveItem(item.id);
-                          }}
-                          type="button"
-                        >
-                          {extras.removeItem}
-                        </button>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </SurfaceCard>
-        </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
 
-        <aside className="psb-import-aside">
-          <SurfaceCard title={extras.summaryHeading}>
-            <div className="psb-import-stats">
-              <ImportStat label={extras.totalCount} value={String(props.queue.length)} />
-              <ImportStat label={extras.doneCount} value={String(doneCount)} />
-              <ImportStat label={extras.duplicateCount} value={String(duplicateCount)} />
-              <ImportStat label={extras.failedCount} value={String(failedCount)} />
-            </div>
-            <div className="psb-upload-links">
-              <a
-                className="psb-button psb-button--primary psb-button--sm"
-                data-psb="upload-link-media"
-                href="#/media"
-              >
-                {copy.importFlow.goMediaAction}
-              </a>
-              <a
-                className="psb-button psb-button--secondary psb-button--sm"
-                data-psb="upload-link-library"
-                href="#/library"
-              >
-                {extras.goLibrary}
-              </a>
-              <a
-                className="psb-button psb-button--secondary psb-button--sm"
-                data-psb="upload-link-works"
-                href="#/works"
-              >
-                {extras.goWorks}
-              </a>
-              <a className="psb-button psb-button--subtle psb-button--sm" href="#/preview">
-                {text.goPreview}
-              </a>
-            </div>
-          </SurfaceCard>
-        </aside>
+            <ImportBottomBar
+              chunkRows={activeChunkRows}
+              clearDoneVisible={completedCount > 0}
+              copy={ui.bottomBar}
+              ctaDataPsb="upload-start"
+              ctaDisabled={readOnly || isRunning || selectedQueuedItems.length === 0}
+              doneContent={
+                <span>
+                  {interpolate(ui.doneServer, { done: doneCount })}
+                  {duplicateCount > 0
+                    ? ` · ${interpolate(ui.doneServerDup, { dup: duplicateCount })}`
+                    : ''}
+                  {failedCount > 0
+                    ? ` · ${interpolate(ui.doneServerFailed, { failed: failedCount })}`
+                    : ''}
+                </span>
+              }
+              onClearDone={props.onClearDone}
+              {...(props.onPostImportModeChange === undefined
+                ? {}
+                : { onPostImportModeChange: props.onPostImportModeChange })}
+              {...(props.onPostSeriesTitleChange === undefined
+                ? {}
+                : { onPostSeriesTitleChange: props.onPostSeriesTitleChange })}
+              {...(props.onReset === undefined
+                ? {}
+                : {
+                    onReset: () => {
+                      setFilter('all');
+                      props.onReset?.();
+                    },
+                  })}
+              onRetryFailed={props.onRetryFailed}
+              onStart={props.onStartUpload}
+              phase={bottomPhase}
+              postDisabled={readOnly || isRunning}
+              postImportMode={props.postImportMode ?? 'library-only'}
+              postSeriesTitle={props.postSeriesTitle ?? ''}
+              postSummary={props.postSummary ?? null}
+              progressLabel={
+                props.creatingWorks === true
+                  ? copy.importFlow.creatingWorksProgress
+                  : interpolate(ui.uploadingProgress, {
+                      done: Math.min(
+                        totalInRun,
+                        finishedOrActive + (activeItems.length > 0 ? 1 : 0),
+                      ),
+                      total: Math.max(1, totalInRun),
+                    })
+              }
+              progressPercent={uploadProgressPct}
+              retryCount={retryableFailedCount}
+              summaryContent={
+                <>
+                  <span>
+                    {ui.selectedSummary}{' '}
+                    <strong className="imp-gold-num num">{selectedQueuedItems.length}</strong>{' '}
+                    {uiLanguage() === 'en' ? '' : '张'}
+                  </span>
+                  {selectedQueuedItems.length > 0 ? (
+                    <>
+                      <span>·</span>
+                      <span className="num">{formatBytes(selectedBytes)}</span>
+                    </>
+                  ) : null}
+                  {duplicateCount > 0 ? (
+                    <>
+                      <span>·</span>
+                      <span>
+                        {ui.dupSummary} <span className="num">{duplicateCount}</span>
+                      </span>
+                    </>
+                  ) : null}
+                  {failedCount > 0 ? (
+                    <>
+                      <span>·</span>
+                      <span className="imp-bad-inline">
+                        {ui.failedSummary} <span className="num">{failedCount}</span>
+                      </span>
+                    </>
+                  ) : null}
+                </>
+              }
+            />
+          </div>
+        )}
       </div>
+
+      <ImportLightbox
+        index={lightboxIndex}
+        items={lightboxItems}
+        labels={{
+          dialogAria: ui.lightboxDialogAria,
+          closeAria: ui.lightboxCloseAria,
+          prevAria: ui.lightboxPrevAria,
+          nextAria: ui.lightboxNextAria,
+          noPreviewHint: ui.lightboxNoPreview,
+        }}
+        onClose={() => {
+          setLightboxIndex(null);
+        }}
+        onIndexChange={setLightboxIndex}
+      />
     </div>
   );
 }
@@ -1009,15 +1718,21 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
   const [postSeriesTitle, setPostSeriesTitle] = useState('');
   const [creatingWorks, setCreatingWorks] = useState(false);
   const [postSummary, setPostSummary] = useState<PostImportSummary | null>(null);
+  const [dropError, setDropError] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+
+  const canPickDirectory = typeof window !== 'undefined' && window.psbDesktop !== undefined;
 
   const runScanDirectory = useCallback(
-    (directory: string) => {
-      const target = directory.trim();
+    (dir: string, restrictToPaths?: readonly string[]) => {
+      const target = dir.trim();
       if (target.length === 0) {
         return;
       }
-      setScan({ phase: 'scanning' });
+      setDropError(null);
+      setScan({ phase: 'scanning', directory: target });
       setApply({ phase: 'idle' });
+      setPostSummary(null);
       setSelected([]);
       void client.importScan({ directory: target }).then((result) => {
         if (!result.ok) {
@@ -1025,7 +1740,19 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
           return;
         }
         setScan({ phase: 'ready', payload: result.value });
-        setSelected(defaultSelection(result.value.candidates));
+        if (restrictToPaths !== undefined && restrictToPaths.length > 0) {
+          const wanted = new Set(restrictToPaths.map(normalizePathKey));
+          setSelected(
+            result.value.candidates
+              .filter(
+                (candidate) =>
+                  candidate.duplicateOf === null && wanted.has(normalizePathKey(candidate.path)),
+              )
+              .map((candidate) => candidate.path),
+          );
+        } else {
+          setSelected(defaultSelection(result.value.candidates));
+        }
       });
     },
     [client],
@@ -1035,13 +1762,12 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
     runScanDirectory(directory);
   }, [directory, runScanDirectory]);
 
-  const [picking, setPicking] = useState(false);
-  const canPickDirectory = typeof window !== 'undefined' && window.psbDesktop !== undefined;
   const pickDirectory = useCallback(() => {
     if (typeof window === 'undefined' || window.psbDesktop === undefined) {
       return;
     }
     setPicking(true);
+    setDropError(null);
     void window.psbDesktop
       .pickDirectory()
       .then((picked) => {
@@ -1057,10 +1783,48 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
       });
   }, [runScanDirectory]);
 
+  const handlePickFiles = useCallback(
+    (files: FileList) => {
+      if (typeof window === 'undefined' || window.psbDesktop === undefined) {
+        return;
+      }
+      const bridge = window.psbDesktop;
+      const list = Array.from(files);
+      if (list.length === 0) {
+        return;
+      }
+      let paths: string[];
+      try {
+        paths = list.map((file) => bridge.getPathForFile(file));
+      } catch {
+        setDropError(dropFailureText('bridge'));
+        return;
+      }
+      const dirKeys = new Map<string, string>();
+      for (const p of paths) {
+        const dir = parentDirectoryOf(p);
+        dirKeys.set(normalizePathKey(dir), dir);
+      }
+      if (dirKeys.size !== 1) {
+        setDropError(importUiCopy().multiFolderError);
+        return;
+      }
+      const singleDir = [...dirKeys.values()][0];
+      if (singleDir === undefined || singleDir.length === 0) {
+        setDropError(importUiCopy().multiFolderError);
+        return;
+      }
+      setDirectory(singleDir);
+      runScanDirectory(singleDir, paths);
+    },
+    [runScanDirectory],
+  );
+
   const handleDropDirectory = useCallback(
-    (directory: string) => {
-      setDirectory(directory);
-      runScanDirectory(directory);
+    (dir: string) => {
+      setDropError(null);
+      setDirectory(dir);
+      runScanDirectory(dir);
     },
     [runScanDirectory],
   );
@@ -1069,6 +1833,32 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
     setSelected((current) =>
       current.includes(path) ? current.filter((entry) => entry !== path) : [...current, path],
     );
+  }, []);
+
+  const toggleAll = useCallback(() => {
+    if (scan.phase !== 'ready') {
+      return;
+    }
+    const freshPaths = scan.payload.candidates
+      .filter((candidate) => candidate.duplicateOf === null)
+      .map((candidate) => candidate.path);
+    if (freshPaths.length === 0) {
+      return;
+    }
+    setSelected((current) => {
+      const currentSet = new Set(current);
+      const allSelected = freshPaths.every((path) => currentSet.has(path));
+      return allSelected ? [] : freshPaths;
+    });
+  }, [scan]);
+
+  const resetSource = useCallback(() => {
+    setDirectory('');
+    setScan({ phase: 'idle' });
+    setApply({ phase: 'idle' });
+    setSelected([]);
+    setPostSummary(null);
+    setDropError(null);
   }, []);
 
   const runApply = useCallback(() => {
@@ -1117,28 +1907,33 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
 
   return (
     <ImportView
-      directory={directory}
-      onDirectoryChange={setDirectory}
-      scanning={scan.phase === 'scanning'}
-      onScan={runScan}
-      payload={scan.phase === 'ready' ? scan.payload : null}
-      scanError={scan.phase === 'failed' ? scan.errorKind : null}
-      selected={selected}
-      onToggle={toggle}
-      applying={apply.phase === 'applying'}
-      onApply={runApply}
-      applyResult={apply.phase === 'done' ? apply.payload : null}
-      applyRequested={apply.phase === 'idle' ? null : apply.requested}
       appliedPaths={apply.phase === 'idle' ? [] : apply.paths}
       applyError={apply.phase === 'failed' ? apply.errorKind : null}
-      onDropDirectory={handleDropDirectory}
-      postImportMode={postMode}
-      onPostImportModeChange={setPostMode}
-      postSeriesTitle={postSeriesTitle}
-      onPostSeriesTitleChange={setPostSeriesTitle}
+      applyRequested={apply.phase === 'idle' ? null : apply.requested}
+      applyResult={apply.phase === 'done' ? apply.payload : null}
+      applying={apply.phase === 'applying'}
       creatingWorks={creatingWorks}
+      directory={directory}
+      dropError={dropError}
+      onApply={runApply}
+      onDirectoryChange={setDirectory}
+      onDropDirectory={handleDropDirectory}
+      onDropError={setDropError}
+      onPickFiles={handlePickFiles}
+      onPostImportModeChange={setPostMode}
+      onPostSeriesTitleChange={setPostSeriesTitle}
+      onReset={resetSource}
+      onScan={runScan}
+      onToggle={toggle}
+      onToggleAll={toggleAll}
+      payload={scan.phase === 'ready' ? scan.payload : null}
+      postImportMode={postMode}
+      postSeriesTitle={postSeriesTitle}
       postSummary={postSummary}
       readOnly={readOnly}
+      scanError={scan.phase === 'failed' ? scan.errorKind : null}
+      scanning={scan.phase === 'scanning'}
+      selected={selected}
       {...(canPickDirectory ? { onPickDirectory: pickDirectory, picking } : {})}
     />
   );
@@ -1163,6 +1958,11 @@ export interface ImportViewProps {
   readonly applyError: ErrorKind | null;
   /** 拖拽导入（仅壳路径；可选——renderToStaticMarkup 测试不用传）。 */
   readonly onDropDirectory?: (directory: string) => void;
+  readonly onDropError?: (message: string | null) => void;
+  readonly onPickFiles?: (files: FileList) => void;
+  readonly onToggleAll?: () => void;
+  readonly onReset?: () => void;
+  readonly dropError?: string | null;
   /** 原生目录选择器（仅桌面壳；浏览器渲染不出这个按钮）。 */
   readonly onPickDirectory?: () => void;
   /** 选择器打开中（按钮禁用并换文案）。 */
@@ -1178,454 +1978,701 @@ export interface ImportViewProps {
 
 export function ImportView(props: ImportViewProps): ReactElement {
   const copy = u3Copy();
+  const ui = importUiCopy();
   const readOnly = props.readOnly === true;
+  const filesInputRef = useRef<HTMLInputElement | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [filter, setFilter] = useState<ImportFilter>('all');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
   const candidates = props.payload?.candidates ?? [];
-  const hasCandidates = props.payload !== null && candidates.length > 0;
-  const newCount = candidates.filter((candidate) => candidate.duplicateOf === null).length;
-  const duplicateCount = candidates.length - newCount;
-  const selectedBytes = candidates
-    .filter((candidate) => props.selected.includes(candidate.path))
-    .reduce((sum, candidate) => sum + candidate.bytes, 0);
-  const currentStep =
-    props.applyResult !== null || props.payload !== null
-      ? 2
-      : props.scanning || props.scanError !== null
-        ? 1
-        : 0;
+  const skippedByScan =
+    props.payload !== null ? Math.max(0, props.payload.total - candidates.length) : 0;
 
-  return (
-    <div className="psb-import-page" data-psb="desktop-import-page" id="view-import">
-      <PageHeader title={messages.import.heading} description={copy.importFlow.desktopLead} />
+  const skippedResultMap = useMemo(() => {
+    const map = new Map<string, ImportApplyPayload['skipped'][number]['reason']>();
+    for (const entry of props.applyResult?.skipped ?? []) {
+      map.set(entry.path, entry.reason);
+    }
+    return map;
+  }, [props.applyResult]);
 
-      {readOnly ? (
-        <div className="psb-import-readonly-banner" data-psb="import-readonly" role="status">
-          {copy.common.readonlyBanner}
-        </div>
-      ) : null}
+  const appliedPathSet = useMemo(() => new Set(props.appliedPaths), [props.appliedPaths]);
 
-      <div className="psb-import-steps">
-        <Steps
-          current={currentStep}
-          label={messages.import.stepLabel}
-          items={[
-            { label: messages.import.steps.choose, description: messages.import.stepHints.choose },
-            { label: messages.import.steps.scan, description: messages.import.stepHints.scan },
-            { label: messages.import.steps.apply, description: messages.import.stepHints.apply },
-          ]}
-        />
-      </div>
+  const isJustImported = (candidate: ImportCandidateView): boolean =>
+    props.applyResult !== null &&
+    appliedPathSet.has(candidate.path) &&
+    !skippedResultMap.has(candidate.path);
 
-      <div className="psb-import-layout">
-        <div className="psb-import-main">
-          <SurfaceCard
-            title={messages.import.sourceHeading}
-            description={messages.import.sourceDescription}
-          >
-            <DropZone onDirectory={props.onDropDirectory ?? (() => undefined)} />
-            <div className="psb-import-source">
-              <label className="psb-field-group">
-                <span className="psb-field-group-label">{messages.import.directoryLabel}</span>
-                <input
-                  className="psb-input"
-                  value={props.directory}
-                  placeholder={messages.import.directoryPlaceholder}
-                  aria-label={messages.import.directoryLabel}
-                  onChange={(event) => {
-                    props.onDirectoryChange(event.target.value);
-                  }}
-                />
-              </label>
-              {props.onPickDirectory === undefined ? null : (
-                <button
-                  className="psb-button psb-button--secondary"
-                  data-psb="import-pick-directory"
-                  disabled={readOnly || props.scanning || props.picking === true}
-                  onClick={props.onPickDirectory}
-                  type="button"
-                >
-                  {props.picking === true ? messages.import.picking : messages.import.pickDirectory}
-                </button>
-              )}
-              <button
-                className="psb-button psb-button--primary"
-                type="button"
-                disabled={readOnly || props.scanning || props.directory.trim().length === 0}
-                onClick={props.onScan}
-              >
-                {props.scanning ? messages.import.scanning : messages.import.scan}
-              </button>
-            </div>
-            {props.scanError === null ? null : (
-              <InlineAlert tone="danger" title={messages.import.scanFailed}>
-                {errorKindLabels[props.scanError]}
-              </InlineAlert>
-            )}
-          </SurfaceCard>
+  const isImportedCandidate = (candidate: ImportCandidateView): boolean =>
+    isJustImported(candidate) || candidate.duplicateOf !== null;
 
-          {props.onPostImportModeChange === undefined ? null : (
-            <PostImportOptionsCard
-              disabled={readOnly || props.applying || props.creatingWorks === true}
-              mode={props.postImportMode ?? 'library-only'}
-              onModeChange={props.onPostImportModeChange}
-              onSeriesTitleChange={props.onPostSeriesTitleChange}
-              seriesTitle={props.postSeriesTitle ?? ''}
-            />
-          )}
-
-          {props.creatingWorks ? (
-            <div className="psb-import-post-status" role="status">
-              {copy.importFlow.creatingWorksProgress}
-            </div>
-          ) : null}
-
-          {props.postSummary !== undefined && props.postSummary !== null ? (
-            <PostImportSummaryBanner summary={props.postSummary} />
-          ) : null}
-
-          <SurfaceCard
-            title={messages.import.queueHeading}
-            description={messages.import.queueDescription}
-          >
-            {props.payload === null ? (
-              <p className="psb-overview-empty">{messages.import.queueEmpty}</p>
-            ) : candidates.length === 0 ? (
-              <EmptyState
-                compact
-                title={messages.import.emptyTitle}
-                description={messages.import.emptyDescription}
-              />
-            ) : (
-              <ul className="psb-import-queue">
-                {candidates.map((candidate) => (
-                  <li key={candidate.path}>
-                    <label className="psb-import-queue-item">
-                      <input
-                        type="checkbox"
-                        className="psb-import-queue-select"
-                        aria-label={candidate.fileName}
-                        checked={props.selected.includes(candidate.path)}
-                        disabled={props.applying}
-                        onChange={() => {
-                          props.onToggle(candidate.path);
-                        }}
-                      />
-                      <ImportQueueItem
-                        candidate={candidate}
-                        selected={props.selected.includes(candidate.path)}
-                        applying={props.applying}
-                        applyResult={props.applyResult}
-                        appliedPaths={props.appliedPaths}
-                      />
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </SurfaceCard>
-        </div>
-
-        <aside className="psb-import-aside">
-          <SurfaceCard
-            title={messages.import.resultHeading}
-            description={messages.import.resultDescription}
-          >
-            {props.payload === null ? (
-              <p className="psb-overview-empty">{copy.importFlow.asideIdleHint}</p>
-            ) : (
-              <>
-                <p className="psb-import-summary-row">
-                  {interpolate(messages.import.scanSummary, {
-                    total: props.payload.total,
-                    count: candidates.length,
-                  })}
-                </p>
-                <div className="psb-import-stats">
-                  <ImportStat
-                    label={messages.import.statsTotal}
-                    value={String(props.payload.total)}
-                  />
-                  <ImportStat label={messages.import.statsNew} value={String(newCount)} />
-                  <ImportStat
-                    label={messages.import.statsDuplicate}
-                    value={String(duplicateCount)}
-                  />
-                  <ImportStat
-                    label={messages.import.statsSelected}
-                    value={String(props.selected.length)}
-                  />
-                  <ImportStat
-                    label={messages.import.statsBytes}
-                    value={formatBytes(selectedBytes)}
-                  />
-                </div>
-              </>
-            )}
-          </SurfaceCard>
-
-          {props.applyResult === null ? null : (
-            <SurfaceCard title={messages.import.summaryHeading}>
-              <ApplySummary result={props.applyResult} requested={props.applyRequested ?? 0} />
-            </SurfaceCard>
-          )}
-
-          {props.applyError === null ? null : (
-            <InlineAlert tone="danger" title={messages.import.applyFailed}>
-              {errorKindLabels[props.applyError]}
-            </InlineAlert>
-          )}
-        </aside>
-      </div>
-
-      {hasCandidates ? (
-        <div className="psb-import-dock">
-          <span className="psb-import-dock-count">
-            {interpolate(messages.import.selectedCount, { count: props.selected.length })}
-          </span>
-          <button
-            className="psb-button psb-button--primary"
-            type="button"
-            disabled={readOnly || props.applying || props.selected.length === 0}
-            onClick={props.onApply}
-          >
-            {props.applying ? messages.import.applying : messages.import.apply}
-          </button>
-        </div>
-      ) : null}
-    </div>
+  const unimportedCandidates = candidates.filter((candidate) => !isImportedCandidate(candidate));
+  const importedCandidates = candidates.filter(isImportedCandidate);
+  const freshCandidates = candidates.filter(
+    (candidate) => candidate.duplicateOf === null && !isJustImported(candidate),
   );
-}
+  const selectedSet = useMemo(() => new Set(props.selected), [props.selected]);
+  const selectedBytes = candidates
+    .filter((candidate) => selectedSet.has(candidate.path))
+    .reduce((sum, candidate) => sum + candidate.bytes, 0);
+  const allFreshSelected =
+    freshCandidates.length > 0 && freshCandidates.every((c) => selectedSet.has(c.path));
 
-function PostImportOptionsCard(props: {
-  readonly mode: PostImportMode;
-  readonly onModeChange: (mode: PostImportMode) => void;
-  readonly seriesTitle: string;
-  readonly onSeriesTitleChange?: ((title: string) => void) | undefined;
-  readonly disabled: boolean;
-}): ReactElement {
-  const copy = u3Copy();
-  const options: ReadonlyArray<{
-    readonly value: PostImportMode;
-    readonly label: string;
-    readonly hint: string;
-  }> = [
-    {
-      value: 'library-only',
-      label: copy.importFlow.postActionLibraryOnly,
-      hint: copy.importFlow.postActionLibraryOnlyHint,
-    },
-    {
-      value: 'create-singles',
-      label: copy.importFlow.postActionCreateSingles,
-      hint: copy.importFlow.postActionCreateSinglesHint,
-    },
-    {
-      value: 'create-series',
-      label: copy.importFlow.postActionCreateSeries,
-      hint: copy.importFlow.postActionCreateSeriesHint,
-    },
-  ];
+  const visibleCandidates = candidates.filter((candidate) => {
+    if (filter === 'unimported') {
+      return !isImportedCandidate(candidate);
+    }
+    if (filter === 'imported') {
+      return isImportedCandidate(candidate);
+    }
+    return true;
+  });
+
+  const lightboxItems: ImportLightboxItem[] = useMemo(
+    () =>
+      visibleCandidates.map((candidate) => ({
+        id: candidate.path,
+        name: candidate.fileName,
+        dimLabel:
+          candidate.width > 0 && candidate.height > 0
+            ? `${candidate.width}×${candidate.height}`
+            : formatBytes(candidate.bytes),
+        formatLabel: formatBadgeLabel(candidate.mime, candidate.fileName),
+        thumbSha256: candidate.sha256,
+      })),
+    [visibleCandidates],
+  );
+
+  const isRunning = props.applying || props.creatingWorks === true;
+  const bottomPhase: 'pick' | 'running' | 'done' = isRunning
+    ? 'running'
+    : props.applyResult !== null && props.selected.length === 0
+      ? 'done'
+      : 'pick';
+
+  const handleDesktopDrop = (event: DragEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setDragging(false);
+    if (readOnly || props.scanning || isRunning) {
+      return;
+    }
+    const bridge = typeof window === 'undefined' ? undefined : window.psbDesktop;
+    if (bridge === undefined) {
+      return;
+    }
+    let paths: string[];
+    try {
+      paths = Array.from(event.dataTransfer.files, (file) => bridge.getPathForFile(file));
+    } catch {
+      props.onDropError?.(dropFailureText('bridge'));
+      return;
+    }
+    void bridge.importPaths(paths).then((result) => {
+      if (result.ok) {
+        props.onDropError?.(null);
+        props.onDropDirectory?.(result.directory);
+      } else {
+        props.onDropError?.(dropFailureText(result.reason));
+      }
+    });
+  };
+
+  const handleFilesInputChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    if (event.target.files !== null && event.target.files.length > 0) {
+      props.onPickFiles?.(event.target.files);
+      event.target.value = '';
+    }
+  };
+
+  const topMetaLabel = props.payload !== null ? props.payload.directory : null;
+  const applyAdded = props.applyResult?.imported.length ?? 0;
+  const applySkipped = props.applyResult?.skipped.length ?? 0;
+  const applyFailed =
+    props.applyResult !== null
+      ? Math.max(0, (props.applyRequested ?? 0) - applyAdded - applySkipped)
+      : 0;
+
   return (
-    <SurfaceCard title={copy.importFlow.postActionHeading}>
-      <div className="psb-import-post-options" data-psb="import-post-options" role="radiogroup">
-        {options.map((opt) => (
-          <label
-            className="psb-import-post-option"
-            data-selected={props.mode === opt.value ? 'true' : 'false'}
-            key={opt.value}
-          >
-            <input
-              checked={props.mode === opt.value}
-              disabled={props.disabled}
-              name="psb-post-import-mode"
-              onChange={() => props.onModeChange(opt.value)}
-              type="radio"
-              value={opt.value}
-            />
-            <span className="psb-import-post-option-copy">
-              <span className="psb-import-post-option-title">{opt.label}</span>
-              <span className="psb-import-post-option-hint">{opt.hint}</span>
+    <div className="main-pane" data-psb="desktop-import-page" id="view-import">
+      <div className="sub-toolbar">
+        <div className="tb-cluster">
+          <h1 className="imp-top-title">{copy.importFlow.heading}</h1>
+          {topMetaLabel === null ? null : (
+            <span className="imp-top-meta" id="imp-top-meta" title={topMetaLabel}>
+              <IconFolder size={13} />
+              <span>{topMetaLabel}</span>
             </span>
-          </label>
-        ))}
-        {props.mode === 'create-series' ? (
-          <div className="psb-import-post-series-title">
-            <label className="psb-field-group">
-              <span className="psb-field-group-label">
-                {copy.importFlow.postActionSeriesTitleLabel}
-              </span>
-              <input
-                className="psb-input"
-                data-psb="import-post-series-title"
-                disabled={props.disabled}
-                onChange={(event) => props.onSeriesTitleChange?.(event.target.value)}
-                placeholder={copy.importFlow.postActionSeriesTitlePlaceholder}
-                value={props.seriesTitle}
-              />
-            </label>
+          )}
+        </div>
+        <div className="tb-cluster" id="imp-top-actions">
+          {props.payload !== null && props.onReset !== undefined ? (
+            <button
+              className="btn btn-sm btn-with-icon"
+              disabled={props.scanning || isRunning}
+              onClick={() => {
+                setFilter('all');
+                props.onReset?.();
+              }}
+              type="button"
+            >
+              <IconReset />
+              <span>{ui.reselectBtn}</span>
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div
+        className="import-flow-body"
+        data-drag-over={dragging ? 'true' : undefined}
+        data-psb="import-page"
+        id="import-flow-body"
+        onDragLeave={(event) => {
+          if (
+            event.relatedTarget === null ||
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setDragging(false);
+          }
+        }}
+        onDragOver={(event) => {
+          if (readOnly || props.scanning || isRunning) {
+            return;
+          }
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDrop={handleDesktopDrop}
+      >
+        {readOnly ? (
+          <div
+            className="readonly-banner imp-readonly-banner"
+            data-psb="import-readonly"
+            role="status"
+          >
+            <span className="readonly-banner-sub">{copy.common.readonlyBanner}</span>
           </div>
         ) : null}
-      </div>
-    </SurfaceCard>
-  );
-}
 
-function PostImportSummaryBanner(props: {
-  readonly summary: PostImportSummary;
-}): ReactElement | null {
-  const copy = u3Copy();
-  const { summary } = props;
-  if (summary.mode === 'library-only') {
-    return null;
-  }
-  const summaryText =
-    summary.mode === 'create-singles'
-      ? copy.importFlow.createdSinglesSummary.replace('{count}', String(summary.createdSingles))
-      : summary.createdSeriesId !== null
-        ? copy.importFlow.createdSeriesSummary
-            .replace('{title}', summary.seriesTitle || copy.media.kindSeries)
-            .replace('{count}', String(summary.memberCount))
-        : copy.importFlow.createdPartialWarning.replace('{failed}', String(summary.failedCount));
-  return (
-    <div className="psb-import-post-summary" data-psb="import-post-summary" role="status">
-      <div className="psb-import-post-summary-text">
-        <span>{summaryText}</span>
-        {summary.mode === 'create-singles' && summary.failedCount > 0 ? (
-          <span className="psb-import-post-warn">
-            {copy.importFlow.createdPartialWarning.replace('{failed}', String(summary.failedCount))}
-          </span>
-        ) : null}
+        <input
+          accept={IMPORT_ACCEPT_ATTR}
+          className="imp-hidden-input"
+          disabled={readOnly}
+          multiple
+          onChange={handleFilesInputChange}
+          ref={filesInputRef}
+          tabIndex={-1}
+          type="file"
+        />
+
+        {props.payload === null ? (
+          <div className="imp-empty-stage imp-drop-stage">
+            <div className="imp-drop-box" data-psb="import-dropzone">
+              <span aria-hidden="true" className="imp-corner imp-corner-tl" />
+              <span aria-hidden="true" className="imp-corner imp-corner-tr" />
+              <span aria-hidden="true" className="imp-corner imp-corner-bl" />
+              <span aria-hidden="true" className="imp-corner imp-corner-br" />
+              <div aria-hidden="true" className="imp-drop-emblem">
+                <IconDropEmblem />
+              </div>
+              <h2 className="imp-drop-heading">{ui.desktopHeroTitle}</h2>
+              <p className="imp-drop-sub">
+                {props.scanning ? ui.scanningFolder : messages.import.drop.hint}
+              </p>
+
+              {props.onPickDirectory !== undefined ? (
+                <div className="imp-hero-actions">
+                  <button
+                    className="btn btn-primary btn-with-icon imp-hero-btn"
+                    data-psb="import-pick-files"
+                    disabled={readOnly || props.scanning || props.picking === true}
+                    onClick={() => {
+                      filesInputRef.current?.click();
+                    }}
+                    type="button"
+                  >
+                    <IconPhoto />
+                    <span>{ui.pickPhotosBtn}</span>
+                  </button>
+                  <button
+                    className="btn btn-with-icon imp-hero-btn"
+                    data-psb="import-pick-directory"
+                    disabled={readOnly || props.scanning || props.picking === true}
+                    onClick={props.onPickDirectory}
+                    type="button"
+                  >
+                    <IconFolder size={14} />
+                    <span>
+                      {props.picking === true ? messages.import.picking : ui.pickFolderBtn}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <div className="imp-dir-form">
+                  <input
+                    aria-label={messages.import.directoryLabel}
+                    className="field-input imp-dir-input"
+                    disabled={readOnly || props.scanning}
+                    onChange={(event) => {
+                      props.onDirectoryChange(event.target.value);
+                    }}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === 'Enter' &&
+                        !readOnly &&
+                        !props.scanning &&
+                        props.directory.trim().length > 0
+                      ) {
+                        event.preventDefault();
+                        props.onScan();
+                      }
+                    }}
+                    placeholder={messages.import.directoryPlaceholder}
+                    type="text"
+                    value={props.directory}
+                  />
+                  <button
+                    className="btn btn-primary btn-with-icon imp-hero-btn"
+                    disabled={readOnly || props.scanning || props.directory.trim().length === 0}
+                    onClick={props.onScan}
+                    type="button"
+                  >
+                    <IconFolder size={14} />
+                    <span>{props.scanning ? messages.import.scanning : messages.import.scan}</span>
+                  </button>
+                </div>
+              )}
+
+              {props.dropError !== undefined && props.dropError !== null ? (
+                <p className="imp-drop-error" role="alert">
+                  {props.dropError}
+                </p>
+              ) : null}
+
+              {props.scanError !== null ? (
+                <p className="imp-drop-error" role="alert">
+                  {messages.import.scanFailed}：{errorKindLabels[props.scanError]}
+                </p>
+              ) : null}
+
+              {props.applyError !== null ? (
+                <p className="imp-drop-error" role="alert">
+                  {messages.import.applyFailed}：{errorKindLabels[props.applyError]}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div className="imp-queue-workspace">
+            <div className="imp-filter-bar">
+              <div aria-label={ui.filterAria} className="imp-filter-pills" role="group">
+                <button
+                  aria-pressed={filter === 'all'}
+                  className="btn btn-sm"
+                  data-ifilt="all"
+                  onClick={() => {
+                    setFilter('all');
+                  }}
+                  type="button"
+                >
+                  {ui.filterAll} <span className="num">({candidates.length})</span>
+                </button>
+                <button
+                  aria-pressed={filter === 'unimported'}
+                  className="btn btn-sm"
+                  data-ifilt="unimported"
+                  onClick={() => {
+                    setFilter('unimported');
+                  }}
+                  type="button"
+                >
+                  {ui.filterUnimported} <span className="num">({unimportedCandidates.length})</span>
+                </button>
+                <button
+                  aria-pressed={filter === 'imported'}
+                  className="btn btn-sm"
+                  data-ifilt="imported"
+                  onClick={() => {
+                    setFilter('imported');
+                  }}
+                  type="button"
+                >
+                  {ui.filterImported} <span className="num">({importedCandidates.length})</span>
+                </button>
+              </div>
+
+              <div className="tb-cluster">
+                <span className="imp-bar-stats">
+                  <span>
+                    {ui.statTotal} {candidates.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statSelected} {props.selected.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statUnimported} {unimportedCandidates.length}
+                  </span>
+                  <span>·</span>
+                  <span>
+                    {ui.statImported} {importedCandidates.length}
+                  </span>
+                </span>
+                {props.onToggleAll === undefined ? null : (
+                  <button
+                    className="btn btn-sm btn-with-icon"
+                    disabled={readOnly || isRunning || freshCandidates.length === 0}
+                    onClick={props.onToggleAll}
+                    type="button"
+                  >
+                    <span>{allFreshSelected ? ui.deselectAllBtn : ui.selectAllBtn}</span>
+                  </button>
+                )}
+                {props.onReset === undefined ? null : (
+                  <button
+                    className="btn btn-sm btn-with-icon"
+                    disabled={props.scanning || isRunning}
+                    onClick={() => {
+                      setFilter('all');
+                      props.onReset?.();
+                    }}
+                    type="button"
+                  >
+                    <span>{ui.reselectBtn}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="imp-contact-scroll">
+              <div className="imp-contact-grid imp-grid">
+                {candidates.length === 0 ? (
+                  <div className="imp-filter-empty">
+                    <p>{messages.import.emptyTitle}</p>
+                    <p className="imp-empty-sub">{messages.import.emptyDescription}</p>
+                  </div>
+                ) : visibleCandidates.length === 0 ? (
+                  <div className="imp-filter-empty">{ui.filterEmpty}</div>
+                ) : (
+                  visibleCandidates.map((candidate) => {
+                    const skippedReason = skippedResultMap.get(candidate.path);
+                    const justImported = isJustImported(candidate);
+                    const isDup = candidate.duplicateOf !== null && !justImported;
+                    const selectable =
+                      !justImported &&
+                      !isDup &&
+                      skippedReason === undefined &&
+                      !isRunning &&
+                      !readOnly;
+                    const isChecked = selectedSet.has(candidate.path);
+                    const stateKind = justImported
+                      ? 'imported'
+                      : skippedReason !== undefined
+                        ? 'corrupt'
+                        : isDup
+                          ? 'dup'
+                          : 'fresh';
+                    const dataStatus =
+                      skippedReason !== undefined || isDup
+                        ? 'skipped'
+                        : justImported
+                          ? 'done'
+                          : isRunning && isChecked
+                            ? 'running'
+                            : 'pending';
+                    const lbIdx = lightboxItems.findIndex((item) => item.id === candidate.path);
+
+                    return (
+                      <DesktopCandidateCard
+                        candidate={candidate}
+                        checked={isChecked}
+                        dataStatus={dataStatus}
+                        isDup={isDup}
+                        justImported={justImported}
+                        key={candidate.path}
+                        onToggle={() => {
+                          props.onToggle(candidate.path);
+                        }}
+                        onZoom={() => {
+                          if (lbIdx >= 0) {
+                            setLightboxIndex(lbIdx);
+                          }
+                        }}
+                        selectable={selectable}
+                        skippedReason={skippedReason}
+                        stateKind={stateKind}
+                        ui={ui}
+                      />
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            <ImportBottomBar
+              copy={ui.bottomBar}
+              ctaDisabled={readOnly || isRunning || props.selected.length === 0}
+              doneContent={
+                <span>
+                  {interpolate(ui.doneDesktop, { added: applyAdded })}
+                  {applySkipped > 0
+                    ? ` · ${interpolate(ui.doneDesktopSkipped, { skipped: applySkipped })}`
+                    : ''}
+                  {applyFailed > 0
+                    ? ` · ${interpolate(ui.doneDesktopFailed, { failed: applyFailed })}`
+                    : ''}
+                </span>
+              }
+              {...(props.onPostImportModeChange === undefined
+                ? {}
+                : { onPostImportModeChange: props.onPostImportModeChange })}
+              {...(props.onPostSeriesTitleChange === undefined
+                ? {}
+                : { onPostSeriesTitleChange: props.onPostSeriesTitleChange })}
+              {...(props.onReset === undefined
+                ? {}
+                : {
+                    onReset: () => {
+                      setFilter('all');
+                      props.onReset?.();
+                    },
+                  })}
+              onStart={props.onApply}
+              phase={bottomPhase}
+              postDisabled={readOnly || isRunning}
+              postImportMode={props.postImportMode ?? 'library-only'}
+              postSeriesTitle={props.postSeriesTitle ?? ''}
+              postSummary={props.postSummary ?? null}
+              progressLabel={
+                props.creatingWorks === true
+                  ? copy.importFlow.creatingWorksProgress
+                  : interpolate(ui.importingProgress, {
+                      count: props.applyRequested ?? props.selected.length,
+                    })
+              }
+              progressPercent={props.creatingWorks === true ? 88 : 56}
+              summaryContent={
+                props.applyError !== null ? (
+                  <span className="imp-bad-inline" role="alert">
+                    {messages.import.applyFailed}：{errorKindLabels[props.applyError]}
+                  </span>
+                ) : candidates.length === 0 ? (
+                  <span>{ui.noPhotosFound}</span>
+                ) : (
+                  <>
+                    <span>
+                      {ui.selectedSummary}{' '}
+                      <strong className="imp-gold-num num">{props.selected.length}</strong>{' '}
+                      {uiLanguage() === 'en' ? '' : '张'}
+                    </span>
+                    {props.selected.length > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span className="num">{formatBytes(selectedBytes)}</span>
+                      </>
+                    ) : null}
+                    {candidates.length - freshCandidates.length > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>
+                          {ui.dupSummary}{' '}
+                          <span className="num">{candidates.length - freshCandidates.length}</span>
+                        </span>
+                      </>
+                    ) : null}
+                    {skippedByScan > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span className="imp-bad-inline">
+                          {interpolate(ui.skippedScanNote, { count: skippedByScan })}
+                        </span>
+                      </>
+                    ) : null}
+                  </>
+                )
+              }
+            />
+          </div>
+        )}
       </div>
-      <div className="psb-import-post-summary-links">
-        {summary.createdSeriesId !== null ? (
-          <a
-            className="psb-button psb-button--secondary psb-button--sm"
-            href={workEditorHash(summary.createdSeriesId)}
-          >
-            {copy.media.openSeriesEditor}
-          </a>
-        ) : null}
-        <a className="psb-button psb-button--primary psb-button--sm" href="#/media">
-          {copy.importFlow.goMediaAction}
-        </a>
-      </div>
+
+      <ImportLightbox
+        index={lightboxIndex}
+        items={lightboxItems}
+        labels={{
+          dialogAria: ui.lightboxDialogAria,
+          closeAria: ui.lightboxCloseAria,
+          prevAria: ui.lightboxPrevAria,
+          nextAria: ui.lightboxNextAria,
+          noPreviewHint: ui.lightboxNoPreview,
+        }}
+        onClose={() => {
+          setLightboxIndex(null);
+        }}
+        onIndexChange={setLightboxIndex}
+      />
     </div>
   );
 }
 
-function ImportStat(props: { label: string; value: string }): ReactElement {
-  return (
-    <span className="psb-import-stat">
-      <span className="psb-import-stat-label">{props.label}</span>
-      <span className="psb-import-stat-value">{props.value}</span>
-    </span>
-  );
-}
-
-function ImportQueueItem(props: {
-  candidate: ImportCandidateView;
-  selected: boolean;
-  applying: boolean;
-  applyResult: ImportApplyPayload | null;
-  appliedPaths: readonly string[];
+function DesktopCandidateCard(props: {
+  readonly candidate: ImportCandidateView;
+  readonly checked: boolean;
+  readonly selectable: boolean;
+  readonly justImported: boolean;
+  readonly isDup: boolean;
+  readonly skippedReason: ImportApplyPayload['skipped'][number]['reason'] | undefined;
+  readonly stateKind: 'fresh' | 'dup' | 'corrupt' | 'imported';
+  readonly dataStatus: 'pending' | 'running' | 'done' | 'skipped';
+  readonly onToggle: () => void;
+  readonly onZoom: () => void;
+  readonly ui: ReturnType<typeof importUiCopy>;
 }): ReactElement {
-  const thumbnailUrl = useSafeImportThumbUrl(props.candidate.sha256);
-  const state = queueStateOf(props);
-  return (
-    <ImportQueueRow
-      name={props.candidate.fileName}
-      status={state.status}
-      progress={state.progress}
-      thumbnailUrl={thumbnailUrl}
-      detail={`${props.candidate.width}×${props.candidate.height} · ${formatBytes(props.candidate.bytes)}`}
-      statusLabel={state.label}
-      {...(state.error === undefined ? {} : { error: state.error })}
-    />
-  );
-}
+  const {
+    candidate,
+    checked,
+    selectable,
+    justImported,
+    isDup,
+    skippedReason,
+    stateKind,
+    dataStatus,
+    ui,
+  } = props;
+  const thumbnailUrl = useSafeImportThumbUrl(candidate.sha256);
+  const [imgFailed, setImgFailed] = useState(false);
+  const formatLabel = formatBadgeLabel(candidate.mime, candidate.fileName);
+  const dimLabel =
+    candidate.width > 0 && candidate.height > 0
+      ? `${candidate.width}×${candidate.height}`
+      : formatBytes(candidate.bytes);
 
-function queueStateOf(props: {
-  candidate: ImportCandidateView;
-  selected: boolean;
-  applying: boolean;
-  applyResult: ImportApplyPayload | null;
-  appliedPaths: readonly string[];
-}): {
-  status: 'pending' | 'running' | 'done' | 'failed' | 'skipped';
-  label: string;
-  progress?: number;
-  error?: string;
-} {
-  const labels = messages.import.statusLabels;
-  const skipped = props.applyResult?.skipped.find((entry) => entry.path === props.candidate.path);
-  if (skipped !== undefined) {
-    return {
-      status: 'skipped',
-      label: labels.skipped,
-      error: messages.import.skipReasons[skipped.reason],
-    };
-  }
-  if (props.applyResult !== null) {
-    return props.appliedPaths.includes(props.candidate.path)
-      ? { status: 'done', label: labels.done, progress: 1 }
-      : { status: 'pending', label: labels.unselected, progress: 0 };
-  }
-  if (!props.selected) {
-    return props.candidate.duplicateOf === null
-      ? { status: 'pending', label: labels.unselected, progress: 0 }
-      : { status: 'skipped', label: labels.unselected, error: messages.import.duplicateMark };
-  }
-  return props.applying
-    ? { status: 'running', label: labels.running }
-    : { status: 'pending', label: labels.pending, progress: 0 };
-}
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (!selectable) {
+      return;
+    }
+    if (event.key === ' ' || event.key === 'Enter') {
+      if (event.target instanceof HTMLElement && event.target.closest('button, input') !== null) {
+        return;
+      }
+      event.preventDefault();
+      props.onToggle();
+    }
+  };
 
-function ApplySummary(props: { result: ImportApplyPayload; requested: number }): ReactElement {
-  const { result, requested } = props;
-  const added = result.imported.length;
-  const skipped = result.skipped.length;
-  const failed = Math.max(0, requested - added - skipped);
   return (
-    <>
-      <p role="status">{interpolate(messages.import.done, { added, skipped })}</p>
-      <div className="psb-import-summary">
-        <span className="psb-import-summary-row">
-          <span>{messages.import.summaryTotal}</span>
-          <strong>{requested}</strong>
-        </span>
-        <span className="psb-import-summary-row">
-          <span>{messages.import.summaryAdded}</span>
-          <strong>{added}</strong>
-        </span>
-        <span className="psb-import-summary-row">
-          <span>{messages.import.summarySkipped}</span>
-          <strong>{skipped}</strong>
-        </span>
-        <span className="psb-import-summary-row">
-          <span>{messages.import.summaryFailed}</span>
-          <strong>{failed}</strong>
-        </span>
+    <div
+      className="imp-card"
+      data-checked={String(checked)}
+      data-psb="import-queue-row"
+      data-selectable={String(selectable)}
+      data-state={stateKind}
+      data-status={dataStatus}
+      onClick={(event) => {
+        if (
+          !selectable ||
+          (event.target instanceof HTMLElement && event.target.closest('button, input, a') !== null)
+        ) {
+          return;
+        }
+        props.onToggle();
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      <div className="imp-photo-stage">
+        {skippedReason !== undefined ? (
+          <div className="imp-card-corrupt">
+            <IconWarn />
+            <span>{messages.import.skipReasons[skippedReason]}</span>
+          </div>
+        ) : thumbnailUrl !== null && !imgFailed ? (
+          <img
+            alt={candidate.fileName}
+            data-psb="import-queue-thumb"
+            onError={() => {
+              setImgFailed(true);
+            }}
+            src={thumbnailUrl}
+          />
+        ) : (
+          <div className="imp-card-format-stage">
+            <span className="imp-format-badge">{formatLabel}</span>
+            {candidate.mime === 'image/heic' ? (
+              <span className="imp-format-note">{ui.heicHint}</span>
+            ) : RAW_MIMES.has(candidate.mime) ? (
+              <span className="imp-format-note">{ui.rawHint}</span>
+            ) : null}
+          </div>
+        )}
+
+        <input
+          aria-label={candidate.fileName}
+          checked={checked}
+          className="imp-card-checkbox-input"
+          disabled={!selectable}
+          onChange={props.onToggle}
+          type="checkbox"
+        />
+        {selectable ? (
+          <span aria-hidden="true" className="imp-card-check">
+            {checked ? '✓' : ''}
+          </span>
+        ) : null}
+
+        {justImported ? (
+          <div className="imp-card-status">
+            <span className="imp-tag imp-tag-ok">{ui.tagImported}</span>
+          </div>
+        ) : skippedReason !== undefined ? (
+          <div className="imp-card-status">
+            <span className="imp-tag imp-tag-bad">{ui.tagCorrupt}</span>
+          </div>
+        ) : isDup ? (
+          <div className="imp-card-status">
+            <span className="imp-tag imp-tag-dup">{ui.tagDuplicate}</span>
+          </div>
+        ) : null}
+
+        {skippedReason === undefined ? (
+          <button
+            aria-label={interpolate(ui.zoomAria, { name: candidate.fileName })}
+            className="icon-btn icon-btn-sm imp-card-zoom"
+            onClick={(event) => {
+              event.stopPropagation();
+              props.onZoom();
+            }}
+            title={ui.zoomTitle}
+            type="button"
+          >
+            <IconEye />
+          </button>
+        ) : null}
       </div>
-      {result.skipped.length === 0 ? null : (
-        <>
-          <p className="psb-import-summary-row">{messages.import.skippedHeading}</p>
-          <ul className="psb-import-skips">
-            {result.skipped.map((entry) => (
-              <li key={entry.path}>
-                {fileNameOf(entry.path)} — {messages.import.skipReasons[entry.reason]}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <div className="psb-import-summary-actions">
-        <a className="psb-button psb-button--primary psb-button--sm" href="#/media">
-          {u3Copy().importFlow.goMediaAction}
-        </a>
-        <a className="psb-button psb-button--secondary psb-button--sm" href="#/preview">
-          {messages.import.goPreview}
-        </a>
+
+      <div className="imp-card-foot">
+        <span className="imp-card-fname" title={candidate.fileName}>
+          {candidate.fileName}
+        </span>
+        <span className="imp-card-dim num">{dimLabel}</span>
       </div>
-    </>
+
+      <div className="imp-card-exif">
+        <span className="imp-exif-chip">{formatLabel}</span>
+        <span className="imp-exif-chip">{formatBytes(candidate.bytes)}</span>
+        {isDup ? (
+          <span className="imp-exif-chip is-empty">{messages.import.duplicateMark}</span>
+        ) : candidate.mime === 'image/heic' ? (
+          <span className="imp-exif-chip is-empty">{ui.heicHint}</span>
+        ) : RAW_MIMES.has(candidate.mime) ? (
+          <span className="imp-exif-chip is-empty">{ui.rawHint}</span>
+        ) : (
+          <span className="imp-exif-chip is-empty">{ui.exifOnImportHint}</span>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -1651,6 +2698,96 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(1)} ${units[unit] ?? 'GB'}`;
 }
 
-function fileNameOf(path: string): string {
-  return path.split(/[\\/]/).pop() ?? path;
+function IconDropEmblem(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="20"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.6}
+      viewBox="0 0 16 16"
+      width="20"
+    >
+      <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 11.5v1.5A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5v-1.5" />
+    </svg>
+  );
+}
+
+function IconPhoto(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+      <circle cx="5.5" cy="6.2" r="1" />
+      <path d="m2.5 11.5 3.3-3.2 2.4 2.2 2.1-1.9 3.2 2.9" />
+    </svg>
+  );
+}
+
+function IconEye(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="14"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width="14"
+    >
+      <path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8Z" />
+      <circle cx="8" cy="8" r="2" />
+    </svg>
+  );
+}
+
+function IconWarn(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="24"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width="24"
+    >
+      <path d="M8 2.2 14 13H2L8 2.2Z" />
+      <path d="M8 6.4v3.4M8 11.6h.01" />
+    </svg>
+  );
+}
+
+function IconReset(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="13"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width="13"
+    >
+      <path d="M4 5.5H12.5M9.5 3l3 2.5-3 2.5M12 10.5H3.5M6.5 8l-3 2.5 3 2.5" />
+    </svg>
+  );
 }
