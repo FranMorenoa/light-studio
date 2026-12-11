@@ -15,12 +15,11 @@
  * （门为 InsideLock 首个业务步骤）支持。路由层 token / body / kind / members /
  * name / parentId 类型校验保留在门之前；root 未 open 与真实锁冲突优先级保留。
  *
- * 同请求三步链（验收口径，两路各用独立同服务同 root 固定 saved 请求）：测试
+ * 同请求三步链（验收口径，Q03 开放 v2 创建后与 import-write-guard 同款）：测试
  * 自置产品锁 → locked → 只释放自己的锁 → v1 新门带 path 拒绝 → 同一服务实例
  * **外部显式**换合法 v2 文档（不重新 open）→ 重发完全同一 method / URL / body /
- * headers → **仍被既有锁层拒绝**（默认 `project` 用途、supported=1 先于门），
- * `precondition` 精确 `toEqual({ reason: 'invalid-state' })` 且无 path 键。这一
- * 条固定「不开放 v2 创建」的事实，不把升 v2 写成必成功，不裁决 Q03。
+ * headers → **成功写入落盘**（已获 block-project 锁用途 + v2 兼容内容读取），
+ * `project.json` 逐字节保持 v2。v1 / 未来版本 / 坏文件 / 他人锁四条拒绝路径原样保留。
  *
  * 零副作用快照口径：HTTP 返回且产品锁释放（`.lock` 消失）后采集；覆盖全树
  * 递归路径集合与原始字节（含预置 `.trash/manifest.json` 原样保持、`.gitignore`
@@ -635,7 +634,7 @@ describe('未来版本：锁层拦截不绕门（独立实例）', () => {
   });
 });
 
-describe('锁冲突与同请求恢复·作品路：升 v2 后同一请求仍被拒（独立实例）', () => {
+describe('锁冲突与同请求恢复·作品路：升 v2 后同一请求放行落盘（独立实例）', () => {
   let server: StudioServer;
   let root: string;
   let lockFile: string;
@@ -703,22 +702,19 @@ describe('锁冲突与同请求恢复·作品路：升 v2 后同一请求仍被�
     expectTreesEqual(baseline, await snapshotTree(root));
   });
 
-  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：仍被拒且零写入', async () => {
-    // 外部显式准备：同 root 换 v2 项目文档，不重新 open，请求描述原样重发。
-    // 创建未获 block-project 用途：默认锁用途版本上限（supported=1）先拦，
-    // 真实 v2 到不了版本门——按实际锁层形状断言，不把升 v2 写成必成功。
-    // 对照基线在本步开头（换盘之后）取，零写入断言只对本步的请求负责。
+  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：成功落盘且 project.json 保持 v2', async () => {
     await writeProjectV2(root, v2Project('wc-create-guard-lock-work-v2'));
-    const baseline = await snapshotTree(root);
+    const projectBefore = await readFile(join(root, 'project.json'));
     const retry = await sendSaved(server, saved);
     expect(retry.status).toBe(200);
-    // 精确断言（删除片返修 R2 同款口径）：锁层拒绝 **不带 path**，与带 path 的新门可区分。
     const envelope = retry.json() as CreateEnvelope;
-    expect(envelope.ok).toBe(false);
-    expect(envelope.errorKind).toBe('precondition');
-    expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
-    expectTreesEqual(baseline, await snapshotTree(root));
-    // 盘面 v2 保持原样（未被改回 v1，也未被写入创建产物）。
+    expect(envelope.ok).toBe(true);
+    const createdId = envelope.value?.id ?? '';
+    expect(createdId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    expect(existsSync(join(root, 'content', 'works', `${createdId}.md`))).toBe(true);
+    await waitForLockRelease(root);
+    // 盘面 v2 逐字节保持（未被改回 v1，也未被创建链路改写 project.json）。
+    expect(await readFile(join(root, 'project.json'))).toEqual(projectBefore);
     const onDisk = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
       schemaVersion: number;
     };
@@ -726,7 +722,7 @@ describe('锁冲突与同请求恢复·作品路：升 v2 后同一请求仍被�
   });
 });
 
-describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求仍被拒（独立实例）', () => {
+describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求放行落盘（独立实例）', () => {
   let server: StudioServer;
   let root: string;
   let lockFile: string;
@@ -789,17 +785,23 @@ describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求仍被�
     expectTreesEqual(baseline, await snapshotTree(root));
   });
 
-  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：仍被拒且零写入', async () => {
+  it('同实例外部显式换合法 v2 文档（不重新 open）后重发同一请求：成功追加合集且 project.json 保持 v2', async () => {
     await writeProjectV2(root, v2Project('wc-create-guard-lock-coll-v2'));
-    const baseline = await snapshotTree(root);
+    const projectBefore = await readFile(join(root, 'project.json'));
     const retry = await sendSaved(server, saved);
     expect(retry.status).toBe(200);
-    // 精确断言：锁层拒绝 **不带 path**，与带 path 的新门可区分。
     const envelope = retry.json() as CreateEnvelope;
-    expect(envelope.ok).toBe(false);
-    expect(envelope.errorKind).toBe('precondition');
-    expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
-    expectTreesEqual(baseline, await snapshotTree(root));
+    expect(envelope.ok).toBe(true);
+    const createdId = envelope.value?.id ?? '';
+    expect(createdId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+    await waitForLockRelease(root);
+    const collections = JSON.parse(
+      await readFile(join(root, 'content', 'collections.json'), 'utf8'),
+    ) as Array<{ id: string; name: string }>;
+    expect(
+      collections.some((entry) => entry.id === createdId && entry.name === '守卫独建合集'),
+    ).toBe(true);
+    expect(await readFile(join(root, 'project.json'))).toEqual(projectBefore);
     const onDisk = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
       schemaVersion: number;
     };
@@ -807,8 +809,8 @@ describe('锁冲突与同请求恢复·合集路：升 v2 后同一请求仍被�
   });
 });
 
-describe('真实 v2 项目：两路创建现状拒写零副作用（独立实例）', () => {
-  it('外部准备合法 v2 → open → 两路按实际锁层结果拒写', async () => {
+describe('真实 v2 项目：两路创建开放写入并落盘（独立实例）', () => {
+  it('外部准备合法 v2 → open → 两路依次创建作品与合集均成功且 project.json 保持 v2', async () => {
     const started = await startServerOnTypical('wc-create-guard-v2');
     const { server, root } = started;
     try {
@@ -818,24 +820,35 @@ describe('真实 v2 项目：两路创建现状拒写零副作用（独立实例
         ok: true,
       });
 
-      const treeBefore = await snapshotTree(root);
-      for (const [url, body] of [
-        ['/api/content/work', { kind: 'single', assetId: ASSET_WILDERNESS }],
-        ['/api/content/collection', { name: '守卫独建合集' }],
-      ] as const) {
-        const response = await api(server, 'POST', url, { body });
-        expect(response.status).toBe(200);
-        // 现状固定：createWork / createCollection 用默认 withWriteLock 用途，
-        // v2 被版本上限拒绝（precondition / invalid-state，不带 path）。这不是
-        // 「产品已支持 v2 创建」，而是 Q03 未裁决下的既有拒绝面。
-        // 精确断言：precondition 恰为 { reason }，不带 path。
-        const envelope = response.json() as CreateEnvelope;
-        expect(envelope.ok).toBe(false);
-        expect(envelope.errorKind).toBe('precondition');
-        expect(envelope.precondition).toEqual({ reason: 'invalid-state' });
-        await waitForLockRelease(root);
-      }
-      expectTreesEqual(treeBefore, await snapshotTree(root));
+      const projectBefore = await readFile(join(root, 'project.json'));
+      const workResponse = await api(server, 'POST', '/api/content/work', {
+        body: { kind: 'single', assetId: ASSET_WILDERNESS },
+      });
+      expect(workResponse.status).toBe(200);
+      const workEnvelope = workResponse.json() as CreateEnvelope;
+      expect(workEnvelope.ok).toBe(true);
+      const createdWorkId = workEnvelope.value?.id ?? '';
+      expect(createdWorkId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+      expect(existsSync(join(root, 'content', 'works', `${createdWorkId}.md`))).toBe(true);
+      await waitForLockRelease(root);
+
+      const collResponse = await api(server, 'POST', '/api/content/collection', {
+        body: { name: '守卫独建合集' },
+      });
+      expect(collResponse.status).toBe(200);
+      const collEnvelope = collResponse.json() as CreateEnvelope;
+      expect(collEnvelope.ok).toBe(true);
+      const createdCollId = collEnvelope.value?.id ?? '';
+      expect(createdCollId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+      await waitForLockRelease(root);
+
+      const collections = JSON.parse(
+        await readFile(join(root, 'content', 'collections.json'), 'utf8'),
+      ) as Array<{ id: string; name: string }>;
+      expect(
+        collections.some((entry) => entry.id === createdCollId && entry.name === '守卫独建合集'),
+      ).toBe(true);
+      expect(await readFile(join(root, 'project.json'))).toEqual(projectBefore);
     } finally {
       await stopServer(server, root);
     }

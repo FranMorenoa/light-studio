@@ -6,15 +6,14 @@
  * 1. 壳与统一工作台：左侧 7 项导航、四切页（全部 / 单图 / 组照 / 未展出原图）计数与预览构建 iframe；
  * 2. 统一工作台交互：右侧属性栏联动、原生灯箱 ←/→/Esc、状态筛选重置、批量勾选操作条；
  * 3. 发布与导出闭环：阻断跳转单图编辑器修复 → 重检 → 确认发布 → 失败保留记录 → `publish-record.json` 断言 → 导出 ZIP（v2 排除 `.preview/`）→ 二次发布与作品撤下；
- * 4. 内容与素材核心流：含子合集删除弹窗保护、扫描目录导入到未展出原图、单图编辑器保存与未保存离开三选一守卫。
+ * 4. 内容与素材核心流：弹窗建组照、弹窗建合集、含子合集删除弹窗保护、扫描目录导入并建单图、单图编辑器保存与未保存离开三选一守卫。
  *
  * 已随 U1–U5 与 ADR-0078 界面重构清理退场的旧版 UI 用例（功能均已由新版测试承接）：
  * - 旧设置页 `TemplateSwapCard` 3 条（换版 UI 已改由 `BlocksStyleCard` 承载；后端换版产物由 `template-swap.spec.ts` 7 条覆盖）；
  * - 旧 `PagesPage` 表格行菜单与 `#navigation-add-select` 5 条（`#/pages` 已直达编辑器，`#/pages?view=board` 已改用 `FlowWhiteboard`，由 `stage6-acceptance.spec.ts` 覆盖）；
  * - 旧独立 `LibraryPage`（`[data-psb="media-tab-library"]`）与 `video` 下拉过滤 1 条（已由统一工作台 `MediaHostPage` 四切页与状态/画幅筛选覆盖）；
  * - 旧 v1 `PageEditorView` 模块清单编排 10 条（v1 页面编辑已替换为只读 `LegacyPageSummary`，v2 模块/画布/构建全链路已由 `stage6-acceptance.spec.ts` 与 `block-build.spec.ts` 覆盖）；
- * - 旧 v1 专属 ADR-0052 `work.series_single_member` 发布自动排除留档断言（仅存在于 `publish.ts` 的 v1 分支，仍由 `tests/unit/skill-cli/publish.test.ts` 覆盖；v2 板块站由 `runBlockBuild` 承接，发布记录串联 `previousPublishId` 且 `blocking`/`excluded` 恒为空数组，撤下内容通过实体 `withdrawn: true` 生效）；
- * - 受 W16 S7 P3 / Q03 v2 创建写锁暂缓开放的 2 条界面创建用例（`POST /api/content/work` 建组照/导入后建单作 与 `POST /api/content/collection` 建合集在基线 `4d8ef8be` 仍按设计保持关闭，对应契约由 `tests/unit/studio/server/work-collection-create-guard.test.ts` 与 `work-collection-create-algorithm.test.ts` 覆盖，待 Q03 正式开放后接回）。
+ * - 旧 v1 专属 ADR-0052 `work.series_single_member` 发布自动排除留档断言（仅存在于 `publish.ts` 的 v1 分支，仍由 `tests/unit/skill-cli/publish.test.ts` 覆盖；v2 板块站由 `runBlockBuild` 承接，发布记录串联 `previousPublishId` 且 `blocking`/`excluded` 恒为空数组，撤下内容通过实体 `withdrawn: true` 生效）。
  *
  * 用例在单 worker 内按声明顺序跑：先用 v1 夹具验证兼容只读入口，再就地迁至 v2 验证统一工作台主链路，结束后还原 v1 夹具供后续独立 spec 使用（保留 `.studio/` 会话目录）。
  */
@@ -606,6 +605,47 @@ test.describe('v2 统一工作台核心主链路', () => {
     }
   });
 
+  test('建组照：工作台打开「新建组照」弹窗选两张 → 创建并跳转组照编辑', async ({ page }) => {
+    await injectToken(page);
+    await page.goto('/#/media');
+    await expect(page.locator('[data-psb="media-page"]')).toBeVisible();
+
+    await page.locator('[data-psb="new-series-btn"]').click();
+    const modal = page.locator('[data-psb="create-series-modal"]');
+    await expect(modal).toBeVisible();
+
+    const pickerTiles = modal.locator('.media-picker-tile');
+    await expect(pickerTiles.nth(1)).toBeVisible();
+    await pickerTiles.nth(0).click();
+    await pickerTiles.nth(1).click();
+    await modal.getByRole('textbox', { name: '组照标题' }).fill('秋山拾影');
+    await modal.locator('[data-psb="create-series-confirm"]').click();
+
+    await expect(modal).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('[data-psb="series-editor"]')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('[data-psb="series-editor"] .ed-tb-title')).toHaveText('秋山拾影');
+    await expect(page.locator('[data-psb="series-editor"] .ed-kind-badge')).toHaveText(
+      '组照 · 2 张',
+    );
+  });
+
+  test('建合集：新建弹窗填名称 → 合集树出现新节点', async ({ page }) => {
+    await injectToken(page);
+    await page.goto('/#/collections');
+    await expect(page.locator('[data-psb="collections-page"]')).toBeVisible();
+
+    await page.locator('[data-psb="collection-new-open"]').click();
+    const dialog = page.locator('[data-psb="collection-create-dialog"]');
+    await expect(dialog).toBeVisible();
+    await dialog.locator('[data-psb="collection-create-name"]').fill('山野四季');
+    await dialog.locator('[data-psb="collection-create"]').click();
+
+    await expect(dialog).toBeHidden({ timeout: 30_000 });
+    await expect(page.locator('[data-psb="collection-tree"]')).toContainText('山野四季', {
+      timeout: 30_000,
+    });
+  });
+
   test('合集删除保护：对含下级合集的「山野合集」弹出删除确认并显示牵连子合集，取消后保留', async ({
     page,
   }) => {
@@ -632,7 +672,7 @@ test.describe('v2 统一工作台核心主链路', () => {
     ).toBeVisible();
   });
 
-  test('导入：扫描目录 → 导入到照片库 → 摘要、入口与未展出原图计数联动（W16 F1-B）', async ({
+  test('导入：扫描目录 → 选「每张建单作」→ 导入建作摘要与工作台计数联动（W16 F1-B / Q03）', async ({
     page,
   }) => {
     rmSync(IMPORT_SOURCE_DIR, { recursive: true, force: true });
@@ -659,21 +699,23 @@ test.describe('v2 统一工作台核心主链路', () => {
     await expect(page.getByRole('checkbox', { name: 'e2e-beta.png' })).toBeChecked();
 
     await page
-      .locator('[data-psb="import-post-options"] input[value="library-only"]')
+      .locator('[data-psb="import-post-options"] input[value="create-singles"]')
       .check({ force: true });
     await page.getByRole('button', { name: '开始导入' }).click();
 
     await expect(page.getByRole('status')).toContainText('已导入 2 张照片', { timeout: 60_000 });
+    await expect(page.locator('[data-psb="import-post-summary"]')).toContainText(
+      '同时已为你新建了 2 件单图作品。',
+      { timeout: 30_000 },
+    );
     await expect(page.getByRole('link', { name: '去预览' })).toHaveAttribute('href', '#/preview');
     const toMedia = page.getByRole('link', { name: '前往照片与作品' });
     await expect(toMedia).toHaveAttribute('href', '#/media');
 
     await toMedia.click();
     await expect(page.locator('[data-psb="media-page"]')).toBeVisible();
-    const rawTab = page.locator('[data-psb="media-tab-raw"]');
-    await expect(rawTab).toContainText('2');
-    await rawTab.click();
-    await expect(page.locator('[data-psb="media-tile"]')).toHaveCount(2);
+    await expect(page.locator('[data-psb="media-tab-single"]')).toContainText('5');
+    await expect(page.locator('[data-psb="media-tab-series"]')).toContainText('3');
   });
 
   test('单图编辑器：改标题 → 保存 → 刷新仍在（B1 S3）', async ({ page }) => {

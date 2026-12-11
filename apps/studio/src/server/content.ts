@@ -543,11 +543,14 @@ export async function createWork(
   if (root === null) {
     return preconditionFailure('not-a-project');
   }
-  const outcome = await withWriteLock(
-    root,
-    { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
-    () => createWorkInsideLock(root, input, deps),
+  let lockOptions: { waitSeconds: number; purpose?: 'block-project' };
+  try {
+    lockOptions = await pageWriteOptions(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const outcome = await withWriteLock(root, { appVersion: deps.appVersion }, lockOptions, () =>
+    createWorkInsideLock(root, input, deps),
   );
   if (!outcome.ok) {
     return failureOf(outcome.failure);
@@ -562,17 +565,20 @@ async function createWorkInsideLock(
 ): Promise<ContentResult<CreatedId>> {
   // 版本门（W16 S7 P3 G01，ADR-0078 / D-227，data-model.md §11.3-5）：v1 项目下
   // 创建一律拒写，path 用 project.json（新 id 此刻还没生成）。首个业务步骤，
-  // 先于 v1-only `loadLayersTolerant`、素材存在性 / cover 校验、ID 与时间生成、
+  // 先于内容读取（loadContentTolerant）、素材存在性 / cover 校验、ID 与时间生成、
   // 目录创建、schema 校验、落盘与 `onFilesWritten`。
   const gate = await contentWriteVersionGate(root, PROJECT_FILE_NAME);
   if (gate !== null) {
     return gate;
   }
-  const layers = await loadLayersTolerant(root);
-  if (!layers.ok) {
-    return failureOf(layers.failure);
+  let content: Awaited<ReturnType<typeof loadContentTolerant>>;
+  try {
+    content = await loadContentTolerant(root, { skipPages: true });
+  } catch (error) {
+    return ioFailure(error);
   }
-  const knownAssets = new Set(layers.layers.assets.map((asset) => asset.id));
+  const assets = content.value.assets;
+  const knownAssets = new Set(assets.map((asset) => asset.id));
 
   // 被引用的 asset 不存在 → precondition（studio-http.md §3）：单图看 assetId，
   // 组照看 members 与 coverAssetId。
@@ -617,7 +623,7 @@ async function createWorkInsideLock(
           kind: 'single' as const,
           // 「素材文件名」= 导入时按文件名落进 Asset.title 的那份（原件已是内容寻址名，
           // 原始文件名无处可查；I-03 的 20 字显示上限是检查器的事，不在 schema）。
-          title: layers.layers.assets.find((asset) => asset.id === input.assetId)?.title ?? '',
+          title: assets.find((asset) => asset.id === input.assetId)?.title ?? '',
           assetId: input.assetId,
         }
       : {
@@ -948,11 +954,14 @@ export async function createCollection(
   if (root === null) {
     return preconditionFailure('not-a-project');
   }
-  const outcome = await withWriteLock(
-    root,
-    { appVersion: deps.appVersion },
-    { waitSeconds: 0 },
-    () => createCollectionInsideLock(root, input, deps),
+  let lockOptions: { waitSeconds: number; purpose?: 'block-project' };
+  try {
+    lockOptions = await pageWriteOptions(root);
+  } catch (error) {
+    return ioFailure(error);
+  }
+  const outcome = await withWriteLock(root, { appVersion: deps.appVersion }, lockOptions, () =>
+    createCollectionInsideLock(root, input, deps),
   );
   if (!outcome.ok) {
     return failureOf(outcome.failure);
@@ -972,11 +981,19 @@ async function createCollectionInsideLock(
   if (gate !== null) {
     return gate;
   }
-  const layers = await loadLayersTolerant(root);
-  if (!layers.ok) {
-    return failureOf(layers.failure);
+  let content: Awaited<ReturnType<typeof loadContentTolerant>>;
+  try {
+    content = await loadContentTolerant(root, { skipPages: true });
+  } catch (error) {
+    return ioFailure(error);
   }
-  const collections = [...layers.layers.collections];
+  const collectionsIssue = content.issues.find(
+    (issue) => issue.sourceFile === COLLECTIONS_INDEX_REL,
+  );
+  if (collectionsIssue !== undefined) {
+    return failureOf({ errorKind: 'schema', issues: [collectionsIssue] });
+  }
+  const collections = [...content.value.collections];
   const parentId = input.parentId ?? null;
   if (parentId !== null && !collections.some((collection) => collection.id === parentId)) {
     return failureOf({
@@ -2553,8 +2570,8 @@ async function writeProjectDocument(root: string, project: Project | ProjectV2):
  * 页排序/导航/地址联动、回收区记录与 `onFilesWritten`。读盘抛错走既有 env 信封，
  * 读不出文档（未来版本）或不是 v2 一律版本拒绝——语义与 state.ts 的保存门一致
  * 但不共享实现（不跨模块引私有门）。只服务本文件的页面生命周期、两路删除与
- * 两路创建写入口，不上升为全部内容路由或全局 loader 的限制（创建两路的接入见
- * W16 S7 P3 创建防护切片；真实 v2 创建仍被锁层默认用途拒绝，Q03 不变）。
+ * 两路创建写入口（Q03 开放后：`createWork` / `createCollection` 已接入 `pageWriteOptions`
+ * 的 `block-project` 用途并在锁内使用 `loadContentTolerant` 放行合法 v2 写入，v1 仍只读）。
  */
 async function contentWriteVersionGate(
   root: string,

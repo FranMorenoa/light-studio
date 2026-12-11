@@ -1,29 +1,14 @@
 /**
- * W16 S7 P3 · 作品与合集创建算法受控回归。
+ * W16 S7 P3 / Q03 · 作品与合集创建算法回归（真实锁 + 真实内容读盘）。
  *
- * ⚠️⚠️ 本文件是「**双层受控**权限下的创建算法回归」，与删除片「只替身锁」不同：
- * 现有 `create*InsideLock` 依赖 v1-only 的 `loadLayersTolerant`
- * （packages/skill-cli/src/project.ts:456，其内部版本门支持上限 1，磁盘换合法 v2
- * 仍会被 loader 拒绝），因此本文件**在局部同时替身两层**：
- * 1. `withWriteLock` → 直接执行回调（放行锁层；真实锁层对 v2 的拒绝由
- *    work-collection-create-guard.test.ts 无 mock 固定）；
- * 2. `loadLayersTolerant` → **版本适配替身**：每次调用先经
- *    `actual.loadContentTolerant` / `actual.loadAssetFiles` 动态读取当前真实内容
- *    （不静态缓存 collections / works，连续创建能看到上次写入），项目元数据复用
- *    预备阶段（磁盘还是 v1 时）`actual.loadLayersTolerant` 的**真实读取结果**组装层。
- *
- * 它**不证明真实产品 HTTP 已开放 v2 创建**，也不解决/裁决 Q03（loader 的 v1-only
- * 限制是产品现状，本文件不改生产 loader、不改权限、不动 schema 与落盘）。
- * 版本门（contentWriteVersionGate / readProjectDocument）、业务校验、schema、
- * `newId` / `now`、原子写与 `onFilesWritten` 全部真实，不 mock 门、不硬编码业务
- * 层数据、不运行中降版目标 project.json。
- *
- * 迁移说明：以下正向用例原先跑在 v1 夹具（typical）的真实 HTTP 上，v1 创建被
- * 新政策（ADR-0078 / D-227）关闭后，业务断言一条不删地迁入本受控环境，改跑
- * 合法 v2 夹具、直调 createWork / createCollection（不经 HTTP，路由层的
- * token / body / kind / members / name / parentId 校验由真实 HTTP 守卫与原文件
- * 保留用例覆盖）。路由 usage 用例不迁（受控直调不可达）。末尾的 v1 对照锚证明
- * 同一替身之下真实版本门仍在（两路照样拒写、loader 替身零调用、零写入零回调）。
+ * Q03 开放后，`createWork` / `createCollection` 已直接接入真实 `withWriteLock`
+ * （`pageWriteOptions` 对 v2 传入 `block-project` 用途）与真实 `loadContentTolerant`：
+ * - 不再替身锁层，也不再维护 `v1Projects` 假项目适配器；
+ * - 对 `loadContentTolerant` 仅挂载透传计数探针（不改输入输出），用于验证
+ *   连续创建的新鲜读取（`loaderCallsFor(root) === 2`）以及 v1 对照锚版本门先于读盘
+ *   （`loaderCallsFor(root) === 0`）；
+ * - 锁、版本门（`contentWriteVersionGate`）、业务校验、schema、`newId` / `now`、
+ *   原子写与 `onFilesWritten` 全部走真实实现。
  */
 
 import { existsSync } from 'node:fs';
@@ -42,75 +27,33 @@ import {
 import type { ImportDeps } from '../../../../apps/studio/src/server/import.js';
 import { freshDir, FIXED_NOW, TYPICAL_FIXTURE } from './helpers.js';
 
-// 受控共享状态：actual 模块stash、loader 替身调用记录、预备阶段真实 v1 项目元数据。
+// 透传探针：仅记录 loadContentTolerant 调用次数，其余全部走真实 skill-cli 实现。
 const h = vi.hoisted(() => {
   return {
-    actual: null as SkillCliActual | null,
-    /** loader 替身每次调用的 root 记录（新鲜读取证据 + 对照锚零调用证据）。 */
+    /** 每次内容读取的 root 记录（新鲜读取与版本门先于读盘的零调用验证）。 */
     loaderCalls: [] as string[],
-    /** 预备阶段（磁盘 v1 时）真实 `loadLayersTolerant` 读到的项目文档，按 root 复用。 */
-    v1Projects: new Map<string, unknown>(),
   };
 });
-
-interface ContentTolerantValue {
-  readonly works: readonly unknown[];
-  readonly pages: readonly unknown[];
-  readonly assets: readonly { readonly id: string }[];
-  readonly collections: readonly unknown[];
-  readonly sourceFiles: readonly unknown[];
-}
 
 interface SkillCliActual {
   readonly loadContentTolerant: (
     root: string,
-  ) => Promise<{ value: ContentTolerantValue; issues: readonly unknown[] }>;
-  readonly loadAssetFiles: (root: string, assets: readonly unknown[]) => Promise<unknown>;
-  readonly loadLayersTolerant: (
-    root: string,
-  ) => Promise<
-    | { readonly ok: true; readonly layers: { readonly project: unknown } }
-    | { readonly ok: false; readonly failure: unknown }
-  >;
+    options?: { readonly skipPages?: boolean },
+  ) => Promise<unknown>;
 }
 
-// 受控替身：只把 withWriteLock（放行锁层）与 loadLayersTolerant（版本适配边界）
-// 换掉，其余导出原样保留。用相对源码路径（与产品侧 '@psb/skill-cli' 解析到同一
-// 模块；import-algorithm / delete-algorithm 同款先例）。
+// 仅给 loadContentTolerant 挂载透传计数探针（不改参数与返回值）；真实锁与读盘全链路执行。
 vi.mock('../../../../packages/skill-cli/src/index.js', async (importOriginal) => {
   const actual = await importOriginal();
-  h.actual = actual as SkillCliActual;
   const mod = actual as SkillCliActual;
   return {
     ...(actual as Record<string, unknown>),
-    withWriteLock: async <T>(
-      _root: string,
-      _context: unknown,
-      _options: unknown,
-      fn: () => Promise<T>,
-    ): Promise<{ readonly ok: true; readonly value: T }> => ({ ok: true, value: await fn() }),
-    loadLayersTolerant: async (root: string): Promise<unknown> => {
+    loadContentTolerant: async (
+      root: string,
+      options?: { readonly skipPages?: boolean },
+    ): Promise<unknown> => {
       h.loaderCalls.push(root);
-      // 动态读取当前真实内容：每次都重读盘面，不静态缓存（连续创建可见上次写入）。
-      const loaded = await mod.loadContentTolerant(root);
-      const project = h.v1Projects.get(root);
-      if (project === undefined) {
-        throw new Error(`loader 替身：root 未做预备阶段真实 v1 读取：${root}`);
-      }
-      return {
-        ok: true as const,
-        layers: {
-          root,
-          project,
-          works: loaded.value.works,
-          pages: loaded.value.pages,
-          assets: loaded.value.assets,
-          collections: loaded.value.collections,
-          sourceFiles: loaded.value.sourceFiles,
-          assetFiles: await mod.loadAssetFiles(root, loaded.value.assets),
-        },
-        issues: loaded.issues,
-      };
+      return mod.loadContentTolerant(root, options);
     },
   };
 });
@@ -133,33 +76,14 @@ interface CollectionRecord {
   readonly workIds: readonly string[];
 }
 
-async function actualModule(): Promise<SkillCliActual> {
-  if (h.actual === null) {
-    // 触发 mock 工厂执行（content.js 的导入链通常已触发；这里兜底）。
-    await import('../../../../packages/skill-cli/src/index.js');
-  }
-  if (h.actual === null) {
-    throw new Error('受控替身：skill-cli 模块未被替换（mock 工厂未执行）');
-  }
-  return h.actual;
-}
-
 /**
- * 受控 root：typical 副本 + 预备阶段真实 v1 读取（捕获项目元数据），可选显式换
- * 合法 v2 项目文档（works / collections / pages 原样保留）。
+ * 夹具目录：typical 副本，可选显式写入合法 v2 项目文档（works / collections / pages 原样保留）。
  */
 async function makeControlledRoot(name: string, upgradeToV2: boolean): Promise<string> {
   const root = await freshDir(name);
   for (const entry of await readdir(TYPICAL_FIXTURE)) {
     await cp(join(TYPICAL_FIXTURE, entry), join(root, entry), { recursive: true });
   }
-  // 预备阶段：磁盘还是 v1 时用**真实** loader 读取（零替身）——只取项目元数据。
-  const mod = await actualModule();
-  const real = await mod.loadLayersTolerant(root);
-  if (!('ok' in real) || !real.ok) {
-    throw new Error(`预备阶段真实 v1 读取失败：${JSON.stringify(real)}`);
-  }
-  h.v1Projects.set(root, real.layers.project);
   if (upgradeToV2) {
     await writeProjectV2(root, {
       schemaVersion: 2,
@@ -243,7 +167,7 @@ const EXPECT_LEAF_NORMALIZED: CollectionRecord = {
   workIds: ['01JD8Q2W3X4Y5Z6A7B8C9DW003', '01JD8Q2W3X4Y5Z6A7B8C9DW004'],
 };
 
-describe('双层受控 v2 夹具：作品创建算法完整回归（替身锁 + 版本适配 loader，门/校验/schema/落盘真实）', () => {
+describe('真实 v2 夹具：作品创建算法完整回归（真实锁 + 真实读取 + 门/校验/schema/落盘）', () => {
   let root: string;
   let deps: ImportDeps;
   let written: string[];
@@ -356,7 +280,7 @@ describe('双层受控 v2 夹具：作品创建算法完整回归（替身锁 + 
   });
 });
 
-describe('双层受控 v2 夹具：合集创建算法完整回归（替身锁 + 版本适配 loader，门/校验/schema/落盘真实）', () => {
+describe('真实 v2 夹具：合集创建算法完整回归（真实锁 + 真实读取 + 门/校验/schema/落盘）', () => {
   let root: string;
   let deps: ImportDeps;
   let written: string[];
