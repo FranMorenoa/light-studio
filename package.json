@@ -37,6 +37,7 @@
     "fixtures:verify": "node scripts/check-fixtures.mjs",
     "test:fixtures": "node scripts/check-fixtures.mjs",
     "docs:check": "node scripts/check-agent-docs.mjs",
+    "docs:bilingual:check": "node scripts/check-bilingual-docs.mjs",
     "gates:selftest": "vitest run tests/gates",
     "prepare": "husky"
   },
