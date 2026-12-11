@@ -2,7 +2,12 @@
   <div class="sm-sp43-list" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-sp43-stage">
-      <a class="sm-sp43-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-sp43-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-sp43-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-sp43-corners" data-psb-omit-empty>
         <span class="sm-sp43-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-sp43-loc" data-psb-omit-empty>{{item.locationName}}</span>

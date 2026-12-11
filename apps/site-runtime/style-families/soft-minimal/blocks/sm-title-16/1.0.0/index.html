@@ -1,5 +1,12 @@
 <div class="sm-blk sm-title-16">
   <div class="sm-t16-frame">
+    <div class="sm-t16-media" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-t16-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
     <div class="sm-t16-top" data-psb-omit-empty>
       <span class="sm-t16-mark" data-psb-omit-empty>{{text.meta}}</span>
     </div>

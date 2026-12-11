@@ -2,7 +2,7 @@
   <div class="sm-cur42-acts" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur42-act">
-      <a class="sm-cur42-link" href="{{item.href}}">
+      <button type="button" class="sm-cur42-link" data-sm-open aria-label="{{item.title}}">
         <img
           class="sm-cur42-img"
           src="{{item.image}}"
@@ -10,7 +10,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-cur42-tag" data-psb-omit-empty>
         <span class="sm-cur42-idx">{{item.counter}}</span>
         <span class="sm-cur42-title" data-psb-omit-empty>{{item.title}}</span>

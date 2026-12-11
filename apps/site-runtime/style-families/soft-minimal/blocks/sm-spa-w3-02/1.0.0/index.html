@@ -1,19 +1,29 @@
 <div class="sm-blk sm-spa-w3-02">
-  <div class="sm-spw32-tunnel" data-psb-omit-empty>
-    {{#items}}
-    <section class="sm-spw32-ring" tabindex="0">
-      <figure class="sm-spw32-portal">
-        <div class="sm-spw32-frame">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+  <div class="sm-spw32-stage" data-psb-omit-empty>
+    <div class="sm-spw32-tunnel">
+      {{#items}}
+      <figure class="sm-spw32-ring" data-sm-item>
+        <div class="sm-spw32-portal">
+          <button type="button" class="sm-photo-trig sm-spw32-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
         </div>
         <figcaption class="sm-spw32-meta" data-psb-omit-empty>
-          <span class="sm-spw32-idx">{{item.counter}}</span>
-          <span class="sm-spw32-title" data-psb-omit-empty>{{item.title}}</span>
-          <p class="sm-spw32-cap" data-psb-omit-empty>{{item.caption}}</p>
-          <span class="sm-spw32-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          <span class="sm-spw32-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-spw32-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-spw32-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-spw32-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
         </figcaption>
       </figure>
-    </section>
-    {{/items}}
+      {{/items}}
+    </div>
+    <div class="sm-tc-hud">
+      <div class="sm-tc-seg" role="group">
+        <button type="button" class="sm-tc-seg-btn" data-spw32-prev>‹ Back</button>
+        <button type="button" class="sm-tc-seg-btn" data-spw32-next>Deeper ›</button>
+      </div>
+      <div class="sm-spw32-rail" role="group"></div>
+      <span class="sm-tc-readout" data-spw32-readout>01 / 01</span>
+    </div>
   </div>
 </div>

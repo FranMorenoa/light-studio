@@ -1,15 +1,46 @@
 <div class="sm-blk sm-fan-arc">
-  <div class="sm-fan1-row" data-psb-omit-empty>
+  <div class="sm-fan1-bar">
+    <span class="sm-fan1-counter" data-fan-counter>01 / 01</span>
+    <div class="sm-fan1-controls">
+      <button type="button" class="sm-fan1-ctrl-btn" data-fan-prev aria-label="Previous">←</button>
+      <button type="button" class="sm-fan1-ctrl-btn" data-fan-next aria-label="Next">→</button>
+      <button type="button" class="sm-fan1-ctrl-btn" data-fan-inspect aria-label="Inspect">
+        ⤢
+      </button>
+    </div>
+  </div>
+  <div
+    class="sm-fan1-stage"
+    data-fan-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition fan stage"
+  >
     {{#items}}
-    <figure class="sm-fan1-card">
-      <div class="sm-fan1-plate">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-fan1-meta" data-psb-omit-empty>
-        <span class="sm-fan1-idx">{{item.counter}}</span>
-        <span class="sm-fan1-title" data-psb-omit-empty>{{item.title}}</span>
-      </figcaption>
-    </figure>
+    <button
+      type="button"
+      class="sm-fan1-blade"
+      data-fan-blade
+      data-w="{{item.width}}"
+      data-h="{{item.height}}"
+      aria-pressed="false"
+      aria-label="{{item.counter}} {{item.title}}"
+    >
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+      <span class="sm-fan1-cap" data-psb-omit-empty>
+        <span class="sm-fan1-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-fan1-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
+        <span class="sm-fan1-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </span>
+    </button>
     {{/items}}
+  </div>
+  <div class="sm-fan1-ruler" data-fan-ruler role="group" aria-label="Select frame"></div>
+  <div class="sm-fan1-foot-bar" data-fan-foot>
+    <div class="sm-fan1-active-meta">
+      <span class="sm-fan1-title" data-fan-active-title></span>
+      <span class="sm-fan1-cap-text" data-fan-active-cap></span>
+      <span class="sm-fan1-exif" data-fan-active-exif></span>
+    </div>
   </div>
 </div>

@@ -116,3 +116,163 @@
     transition-duration: 0.01ms;
   }
 }
+.sm-int-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  max-width: 1280px;
+  margin-inline: auto;
+  margin-bottom: 14px;
+}
+.sm-int-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sm-int-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.sm-int-pill.is-on {
+  background: var(--psb-ink, currentColor);
+  border-color: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #111214);
+}
+.sm-int-pill:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.sm-int-readout {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.sm-int-dlg {
+  margin: auto;
+  padding: 0;
+  width: min(92vw, 1080px);
+  max-height: 90dvh;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: var(--psb-radius-card, 10px);
+  background: var(--psb-bg, #111214);
+  color: var(--psb-ink, #f4f3f0);
+  overflow: hidden;
+}
+.sm-int-dlg::backdrop {
+  background: rgba(8, 9, 11, 0.82);
+}
+.sm-int-dlg-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+.sm-int-dlg-bar,
+.sm-int-dlg-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
+}
+.sm-int-dlg-foot {
+  border-bottom: none;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
+}
+.sm-int-dlg-count,
+.sm-int-dlg-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+.sm-int-dlg-cap {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.sm-int-dlg-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  min-height: 220px;
+  overflow: auto;
+}
+.sm-int-dlg-img {
+  display: block;
+  max-width: 100%;
+  max-height: 68dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--psb-radius-inner, 6px);
+}
+.sm-int-dlg-nav {
+  display: inline-flex;
+  gap: 8px;
+}
+.sm-int-dlg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-inner, 6px);
+  background: transparent;
+  color: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .sm-int-pill:not(.is-on):hover,
+  .sm-int-dlg-btn:hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sm-int-pill,
+  .sm-int-dlg-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 720px) {
+  .sm-int-pill,
+  .sm-int-dlg-btn {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-int-pill {
+    transition-duration: 0.01ms;
+  }
+}
+.sm-i24-cell {
+  cursor: pointer;
+}
+.sm-i24-cell.is-selected {
+  outline: 2px solid var(--psb-accent, currentColor);
+}
+.sm-i24-cell.is-starred {
+  background: color-mix(in srgb, var(--psb-accent, currentColor) 8%, transparent);
+}

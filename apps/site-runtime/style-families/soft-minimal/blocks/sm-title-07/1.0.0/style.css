@@ -28,7 +28,7 @@
   margin: 0;
   font-family: var(--psb-font-display, inherit);
   font-size: clamp(1.375rem, 1.08rem + 1vw, 2rem);
-  font-weight: 500;
+  font-weight: var(--psb-heading-weight, 400);
   line-height: 1.28;
   letter-spacing: -0.012em;
   text-wrap: balance;

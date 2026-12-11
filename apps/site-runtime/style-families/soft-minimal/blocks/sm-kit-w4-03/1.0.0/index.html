@@ -1,0 +1,45 @@
+<div class="sm-blk sm-kit-w4-03">
+  <div class="sm-kw43-stage" data-kw43-stage data-psb-omit-empty>
+    <div class="sm-kw43-plates">
+      {{#items}}
+      <figure class="sm-kw43-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw43-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <div class="sm-kw43-veil" aria-hidden="true"></div>
+      <button type="button" class="sm-kw43-photo-hit" data-kw43-zoom aria-label="灯箱看图"></button>
+    </div>
+    <div class="sm-kw43-dock">
+      <div class="sm-kw43-readout">
+        <span class="sm-kw43-stop" data-kw43-stop>f/2.8</span>
+        <span class="sm-kw43-label" data-kw43-label>指针或方向键拨动光圈</span>
+      </div>
+      <div
+        class="sm-kw43-dial"
+        data-kw43-dial
+        role="slider"
+        tabindex="0"
+        aria-label="光圈刻度拨盘"
+        aria-valuemin="0"
+        aria-valuemax="6"
+        aria-valuenow="2"
+        aria-valuetext="f/2.8"
+      >
+        <div class="sm-kw43-needle" aria-hidden="true"></div>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="0">1.4</button>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="1">2</button>
+        <button type="button" class="sm-kw43-tick is-active" data-kw43-tick="2">2.8</button>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="3">4</button>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="4">5.6</button>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="5">8</button>
+        <button type="button" class="sm-kw43-tick" data-kw43-tick="6">11</button>
+      </div>
+      <button type="button" class="sm-kw43-zoom" data-kw43-inspect>灯箱</button>
+    </div>
+  </div>
+</div>

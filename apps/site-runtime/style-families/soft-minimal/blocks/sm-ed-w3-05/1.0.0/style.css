@@ -11,6 +11,41 @@
   line-height: 1.66;
   color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
 }
+.sm-ed35-bar {
+  max-width: 1280px;
+  margin: 0 auto clamp(16px, 2.6vw, 28px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sm-ed35-pill {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.sm-ed35-pill.is-active {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-color: var(--psb-line-strong, color-mix(in srgb, currentColor 38%, transparent));
+}
+.sm-ed35-pill:focus-visible,
+.sm-ed35-headlink:focus-visible,
+.sm-ed35-imglink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .sm-ed35-rows {
   display: flex;
   flex-direction: column;
@@ -25,6 +60,10 @@
   padding-top: 20px;
   border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
   align-items: start;
+  transition: border-color 180ms ease;
+}
+.sm-ed35-row.is-active {
+  border-top-color: var(--psb-line-strong, color-mix(in srgb, currentColor 42%, transparent));
 }
 .sm-ed-w3-05[data-psb-param-trackwidth='editorial'] .sm-ed35-row {
   grid-template-columns: minmax(240px, 0.62fr) minmax(0, 1fr);
@@ -85,10 +124,17 @@
   .sm-ed35-imglink:hover .sm-ed35-img {
     transform: translateY(-2px);
   }
+  .sm-ed35-pill:hover {
+    opacity: 1;
+    border-color: color-mix(in srgb, currentColor 36%, transparent);
+  }
 }
 @media (pointer: coarse) {
-  .sm-ed35-headlink,
   .sm-ed35-imglink {
+    min-height: 44px;
+  }
+  .sm-ed35-headlink,
+  .sm-ed35-pill {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -102,7 +148,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .sm-ed35-headlink,
-  .sm-ed35-img {
+  .sm-ed35-img,
+  .sm-ed35-pill,
+  .sm-ed35-row {
     transition: none;
     transform: none;
   }

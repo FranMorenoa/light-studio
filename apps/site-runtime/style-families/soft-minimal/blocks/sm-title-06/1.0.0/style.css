@@ -19,7 +19,7 @@
   gap: clamp(8px, 1.4vw, 18px);
   font-family: var(--psb-font-display, inherit);
   font-size: clamp(2.25rem, 1.35rem + 3.4vw, 4.5rem);
-  font-weight: 500;
+  font-weight: var(--psb-heading-weight, 400);
   line-height: 1.1;
   letter-spacing: -0.02em;
   min-width: 0;

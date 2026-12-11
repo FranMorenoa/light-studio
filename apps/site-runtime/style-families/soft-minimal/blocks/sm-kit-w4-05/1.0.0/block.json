@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w4-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "15 · 隐形四角热区动作套件",
+    "en-US": "15 · Invisible Hotspot Corner Actions"
+  },
+  "description": {
+    "zh-CN": "画框四角 >=44px 隐形热点动作区（切帧、收藏、参数抽屉、灯箱），日常隐退保持照片绝对静谧。",
+    "en-US": "Four >=44px corner hotspot actions (cycle, star, EXIF drawer, zoom) that fade back to leave the photograph quiet."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w4-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "3055016b692b7172bc68850ddb082ec9c10d1b91425d70e836c80ce2560b562f",
+      "style.css": "3bc35a78f24a8c0791e2e583dbb446d02e786aa55cc801d9cf9095354209aa44",
+      "script.mjs": "1bbe07e07d9a8c9101072beb5bc82d001845a4f0553ba23769abd4d3cf1f2b3a"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "3055016b692b7172bc68850ddb082ec9c10d1b91425d70e836c80ce2560b562f",
+          "bytes": 1680
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "3bc35a78f24a8c0791e2e583dbb446d02e786aa55cc801d9cf9095354209aa44",
+          "bytes": 5765
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "1bbe07e07d9a8c9101072beb5bc82d001845a4f0553ba23769abd4d3cf1f2b3a",
+          "bytes": 8377
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "showDrawerDefault": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "默认展开参数抽屉",
+              "en-US": "Open EXIF Drawer by Default"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "抽屉附带 EXIF 参数",
+              "en-US": "Include EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "71b424e731cbfb76d392c152641639dde4ae19a4b9d79378167a04dee2179e1e"
+}

@@ -1,0 +1,46 @@
+<div class="sm-blk sm-kit-w3-03">
+  <div class="sm-kw33-stage" data-psb-omit-empty>
+    <div class="sm-kw33-frame">
+      {{#items}}
+      <figure class="sm-kw33-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw33-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <div class="sm-kw33-zones">
+        <button
+          type="button"
+          class="sm-kw33-zone sm-kw33-zone--prev"
+          data-kw33-prev
+          aria-label="上一张"
+        >
+          <span class="sm-kw33-cue" data-kw33-prev-txt>上一张</span>
+        </button>
+        <button
+          type="button"
+          class="sm-kw33-zone sm-kw33-zone--zoom"
+          data-kw33-zoom
+          aria-label="打开灯箱"
+        >
+          <span class="sm-kw33-cue" data-kw33-zoom-txt>灯箱放大</span>
+        </button>
+        <button
+          type="button"
+          class="sm-kw33-zone sm-kw33-zone--next"
+          data-kw33-next
+          aria-label="下一张"
+        >
+          <span class="sm-kw33-cue" data-kw33-next-txt>下一张</span>
+        </button>
+      </div>
+      <div class="sm-kw33-scrim" aria-live="polite">
+        <p class="sm-kw33-cap" data-kw33-cap></p>
+        <span class="sm-kw33-meta" data-kw33-meta></span>
+      </div>
+    </div>
+  </div>
+</div>

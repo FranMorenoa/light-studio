@@ -19,10 +19,99 @@
 }
 .sm-sp05-link {
   display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
   text-decoration: none;
   color: inherit;
   max-width: 100%;
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-sp05-link:focus-visible,
+.sm-lb-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.sm-lb-dialog {
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--psb-radius-card, 12px);
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  max-width: min(94vw, 1240px);
+  max-height: 92dvh;
+  width: min(94vw, 1120px);
+  margin: auto;
+  overflow: hidden;
+}
+.sm-lb-dialog::backdrop {
+  background: color-mix(in srgb, #0b0c0e 82%, transparent);
+}
+.sm-lb-wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 92dvh;
+}
+.sm-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-lb-count {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.sm-lb-actions {
+  display: flex;
+  gap: 8px;
+}
+.sm-lb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sm-lb-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 14px;
+}
+.sm-lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 70dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.sm-lb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.85rem;
+}
+.sm-lb-title {
+  font-weight: 500;
+}
+.sm-lb-cap {
+  color: color-mix(in srgb, currentColor 68%, transparent);
 }
 .sm-sp05-img {
   display: block;
@@ -61,9 +150,13 @@
   .sm-sp05-link:hover {
     opacity: 0.94;
   }
+  .sm-lb-btn:hover {
+    border-color: color-mix(in srgb, currentColor 38%, transparent);
+  }
 }
 @media (pointer: coarse) {
-  .sm-sp05-link {
+  .sm-sp05-link,
+  .sm-lb-btn {
     min-height: 44px;
   }
 }

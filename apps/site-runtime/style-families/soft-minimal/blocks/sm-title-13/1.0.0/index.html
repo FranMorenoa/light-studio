@@ -4,6 +4,14 @@
       <h2 class="sm-t13-headline" data-psb-omit-empty>{{text.title}}</h2>
       <span class="sm-t13-aperture" data-psb-omit-empty>{{text.meta}}</span>
     </div>
+    <div class="sm-t13-frames" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-t13-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-t13-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
     <div class="sm-t13-foot" data-psb-omit-empty>
       <div class="sm-t13-sub" data-psb-omit-empty>{{paragraphs.subtitle}}</div>
     </div>

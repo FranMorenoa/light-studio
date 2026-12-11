@@ -1,17 +1,28 @@
 <div class="sm-blk sm-tc-w3-05">
-  <div class="sm-tcw35-grid" data-psb-omit-empty>
-    {{#items}}
-    <figure class="sm-tcw35-pane" tabindex="0">
-      <div class="sm-tcw35-glass">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-tcw35-meta" data-psb-omit-empty>
-        <span class="sm-tcw35-idx">{{item.counter}}</span>
-        <span class="sm-tcw35-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw35-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw35-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+  <div class="sm-tcw35-stage" data-psb-omit-empty>
+    <div class="sm-tcw35-grid">
+      {{#items}}
+      <figure class="sm-tcw35-pane" data-sm-item>
+        <div class="sm-tcw35-glass">
+          <button type="button" class="sm-photo-trig sm-tcw35-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+          <span class="sm-tcw35-tint" aria-hidden="true"></span>
+        </div>
+        <figcaption class="sm-tcw35-meta" data-psb-omit-empty>
+          <span class="sm-tcw35-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-tcw35-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tcw35-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-tcw35-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+  <div class="sm-tc-hud">
+    <button type="button" class="sm-tc-btn" data-tcw35-swap aria-pressed="false">
+      Swap Glass Plane
+    </button>
+    <span class="sm-tc-readout" data-tcw35-readout>0px · 0px</span>
   </div>
 </div>

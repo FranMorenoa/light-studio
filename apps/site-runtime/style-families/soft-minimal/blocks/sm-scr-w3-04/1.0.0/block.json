@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "e2ee7b01110d944ab6ea618d80bc1cec528eba75cf2ec671b83c15fac5dac10d",
-      "style.css": "481b6820185eb5a020c5c20f081bff61644b6dc6fca7d9f09cdc6ededb993d9a"
+      "style.css": "11320565d5572336216dd082f1f35319f79b1972e7618019369c90db7c06c439",
+      "script.mjs": "35e83ce9f655055a9e4fe36038d8b8c82eea826b2c637d8b56d354352cda303b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -70,8 +71,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "481b6820185eb5a020c5c20f081bff61644b6dc6fca7d9f09cdc6ededb993d9a",
-          "bytes": 2654
+          "sha256": "11320565d5572336216dd082f1f35319f79b1972e7618019369c90db7c06c439",
+          "bytes": 6991
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "35e83ce9f655055a9e4fe36038d8b8c82eea826b2c637d8b56d354352cda303b",
+          "bytes": 9113
         }
       },
       "paramsSchema": {
@@ -183,8 +189,7 @@
         "provides": []
       },
       "layoutBehavior": {
-        "horizontalScroll": true,
-        "viewportEffects": true
+        "horizontalScroll": true
       },
       "header": {
         "suppressesPageHeading": false,
@@ -194,5 +199,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0121869928f633a820524abcdb6551caba54743f4f68955a0b0d63477acef9f2"
+  "digest": "0e859ff74061baf69392e9aa23fc27110680722a8403cbe439a047a91bd2dc5f"
 }

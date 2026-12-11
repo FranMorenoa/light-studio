@@ -1,5 +1,12 @@
 <div class="sm-blk sm-title-14">
   <div class="sm-t14-stage">
+    <div class="sm-t14-diptych" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-t14-photo">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
     <div class="sm-t14-placard" data-psb-omit-empty>
       <span class="sm-t14-vol" data-psb-omit-empty>{{text.meta}}</span>
       <h2 class="sm-t14-title" data-psb-omit-empty>{{text.title}}</h2>

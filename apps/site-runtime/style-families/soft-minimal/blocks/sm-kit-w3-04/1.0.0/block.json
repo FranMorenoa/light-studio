@@ -1,0 +1,158 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w3-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "09 · 影面透明胶囊切换套件",
+    "en-US": "09 · Frosted Pill Switcher on Canvas"
+  },
+  "description": {
+    "zh-CN": "影面左上角叠加磨砂胶囊切换组，点击即切换场景与底部技术参数，支持灯箱放大。",
+    "en-US": "Frosted pill switcher overlaid on darkroom canvas with live caption/parameter readout and lightbox."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w3-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "2c2381d1cf0ba18424d2417b93b895904203caf009c941ac07f583bbb09f30ef",
+      "style.css": "f7fd7cc2dca3dfbce625866c04c8f1fa984db5ac58bf2d07dfec2e5224d6dfb4",
+      "script.mjs": "64e96845a4dc7a5849986adb7d45b1d641aacc8185b3215b44c5375791a39add"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "2c2381d1cf0ba18424d2417b93b895904203caf009c941ac07f583bbb09f30ef",
+          "bytes": 884
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "f7fd7cc2dca3dfbce625866c04c8f1fa984db5ac58bf2d07dfec2e5224d6dfb4",
+          "bytes": 6118
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "64e96845a4dc7a5849986adb7d45b1d641aacc8185b3215b44c5375791a39add",
+          "bytes": 7820
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示尺寸与参数",
+              "en-US": "Show Dimensions & EXIF"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "e62e161bd440971c51c5eda2fafbbfc8f363b13e90f7b7f84314cb046f7394db"
+}

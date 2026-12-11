@@ -23,8 +23,9 @@
       "note": "Original HTML and CSS authored for photography-site-builder Stage 4 soft-minimal family. System fonts only. Zero external media, fonts, or scripts."
     },
     "sourceSha256": {
-      "index.html": "b0c5d4ed09f69b86e16074c1e0b386356b4c63e3a6b73a27b67f3632eb1be59e",
-      "style.css": "647d3c8eb4244ae4faedc459af182cf9b3bff74faac8c4ad5d681dc55f51e8a8"
+      "index.html": "937c16b4feb538f0703b225eabf3b2131a678937b22c2b7fe83766ecad47a5e7",
+      "style.css": "d74cb2f48db1fc041f8c3cec03f34e6911f572df7216c4e76b10bbd570e61db4",
+      "script.mjs": "f5f7154de4e84e29f0598c44f09098edb94816d509499b83a3e2850aa8a6d018"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -65,13 +66,18 @@
       "files": {
         "html": {
           "path": "index.html",
-          "sha256": "b0c5d4ed09f69b86e16074c1e0b386356b4c63e3a6b73a27b67f3632eb1be59e",
-          "bytes": 751
+          "sha256": "937c16b4feb538f0703b225eabf3b2131a678937b22c2b7fe83766ecad47a5e7",
+          "bytes": 951
         },
         "css": {
           "path": "style.css",
-          "sha256": "647d3c8eb4244ae4faedc459af182cf9b3bff74faac8c4ad5d681dc55f51e8a8",
-          "bytes": 2401
+          "sha256": "d74cb2f48db1fc041f8c3cec03f34e6911f572df7216c4e76b10bbd570e61db4",
+          "bytes": 5600
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "f5f7154de4e84e29f0598c44f09098edb94816d509499b83a3e2850aa8a6d018",
+          "bytes": 5595
         }
       },
       "paramsSchema": {
@@ -155,5 +161,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b6d83f31b415bc42613d44e947c8fabd8eb96e733015234983772f18cd734126"
+  "digest": "d3338f01c2d18ec9b7ffff439504c1886b968c5fc186c4a0ac32154e75523803"
 }

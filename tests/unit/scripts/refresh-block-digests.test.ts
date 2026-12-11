@@ -102,7 +102,7 @@ describe('scripts/refresh-block-digests.mjs', () => {
     expect(result.mismatches).toEqual([]);
     expect(result.updatedFiles).toEqual([]);
     expect(result.summary['swiss-editorial']?.blocksChecked).toBe(270);
-    expect(result.summary['soft-minimal']?.blocksChecked).toBe(317);
+    expect(result.summary['soft-minimal']?.blocksChecked).toBe(327);
 
     const cliRun = spawnSync(process.execPath, [SCRIPT_PATH, '--family', 'all', '--check'], {
       cwd: REPO_ROOT,

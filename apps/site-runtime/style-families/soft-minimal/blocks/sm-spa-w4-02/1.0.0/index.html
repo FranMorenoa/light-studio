@@ -1,18 +1,39 @@
 <div class="sm-blk sm-spa-w4-02">
   <div class="sm-spw42-stage" data-psb-omit-empty>
-    <div class="sm-spw42-desk">
+    <div class="sm-spw42-desk has-active">
       {{#items}}
-      <figure class="sm-spw42-card" tabindex="0">
+      <figure class="sm-spw42-card" data-sm-item>
         <div class="sm-spw42-img">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <button type="button" class="sm-photo-trig sm-spw42-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
         </div>
         <figcaption class="sm-spw42-meta" data-psb-omit-empty>
-          <span class="sm-spw42-idx">{{item.counter}}</span>
-          <span class="sm-spw42-title" data-psb-omit-empty>{{item.title}}</span>
-          <span class="sm-spw42-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          <span class="sm-spw42-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-spw42-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-spw42-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
         </figcaption>
       </figure>
       {{/items}}
     </div>
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-spw42-tilt="24"
+        aria-pressed="true"
+      >
+        24°
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-spw42-tilt="12" aria-pressed="false">
+        12°
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-spw42-tilt="0" aria-pressed="false">
+        0°
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-spw42-readout>24°</span>
   </div>
 </div>

@@ -3,7 +3,7 @@
   <div class="sm-cur33-stage" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur33-voice">
-      <a class="sm-cur33-link" href="{{item.href}}">
+      <button type="button" class="sm-cur33-link" data-sm-open aria-label="{{item.title}}">
         <img
           class="sm-cur33-img"
           src="{{item.image}}"
@@ -11,7 +11,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-cur33-placard" data-psb-omit-empty>
         <span class="sm-cur33-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-cur33-cap" data-psb-omit-empty>{{item.caption}}</span>

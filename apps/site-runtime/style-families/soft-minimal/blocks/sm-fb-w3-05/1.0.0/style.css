@@ -12,6 +12,50 @@
   background: linear-gradient(to right, #191816 26%, #23211e 100%);
   color: #f2eee6;
 }
+.sm-fb-w3-05.is-clear-mist {
+  background: var(--psb-bg, #f7f5f0);
+}
+.sm-fb-w3-05[data-psb-param-misttone='ink'].is-clear-mist {
+  background: #191816;
+}
+.sm-fb35-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.sm-fb35-btn {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  opacity: 0.76;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.sm-fb35-btn.is-active {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-color: color-mix(in srgb, currentColor 42%, transparent);
+}
+.sm-fb35-btn:focus-visible,
+.sm-fb35-link:focus-visible,
+.sm-fb35-navlink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.sm-fb35-fig.is-active .sm-fb35-img {
+  outline: 2px solid color-mix(in srgb, currentColor 42%, transparent);
+  outline-offset: -2px;
+}
 .sm-fb35-stage {
   display: grid;
   grid-template-columns: minmax(240px, 0.42fr) minmax(0, 1fr);
@@ -86,10 +130,17 @@
   .sm-fb35-navlink:hover {
     border-color: currentColor;
   }
+  .sm-fb35-btn:hover {
+    opacity: 1;
+    border-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
 }
 @media (pointer: coarse) {
-  .sm-fb35-link,
-  .sm-fb35-navlink {
+  .sm-fb35-link {
+    min-height: 44px;
+  }
+  .sm-fb35-navlink,
+  .sm-fb35-btn {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -108,7 +159,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-fb35-navlink {
+  .sm-fb35-navlink,
+  .sm-fb35-btn {
     transition: none;
   }
 }

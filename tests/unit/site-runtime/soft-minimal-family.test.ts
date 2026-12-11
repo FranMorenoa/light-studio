@@ -29,6 +29,24 @@ import {
 
 const sha256Hex = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
+function toRenderBundle(bundle: BlockBundle, resource: BlockResourceView): BlockRenderBundle {
+  const scriptFile = bundle.variant.files.script;
+  const enhancement =
+    bundle.script !== undefined && scriptFile !== undefined
+      ? {
+          source: bundle.script,
+          sha256: scriptFile.sha256,
+          admission: 'host-reviewed' as const,
+          motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
+        }
+      : undefined;
+  return {
+    bundle,
+    resource,
+    ...(enhancement === undefined ? {} : { enhancement }),
+  };
+}
+
 const REPO_ROOT = process.cwd();
 const FAMILY_ROOT = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families', 'soft-minimal');
 
@@ -325,7 +343,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       '01JH8SM0000000000000000H01',
       '01JH8SM0000000000000000P06',
     ]);
-    expect(family.blocks).toHaveLength(317);
+    expect(family.blocks).toHaveLength(327);
 
     const expectedTitles = Array.from(
       { length: 21 },
@@ -368,7 +386,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       const loaded = await loadBlock(source, { blockId: entry.id, version: entry.version });
       expect(loaded.ok, `loadBlock(${entry.id})`).toBe(true);
       if (!loaded.ok) continue;
-      const { manifest, variant, html, css } = loaded.value;
+      const { manifest, variant, html, css, script } = loaded.value;
       categoryCounts[manifest.category] = (categoryCounts[manifest.category] ?? 0) + 1;
       if (variant.defaultClickAction === 'link') {
         linkActionBlocks.push(entry.id);
@@ -384,6 +402,29 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       expect(manifest.provenance.status).toBe('approved');
       expect(manifest.provenance.license?.status).toBe('confirmed');
       expect(manifest.fonts).toEqual([]);
+      expect(variant.runtimeAssets ?? []).toEqual([]);
+
+      if (script !== undefined) {
+        expect(variant.files.script?.path).toBe('script.mjs');
+        expect(script, `${entry.id}: export init`).toMatch(
+          /export\s+(?:async\s+)?function\s+init\b/,
+        );
+        expect(script, `${entry.id}: cleanup`).toMatch(
+          /\bcleanup\b|return\s+\(\s*\)\s*=>|return\s+function\b/,
+        );
+        expect(script, `${entry.id}: setAttribute style`).not.toMatch(
+          /setAttribute\s*\(\s*['"]style['"]/,
+        );
+        expect(script, `${entry.id}: cssText`).not.toMatch(/\.style\.cssText\b/);
+        expect(script, `${entry.id}: inline on*`).not.toMatch(
+          /setAttribute\s*\(\s*['"]on[a-z]+['"]/i,
+        );
+        expect(script, `${entry.id}: THREE`).not.toMatch(/\bTHREE\b|three\.min/i);
+        expect(script, `${entry.id}: network`).not.toMatch(
+          /\bfetch\s*\(|XMLHttpRequest|https?:\/\//i,
+        );
+        expect(script, `${entry.id}: position fixed`).not.toMatch(/position\s*:\s*fixed/i);
+      }
 
       // 视觉铁律与工程护栏扫描
       expect(css, `${entry.id}: non-none box-shadow`).not.toMatch(/box-shadow\s*:\s*(?!none\b)/i);
@@ -429,7 +470,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       compare: 15,
       timeline: 15,
       about: 16,
-      interactive: 15,
+      interactive: 25,
       'three-craft': 15,
       'spatial-lab': 15,
       'scroll-story': 15,
@@ -459,10 +500,9 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       loadedBundles.push({ bundle: res.value, resource });
     }
 
-    const renderBundles: BlockRenderBundle[] = loadedBundles.map(({ bundle, resource }) => ({
-      bundle,
-      resource,
-    }));
+    const renderBundles: BlockRenderBundle[] = loadedBundles.map(({ bundle, resource }) =>
+      toRenderBundle(bundle, resource),
+    );
     const resources = loadedBundles.map(({ resource }) => resource);
     const familyRef = { id: family.id, version: family.version, digest: family.digest };
 
@@ -560,7 +600,10 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       const htmlOut = rendered.value.rendered.html;
       expect(htmlOut).toContain('script-src &#39;self&#39;');
       expect(htmlOut).not.toContain("'unsafe-inline'");
-      expect(rendered.value.resources.some((r) => r.kind === 'script')).toBe(false);
+      const hasScript = rendered.value.resources.some((r) => r.kind === 'script');
+      const currentRenderBundle = renderBundles[i]!;
+      expect(hasScript).toBe(currentRenderBundle.enhancement !== undefined);
+      expect(rendered.value.resources.some((r) => r.path.includes('three.min.js'))).toBe(false);
 
       if (bundle.variant.header?.suppressesPageHeading) {
         expect(htmlOut).not.toContain('class="psb-page-heading"');
@@ -619,13 +662,13 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
       aboutContact.resource,
     ];
     const renderBundles: BlockRenderBundle[] = [
-      { bundle: wf.bundle, resource: wf.resource },
-      { bundle: detail.bundle, resource: detail.resource },
-      { bundle: cmp.bundle, resource: cmp.resource },
-      { bundle: cmpSplit.bundle, resource: cmpSplit.resource },
-      { bundle: tl.bundle, resource: tl.resource },
-      { bundle: about.bundle, resource: about.resource },
-      { bundle: aboutContact.bundle, resource: aboutContact.resource },
+      toRenderBundle(wf.bundle, wf.resource),
+      toRenderBundle(detail.bundle, detail.resource),
+      toRenderBundle(cmp.bundle, cmp.resource),
+      toRenderBundle(cmpSplit.bundle, cmpSplit.resource),
+      toRenderBundle(tl.bundle, tl.resource),
+      toRenderBundle(about.bundle, about.resource),
+      toRenderBundle(aboutContact.bundle, aboutContact.resource),
     ];
 
     // 1. 0 图折叠：sm-wf-justified 绑定 0 作品时应诚实折叠，不输出 <img 与空框
@@ -962,10 +1005,9 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
         familyDigest: familyRes.value.digest,
       }),
     );
-    const renderBundles: BlockRenderBundle[] = bundles.map((bundle, idx) => ({
-      bundle,
-      resource: resources[idx]!,
-    }));
+    const renderBundles: BlockRenderBundle[] = bundles.map((bundle, idx) =>
+      toRenderBundle(bundle, resources[idx]!),
+    );
     const familyRef = {
       id: familyRes.value.id,
       version: familyRes.value.version,

@@ -1,18 +1,26 @@
 <div class="sm-blk sm-spa-05">
   <div class="sm-sp05-viewport" data-psb-omit-empty>
-    <div class="sm-sp05-plane">
-      {{#items}}
-      <figure class="sm-sp05-print" tabindex="0">
-        <div class="sm-sp05-img">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        </div>
-        <figcaption class="sm-sp05-meta" data-psb-omit-empty>
-          <span class="sm-sp05-idx">{{item.counter}}</span>
-          <span class="sm-sp05-title" data-psb-omit-empty>{{item.title}}</span>
-          <span class="sm-sp05-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-        </figcaption>
-      </figure>
-      {{/items}}
+    {{#items}}
+    <figure class="sm-sp05-plane" tabindex="0" data-sm-item>
+      <div class="sm-sp05-print">
+        <button type="button" class="sm-photo-trig sm-sp05-img" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+        </button>
+      </div>
+      <figcaption class="sm-sp05-meta" data-psb-omit-empty>
+        <span class="sm-sp05-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-sp05-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="sm-sp05-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        <button type="button" class="sm-sp05-expand" aria-label="Open full frame">⤢</button>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-sp05-cycle>Raise Next</button>
+      <button type="button" class="sm-tc-seg-btn" data-sp05-reset>Reset Table</button>
     </div>
+    <span class="sm-tc-readout" data-sp05-readout>Light-Table</span>
   </div>
 </div>

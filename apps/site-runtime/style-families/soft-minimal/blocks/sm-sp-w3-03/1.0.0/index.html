@@ -2,7 +2,12 @@
   <div class="sm-sp33-wrap" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-sp33-fig">
-      <a class="sm-sp33-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-sp33-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-sp33-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <details class="sm-sp33-drawer" data-psb-omit-empty>
         <summary class="sm-sp33-sum" data-psb-omit-empty>
           <span class="sm-sp33-title" data-psb-omit-empty>{{item.title}}</span>

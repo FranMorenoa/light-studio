@@ -1,0 +1,33 @@
+<div class="sm-blk sm-kit-w4-04">
+  <div class="sm-kw44-wrap" data-psb-omit-empty>
+    <div class="sm-kw44-stage" data-kw44-stage>
+      {{#items}}
+      <figure class="sm-kw44-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw44-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <button
+        type="button"
+        class="sm-kw44-hit"
+        data-kw44-zoom
+        aria-label="灯箱查看当前印版"
+      ></button>
+    </div>
+    <div class="sm-kw44-bar">
+      <div class="sm-kw44-meta">
+        <span class="sm-kw44-counter" data-kw44-counter>01 / 04</span>
+        <p class="sm-kw44-cap" data-kw44-cap></p>
+      </div>
+      <div class="sm-kw44-actions">
+        <button type="button" class="sm-kw44-step" data-kw44-prev aria-label="上一张">←</button>
+        <button type="button" class="sm-kw44-step" data-kw44-next aria-label="下一张">→</button>
+        <button type="button" class="sm-kw44-copy" data-kw44-copy>复制参数与图注</button>
+      </div>
+    </div>
+  </div>
+</div>

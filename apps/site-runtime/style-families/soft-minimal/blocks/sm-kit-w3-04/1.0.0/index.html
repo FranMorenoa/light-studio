@@ -1,0 +1,24 @@
+<div class="sm-blk sm-kit-w3-04">
+  <div class="sm-kw34-canvas" data-psb-omit-empty>
+    <div class="sm-kw34-frames">
+      {{#items}}
+      <figure class="sm-kw34-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw34-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-kw34-top">
+      <div class="sm-kw34-pills" data-kw34-pills role="group" aria-label="场景切换"></div>
+      <button type="button" class="sm-kw34-btn" data-kw34-zoom>灯箱</button>
+    </div>
+    <div class="sm-kw34-bottom">
+      <p class="sm-kw34-cap" data-kw34-cap></p>
+      <span class="sm-kw34-tag" data-kw34-params></span>
+    </div>
+  </div>
+</div>

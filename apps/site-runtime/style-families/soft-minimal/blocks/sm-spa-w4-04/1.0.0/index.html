@@ -1,16 +1,27 @@
 <div class="sm-blk sm-spa-w4-04">
-  <div class="sm-spw44-strip" data-psb-omit-empty>
-    {{#items}}
-    <figure class="sm-spw44-frame" tabindex="0">
-      <div class="sm-spw44-cell">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-spw44-meta" data-psb-omit-empty>
-        <span class="sm-spw44-idx">{{item.counter}}</span>
-        <span class="sm-spw44-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="sm-spw44-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+  <div class="sm-spw44-stage" data-psb-omit-empty tabindex="0">
+    <div class="sm-spw44-strip">
+      {{#items}}
+      <figure class="sm-spw44-frame" data-sm-item>
+        <div class="sm-spw44-cell">
+          <button type="button" class="sm-photo-trig sm-spw44-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+          </button>
+        </div>
+        <figcaption class="sm-spw44-meta" data-psb-omit-empty>
+          <span class="sm-spw44-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-spw44-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-spw44-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-spw44-left>‹ Scroll Left</button>
+      <button type="button" class="sm-tc-seg-btn" data-spw44-right>Scroll Right ›</button>
+    </div>
+    <span class="sm-tc-readout" data-spw44-readout>0.0°</span>
   </div>
 </div>

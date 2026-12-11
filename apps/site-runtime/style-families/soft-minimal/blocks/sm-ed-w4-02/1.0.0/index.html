@@ -3,7 +3,12 @@
   <div class="sm-ed42-folios" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-ed42-leaf">
-      <a class="sm-ed42-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-ed42-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-ed42-img"
           src="{{item.image}}"
@@ -11,7 +16,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-ed42-foot" data-psb-omit-empty>
         <span class="sm-ed42-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-ed42-cap" data-psb-omit-empty>{{item.caption}}</span>

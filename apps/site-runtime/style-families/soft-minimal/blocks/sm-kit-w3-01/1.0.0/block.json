@@ -1,0 +1,179 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w3-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "06 · 照片悬浮毛玻璃控件条",
+    "en-US": "06 · Photo-Overlay Glass Control Bar"
+  },
+  "description": {
+    "zh-CN": "照片叠加毛玻璃控件条，支持纯净/检视模式切换、三分线/坐标/图注开关及灯箱放大。",
+    "en-US": "Photo-overlay glass control bar with clean/inspect presets, thirds, coordinates, caption toggles, and lightbox."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w3-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "1dc73364f6770cff3cd3cd581c3c5525bdfaabe183eb4f2e972d2f5e837fbacd",
+      "style.css": "783c08fe66a1b9733556bbf618aa4d4c80a6003d53af1a862880a18cfe9578c8",
+      "script.mjs": "b84f877f6494ed12a319f9edc27facd89b26b2dedb1d2f2fd41ca39b1ef7d783"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "1dc73364f6770cff3cd3cd581c3c5525bdfaabe183eb4f2e972d2f5e837fbacd",
+          "bytes": 2362
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "783c08fe66a1b9733556bbf618aa4d4c80a6003d53af1a862880a18cfe9578c8",
+          "bytes": 7260
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "b84f877f6494ed12a319f9edc27facd89b26b2dedb1d2f2fd41ca39b1ef7d783",
+          "bytes": 9997
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "overlayPreset": {
+            "type": "enum",
+            "values": ["clean", "inspect"],
+            "default": "inspect",
+            "title": {
+              "zh-CN": "默认浮层模式",
+              "en-US": "Default Overlay Preset"
+            },
+            "uiGroup": "interactive",
+            "widget": "segmented"
+          },
+          "showThirds": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "默认显示三分线",
+              "en-US": "Show Rule of Thirds"
+            },
+            "uiGroup": "optical",
+            "widget": "toggle"
+          },
+          "showCoords": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "默认显示坐标信息",
+              "en-US": "Show Coordinates"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "61e7bb59939cec8dca928f720f1986440b404f565757f453f39fb345c8665e4b"
+}

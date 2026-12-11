@@ -2,7 +2,7 @@
   <div class="sm-cur35-gallery" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur35-frame">
-      <a class="sm-cur35-link" href="{{item.href}}">
+      <button type="button" class="sm-cur35-link" data-sm-open aria-label="{{item.title}}">
         <img
           class="sm-cur35-img"
           src="{{item.image}}"
@@ -10,7 +10,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-cur35-tray" data-psb-omit-empty>
         <span class="sm-cur35-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-cur35-cap" data-psb-omit-empty>{{item.caption}}</span>

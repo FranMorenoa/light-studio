@@ -1,0 +1,52 @@
+<div class="sm-blk sm-kit-w4-05">
+  <div class="sm-kw45-stage" data-psb-omit-empty>
+    <div class="sm-kw45-canvas">
+      {{#items}}
+      <figure class="sm-kw45-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw45-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <button
+        type="button"
+        class="sm-kw45-center"
+        data-kw45-center
+        aria-label="灯箱查看全片"
+      ></button>
+      <button
+        type="button"
+        class="sm-kw45-hotspot sm-kw45-tl"
+        data-kw45-cycle
+        aria-label="切换下一幅印版"
+      >
+        <span class="sm-kw45-chip" data-kw45-idx>01 / 03</span>
+      </button>
+      <button
+        type="button"
+        class="sm-kw45-hotspot sm-kw45-tr"
+        data-kw45-star
+        aria-pressed="false"
+        aria-label="标记收藏"
+      >
+        <span class="sm-kw45-chip" data-kw45-star-txt>收藏</span>
+      </button>
+      <button
+        type="button"
+        class="sm-kw45-hotspot sm-kw45-bl"
+        data-kw45-info
+        aria-expanded="false"
+        aria-label="显示或隐藏图注与参数"
+      >
+        <span class="sm-kw45-chip" data-kw45-info-txt>参数</span>
+      </button>
+      <button type="button" class="sm-kw45-hotspot sm-kw45-br" data-kw45-zoom aria-label="打开灯箱">
+        <span class="sm-kw45-chip" data-kw45-zoom-txt>放大</span>
+      </button>
+    </div>
+    <div class="sm-kw45-drawer" data-kw45-drawer></div>
+  </div>
+</div>

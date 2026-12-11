@@ -30,7 +30,7 @@
   max-width: 20ch;
   font-family: var(--psb-font-display, inherit);
   font-size: clamp(2.125rem, 1.35rem + 3vw, 4rem);
-  font-weight: 500;
+  font-weight: var(--psb-heading-weight, 400);
   line-height: 1.14;
   letter-spacing: -0.018em;
   text-wrap: balance;

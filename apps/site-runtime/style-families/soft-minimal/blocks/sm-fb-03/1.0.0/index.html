@@ -2,7 +2,12 @@
   <div class="sm-fb03-pair" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-fb03-pane">
-      <a class="sm-fb03-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-fb03-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-fb03-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-fb03-tag" data-psb-omit-empty>
         <span class="sm-fb03-title" data-psb-omit-empty>{{item.title}}</span>
       </figcaption>

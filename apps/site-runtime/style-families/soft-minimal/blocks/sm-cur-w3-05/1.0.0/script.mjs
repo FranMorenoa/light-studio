@@ -1,0 +1,210 @@
+export function init({ root, signal }) {
+  const blockRoot = root.querySelector('[data-psb-root]');
+  const inst =
+    blockRoot?.getAttribute('data-psb-root') ||
+    root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
+    '';
+  const tag = (el) => {
+    if (inst && el && el.setAttribute) el.setAttribute('data-psb-instance', inst);
+    return el;
+  };
+  const gallery = root.querySelector('.sm-cur35-gallery');
+  const items = [...root.querySelectorAll('.sm-cur35-frame')].map((frame, index) => ({
+    index,
+    frame,
+    trigger: frame.querySelector('[data-sm-open]'),
+    img: frame.querySelector('img'),
+    title: frame.querySelector('.sm-cur35-title')?.textContent?.trim() || '',
+    cap: frame.querySelector('.sm-cur35-cap')?.textContent?.trim() || '',
+    exif: frame.querySelector('.sm-cur35-exif')?.textContent?.trim() || '',
+  }));
+  if (!blockRoot || !gallery || items.length === 0) return () => {};
+
+  const getBestSrc = (img) => {
+    if (!img) return '';
+    const srcset = img.getAttribute('srcset') || '';
+    if (srcset) {
+      let bestUrl = '';
+      let bestW = -1;
+      for (const part of srcset.split(',')) {
+        const seg = part.trim().split(/\s+/);
+        if (!seg[0]) continue;
+        const w = seg[1] && seg[1].endsWith('w') ? parseInt(seg[1], 10) : 0;
+        if (w >= bestW) {
+          bestW = w;
+          bestUrl = seg[0];
+        }
+      }
+      if (bestUrl) return bestUrl;
+    }
+    return img.currentSrc || img.getAttribute('src') || '';
+  };
+
+  const doc = root.ownerDocument;
+  const pad2 = (n) => String(n).padStart(2, '0');
+  let activeIdx = 0;
+  let bar = null;
+  let prevBtn = null;
+  let nextBtn = null;
+  let countEl = null;
+  let lbBtn = null;
+
+  const setFrame = (idx) => {
+    activeIdx = (idx + items.length) % items.length;
+    for (const it of items) {
+      it.frame.classList.toggle('is-hidden-frame', items.length > 1 && it.index !== activeIdx);
+    }
+    if (countEl) countEl.textContent = `${pad2(activeIdx + 1)} / ${pad2(items.length)}`;
+  };
+
+  if (items.length > 1) {
+    gallery.classList.add('is-stage-mode');
+    bar = tag(doc.createElement('div'));
+    bar.className = 'sm-cur35-bar';
+    const steps = tag(doc.createElement('div'));
+    steps.className = 'sm-cur35-steps';
+    prevBtn = tag(doc.createElement('button'));
+    prevBtn.type = 'button';
+    prevBtn.className = 'sm-cur35-btn';
+    prevBtn.setAttribute('aria-label', 'Previous');
+    prevBtn.textContent = '←';
+    countEl = tag(doc.createElement('span'));
+    countEl.className = 'sm-cur35-count';
+    nextBtn = tag(doc.createElement('button'));
+    nextBtn.type = 'button';
+    nextBtn.className = 'sm-cur35-btn';
+    nextBtn.setAttribute('aria-label', 'Next');
+    nextBtn.textContent = '→';
+    steps.append(prevBtn, countEl, nextBtn);
+
+    lbBtn = tag(doc.createElement('button'));
+    lbBtn.type = 'button';
+    lbBtn.className = 'sm-cur35-btn';
+    lbBtn.textContent = 'Lightbox';
+
+    bar.append(steps, lbBtn);
+    gallery.parentNode.insertBefore(bar, gallery);
+    setFrame(0);
+  }
+
+  let dialog = null;
+  let lbImg = null;
+  let lbCount = null;
+  let lbTitle = null;
+  let lbCap = null;
+  let lbIndex = 0;
+
+  const ensureDialog = () => {
+    if (dialog) return dialog;
+    dialog = tag(doc.createElement('dialog'));
+    dialog.className = 'sm-lb-dialog';
+    dialog.setAttribute('aria-label', 'Lightbox');
+    const wrap = tag(doc.createElement('div'));
+    wrap.className = 'sm-lb-wrap';
+    const lbTop = tag(doc.createElement('div'));
+    lbTop.className = 'sm-lb-top';
+    lbCount = tag(doc.createElement('span'));
+    lbCount.className = 'sm-lb-count';
+    const closeBtn = tag(doc.createElement('button'));
+    closeBtn.type = 'button';
+    closeBtn.className = 'sm-lb-btn';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+    lbTop.append(lbCount, closeBtn);
+
+    const stage = tag(doc.createElement('div'));
+    stage.className = 'sm-lb-stage';
+    const pBtn = tag(doc.createElement('button'));
+    pBtn.type = 'button';
+    pBtn.className = 'sm-lb-btn';
+    pBtn.setAttribute('aria-label', 'Previous');
+    pBtn.textContent = '←';
+    lbImg = tag(doc.createElement('img'));
+    lbImg.className = 'sm-lb-img';
+    const nBtn = tag(doc.createElement('button'));
+    nBtn.type = 'button';
+    nBtn.className = 'sm-lb-btn';
+    nBtn.setAttribute('aria-label', 'Next');
+    nBtn.textContent = '→';
+    stage.append(pBtn, lbImg, nBtn);
+
+    const foot = tag(doc.createElement('div'));
+    foot.className = 'sm-lb-foot';
+    lbTitle = tag(doc.createElement('span'));
+    lbCap = tag(doc.createElement('span'));
+    foot.append(lbTitle, lbCap);
+
+    wrap.append(lbTop, stage, foot);
+    dialog.append(wrap);
+    blockRoot.append(dialog);
+
+    const showAt = (idx) => {
+      lbIndex = (idx + items.length) % items.length;
+      const it = items[lbIndex];
+      if (!it || !lbImg) return;
+      lbImg.src = getBestSrc(it.img);
+      lbImg.alt = it.img?.getAttribute('alt') || it.title || '';
+      if (lbCount) lbCount.textContent = `${pad2(lbIndex + 1)} / ${pad2(items.length)}`;
+      if (lbTitle) {
+        lbTitle.textContent = it.title;
+        lbTitle.hidden = !it.title;
+      }
+      if (lbCap) {
+        lbCap.textContent = [it.cap, it.exif].filter(Boolean).join(' · ');
+        lbCap.hidden = !lbCap.textContent;
+      }
+    };
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    pBtn.addEventListener('click', () => showAt(lbIndex - 1));
+    nBtn.addEventListener('click', () => showAt(lbIndex + 1));
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        showAt(lbIndex - 1);
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        showAt(lbIndex + 1);
+      }
+    });
+    dialog._showAt = showAt;
+    return dialog;
+  };
+
+  const openLightbox = (idx) => {
+    const dlg = ensureDialog();
+    dlg._showAt(idx);
+    if (!dlg.open) dlg.showModal();
+  };
+
+  const cleanups = [];
+  const on = (el, type, fn) => {
+    if (!el) return;
+    el.addEventListener(type, fn);
+    cleanups.push(() => el.removeEventListener(type, fn));
+  };
+
+  on(prevBtn, 'click', () => setFrame(activeIdx - 1));
+  on(nextBtn, 'click', () => setFrame(activeIdx + 1));
+  on(lbBtn, 'click', () => openLightbox(activeIdx));
+  for (const it of items) {
+    on(it.trigger, 'click', () => openLightbox(it.index));
+  }
+
+  const cleanup = () => {
+    for (const fn of cleanups) fn();
+    gallery.classList.remove('is-stage-mode');
+    for (const it of items) it.frame.classList.remove('is-hidden-frame');
+    bar?.remove();
+    if (dialog) {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      dialog = null;
+    }
+  };
+  if (signal) signal.addEventListener('abort', cleanup, { once: true });
+  return cleanup;
+}

@@ -2,7 +2,12 @@
   <div class="sm-fb41-canvas" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-fb41-plate">
-      <a class="sm-fb41-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-fb41-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-fb41-img"
           src="{{item.image}}"
@@ -11,7 +16,7 @@
           decoding="async"
         />
         <span class="sm-fb41-edge" aria-hidden="true"></span>
-      </a>
+      </button>
       <figcaption class="sm-fb41-foot" data-psb-omit-empty>
         <span class="sm-fb41-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-fb41-cap" data-psb-omit-empty>{{item.caption}}</span>

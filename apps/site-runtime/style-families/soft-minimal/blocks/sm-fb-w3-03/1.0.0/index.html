@@ -3,7 +3,12 @@
   <div class="sm-fb33-curtains" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-fb33-wing">
-      <a class="sm-fb33-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-fb33-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-fb33-img"
           src="{{item.image}}"
@@ -12,7 +17,7 @@
           decoding="async"
         />
         <span class="sm-fb33-seam" aria-hidden="true"></span>
-      </a>
+      </button>
       <figcaption class="sm-fb33-cap" data-psb-omit-empty>
         <span class="sm-fb33-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-fb33-note" data-psb-omit-empty>{{item.caption}}</span>

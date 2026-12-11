@@ -1,17 +1,38 @@
 <div class="sm-blk sm-mat-04">
-  <div class="sm-tc04-bays" data-psb-omit-empty>
-    {{#items}}
-    <figure class="sm-tc04-bay" tabindex="0">
-      <div class="sm-tc04-bath">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-tc04-cap" data-psb-omit-empty>
-        <span class="sm-tc04-idx">{{item.counter}}</span>
-        <span class="sm-tc04-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tc04-text" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tc04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+  <div class="sm-tc04-tray" data-psb-omit-empty>
+    <div class="sm-tc04-wash" aria-hidden="true"></div>
+    <div class="sm-tc04-bays">
+      {{#items}}
+      <figure class="sm-tc04-bay" data-sm-item>
+        <div class="sm-tc04-bath">
+          <button type="button" class="sm-photo-trig sm-tc04-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+        </div>
+        <figcaption class="sm-tc04-cap" data-psb-omit-empty>
+          <span class="sm-tc04-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-tc04-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tc04-text" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-tc04-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-tc04-state="developed"
+        aria-pressed="true"
+      >
+        Developed
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tc04-state="emerging" aria-pressed="false">
+        Emerging
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-tc04-readout>100%</span>
   </div>
 </div>

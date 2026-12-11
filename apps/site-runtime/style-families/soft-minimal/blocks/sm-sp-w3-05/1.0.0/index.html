@@ -3,7 +3,12 @@
   <div class="sm-sp35-grid" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-sp35-entry">
-      <a class="sm-sp35-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-sp35-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-sp35-img"
           src="{{item.image}}"
@@ -11,7 +16,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-sp35-aside" data-psb-omit-empty>
         <span class="sm-sp35-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-sp35-cap" data-psb-omit-empty>{{item.caption}}</span>

@@ -23,8 +23,9 @@
       "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
     },
     "sourceSha256": {
-      "index.html": "4e237a85159288d3ceb19aea30c10387ea7dcb89b779cbcd831e0c626101b77f",
-      "style.css": "17288704b04a90679c632d20b9c896b29b23f8f2d11e6bdb9ee77e171250d48b"
+      "index.html": "87e6744a931c913ff65e9c8e14b00f2636f72cbec358e48402c7ca837bad2d7f",
+      "style.css": "db57fe990e6f8d1b3daf9c24933829bf74ca822912d9111c3d28fed0522d5b8c",
+      "script.mjs": "0f7851518818bac9c6bd0b714a5c49cb408731f366a4a185e7763d4a2373da88"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -57,6 +58,14 @@
       "required": false,
       "role": "content",
       "localizable": true
+    },
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "members"
     }
   ],
   "fonts": [],
@@ -70,13 +79,18 @@
       "files": {
         "html": {
           "path": "index.html",
-          "sha256": "4e237a85159288d3ceb19aea30c10387ea7dcb89b779cbcd831e0c626101b77f",
-          "bytes": 427
+          "sha256": "87e6744a931c913ff65e9c8e14b00f2636f72cbec358e48402c7ca837bad2d7f",
+          "bytes": 736
         },
         "css": {
           "path": "style.css",
-          "sha256": "17288704b04a90679c632d20b9c896b29b23f8f2d11e6bdb9ee77e171250d48b",
-          "bytes": 2254
+          "sha256": "db57fe990e6f8d1b3daf9c24933829bf74ca822912d9111c3d28fed0522d5b8c",
+          "bytes": 6860
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "0f7851518818bac9c6bd0b714a5c49cb408731f366a4a185e7763d4a2373da88",
+          "bytes": 7157
         }
       },
       "paramsSchema": {
@@ -113,8 +127,21 @@
         "suppressesPageHeading": true,
         "hasHeadingSlot": false
       },
-      "defaultClickAction": "none"
+      "defaultClickAction": "none",
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [0, 8],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      }
     }
   ],
-  "digest": "ec75c7b7542b6279ef1543cf48fd7a491b860914e04268d698e14f1c38e45fb8"
+  "digest": "54930ded3c166bd1cd15c0fe9c8c368bdbe7d521e9108caf85a14a87b1985e22"
 }

@@ -3,9 +3,15 @@
     <div class="sm-t17-type" data-psb-omit-empty>
       <span class="sm-t17-index" data-psb-omit-empty>{{text.meta}}</span>
       <h2 class="sm-t17-display" data-psb-omit-empty>{{text.title}}</h2>
+      <div class="sm-t17-sub" data-psb-omit-empty>{{paragraphs.subtitle}}</div>
     </div>
     <div class="sm-t17-side" data-psb-omit-empty>
-      <div class="sm-t17-sub" data-psb-omit-empty>{{paragraphs.subtitle}}</div>
+      {{#items}}
+      <figure class="sm-t17-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-t17-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
     </div>
   </div>
 </div>

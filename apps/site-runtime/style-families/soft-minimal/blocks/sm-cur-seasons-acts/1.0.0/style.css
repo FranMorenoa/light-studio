@@ -81,6 +81,7 @@
 @media (hover: hover) and (pointer: fine) {
   .sm-cur3-act:hover .sm-cur3-media img {
     opacity: 0.94;
+    outline-color: color-mix(in srgb, currentColor 24%, transparent);
   }
 }
 @media (pointer: coarse) {

@@ -1,0 +1,42 @@
+<div class="sm-blk sm-kit-w4-02">
+  <div class="sm-kw42-stage" data-kw42-stage data-tone="color" data-psb-omit-empty>
+    <div class="sm-kw42-top">
+      <div
+        class="sm-kw42-track"
+        data-kw42-plates-track
+        role="group"
+        aria-label="印版编号切换"
+      ></div>
+      <div class="sm-kw42-track sm-kw42-track--pill" role="group" aria-label="影调开关">
+        <button type="button" class="sm-kw42-seg is-on" data-kw42-tone="color" aria-pressed="true">
+          原色
+        </button>
+        <button type="button" class="sm-kw42-seg" data-kw42-tone="mono" aria-pressed="false">
+          银盐灰
+        </button>
+      </div>
+    </div>
+    <div class="sm-kw42-stack">
+      {{#items}}
+      <figure class="sm-kw42-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw42-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+      <button
+        type="button"
+        class="sm-kw42-hit"
+        data-kw42-zoom
+        aria-label="在灯箱中放大查看"
+      ></button>
+    </div>
+    <div class="sm-kw42-foot">
+      <p class="sm-kw42-cap" data-kw42-cap></p>
+      <span class="sm-kw42-exif" data-kw42-exif></span>
+    </div>
+  </div>
+</div>

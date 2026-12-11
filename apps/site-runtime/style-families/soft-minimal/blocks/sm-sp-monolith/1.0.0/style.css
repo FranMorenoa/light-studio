@@ -70,6 +70,7 @@
 @media (hover: hover) and (pointer: fine) {
   .sm-sp1-fig:hover .sm-sp1-frame img {
     opacity: 0.94;
+    outline-color: color-mix(in srgb, currentColor 24%, transparent);
   }
 }
 @media (pointer: coarse) {

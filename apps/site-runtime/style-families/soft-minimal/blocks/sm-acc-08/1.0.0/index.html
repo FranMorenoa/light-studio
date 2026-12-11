@@ -1,17 +1,58 @@
 <section class="sm-blk sm-acc-08">
-  <div class="ka08-stage">
+  <div class="ka08-bar">
+    <span class="ka08-counter" data-acc-counter>01 / 01</span>
+    <div class="ka08-controls">
+      <button type="button" class="ka08-ctrl-btn" data-acc-prev aria-label="Previous">←</button>
+      <button type="button" class="ka08-ctrl-btn" data-acc-next aria-label="Next">→</button>
+      <button type="button" class="ka08-ctrl-btn" data-acc-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div
+    class="ka08-stage"
+    data-acc-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition accordion"
+  >
     {{#items}}
-    <figure class="ka08-item" tabindex="0">
+    <figure class="ka08-item" data-acc-item data-w="{{item.width}}" data-h="{{item.height}}">
+      <button
+        type="button"
+        class="ka08-trig"
+        data-acc-trig
+        aria-expanded="false"
+        aria-pressed="false"
+        aria-label="{{item.counter}} {{item.title}}"
+      >
+        <span class="ka08-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="ka08-trig-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="ka08-trig-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </button>
       <div class="ka08-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button
+          type="button"
+          class="ka08-img-btn"
+          data-acc-open
+          aria-label="Inspect {{item.title}}"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="ka08-cap" data-psb-omit-empty>
-        <span class="ka08-idx" data-psb-omit-empty>{{item.counter}}</span>
         <span class="ka08-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="ka08-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="ka08-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
         <span class="ka08-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
   </div>
+
+  <div class="ka08-foot-bar" data-acc-foot>
+    <div class="ka08-active-meta">
+      <span class="ka08-title" data-acc-active-title></span>
+      <span class="ka08-cap-text" data-acc-active-cap></span>
+      <span class="ka08-exif" data-acc-active-exif></span>
+    </div>
+  </div>
+  <div class="ka08-mobile-pills" data-acc-pills role="group" aria-label="Select plate"></div>
 </section>

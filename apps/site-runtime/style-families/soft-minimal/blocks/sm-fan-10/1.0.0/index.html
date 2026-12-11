@@ -1,17 +1,44 @@
 <section class="sm-blk sm-fan-10">
-  <div class="kf10-stage">
+  <div class="kf10-bar">
+    <span class="kf10-counter" data-fan-counter>01 / 01</span>
+    <div class="kf10-controls">
+      <button type="button" class="kf10-ctrl-btn" data-fan-prev aria-label="Previous">←</button>
+      <button type="button" class="kf10-ctrl-btn" data-fan-next aria-label="Next">→</button>
+      <button type="button" class="kf10-ctrl-btn" data-fan-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div
+    class="kf10-stage"
+    data-fan-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition fan stage"
+  >
     {{#items}}
-    <figure class="kf10-item" tabindex="0">
-      <div class="kf10-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="kf10-cap" data-psb-omit-empty>
-        <span class="kf10-idx" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="kf10-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="kf10-cap-text" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="kf10-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
+    <button
+      type="button"
+      class="kf10-blade"
+      data-fan-blade
+      data-w="{{item.width}}"
+      data-h="{{item.height}}"
+      aria-pressed="false"
+      aria-label="{{item.counter}} {{item.title}}"
+    >
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+      <span class="kf10-cap" data-psb-omit-empty>
+        <span class="kf10-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="kf10-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kf10-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </span>
+    </button>
     {{/items}}
+  </div>
+  <div class="kf10-ruler" data-fan-ruler role="group" aria-label="Select frame"></div>
+  <div class="kf10-foot-bar" data-fan-foot>
+    <div class="kf10-active-meta">
+      <span class="kf10-title" data-fan-active-title></span>
+      <span class="kf10-cap-text" data-fan-active-cap></span>
+      <span class="kf10-exif" data-fan-active-exif></span>
+    </div>
   </div>
 </section>

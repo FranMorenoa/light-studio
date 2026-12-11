@@ -1,17 +1,44 @@
 <section class="sm-blk sm-fan-w3-04">
-  <div class="kfw34-stage">
+  <div class="kfw34-bar">
+    <span class="kfw34-counter" data-fan-counter>01 / 01</span>
+    <div class="kfw34-controls">
+      <button type="button" class="kfw34-ctrl-btn" data-fan-prev aria-label="Previous">←</button>
+      <button type="button" class="kfw34-ctrl-btn" data-fan-next aria-label="Next">→</button>
+      <button type="button" class="kfw34-ctrl-btn" data-fan-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div
+    class="kfw34-stage"
+    data-fan-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition fan stage"
+  >
     {{#items}}
-    <figure class="kfw34-item" tabindex="0">
-      <div class="kfw34-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="kfw34-cap" data-psb-omit-empty>
-        <span class="kfw34-idx" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="kfw34-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="kfw34-cap-text" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="kfw34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
+    <button
+      type="button"
+      class="kfw34-blade"
+      data-fan-blade
+      data-w="{{item.width}}"
+      data-h="{{item.height}}"
+      aria-pressed="false"
+      aria-label="{{item.counter}} {{item.title}}"
+    >
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+      <span class="kfw34-cap" data-psb-omit-empty>
+        <span class="kfw34-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="kfw34-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kfw34-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </span>
+    </button>
     {{/items}}
+  </div>
+  <div class="kfw34-ruler" data-fan-ruler role="group" aria-label="Select frame"></div>
+  <div class="kfw34-foot-bar" data-fan-foot>
+    <div class="kfw34-active-meta">
+      <span class="kfw34-title" data-fan-active-title></span>
+      <span class="kfw34-cap-text" data-fan-active-cap></span>
+      <span class="kfw34-exif" data-fan-active-exif></span>
+    </div>
   </div>
 </section>

@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "9ba0fd9462339081650fdac3c8046a495ab846b5eadf911a87eb38474a1941ee",
-      "style.css": "292b9cc7b7d6f8a1d92d312e67a828fcde576263a0ca8b17317cab7bb1de5390"
+      "style.css": "0489b581a553fd245faf1f96e788def4724aecb65e2cd4fbecd1fc3ed92d6050",
+      "script.mjs": "a554a3ba230cd65d6a525ac6092781b7cce6940ef38e9476385ce5c999fa63bd"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -90,8 +91,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "292b9cc7b7d6f8a1d92d312e67a828fcde576263a0ca8b17317cab7bb1de5390",
-          "bytes": 3274
+          "sha256": "0489b581a553fd245faf1f96e788def4724aecb65e2cd4fbecd1fc3ed92d6050",
+          "bytes": 6637
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "a554a3ba230cd65d6a525ac6092781b7cce6940ef38e9476385ce5c999fa63bd",
+          "bytes": 7315
         }
       },
       "paramsSchema": {
@@ -135,7 +141,7 @@
         "works": {
           "capacityMode": "flexible",
           "minItems": 0,
-          "preferredItems": 1,
+          "preferredItems": 4,
           "maxItems": 4,
           "recommendedRange": [1, 4],
           "allowUserLimit": true,
@@ -155,5 +161,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "8c8ebf777060ce43dbc94373cfdb86d5596756ed56f3e96f43a5563410021960"
+  "digest": "9744007971a1f817590574c78a3de58a3256464dfe290787133c96c883318ada"
 }
