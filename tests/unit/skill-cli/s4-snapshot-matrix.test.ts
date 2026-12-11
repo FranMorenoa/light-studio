@@ -36,11 +36,11 @@ import { loadLayers } from '../../../packages/skill-cli/src/project.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 import { loadBlockSource } from '../../../packages/skill-cli/src/block-source.js';
 import {
-  planProjectMigration,
   readPageDocuments,
   writeFrontMatter,
   writeTextAtomic,
 } from '../../../packages/project-io/src/index.js';
+import { upgradeDirToV2 } from '../../support/block-build-fixture.js';
 import { copyMinimalFixture, copyTypicalFixture, makeDeps, removeDir } from './helpers.js';
 import type { CommandContext } from '../../../packages/skill-cli/src/types.js';
 import type { ProjectLayers } from '../../../packages/skill-cli/src/project.js';
@@ -569,12 +569,7 @@ describe(DESCRIBE, () => {
 });
 
 async function migrate(root: string): Promise<void> {
-  const migration = await planProjectMigration(root);
-  if (!migration.ok || migration.value.status !== 'planned')
-    throw new Error('fixture migration failed');
-  for (const file of migration.value.plan.pages)
-    await writeTextAtomic(join(root, file.relativePath), file.nextText);
-  await writeTextAtomic(join(root, 'project.json'), migration.value.plan.nextProjectText);
+  await upgradeDirToV2(root);
 }
 
 function resolveV2(snapshot: BlockSourceSnapshot): ReadonlyMap<string, ResolvedPageBlocks> {

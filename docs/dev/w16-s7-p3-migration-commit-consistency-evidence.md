@@ -5,8 +5,7 @@ status: draft
 date: 2026-11-14
 sources:
   - docs/dev/w16-s7-p3-migration-commit-consistency-plan.md
-  - tests/unit/project-io/migration-commit-consistency.test.ts
-  - packages/project-io/src/migration.ts
+  - docs/adr/0101-retire-v1-templates-and-folio-families.md
 ---
 
 # W16 S7 P3 G08 迁移提交窗口一致性——证据

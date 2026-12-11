@@ -493,7 +493,7 @@ describe('§5.1 init', () => {
       dirs.push(dir);
 
       const result = await run(
-        ['init', '--root', dir, '--site-template', 'photography-portfolio'],
+        ['init', '--root', dir, '--site-template', 'swiss-editorial-portfolio'],
         dir,
         { productionStyleFamilyRoots: [quarantined.root] },
       );

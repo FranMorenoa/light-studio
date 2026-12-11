@@ -129,7 +129,7 @@ describe('buildInitInvocation', () => {
       sourceLocale: 'zh',
       locales: ['zh', 'en'],
       assetsDir,
-      siteTemplate: 'photography-portfolio',
+      siteTemplate: 'swiss-editorial-portfolio',
       packaged: false,
       resourcesPath: 'unused',
       repoRoot: join('E:', 'repo'),
@@ -150,11 +150,11 @@ describe('buildInitInvocation', () => {
       '--assets',
       assetsDir,
       '--site-template',
-      'photography-portfolio',
+      'swiss-editorial-portfolio',
     ]);
   });
 
-  it('打包态走内核 --init-mode，模板与风格族指向 resources，不含仓库路径', () => {
+  it('打包态走内核 --init-mode，风格族指向 resources，不含仓库路径', () => {
     const resources = join('E:', 'app', 'resources');
     const invocation = buildInitInvocation({
       root,
@@ -172,7 +172,7 @@ describe('buildInitInvocation', () => {
       'my-site',
     ]);
     expect(invocation.cwd).toBe(dirname(root));
-    expect(invocation.env['PSB_BUILTIN_TEMPLATES']).toBe(join(resources, 'templates'));
+    expect(invocation.env['PSB_BUILTIN_TEMPLATES']).toBeUndefined();
     expect(invocation.env['PSB_PRODUCTION_STYLE_FAMILIES']).toBe(join(resources, 'style-families'));
     expect(invocation.env['PSB_RUNTIME_VENDORS']).toBe(join(resources, 'runtime-vendors'));
     expect(invocation.env['PSB_GIT_EXECUTABLE']).toBe(join(resources, 'git', 'cmd', 'git.exe'));

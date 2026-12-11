@@ -97,38 +97,6 @@ export {
   isPathWithinRoot,
   validateProjectBlockRelativePath,
 } from './project-blocks.js';
-export {
-  applyProjectMigration,
-  planProjectMigration,
-  recoverProjectMigration,
-  ProjectMigrationError,
-} from './migration.js';
-export type {
-  MigrationApplyOptions,
-  MigrationApplyResult,
-  MigrationPageFilePlan,
-  MigrationPlan,
-  MigrationRecoverOptions,
-  MigrationRecoverResult,
-  ProjectMigrationPlan,
-  ProjectMigrationErrorReason,
-} from './migration.js';
-export type { MigrationEditConflict } from './migration-internal.js';
-
-// —— 迁移历史：只读检查、显式恢复与幂等重试（ADR-0079 / D-229）——
-export {
-  inspectProjectMigrations,
-  recordMigrationHistory,
-  recoverMigrationWithHistory,
-  retryMigrationHistory,
-} from './migration-history.js';
-export type {
-  MigrationHistoryAdapter,
-  MigrationHistoryPendingReason,
-  MigrationHistoryStatus,
-  MigrationInspection,
-  MigrationInspectionEntry,
-} from './migration-history.js';
 
 // —— 项目锁（project-layout.md §7、skill-commands.md §4、ADR-0003 / D-039）——
 export {

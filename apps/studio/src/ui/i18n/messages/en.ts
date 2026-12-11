@@ -108,10 +108,6 @@ export const enMessages = {
     starterTemplateLabel: 'Starter kit',
     starterDefaultBadge: 'Recommended',
     starterOptions: {
-      'photography-portfolio': {
-        name: 'Photography Portfolio',
-        desc: 'Home, gallery, about & contact pages',
-      },
       'swiss-editorial-portfolio': {
         name: 'Swiss Editorial Folio',
         desc: 'Paper-white rules · Catalog & paired plates',

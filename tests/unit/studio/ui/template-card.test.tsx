@@ -479,8 +479,8 @@ describe('mock 客户端的模板往返', () => {
   });
 });
 
-describe('BlocksStyleCard 双端模式守卫', () => {
-  it('server 模式不展示旧版迁移升级控件，只展示只读风格与次按钮入口', () => {
+describe('BlocksStyleCard 只读展示', () => {
+  it('不展示旧版迁移升级控件，只展示只读风格、兼容提示与次按钮入口', () => {
     const html = renderToStaticMarkup(
       createElement(
         RuntimeProvider,
@@ -494,7 +494,6 @@ describe('BlocksStyleCard 双端模式守卫', () => {
           },
         },
         createElement(BlocksStyleCard, {
-          client: createClientFixture(),
           schemaVersion: 1,
           site: {
             name: '临水映像',

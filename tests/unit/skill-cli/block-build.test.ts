@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { main } from '../../../packages/skill-cli/src/main.js';
-import { planProjectMigration, writeTextAtomic } from '../../../packages/project-io/src/index.js';
+import { writeTextAtomic } from '../../../packages/project-io/src/index.js';
 import { copyMinimalFixture, makeDeps, removeDir } from './helpers.js';
 import { deriveOriginals } from '../../visual/prepare-site.entry.js';
 import { readPageDocuments } from '../../../packages/project-io/src/index.js';
@@ -14,6 +14,7 @@ import {
   S5_WORK,
   syntheticFixture,
   buildFixture,
+  upgradeDirToV2,
 } from '../../support/block-build-fixture.js';
 
 const created: string[] = [];
@@ -24,11 +25,7 @@ afterEach(async () => {
 async function migrated(name: string): Promise<string> {
   const root = await copyMinimalFixture(name);
   created.push(root);
-  const migration = await planProjectMigration(root);
-  if (!migration.ok || migration.value.status !== 'planned') throw new Error('migration fixture');
-  for (const page of migration.value.plan.pages)
-    await writeTextAtomic(join(root, page.relativePath), page.nextText);
-  await writeTextAtomic(join(root, 'project.json'), migration.value.plan.nextProjectText);
+  await upgradeDirToV2(root);
   await deriveOriginals(root);
   return root;
 }
@@ -76,8 +73,11 @@ describe('S5 real v2 build dispatch', () => {
     const project = ProjectV2Schema.parse(
       JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as unknown,
     );
-    if (project.site.styleFamily === null) throw new Error('Fixture style family missing');
-    project.site.styleFamily.digest = 'f'.repeat(64);
+    project.site.styleFamily = {
+      id: 'swiss-editorial',
+      version: '1.0.0',
+      digest: 'f'.repeat(64),
+    };
     const page = (await readPageDocuments(root)).find((item) => item.value.id === S5_PAGE);
     if (page?.kind !== 'v2') throw new Error('v2 required');
     await savePage(root, {

@@ -771,7 +771,7 @@ describe('SettingsPage', () => {
     expect(invalidHtml).toMatch(/data-testid="settings-save"[^>]*disabled=""/u);
   });
 
-  it('空白站（schemaVersion=2 且 styleFamily=null）不弹旧版升级提示；v1 项目才显示（D-279）', () => {
+  it('空白站（schemaVersion=2 且 styleFamily=null）与 v1 只读页均不弹旧版升级提示；v1 项目展示兼容只读提示（ADR-0101）', () => {
     const { preset: _dropped, ...siteWithoutPreset } = SITE;
     const blankV2Html = render(
       createElement(SettingsPage, {
@@ -795,7 +795,8 @@ describe('SettingsPage', () => {
         client: createClientFixture(),
       }),
     );
-    expect(v1Html).toContain('查看升级计划');
+    expect(v1Html).not.toContain('查看升级计划');
+    expect(v1Html).toContain('兼容只读');
   });
 
   it('无壳桥（浏览器 / SSR）：不渲染「检查更新」行（ADR-0060）', () => {

@@ -27,7 +27,6 @@ import type { EventHub } from './tasks.js';
 import type { ServerSiteInitPayload, ServerSiteInitRequest } from './types.js';
 
 export const ALLOWED_SERVER_SITE_TEMPLATES = [
-  'photography-portfolio',
   'swiss-editorial-portfolio',
   'soft-minimal-gallery',
   'darkroom-narrative',
@@ -184,7 +183,7 @@ export function parseServerSiteInitRequest(
   }
 
   const rawTemplate = rec['siteTemplate'];
-  const siteTemplate = rawTemplate === undefined ? 'photography-portfolio' : rawTemplate;
+  const siteTemplate = rawTemplate === undefined ? 'swiss-editorial-portfolio' : rawTemplate;
   if (typeof siteTemplate !== 'string' || !ALLOWED_SERVER_SITE_TEMPLATE_SET.has(siteTemplate)) {
     return usageFailureOf(
       'siteTemplate',

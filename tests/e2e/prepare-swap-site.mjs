@@ -240,7 +240,7 @@ async function main() {
     // ① full-frame 首版（迁址样本在 old-address；无上一版 manifest → 无旧地址页）。
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
     archive('dist-fullframe');
-    // ② 换画轨前先把迁址样本改到新地址；本构建经上一版 manifest 触发 moved-alias。
+    // ② 换 editorial-black 前先把迁址样本改到新地址；本构建经上一版 manifest 触发 moved-alias。
     const movedProject = JSON.parse(readFileSync(projectPath, 'utf8'));
     movedProject.addresses['zh-CN'][MOVED_PAGE_ID] = MOVED_PAGE_NEW_ADDRESS;
     movedProject.addresses['en'][MOVED_PAGE_ID] = MOVED_PAGE_NEW_ADDRESS;
@@ -250,34 +250,13 @@ async function main() {
       movedPageMd(MOVED_PAGE_NEW_ADDRESS),
       'utf8',
     );
-    setPreset('cimaise-portfolio'); // 换模板 = 产品语义的 site.preset 单字段改写
+    setPreset('editorial-black'); // 换模板 = 产品语义的 site.preset 单字段改写
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-cimaise');
+    archive('dist-editorial');
     // ③ 换回 full-frame 再构建：内容与地址保持一致，别名按 D-034 结转。
     setPreset('full-frame');
     await entry.buildSite(REPO_ROOT, PROJECT_DIR);
     archive('dist-fullframe-again');
-    // ④ 既有预设各构建一份（同一份增强副本，只换 preset 单字段）。
-    setPreset('editorial-black');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial');
-    setPreset('editorial-ivory');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial-ivory');
-    setPreset('editorial-mono');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial-mono');
-    setPreset('editorial-archival');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial-archival');
-    // ⑤ 柱廊批 U1：editorial-colonnade 各构建一份（同一份增强副本，只换 preset 单字段）。
-    setPreset('editorial-colonnade');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial-colonnade');
-    // ⑥ 格窗批 U2：editorial-lattice 各构建一份（同一份增强副本，只换 preset 单字段）。
-    setPreset('editorial-lattice');
-    await entry.buildSite(REPO_ROOT, PROJECT_DIR);
-    archive('dist-editorial-lattice');
     rmSync(join(PROJECT_DIR, 'dist'), {
       recursive: true,
       force: true,
@@ -285,7 +264,7 @@ async function main() {
       retryDelay: 20,
     });
     process.stdout.write(
-      'e2e 换模板夹具已就绪（full-frame / cimaise-portfolio / full-frame 换回 / editorial-black / editorial-ivory / editorial-mono / editorial-archival / editorial-colonnade / editorial-lattice 各一份产物）\n',
+      'e2e 换模板夹具已就绪（full-frame / editorial-black / full-frame 换回各一份产物）\n',
     );
   } finally {
     await server.close();

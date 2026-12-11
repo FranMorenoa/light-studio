@@ -5,7 +5,6 @@
 #   resources/kernel/server.mjs          esbuild 单文件内核（S2 产物）
 #   resources/kernel/node_modules        sharp 与 @img/*（S2 复制，去符号链接）
 #   resources/ui/                        界面构建产物（内核同源提供）
-#   resources/templates/                 内置模板（PSB_BUILTIN_TEMPLATES 指向）
 #   resources/style-families/            生产族目录（PSB_PRODUCTION_STYLE_FAMILIES 指向）
 #   resources/runtime-vendors/           离线运行时厂商脚本（PSB_RUNTIME_VENDORS 指向）
 #   resources/package.json               skill-cli 读取的版本文件（S2 生成）
@@ -39,8 +38,6 @@ extraResources:
       - package.json
   - from: ../../apps/studio/dist
     to: ui
-  - from: ../../apps/site-runtime/templates
-    to: templates
   - from: ../../apps/site-runtime/style-families
     to: style-families
   - from: ../../apps/site-runtime/runtime-vendors

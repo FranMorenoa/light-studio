@@ -11,8 +11,6 @@ sources:
   - docs/dev/w16-s7-p3-compatibility-inventory-handoff.md
   - docs/dev/w16-s7-p3-migration-commit-consistency-master-acceptance.md
   - apps/studio/src/server/state.ts
-  - apps/studio/src/server/migration.ts
-  - packages/project-io/src/migration.ts
   - packages/project-io/src/page-layout.ts
 ---
 

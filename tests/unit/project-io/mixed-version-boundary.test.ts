@@ -37,18 +37,15 @@
  * 比较基线一律取在 setup（含合法 v2 的 reader 复核）之后、被测入口之前。
  */
 
-import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
 import {
-  planProjectMigration,
   readPageDocument,
   readPageDocuments,
   readProjectDocument,
   writeFrontMatter,
-  writeProjectV2,
 } from '../../../packages/project-io/src/index.js';
 import type { ProjectFileError } from '../../../packages/project-io/src/index.js';
 
@@ -61,7 +58,6 @@ const V1_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DP101';
 const V2_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DP102';
 const BAD_SHAPE = '01JD8Q2W3X4Y5Z6A7B8C9DP103';
 const BAD_SYNTAX = '01JD8Q2W3X4Y5Z6A7B8C9DP104';
-const V1_IN_V2 = '01JD8Q2W3X4Y5Z6A7B8C9DP201';
 
 const created: string[] = [];
 afterEach(async () => {
@@ -102,25 +98,6 @@ function v2Page(id: string): Record<string, unknown> {
   };
 }
 
-function v2Project(name: string): Parameters<typeof writeProjectV2>[1] {
-  return {
-    schemaVersion: 2,
-    site: {
-      name,
-      author: 'test',
-      sourceLocale: 'zh',
-      locales: ['zh'],
-      styleFamily: { id: 'black-gold', version: '1.0.0', digest: 'b'.repeat(64) },
-      favicon: null,
-      footer: { zh: '' },
-      basePath: '',
-    },
-    settings: { params: { enabled: true } },
-    navigation: [],
-    addresses: { zh: {} },
-  };
-}
-
 async function writePage(
   root: string,
   id: string,
@@ -151,14 +128,6 @@ async function setupMixedV1(root: string): Promise<void> {
   const v2 = await readPageDocument(root, V2_PAGE);
   expect(v2.kind).toBe('v2');
   if (v2.kind === 'v2') expect(v2.value.layout.mode).toBe('blocks');
-}
-
-/** 合法 v2 项目：真实 writer 落盘 + 真实 reader 复核 `kind=v2`。 */
-async function setupV2Project(root: string, name: string): Promise<void> {
-  await writeProjectV2(root, v2Project(name));
-  const document = await readProjectDocument(root);
-  expect(document.ok).toBe(true);
-  if (document.ok) expect(document.value.kind).toBe('v2');
 }
 
 // —— 私有类型感知快照助手（业务例与自证分列） ——
@@ -272,74 +241,6 @@ describe('G09 库层：v1 项目含合法 v2 页的读取分派（A / 纯读）'
   }, 30_000);
 });
 
-describe('G09 库层：v1 混合盘面迁移 plan 拒绝（D / 规划只读）', () => {
-  it('L2 planProjectMigration 抛 ProjectMigrationError(reason=mixed-version)；精确 reason/detail/name/message/path；全树零变化', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupMixedV1(root);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-    const expectedPath = join(root, 'content', 'pages', `${V2_PAGE}.md`);
-
-    await expect(planProjectMigration(root)).rejects.toMatchObject({
-      name: 'ProjectMigrationError',
-      reason: 'mixed-version',
-      detail: 'v1 project contains v2 page',
-      path: expectedPath,
-      message: `project migration mixed-version: ${expectedPath} (v1 project contains v2 page)`,
-    });
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // traces 轴：同上，未观察事件流，不作无限化断言。
-  }, 30_000);
-
-  it('L4 真实 Git 基线：init + config + add + commit 后 plan 抛错，HEAD 与 status 原字节前后相等', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupMixedV1(root);
-    const git = (args: readonly string[]): Buffer =>
-      Buffer.from(
-        execFileSync('git', [...args], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }),
-      );
-    const gitText = (args: readonly string[]): string =>
-      execFileSync('git', [...args], {
-        cwd: root,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).trim();
-
-    git(['init', '-q']);
-    const settings: readonly (readonly [string, string])[] = [
-      ['user.name', 'G09 测试用户'],
-      ['user.email', 'g09@example.invalid'],
-      ['commit.gpgsign', 'false'],
-      ['core.autocrlf', 'false'],
-    ];
-    for (const [key, value] of settings) git(['config', key, value]);
-    git(['add', '-A']);
-    git(['commit', '-q', '-m', 'G09 baseline']);
-    const headBefore = gitText(['rev-parse', 'HEAD']);
-    const statusBefore = git(['status', '--porcelain', '-z', '-uall']);
-    // `.git` 内部不进全树 bytes 快照，由下面 Git 命令轴单独断言。
-    const treeBefore = await snapshotTree(root, ['.git']);
-    const dirsBefore = await snapshotDirs(root, ['.git']);
-
-    await expect(planProjectMigration(root)).rejects.toMatchObject({
-      reason: 'mixed-version',
-      path: join(root, 'content', 'pages', `${V2_PAGE}.md`),
-    });
-
-    // Git 轴：真实基线存在，HEAD 与 status 原字节相等（不声称 `.git` 内部字节不变）。
-    expect(existsSync(join(root, '.git'))).toBe(true);
-    expect(gitText(['rev-parse', 'HEAD'])).toBe(headBefore);
-    expect(git(['status', '--porcelain', '-z', '-uall']).equals(statusBefore)).toBe(true);
-    // source / artifact / runtime-lock 轴
-    await expectSourceUnchanged(root, treeBefore, dirsBefore, ['.git']);
-    expectNoArtifactOrLock(root);
-    // traces 轴：库层无 HTTP / watcher / SSE 订阅，事件流未观察。
-  }, 30_000);
-});
-
 describe('G09 库层：合法混版页与语法 / 形状坏页分层（C / 独立盘面独立入口）', () => {
   it('L3 合法 v2 页 kind=v2 且 layout.mode=blocks；两坏页各自抛 ProjectFileError(invalid-shape)，与 Studio 跳过层不同', async () => {
     // R1 返修：三个独立盘面各自在 setup 完成后、被测 readPageDocument 之前取 source 基线，
@@ -384,86 +285,6 @@ describe('G09 库层：合法混版页与语法 / 形状坏页分层（C / 独�
       expectNoArtifactOrLock(root);
       expect(existsSync(join(root, '.git'))).toBe(false);
     }
-  }, 30_000);
-});
-
-describe('G09 库层：v2 项目 plan 早退（E / 与 v1 拒绝分列）', () => {
-  it('L5 v2 项目混 1 合法 v1 页 → already-v2，无 plan 字段；入口不读页，不是全页一致性审计', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupV2Project(root, 'mixed-version-early-v2');
-    await writePage(root, V1_IN_V2, v1Page(V1_IN_V2));
-    expect((await readPageDocument(root, V1_IN_V2)).kind).toBe('v1');
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    expect(planned).toMatchObject({
-      value: { status: 'already-v2', project: { schemaVersion: 2 } },
-    });
-    if (planned.ok) expect(Object.keys(planned.value)).not.toContain('plan');
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // traces 轴：库层无 HTTP / watcher / SSE 订阅，事件流未观察。
-    // 政策边界：早退不构成混版许可、不批准自动修复，不调用 apply。
-  }, 30_000);
-
-  it('L6 v2 项目 + 1 形状坏页仍 already-v2（坏页与 plan 早退独立说明：入口根本不读页）', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupV2Project(root, 'mixed-version-early-bad');
-    await writePage(root, BAD_SHAPE, { ...v1Page(BAD_SHAPE), title: 42 });
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    expect(planned).toMatchObject({ value: { status: 'already-v2' } });
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // 本例的坏页只用于证明「plan 早退不读页」，不并入 C 的坏页跳过层，也不是修复许可。
-  }, 30_000);
-});
-
-describe('G09 库层：干净 v1 / 干净 v2 控制（F / 规划只读）', () => {
-  it('L7 干净 v1 → planned（from=1 to=2、uuid planId、summary、requiresLegacyStyleFamilyReview），不调用 apply', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupCleanV1(root);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    if (!planned.ok || planned.value.status !== 'planned') throw new Error('unreachable');
-    expect(planned.value.plan.from).toBe(1);
-    expect(planned.value.plan.to).toBe(2);
-    expect(typeof planned.value.plan.migrationId).toBe('string');
-    expect(planned.value.plan.migrationId.length).toBeGreaterThan(0);
-    expect(planned.value.plan.summary.pageCount).toBe(1);
-    expect(planned.value.plan.requiresLegacyStyleFamilyReview).toBe(true);
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // traces 轴：库层无 HTTP / watcher / SSE 订阅，事件流未观察。
-  }, 30_000);
-
-  it('L8 干净 v2 → already-v2，全树零变化', async () => {
-    const root = await makeTempDir('mixed-version-boundary', created);
-    await setupV2Project(root, 'mixed-version-clean-v2');
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    expect(planned).toMatchObject({ value: { status: 'already-v2' } });
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
   }, 30_000);
 });
 

@@ -4,9 +4,8 @@
  * 单独成文件的原因：`cli.ts` 带 shebang 与顶层 `await`，被测试或其他包 `import` 时会
  * 立刻执行；把「造依赖」抽出来，`main` 就能在测试里用假 deps 驱动，不需要启动进程。
  *
- * 内置模板根有个已知缺口（手记 A-01 / E-05）：`template-contract.md` §3.3 没说内置
- * 预设的根从哪来，仓库里它躺在 `apps/site-runtime/templates`。开发期用相对仓库根的
- * 默认值，打包后由 `PSB_BUILTIN_TEMPLATES` 覆盖——不硬编码绝对路径。
+ * 内置模板根仅作显式覆盖（ADR-0101 / D-302 退役内置 v1 预设后，生产默认不提供内置模板根，
+ * 仅当设置 `PSB_BUILTIN_TEMPLATES` 时启用）；开发或测试按需传入。
  */
 
 import { createRequire } from 'node:module';
@@ -36,8 +35,11 @@ export const RUNTIME_VENDORS_ENV = 'PSB_RUNTIME_VENDORS';
  */
 export function systemDeps(overrides: Partial<KernelDeps> = {}): KernelDeps {
   const cwd = process.cwd();
+  const rawBuiltinTemplates = process.env[BUILTIN_TEMPLATES_ENV];
   const builtinTemplatesDir =
-    process.env[BUILTIN_TEMPLATES_ENV] ?? join(cwd, 'apps', 'site-runtime', 'templates');
+    typeof rawBuiltinTemplates === 'string' && rawBuiltinTemplates.length > 0
+      ? rawBuiltinTemplates
+      : undefined;
   const familyDirectory =
     process.env.PSB_PRODUCTION_STYLE_FAMILIES ??
     join(cwd, 'apps', 'site-runtime', 'style-families');
@@ -59,7 +61,7 @@ export function systemDeps(overrides: Partial<KernelDeps> = {}): KernelDeps {
   return {
     version: PSB_VERSION,
     appVersion: PSB_VERSION,
-    builtinTemplatesDir,
+    ...(builtinTemplatesDir === undefined ? {} : { builtinTemplatesDir }),
     productionStyleFamilyRoots,
     runtimeVendorRoots,
     now: () => new Date(),

@@ -20,18 +20,18 @@ import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src
 import { createClientFixture } from './client-fixture.js';
 
 describe('自托管第一批 UI：StarterTemplatePicker / AuthGate / ServerOnboardingGate / SettingsPage', () => {
-  it('StarterTemplatePicker 在中英文下均完整渲染 7 套官方起步搭配，默认推荐摄影作品集', () => {
+  it('StarterTemplatePicker 在中英文下均完整渲染 6 套官方起步搭配，默认推荐瑞士编排画册', () => {
     setUiLanguage('zh-CN');
     const zhHtml = renderToStaticMarkup(
       createElement(StarterTemplatePicker, {
-        value: 'photography-portfolio',
+        value: 'swiss-editorial-portfolio',
         onChange: () => undefined,
       }),
     );
     for (const id of STARTER_TEMPLATE_IDS) {
       expect(zhHtml).toContain(`data-template="${id}"`);
     }
-    expect(zhHtml).toContain('data-template="photography-portfolio"');
+    expect(zhHtml).toContain('data-template="swiss-editorial-portfolio"');
     expect(zhHtml).toContain('aria-pressed="true"');
     expect(zhHtml).toContain('瑞士展陈编年');
     expect(zhHtml).toContain('柔弧藏书画册');

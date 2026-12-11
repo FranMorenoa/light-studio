@@ -26,8 +26,13 @@ export const TEMPLATE_ID = 'demo-preset';
 /** 运行时支持的模板契约版本（§2）；模板数据里写的也是这个值。 */
 export const CONTRACT_VERSION = 1;
 
-/** 内置预设的真实根目录（§3.2：`apps/site-runtime/templates/` 下每套一个目录）。 */
-export const BUILTIN_TEMPLATES_DIR = join(process.cwd(), 'apps', 'site-runtime', 'templates');
+/** 内置模板的兼容性测试夹具目录（v1 模板已于 ADR-0101 / D-302 退役）。 */
+export const BUILTIN_TEMPLATES_DIR = join(
+  process.cwd(),
+  'tests',
+  'fixtures',
+  'legacy-test-templates',
+);
 
 /** 默认样式：只用令牌，不写颜色字面量、不写断点——即「不触发第 11～14 条」的最小样式。 */
 export const DEFAULT_STYLE = '.tpl-canvas {\n  color: var(--ink);\n}\n';

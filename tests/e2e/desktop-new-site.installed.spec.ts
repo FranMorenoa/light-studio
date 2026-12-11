@@ -56,7 +56,7 @@ async function exportSite(page: Page, root: string, portfolio: boolean): Promise
   return unpacked;
 }
 
-for (const template of ['blank', 'photography-portfolio']) {
+for (const template of ['blank', 'swiss-editorial-portfolio']) {
   test(`实际安装候选 ${template} 从空目录到离线 ZIP`, async ({ browserName }, info) => {
     const root = mkdtempSync(join(tmpdir(), 'psb-installed-site-template-'));
     const site = join(root, 'site');

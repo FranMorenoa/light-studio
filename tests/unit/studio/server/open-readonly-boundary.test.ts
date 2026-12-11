@@ -334,32 +334,17 @@ describe('S1（B）典型 v1：open / state / plan 三段独立取证', () => {
       );
       await expectSourceUnchanged(root, beforeState, dirsState);
 
-      // ③ plan：基线取在 state 之后、plan 之前。
-      const beforePlan = await snapshotTree(root);
-      const dirsPlan = await snapshotDirs(root);
-      const planned = await api(server, 'POST', '/api/migration/plan', { body: {} });
-      expect(planned.status).toBe(200);
-      const planEnv = planned.json() as Envelope;
-      expect(planEnv.ok).toBe(true);
-      expect(planEnv.value?.status).toBe('planned');
-      expect(typeof planEnv.value?.planId).toBe('string');
-      expect((planEnv.value?.planId ?? '').length).toBeGreaterThan(0);
-      expect(planEnv.value?.summary).toBeDefined();
-      expect(planEnv.value?.requiresLegacyStyleFamilyReview).toBe(true);
-      await expectSourceUnchanged(root, beforePlan, dirsPlan);
-
       // artifact / Git / runtime-lock 轴
       expectNoArtifactLockOrGit(root);
       // traces 轴：HTTP 响应本身即输出，不称「无痕迹」；本例未订阅 SSE，watcher 事件流未观察。
-      // 规划只读：不调用 apply，不触发真实迁移 / 构建 / 导出任务。
     } finally {
       await finish(instance);
     }
   }, 60_000);
 });
 
-describe('S2（B）合法 v2：三段取证与 already-v2 早退', () => {
-  it('真实 writer+reader 复核 v2；open schemaVersion=2、state 有 problems 且为 []、plan already-v2 无 planId；五轴零变化', async () => {
+describe('S2（B）合法 v2：只读边界验证', () => {
+  it('真实 writer+reader 复核 v2；open schemaVersion=2、state 有 problems 且为 []；五轴零变化', async () => {
     const instance = await start('g14-s2-v2');
     const { server, root } = instance;
     try {
@@ -391,16 +376,6 @@ describe('S2（B）合法 v2：三段取证与 already-v2 早退', () => {
       expect(stateEnv.value?.problems).toEqual([]);
       expect((stateEnv.value?.pages ?? []).map((page) => page.id)).toEqual([V2_PAGE]);
       await expectSourceUnchanged(root, beforeState, dirsState);
-
-      const beforePlan = await snapshotTree(root);
-      const dirsPlan = await snapshotDirs(root);
-      const planned = await api(server, 'POST', '/api/migration/plan', { body: {} });
-      expect(planned.status).toBe(200);
-      const planEnv = planned.json() as Envelope;
-      expect(planEnv.ok).toBe(true);
-      expect(planEnv.value?.status).toBe('already-v2');
-      expect(Object.keys(planEnv.value ?? {})).not.toContain('planId');
-      await expectSourceUnchanged(root, beforePlan, dirsPlan);
 
       expectNoArtifactLockOrGit(root);
       // 读取接纳不等于写入许可；早退不是全页一致性审计，也不构成自动修复。
@@ -451,8 +426,8 @@ describe('S3（B）拒绝盘面：未来版本 open 同样不改源', () => {
   }, 60_000);
 });
 
-describe('S4（E）存量事务 / 产物现场：open → state → plan 不隐式 recover', () => {
-  it('.txn 与 migrations 哨兵（非合法事务）三步后 bytes/mtime/目录集合全等；.lock 不出现', async () => {
+describe('S4（E）存量事务 / 产物现场：open → state 不隐式 recover', () => {
+  it('.txn 与 migrations 哨兵（非合法事务）两步后 bytes/mtime/目录集合全等；.lock 不出现', async () => {
     const instance = await start('g14-s4-sentinel');
     const { server, root } = instance;
     try {
@@ -486,14 +461,7 @@ describe('S4（E）存量事务 / 产物现场：open → state → plan 不隐�
       expect((stateResponse.json() as Envelope).ok).toBe(true);
       await expectSourceUnchanged(root, beforeState, dirsState);
 
-      const beforePlan = await snapshotTree(root);
-      const dirsPlan = await snapshotDirs(root);
-      const planned = await api(server, 'POST', '/api/migration/plan', { body: {} });
-      expect(planned.status).toBe(200);
-      expect((planned.json() as Envelope).value?.status).toBe('planned');
-      await expectSourceUnchanged(root, beforePlan, dirsPlan);
-
-      // 哨兵原样：三步都没有隐式 recover、没有删 .txn、没有重写存量字节。
+      // 哨兵原样：两步都没有隐式 recover、没有删 .txn、没有重写存量字节。
       expect((await readFile(join(txnSentinel, 'manifest.json'))).equals(manifestBefore)).toBe(
         true,
       );
@@ -518,8 +486,8 @@ describe('S4（E）存量事务 / 产物现场：open → state → plan 不隐�
   }, 60_000);
 });
 
-describe('S5（F）真实 Git 基线：三步后 HEAD / status / index 不变', () => {
-  it('init+config+add+commit 后 open → state → plan；HEAD、status 原字节、ls-files -s 均不变', async () => {
+describe('S5（F）真实 Git 基线：两步后 HEAD / status / index 不变', () => {
+  it('init+config+add+commit 后 open → state；HEAD、status 原字节、ls-files -s 均不变', async () => {
     const instance = await start('g14-s5-git');
     const { server, root } = instance;
     try {
@@ -562,13 +530,6 @@ describe('S5（F）真实 Git 基线：三步后 HEAD / status / index 不变', 
       expect(stateResponse.status).toBe(200);
       expect((stateResponse.json() as Envelope).ok).toBe(true);
       await expectSourceUnchanged(root, beforeState, dirsState, ['.git']);
-
-      const beforePlan = await snapshotTree(root, ['.git']);
-      const dirsPlan = await snapshotDirs(root, ['.git']);
-      const planned = await api(server, 'POST', '/api/migration/plan', { body: {} });
-      expect(planned.status).toBe(200);
-      expect((planned.json() as Envelope).value?.status).toBe('planned');
-      await expectSourceUnchanged(root, beforePlan, dirsPlan, ['.git']);
 
       // Git 轴：`.git` 内部不进 bytes / mtime 快照，由三条命令单独断言。
       expect(existsSync(join(root, '.git'))).toBe(true);

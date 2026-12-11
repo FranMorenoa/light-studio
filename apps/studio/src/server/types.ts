@@ -227,7 +227,7 @@ export interface StudioServerOptions {
   readonly port?: number;
   /** 进锁记录与 /api/health 的 `appVersion`；缺省取 `@psb/skill-cli` 的版本。 */
   readonly appVersion?: string;
-  /** 内置模板根（`apps/site-runtime/templates`）；生产入口显式传，测试也显式传。 */
+  /** 可选内置模板根（`PSB_BUILTIN_TEMPLATES` 或测试注入）。 */
   readonly builtinTemplatesDir?: string;
   /** W16 S6 生产风格族根；不接受 review/quarantined 资产目录。 */
   readonly productionStyleFamilyRoots?: readonly string[];

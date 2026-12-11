@@ -53,7 +53,7 @@ export function AuthGate(props: AuthGateProps): ReactElement {
     }
   }
   const [siteAuthor, setSiteAuthor] = useState('');
-  const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
+  const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('swiss-editorial-portfolio');
   const [setupCode, setSetupCode] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

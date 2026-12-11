@@ -32,7 +32,7 @@ import { loadTemplate, scanStyles } from '../../packages/templates/src/index.js'
 
 const REPO_ROOT = process.cwd();
 const TYPICAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
-const BUILTIN_TEMPLATES = join(REPO_ROOT, 'apps', 'site-runtime', 'templates');
+const BUILTIN_TEMPLATES = join(REPO_ROOT, 'tests', 'fixtures', 'legacy-test-templates');
 const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'fixtures');
 
 /** 与 `tests/unit/skill-cli/helpers.ts` 相同的固定时钟：契约里时间只作展示。 */

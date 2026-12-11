@@ -41,7 +41,6 @@ const SERVE_SCRIPT = join(REPO_ROOT, 'apps', 'studio', 'scripts', 'serve.mjs');
 export interface PackagedLayout {
   readonly kernelEntry: string;
   readonly uiDir: string;
-  readonly templatesDir: string;
   readonly styleFamiliesDir: string;
   /** 随包离线运行时厂商脚本目录（`PSB_RUNTIME_VENDORS` 指向）。 */
   readonly runtimeVendorsDir: string;
@@ -55,7 +54,6 @@ export function packagedLayout(resourcesPath: string): PackagedLayout {
   return {
     kernelEntry: join(resourcesPath, 'kernel', 'server.mjs'),
     uiDir: join(resourcesPath, 'ui'),
-    templatesDir: join(resourcesPath, 'templates'),
     styleFamiliesDir: join(resourcesPath, 'style-families'),
     runtimeVendorsDir: join(resourcesPath, 'runtime-vendors'),
     gitExecutable: join(resourcesPath, 'git', 'cmd', 'git.exe'),
@@ -256,7 +254,6 @@ export async function startPackagedApi(
         ...process.env,
         ELECTRON_RUN_AS_NODE: '1',
         INIT_CWD: projectRoot,
-        PSB_BUILTIN_TEMPLATES: layout.templatesDir,
         PSB_PRODUCTION_STYLE_FAMILIES: layout.styleFamiliesDir,
         PSB_RUNTIME_VENDORS: layout.runtimeVendorsDir,
         PSB_GIT_EXECUTABLE: layout.gitExecutable,

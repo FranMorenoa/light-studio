@@ -6,7 +6,7 @@
  * resolve-blocks），其中 S6C-SRV-02 经核对 `ProvenanceSchema` 只有 approved / quarantined
  * 两个准入状态（family.ts §z.enum），不存在第三态，本文件不造假值（记 evidence）。
  */
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -17,7 +17,7 @@ import { main } from '../../../../packages/skill-cli/src/main.js';
 import { computeManifestDigest } from '../../../../packages/templates/src/index.js';
 import { makeDeps } from '../../skill-cli/helpers.js';
 import { FAMILY_ID, buildBlock, setupFamily } from '../../templates/block-helpers.js';
-import { TYPICAL_FIXTURE, api, freshDir, startServerOnTypical, stopServer } from './helpers.js';
+import { api, startServerOnTypical, stopServer } from './helpers.js';
 
 const PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DV301';
 const INSTANCE = '01JD8Q2W3X4Y5Z6A7B8C9DV302';
@@ -453,72 +453,6 @@ describe('失效用户配方（S6C-SRV-06）', () => {
     } finally {
       await stopServer(server, root);
       await family.cleanup();
-    }
-  });
-});
-
-describe('迁移待定态绑定（S6C-SRV-07）', () => {
-  it('S6C-SRV-07 重复 plan 替换待定态、旧 planId 被拒、换项目后旧 plan 也不能应用', async () => {
-    const { server, root: rootA } = await startServerOnTypical('s6-cost-migration-a');
-    const rootB = await freshDir('s6-cost-migration-b');
-    try {
-      for (const entry of await readdir(TYPICAL_FIXTURE)) {
-        await cp(join(TYPICAL_FIXTURE, entry), join(rootB, entry), { recursive: true });
-      }
-      const apply = (planId: string) =>
-        api(server, 'POST', '/api/migration/apply', {
-          body: { planId, confirm: true, allowLegacyStyleFamily: true },
-        });
-
-      // 同一个项目连排两次计划：migrationId 每次重新生成，旧计划被新计划顶掉。
-      expect(
-        (await api(server, 'POST', '/api/open', { body: { root: rootA } })).json(),
-      ).toMatchObject({
-        ok: true,
-      });
-      const first = (await api(server, 'POST', '/api/migration/plan', { body: {} })).json() as {
-        value: { planId: string };
-      };
-      const second = (await api(server, 'POST', '/api/migration/plan', { body: {} })).json() as {
-        value: { planId: string };
-      };
-      expect(first.value.planId).not.toBe(second.value.planId);
-      expect((await apply(first.value.planId)).json()).toMatchObject({
-        ok: false,
-        errorKind: 'precondition',
-        precondition: { reason: 'invalid-state' },
-      });
-      expect((await apply(second.value.planId)).json()).toMatchObject({
-        ok: true,
-        value: { status: 'applied' },
-      });
-
-      // 打开第二个项目会清掉待定态：旧项目的计划再也不能应用。
-      expect(
-        (await api(server, 'POST', '/api/open', { body: { root: rootB } })).json(),
-      ).toMatchObject({
-        ok: true,
-      });
-      expect((await apply(second.value.planId)).json()).toMatchObject({
-        ok: false,
-        precondition: { reason: 'invalid-state' },
-      });
-
-      // 待定态绑定当前项目根：在 B 上排的新计划只对 B 可应用，旧 planId 依旧被拒。
-      const planned = (await api(server, 'POST', '/api/migration/plan', { body: {} })).json() as {
-        value: { planId: string };
-      };
-      expect((await apply(second.value.planId)).json()).toMatchObject({
-        ok: false,
-        precondition: { reason: 'invalid-state' },
-      });
-      expect((await apply(planned.value.planId)).json()).toMatchObject({
-        ok: true,
-        value: { status: 'applied' },
-      });
-    } finally {
-      await stopServer(server, rootA);
-      await rm(rootB, { recursive: true, force: true });
     }
   });
 });

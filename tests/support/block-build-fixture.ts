@@ -4,7 +4,6 @@ import { AssetSchema, ProjectV2Schema } from '../../packages/core-schema/src/ind
 import type { PageV2 } from '../../packages/core-schema/src/index.js';
 import { main } from '../../packages/skill-cli/src/main.js';
 import {
-  planProjectMigration,
   readPageDocuments,
   writeTextAtomic,
   writeFrontMatter,
@@ -26,13 +25,43 @@ export const S5_HTML =
 export const S5_CSS =
   ':root{--tone:#222}.card{padding:20px;background:#eee;color:var(--tone)}.card img{width:40px;height:40px}.card h2{font-size:20px}@keyframes appear{from{opacity:.8}to{opacity:1}}.card{animation:appear .01s}';
 
+export async function upgradeDirToV2(root: string): Promise<void> {
+  const projectRaw = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as {
+    schemaVersion?: number;
+    site: Record<string, unknown>;
+    [key: string]: unknown;
+  };
+  const nextSite = { ...projectRaw.site };
+  delete nextSite['preset'];
+  nextSite['styleFamily'] = {
+    id: 'legacy',
+    version: '0.0.0-legacy',
+    digest: '0'.repeat(64),
+  };
+  await writeTextAtomic(
+    join(root, 'project.json'),
+    `${JSON.stringify({ ...projectRaw, schemaVersion: 2, site: nextSite }, null, 2)}\n`,
+  );
+  const pages = await readPageDocuments(root);
+  for (const page of pages) {
+    if (page.kind !== 'v1') continue;
+    const { modules: _ignored, ...rest } = page.value;
+    void _ignored;
+    const v2Page: PageV2 = {
+      ...rest,
+      layout: {
+        mode: 'blocks',
+        blocks: [],
+        chrome: { navigation: 'neutral', footer: 'neutral' },
+      },
+    };
+    await writeTextAtomic(page.path, writeFrontMatter(v2Page, page.body));
+  }
+}
+
 export async function migratedFixture(name: string): Promise<string> {
   const root = await copyMinimalFixture(name);
-  const migration = await planProjectMigration(root);
-  if (!migration.ok || migration.value.status !== 'planned') throw new Error('migration fixture');
-  for (const page of migration.value.plan.pages)
-    await writeTextAtomic(join(root, page.relativePath), page.nextText);
-  await writeTextAtomic(join(root, 'project.json'), migration.value.plan.nextProjectText);
+  await upgradeDirToV2(root);
   await deriveOriginals(root);
   return root;
 }

@@ -1,5 +1,5 @@
 /**
- * 阶段 U2 自托管登录门、空目录初始化向导与 7 套起步搭配选卡样式（独立导入，不修改 styles/index.ts）。
+ * 阶段 U2 自托管登录门、空目录初始化向导与 6 套起步搭配选卡样式（独立导入，不修改 styles/index.ts）。
  *
  * 重点保障：
  * 1. 全屏固定遮罩（position: fixed; inset: 0; z-index: 980; overflow-y: auto）彻底隔离顶栏与工作台，

@@ -23,7 +23,7 @@ export type { StudioServer };
 
 export const REPO_ROOT = process.cwd();
 export const TYPICAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
-export const BUILTIN_TEMPLATES = join(REPO_ROOT, 'apps', 'site-runtime', 'templates');
+export const BUILTIN_TEMPLATES = join(REPO_ROOT, 'tests', 'fixtures', 'legacy-test-templates');
 export const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'studio-server');
 
 /** 固定时钟：`savedAt` / `startedAt` 只验 ISO 形状与确定性，不依赖真实时间。 */

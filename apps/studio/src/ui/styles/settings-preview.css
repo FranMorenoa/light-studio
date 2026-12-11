@@ -159,18 +159,11 @@
   font-weight: 500;
 }
 
-.psb-style-family-actions,
-.psb-style-migration-actions {
+.psb-style-family-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-}
-
-.psb-style-migration-box {
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
 }
 
 /* 自托管备份与三步恢复区 */

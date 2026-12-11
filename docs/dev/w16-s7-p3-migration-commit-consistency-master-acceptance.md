@@ -8,8 +8,7 @@ sources:
   - docs/dev/w16-s7-p3-migration-commit-consistency-evidence.md
   - docs/dev/w16-s7-p3-migration-commit-consistency-handoff.md
   - docs/dev/w16-s7-p3-compatibility-matrix.json
-  - packages/project-io/src/migration.ts
-  - tests/unit/project-io/migration-commit-consistency.test.ts
+  - docs/adr/0101-retire-v1-templates-and-folio-families.md
 ---
 
 # G08 迁移提交窗口一致性独立验收

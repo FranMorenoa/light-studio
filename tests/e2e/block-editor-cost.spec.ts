@@ -82,7 +82,9 @@ test('S6C-E2E-02 layout-less legacy page renders read-only summary and its file 
   await page.goto('/#/pages/' + LEGACY_PAGE_ID);
   // 只读摘要：旧页提示文案出现，编辑控件一个都没有。
   await expect(
-    page.getByText('旧项目以兼容方式读取，请在板块与风格入口查看升级计划。', { exact: true }),
+    page.getByText('旧版本站点仅支持兼容只读与预览构建；如需使用新版板块编辑器，请新建 v2 站点。', {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: '添加组合', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '保存', exact: true })).toHaveCount(0);

@@ -5,7 +5,6 @@ status: draft
 date: 2026-11-14
 sources:
   - docs/dev/w16-s7-p3-compatibility-matrix.json
-  - packages/project-io/src/migration.ts
   - docs/specs/project-layout.md
   - docs/specs/data-model.md
   - docs/adr/0061-block-page-style-architecture.md

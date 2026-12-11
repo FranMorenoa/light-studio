@@ -22,8 +22,10 @@ import type { StudioAuthMode, StudioRuntimeMode } from './types.js';
 
 const SERVER_DIR = fileURLToPath(new URL('.', import.meta.url));
 const BUILTIN_TEMPLATES =
-  process.env.PSB_BUILTIN_TEMPLATES ??
-  resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'templates');
+  typeof process.env.PSB_BUILTIN_TEMPLATES === 'string' &&
+  process.env.PSB_BUILTIN_TEMPLATES.length > 0
+    ? process.env.PSB_BUILTIN_TEMPLATES
+    : undefined;
 const PRODUCTION_STYLE_FAMILIES =
   process.env.PSB_PRODUCTION_STYLE_FAMILIES ??
   resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'style-families');
@@ -163,7 +165,7 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
   const server = await createStudioServer({
     root,
     appVersion: '0.0.0',
-    builtinTemplatesDir: BUILTIN_TEMPLATES,
+    ...(BUILTIN_TEMPLATES === undefined ? {} : { builtinTemplatesDir: BUILTIN_TEMPLATES }),
     productionStyleFamilyRoots: await readStyleFamilyRoots(PRODUCTION_STYLE_FAMILIES).catch(
       (error: unknown) => {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];

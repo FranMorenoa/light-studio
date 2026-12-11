@@ -459,10 +459,6 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
   };
 
   return {
-    migrationPlan: () => Promise.resolve({ ok: true, value: { status: 'already-v2' } }),
-    applyMigration: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
-    migrationInspect: () => Promise.resolve({ ok: true, value: { migrations: [] } }),
-    recoverMigration: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
     saveComposition: () => Promise.resolve({ ok: false, errorKind: 'precondition' }),
     blocks: () => Promise.resolve({ ok: true, value: { families: [] } }),
     compositions: () => Promise.resolve({ ok: true, value: { families: [] } }),
@@ -1578,7 +1574,7 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
         value: {
           root: '/srv/psb-fixture',
           siteName,
-          siteTemplate: input.siteTemplate ?? 'photography-portfolio',
+          siteTemplate: input.siteTemplate ?? 'swiss-editorial-portfolio',
           createdCount: 8,
         } satisfies ServerSiteInitPayload,
       });

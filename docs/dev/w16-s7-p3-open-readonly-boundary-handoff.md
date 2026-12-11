@@ -13,8 +13,7 @@ sources:
   - docs/dev/w16-s7-p3-mixed-version-boundary-handoff.md
   - docs/dev/w16-s7-p3-compatibility-inventory-handoff.md
   - apps/studio/src/server/state.ts
-  - apps/studio/src/server/migration.ts
-  - packages/project-io/src/migration.ts
+  - docs/adr/0101-retire-v1-templates-and-folio-families.md
 ---
 
 # W16 S7 P3「G14 打开 / 状态 / 迁移计划只读边界」执行交接

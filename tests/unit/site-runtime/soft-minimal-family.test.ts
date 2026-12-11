@@ -360,8 +360,6 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     const familiesRoot = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
     expect(readdirSync(familiesRoot).sort()).toEqual([
       'black-gold',
-      'folio-gallery',
-      'folio-paper',
       'soft-minimal',
       'swiss-editorial',
     ]);

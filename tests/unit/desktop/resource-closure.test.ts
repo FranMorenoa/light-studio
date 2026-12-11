@@ -210,13 +210,13 @@ describe('桌面打包资源闭包', () => {
     expect(packageAppSrc).toContain("'kernel', 'images'");
   });
 
-  it('extraResources 覆盖内核/界面/模板/生产风格族/随包 Git/正式入口/图标，且内核不进 asar', () => {
+  it('extraResources 覆盖内核/界面/生产风格族/随包 Git/正式入口/图标，且内核不进 asar', () => {
     expect(extra('.')?.from).toBe('dist');
     expect(extra('.')?.filter).toEqual(
       expect.arrayContaining(['kernel', 'kernel/**/*', 'package.json']),
     );
     expect(extra('ui')?.from).toBe('../../apps/studio/dist');
-    expect(extra('templates')?.from).toBe('../../apps/site-runtime/templates');
+    expect(extra('templates')).toBeUndefined();
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');
     expect(extra('runtime-vendors')?.from).toBe('../../apps/site-runtime/runtime-vendors');
     expect(extra('git')?.from).toBe('build/git');
@@ -230,12 +230,11 @@ describe('桌面打包资源闭包', () => {
     expect(builderConfig.asarUnpack).toEqual(expect.arrayContaining(['**/*.node']));
   });
 
-  it('packagedLayout 的七个入口与 extraResources 的终点一一对应', () => {
+  it('packagedLayout 的六个入口与 extraResources 的终点一一对应', () => {
     const resources = join('C:', 'fake', 'resources');
     expect(packagedLayout(resources)).toEqual({
       kernelEntry: join(resources, 'kernel', 'server.mjs'),
       uiDir: join(resources, 'ui'),
-      templatesDir: join(resources, 'templates'),
       styleFamiliesDir: join(resources, 'style-families'),
       runtimeVendorsDir: join(resources, 'runtime-vendors'),
       gitExecutable: join(resources, 'git', 'cmd', 'git.exe'),
@@ -243,14 +242,13 @@ describe('桌面打包资源闭包', () => {
     });
   });
 
-  it('生产启动把内核/UI/模板/风格族/运行时厂商脚本从 resourcesPath 注入，而不是仓库路径', async () => {
+  it('生产启动把内核/UI/风格族/运行时厂商脚本从 resourcesPath 注入，而不是仓库路径', async () => {
     const sandbox = await mkdtemp(join(tmpdir(), 'psb-resource-closure-'));
     const resources = join(sandbox, 'resources');
     const project = join(sandbox, 'project');
     const bootRecord = join(sandbox, 'boot.json');
     await mkdir(join(resources, 'kernel'), { recursive: true });
     await mkdir(join(resources, 'ui'), { recursive: true });
-    await mkdir(join(resources, 'templates'), { recursive: true });
     await mkdir(join(resources, 'style-families'), { recursive: true });
     await mkdir(join(resources, 'runtime-vendors'), { recursive: true });
     await mkdir(project, { recursive: true });
@@ -266,7 +264,6 @@ describe('桌面打包资源闭包', () => {
         'writeFileSync(process.env.PSB_TEST_BOOT_RECORD, JSON.stringify({',
         '  argv: process.argv.slice(2),',
         '  env: {',
-        '    templates: process.env.PSB_BUILTIN_TEMPLATES,',
         '    families: process.env.PSB_PRODUCTION_STYLE_FAMILIES,',
         '    runtimeVendors: process.env.PSB_RUNTIME_VENDORS,',
         '    initCwd: process.env.INIT_CWD,',
@@ -298,7 +295,6 @@ describe('桌面打包资源闭包', () => {
         env: Record<string, string | undefined>;
       };
       expect(record.argv).toEqual(['--project', project, '--ui-dir', join(resources, 'ui')]);
-      expect(record.env.templates).toBe(join(resources, 'templates'));
       expect(record.env.families).toBe(join(resources, 'style-families'));
       expect(record.env.runtimeVendors).toBe(join(resources, 'runtime-vendors'));
       expect(record.env.initCwd).toBe(project);
@@ -317,9 +313,7 @@ describe('桌面打包资源闭包', () => {
   it('本地生产族可被发现，black-gold 保持 quarantined 且 0 板块/0 组合/0 字体', async () => {
     const familiesRoot = join(ROOT, 'apps', 'site-runtime', 'style-families');
     expect(await readStyleFamilyRoots(familiesRoot)).toEqual(
-      ['black-gold', 'folio-gallery', 'folio-paper', 'soft-minimal', 'swiss-editorial'].map((id) =>
-        join(familiesRoot, id),
-      ),
+      ['black-gold', 'soft-minimal', 'swiss-editorial'].map((id) => join(familiesRoot, id)),
     );
 
     const manifestPath = join(familiesRoot, 'black-gold', 'family.json');
