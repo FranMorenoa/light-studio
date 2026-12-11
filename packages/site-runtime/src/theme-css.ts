@@ -2,6 +2,7 @@ import type { SiteTheme } from '@psb/core-schema';
 import { buildThemeTokensCss, type FamilyManifest } from '@psb/templates';
 
 export const SITE_SURFACE_SEAM_CSS = `
+[data-psb-root],[data-psb-root] *,[data-psb-root] *::before,[data-psb-root] *::after{box-sizing:border-box;}
 section[data-tone='base']{background:var(--psb-bg);color:var(--psb-ink);}
 section[data-tone='alt']{background:var(--psb-bg-alt);color:var(--psb-ink);}
 section[data-tone='darkroom']{background:#0b0c0e;color:#f0eee6;}

@@ -447,3 +447,7 @@
   );
   mask-size: 16.6667% 100%;
 }
+.sm-blk .kcw33-stage.is-live > figure:nth-of-type(2) > figcaption {
+  visibility: hidden;
+  pointer-events: none;
+}

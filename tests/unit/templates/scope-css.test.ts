@@ -163,4 +163,23 @@ describe('scopeCss', () => {
       expect(result.diagnostics[0]?.params.reason).toBe('css-parse');
     }
   });
+
+  it('保留 :nth-of-type / :nth-child 等结构伪类参数，不误改写为非法选择器', () => {
+    const css = [
+      '.stage.is-live > figure:nth-of-type(2) { position: absolute; inset: 0; }',
+      '.grid > li:nth-child(2n+1) { opacity: 0.9; }',
+      '.row > div:not(.hidden) { display: block; }',
+      ':is(.alpha, .beta) > span:first-child { color: red; }',
+    ].join('\n');
+    const result = scopeCss(css, { blockId, instanceId, resource: 'style.css' });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.css).toContain(':nth-of-type(2)');
+    expect(result.value.css).toContain(':nth-child(2n+1)');
+    expect(result.value.css).not.toContain(':nth-of-type(2:where');
+    expect(result.value.css).not.toContain(':nth-child(2n+1:where');
+    expect(result.value.css).toContain(`:is(.alpha:where([data-psb-instance="${instanceId}"]),`);
+    expect(result.value.css).toContain(`:not(.hidden:where([data-psb-instance="${instanceId}"]))`);
+  });
 });

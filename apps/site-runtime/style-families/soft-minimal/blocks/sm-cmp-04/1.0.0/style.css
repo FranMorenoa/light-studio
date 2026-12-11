@@ -428,3 +428,7 @@
   );
   mask-image: none;
 }
+.sm-blk .kc04-stage.is-live > figure:nth-of-type(2) > figcaption {
+  visibility: hidden;
+  pointer-events: none;
+}

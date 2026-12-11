@@ -320,3 +320,7 @@
   clip-path: inset(0 0 calc((100 - var(--cmp-pos, 50)) * 1%) 0);
   mask-image: none;
 }
+.sm-blk .sm-cmp2-stack.is-live > figure:nth-of-type(2) > figcaption {
+  visibility: hidden;
+  pointer-events: none;
+}

@@ -256,67 +256,67 @@
     {
       "id": "sm-cmp-03",
       "version": "1.0.0",
-      "digest": "8d434d6ac6222d7112273f021621c415fd3fa2fe85d97fd3d640405b66ec17d2"
+      "digest": "40faf1744de7bffc4ac176a112a8a0da90453ef8e03823ce968ec5c147944096"
     },
     {
       "id": "sm-cmp-04",
       "version": "1.0.0",
-      "digest": "fe6466729dc836f8a40495a9f0fff95639a77021607e8bd52f8c1219575898b6"
+      "digest": "1e9dfe10f642233429cfe66d984b546944fb8c8594532438512b9710a75e4fe0"
     },
     {
       "id": "sm-cmp-05",
       "version": "1.0.0",
-      "digest": "ab3211aa398b25015ef68952dce48b8bdcbf9594888872fbde9707d38ceb3c48"
+      "digest": "4ca2a6a2d92f687fb84f7dd0abf6e41e2bcfd700cfe91baafa522b74dc608ec5"
     },
     {
       "id": "sm-cmp-paired",
       "version": "1.0.0",
-      "digest": "053b2aa8d8bd8058fa23616447e1af972dd70a24c2b01ba21b7cd5725bb0067a"
+      "digest": "9772caae17bb2624f2f67330a000b86afa925d0159ac10487b74d0d59d4a5ee7"
     },
     {
       "id": "sm-cmp-vertical-split",
       "version": "1.0.0",
-      "digest": "8ae1d92177e2eb033509c7114235208017e3b8a18d16924e575cc7996977c2c8"
+      "digest": "b82759f9317e717c08b2402d1430b1c85420145d15e25050fb6e48a1bf183e3f"
     },
     {
       "id": "sm-cmp-w3-01",
       "version": "1.0.0",
-      "digest": "b489543aca931bfb42b7b9e3fda5eff277c10faf69f2abf98f4dd435aa6e07e9"
+      "digest": "5e69725ae8a9604ffb76d89fc3be6b7f7deb0c721fbbd9647a46e3092ef5376f"
     },
     {
       "id": "sm-cmp-w3-02",
       "version": "1.0.0",
-      "digest": "a86d3222e5c5ff185a7bd4af0a5ca4c5de4c6fa035cbcb4a8e960bd177400b99"
+      "digest": "3ed8a773512fa034376512515aaf5051f8542b26e0813a11f819cbe39322debe"
     },
     {
       "id": "sm-cmp-w3-03",
       "version": "1.0.0",
-      "digest": "5d40207538b6165ce22e4d16c4d5313e216974ab2cfd361c34da7a9dac69d7ef"
+      "digest": "9b8ea9563bd1b7251d79160494d655573d9599db4457bd3486b2183dae0d201d"
     },
     {
       "id": "sm-cmp-w3-05",
       "version": "1.0.0",
-      "digest": "ef488632cd7df185df7e1b41b5cb3a1393bfdecb794c4a502388abeca9ba26e2"
+      "digest": "fbc1960b6bb8a626974544af76a8480181aec91f22b8e267099d88f216550df6"
     },
     {
       "id": "sm-cmp-w4-01",
       "version": "1.0.0",
-      "digest": "60e4793b6b1d22aae3aaeb0a6d1b0001891aa0f0871f718846e74d449cf6f8e6"
+      "digest": "6b8e976ad76dd2a181b1ad7a6271d1361a7ddf92d80c9b6270a369ec147a20cf"
     },
     {
       "id": "sm-cmp-w4-02",
       "version": "1.0.0",
-      "digest": "2b867a7ec89ad1038cde71dde3b62d340065daa665884342b83d4746af8996a9"
+      "digest": "cf307a8aff8406aa895d9eb8e663f735d8aa5f505484a504e4d6a0ae86325be1"
     },
     {
       "id": "sm-cmp-w4-03",
       "version": "1.0.0",
-      "digest": "606458a6cb0439137f5b13fda18b79dc5ff6802e2d79b4dd2fd9281e14d64d8d"
+      "digest": "c1a8e00f7caaafa87e27012b64f90e6c4512bb7446043bd67a3ccb3797549702"
     },
     {
       "id": "sm-cmp-w4-04",
       "version": "1.0.0",
-      "digest": "bf136c57c4e7831838adc66f9a21338feca1682d98fe2ad31d6e05c336d03dd4"
+      "digest": "3d167aaf3292ce6a26fca8dce27d701b6c3ca5c414683b2cd7749329f5544969"
     },
     {
       "id": "sm-cmp-w4-05",
@@ -771,7 +771,7 @@
     {
       "id": "sm-flat-28",
       "version": "1.0.0",
-      "digest": "0df9a44a0f9d30b02f6770f441c239eff59c65be1b08444ced5c6525d9d76000"
+      "digest": "e71ca90815b711b433a1bd6b544f75bff6f5a6f2049be20c8a321dbeb13e34dc"
     },
     {
       "id": "sm-flat-29",
@@ -1829,5 +1829,5 @@
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
   },
-  "digest": "b5dcf24b3bd021792e44b38d8c8adf5f818983468e4ba045b808ee24ed471710"
+  "digest": "ab625e791d6d3e0fd088ef3d30f5bcaf1bfa5a91811cd058dec5acb43acb0431"
 }

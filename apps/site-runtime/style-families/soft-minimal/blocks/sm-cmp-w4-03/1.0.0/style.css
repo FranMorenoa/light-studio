@@ -431,3 +431,7 @@
   mask-image: none;
   clip-path: circle(calc(var(--cmp-r, 26) * 1%) at var(--cmp-x, 50%) var(--cmp-y, 50%));
 }
+.sm-blk .kcw43-stage.is-live > figure:nth-of-type(2) > figcaption {
+  visibility: hidden;
+  pointer-events: none;
+}

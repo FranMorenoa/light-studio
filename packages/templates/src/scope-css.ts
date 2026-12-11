@@ -53,9 +53,19 @@ function rootToken(node: selectorParser.Node): boolean {
   );
 }
 
+const SELECTOR_LIST_PSEUDOS = new Set([
+  ':is',
+  ':where',
+  ':not',
+  ':has',
+  ':matches',
+  ':-webkit-any',
+  ':-moz-any',
+]);
+
 function rewriteSelectorTree(selector: selectorParser.Selector, instanceId: string): boolean {
   for (const node of [...selector.nodes]) {
-    if (node.type === 'pseudo') {
+    if (node.type === 'pseudo' && SELECTOR_LIST_PSEUDOS.has(node.value.toLowerCase())) {
       for (const nested of node.nodes ?? []) {
         if (!rewriteSelectorTree(nested, instanceId)) return false;
       }
