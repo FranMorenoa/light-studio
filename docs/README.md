@@ -17,14 +17,23 @@ status: living
 
 ## 规格（specs/）
 
+- [Build Output & Fingerprints (English Reference)](specs/build-output.en.md) —— dist/ structure, site-manifest.json fields, 5-scope canonical SHA-256 fingerprints, staleness detection, image derivation, publish-record.json, and PSB_WEB_ROOT (G-08)
 - [构建产物与指纹](specs/build-output.md) —— dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
+- [Tiered Check Rules (English Reference)](specs/checks.en.md) —— Four check levels (save/relation/source/publish), 12 rules (CHK-01 to CHK-12), Conclusion shape, read-only execution, and W16 block coverage (G-04)
 - [分级检查规则](specs/checks.md) —— 保存 / 关系 / 源码 / 发布四级检查的规则清单（G-04）；每条规则固定五栏并绑定 code、不变量与失效 scope
+- [Data Model (English Reference)](specs/data-model.en.md) —— Entities, fields, 12 invariants (I-01 to I-12), v2 block/composition model, Stage 4 bindings/theme, and 13 supported image MIMEs (G-01)
 - [数据模型](specs/data-model.md) —— 摄影建站工具的实体、字段、不变量与 open questions（G-01）
+- [Diagnostic Codes Table (English Reference)](specs/diagnostics.en.md) —— Authoritative 62 diagnostic codes across 12 segments, severity semantics, params contracts, target/evidence rules, and automated verification (G-03)
 - [诊断 code 表](specs/diagnostics.md) —— 诊断 code、severity、参数名与目标的唯一权威表（G-03）；规则只输出 code + params，任何面向用户的句子都在 packages/i18n
+- [Performance Budgets (English Reference)](specs/performance.en.md) —— G-12 measurable budgets for 50-image import (<=90s), single-image derivation (<=2s), peak RSS memory (<=1GB), and preview first paint (<=1.5s)
 - [性能预算](specs/performance.md) —— G-12 性能预算：导入 50 张图、单图派生、内存峰值、预览首屏四个可测上限，含基准机口径、超预算判定与反例
+- [User Project Layout Contract (English Reference)](specs/project-layout.en.md) —— On-disk layout of a user photography site project, Git tracking boundaries, .lock, .drafts/, .trash/, exports/, blocks/, and self-hosted runtime files (G-02)
 - [用户项目目录契约](specs/project-layout.md) —— 用户摄影项目目录的形状、字段落位、迁移与路径安全（G-02）
+- [Specifications Index (English Reference)](specs/README.en.md) —— Index of preparations G-01 to G-12, dependency order, field ownership, and closed open questions
 - [规格索引](specs/README.md) —— 准备物 G-01～G-12 的索引、依赖顺序、字段归属与已关闭的待确认项
+- [Skill CLI Commands Specification (English Reference)](specs/skill-commands.en.md) —— psb CLI surface (18 commands + session group), global flags, 7 exit codes (0-6), 9 errorKinds, stdout JSON envelope, and M09-R03 lock semantics (G-06)
 - [Skill 命令规范](specs/skill-commands.md) —— psb 命令面、参数校验、退出码、stdout 机器接口与 M09-R03 只读锁语义（G-06）
+- [Template & Block Resource Contract (English Reference)](specs/template-contract.en.md) —— Closed slots, design tokens, CSS/image/link prohibitions (TC-01..TC-08), non-destructive swap checks, renderer.mjs sandbox, and Render Contract v3/v4 (G-05)
 - [模板契约](specs/template-contract.md) —— 模板的身份、目录、插槽、令牌、图片与链接规则，以及换版式不丢内容的兼容性校验（G-05）
 
 ## 架构（architecture/）
@@ -457,4 +466,5 @@ status: living
 - [2026-12-11 · B2-A 瑞士编辑风（swiss-editorial）270 板块全量还原与验收（工作树手记）](records/2026-12-11-b2a-工作树手记.md) —— swiss-editorial 风格族 270 板块视觉与原生交互全面还原（196 份 script.mjs + 74 块纯静态、6 块 Three.js 离线按需加载）、540 张缩略图重截与跨树接线说明
 - [2026-12-11 · B2-B 柔弧极简（soft-minimal）327 板块全量视觉与交互还原（工作树手记）](records/2026-12-11-b2b-工作树手记.md) —— soft-minimal 风格族 317 既有板块视觉与原生交互全面修复 + 10 个照片即界面新板块扩充（共计 327 块 / 313 份 script.mjs）、654 张缩略图重截与全门禁实测结果
 - [2026-12-11 · B3 全端四语打通、代表性多变体、桌面打包闭包与真机总验收（工作树手记）](records/2026-12-11-b3-工作树手记.md) —— B3 四波交付（BCP-47 四语全仓与风格族脚本、19 套非默认变体与 ADR-0100、桌面端打包预览资源闭包与路径解耦、全门禁与双端 23 图实机验收）与已知待复核留痕
+- [2026-12-11 治理变更记录（B-OSS-1 开源协作双语规范与模板升级）](records/2026-12-11-治理变更.md) —— 依据 GOVERNANCE.md §8 补记主仓提交 5c21743d 对 CONTRIBUTING、CONTRIBUTING.zh-CN、CODE_OF_CONDUCT、SECURITY 与 Issue/PR 模板的治理变更五要素记录
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

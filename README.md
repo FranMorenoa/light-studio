@@ -1,85 +1,177 @@
-# 摄影建站工具（暂定名）
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-给有照片的人用的本地建站工具：在 Windows 上整理照片、写作品文字、检查一遍、生成一个真正能部署的摄影师网站。
+<p align="center">
+  <img src=".github/assets/banner.svg" alt="Photography Site Builder Banner" width="100%" />
+</p>
 
-不是云服务，不是模板商城。照片和文字始终是你自己目录里的文件，Git 是唯一的正式历史。
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-d4b275?style=flat-square" alt="License: AGPL-3.0" /></a>
+  <a href=".node-version"><img src="https://img.shields.io/badge/Node-24%20LTS-3c873a?style=flat-square" alt="Node 24 LTS" /></a>
+  <a href="package.json"><img src="https://img.shields.io/badge/pnpm-12-f69220?style=flat-square" alt="pnpm 12" /></a>
+  <a href="apps/site-runtime/style-families"><img src="https://img.shields.io/badge/Blocks-597%20%C2%B7%20616%20Variants-1f6feb?style=flat-square" alt="Blocks 597 · 616 Variants" /></a>
+  <a href="packages/i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20zh--TW%20%7C%20en%20%7C%20ja-6e7681?style=flat-square" alt="i18n zh-CN | zh-TW | en | ja" /></a>
+</p>
 
-## 它解决什么
+> **Provisional Name**: **Photography Site Builder** / **摄影建站工具（暂定名）** — final brand name, package names, and visual marks will be standardized prior to the formal public release.
 
-会拍照的学生摄影师通常有三件麻烦事：照片散在硬盘里没人整理；想做个作品网站，要么找现成 SaaS 被模板绑住，要么自己写代码；交给 AI 写站点的结果没人能维护。
+A **local-first, Git-backed, zero-dependency static portfolio builder** for photographers—manage photo originals on your own disk, compose editorial galleries visually in Studio or with an AI coding agent via the `psb` CLI, and export pure static websites you can host anywhere.
 
-这个工具把三件事压到同一条线上：
+---
 
-1. **录入**：本地界面里看图分组、写标题与说明，照片按内容指纹判重，重复导入不会产生第二份。
-2. **检查**：分级检查（保存时只查文字，发布前才查关系、源码、产物），每条结论绑定「检查时的状态」，源文件变了旧结论立即作废。
-3. **产出**：只生成你选中的页面与实际引用到的图片，产物是可静态托管的目录；换版式不丢文字与照片。
+## Why Photography Site Builder
 
-另附一套 Skill：让你自己的编码智能体（Codex / Claude 等）能在这个项目目录里按约定做事，而不是靠你反复贴 prompt。
+Photographers who want full control over their portfolio usually hit three walls: SaaS builders lock your photos and layout into monthly subscriptions, custom code is hard to maintain as series grow, and AI-generated one-off sites drift without structure or repeatable checks.
 
-## 应用、源码与站点目录
+Photography Site Builder keeps your content, history, and output on one verifiable pipeline:
 
-- **下载应用**：首发目标是在 Windows 应用中直接「新建站点」，不要求克隆源码、使用 GitHub 或预装 Git。一个应用可打开不同站点，每次编辑一个。这个目标尚待首发验收，不是当前安装包的可用性声明。
-- **已经克隆，想建一个站**：不用回头下载 EXE。这里是工具仓库，带应用源码、命令实现和站点 Skill 源文件；克隆不会创建个人网站。配置[源码工具链](docs/dev/toolchain.md)后，在仓库根装依赖并对**另一个空文件夹**运行源码命令：
+- **Local Photo Originals & Camera RAW Support**: Import JPEG, PNG, WebP, TIFF, Apple **HEIC/HEIF** (full pixel decode via `libheif-js`), and **8 camera RAW formats** (`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2` via fast embedded-preview extraction), deduplicated by SHA-256 content hash.
+- **Privacy by Default (EXIF GPS Stripping)**: `exifr` runs with `gps: false` and forces `location: null` during extraction, and derived WebP/AVIF output strips original EXIF metadata by default—GPS coordinates never enter public site artifacts.
+- **Zero-External-Network Static Output & Strict CSP**: Exports self-contained per-locale `dist/<locale>/` HTML/CSS/WebP/AVIF bundles with zero remote fonts, zero third-party trackers, and strict `script-src 'self'` CSP (zero `'unsafe-inline'`). Three.js (r170) is bundled offline and emitted **only** on pages with an active 3D block.
+- **Non-Destructive Editorial Layout & Custom Blocks**: Switch block variants, 40 site button kits, 32 heading lockups, 5-field site themes, and site-private custom blocks (`blocks/<id>/<version>/` with AST-guarded `script.mjs`) without losing works, copy, or URLs.
 
-  ```bash
-  pnpm install
-  pnpm psb init --root <空目录的绝对路径> --name <站点名>
-  ```
+> **Your Originals & `.tar.gz` Full-Project Backup**
+>
+> Original photos stay on your disk under `assets/originals/` (excluded from Git by default and **never** copied into public `dist/` exports). Your formal site history lives in `project.json`, `content/`, `blocks/`, `compositions/`, and `.git/`. To migrate a site between Desktop and a self-hosted server or archive everything safely, use full-project `.tar.gz` backup & 3-step chunked restore (`POST /api/backup/archive` and `/api/backup/restore/*`), which bundle `project.json`, `content/`, `assets/originals/`, `.git/`, and `blocks/` together.
 
-  这条命令的设计是第一次就写出 `schemaVersion: 2` 的板块项目，并建好独立 Git 历史、`content/`、`assets/` 与 `.agents/skills/`；之后让本地工作台或 AI 打开那个站点目录，不要把本仓根目录当站点。
+---
 
-  但**当前正式风格族尚未就绪**：仓库里唯一的 `black-gold` 仍是隔离（quarantined）状态，未通过现行准入。所以现在直接运行上面这条命令，会在创建任何文件之前以退出码 4 停止，并提示没有符合准入的风格族——这是准入闸门，不是安装故障。等正式风格族通过准入后，同一条命令即可直接新建带风格引用的站点；在那之前，不要用隔离族或临时引用凑出一个「建成」的结果。
-- **站点工作区**：单独存放站点配置、内容和照片目录、本地历史、供 AI 阅读的 Skill 与版本清单。界面和 AI 使用同一套文件；工具的可执行命令由安装版或源码环境提供，不复制整个建站工具进每个站点。
+## Current Style Families & Mainline Status
 
-同一工具版本下，两条初始化路线得到的站点格式、Skill 和 AI 操作规则相同。差别只在启动工具的方式；把 AI 指向实际站点目录即可，不需要打开工具源码。开发建站工具本身才看下方「怎么开发」。
+| Style Family | Status | Blocks & Variants | Official Compositions | Notes |
+| --- | --- | --- | --- | --- |
+| `swiss-editorial` | **Production** | **270 blocks** / **279 variants** (9 expanded `S1`–`S9`) | 6 official compositions | Crisp paper-white editorial grids, rules, and catalog layouts |
+| `soft-minimal` | **Production** | **327 blocks** / **337 variants** (10 expanded `M1`–`M10`) | 6 official compositions | Soft rounded gallery cards, generous whitespace, uncropped aspect preservation |
+| **Production Total** | **2 official families** | **597 official blocks · 616 variants** | **12 compositions · 5 site recipes + `blank`** | **40** button kits · **32** section heading styles · 4 locales (`zh-CN`, `zh-TW`, `en`, `ja`) |
+| `black-gold` | **Prototype Showcase (`待审定正式入库`)** | **172 blocks** / **19 categories** (4390 showcase prototype) | Pending formal onboarding | Initial `w14` draft retired; rebuilt as the `4390` darkroom curation prototype awaiting Owner review before production admission |
 
-首发边界见 [ADR-0082](docs/adr/0082-w16-first-release-entry-and-compat-retirement.md)，完成情况只看 [路线图](docs/ROADMAP.md#2-现在在哪)。
+- Official site starter recipes (**5 official recipes + `blank`**): `swiss-editorial-portfolio` (default), `soft-minimal-gallery`, `darkroom-narrative`, `swiss-exhibition-chronicle`, `soft-minimal-monograph`, plus `blank`.
+- Legacy `folio-paper`, `folio-gallery`, 9 `v1` static templates, `photography-portfolio`, and `v1 → v2` migration routes were formally retired per [`ADR-0101`](docs/adr/0101-retire-v1-templates-and-folio-families.md) (`D-302`); read-only `v1` project loading remains supported.
 
-## 仓库里有什么
+---
 
-```
-apps/studio/          本地工作台（Vite + React，跑在 127.0.0.1）
-apps/site-runtime/    站点运行时入口（Next.js App Router + static export）
-packages/             13 个包：schema、项目读写、图片处理、Git、校验、检查、合成、渲染、模板、令牌、UI、i18n、命令面
-docs/                 规格、决策、架构、开发与贡献文档
-```
+## Visual Showcase
 
-包边界有门禁：`packages/*` 不得 import `apps/*`，渲染内核不得 import 工作台，UI 包不得 import 业务包。
+### 1. Local Visual Workbench (`apps/studio`)
 
-## 怎么开发
+| Three-Pane Page Editor & Variant Inspector | Interactive Darkroom Block Live Preview |
+| --- | --- |
+| ![English Studio Workbench](.github/assets/studio-workbench-en.png) | ![Studio Live Block Preview Modal](.github/assets/studio-preview-modal.png) |
+| *Left: block library with variant count badges; center: live canvas; right: variant selector, thumbnail, parameters, and bindings.* | *Zero-write interactive block preview modal with dark/light tone and `1200` / `390` viewport toggles.* |
 
-源码使用和开发需要按 [工具链](docs/dev/toolchain.md) 配置 Node、pnpm 和本地 Git。安装依赖不等于创建站点。
+### 2. Production Static Exports (`swiss-editorial` & `soft-minimal`)
+
+| Swiss Editorial (`swiss-editorial`) | Soft Minimal (`soft-minimal`) |
+| --- | --- |
+| ![Swiss Editorial Export](.github/assets/style-swiss-editorial.png) | ![Soft Minimal Export](.github/assets/style-soft-minimal.png) |
+| *Paper-white editorial grid, catalog index, single-work plate, and collection switcher.* | *Soft rounded cards, generous whitespace, uncropped framing, and native `ja` locale output.* |
+
+### 3. Black Gold Prototype Showcase (`black-gold` · Pending Formal Admission)
+
+| Darkroom Curation Archive (`4390` Prototype) | Three.js 3D Perspective Corridor (`spatial-lab-07`) |
+| --- | --- |
+| ![Black Gold Prototype Showcase](.github/assets/style-black-gold-preview.png) | ![Black Gold Three.js 3D Corridor](.github/assets/style-black-gold-3d.png) |
+| *172 native blocks across 19 categories in the rebuilt `4390` prototype showcase (pending Owner approval for formal onboarding).* | *Warm Paper Bronze mode showcasing on-demand offline Three.js r170 3D corridor rendering.* |
+
+---
+
+## Three Ways to Get Started
+
+### Path 1: Windows Desktop App (`apps/desktop`)
+
+Run the local Electron shell wrapping the headless Node kernel and Web Studio UI (with bundled MinGit and offline Three.js runtime):
 
 ```bash
+corepack enable
 pnpm install
-pnpm check      # 类型 + lint + 格式 + 单测，提交前必须过
-pnpm docs:check # 文档门禁（CI 按 paths 触发）
-pnpm studio --project <站点目录> # 打开明确指定的站点，非工具仓库根
-pnpm test:e2e   # 端到端（另跑，不在 check 里）
+pnpm desktop
+# Or build a local Windows installer / win-unpacked bundle under apps/desktop/release/:
+pnpm package
 ```
 
-## 文档从哪读
+### Path 2: Self-Hosted Single-Admin Web Studio (`PSB_RUNTIME_MODE=server`)
 
-面向人与面向智能体是同一套文档，不维护两份：
+Deploy the exact same headless kernel + Studio UI (`/admin/` + `/api/*`) behind your own Nginx/Caddy HTTPS reverse proxy ([`ADR-0097`](docs/adr/0097-self-hosted-single-admin-mode.md)):
 
-| 想做什么 | 读哪里 |
-| --- | --- |
-| 让 AI 接手这个仓库 | `AGENTS.md`（唯一入口，含三步读取顺序与红线） |
-| 看现在到哪一步、下一步做什么 | `docs/ROADMAP.md`（进度唯一权威） |
-| 看已经定下的产品与技术判断 | `docs/ARCHITECTURE.md` |
-| 看数据模型、目录契约、产物契约等现行规格 | `docs/specs/README.md` |
-| 看某个决定为什么这么定 | `docs/adr/` |
-| 看架构、包边界、运行时 | `docs/architecture/` |
-| 看环境、测试、发布流程 | `docs/dev/` |
-| 想贡献代码或文档 | `CONTRIBUTING.md` |
+- **Empty-directory cold-start wizard**: Boot pointing at an empty workspace with `PSB_RUNTIME_MODE=server` and `PSB_SETUP_CODE`, set your admin password via the browser wizard, and choose a starter recipe or restore an archive.
+- **3-step chunked `.tar.gz` backup & restore**: Export complete `.tar.gz` site archives or restore in 4 MiB chunks with streaming verification and automatic derived-image rebuilding.
+- **Atomic publishing via `PSB_WEB_ROOT`**: Publishes verified static builds to `PSB_WEB_ROOT/releases/<publishId>/` and atomically swaps `PSB_WEB_ROOT/current`, retaining the latest `K = 3` releases for instant rollback.
 
-## 协议与贡献
+### Path 3: Source CLI + AI Collaboration (`psb` + `.agents/skills/`)
 
-代码以 **AGPL-3.0** 发布。外部贡献需要签 CLA（见 `GOVERNANCE.md`），目的是保留将来做商业双许可的可能，不影响你使用与修改。
+Initialize an empty external folder (never use the tool repository root as a site workspace) and collaborate with any AI coding assistant:
 
-- 贡献流程与代码风格：`CONTRIBUTING.md`、`docs/contributing/`
-- 决策方式与角色：`GOVERNANCE.md`
-- 行为准则：`CODE_OF_CONDUCT.md`
-- 安全问题：`SECURITY.md`（走私密渠道，不要开公开 issue）
+```bash
+corepack enable
+pnpm install
 
-产品名、图标与品牌资产尚未定稿，首版前统一处理。
+# Initialize a new blank v2 site (or pass --site-template swiss-editorial-portfolio):
+pnpm psb init --root /absolute/path/to/my-site --name "My Portfolio"
+# Optional: import photos at initialization (JPEG/PNG/WebP/TIFF/HEIC/8 RAW):
+pnpm psb init --root /absolute/path/to/my-site --name "My Portfolio" --assets /path/to/photos
+
+# Open that site in Web Studio:
+pnpm studio --project /absolute/path/to/my-site
+```
+
+- `psb init` installs **17 photographer site-building skills** into `<site>/.agents/skills/` (`psb-site` entry rules + 16 task cards, in both `SKILL.md` and `SKILL.en.md`), so AI assistants work through structured `psb` JSON commands and advisory `.lock` sessions.
+- Add bespoke sections under `<site>/blocks/<block-id>/<version>/` following [`.agents/skills/psb-custom-block/SKILL.en.md`](.agents/skills/psb-custom-block/SKILL.en.md) with CSS AST scoping and AST-guarded `script.mjs`.
+
+---
+
+## Monorepo Architecture & Package Boundaries
+
+```text
+apps/
+  desktop/          # Windows Electron shell (local kernel + Studio UI + MinGit)
+  studio/           # Web Studio server & React UI (Desktop + PSB_RUNTIME_MODE=server)
+  site-runtime/     # Static runtime, offline Three.js r170, and style-families/ (597 official blocks)
+packages/           # 13 pure-ESM workspace packages:
+  core-schema       # L0: Zod schemas, primitives, 62 diagnostic shapes (zod-only runtime dep)
+  ui-tokens         # L0: CSS design tokens & breakpoint constants
+  i18n              # L0+: 4-locale dictionaries (zh-CN, zh-TW, en, ja) & BCP-47 fallback
+  media             # L1: sharp derivation, libheif-js HEIC decode, 8 RAW extractors, EXIF (gps: false)
+  project-io        # L2: v2/v1-readonly project IO, atomic write, .lock, .trash, canonicalJson
+  git-service       # L2: Serialized Git commits & repository guards
+  templates         # L3: Style-family/block/custom-block loaders, CSS/AST script guards, theme catalog
+  checks            # L4: 12 pure-function rules (CHK-01..CHK-12)
+  validation        # L5: Snapshot orchestration & tiered check runner
+  compose           # L6: Closure computation, binding resolution, 5-scope digests, site manifest
+  site-runtime      # L7: SSR block HTML renderer, strict CSP & externalized CSS/JS assembly
+  skill-cli         # L8: Headless `psb` CLI (18 business commands + `session` group)
+  ui-kit            # L9: Base UI + TanStack studio components (consumes ui-tokens only)
+```
+
+Boundary gates run automatically on every `pnpm check`: `packages/*` never import `apps/*`; `site-runtime` never imports `studio`; `ui-kit`/`ui-tokens` never import domain packages; `core-schema` has zero runtime dependencies beyond `zod`.
+
+---
+
+## Documentation Map
+
+| Area | English | Simplified Chinese |
+| --- | --- | --- |
+| Project Overview | [README.md](README.md) | [README.zh-CN.md](README.zh-CN.md) |
+| Contributing Guide | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md) |
+| Specs Index (`G-01`–`G-12`) | [docs/specs/README.en.md](docs/specs/README.en.md) | [docs/specs/README.md](docs/specs/README.md) |
+| Data Model (`G-01`) | [docs/specs/data-model.en.md](docs/specs/data-model.en.md) | [docs/specs/data-model.md](docs/specs/data-model.md) |
+| Project Layout (`G-02`) | [docs/specs/project-layout.en.md](docs/specs/project-layout.en.md) | [docs/specs/project-layout.md](docs/specs/project-layout.md) |
+| Build Output & Fingerprints (`G-08`) | [docs/specs/build-output.en.md](docs/specs/build-output.en.md) | [docs/specs/build-output.md](docs/specs/build-output.md) |
+| Diagnostic Codes (`G-03`) | [docs/specs/diagnostics.en.md](docs/specs/diagnostics.en.md) | [docs/specs/diagnostics.md](docs/specs/diagnostics.md) |
+| Check Rules (`G-04`) | [docs/specs/checks.en.md](docs/specs/checks.en.md) | [docs/specs/checks.md](docs/specs/checks.md) |
+| Template & Block Contract (`G-05`) | [docs/specs/template-contract.en.md](docs/specs/template-contract.en.md) | [docs/specs/template-contract.md](docs/specs/template-contract.md) |
+| Skill CLI Commands (`G-06`) | [docs/specs/skill-commands.en.md](docs/specs/skill-commands.en.md) | [docs/specs/skill-commands.md](docs/specs/skill-commands.md) |
+| Performance Budgets (`G-12`) | [docs/specs/performance.en.md](docs/specs/performance.en.md) | [docs/specs/performance.md](docs/specs/performance.md) |
+| Site-Building Skills (17 cards) | [psb-site](.agents/skills/psb-site/SKILL.en.md) · [psb-custom-block](.agents/skills/psb-custom-block/SKILL.en.md) · [psb-audit](.agents/skills/psb-audit/SKILL.en.md) | [psb-site](.agents/skills/psb-site/SKILL.md) · [psb-custom-block](.agents/skills/psb-custom-block/SKILL.md) · [psb-audit](.agents/skills/psb-audit/SKILL.md) |
+| Architecture & Package Matrix (`G-07`) | — | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/architecture/packages.md](docs/architecture/packages.md) · [docs/architecture/studio-http.md](docs/architecture/studio-http.md) |
+| Toolchain, Testing & Roadmap | — | [docs/dev/toolchain.md](docs/dev/toolchain.md) · [docs/dev/testing.md](docs/dev/testing.md) · [docs/ROADMAP.md](docs/ROADMAP.md) |
+| Governance, Security & Conduct | [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | [GOVERNANCE.md](GOVERNANCE.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+
+> **Full list of 17 photographer site-building skills** (`.agents/skills/`):
+> `psb-site` ([EN](.agents/skills/psb-site/SKILL.en.md) / [中文](.agents/skills/psb-site/SKILL.md)) · `psb-plan` ([EN](.agents/skills/psb-plan/SKILL.en.md) / [中文](.agents/skills/psb-plan/SKILL.md)) · `psb-curate` ([EN](.agents/skills/psb-curate/SKILL.en.md) / [中文](.agents/skills/psb-curate/SKILL.md)) · `psb-new` ([EN](.agents/skills/psb-new/SKILL.en.md) / [中文](.agents/skills/psb-new/SKILL.md)) · `psb-organize` ([EN](.agents/skills/psb-organize/SKILL.en.md) / [中文](.agents/skills/psb-organize/SKILL.md)) · `psb-compose` ([EN](.agents/skills/psb-compose/SKILL.en.md) / [中文](.agents/skills/psb-compose/SKILL.md)) · `psb-copy` ([EN](.agents/skills/psb-copy/SKILL.en.md) / [中文](.agents/skills/psb-copy/SKILL.md)) · `psb-home` ([EN](.agents/skills/psb-home/SKILL.en.md) / [中文](.agents/skills/psb-home/SKILL.md)) · `psb-detail` ([EN](.agents/skills/psb-detail/SKILL.en.md) / [中文](.agents/skills/psb-detail/SKILL.md)) · `psb-mobile` ([EN](.agents/skills/psb-mobile/SKILL.en.md) / [中文](.agents/skills/psb-mobile/SKILL.md)) · `psb-skin` ([EN](.agents/skills/psb-skin/SKILL.en.md) / [中文](.agents/skills/psb-skin/SKILL.md)) · `psb-custom-block` ([EN](.agents/skills/psb-custom-block/SKILL.en.md) / [中文](.agents/skills/psb-custom-block/SKILL.md)) · `psb-protect` ([EN](.agents/skills/psb-protect/SKILL.en.md) / [中文](.agents/skills/psb-protect/SKILL.md)) · `psb-frame` ([EN](.agents/skills/psb-frame/SKILL.en.md) / [中文](.agents/skills/psb-frame/SKILL.md)) · `psb-audit` ([EN](.agents/skills/psb-audit/SKILL.en.md) / [中文](.agents/skills/psb-audit/SKILL.md)) · `psb-fix` ([EN](.agents/skills/psb-fix/SKILL.en.md) / [中文](.agents/skills/psb-fix/SKILL.md)) · `psb-publish` ([EN](.agents/skills/psb-publish/SKILL.en.md) / [中文](.agents/skills/psb-publish/SKILL.md))
+
+---
+
+## Contributing, License & Governance
+
+- **License**: **AGPL-3.0** (see [LICENSE](LICENSE) and `D-016`). Any modified version distributed or operated as a network service must remain licensed under AGPL-3.0.
+- **Lightweight CLA**: External contributions are subject to the lightweight Contributor License Agreement in [GOVERNANCE.md](GOVERNANCE.md) §3 (confirmed via checkbox in [.github/pull_request_template.md](.github/pull_request_template.md) on your first PR; preserves dual-licensing flexibility without transferring copyright).
+- **Workflow & Security**: See [CONTRIBUTING.md](CONTRIBUTING.md) for contributor setup and gates (`pnpm check`, `pnpm docs:check`, `pnpm docs:bilingual:check`), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards, and [SECURITY.md](SECURITY.md) for private vulnerability reporting.
