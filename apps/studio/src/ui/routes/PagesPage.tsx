@@ -23,7 +23,15 @@ import {
 import type { WorkbenchTableColumn } from '@psb/ui-kit';
 
 import { neighborIdAfterDelete } from '../app/focus-after-delete.js';
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../app/messages.js';
+import {
+  errorKindLabels,
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../app/messages.js';
 import { pageCreateTargetHash, pageEditorHash } from '../app/router.js';
 import {
   localizedIntroText,
@@ -83,92 +91,224 @@ export interface PagesPageProps {
   readonly onSaved?: () => void;
 }
 
-function workbenchText() {
-  const isEn = uiLanguage() === 'en';
-  return isEn
-    ? {
-        viewSwitchLabel: 'Pages arrangement view',
-        viewTree: 'Edit view',
-        viewBoard: 'Flow whiteboard',
-        editPageCta: 'Edit page',
-        homeHighlight: 'Home',
-        healthOk: 'All pages reachable',
-        healthOrphan: '{count} page(s) unreachable',
-        navSectionTitle: 'Top navigation (controls site header)',
-        innerSectionTitle: 'Inner pages (reached via cards or links)',
-        detailPresetTitle: 'Work detail layout',
-        detailPresetSub: 'Shared across all galleries · Not in top menu',
-        detailPresetAction: 'Edit layout',
-        pageCountUnit: '{count} page(s)',
-        putInNav: 'Add to top menu',
-        removeFromNav: 'Move to inner pages',
-        moveUpNav: 'Move up in menu',
-        moveDownNav: 'Move down in menu',
-        orphanBadge: 'No entry',
-        linkedFrom: 'From {title}',
-        outgoingHeading: 'Outgoing links from this page',
-        outgoingEmpty: 'No outgoing page or work links yet.',
-        incomingHeading: 'Incoming entry sources',
-        incomingEmpty: 'No incoming link yet — add an entry or put in top menu.',
-        quickStructureHeading: 'Quick structure & address',
-        tidyBoard: 'Tidy layout',
-        boardHubTitle: 'Site Top Navigation (Main Entry)',
-        boardOrphanHint: 'No entry yet — add to top menu or link from another page',
-        targetTypeLabels: {
-          page: 'Page',
-          work: 'Work',
-          'block-anchor': 'Section',
-          external: 'External',
-        },
-        navigationFailed: 'Failed to update navigation',
-        structureFailed: 'Failed to update page structure',
-        addressFailed: 'Failed to update page address',
-        structureSaved: 'Page position updated',
-        addressSaved: 'Address saved',
-        allPagesTableHeading: 'All pages',
-      }
-    : {
-        viewSwitchLabel: '页面编排视图',
-        viewTree: '编辑视图',
-        viewBoard: '动线白板',
-        editPageCta: '编辑页面',
-        homeHighlight: '首页置顶',
-        healthOk: '全站入口通畅',
-        healthOrphan: '{count} 页暂无入口',
-        navSectionTitle: '顶部菜单（决定网站顶栏）',
-        innerSectionTitle: '独立内页（靠卡片或按钮进入）',
-        detailPresetTitle: '作品详情页样式',
-        detailPresetSub: '全站画廊共用 · 不占顶部菜单',
-        detailPresetAction: '编辑版式',
-        pageCountUnit: '{count} 页',
-        putInNav: '放入顶部菜单',
-        removeFromNav: '移出顶部菜单',
-        moveUpNav: '上移',
-        moveDownNav: '下移',
-        orphanBadge: '暂无入口',
-        linkedFrom: '← {title}',
-        outgoingHeading: '本页出口跳转',
-        outgoingEmpty: '本页暂无向外跳转的按钮或卡片链接。',
-        incomingHeading: '本页入口来源',
-        incomingEmpty: '暂无其他页面或顶部菜单指向此页，访客可能无法直接进入。',
-        quickStructureHeading: '层级与网址快编',
-        tidyBoard: '一键整齐排布',
-        boardHubTitle: '网站顶部导航栏（总入口）',
-        boardOrphanHint: '暂无入口 · 可放入顶栏或由其他页连入',
-        targetTypeLabels: {
-          page: '页面',
-          work: '作品',
-          'block-anchor': '锚点',
-          external: '外链',
-        },
-        navigationFailed: '调整顶部菜单失败',
-        structureFailed: '调整页面位置失败',
-        addressFailed: '保存页面地址失败',
-        structureSaved: '页面位置已更新',
-        addressSaved: '地址已保存',
-        allPagesTableHeading: '全部页面清单',
-      };
+interface WorkbenchText {
+  readonly viewSwitchLabel: string;
+  readonly viewTree: string;
+  readonly viewBoard: string;
+  readonly editPageCta: string;
+  readonly homeHighlight: string;
+  readonly healthOk: string;
+  readonly healthOrphan: string;
+  readonly navSectionTitle: string;
+  readonly innerSectionTitle: string;
+  readonly detailPresetTitle: string;
+  readonly detailPresetSub: string;
+  readonly detailPresetAction: string;
+  readonly pageCountUnit: string;
+  readonly putInNav: string;
+  readonly removeFromNav: string;
+  readonly moveUpNav: string;
+  readonly moveDownNav: string;
+  readonly orphanBadge: string;
+  readonly linkedFrom: string;
+  readonly outgoingHeading: string;
+  readonly outgoingEmpty: string;
+  readonly incomingHeading: string;
+  readonly incomingEmpty: string;
+  readonly quickStructureHeading: string;
+  readonly tidyBoard: string;
+  readonly boardHubTitle: string;
+  readonly boardOrphanHint: string;
+  readonly targetTypeLabels: {
+    readonly page: string;
+    readonly work: string;
+    readonly 'block-anchor': string;
+    readonly external: string;
+  };
+  readonly navigationFailed: string;
+  readonly structureFailed: string;
+  readonly addressFailed: string;
+  readonly structureSaved: string;
+  readonly addressSaved: string;
+  readonly allPagesTableHeading: string;
+  readonly incompatibleEntry: string;
+  readonly semicolon: string;
 }
+
+const WORKBENCH_TEXT: Readonly<Record<Locale, WorkbenchText>> = {
+  'zh-CN': {
+    viewSwitchLabel: '页面编排视图',
+    viewTree: '编辑视图',
+    viewBoard: '动线白板',
+    editPageCta: '编辑页面',
+    homeHighlight: '首页置顶',
+    healthOk: '全站入口通畅',
+    healthOrphan: '{count} 页暂无入口',
+    navSectionTitle: '顶部菜单（决定网站顶栏）',
+    innerSectionTitle: '独立内页（靠卡片或按钮进入）',
+    detailPresetTitle: '作品详情页样式',
+    detailPresetSub: '全站画廊共用 · 不占顶部菜单',
+    detailPresetAction: '编辑版式',
+    pageCountUnit: '{count} 页',
+    putInNav: '放入顶部菜单',
+    removeFromNav: '移出顶部菜单',
+    moveUpNav: '上移',
+    moveDownNav: '下移',
+    orphanBadge: '暂无入口',
+    linkedFrom: '← {title}',
+    outgoingHeading: '本页出口跳转',
+    outgoingEmpty: '本页暂无向外跳转的按钮或卡片链接。',
+    incomingHeading: '本页入口来源',
+    incomingEmpty: '暂无其他页面或顶部菜单指向此页，访客可能无法直接进入。',
+    quickStructureHeading: '层级与网址快编',
+    tidyBoard: '一键整齐排布',
+    boardHubTitle: '网站顶部导航栏（总入口）',
+    boardOrphanHint: '暂无入口 · 可放入顶栏或由其他页连入',
+    targetTypeLabels: {
+      page: '页面',
+      work: '作品',
+      'block-anchor': '锚点',
+      external: '外链',
+    },
+    navigationFailed: '调整顶部菜单失败',
+    structureFailed: '调整页面位置失败',
+    addressFailed: '保存页面地址失败',
+    structureSaved: '页面位置已更新',
+    addressSaved: '地址已保存',
+    allPagesTableHeading: '全部页面清单',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+  },
+  'zh-TW': {
+    viewSwitchLabel: '頁面編排檢視',
+    viewTree: '編輯檢視',
+    viewBoard: '動線白板',
+    editPageCta: '編輯頁面',
+    homeHighlight: '首頁置頂',
+    healthOk: '全站入口暢通',
+    healthOrphan: '{count} 頁暫無入口',
+    navSectionTitle: '頂部選單（決定網站頂欄）',
+    innerSectionTitle: '獨立內頁（靠卡片或按鈕進入）',
+    detailPresetTitle: '作品詳情頁樣式',
+    detailPresetSub: '全站畫廊共用 · 不佔頂部選單',
+    detailPresetAction: '編輯版式',
+    pageCountUnit: '{count} 頁',
+    putInNav: '放入頂部選單',
+    removeFromNav: '移出頂部選單',
+    moveUpNav: '上移',
+    moveDownNav: '下移',
+    orphanBadge: '暫無入口',
+    linkedFrom: '← {title}',
+    outgoingHeading: '本頁出口跳轉',
+    outgoingEmpty: '本頁暫無向外跳轉的按鈕或卡片連結。',
+    incomingHeading: '本頁入口來源',
+    incomingEmpty: '暫無其他頁面或頂部選單指向此頁，訪客可能無法直接進入。',
+    quickStructureHeading: '層級與網址快編',
+    tidyBoard: '一鍵整齊排布',
+    boardHubTitle: '網站頂部導覽欄（總入口）',
+    boardOrphanHint: '暫無入口 · 可放入頂欄或由其他頁連入',
+    targetTypeLabels: {
+      page: '頁面',
+      work: '作品',
+      'block-anchor': '錨點',
+      external: '外連',
+    },
+    navigationFailed: '調整頂部選單失敗',
+    structureFailed: '調整頁面位置失敗',
+    addressFailed: '儲存頁面網址失敗',
+    structureSaved: '頁面位置已更新',
+    addressSaved: '網址已儲存',
+    allPagesTableHeading: '全部頁面清單',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+  },
+  en: {
+    viewSwitchLabel: 'Pages arrangement view',
+    viewTree: 'Edit view',
+    viewBoard: 'Flow whiteboard',
+    editPageCta: 'Edit page',
+    homeHighlight: 'Home',
+    healthOk: 'All pages reachable',
+    healthOrphan: '{count} page(s) unreachable',
+    navSectionTitle: 'Top navigation (controls site header)',
+    innerSectionTitle: 'Inner pages (reached via cards or links)',
+    detailPresetTitle: 'Work detail layout',
+    detailPresetSub: 'Shared across all galleries · Not in top menu',
+    detailPresetAction: 'Edit layout',
+    pageCountUnit: '{count} page(s)',
+    putInNav: 'Add to top menu',
+    removeFromNav: 'Move to inner pages',
+    moveUpNav: 'Move up in menu',
+    moveDownNav: 'Move down in menu',
+    orphanBadge: 'No entry',
+    linkedFrom: 'From {title}',
+    outgoingHeading: 'Outgoing links from this page',
+    outgoingEmpty: 'No outgoing page or work links yet.',
+    incomingHeading: 'Incoming entry sources',
+    incomingEmpty: 'No incoming link yet — add an entry or put in top menu.',
+    quickStructureHeading: 'Quick structure & address',
+    tidyBoard: 'Tidy layout',
+    boardHubTitle: 'Site Top Navigation (Main Entry)',
+    boardOrphanHint: 'No entry yet — add to top menu or link from another page',
+    targetTypeLabels: {
+      page: 'Page',
+      work: 'Work',
+      'block-anchor': 'Section',
+      external: 'External',
+    },
+    navigationFailed: 'Failed to update navigation',
+    structureFailed: 'Failed to update page structure',
+    addressFailed: 'Failed to update page address',
+    structureSaved: 'Page position updated',
+    addressSaved: 'Address saved',
+    allPagesTableHeading: 'All pages',
+    incompatibleEntry: '"{title}": {blocks}',
+    semicolon: '; ',
+  },
+  ja: {
+    viewSwitchLabel: 'ページ構成ビュー',
+    viewTree: '編集ビュー',
+    viewBoard: 'フローボード',
+    editPageCta: 'ページを編集',
+    homeHighlight: 'ホーム',
+    healthOk: '全ページ到達可能',
+    healthOrphan: '{count} ページに入口なし',
+    navSectionTitle: 'トップメニュー（サイトヘッダーに表示）',
+    innerSectionTitle: '独立ページ（カードやリンクから遷移）',
+    detailPresetTitle: '作品詳細レイアウト',
+    detailPresetSub: '全ギャラリー共通 · トップメニュー非表示',
+    detailPresetAction: 'レイアウトを編集',
+    pageCountUnit: '{count} ページ',
+    putInNav: 'トップメニューに追加',
+    removeFromNav: 'トップメニューから外す',
+    moveUpNav: '上へ移動',
+    moveDownNav: '下へ移動',
+    orphanBadge: '入口なし',
+    linkedFrom: '← {title}',
+    outgoingHeading: 'このページからのリンク先',
+    outgoingEmpty: '他ページや作品へのリンクはまだありません。',
+    incomingHeading: 'このページへの入口',
+    incomingEmpty: '他ページやトップメニューからのリンクがまだありません。',
+    quickStructureHeading: '階層と URL のクイック編集',
+    tidyBoard: '整列',
+    boardHubTitle: 'サイトトップナビゲーション（メイン入口）',
+    boardOrphanHint: '入口なし · トップナビに追加するか他ページからリンクしてください',
+    targetTypeLabels: {
+      page: 'ページ',
+      work: '作品',
+      'block-anchor': 'アンカー',
+      external: '外部リンク',
+    },
+    navigationFailed: 'トップメニューの更新に失敗しました',
+    structureFailed: 'ページ配置の更新に失敗しました',
+    addressFailed: 'ページ URL の保存に失敗しました',
+    structureSaved: 'ページ配置を更新しました',
+    addressSaved: 'URL を保存しました',
+    allPagesTableHeading: '全ページ一覧',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+  },
+};
 
 function columns(): readonly WorkbenchTableColumn[] {
   return [
@@ -197,9 +337,10 @@ export function filterBoardOutgoingEdges(
 }
 
 export function PagesPage(props: PagesPageProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.pages;
-  const wb = workbenchText();
-  const bt = boardText();
+  const wb = pickText(WORKBENCH_TEXT, lang);
+  const bt = boardText(lang);
   const sortedPages = useMemo(() => sortPagesForWorkbench(props.pages), [props.pages]);
 
   const [viewMode, setViewMode] = useState<'tree' | 'board'>(props.initialView ?? 'tree');
@@ -668,6 +809,7 @@ export function PagesPage(props: PagesPageProps): ReactElement {
       left={treeTopbarLeft}
       fallback={
         <PageHeader
+          breadcrumbLabel={messages.app.breadcrumbLabel}
           title={messages.nav.pages}
           description={interpolate(text.total, { count: sortedPages.length })}
           actions={
@@ -756,17 +898,21 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     setHomeId === null ? null : sortedPages.find((page) => page.id === setHomeId);
 
   const childTitles = (f: { readonly children?: readonly string[] }): string =>
-    (f.children ?? [])
-      .map((id) => sortedPages.find((page) => page.id === id)?.title ?? id)
-      .join('、');
+    formatLocaleList(
+      (f.children ?? []).map((id) => sortedPages.find((page) => page.id === id)?.title ?? id),
+      lang,
+    );
 
   const incompatibleDetails = (f: ActionFailure): string =>
     (f.incompatible ?? [])
       .map((entry) => {
         const title = sortedPages.find((page) => page.id === entry.pageId)?.title ?? entry.pageId;
-        return `「${title}」：${entry.blocks.join('、')}`;
+        return interpolate(wb.incompatibleEntry, {
+          title,
+          blocks: formatLocaleList(entry.blocks, lang),
+        });
       })
-      .join('；');
+      .join(wb.semicolon);
 
   const deleteFailureText = (f: DeleteFailure): string => {
     if (f.reason === 'home-protected') return text.deleteBlockedHome;
@@ -798,15 +944,15 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     const oldHomeGiveLocales = entryLocales.filter((locale) => homeIndexLocales.includes(locale));
     let message = interpolate(text.setHomeConfirmTarget, {
       title: target.title,
-      locales: entryLocales.join('、'),
+      locales: formatLocaleList(entryLocales, lang),
     });
     if (newPublishedLocales.length > 0) {
-      message += ` ${interpolate(text.setHomeConfirmNew, { locales: newPublishedLocales.join('、') })}`;
+      message += ` ${interpolate(text.setHomeConfirmNew, { locales: formatLocaleList(newPublishedLocales, lang) })}`;
     }
     if (currentHome !== undefined) {
       message += ` ${interpolate(text.setHomeConfirmOld, {
         homeTitle: currentHome.title,
-        locales: oldHomeGiveLocales.join('、'),
+        locales: formatLocaleList(oldHomeGiveLocales, lang),
       })}`;
     }
     return message;
@@ -851,7 +997,9 @@ export function PagesPage(props: PagesPageProps): ReactElement {
     <div className="psb-editor-page" data-psb="pages-page" ref={rootRef} tabIndex={-1}>
       {header}
       {pagesReadOnly ? (
-        <ReadOnlyBanner reason={`${bt.readOnlyBannerTitle}：${bt.readOnlyBannerDetail}`} />
+        <ReadOnlyBanner
+          reason={`${bt.readOnlyBannerTitle}${messages.app.colon}${bt.readOnlyBannerDetail}`}
+        />
       ) : null}
       {sortedPages.length === 0 ? (
         <EmptyState

@@ -9,7 +9,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import {
+  errorKindLabels,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+} from '../../app/messages.js';
 import type { StudioLang } from '../../app/messages.js';
 import { mediaRouteHash, routeToHash, workEditorHash } from '../../app/router.js';
 import type { StudioClient } from '../../data/client.js';
@@ -159,6 +165,52 @@ const EXTRA_TEXT: Readonly<Record<StudioLang, LibraryExtraText>> = {
     noMatchDesc: '试试清空搜索词，或把两个筛选下拉框改回“全部”。',
     clearFilters: '重置筛选',
   },
+  'zh-TW': {
+    worksTab: '作品',
+    libraryTab: '素材庫',
+    usageFilterLabel: '依引用狀態篩選',
+    usageAll: '全部狀態',
+    usageUsed: '已被引用',
+    usageUnused: '未被引用',
+    kindFilterLabel: '依媒體類型篩選',
+    kindAll: '全部類型',
+    kindPhoto: '照片',
+    kindVideo: '影片',
+    batchCreateSeries: '多選建組照',
+    batchExit: '取消多選',
+    batchSelectedCount: '已選 {count} 張',
+    createSingle: '建單作',
+    creatingSingle: '正在建作品…',
+    editSingle: '編輯單圖作品',
+    assignCollection: '加入合集',
+    pickerTitle: '把選中的照片加入合集',
+    pickerEmpty: '還沒有合集，請先前往「合集」建立一個。',
+    pickerConfirm: '加入所選合集',
+    pickerAssigning: '正在加入…',
+    pickerDone: '已將 {count} 件單圖作品加入「{name}」。',
+    pickerFailed: '加入合集失敗',
+    pickerHint: '會為所選 {count} 張照片自動符合或建立單圖作品並加入合集。',
+    pickerCollectionCount: '{count} 件作品',
+    paramsHeading: '拍攝參數',
+    paramSourceExif: '相機紀錄',
+    paramSourceManual: '手動補充',
+    tagUsedSingle: '單圖',
+    tagUsedSeries: '組照 · {count}',
+    tagUnused: '未入作',
+    videoBadge: '▶ 影片',
+    coverBadge: '封面',
+    setAsCover: '設為組照封面',
+    rawDeleteNote: '原始照片檔案請在專案資料夾內管理，這裡僅支援移出展出作品。',
+    deleteUnusedBtn: '刪除未引用照片',
+    lightboxAria: '照片大圖預覽',
+    lightboxPrev: '上一張',
+    lightboxNext: '下一張',
+    selectPhoto: '選中這張照片',
+    unselectPhoto: '取消選中',
+    noMatchTitle: '沒有符合篩選的照片',
+    noMatchDesc: '試試清空搜尋詞，或把兩個篩選下拉選單改回「全部」。',
+    clearFilters: '重設篩選',
+  },
   en: {
     worksTab: 'Works',
     libraryTab: 'Library',
@@ -205,6 +257,53 @@ const EXTRA_TEXT: Readonly<Record<StudioLang, LibraryExtraText>> = {
     noMatchTitle: 'No matching photos',
     noMatchDesc: 'Clear your search or reset both dropdown filters.',
     clearFilters: 'Reset filters',
+  },
+  ja: {
+    worksTab: '作品',
+    libraryTab: 'ライブラリー',
+    usageFilterLabel: '参照状態で絞り込み',
+    usageAll: 'すべての状態',
+    usageUsed: '参照中',
+    usageUnused: '未参照',
+    kindFilterLabel: 'メディア種類で絞り込み',
+    kindAll: 'すべての形式',
+    kindPhoto: '写真',
+    kindVideo: '動画',
+    batchCreateSeries: '選択から組写真を作成',
+    batchExit: '複数選択を終了',
+    batchSelectedCount: '{count} 枚選択中',
+    createSingle: '単写真を作成',
+    creatingSingle: '作品を作成中…',
+    editSingle: '単写真作品を編集',
+    assignCollection: 'コレクションに追加',
+    pickerTitle: '選択した写真をコレクションに追加',
+    pickerEmpty: 'コレクションがまだありません。先に「コレクション」で作成してください。',
+    pickerConfirm: '選択先へ追加',
+    pickerAssigning: '追加中…',
+    pickerDone: '{count} 件の単写真作品を「{name}」に追加しました。',
+    pickerFailed: 'コレクションへの追加に失敗しました',
+    pickerHint: '選択した {count} 枚の写真に対応する単写真作品を作成または紐付けて追加します。',
+    pickerCollectionCount: '{count} 作品',
+    paramsHeading: '撮影パラメーター',
+    paramSourceExif: 'カメラ記録',
+    paramSourceManual: '手動補足',
+    tagUsedSingle: '単写真',
+    tagUsedSeries: '組写真 · {count}',
+    tagUnused: '未展示',
+    videoBadge: '▶ 動画',
+    coverBadge: 'カバー',
+    setAsCover: '組写真のカバーに設定',
+    rawDeleteNote:
+      '原版写真ファイルはプロジェクトフォルダー内で管理してください。ここでは展示作品の削除のみ行えます。',
+    deleteUnusedBtn: '未参照の写真を削除',
+    lightboxAria: '写真拡大プレビュー',
+    lightboxPrev: '前の写真',
+    lightboxNext: '次の写真',
+    selectPhoto: 'この写真を選択',
+    unselectPhoto: '選択解除',
+    noMatchTitle: '条件に一致する写真がありません',
+    noMatchDesc: '検索語をクリアするか、2 つのフィルターを「すべて」に戻してください。',
+    clearFilters: 'フィルターをリセット',
   },
 };
 
@@ -510,7 +609,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
         setSelectedIds([]);
         setCoverAssetId(null);
         setAssignMessage(
-          interpolate(EXTRA_TEXT[uiLanguage()].pickerDone, {
+          interpolate(pickText(EXTRA_TEXT).pickerDone, {
             count: workIds.length,
             name: target.name,
           }),
@@ -702,9 +801,9 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
   const [batchMode, setBatchMode] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [chosenCollectionId, setChosenCollectionId] = useState('');
-  const lang = uiLanguage();
-  const extra = EXTRA_TEXT[lang];
-  const copy = u3Copy();
+  const lang = useUiLanguage();
+  const extra = pickText(EXTRA_TEXT, lang);
+  const copy = u3Copy(lang);
   const readOnly = props.readOnly ?? false;
   const usageFilter = props.usageFilter ?? 'all';
   const rescanState = props.rescanState ?? { phase: 'idle' };
@@ -990,7 +1089,7 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
           data-tone="error"
           role="alert"
         >
-          <span>{`${messages.library.rescanExifFailed}：${errorKindLabels[rescanState.errorKind]}`}</span>
+          <span>{`${messages.library.rescanExifFailed}${messages.app.colon}${errorKindLabels[rescanState.errorKind]}`}</span>
         </div>
       ) : null}
 
@@ -1012,7 +1111,7 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
           data-tone="error"
           role="alert"
         >
-          <span>{`${messages.library.createFailed}：${errorKindLabels[props.createError]}`}</span>
+          <span>{`${messages.library.createFailed}${messages.app.colon}${errorKindLabels[props.createError]}`}</span>
         </div>
       ) : null}
 
@@ -1237,12 +1336,14 @@ function ContactThumb(props: {
   readonly asset: AssetSummaryView;
   readonly title: string;
 }): ReactElement {
+  const lang = useUiLanguage();
+  const extra = pickText(EXTRA_TEXT, lang);
   const isVideo = props.asset.mime.startsWith('video/');
   const url = useSafeAssetImageUrl(isVideo ? null : props.asset.id, 480);
   if (isVideo) {
     return (
       <span className="media-card-placeholder" data-image="video">
-        <span>{EXTRA_TEXT[uiLanguage()].videoBadge}</span>
+        <span>{extra.videoBadge}</span>
       </span>
     );
   }
@@ -1571,9 +1672,9 @@ function LibraryNativeLightbox(props: {
   readonly onDeleteAsset?: ((assetId: string) => void) | undefined;
 }): ReactElement | null {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const lang = uiLanguage();
-  const extra = EXTRA_TEXT[lang];
-  const copy = u3Copy();
+  const lang = useUiLanguage();
+  const extra = pickText(EXTRA_TEXT, lang);
+  const copy = u3Copy(lang);
   const current = props.assets[props.index];
   const isVideo = current?.mime.startsWith('video/') ?? false;
   const imageUrl = useSafeAssetImageUrl(
@@ -1829,7 +1930,7 @@ function CollectionPickerDialog(props: {
         </p>
         {props.errorKind !== null ? (
           <p className="media-notice-banner" data-tone="error" role="alert">
-            {`${props.extra.pickerFailed}：${errorKindLabels[props.errorKind]}`}
+            {`${props.extra.pickerFailed}${messages.app.colon}${errorKindLabels[props.errorKind]}`}
           </p>
         ) : null}
         {props.collections.length === 0 ? (

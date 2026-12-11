@@ -25,6 +25,7 @@ import {
   type SurfaceWidthId,
 } from '@psb/core-schema';
 import { SegmentedControl, Select, SideDialog, Switch, Tabs } from '@psb/ui-kit';
+import { messages, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { ImageStoreContext, useAssetImageUrl } from '../../data/image-context.js';
 import type {
   AssetSummaryView,
@@ -57,12 +58,21 @@ import { HeaderPresetPicker } from './header-presets.js';
 import { resolveBindingText } from './preview-edit-bridge.js';
 
 const PALETTE_SWATCH_COLORS: Readonly<
-  Record<string, { readonly bg: string; readonly accent: string; readonly label: string }>
+  Record<string, { readonly bg: string; readonly accent: string }>
 > = {
-  darkroom: { bg: '#0b0c0e', accent: '#ddc28e', label: '暗房炭黑' },
-  cinema: { bg: '#141518', accent: '#d8c39e', label: '影院深灰' },
-  paper: { bg: '#F7F5F0', accent: '#8B6D3B', label: '柔光暖纸' },
-  pure: { bg: '#FAFAFA', accent: '#2F5D50', label: '美术馆纯白' },
+  darkroom: { bg: '#0b0c0e', accent: '#ddc28e' },
+  cinema: { bg: '#141518', accent: '#d8c39e' },
+  paper: { bg: '#F7F5F0', accent: '#8B6D3B' },
+  pure: { bg: '#FAFAFA', accent: '#2F5D50' },
+};
+
+const RICHTEXT_DEFAULTS: Readonly<
+  Record<Locale, { readonly bold: string; readonly italic: string; readonly link: string }>
+> = {
+  'zh-CN': { bold: '加粗文字', italic: '斜体文字', link: '链接' },
+  'zh-TW': { bold: '粗體文字', italic: '斜體文字', link: '連結' },
+  en: { bold: 'bold text', italic: 'italic text', link: 'link' },
+  ja: { bold: '太字テキスト', italic: '斜体テキスト', link: 'リンク' },
 };
 
 function OptionalAssetThumbInner(props: {
@@ -93,9 +103,10 @@ function renderParamScalarControl(props: {
   readonly value: unknown;
   readonly labelText: string;
   readonly locale: string;
+  readonly uiLang: Locale;
   readonly onChange: (value: unknown) => void;
 }): ReactElement {
-  const { schema, value, labelText, locale } = props;
+  const { schema, value, labelText, locale, uiLang } = props;
   const widget = schema.widget;
 
   if (widget === 'header-preset') {
@@ -107,6 +118,7 @@ function renderParamScalarControl(props: {
         value={typeof value === 'string' ? value : undefined}
         {...(allowedValues === undefined ? {} : { allowedValues })}
         locale={locale}
+        uiLang={uiLang}
         label={labelText}
         onChange={(presetId) => props.onChange(presetId)}
       />
@@ -114,6 +126,7 @@ function renderParamScalarControl(props: {
   }
 
   if (widget === 'palette' && schema.type === 'enum') {
+    const paletteLabels = messages.siteTheme.palettes as Readonly<Record<string, string>>;
     return (
       <div className="psb-bi-palette-grid" role="group" aria-label={labelText}>
         {schema.values.map((entry) => {
@@ -134,7 +147,7 @@ function renderParamScalarControl(props: {
                   style={{ backgroundColor: swatch.bg, borderColor: swatch.accent }}
                 />
               ) : null}
-              <span>{swatch?.label ?? str}</span>
+              <span>{paletteLabels[str] ?? str}</span>
             </button>
           );
         })}
@@ -304,9 +317,10 @@ export function ParamsFields(props: {
   readonly excludeGroup?: string;
   readonly onlyGroup?: string;
 }): ReactElement {
+  const uiLang = useUiLanguage();
   const { schema, value } = props;
   const locale = props.locale ?? 'zh-CN';
-  const text = blockText();
+  const text = blockText(uiLang);
 
   if (schema.type === 'object') {
     const entries = Object.entries(schema.properties).filter(([, child]) => {
@@ -440,6 +454,7 @@ export function ParamsFields(props: {
         value,
         labelText,
         locale,
+        uiLang,
         onChange: props.onChange,
       })}
     </div>
@@ -558,7 +573,8 @@ function MediaPickerModal(props: {
   readonly onToggle: (id: string) => void;
   readonly onClose: () => void;
 }): ReactElement {
-  const text = blockText();
+  const uiLang = useUiLanguage();
+  const text = blockText(uiLang);
   const [query, setQuery] = useState('');
   const keyword = query.trim().toLowerCase();
 
@@ -575,7 +591,7 @@ function MediaPickerModal(props: {
             id: work.id,
             title: work.title || work.id,
             thumbAssetId: work.coverAssetId,
-            badge: work.kind === 'series' ? '组照' : undefined,
+            badge: work.kind === 'series' ? messages.works.kindSeries : undefined,
           }))
       : props.assets
           .filter(
@@ -674,7 +690,9 @@ function BindingField(props: {
   readonly onFallbackChange: (fallback: BlockFallbackView | null) => void;
   readonly serverAckDigest?: string;
 }): ReactElement {
-  const text = blockText();
+  const uiLang = useUiLanguage();
+  const text = blockText(uiLang);
+  const rtDefaults = pickText(RICHTEXT_DEFAULTS, uiLang);
   const { input, binding, options, requirement } = props;
   const [lastText, setLastText] = useState<string | undefined>(undefined);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -836,11 +854,11 @@ function BindingField(props: {
     if (mode === 'break') {
       insertion = '\n\n';
     } else if (mode === 'bold') {
-      insertion = `**${selected || '加粗文字'}**`;
+      insertion = `**${selected || rtDefaults.bold}**`;
     } else if (mode === 'italic') {
-      insertion = `*${selected || '斜体文字'}*`;
+      insertion = `*${selected || rtDefaults.italic}*`;
     } else if (mode === 'link') {
-      const label = (customLabel ?? selected) || '链接';
+      const label = (customLabel ?? selected) || rtDefaults.link;
       insertion = `[${label}](${customUrl ?? ''})`;
     }
     const nextValue = current.slice(0, start) + insertion + current.slice(end);
@@ -1923,8 +1941,9 @@ export function BlockInspector(props: {
   readonly focusRequestNonce?: number;
   readonly fallbackDigests?: Readonly<Record<string, string>>;
 }): ReactElement {
-  const text = blockText();
-  const bt = boardText();
+  const uiLang = useUiLanguage();
+  const text = blockText(uiLang);
+  const bt = boardText(uiLang);
   const isDisabled = props.disabled === true;
   const emitChange = (next: EditableBlockInstance): void => {
     if (!isDisabled) {
@@ -2088,6 +2107,7 @@ export function BlockInspector(props: {
                 : variant?.header?.defaultPreset
             }
             locale={locale}
+            uiLang={uiLang}
             label={text.headerSection}
             onChange={(presetId) =>
               emitChange(updateBlockParams(props.block, { headerPreset: presetId }))

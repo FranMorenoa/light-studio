@@ -22,6 +22,20 @@ const session = ipcRenderer.sendSync('psb:session:sync');
 
 contextBridge.exposeInMainWorld('psbDesktop', {
   getSession: () => session,
+  getUiLanguage: () => ipcRenderer.sendSync('psb:ui-lang:sync'),
+  setUiLanguage: (lang) => ipcRenderer.invoke('psb:ui-lang:set', lang),
+  onUiLanguageChanged: (listener) => {
+    if (typeof listener !== 'function') {
+      return () => {};
+    }
+    const handler = (_event, lang) => {
+      listener(lang);
+    };
+    ipcRenderer.on('psb:ui-lang:changed', handler);
+    return () => {
+      ipcRenderer.removeListener('psb:ui-lang:changed', handler);
+    };
+  },
   pickProject: () => ipcRenderer.invoke('psb:project:pick'),
   // 导入页的照片来源目录：任意本机文件夹，取消返回 null。
   pickDirectory: () => ipcRenderer.invoke('psb:directory:pick'),

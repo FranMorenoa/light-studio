@@ -2,57 +2,760 @@
 
 (function () {
   var THEME_STORAGE_KEY = 'psb-desktop-launcher-theme';
+  var DEFAULT_LOCALE = 'zh-CN';
+  var LOCALE_NATIVE_NAMES = {
+    'zh-CN': '简体中文',
+    'zh-TW': '繁體中文',
+    en: 'English',
+    ja: '日本語',
+  };
 
-  var TEMPLATE_INFO = {
-    'photography-portfolio': {
-      name: '摄影作品集',
-      desc: '含首页、展列、关于与联系，适合绝大多数摄影站开篇。',
-      pages: ['首页', '精选作品集', '专题故事', '关于与联系'],
-      look: '暗房炭黑底色 · 极简底轨按钮 · 现代无衬线与衬线混排',
+  var MESSAGES = {
+    'zh-CN': {
+      windowTitle: '摄影建站工具',
+      titlebarText: '摄影建站工具 · 新建或打开站点',
+      uiLangLabel: '界面语言',
+      themeToLight: '浅色界面',
+      themeToDark: '深色界面',
+      themeToggleTitle: '切换深浅色界面',
+      asideAriaLabel: '最近站点与本地入口',
+      recentHeading: '最近打开',
+      recentEmpty: '暂无最近打开的站点',
+      openSiteDir: '打开站点目录',
+      restoreFromBackup: '从备份包恢复 (.tar.gz)',
+      step1Badge: '第 1 步',
+      step1Heading: '选择网站起步搭配',
+      step1Hint: '7 套官方版式随时可在工作台切换，已有照片和文字不会丢失',
+      starterSelectAria: '起步搭配',
+      recommendedSuffix: '（默认推荐）',
+      recommendedBadge: '推荐',
+      previewLink: '结构与风格预览',
+      step2Badge: '第 2 步',
+      step2Heading: '站点信息与本地目录',
+      step2Hint: '所有照片与页面都只保存在你电脑选定的文件夹里',
+      siteNameLabel: '网站名称',
+      requiredTag: '必填',
+      siteNameDefault: '光影纪事',
+      siteNamePlaceholder: '例如：光影纪事、林晚摄影作品集',
+      siteNameEmptyErr: '请填写网站名称，不能留空（不会直接用文件夹名替代）。',
+      siteNameTrailingErr: '网站名称不能以空格或英文句点结尾，请调整后再继续。',
+      siteAuthorLabel: '作者署名（可选）',
+      siteAuthorPlaceholder: '例如：林晚',
+      siteLocaleLabel: '网站语言',
+      bilingualLabel: '+ English',
+      bilingualTitle: '同时启用英文版本',
+      dirLabel: '项目存放位置',
+      dirPlaceholder: '尚未选择存放文件夹（可现在选好，或点击下方「新建站点并打开」时再选）',
+      clearDir: '清除重选',
+      pickDir: '选择空文件夹',
+      openExistingDir: '打开该已有站点',
+      dirMissingOk: '目标文件夹尚未建立，创建时会自动新建并初始化站点。',
+      dirEmptyOk: '该文件夹为空，可以安全新建摄影站点。',
+      dirExistingWarn: function (siteName) {
+        var suffix = siteName ? '（「' + siteName + '」）' : '';
+        return '该目录里已有一个建好的摄影站点' + suffix + '，不能覆盖创建。';
+      },
+      dirNotDirDanger: '所选路径不是文件夹，无法在此创建站点，请改选空文件夹。',
+      dirNonEmptyDanger: function (count) {
+        return (
+          '该目录不是空的（已有 ' +
+          String(count) +
+          ' 项内容），请另选空文件夹；为保护原有文件，无法在此创建。'
+        );
+      },
+      seedSummaryLabel: '可选 · 创建时顺便导入首批照片',
+      seedNoneBadge: '未添加',
+      seedFilesBadge: function (count) {
+        return '已选 ' + String(count) + ' 张照片';
+      },
+      seedDirBadge: function (count) {
+        return '照片目录 · ' + String(count) + ' 张';
+      },
+      seedFilesSelected: function (previewNames, totalCount) {
+        var tail = totalCount > 3 ? ' 等 ' + String(totalCount) + ' 张' : '';
+        return '已选照片文件：' + previewNames + tail;
+      },
+      seedDirSelected: function (dirPath, count) {
+        return '已选照片文件夹：' + dirPath + '（识别到 ' + String(count) + ' 个可导入文件）';
+      },
+      pickSeedFiles: '添加照片文件',
+      pickSeedDir: '选择照片文件夹',
+      clearSeed: '清空已选照片',
+      seedNote:
+        '支持 JPG / PNG / WebP / TIFF / 苹果 HEIC 与 8 种相机 RAW（DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2）。苹果 HEIC 原图与相机 RAW 会自动轻量提取预览图并剔除 GPS 定位信息，原片保留在本地。',
+      footerSelectedPrefix: '已选：',
+      footerDirReady: '目标空文件夹已就绪',
+      footerDirExisting: '目标为已有站点',
+      footerDirNonEmpty: '目标文件夹非空',
+      footerDirPending: '待选文件夹',
+      footerSeedFiles: function (count) {
+        return '附带 ' + String(count) + ' 张照片';
+      },
+      footerSeedDir: '附带照片目录',
+      createBtnIdle: '新建站点并打开',
+      createBtnBusy: '正在创建站点与历史…',
+      close: '关闭',
+      cancel: '取消',
+      closePreviewAria: '关闭预览',
+      previewPagesLabel: '初始页面结构',
+      previewLookLabel: '视觉质感与排版',
+      previewApply: '改用这套搭配',
+      previewApplied: '当前已选用',
+      restoreDialogTitle: '从备份包恢复站点',
+      restoreDialogSub: '把之前导出的 .tar.gz / .tgz 备份包解包到空文件夹并自动补齐历史记录',
+      closeRestoreAria: '关闭恢复对话框',
+      restoreStep1Label: '1. 选择备份包文件',
+      restoreArchivePlaceholder: '尚未选择 .tar.gz 或 .tgz 备份包',
+      restorePickArchive: '选择备份包',
+      restoreStep2Label: '2. 恢复到哪个空文件夹',
+      restoreDirPlaceholder: '尚未选择目标空文件夹（点右侧先选好，或开始恢复时挑选）',
+      restoreDirMissingOk: '目标文件夹尚未创建，恢复时会自动新建并解包站点。',
+      restoreDirEmptyOk: '目标文件夹为空，可以安全解包恢复。',
+      restoreDirExistingWarn: '该文件夹里已经有摄影站点，请另选空文件夹以免覆盖。',
+      restoreDirNonEmptyDanger: '所选目标不是空文件夹，请换一个空文件夹。',
+      restoreSubmitIdle: '开始恢复并打开站点',
+      restoreSubmitBusy: '正在校验与解包恢复…',
+      bridgeNotReady: '桌面通道尚未就绪。',
+      canceledNote: '已取消，可以继续选择。',
+      createFailedFallback: '新建站点失败。',
+      openFailedFallback: '打开站点失败。',
+      restoreFailedFallback: '从备份包恢复失败。',
+      listSep: '、',
+      templates: {
+        'photography-portfolio': {
+          name: '摄影作品集',
+          cardDesc: '含首页、展列、关于与联系',
+          desc: '含首页、展列、关于与联系，适合绝大多数摄影站开篇。',
+          pages: ['首页', '精选作品集', '专题故事', '关于与联系'],
+          look: '暗房炭黑底色 · 极简底轨按钮 · 现代无衬线与衬线混排',
+        },
+        'swiss-editorial-portfolio': {
+          name: '瑞士编排画册',
+          cardDesc: '纸白细线分栏 · 刊物目录与双拼对照',
+          desc: '纸白细线分栏 · 刊物目录与双拼对照。',
+          pages: ['封面目录页', '刊物专栏', '双拼对照集', '作者档案与联系'],
+          look: '暖纸白画布 · 建筑细线分栏 · 编目档案排版',
+        },
+        'soft-minimal-gallery': {
+          name: '柔弧极简画廊',
+          cardDesc: '暖白大片留白 · 静物画廊与原片细节',
+          desc: '暖白大片留白 · 静物画廊与原片细节。',
+          pages: ['画廊首页', '静态原比例瀑布流', '单作细览页', '联系与约拍'],
+          look: '美术馆柔光白 · 微弧边角 · 大留白呼吸感',
+        },
+        'darkroom-narrative': {
+          name: '暗房叙事胶片',
+          cardDesc: '深墨暗房影调 · 滚屏叙事与检片剧场',
+          desc: '深墨暗房影调 · 滚屏叙事与检片剧场。',
+          pages: ['影调序幕', '时间轴暗房长卷', '底片检视厅', '关于与展览'],
+          look: '深墨暗房影调 · 柔雾渐变转场 · 检片剧场体验',
+        },
+        'swiss-exhibition-chronicle': {
+          name: '瑞士展陈编年',
+          cardDesc: '折屏巨幕开场 · 空间长廊与时间轴',
+          desc: '折屏巨幕开场 · 空间长廊与时间轴。',
+          pages: ['折屏展厅入口', '空间长廊专题', '跨年时间轴', '履历与联系'],
+          look: '影院深灰 · 折屏开场视窗 · 结构化编年刻度',
+        },
+        'soft-minimal-monograph': {
+          name: '柔弧藏书画册',
+          cardDesc: '大幕导览入口 · 藏书函套与光桌看片',
+          desc: '大幕导览入口 · 藏书函套与光桌看片。',
+          pages: ['藏书扉页导览', '主题画册目录', '光桌看片台', '出版与联系'],
+          look: '柔光暖纸 · 柔雾胶囊按钮 · 藏书级跨页阅读节奏',
+        },
+        blank: {
+          name: '空白站点',
+          cardDesc: '仅含基本首页 · 从零搭建结构',
+          desc: '仅含基本首页，从零自行搭建栏目与页面。',
+          pages: ['基础首页'],
+          look: '干净素底骨架 · 自由增减版块与自定义目录',
+        },
+      },
     },
-    'swiss-editorial-portfolio': {
-      name: '瑞士编排画册',
-      desc: '纸白细线分栏 · 刊物目录与双拼对照。',
-      pages: ['封面目录页', '刊物专栏', '双拼对照集', '作者档案与联系'],
-      look: '暖纸白画布 · 建筑细线分栏 · 编目档案排版',
+    'zh-TW': {
+      windowTitle: '攝影建站工具',
+      titlebarText: '攝影建站工具 · 新建或開啟網站',
+      uiLangLabel: '介面語言',
+      themeToLight: '淺色介面',
+      themeToDark: '深色介面',
+      themeToggleTitle: '切換深淺色介面',
+      asideAriaLabel: '最近網站與本機入口',
+      recentHeading: '最近開啟',
+      recentEmpty: '尚無最近開啟的網站',
+      openSiteDir: '開啟網站資料夾',
+      restoreFromBackup: '從備份包還原 (.tar.gz)',
+      step1Badge: '第 1 步',
+      step1Heading: '選擇網站起步搭配',
+      step1Hint: '7 套官方版式隨時可在工作台切換，已有照片與文字不會遺失',
+      starterSelectAria: '起步搭配',
+      recommendedSuffix: '（預設推薦）',
+      recommendedBadge: '推薦',
+      previewLink: '結構與風格預覽',
+      step2Badge: '第 2 步',
+      step2Heading: '網站資訊與本機資料夾',
+      step2Hint: '所有照片與頁面都只儲存在你電腦選定的資料夾裡',
+      siteNameLabel: '網站名稱',
+      requiredTag: '必填',
+      siteNameDefault: '光影紀事',
+      siteNamePlaceholder: '例如：光影紀事、林晚攝影作品集',
+      siteNameEmptyErr: '請填寫網站名稱，不能留空（不會直接用資料夾名稱替代）。',
+      siteNameTrailingErr: '網站名稱不能以空格或英文句點結尾，請調整後再繼續。',
+      siteAuthorLabel: '作者署名（選填）',
+      siteAuthorPlaceholder: '例如：林晚',
+      siteLocaleLabel: '網站語言',
+      bilingualLabel: '+ English',
+      bilingualTitle: '同時啟用英文版本',
+      dirLabel: '專案存放位置',
+      dirPlaceholder: '尚未選擇存放資料夾（可現在選好，或點擊下方「新建網站並開啟」時再選）',
+      clearDir: '清除重選',
+      pickDir: '選擇空資料夾',
+      openExistingDir: '開啟該已有網站',
+      dirMissingOk: '目標資料夾尚未建立，建立時會自動新增並初始化網站。',
+      dirEmptyOk: '該資料夾為空，可以安全新建攝影網站。',
+      dirExistingWarn: function (siteName) {
+        var suffix = siteName ? '（「' + siteName + '」）' : '';
+        return '該目錄裡已有一個建好的攝影網站' + suffix + '，不能覆蓋建立。';
+      },
+      dirNotDirDanger: '所選路徑不是資料夾，無法在此建立網站，請改選空資料夾。',
+      dirNonEmptyDanger: function (count) {
+        return (
+          '該目錄不是空的（已有 ' +
+          String(count) +
+          ' 項內容），請另選空資料夾；為保護原有檔案，無法在此建立。'
+        );
+      },
+      seedSummaryLabel: '選填 · 建立時順便匯入首批照片',
+      seedNoneBadge: '未新增',
+      seedFilesBadge: function (count) {
+        return '已選 ' + String(count) + ' 張照片';
+      },
+      seedDirBadge: function (count) {
+        return '照片目錄 · ' + String(count) + ' 張';
+      },
+      seedFilesSelected: function (previewNames, totalCount) {
+        var tail = totalCount > 3 ? ' 等 ' + String(totalCount) + ' 張' : '';
+        return '已選照片檔案：' + previewNames + tail;
+      },
+      seedDirSelected: function (dirPath, count) {
+        return '已選照片資料夾：' + dirPath + '（辨識到 ' + String(count) + ' 個可匯入檔案）';
+      },
+      pickSeedFiles: '新增照片檔案',
+      pickSeedDir: '選擇照片資料夾',
+      clearSeed: '清空已選照片',
+      seedNote:
+        '支援 JPG / PNG / WebP / TIFF / 蘋果 HEIC 與 8 種相機 RAW（DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2）。蘋果 HEIC 原圖與相機 RAW 會自動輕量擷取預覽圖並剔除 GPS 定位資訊，原片保留在本機。',
+      footerSelectedPrefix: '已選：',
+      footerDirReady: '目標空資料夾已就緒',
+      footerDirExisting: '目標為已有網站',
+      footerDirNonEmpty: '目標資料夾非空',
+      footerDirPending: '待選資料夾',
+      footerSeedFiles: function (count) {
+        return '附帶 ' + String(count) + ' 張照片';
+      },
+      footerSeedDir: '附帶照片目錄',
+      createBtnIdle: '新建網站並開啟',
+      createBtnBusy: '正在建立網站與歷史…',
+      close: '關閉',
+      cancel: '取消',
+      closePreviewAria: '關閉預覽',
+      previewPagesLabel: '初始頁面結構',
+      previewLookLabel: '視覺質感與排版',
+      previewApply: '改用這套搭配',
+      previewApplied: '目前已選用',
+      restoreDialogTitle: '從備份包還原網站',
+      restoreDialogSub: '把先前匯出的 .tar.gz / .tgz 備份包解壓縮到空資料夾並自動補齊歷史紀錄',
+      closeRestoreAria: '關閉還原對話框',
+      restoreStep1Label: '1. 選擇備份包檔案',
+      restoreArchivePlaceholder: '尚未選擇 .tar.gz 或 .tgz 備份包',
+      restorePickArchive: '選擇備份包',
+      restoreStep2Label: '2. 還原到哪個空資料夾',
+      restoreDirPlaceholder: '尚未選擇目標空資料夾（點右側先選好，或開始還原時挑選）',
+      restoreDirMissingOk: '目標資料夾尚未建立，還原時會自動新增並解包網站。',
+      restoreDirEmptyOk: '目標資料夾為空，可以安全解包還原。',
+      restoreDirExistingWarn: '該資料夾裡已經有攝影網站，請另選空資料夾以免覆蓋。',
+      restoreDirNonEmptyDanger: '所選目標不是空資料夾，請換一個空資料夾。',
+      restoreSubmitIdle: '開始還原並開啟網站',
+      restoreSubmitBusy: '正在校驗與解包還原…',
+      bridgeNotReady: '桌面通道尚未就緒。',
+      canceledNote: '已取消，可以繼續選擇。',
+      createFailedFallback: '新建網站失敗。',
+      openFailedFallback: '開啟網站失敗。',
+      restoreFailedFallback: '從備份包還原失敗。',
+      listSep: '、',
+      templates: {
+        'photography-portfolio': {
+          name: '攝影作品集',
+          cardDesc: '含首頁、展列、關於與聯絡',
+          desc: '含首頁、展列、關於與聯絡，適合絕大多數攝影站開篇。',
+          pages: ['首頁', '精選作品集', '專題故事', '關於與聯絡'],
+          look: '暗房炭黑底色 · 極簡底軌按鈕 · 現代無襯線與襯線混排',
+        },
+        'swiss-editorial-portfolio': {
+          name: '瑞士編排畫冊',
+          cardDesc: '紙白細線分欄 · 刊物目錄與雙拼對照',
+          desc: '紙白細線分欄 · 刊物目錄與雙拼對照。',
+          pages: ['封面目錄頁', '刊物專欄', '雙拼對照集', '作者檔案與聯絡'],
+          look: '暖紙白畫布 · 建築細線分欄 · 編目檔案排版',
+        },
+        'soft-minimal-gallery': {
+          name: '柔弧極簡藝廊',
+          cardDesc: '暖白大片留白 · 靜物藝廊與原片細節',
+          desc: '暖白大片留白 · 靜物藝廊與原片細節。',
+          pages: ['藝廊首頁', '靜態原比例瀑布流', '單作細覽頁', '聯絡與約拍'],
+          look: '美術館柔光白 · 微弧邊角 · 大留白呼吸感',
+        },
+        'darkroom-narrative': {
+          name: '暗房敘事底片',
+          cardDesc: '深墨暗房影調 · 捲動敘事與檢片劇場',
+          desc: '深墨暗房影調 · 捲動敘事與檢片劇場。',
+          pages: ['影調序幕', '時間軸暗房長卷', '底片檢視廳', '關於與展覽'],
+          look: '深墨暗房影調 · 柔霧漸層轉場 · 檢片劇場體驗',
+        },
+        'swiss-exhibition-chronicle': {
+          name: '瑞士展陳編年',
+          cardDesc: '折屏巨幕開場 · 空間長廊與時間軸',
+          desc: '折屏巨幕開場 · 空間長廊與時間軸。',
+          pages: ['折屏展廳入口', '空間長廊專題', '跨年時間軸', '履歷與聯絡'],
+          look: '影院深灰 · 折屏開場視窗 · 結構化編年刻度',
+        },
+        'soft-minimal-monograph': {
+          name: '柔弧藏書畫冊',
+          cardDesc: '大幕導覽入口 · 藏書函套與光桌看片',
+          desc: '大幕導覽入口 · 藏書函套與光桌看片。',
+          pages: ['藏書扉頁導覽', '主題畫冊目錄', '光桌看片台', '出版與聯絡'],
+          look: '柔光暖紙 · 柔霧膠囊按鈕 · 藏書級跨頁閱讀節奏',
+        },
+        blank: {
+          name: '空白網站',
+          cardDesc: '僅含基本首頁 · 從零搭建結構',
+          desc: '僅含基本首頁，從零自行搭建欄目與頁面。',
+          pages: ['基礎首頁'],
+          look: '乾淨素底骨架 · 自由增減版塊與自訂目錄',
+        },
+      },
     },
-    'soft-minimal-gallery': {
-      name: '柔弧极简画廊',
-      desc: '暖白大片留白 · 静物画廊与原片细节。',
-      pages: ['画廊首页', '静态原比例瀑布流', '单作细览页', '联系与约拍'],
-      look: '美术馆柔光白 · 微弧边角 · 大留白呼吸感',
+    en: {
+      windowTitle: 'Photo Site Builder',
+      titlebarText: 'Photo Site Builder · Create or Open Site',
+      uiLangLabel: 'Interface language',
+      themeToLight: 'Light mode',
+      themeToDark: 'Dark mode',
+      themeToggleTitle: 'Switch light or dark appearance',
+      asideAriaLabel: 'Recent sites and local actions',
+      recentHeading: 'Recent Sites',
+      recentEmpty: 'No recently opened sites',
+      openSiteDir: 'Open Site Folder',
+      restoreFromBackup: 'Restore from Backup (.tar.gz)',
+      step1Badge: 'Step 1',
+      step1Heading: 'Choose a Starter Kit',
+      step1Hint: 'Switch among all 7 official kits anytime in Studio without losing photos or copy',
+      starterSelectAria: 'Starter kit',
+      recommendedSuffix: ' (Recommended)',
+      recommendedBadge: 'Recommended',
+      previewLink: 'Structure & Style Preview',
+      step2Badge: 'Step 2',
+      step2Heading: 'Site Details & Local Folder',
+      step2Hint: 'All photos and pages stay strictly inside the local folder you choose',
+      siteNameLabel: 'Site name',
+      requiredTag: 'Required',
+      siteNameDefault: 'Light & Frame',
+      siteNamePlaceholder: 'e.g. Light & Frame, Alex Lin Portfolio',
+      siteNameEmptyErr: 'Please enter a site name (it will not fall back to the folder name).',
+      siteNameTrailingErr:
+        'Site name cannot end with a space or period. Please adjust and try again.',
+      siteAuthorLabel: 'Author (optional)',
+      siteAuthorPlaceholder: 'e.g. Alex Lin',
+      siteLocaleLabel: 'Site language',
+      bilingualLabel: '+ English',
+      bilingualTitle: 'Also enable an English version of the site',
+      dirLabel: 'Project folder',
+      dirPlaceholder:
+        'No folder selected yet (pick one now, or pick when clicking Create & Open below)',
+      clearDir: 'Clear',
+      pickDir: 'Choose Empty Folder',
+      openExistingDir: 'Open Existing Site',
+      dirMissingOk: 'Folder does not exist yet; it will be created and initialized automatically.',
+      dirEmptyOk: 'This folder is empty and ready for a new photography site.',
+      dirExistingWarn: function (siteName) {
+        var suffix = siteName ? ' ("' + siteName + '")' : '';
+        return (
+          'This folder already contains a photography site' + suffix + ' and cannot be overwritten.'
+        );
+      },
+      dirNotDirDanger: 'Selected path is not a folder. Please choose an empty folder.',
+      dirNonEmptyDanger: function (count) {
+        return (
+          'This folder is not empty (' +
+          String(count) +
+          ' item(s)). Choose an empty folder to protect existing files.'
+        );
+      },
+      seedSummaryLabel: 'Optional · Import initial photos on create',
+      seedNoneBadge: 'None',
+      seedFilesBadge: function (count) {
+        return String(count) + ' photo(s)';
+      },
+      seedDirBadge: function (count) {
+        return 'Folder · ' + String(count) + ' photo(s)';
+      },
+      seedFilesSelected: function (previewNames, totalCount) {
+        var tail = totalCount > 3 ? ' and ' + String(totalCount) + ' total' : '';
+        return 'Selected photo files: ' + previewNames + tail;
+      },
+      seedDirSelected: function (dirPath, count) {
+        return 'Selected photo folder: ' + dirPath + ' (' + String(count) + ' importable files)';
+      },
+      pickSeedFiles: 'Add Photo Files',
+      pickSeedDir: 'Choose Photo Folder',
+      clearSeed: 'Clear Selection',
+      seedNote:
+        'Supports JPG, PNG, WebP, TIFF, Apple HEIC, and 8 camera RAW formats (DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2). Lightweight previews are generated while originals stay local with GPS stripped.',
+      footerSelectedPrefix: 'Selected: ',
+      footerDirReady: 'Empty folder ready',
+      footerDirExisting: 'Existing site selected',
+      footerDirNonEmpty: 'Folder not empty',
+      footerDirPending: 'Folder pending',
+      footerSeedFiles: function (count) {
+        return String(count) + ' initial photo(s)';
+      },
+      footerSeedDir: 'Initial photo folder',
+      createBtnIdle: 'Create Site & Open',
+      createBtnBusy: 'Creating site & history…',
+      close: 'Close',
+      cancel: 'Cancel',
+      closePreviewAria: 'Close preview',
+      previewPagesLabel: 'Initial Page Structure',
+      previewLookLabel: 'Visual Feel & Typography',
+      previewApply: 'Use This Kit',
+      previewApplied: 'Currently Selected',
+      restoreDialogTitle: 'Restore Site from Backup',
+      restoreDialogSub:
+        'Extract a .tar.gz / .tgz backup archive into an empty folder and restore version history',
+      closeRestoreAria: 'Close restore dialog',
+      restoreStep1Label: '1. Choose backup archive',
+      restoreArchivePlaceholder: 'No .tar.gz or .tgz backup archive selected',
+      restorePickArchive: 'Choose Archive',
+      restoreStep2Label: '2. Target empty folder',
+      restoreDirPlaceholder: 'No target folder selected (pick one now or on restore)',
+      restoreDirMissingOk: 'Target folder does not exist yet; it will be created during restore.',
+      restoreDirEmptyOk: 'Target folder is empty and ready for safe restore.',
+      restoreDirExistingWarn: 'This folder already contains a site. Choose another empty folder.',
+      restoreDirNonEmptyDanger: 'Target folder is not empty. Choose an empty folder.',
+      restoreSubmitIdle: 'Restore & Open Site',
+      restoreSubmitBusy: 'Validating & extracting backup…',
+      bridgeNotReady: 'Desktop bridge is not ready yet.',
+      canceledNote: 'Canceled. You can keep editing or choose another folder.',
+      createFailedFallback: 'Failed to create site.',
+      openFailedFallback: 'Failed to open site.',
+      restoreFailedFallback: 'Failed to restore from backup archive.',
+      listSep: ', ',
+      templates: {
+        'photography-portfolio': {
+          name: 'Photography Portfolio',
+          cardDesc: 'Home, gallery, about & contact pages',
+          desc: 'Includes home, gallery, about, and contact pages for most photography portfolios.',
+          pages: ['Home', 'Featured Works', 'Stories', 'About & Contact'],
+          look: 'Darkroom charcoal · Minimal rail buttons · Sans & editorial serif pairing',
+        },
+        'swiss-editorial-portfolio': {
+          name: 'Swiss Editorial Folio',
+          cardDesc: 'Paper-white rules · Catalog & paired plates',
+          desc: 'Paper-white rules with publication index and paired spreads.',
+          pages: ['Cover Index', 'Editorial Essays', 'Paired Plates', 'Profile & Contact'],
+          look: 'Warm paper canvas · Architectural hairline rules · Catalog typography',
+        },
+        'soft-minimal-gallery': {
+          name: 'Soft Minimal Gallery',
+          cardDesc: 'Warm whitespace · Still-life & detail view',
+          desc: 'Generous warm gallery whitespace with full-frame still-life and detail pages.',
+          pages: ['Gallery Home', 'Aspect-Ratio Grid', 'Work Detail', 'Contact & Commissions'],
+          look: 'Museum warm white · Soft corners · Breathing whitespace',
+        },
+        'darkroom-narrative': {
+          name: 'Darkroom Narrative',
+          cardDesc: 'Deep charcoal film · Story & light-table',
+          desc: 'Deep darkroom tones with scrolling visual narrative and inspection theater.',
+          pages: ['Darkroom Prologue', 'Timeline Scroll', 'Light Table', 'About & Exhibitions'],
+          look: 'Deep charcoal film tones · Soft fog transitions · Theater inspection view',
+        },
+        'swiss-exhibition-chronicle': {
+          name: 'Swiss Exhibition Chronicle',
+          cardDesc: 'Split fold cover · Corridor & timeline',
+          desc: 'Split-fold hero opening into spatial corridors and chronological archive.',
+          pages: ['Split-Fold Entrance', 'Spatial Corridor', 'Chronicle Timeline', 'CV & Contact'],
+          look: 'Cinema slate · Split viewport intro · Structured chronological ticks',
+        },
+        'soft-minimal-monograph': {
+          name: 'Soft Minimal Monograph',
+          cardDesc: 'Grand curtain · Slipcase & light table',
+          desc: 'Curtain entrance with monograph slipcase spreads and light-table viewer.',
+          pages: ['Monograph Frontispiece', 'Book Index', 'Light Table', 'Publications & Contact'],
+          look: 'Soft warm paper · Fog pill buttons · Book-spread reading cadence',
+        },
+        blank: {
+          name: 'Blank Site',
+          cardDesc: 'Home skeleton only · Build from scratch',
+          desc: 'Minimal home skeleton to structure pages and collections your own way.',
+          pages: ['Basic Home'],
+          look: 'Clean neutral frame · Build sections and custom navigation freely',
+        },
+      },
     },
-    'darkroom-narrative': {
-      name: '暗房叙事胶片',
-      desc: '深墨暗房影调 · 滚屏叙事与检片剧场。',
-      pages: ['影调序幕', '时间轴暗房长卷', '底片检视厅', '关于与展览'],
-      look: '深墨暗房影调 · 柔雾渐变转场 · 检片剧场体验',
-    },
-    'swiss-exhibition-chronicle': {
-      name: '瑞士展陈编年',
-      desc: '折屏巨幕开场 · 空间长廊与时间轴。',
-      pages: ['折屏展厅入口', '空间长廊专题', '跨年时间轴', '履历与联系'],
-      look: '影院深灰 · 折屏开场视窗 · 结构化编年刻度',
-    },
-    'soft-minimal-monograph': {
-      name: '柔弧藏书画册',
-      desc: '大幕导览入口 · 藏书函套与光桌看片。',
-      pages: ['藏书扉页导览', '主题画册目录', '光桌看片台', '出版与联系'],
-      look: '柔光暖纸 · 柔雾胶囊按钮 · 藏书级跨页阅读节奏',
-    },
-    blank: {
-      name: '空白站点',
-      desc: '仅含基本首页，从零自行搭建栏目与页面。',
-      pages: ['基础首页'],
-      look: '干净素底骨架 · 自由增减版块与自定义目录',
+    ja: {
+      windowTitle: 'フォトサイトビルダー',
+      titlebarText: 'フォトサイトビルダー · 新規作成またはサイトを開く',
+      uiLangLabel: '表示言語',
+      themeToLight: 'ライト表示',
+      themeToDark: 'ダーク表示',
+      themeToggleTitle: 'ライト / ダーク外観を切り替え',
+      asideAriaLabel: '最近のサイトとローカル操作',
+      recentHeading: '最近のサイト',
+      recentEmpty: '最近開いたサイトはありません',
+      openSiteDir: 'サイトフォルダーを開く',
+      restoreFromBackup: 'バックアップから復元 (.tar.gz)',
+      step1Badge: 'ステップ 1',
+      step1Heading: 'スターターテンプレートを選択',
+      step1Hint: '7 つの公式デザインは作業中でも写真や文章を保ったまま切り替えられます',
+      starterSelectAria: 'スターターテンプレート',
+      recommendedSuffix: '（おすすめ）',
+      recommendedBadge: 'おすすめ',
+      previewLink: '構成とスタイルを見る',
+      step2Badge: 'ステップ 2',
+      step2Heading: 'サイト情報と保存フォルダー',
+      step2Hint: 'すべての写真とページは選択したローカルフォルダー内に保存されます',
+      siteNameLabel: 'サイト名',
+      requiredTag: '必須',
+      siteNameDefault: '光と影のノート',
+      siteNamePlaceholder: '例：光と影のノート、林蓮写真集',
+      siteNameEmptyErr: 'サイト名を入力してください（フォルダー名で自動代用されません）。',
+      siteNameTrailingErr: 'サイト名の末尾に空白やピリオドは使えません。修正してください。',
+      siteAuthorLabel: '作者名（任意）',
+      siteAuthorPlaceholder: '例：林 蓮',
+      siteLocaleLabel: 'サイト言語',
+      bilingualLabel: '+ English',
+      bilingualTitle: '英語版も同時に有効化する',
+      dirLabel: 'プロジェクト保存先',
+      dirPlaceholder:
+        '保存先フォルダーが未選択です（今選ぶか、下の「サイトを作成して開く」時に選択できます）',
+      clearDir: 'クリア',
+      pickDir: '空のフォルダーを選択',
+      openExistingDir: 'この既存サイトを開く',
+      dirMissingOk: 'フォルダーはまだありません。作成時に自動で新規作成して初期化します。',
+      dirEmptyOk: 'このフォルダーは空です。安全に写真サイトを作成できます。',
+      dirExistingWarn: function (siteName) {
+        var suffix = siteName ? '（「' + siteName + '」）' : '';
+        return 'このフォルダーには既存の写真サイト' + suffix + 'があるため上書きできません。';
+      },
+      dirNotDirDanger:
+        '選択されたパスはフォルダーではありません。空のフォルダーを選び直してください。',
+      dirNonEmptyDanger: function (count) {
+        return (
+          'このフォルダーは空ではありません（' +
+          String(count) +
+          ' 件の項目があります）。既存ファイルを保護するため別の空フォルダーを選択してください。'
+        );
+      },
+      seedSummaryLabel: '任意 · 作成時に最初の写真を取り込む',
+      seedNoneBadge: '未追加',
+      seedFilesBadge: function (count) {
+        return String(count) + ' 枚選択済み';
+      },
+      seedDirBadge: function (count) {
+        return '写真フォルダー · ' + String(count) + ' 枚';
+      },
+      seedFilesSelected: function (previewNames, totalCount) {
+        var tail = totalCount > 3 ? ' ほか計 ' + String(totalCount) + ' 枚' : '';
+        return '選択した写真ファイル：' + previewNames + tail;
+      },
+      seedDirSelected: function (dirPath, count) {
+        return '選択した写真フォルダー：' + dirPath + '（' + String(count) + ' 件の取り込み対象）';
+      },
+      pickSeedFiles: '写真ファイルを追加',
+      pickSeedDir: '写真フォルダーを選択',
+      clearSeed: '選択をクリア',
+      seedNote:
+        'JPG / PNG / WebP / TIFF / Apple HEIC および 8 種のカメラ RAW（DNG / CR2 / CR3 / NEF / ARW / RAF / ORF / RW2）に対応。位置情報を除いた軽量プレビューを生成し、原板はローカルに保持されます。',
+      footerSelectedPrefix: '選択中：',
+      footerDirReady: '空フォルダー準備完了',
+      footerDirExisting: '既存サイトを指定中',
+      footerDirNonEmpty: 'フォルダーが空ではありません',
+      footerDirPending: 'フォルダー未選択',
+      footerSeedFiles: function (count) {
+        return String(count) + ' 枚の写真付き';
+      },
+      footerSeedDir: '写真フォルダー付き',
+      createBtnIdle: 'サイトを作成して開く',
+      createBtnBusy: 'サイトと履歴を作成中…',
+      close: '閉じる',
+      cancel: 'キャンセル',
+      closePreviewAria: 'プレビューを閉じる',
+      previewPagesLabel: '初期ページ構成',
+      previewLookLabel: '質感とタイポグラフィ',
+      previewApply: 'このテンプレートを使う',
+      previewApplied: '現在選択中',
+      restoreDialogTitle: 'バックアップからサイトを復元',
+      restoreDialogSub: '.tar.gz / .tgz バックアップを空フォルダーに展開し、履歴を自動復元します',
+      closeRestoreAria: '復元ダイアログを閉じる',
+      restoreStep1Label: '1. バックアップファイルを選択',
+      restoreArchivePlaceholder: '.tar.gz または .tgz バックアップが未選択です',
+      restorePickArchive: 'バックアップを選択',
+      restoreStep2Label: '2. 復元先の空フォルダー',
+      restoreDirPlaceholder: '復元先フォルダーが未選択です（右のボタンから選択してください）',
+      restoreDirMissingOk: 'フォルダーはまだありません。復元時に自動作成して展開します。',
+      restoreDirEmptyOk: '空のフォルダーです。安全に復元できます。',
+      restoreDirExistingWarn:
+        'このフォルダーには既存のサイトがあります。別の空フォルダーを選択してください。',
+      restoreDirNonEmptyDanger:
+        '選択したフォルダーは空ではありません。空のフォルダーを選択してください。',
+      restoreSubmitIdle: '復元してサイトを開く',
+      restoreSubmitBusy: '検証と展開を実行中…',
+      bridgeNotReady: 'デスクトップブリッジがまだ準備できていません。',
+      canceledNote: 'キャンセルしました。引き続き選択できます。',
+      createFailedFallback: 'サイトの作成に失敗しました。',
+      openFailedFallback: 'サイトを開けませんでした。',
+      restoreFailedFallback: 'バックアップからの復元に失敗しました。',
+      listSep: '、',
+      templates: {
+        'photography-portfolio': {
+          name: '写真ポートフォリオ',
+          cardDesc: 'ホーム・ギャラリー・プロフィール・連絡先',
+          desc: 'ホーム、ギャラリー、プロフィール、連絡先を備えた標準的な構成です。',
+          pages: ['ホーム', '厳選作品集', '特集ストーリー', 'プロフィールと連絡先'],
+          look: '暗室チャコール · ミニマルレイルボタン · モダンサンセリフとセリフ混植',
+        },
+        'swiss-editorial-portfolio': {
+          name: 'スイス編集写真集',
+          cardDesc: '紙白の罫線レイアウト · 目録と見開き対照',
+          desc: '紙白の細線カラムと刊行目録・見開き対照レイアウト。',
+          pages: ['表紙目録', '特集コラム', '見開き対照集', '作家プロフィールと連絡先'],
+          look: '温かな紙白キャンバス · 建築的な細線分割 · アーカイブ組版',
+        },
+        'soft-minimal-gallery': {
+          name: 'ソフトミニマルギャラリー',
+          cardDesc: '柔らかな余白 · 静物展示と作品詳細',
+          desc: '美術館のような柔らかな余白と原板比率を生かした詳細ビュー。',
+          pages: ['ギャラリーホーム', '原板比率グリッド', '作品詳細', '連絡先と撮影依頼'],
+          look: '柔光ホワイト · やわらかな角丸 · 呼吸する余白設計',
+        },
+        'darkroom-narrative': {
+          name: '暗室フィルムストーリー',
+          cardDesc: '深墨トーン · スクロール物語とライトテーブル',
+          desc: '深墨トーンの暗室空間で綴るスクロール物語と検片ビュー。',
+          pages: ['暗室プロローグ', '時系列スクロール', 'ライトテーブル', '概要と展示歴'],
+          look: '深墨暗室トーン · 柔霧グラデーション · 検片シアター体験',
+        },
+        'swiss-exhibition-chronicle': {
+          name: 'スイス展示クロニクル',
+          cardDesc: 'スプリット大画面 · 展示回廊と年表',
+          desc: 'スプリットカバーから空間回廊と年表アーカイブへ展開します。',
+          pages: ['スプリット展示入口', '空間回廊特集', '年代別タイムライン', '略歴と連絡先'],
+          look: 'シネマスレート · 折屏イントロ · 構造化された年表目盛り',
+        },
+        'soft-minimal-monograph': {
+          name: 'ソフトミニマルモノグラフ',
+          cardDesc: '大幕イントロ · 帙入り画集とライトテーブル',
+          desc: '大幕イントロから書籍風の見開きとライトテーブル鑑賞へ導きます。',
+          pages: ['扉ページ案内', 'テーマ画集目録', 'ライトテーブル', '出版情報と連絡先'],
+          look: '柔光和紙トーン · カプセルボタン · 画集らしい見開きリズム',
+        },
+        blank: {
+          name: '空のサイト',
+          cardDesc: '基本ホームのみ · ゼロから構成',
+          desc: '基本のホーム骨格のみ。自由な構成でページを組み立てられます。',
+          pages: ['基本ホーム'],
+          look: 'クリーンな素地フレーム · 自由にセクションと構成を追加',
+        },
+      },
     },
   };
+
+  function negotiateLocale(raw) {
+    if (typeof raw !== 'string') {
+      return null;
+    }
+    var normalized = raw.trim().replace(/_/g, '-').toLowerCase();
+    if (!normalized) {
+      return null;
+    }
+    if (
+      normalized === 'zh-tw' ||
+      normalized === 'zh-hk' ||
+      normalized === 'zh-mo' ||
+      normalized === 'zh-hant' ||
+      normalized.indexOf('zh-hant-') === 0
+    ) {
+      return 'zh-TW';
+    }
+    if (
+      normalized === 'zh' ||
+      normalized === 'zh-cn' ||
+      normalized === 'zh-sg' ||
+      normalized === 'zh-hans' ||
+      normalized.indexOf('zh-hans-') === 0 ||
+      normalized.indexOf('zh-') === 0
+    ) {
+      return 'zh-CN';
+    }
+    if (normalized === 'en' || normalized.indexOf('en-') === 0) {
+      return 'en';
+    }
+    if (normalized === 'ja' || normalized.indexOf('ja-') === 0) {
+      return 'ja';
+    }
+    return null;
+  }
+
+  function resolveInitialLocale() {
+    var b = bridge();
+    if (b && typeof b.getUiLanguage === 'function') {
+      try {
+        var fromBridge = negotiateLocale(b.getUiLanguage());
+        if (fromBridge) {
+          return fromBridge;
+        }
+      } catch {
+        // ignore bridge sync error
+      }
+    }
+    try {
+      var fromQuery = negotiateLocale(new URLSearchParams(window.location.search).get('lang'));
+      if (fromQuery) {
+        return fromQuery;
+      }
+    } catch {
+      // ignore invalid URL
+    }
+    if (typeof navigator !== 'undefined') {
+      var list = Array.isArray(navigator.languages) ? navigator.languages : [navigator.language];
+      for (var i = 0; i < list.length; i += 1) {
+        var matched = negotiateLocale(list[i]);
+        if (matched) {
+          return matched;
+        }
+      }
+    }
+    return DEFAULT_LOCALE;
+  }
 
   var createForm = document.getElementById('create-form');
   var createBtn = document.getElementById('create');
   var openBtn = document.getElementById('open');
+  var openLabel = document.getElementById('open-label');
   var restoreOpenBtn = document.getElementById('restore');
+  var restoreLabel = document.getElementById('restore-label');
   var themeToggleBtn = document.getElementById('theme-toggle');
+  var uiLangSelect = document.getElementById('ui-lang-select');
+  var titlebarText = document.getElementById('titlebar-text');
+  var launcherAside = document.getElementById('launcher-aside');
+  var recentHeading = document.getElementById('recent-heading');
+
+  var step1Badge = document.getElementById('step1-badge');
+  var step1Heading = document.getElementById('step1-heading');
+  var step1Hint = document.getElementById('step1-hint');
+  var step2Badge = document.getElementById('step2-badge');
+  var step2Heading = document.getElementById('step2-heading');
+  var step2Hint = document.getElementById('step2-hint');
 
   var templateSelect = document.getElementById('site-template');
   var templateCards = Array.prototype.slice.call(document.querySelectorAll('.np-tpl-card'));
@@ -60,13 +763,17 @@
     document.querySelectorAll('[data-preview-template]'),
   );
 
+  var siteNameLabel = document.getElementById('site-name-label');
+  var siteNameReq = document.getElementById('site-name-req');
   var siteNameInput = document.getElementById('site-name');
   var siteNameError = document.getElementById('site-name-error');
+  var siteAuthorLabel = document.getElementById('site-author-label');
   var siteAuthorInput = document.getElementById('site-author');
-  var localeButtons = Array.prototype.slice.call(
-    document.querySelectorAll('#locale-group [data-locale]'),
-  );
+  var localeLabel = document.getElementById('locale-label');
+  var siteSourceLocaleSelect = document.getElementById('site-source-locale');
+  var siteBilingualBtn = document.getElementById('site-bilingual-btn');
 
+  var dirLabel = document.getElementById('dir-label');
   var pickDirBtn = document.getElementById('pick-dir');
   var clearDirBtn = document.getElementById('clear-dir');
   var dirPathDisplay = document.getElementById('dir-path-display');
@@ -74,11 +781,13 @@
   var dirStatusText = document.getElementById('dir-status-text');
   var openExistingDirBtn = document.getElementById('open-existing-dir');
 
+  var seedSummaryLabel = document.getElementById('seed-summary-label');
   var pickSeedFilesBtn = document.getElementById('pick-seed-files');
   var pickSeedDirBtn = document.getElementById('pick-seed-dir');
   var clearSeedBtn = document.getElementById('clear-seed');
   var seedSummaryBadge = document.getElementById('seed-summary-badge');
   var seedSelectedInfo = document.getElementById('seed-selected-info');
+  var seedNoteEl = document.getElementById('seed-note');
 
   var statusEl = document.getElementById('status');
   var cancelNoteEl = document.getElementById('cancel-note');
@@ -89,43 +798,67 @@
   var previewDialog = document.getElementById('tpl-preview-dialog');
   var previewTitle = document.getElementById('tpl-preview-title');
   var previewDesc = document.getElementById('tpl-preview-desc');
+  var previewPagesLabel = document.getElementById('tpl-preview-pages-label');
   var previewPages = document.getElementById('tpl-preview-pages');
+  var previewLookLabel = document.getElementById('tpl-preview-look-label');
   var previewLook = document.getElementById('tpl-preview-look');
   var previewApplyBtn = document.getElementById('tpl-preview-apply');
   var previewCloseBtn = document.getElementById('tpl-preview-close');
   var previewCancelBtn = document.getElementById('tpl-preview-cancel');
 
   var restoreDialog = document.getElementById('restore-dialog');
+  var restoreDialogTitle = document.getElementById('restore-dialog-title');
+  var restoreDialogSub = document.getElementById('restore-dialog-sub');
   var restoreCloseBtn = document.getElementById('restore-close');
   var restoreCancelBtn = document.getElementById('restore-cancel');
+  var restoreStep1Label = document.getElementById('restore-step1-label');
   var restorePickArchiveBtn = document.getElementById('restore-pick-archive');
   var restoreArchiveLabel = document.getElementById('restore-archive-label');
+  var restoreStep2Label = document.getElementById('restore-step2-label');
   var restorePickDirBtn = document.getElementById('restore-pick-dir');
   var restoreDirLabel = document.getElementById('restore-dir-label');
   var restoreDirStatus = document.getElementById('restore-dir-status');
   var restoreErrorEl = document.getElementById('restore-error');
   var restoreSubmitBtn = document.getElementById('restore-submit');
 
+  var activeLocale = DEFAULT_LOCALE;
   var busy = false;
+  var busyAction = '';
   var selectedTemplate = (templateSelect && templateSelect.value) || 'photography-portfolio';
-  var selectedLocaleMode = 'zh';
+  var selectedSourceLocale = DEFAULT_LOCALE;
+  var bilingualEnglish = false;
+  var siteLocaleTouched = false;
   var pickedDir = null;
   var dirInspection = null;
   var seedState = { mode: 'none', dir: null, files: [] };
   var previewingTemplateId = selectedTemplate;
   var restoreState = { archivePath: null, targetRoot: null, dirInspection: null };
   var nameTouched = false;
+  var cachedRecentEntries = [];
+  var lastFeedback = null;
 
   function bridge() {
     return window.psbDesktop || null;
   }
 
+  function msg() {
+    return MESSAGES[activeLocale] || MESSAGES[DEFAULT_LOCALE];
+  }
+
+  function setText(el, text) {
+    if (el) {
+      el.textContent = text;
+    }
+  }
+
   function applyTheme(theme) {
+    var m = msg();
     var normalized = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', normalized);
     if (themeToggleBtn) {
-      themeToggleBtn.textContent = normalized === 'light' ? '深色界面' : '浅色界面';
+      themeToggleBtn.textContent = normalized === 'light' ? m.themeToDark : m.themeToLight;
       themeToggleBtn.setAttribute('aria-pressed', normalized === 'light' ? 'true' : 'false');
+      themeToggleBtn.title = m.themeToggleTitle;
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, normalized);
@@ -150,30 +883,54 @@
     applyTheme(stored);
   }
 
-  function showStatus(msg) {
+  function renderFeedback() {
+    var m = msg();
+    if (!lastFeedback) {
+      if (cancelNoteEl) {
+        cancelNoteEl.hidden = true;
+        cancelNoteEl.textContent = '';
+      }
+      if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+      }
+      return;
+    }
+    var text = lastFeedback.key ? m[lastFeedback.key] || '' : lastFeedback.text || '';
+    if (lastFeedback.kind === 'cancel') {
+      if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+      }
+      if (cancelNoteEl) {
+        cancelNoteEl.hidden = !text;
+        cancelNoteEl.textContent = text;
+      }
+      return;
+    }
     if (cancelNoteEl) {
       cancelNoteEl.hidden = true;
       cancelNoteEl.textContent = '';
     }
-    if (!statusEl) {
-      return;
+    if (statusEl) {
+      statusEl.hidden = !text;
+      statusEl.textContent = text;
     }
-    if (!msg) {
-      statusEl.hidden = true;
-      statusEl.textContent = '';
-      return;
-    }
-    statusEl.hidden = false;
-    statusEl.textContent = msg;
   }
 
-  function showCancelNote(msg) {
-    showStatus('');
-    if (!cancelNoteEl) {
-      return;
-    }
-    cancelNoteEl.hidden = false;
-    cancelNoteEl.textContent = msg;
+  function showStatus(text) {
+    lastFeedback = text ? { kind: 'error', text: text } : null;
+    renderFeedback();
+  }
+
+  function showStatusKey(key) {
+    lastFeedback = { kind: 'error', key: key };
+    renderFeedback();
+  }
+
+  function showCancelNoteKey(key) {
+    lastFeedback = { kind: 'cancel', key: key };
+    renderFeedback();
   }
 
   function formatBytes(bytes) {
@@ -193,13 +950,14 @@
     if (!siteNameInput || !siteNameError) {
       return true;
     }
+    var m = msg();
     var raw = siteNameInput.value;
     var trimmed = raw.trim();
     var err = '';
     if (trimmed.length === 0) {
-      err = '请填写网站名称，不能留空（不会直接用文件夹名替代）。';
+      err = m.siteNameEmptyErr;
     } else if (trimmed.endsWith('.') || raw.endsWith(' ')) {
-      err = '网站名称不能以空格或英文句点结尾，请调整后再继续。';
+      err = m.siteNameTrailingErr;
     }
 
     if (err && (showIfEmpty || nameTouched)) {
@@ -229,37 +987,47 @@
     }
   }
 
+  function formatSiteLocaleSummary() {
+    var baseName = LOCALE_NATIVE_NAMES[selectedSourceLocale] || selectedSourceLocale;
+    if (bilingualEnglish && selectedSourceLocale !== 'en') {
+      return baseName + ' + ' + LOCALE_NATIVE_NAMES.en;
+    }
+    return baseName;
+  }
+
   function syncFooterSummary() {
     if (!footerSummary) {
       return;
     }
-    var info = TEMPLATE_INFO[selectedTemplate] || { name: selectedTemplate };
-    var localeText = selectedLocaleMode === 'zh,en' ? '中英双语' : '仅简体中文';
-    var parts = ['已选：' + info.name, localeText];
+    var m = msg();
+    var info = m.templates[selectedTemplate] || { name: selectedTemplate };
+    var parts = [m.footerSelectedPrefix + info.name, formatSiteLocaleSummary()];
     if (pickedDir && dirInspection) {
       if (dirInspection.state === 'missing' || dirInspection.state === 'empty') {
-        parts.push('目标空文件夹已就绪');
+        parts.push(m.footerDirReady);
       } else if (dirInspection.state === 'existing-project') {
-        parts.push('目标为已有站点');
+        parts.push(m.footerDirExisting);
       } else {
-        parts.push('目标文件夹非空');
+        parts.push(m.footerDirNonEmpty);
       }
     } else {
-      parts.push('待选文件夹');
+      parts.push(m.footerDirPending);
     }
     if (seedState.mode === 'files' && seedState.files.length > 0) {
-      parts.push('附带 ' + seedState.files.length + ' 张照片');
+      parts.push(m.footerSeedFiles(seedState.files.length));
     } else if (seedState.mode === 'dir' && seedState.dir) {
-      parts.push('附带照片目录');
+      parts.push(m.footerSeedDir);
     }
     footerSummary.textContent = parts.join(' · ');
   }
 
   function setBusy(nextBusy, actionLabel) {
+    var m = msg();
     busy = nextBusy;
+    busyAction = nextBusy ? actionLabel || '' : '';
     if (createBtn) {
       createBtn.textContent =
-        nextBusy && actionLabel === 'create' ? '正在创建站点与历史…' : '新建站点并打开';
+        nextBusy && busyAction === 'create' ? m.createBtnBusy : m.createBtnIdle;
     }
     if (openBtn) {
       openBtn.disabled = nextBusy;
@@ -270,6 +1038,10 @@
     if (pickDirBtn) {
       pickDirBtn.disabled = nextBusy;
     }
+    if (restoreSubmitBtn) {
+      restoreSubmitBtn.textContent =
+        nextBusy && busyAction === 'restore' ? m.restoreSubmitBusy : m.restoreSubmitIdle;
+    }
     var recentBtns = recentList ? recentList.querySelectorAll('button') : [];
     for (var i = 0; i < recentBtns.length; i += 1) {
       recentBtns[i].disabled = nextBusy;
@@ -279,7 +1051,8 @@
   }
 
   function syncTemplateSelection(templateId) {
-    if (!TEMPLATE_INFO[templateId]) {
+    var m = msg();
+    if (!m.templates[templateId]) {
       return;
     }
     selectedTemplate = templateId;
@@ -296,12 +1069,19 @@
     syncFooterSummary();
   }
 
-  function syncLocaleSelection(mode) {
-    selectedLocaleMode = mode === 'zh,en' ? 'zh,en' : 'zh';
-    for (var i = 0; i < localeButtons.length; i += 1) {
-      var btn = localeButtons[i];
-      var match = btn.getAttribute('data-locale') === selectedLocaleMode;
-      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+  function syncSiteLocaleControls() {
+    var normalized = negotiateLocale(selectedSourceLocale) || DEFAULT_LOCALE;
+    selectedSourceLocale = normalized;
+    if (siteSourceLocaleSelect && siteSourceLocaleSelect.value !== normalized) {
+      siteSourceLocaleSelect.value = normalized;
+    }
+    if (siteBilingualBtn) {
+      var allowBilingual = normalized !== 'en';
+      siteBilingualBtn.disabled = !allowBilingual;
+      siteBilingualBtn.setAttribute(
+        'aria-pressed',
+        allowBilingual && bilingualEnglish ? 'true' : 'false',
+      );
     }
     syncFooterSummary();
   }
@@ -310,9 +1090,9 @@
     if (!dirPathDisplay || !dirStatusEl || !dirStatusText || !clearDirBtn || !openExistingDirBtn) {
       return;
     }
+    var m = msg();
     if (!pickedDir || !dirInspection) {
-      dirPathDisplay.textContent =
-        '尚未选择存放文件夹（可现在选好，或点击下方「新建站点并打开」时再选）';
+      dirPathDisplay.textContent = m.dirPlaceholder;
       dirPathDisplay.removeAttribute('title');
       dirPathDisplay.classList.add('is-placeholder');
       clearDirBtn.hidden = true;
@@ -333,25 +1113,20 @@
 
     if (dirInspection.state === 'missing') {
       dirStatusEl.className = 'np-dir-status is-ok';
-      dirStatusText.textContent = '目标文件夹尚未建立，创建时会自动新建并初始化站点。';
+      dirStatusText.textContent = m.dirMissingOk;
     } else if (dirInspection.state === 'empty') {
       dirStatusEl.className = 'np-dir-status is-ok';
-      dirStatusText.textContent = '该文件夹为空，可以安全新建摄影站点。';
+      dirStatusText.textContent = m.dirEmptyOk;
     } else if (dirInspection.state === 'existing-project') {
       dirStatusEl.className = 'np-dir-status is-warn';
-      var titleSuffix = dirInspection.siteName ? '（「' + dirInspection.siteName + '」）' : '';
-      dirStatusText.textContent =
-        '该目录里已有一个建好的摄影站点' + titleSuffix + '，不能覆盖创建。';
+      dirStatusText.textContent = m.dirExistingWarn(dirInspection.siteName);
       openExistingDirBtn.hidden = false;
     } else if (dirInspection.state === 'not-directory') {
       dirStatusEl.className = 'np-dir-status is-danger';
-      dirStatusText.textContent = '所选路径不是文件夹，无法在此创建站点，请改选空文件夹。';
+      dirStatusText.textContent = m.dirNotDirDanger;
     } else {
       dirStatusEl.className = 'np-dir-status is-danger';
-      dirStatusText.textContent =
-        '该目录不是空的（已有 ' +
-        String(dirInspection.entryCount || 1) +
-        ' 项内容），请另选空文件夹；为保护原有文件，无法在此创建。';
+      dirStatusText.textContent = m.dirNonEmptyDanger(dirInspection.entryCount || 1);
     }
     syncCreateEnabled();
     syncFooterSummary();
@@ -361,30 +1136,26 @@
     if (!seedSummaryBadge || !seedSelectedInfo || !clearSeedBtn) {
       return;
     }
+    var m = msg();
     if (seedState.mode === 'files' && seedState.files.length > 0) {
-      seedSummaryBadge.textContent = '已选 ' + seedState.files.length + ' 张照片';
+      seedSummaryBadge.textContent = m.seedFilesBadge(seedState.files.length);
       seedSelectedInfo.hidden = false;
       var previewNames = seedState.files
         .slice(0, 3)
         .map(function (item) {
           return item.name;
         })
-        .join('、');
-      var tail = seedState.files.length > 3 ? ' 等 ' + seedState.files.length + ' 张' : '';
-      seedSelectedInfo.textContent = '已选照片文件：' + previewNames + tail;
+        .join(m.listSep);
+      seedSelectedInfo.textContent = m.seedFilesSelected(previewNames, seedState.files.length);
       clearSeedBtn.hidden = false;
     } else if (seedState.mode === 'dir' && seedState.dir) {
-      seedSummaryBadge.textContent = '照片目录 · ' + String(seedState.photoCount || 0) + ' 张';
+      var count = seedState.photoCount || 0;
+      seedSummaryBadge.textContent = m.seedDirBadge(count);
       seedSelectedInfo.hidden = false;
-      seedSelectedInfo.textContent =
-        '已选照片文件夹：' +
-        seedState.dir +
-        '（识别到 ' +
-        String(seedState.photoCount || 0) +
-        ' 个可导入文件）';
+      seedSelectedInfo.textContent = m.seedDirSelected(seedState.dir, count);
       clearSeedBtn.hidden = false;
     } else {
-      seedSummaryBadge.textContent = '未添加';
+      seedSummaryBadge.textContent = m.seedNoneBadge;
       seedSelectedInfo.hidden = true;
       seedSelectedInfo.textContent = '';
       clearSeedBtn.hidden = true;
@@ -392,8 +1163,9 @@
     syncFooterSummary();
   }
 
-  function openTemplatePreview(templateId) {
-    var info = TEMPLATE_INFO[templateId];
+  function populateTemplatePreview(templateId) {
+    var m = msg();
+    var info = m.templates[templateId];
     if (!info || !previewDialog) {
       return;
     }
@@ -417,8 +1189,16 @@
     }
     if (previewApplyBtn) {
       previewApplyBtn.disabled = selectedTemplate === templateId;
-      previewApplyBtn.textContent = selectedTemplate === templateId ? '当前已选用' : '改用这套搭配';
+      previewApplyBtn.textContent =
+        selectedTemplate === templateId ? m.previewApplied : m.previewApply;
     }
+  }
+
+  function openTemplatePreview(templateId) {
+    if (!previewDialog || !msg().templates[templateId]) {
+      return;
+    }
+    populateTemplatePreview(templateId);
     if (typeof previewDialog.showModal === 'function') {
       previewDialog.showModal();
     } else {
@@ -450,13 +1230,14 @@
   }
 
   function renderRestoreDialogState() {
+    var m = msg();
     if (restoreArchiveLabel) {
       if (restoreState.archivePath) {
         restoreArchiveLabel.textContent =
           restoreState.archiveName + ' (' + formatBytes(restoreState.archiveBytes) + ')';
         restoreArchiveLabel.classList.remove('is-placeholder');
       } else {
-        restoreArchiveLabel.textContent = '尚未选择 .tar.gz 或 .tgz 备份包';
+        restoreArchiveLabel.textContent = m.restoreArchivePlaceholder;
         restoreArchiveLabel.classList.add('is-placeholder');
       }
     }
@@ -465,7 +1246,7 @@
         restoreDirLabel.textContent = restoreState.targetRoot;
         restoreDirLabel.classList.remove('is-placeholder');
       } else {
-        restoreDirLabel.textContent = '尚未选择目标空文件夹（点右侧先选好，或开始恢复时挑选）';
+        restoreDirLabel.textContent = m.restoreDirPlaceholder;
         restoreDirLabel.classList.add('is-placeholder');
       }
     }
@@ -480,15 +1261,13 @@
         if (ins.state === 'missing' || ins.state === 'empty') {
           restoreDirStatus.className = 'np-dir-status is-ok';
           restoreDirStatus.textContent =
-            ins.state === 'missing'
-              ? '目标文件夹尚未创建，恢复时会自动新建并解包站点。'
-              : '目标文件夹为空，可以安全解包恢复。';
+            ins.state === 'missing' ? m.restoreDirMissingOk : m.restoreDirEmptyOk;
         } else if (ins.state === 'existing-project') {
           restoreDirStatus.className = 'np-dir-status is-warn';
-          restoreDirStatus.textContent = '该文件夹里已经有摄影站点，请另选空文件夹以免覆盖。';
+          restoreDirStatus.textContent = m.restoreDirExistingWarn;
         } else {
           restoreDirStatus.className = 'np-dir-status is-danger';
-          restoreDirStatus.textContent = '所选目标不是空文件夹，请换一个空文件夹。';
+          restoreDirStatus.textContent = m.restoreDirNonEmptyDanger;
         }
       }
     }
@@ -533,6 +1312,50 @@
     return parts.slice(-2).join(' / ');
   }
 
+  function renderRecentList(entries) {
+    if (!recentList || !recentEmpty) {
+      return;
+    }
+    var m = msg();
+    recentList.innerHTML = '';
+    if (!Array.isArray(entries) || entries.length === 0) {
+      recentEmpty.hidden = false;
+      return;
+    }
+    recentEmpty.hidden = true;
+    var shown = entries.slice(0, 8);
+    for (var i = 0; i < shown.length; i += 1) {
+      var entry = shown[i];
+      var li = document.createElement('li');
+      var itemBtn = document.createElement('button');
+      itemBtn.type = 'button';
+      itemBtn.className = 'np-recent-btn';
+      itemBtn.setAttribute('data-recent-root', entry.root);
+      itemBtn.title = entry.root;
+      itemBtn.disabled = busy;
+
+      var titleSpan = document.createElement('span');
+      titleSpan.className = 'np-recent-name';
+      titleSpan.textContent = entry.name || entry.root;
+
+      var subSpan = document.createElement('span');
+      subSpan.className = 'np-recent-sub';
+      var tplInfo = entry.templateId ? m.templates[entry.templateId] : null;
+      var tplName = tplInfo ? tplInfo.name + ' · ' : '';
+      subSpan.textContent = tplName + shortDirLabel(entry.root);
+
+      itemBtn.appendChild(titleSpan);
+      itemBtn.appendChild(subSpan);
+      (function (targetRoot) {
+        itemBtn.addEventListener('click', function () {
+          void openRecent(targetRoot);
+        });
+      })(entry.root);
+      li.appendChild(itemBtn);
+      recentList.appendChild(li);
+    }
+  }
+
   async function refreshRecent() {
     if (!recentList || !recentEmpty) {
       return;
@@ -543,45 +1366,10 @@
     }
     try {
       var entries = await b.getRecentProjects();
-      recentList.innerHTML = '';
-      if (!Array.isArray(entries) || entries.length === 0) {
-        recentEmpty.hidden = false;
-        return;
-      }
-      recentEmpty.hidden = true;
-      var shown = entries.slice(0, 8);
-      for (var i = 0; i < shown.length; i += 1) {
-        var entry = shown[i];
-        var li = document.createElement('li');
-        var itemBtn = document.createElement('button');
-        itemBtn.type = 'button';
-        itemBtn.className = 'np-recent-btn';
-        itemBtn.setAttribute('data-recent-root', entry.root);
-        itemBtn.title = entry.root;
-
-        var titleSpan = document.createElement('span');
-        titleSpan.className = 'np-recent-name';
-        titleSpan.textContent = entry.name || entry.root;
-
-        var subSpan = document.createElement('span');
-        subSpan.className = 'np-recent-sub';
-        var tplName =
-          entry.templateId && TEMPLATE_INFO[entry.templateId]
-            ? TEMPLATE_INFO[entry.templateId].name + ' · '
-            : '';
-        subSpan.textContent = tplName + shortDirLabel(entry.root);
-
-        itemBtn.appendChild(titleSpan);
-        itemBtn.appendChild(subSpan);
-        (function (targetRoot) {
-          itemBtn.addEventListener('click', function () {
-            void openRecent(targetRoot);
-          });
-        })(entry.root);
-        li.appendChild(itemBtn);
-        recentList.appendChild(li);
-      }
+      cachedRecentEntries = Array.isArray(entries) ? entries : [];
+      renderRecentList(cachedRecentEntries);
     } catch {
+      cachedRecentEntries = [];
       recentEmpty.hidden = false;
     }
   }
@@ -590,9 +1378,10 @@
     if (busy) {
       return;
     }
+    var m = msg();
     var b = bridge();
     if (!b || typeof b.switchProject !== 'function') {
-      showStatus('桌面通道尚未就绪。');
+      showStatusKey('bridgeNotReady');
       return;
     }
     showStatus('');
@@ -600,7 +1389,7 @@
     try {
       var res = await b.switchProject(root);
       if (res && !res.ok) {
-        showStatus(res.message || '打开站点失败。');
+        showStatus(res.message || m.openFailedFallback);
         void refreshRecent();
       }
     } catch (error) {
@@ -610,10 +1399,164 @@
     }
   }
 
+  function applyUiLanguage(nextLocale, options) {
+    var resolved = negotiateLocale(nextLocale) || DEFAULT_LOCALE;
+    activeLocale = resolved;
+    document.documentElement.lang = resolved;
+
+    var m = msg();
+    document.title = m.windowTitle;
+    setText(titlebarText, m.titlebarText);
+
+    if (uiLangSelect) {
+      if (uiLangSelect.value !== resolved) {
+        uiLangSelect.value = resolved;
+      }
+      uiLangSelect.setAttribute('aria-label', m.uiLangLabel);
+      uiLangSelect.title = m.uiLangLabel;
+    }
+
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    if (themeToggleBtn) {
+      themeToggleBtn.textContent = isLight ? m.themeToDark : m.themeToLight;
+      themeToggleBtn.title = m.themeToggleTitle;
+    }
+
+    if (launcherAside) {
+      launcherAside.setAttribute('aria-label', m.asideAriaLabel);
+    }
+    setText(recentHeading, m.recentHeading);
+    setText(recentEmpty, m.recentEmpty);
+    setText(openLabel, m.openSiteDir);
+    setText(restoreLabel, m.restoreFromBackup);
+
+    setText(step1Badge, m.step1Badge);
+    setText(step1Heading, m.step1Heading);
+    setText(step1Hint, m.step1Hint);
+
+    if (templateSelect) {
+      templateSelect.setAttribute('aria-label', m.starterSelectAria);
+      var selectOpts = templateSelect.options;
+      for (var i = 0; i < selectOpts.length; i += 1) {
+        var opt = selectOpts[i];
+        var tpl = m.templates[opt.value];
+        if (tpl) {
+          opt.textContent =
+            opt.value === 'photography-portfolio' ? tpl.name + m.recommendedSuffix : tpl.name;
+        }
+      }
+    }
+
+    for (var c = 0; c < templateCards.length; c += 1) {
+      var card = templateCards[c];
+      var tid = card.getAttribute('data-template');
+      var tplMeta = tid ? m.templates[tid] : null;
+      if (!tplMeta) {
+        continue;
+      }
+      setText(card.querySelector('.np-tpl-name'), tplMeta.name);
+      setText(card.querySelector('.np-tpl-badge'), m.recommendedBadge);
+      setText(card.querySelector('.np-tpl-desc'), tplMeta.cardDesc);
+      setText(card.querySelector('.np-tpl-preview-link'), m.previewLink);
+    }
+
+    setText(step2Badge, m.step2Badge);
+    setText(step2Heading, m.step2Heading);
+    setText(step2Hint, m.step2Hint);
+    setText(siteNameLabel, m.siteNameLabel);
+    setText(siteNameReq, m.requiredTag);
+    if (siteNameInput) {
+      siteNameInput.placeholder = m.siteNamePlaceholder;
+      if (!nameTouched) {
+        siteNameInput.value = m.siteNameDefault;
+      }
+    }
+    setText(siteAuthorLabel, m.siteAuthorLabel);
+    if (siteAuthorInput) {
+      siteAuthorInput.placeholder = m.siteAuthorPlaceholder;
+    }
+    setText(localeLabel, m.siteLocaleLabel);
+    if (siteBilingualBtn) {
+      siteBilingualBtn.textContent = m.bilingualLabel;
+      siteBilingualBtn.title = m.bilingualTitle;
+    }
+    if (!siteLocaleTouched) {
+      selectedSourceLocale = resolved;
+    }
+    syncSiteLocaleControls();
+
+    setText(dirLabel, m.dirLabel);
+    setText(clearDirBtn, m.clearDir);
+    setText(pickDirBtn, m.pickDir);
+    setText(openExistingDirBtn, m.openExistingDir);
+
+    setText(seedSummaryLabel, m.seedSummaryLabel);
+    setText(pickSeedFilesBtn, m.pickSeedFiles);
+    setText(pickSeedDirBtn, m.pickSeedDir);
+    setText(clearSeedBtn, m.clearSeed);
+    setText(seedNoteEl, m.seedNote);
+
+    if (createBtn) {
+      createBtn.textContent = busy && busyAction === 'create' ? m.createBtnBusy : m.createBtnIdle;
+    }
+
+    if (previewCloseBtn) {
+      previewCloseBtn.textContent = m.close;
+      previewCloseBtn.setAttribute('aria-label', m.closePreviewAria);
+    }
+    setText(previewPagesLabel, m.previewPagesLabel);
+    setText(previewLookLabel, m.previewLookLabel);
+    setText(previewCancelBtn, m.close);
+    if (previewDialog && previewDialog.open) {
+      populateTemplatePreview(previewingTemplateId);
+    }
+
+    setText(restoreDialogTitle, m.restoreDialogTitle);
+    setText(restoreDialogSub, m.restoreDialogSub);
+    if (restoreCloseBtn) {
+      restoreCloseBtn.textContent = m.close;
+      restoreCloseBtn.setAttribute('aria-label', m.closeRestoreAria);
+    }
+    setText(restoreStep1Label, m.restoreStep1Label);
+    setText(restorePickArchiveBtn, m.restorePickArchive);
+    setText(restoreStep2Label, m.restoreStep2Label);
+    setText(restorePickDirBtn, m.pickDir);
+    setText(restoreCancelBtn, m.cancel);
+    if (restoreSubmitBtn) {
+      restoreSubmitBtn.textContent =
+        busy && busyAction === 'restore' ? m.restoreSubmitBusy : m.restoreSubmitIdle;
+    }
+
+    renderRecentList(cachedRecentEntries);
+    renderDirInspection();
+    renderSeedSummary();
+    renderRestoreDialogState();
+    renderFeedback();
+    syncCreateEnabled();
+    syncFooterSummary();
+
+    if (options && options.notifyDesktop) {
+      var b = bridge();
+      if (b && typeof b.setUiLanguage === 'function') {
+        try {
+          void Promise.resolve(b.setUiLanguage(resolved)).catch(function () {});
+        } catch {
+          // ignore bridge error
+        }
+      }
+    }
+  }
+
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', function () {
       var cur = document.documentElement.getAttribute('data-theme');
       applyTheme(cur === 'light' ? 'dark' : 'light');
+    });
+  }
+
+  if (uiLangSelect) {
+    uiLangSelect.addEventListener('change', function () {
+      applyUiLanguage(uiLangSelect.value, { notifyDesktop: true });
     });
   }
 
@@ -694,12 +1637,26 @@
     });
   }
 
-  for (var k = 0; k < localeButtons.length; k += 1) {
-    (function (btn) {
-      btn.addEventListener('click', function () {
-        syncLocaleSelection(btn.getAttribute('data-locale'));
-      });
-    })(localeButtons[k]);
+  if (siteSourceLocaleSelect) {
+    siteSourceLocaleSelect.addEventListener('change', function () {
+      siteLocaleTouched = true;
+      selectedSourceLocale = negotiateLocale(siteSourceLocaleSelect.value) || DEFAULT_LOCALE;
+      if (selectedSourceLocale === 'en') {
+        bilingualEnglish = false;
+      }
+      syncSiteLocaleControls();
+    });
+  }
+
+  if (siteBilingualBtn) {
+    siteBilingualBtn.addEventListener('click', function () {
+      if (selectedSourceLocale === 'en') {
+        return;
+      }
+      siteLocaleTouched = true;
+      bilingualEnglish = !bilingualEnglish;
+      syncSiteLocaleControls();
+    });
   }
 
   if (pickDirBtn) {
@@ -709,7 +1666,7 @@
       }
       var b = bridge();
       if (!b || typeof b.pickNewSiteDirectory !== 'function') {
-        showStatus('桌面通道尚未就绪。');
+        showStatusKey('bridgeNotReady');
         return;
       }
       showStatus('');
@@ -735,6 +1692,7 @@
       if (busy || !pickedDir) {
         return;
       }
+      var m = msg();
       var b = bridge();
       if (!b || typeof b.openSiteFromLauncher !== 'function') {
         return;
@@ -744,7 +1702,7 @@
       try {
         var res = await b.openSiteFromLauncher(pickedDir);
         if (res && !res.ok && !res.canceled) {
-          showStatus(res.message || '打开站点失败。');
+          showStatus(res.message || m.openFailedFallback);
         }
       } catch (error) {
         showStatus(error && error.message ? error.message : String(error));
@@ -812,9 +1770,10 @@
       if (isTargetDirBlocking()) {
         return;
       }
+      var m = msg();
       var b = bridge();
       if (!b || typeof b.createProject !== 'function') {
-        showStatus('桌面通道尚未就绪。');
+        showStatusKey('bridgeNotReady');
         return;
       }
 
@@ -823,12 +1782,15 @@
       try {
         var templateId =
           (templateSelect && templateSelect.value) || selectedTemplate || 'photography-portfolio';
+        var sourceLocale = negotiateLocale(selectedSourceLocale) || DEFAULT_LOCALE;
+        var locales =
+          bilingualEnglish && sourceLocale !== 'en' ? [sourceLocale, 'en'] : [sourceLocale];
         var payload = {
           siteTemplate: templateId,
           name: siteNameInput ? siteNameInput.value.trim() : '',
           author: siteAuthorInput ? siteAuthorInput.value.trim() : '',
-          sourceLocale: 'zh',
-          locales: selectedLocaleMode === 'zh,en' ? ['zh', 'en'] : ['zh'],
+          sourceLocale: sourceLocale,
+          locales: locales,
         };
         if (pickedDir) {
           payload.root = pickedDir;
@@ -844,9 +1806,9 @@
         var res = await b.createProject(payload);
         if (res && !res.ok) {
           if (res.canceled) {
-            showCancelNote('已取消，可以继续选择。');
+            showCancelNoteKey('canceledNote');
           } else {
-            showStatus(res.message || '新建站点失败。');
+            showStatus(res.message || m.createFailedFallback);
           }
         }
       } catch (error) {
@@ -862,9 +1824,10 @@
       if (busy) {
         return;
       }
+      var m = msg();
       var b = bridge();
       if (!b || typeof b.openSiteFromLauncher !== 'function') {
-        showStatus('桌面通道尚未就绪。');
+        showStatusKey('bridgeNotReady');
         return;
       }
       showStatus('');
@@ -873,9 +1836,9 @@
         var res = await b.openSiteFromLauncher();
         if (res && !res.ok) {
           if (res.canceled) {
-            showCancelNote('已取消，可以继续选择。');
+            showCancelNoteKey('canceledNote');
           } else {
-            showStatus(res.message || '打开站点失败。');
+            showStatus(res.message || m.openFailedFallback);
           }
         }
       } catch (error) {
@@ -946,6 +1909,7 @@
       if (busy || !restoreState.archivePath) {
         return;
       }
+      var m = msg();
       var b = bridge();
       if (!b || typeof b.restoreProject !== 'function') {
         return;
@@ -955,7 +1919,6 @@
         restoreErrorEl.textContent = '';
       }
       setBusy(true, 'restore');
-      restoreSubmitBtn.textContent = '正在校验与解包恢复…';
       try {
         var res = await b.restoreProject({
           archivePath: restoreState.archivePath,
@@ -964,7 +1927,7 @@
         if (res && !res.ok && !res.canceled) {
           if (restoreErrorEl) {
             restoreErrorEl.hidden = false;
-            restoreErrorEl.textContent = res.message || '从备份包恢复失败。';
+            restoreErrorEl.textContent = res.message || m.restoreFailedFallback;
           }
         }
       } catch (error) {
@@ -974,16 +1937,25 @@
         }
       } finally {
         setBusy(false, '');
-        restoreSubmitBtn.textContent = '开始恢复并打开站点';
       }
     });
   }
 
+  var initialLocale = resolveInitialLocale();
+  selectedSourceLocale = initialLocale;
   initTheme();
+  applyUiLanguage(initialLocale, { notifyDesktop: false });
   syncTemplateSelection(selectedTemplate);
-  syncLocaleSelection(selectedLocaleMode);
-  renderDirInspection();
-  renderSeedSummary();
-  syncCreateEnabled();
+
+  var desktop = bridge();
+  if (desktop && typeof desktop.onUiLanguageChanged === 'function') {
+    desktop.onUiLanguageChanged(function (nextLang) {
+      var resolved = negotiateLocale(nextLang);
+      if (resolved && resolved !== activeLocale) {
+        applyUiLanguage(resolved, { notifyDesktop: false });
+      }
+    });
+  }
+
   void refreshRecent();
 })();

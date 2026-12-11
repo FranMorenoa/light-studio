@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { SurfaceCard } from '@psb/ui-kit';
 import type { MigrationInspection, MigrationInspectionEntry } from '@psb/project-io';
+import { pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type { SiteView } from '../../data/types.js';
 import { blockText } from '../page-editor/block-editor-messages.js';
+
+const BLACK_GOLD_STYLE_LABEL: Readonly<Record<Locale, string>> = {
+  'zh-CN': '黑金',
+  'zh-TW': '黑金',
+  en: 'Black & Gold',
+  ja: 'ブラック＆ゴールド',
+};
 
 /** 恢复入口关心的非 complete、已收尾现场（ADR-0079 / Q07-A）。 */
 function recoveryTargets(inspection: MigrationInspection): readonly MigrationInspectionEntry[] {
@@ -22,7 +30,8 @@ export function BlocksStyleCard(props: {
   readonly flat?: boolean;
   readonly readOnly?: boolean;
 }): ReactElement {
-  const text = blockText();
+  const lang = useUiLanguage();
+  const text = blockText(lang);
   const { runtimeMode } = useRuntimeContext();
   const isServer = runtimeMode === 'server';
   const isLegacyV1 =
@@ -89,7 +98,7 @@ export function BlocksStyleCard(props: {
       <div className="psb-style-family-card">
         <p className="psb-style-family-value">
           {props.site.styleFamily?.id === 'black-gold'
-            ? '黑金'
+            ? pickText(BLACK_GOLD_STYLE_LABEL, lang)
             : (props.site.styleFamily?.id ??
               (isLegacyV1 ? (props.site.preset ?? text.unknown) : text.noDefaultStyleFamily))}
         </p>

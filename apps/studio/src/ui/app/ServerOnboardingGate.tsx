@@ -8,7 +8,8 @@ import { useId, useState } from 'react';
 import type { ChangeEvent, DragEvent, FormEvent, ReactElement } from 'react';
 import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 
-import { errorKindLabels, messages } from './messages.js';
+import { LanguageSwitcher } from '../components/LanguageSwitcher.js';
+import { errorKindLabels, messages, useUiLanguage } from './messages.js';
 import {
   applyOnboardingTheme,
   formatRestoreProgressLabel,
@@ -34,16 +35,24 @@ export interface ServerOnboardingGateProps {
 type OnboardingTab = 'create' | 'restore';
 
 export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.onboarding;
   const authText = messages.auth;
   const restoreCopy = messages.settings;
-  const extraCopy = getOnboardingCopy();
+  const extraCopy = getOnboardingCopy(lang);
   const fileInputId = useId();
 
   const [theme, setTheme] = useState<OnboardingTheme>(() => readOnboardingTheme());
   const [tab, setTab] = useState<OnboardingTab>('create');
   const [siteName, setSiteName] = useState(authText.siteNameDefault);
   const [siteNameTouched, setSiteNameTouched] = useState(false);
+  const [prevLang, setPrevLang] = useState(lang);
+  if (lang !== prevLang) {
+    setPrevLang(lang);
+    if (!siteNameTouched) {
+      setSiteName(authText.siteNameDefault);
+    }
+  }
   const [siteAuthor, setSiteAuthor] = useState('');
   const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -190,6 +199,7 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
             <span className="psb-onb-pill">{messages.topbar.serverBadge}</span>
           </div>
           <div className="psb-onb-top-right">
+            <LanguageSwitcher className="psb-lang-trigger--gate" variant="menu" />
             <button
               aria-pressed={theme === 'light'}
               className="psb-onb-theme-btn"

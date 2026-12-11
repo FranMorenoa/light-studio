@@ -1,0 +1,23 @@
+{
+  "ui.action.save": "保存",
+  "ui.action.cancel": "キャンセル",
+  "ui.action.retry": "再試行",
+  "ui.state.loading": "読み込み中…",
+  "ui.state.empty": "コンテンツがありません",
+  "ui.label.required": "必須",
+  "ui.error.unknown": "不明なエラーが発生しました（エラーコード {code}）。再試行するかサポートにお問い合わせください。",
+  "ui.state.readonly": "現在読み取り専用のため（{reason}）、変更できません。",
+  "ui.page.moved.title": "「{title}」は新しい URL に移動しました",
+  "ui.page.moved.body": "「{title}」の URL が変更され、ページは次の場所に移動しました：{href}。ブックマークやリンクを更新してください。",
+  "ui.page.withdrawn.title": "「{title}」は公開終了になりました",
+  "ui.page.withdrawn.body": "「{title}」は公開終了となり、閲覧できなくなりました。古いリンクからアクセスした場合は、別のページからご覧ください。",
+  "ui.block.empty": "コンテンツがありません。",
+  "ui.block.insufficient": "このレイアウトを使用するためのコンテンツが不足しています。",
+  "ui.block.invalid": "このコンテンツは現在表示できません。",
+  "ui.block.not-found": "このページは現在表示できません。",
+  "ui.block.home": "トップページへ戻る",
+  "ui.block.destination": "新しい URL へ進む",
+  "ui.block.skip": "メインコンテンツへスキップ",
+  "ui.block.navigation": "サイトナビゲーション",
+  "ui.block.enhancement-failed": "インタラクティブ機能は現在利用できませんが、静的コンテンツは引き続き閲覧できます。"
+}

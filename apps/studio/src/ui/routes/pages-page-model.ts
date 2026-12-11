@@ -6,6 +6,7 @@
  * 4. 站内跳转链路与无入口孤岛页分析（v2 `layout.blocks` + v1 `modules`）；
  * 5. 顶部导航增删与排序补丁构造。
  */
+import { pickText, resolveLocale, type Locale } from '../app/messages.js';
 import type { PageSummaryView, ProjectView, WorkSummaryView } from '../data/types.js';
 
 /**
@@ -249,63 +250,115 @@ function linkFromTarget(
   return null;
 }
 
-const BLOCK_FALLBACK_ZH: Readonly<Record<string, string>> = {
-  hero: '主视觉区块',
-  'nav-bar': '顶部菜单',
-  nav: '顶部菜单',
-  gallery: '作品画廊',
-  'featured-works': '精选作品',
-  'works-grid': '作品网格',
-  'about-intro': '关于简介',
-  about: '关于简介',
-  footer: '页脚',
-  credits: '致谢与版权',
-  'contact-panel': '联系板块',
-  cta: '行动引导',
-  'split-feature': '图文分栏',
-  'text-block': '文字区块',
-  showcase: '展陈区块',
-  'index-list': '索引列表',
+const PAGE_SECTION_FALLBACK: Readonly<Record<Locale, string>> = {
+  'zh-CN': '页面区块',
+  'zh-TW': '頁面區塊',
+  en: 'Page section',
+  ja: 'ページセクション',
 };
 
-const BLOCK_FALLBACK_EN: Readonly<Record<string, string>> = {
-  hero: 'Hero section',
-  'nav-bar': 'Header navigation',
-  nav: 'Header navigation',
-  gallery: 'Gallery section',
-  'featured-works': 'Featured works',
-  'works-grid': 'Works grid',
-  'about-intro': 'About intro',
-  about: 'About section',
-  footer: 'Footer',
-  credits: 'Credits section',
-  'contact-panel': 'Contact section',
-  cta: 'Call to action',
-  'split-feature': 'Split feature',
-  'text-block': 'Text section',
-  showcase: 'Showcase section',
-  'index-list': 'Index list',
+const CATALOG_ITEM_FALLBACK: Readonly<Record<Locale, string>> = {
+  'zh-CN': '目录条目',
+  'zh-TW': '目錄條目',
+  en: 'Catalog item',
+  ja: 'カタログ項目',
+};
+
+const BLOCK_FALLBACK_BY_LOCALE: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
+  'zh-CN': {
+    hero: '主视觉区块',
+    'nav-bar': '顶部菜单',
+    nav: '顶部菜单',
+    gallery: '作品画廊',
+    'featured-works': '精选作品',
+    'works-grid': '作品网格',
+    'about-intro': '关于简介',
+    about: '关于简介',
+    footer: '页脚',
+    credits: '致谢与版权',
+    'contact-panel': '联系板块',
+    cta: '行动引导',
+    'split-feature': '图文分栏',
+    'text-block': '文字区块',
+    showcase: '展陈区块',
+    'index-list': '索引列表',
+  },
+  'zh-TW': {
+    hero: '主視覺區塊',
+    'nav-bar': '頂部選單',
+    nav: '頂部選單',
+    gallery: '作品畫廊',
+    'featured-works': '精選作品',
+    'works-grid': '作品網格',
+    'about-intro': '關於簡介',
+    about: '關於簡介',
+    footer: '頁尾',
+    credits: '致謝與版權',
+    'contact-panel': '聯絡板塊',
+    cta: '行動引導',
+    'split-feature': '圖文分欄',
+    'text-block': '文字區塊',
+    showcase: '展陳區塊',
+    'index-list': '索引列表',
+  },
+  en: {
+    hero: 'Hero section',
+    'nav-bar': 'Header navigation',
+    nav: 'Header navigation',
+    gallery: 'Gallery section',
+    'featured-works': 'Featured works',
+    'works-grid': 'Works grid',
+    'about-intro': 'About intro',
+    about: 'About section',
+    footer: 'Footer',
+    credits: 'Credits section',
+    'contact-panel': 'Contact section',
+    cta: 'Call to action',
+    'split-feature': 'Split feature',
+    'text-block': 'Text section',
+    showcase: 'Showcase section',
+    'index-list': 'Index list',
+  },
+  ja: {
+    hero: 'ヒーローセクション',
+    'nav-bar': 'ヘッダーナビ',
+    nav: 'ヘッダーナビ',
+    gallery: '作品ギャラリー',
+    'featured-works': '注目作品',
+    'works-grid': '作品グリッド',
+    'about-intro': 'プロフィール概要',
+    about: 'プロフィール概要',
+    footer: 'フッター',
+    credits: 'クレジットと著作権',
+    'contact-panel': 'お問い合わせセクション',
+    cta: '行動喚起',
+    'split-feature': '画像・テキスト分割',
+    'text-block': 'テキストセクション',
+    showcase: '展示セクション',
+    'index-list': '索引リスト',
+  },
 };
 
 export function friendlyBlockFallbackLabel(blockId: string, locale: string): string {
+  const resolved = resolveLocale(locale);
+  const table = pickText(BLOCK_FALLBACK_BY_LOCALE, resolved);
   const normalized = blockId.trim();
-  const isEn = locale.toLowerCase().startsWith('en');
   if (normalized === '' || normalized === 'block') {
-    return isEn ? 'Page section' : '页面区块';
+    return pickText(PAGE_SECTION_FALLBACK, resolved);
   }
   const suffix = normalized.includes('/')
     ? (normalized.split('/').pop() ?? normalized)
     : normalized;
-  const direct = (isEn ? BLOCK_FALLBACK_EN : BLOCK_FALLBACK_ZH)[suffix];
+  const direct = table[suffix];
   if (direct !== undefined) {
     return direct;
   }
-  for (const [key, label] of Object.entries(isEn ? BLOCK_FALLBACK_EN : BLOCK_FALLBACK_ZH)) {
+  for (const [key, label] of Object.entries(table)) {
     if (suffix.includes(key)) {
       return label;
     }
   }
-  return isEn ? 'Page section' : '页面区块';
+  return pickText(PAGE_SECTION_FALLBACK, resolved);
 }
 
 export function extractBlockNamesFromCatalog(
@@ -455,7 +508,7 @@ export function extractOutgoingLinksFromFrontmatter(
               targetType: 'page',
               targetId: target['pageId'],
               label: entryTitle || targetPage?.title || target['pageId'],
-              sourceLabel: entryTitle || '目录条目',
+              sourceLabel: entryTitle || pickText(CATALOG_ITEM_FALLBACK, resolveLocale(locale)),
               linkOrigin: 'v1-catalog',
             });
           }

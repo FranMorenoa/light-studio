@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
-import { uiLanguage } from '../app/messages.js';
+import { pickText, useUiLanguage, type Locale } from '../app/messages.js';
 import type {
   AssetSummaryView,
   CountsPayload,
@@ -41,7 +41,40 @@ export interface ProjectOverviewPageProps {
 
 const RECENT_LIMIT = 12;
 
-const OVERVIEW_COPY_BY_LANG = {
+interface OverviewCopy {
+  readonly siteFallbackName: string;
+  readonly readonlyBanner: string;
+  readonly importPhotos: string;
+  readonly editPages: string;
+  readonly toggleRightCollapse: string;
+  readonly toggleRightExpand: string;
+  readonly statPages: string;
+  readonly statWorks: string;
+  readonly statCollections: string;
+  readonly statPhotos: string;
+  readonly recentHeading: string;
+  readonly recentViewAll: string;
+  readonly recentViewAllAria: string;
+  readonly emptyTitle: string;
+  readonly emptyDesc: string;
+  readonly emptyAction: string;
+  readonly untitledPhoto: string;
+  readonly previewPhotoPrefix: string;
+  readonly changelogHeading: string;
+  readonly changelogLoading: string;
+  readonly changelogFailed: string;
+  readonly changelogEmpty: string;
+  readonly unknownCommitSummary: string;
+  readonly lightboxAria: string;
+  readonly lightboxCloseAria: string;
+  readonly lightboxCloseTitle: string;
+  readonly lightboxPrev: string;
+  readonly lightboxNext: string;
+  readonly lightboxVideoUnsupported: string;
+  readonly lightboxNoPreview: string;
+}
+
+const OVERVIEW_COPY_BY_LANG: Readonly<Record<Locale, OverviewCopy>> = {
   'zh-CN': {
     siteFallbackName: '摄影站点',
     readonlyBanner:
@@ -74,6 +107,39 @@ const OVERVIEW_COPY_BY_LANG = {
     lightboxNext: '下一张',
     lightboxVideoUnsupported: '视频文件暂不支持在此放大预览',
     lightboxNoPreview: '正在加载大图或暂无可用预览…',
+  },
+  'zh-TW': {
+    siteFallbackName: '攝影網站',
+    readonlyBanner:
+      '目前處於唯讀保護模式（可能有其他視窗或檢查工具正在讀取本專案），儲存與改動已暫停。',
+    importPhotos: '匯入照片',
+    editPages: '編輯',
+    toggleRightCollapse: '摺疊最近改動',
+    toggleRightExpand: '展開最近改動',
+    statPages: '頁面',
+    statWorks: '作品',
+    statCollections: '合集',
+    statPhotos: '照片',
+    recentHeading: '最近照片',
+    recentViewAll: '檢視全部',
+    recentViewAllAria: '檢視全部照片',
+    emptyTitle: '還沒有照片',
+    emptyDesc: '把照片匯入專案後，最近匯入的照片會顯示在這裡。',
+    emptyAction: '去匯入照片',
+    untitledPhoto: '未命名照片',
+    previewPhotoPrefix: '預覽 ',
+    changelogHeading: '最近改動',
+    changelogLoading: '正在讀取最近改動…',
+    changelogFailed: '暫時無法讀取最近改動',
+    changelogEmpty: '還沒有改動紀錄，儲存或匯入照片後會出現在這裡。',
+    unknownCommitSummary: '更新了專案內容',
+    lightboxAria: '大圖預覽',
+    lightboxCloseAria: '關閉大圖預覽',
+    lightboxCloseTitle: '關閉 (Esc)',
+    lightboxPrev: '上一張',
+    lightboxNext: '下一張',
+    lightboxVideoUnsupported: '影片檔案暫不支援在此放大預覽',
+    lightboxNoPreview: '正在載入大圖或暫無可用預覽…',
   },
   en: {
     siteFallbackName: 'Photography Site',
@@ -108,12 +174,43 @@ const OVERVIEW_COPY_BY_LANG = {
     lightboxVideoUnsupported: 'Video preview is not supported in lightbox yet',
     lightboxNoPreview: 'Loading full image or preview unavailable…',
   },
-} as const;
+  ja: {
+    siteFallbackName: '写真サイト',
+    readonlyBanner:
+      '別のウィンドウまたはツールがこのプロジェクトを参照中のため読み取り専用になっています。保存と編集は一時停止中です。',
+    importPhotos: '写真をインポート',
+    editPages: '編集',
+    toggleRightCollapse: '最近の変更を折りたたむ',
+    toggleRightExpand: '最近の変更を展開',
+    statPages: 'ページ',
+    statWorks: '作品',
+    statCollections: 'コレクション',
+    statPhotos: '写真',
+    recentHeading: '最近の写真',
+    recentViewAll: 'すべて表示',
+    recentViewAllAria: 'すべての写真を表示',
+    emptyTitle: '写真がまだありません',
+    emptyDesc: '写真をプロジェクトへインポートすると最近の写真がここに並びます。',
+    emptyAction: '写真をインポート',
+    untitledPhoto: '無題の写真',
+    previewPhotoPrefix: 'プレビュー ',
+    changelogHeading: '最近の変更',
+    changelogLoading: '変更履歴を読み込み中…',
+    changelogFailed: '変更履歴を読み込めませんでした',
+    changelogEmpty: '変更履歴はまだありません。保存または写真インポート後に表示されます。',
+    unknownCommitSummary: 'プロジェクト内容を更新しました',
+    lightboxAria: '拡大プレビュー',
+    lightboxCloseAria: 'プレビューを閉じる',
+    lightboxCloseTitle: '閉じる (Esc)',
+    lightboxPrev: '前の写真',
+    lightboxNext: '次の写真',
+    lightboxVideoUnsupported: '動画ファイルのライトボックス拡大表示には未対応です',
+    lightboxNoPreview: 'フル解像度画像を読み込み中、またはプレビュー未準備…',
+  },
+};
 
-type OverviewCopy = (typeof OVERVIEW_COPY_BY_LANG)['zh-CN'] | (typeof OVERVIEW_COPY_BY_LANG)['en'];
-
-function getOverviewCopy(): OverviewCopy {
-  return OVERVIEW_COPY_BY_LANG[uiLanguage()];
+function getOverviewCopy(lang?: Locale): OverviewCopy {
+  return pickText(OVERVIEW_COPY_BY_LANG, lang);
 }
 
 function photoTitle(asset: AssetSummaryView, untitledLabel: string): string {
@@ -122,8 +219,9 @@ function photoTitle(asset: AssetSummaryView, untitledLabel: string): string {
 }
 
 export function ProjectOverviewPage(props: ProjectOverviewPageProps): ReactElement {
+  const lang = useUiLanguage();
   const { project, counts } = props;
-  const copy = getOverviewCopy();
+  const copy = getOverviewCopy(lang);
   const [changelogCollapsed, setChangelogCollapsed] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const { locked } = useReadOnlyLock();
@@ -523,7 +621,10 @@ function TimelineSection(props: {
  * 将提交摘要清洗为干净的自然语言记录：去掉前导短哈希、常规提交前缀、原始 CLI 命令、
  * 26 位内部编号（ULID）以及仓库内部路径碎片。
  */
-export function formatCommitSummary(raw: string, fallback = '更新了项目内容'): string {
+export function formatCommitSummary(
+  raw: string,
+  fallback: string = getOverviewCopy().unknownCommitSummary,
+): string {
   const cleaned = raw
     .trim()
     // 去掉前导 7-40 位 hex 哈希及分隔符

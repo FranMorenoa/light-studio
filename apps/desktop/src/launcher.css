@@ -195,6 +195,58 @@ select {
   -webkit-app-region: no-drag;
 }
 
+.np-lang-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-card);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.np-lang-control:hover {
+  background: var(--surface-hover-soft);
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.np-lang-control:focus-within {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+
+.np-lang-icon {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.np-lang-select {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  padding-right: 2px;
+}
+
+.np-lang-select:focus {
+  outline: none;
+}
+
+.np-lang-select option {
+  background: var(--surface-popover);
+  color: var(--text);
+}
+
 .np-theme-btn {
   height: 26px;
   padding: 0 10px;
@@ -214,6 +266,11 @@ select {
   background: var(--surface-hover-soft);
   color: var(--text);
   border-color: var(--line-strong);
+}
+
+.np-theme-btn:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
 }
 
 .np-shell {
@@ -810,9 +867,50 @@ select {
   color: #ffffff;
 }
 
-.np-seg-btn:hover:not([aria-pressed='true']) {
+.np-seg-btn:hover:not([aria-pressed='true']):not(:disabled) {
   background: var(--surface-hover-soft);
   color: var(--text);
+}
+
+.np-locale-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.np-select {
+  min-width: 112px;
+  width: auto;
+  cursor: pointer;
+  padding-right: 8px;
+}
+
+.np-select option {
+  background: var(--surface-popover);
+  color: var(--text);
+}
+
+.np-bilingual-btn {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-card);
+  background: var(--surface-card);
+  border-radius: var(--r-md);
+  flex-shrink: 0;
+}
+
+.np-bilingual-btn[aria-pressed='true'] {
+  border-color: var(--accent-solid);
+}
+
+.np-bilingual-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.np-bilingual-btn:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
 }
 
 .np-dir-box {

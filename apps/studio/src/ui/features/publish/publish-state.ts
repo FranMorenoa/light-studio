@@ -12,7 +12,7 @@ import type {
   PublishRollbackPayload,
 } from '../../data/types.js';
 import { diagnosticMessage } from '../../data/mapping.js';
-import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { interpolate, messages, pickText, type Locale } from '../../app/messages.js';
 
 /** 发布任务的阶段；与 build 共用同一套三帧（queued / precheck / write），不另造形状。 */
 export type PublishPhase = 'queued' | 'precheck' | 'write';
@@ -276,35 +276,72 @@ export function rollbackStateFromResult(result: {
   };
 }
 
-export function rollbackFailureText(errorKind: string, reason?: string): string {
-  const isEn = uiLanguage() === 'en';
+interface RollbackFailureCopy {
+  readonly publishInProgress: string;
+  readonly webRootNotConfigured: string;
+  readonly noPreviousRelease: string;
+  readonly releaseNotFound: string;
+  readonly releaseCorrupt: string;
+  readonly notFound: string;
+}
+
+const ROLLBACK_FAILURE_COPY: Readonly<Record<Locale, RollbackFailureCopy>> = {
+  'zh-CN': {
+    publishInProgress: '当前正在执行发布或写入任务，请等待完成后再回切版本。',
+    webRootNotConfigured: '服务器尚未配置线上站点目录，无法执行版本回切。',
+    noPreviousRelease: '当前没有可回切的上一发布版本。',
+    releaseNotFound: '服务器上找不到目标发布版本，可能已被清理。',
+    releaseCorrupt: '目标版本文件完整性校验未通过，为避免站点异常已中止切换。',
+    notFound: '服务器上还没有任何已发布版本记录。',
+  },
+  'zh-TW': {
+    publishInProgress: '目前正在執行發布或寫入任務，請等待完成後再回切版本。',
+    webRootNotConfigured: '伺服器尚未設定線上網站目錄，無法執行版本回切。',
+    noPreviousRelease: '目前沒有可回切的上一發布版本。',
+    releaseNotFound: '伺服器上找不到目標發布版本，可能已被清理。',
+    releaseCorrupt: '目標版本檔案完整性校驗未通過，為避免網站異常已中止切換。',
+    notFound: '伺服器上還沒有任何已發布版本紀錄。',
+  },
+  en: {
+    publishInProgress:
+      'A publish or write operation is currently running; retry rollback once it finishes.',
+    webRootNotConfigured: 'Live web root is not configured on the server; rollback is unavailable.',
+    noPreviousRelease: 'No previous retained release is available to roll back to.',
+    releaseNotFound: 'The target release directory could not be found on the server.',
+    releaseCorrupt: 'The target release failed integrity verification and was not activated.',
+    notFound: 'No published releases exist on the server yet.',
+  },
+  ja: {
+    publishInProgress:
+      '現在公開または書き込み処理が実行中です。完了後にロールバックを再試行してください。',
+    webRootNotConfigured:
+      'サーバーに公開サイトディレクトリが設定されていないため、ロールバックを実行できません。',
+    noPreviousRelease: 'ロールバックできる直前の保持リリースがありません。',
+    releaseNotFound:
+      'サーバー上に指定のリリースが見つかりません。すでに削除された可能性があります。',
+    releaseCorrupt:
+      '対象リリースの整合性検証に失敗したため、サイト障害を防ぐため切り替えを中止しました。',
+    notFound: 'サーバー上に公開済みリリースの履歴がまだありません。',
+  },
+};
+
+export function rollbackFailureText(errorKind: string, reason?: string, lang?: Locale): string {
+  const copy = pickText(ROLLBACK_FAILURE_COPY, lang);
   if (errorKind === 'locked' || reason === 'publish-in-progress') {
-    return isEn
-      ? 'A publish or write operation is currently running; retry rollback once it finishes.'
-      : '当前正在执行发布或写入任务，请等待完成后再回切版本。';
+    return copy.publishInProgress;
   }
   if (errorKind === 'precondition' && reason !== undefined) {
     switch (reason) {
       case 'web-root-not-configured':
-        return isEn
-          ? 'Live web root is not configured on the server; rollback is unavailable.'
-          : '服务器尚未配置线上站点目录，无法执行版本回切。';
+        return copy.webRootNotConfigured;
       case 'no-previous-release':
-        return isEn
-          ? 'No previous retained release is available to roll back to.'
-          : '当前没有可回切的上一发布版本。';
+        return copy.noPreviousRelease;
       case 'release-not-found':
-        return isEn
-          ? 'The target release directory could not be found on the server.'
-          : '服务器上找不到目标发布版本，可能已被清理。';
+        return copy.releaseNotFound;
       case 'release-corrupt':
-        return isEn
-          ? 'The target release failed integrity verification and was not activated.'
-          : '目标版本文件完整性校验未通过，为避免站点异常已中止切换。';
+        return copy.releaseCorrupt;
       case 'not-found':
-        return isEn
-          ? 'No published releases exist on the server yet.'
-          : '服务器上还没有任何已发布版本记录。';
+        return copy.notFound;
     }
   }
   return failureText(errorKind, reason);

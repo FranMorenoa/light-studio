@@ -6,7 +6,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { uiLanguage, type StudioLang } from '../../app/messages.js';
+import {
+  interpolate,
+  pickText,
+  useUiLanguage,
+  type Locale,
+  type StudioLang,
+} from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
 import { useReadOnlyLock } from '../library/use-readonly-lock.js';
 import type {
@@ -115,7 +121,30 @@ interface LibraryIndex {
 
 const EMPTY_INDEX: LibraryIndex = { usageByAssetId: {}, assetBySingleWorkId: {} };
 
+const RESCAN_EXIF_TEXT: Readonly<
+  Record<Locale, { readonly updated: string; readonly failed: string }>
+> = {
+  'zh-CN': {
+    updated: '已刷新拍摄参数（更新 {count} 项）',
+    failed: '刷新拍摄参数失败，请稍后再试',
+  },
+  'zh-TW': {
+    updated: '已重新整理拍攝參數（更新 {count} 項）',
+    failed: '重新整理拍攝參數失敗，請稍後再試',
+  },
+  en: {
+    updated: 'Refreshed EXIF metadata ({count} updated)',
+    failed: 'Failed to refresh EXIF metadata; please try again later',
+  },
+  ja: {
+    updated: '撮影情報を更新しました（{count} 件更新）',
+    failed: '撮影情報の更新に失敗しました。しばらくしてから再試行してください',
+  },
+};
+
 export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
+  const activeUiLang = useUiLanguage();
+  const lang = props.lang ?? activeUiLang;
   const client = useStudioClient();
   const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<WorkEditorViewState>({ status: 'loading' });
@@ -124,7 +153,9 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
   const [locales, setLocales] = useState<readonly string[]>(['zh-CN']);
   const [activeLocale, setActiveLocale] = useState('zh-CN');
   const [rescanningExif, setRescanningExif] = useState(false);
-  const [rescanExifMessage, setRescanExifMessage] = useState<string | null>(null);
+  const [rescanExifStatus, setRescanExifStatus] = useState<
+    { readonly ok: true; readonly updated: number } | { readonly ok: false } | null
+  >(null);
   const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
   const [textMap, setTextMap] = useState<Readonly<Record<string, string>>>({});
   const [draftTextMap, setDraftTextMap] = useState<Localized<string>>({});
@@ -489,25 +520,34 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       return;
     }
     setRescanningExif(true);
-    setRescanExifMessage(null);
+    setRescanExifStatus(null);
     void client.rescanAssetsExif().then(async (res) => {
       setRescanningExif(false);
       if (res.ok) {
-        setRescanExifMessage(`已刷新拍摄参数（更新 ${res.value.updated} 项）`);
+        setRescanExifStatus({ ok: true, updated: res.value.updated });
         const stateRes = await client.state();
         if (stateRes.ok) {
           setStateAssets(stateRes.value.assets ?? []);
         }
         props.onSaved?.();
       } else {
-        setRescanExifMessage('刷新拍摄参数失败，请稍后再试');
+        setRescanExifStatus({ ok: false });
       }
     });
   }, [client, props, readOnly, rescanningExif]);
 
+  const rescanExifMessage =
+    rescanExifStatus === null
+      ? null
+      : rescanExifStatus.ok
+        ? interpolate(pickText(RESCAN_EXIF_TEXT, lang).updated, {
+            count: rescanExifStatus.updated,
+          })
+        : pickText(RESCAN_EXIF_TEXT, lang).failed;
+
   return (
     <WorkEditorView
-      lang={props.lang ?? uiLanguage()}
+      lang={lang}
       sourceLocale={sourceLocale}
       locales={locales}
       activeLocale={activeLocale}

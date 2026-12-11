@@ -1,4 +1,4 @@
-import { t } from '@psb/i18n';
+import { resolveLocale, t } from '@psb/i18n';
 import { escapeBlockText } from '@psb/templates/block-render';
 
 export function neutralMessage(
@@ -6,7 +6,7 @@ export function neutralMessage(
   locale: string,
   params?: Record<string, string>,
 ): string {
-  return t(key, params, locale.startsWith('en') ? 'en' : 'zh-CN');
+  return t(key, params, resolveLocale(locale));
 }
 
 export function renderNeutralState(

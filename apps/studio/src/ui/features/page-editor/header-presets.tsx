@@ -6,11 +6,19 @@ import {
   type HeadingPresetId,
 } from '@psb/core-schema';
 import { SideDialog } from '@psb/ui-kit';
+import {
+  interpolate,
+  pickText,
+  resolveLocale,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 
 export interface HeadingGroupMeta {
   readonly id: HeadingGroupId;
   readonly nameZh: string;
   readonly nameEn: string;
+  readonly names: Readonly<Record<Locale, string>>;
   readonly count: number;
 }
 
@@ -18,15 +26,40 @@ export interface HeadingPresetMeta {
   readonly id: HeadingPresetId;
   readonly nameZh: string;
   readonly nameEn: string;
+  readonly names: Readonly<Record<Locale, string>>;
   readonly group: HeadingGroupId;
   readonly thumb: string;
 }
 
 export const HEADING_GROUPS: readonly HeadingGroupMeta[] = [
-  { id: 'minimal', nameZh: '极简轻量', nameEn: 'Minimal', count: 6 },
-  { id: 'editorial', nameZh: '标准编辑', nameEn: 'Editorial', count: 11 },
-  { id: 'poster', nameZh: '强张力海报', nameEn: 'Poster', count: 12 },
-  { id: 'catalog', nameZh: '编目展签', nameEn: 'Catalog', count: 3 },
+  {
+    id: 'minimal',
+    nameZh: '极简轻量',
+    nameEn: 'Minimal',
+    names: { 'zh-CN': '极简轻量', 'zh-TW': '極簡輕量', en: 'Minimal', ja: 'ミニマル' },
+    count: 6,
+  },
+  {
+    id: 'editorial',
+    nameZh: '标准编辑',
+    nameEn: 'Editorial',
+    names: { 'zh-CN': '标准编辑', 'zh-TW': '標準編輯', en: 'Editorial', ja: 'エディトリアル' },
+    count: 11,
+  },
+  {
+    id: 'poster',
+    nameZh: '强张力海报',
+    nameEn: 'Poster',
+    names: { 'zh-CN': '强张力海报', 'zh-TW': '強張力海報', en: 'Poster', ja: 'ポスター' },
+    count: 12,
+  },
+  {
+    id: 'catalog',
+    nameZh: '编目展签',
+    nameEn: 'Catalog',
+    names: { 'zh-CN': '编目展签', 'zh-TW': '編目展籤', en: 'Catalog', ja: 'カタログ' },
+    count: 3,
+  },
 ];
 
 export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
@@ -35,6 +68,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'light-subtitle-clean',
     nameZh: '轻量小标题',
     nameEn: 'Clean Subtitle',
+    names: {
+      'zh-CN': '轻量小标题',
+      'zh-TW': '輕量小標題',
+      en: 'Clean Subtitle',
+      ja: 'クリーン小見出し',
+    },
     group: 'minimal',
     thumb: 'sub-clean',
   },
@@ -42,6 +81,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'light-section-tag',
     nameZh: '短线隔断签',
     nameEn: 'Section Tag',
+    names: {
+      'zh-CN': '短线隔断签',
+      'zh-TW': '短線隔斷籤',
+      en: 'Section Tag',
+      ja: 'セクションタグ',
+    },
     group: 'minimal',
     thumb: 'sec-tag',
   },
@@ -49,6 +94,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'light-micro-footnote',
     nameZh: '等宽微注脚',
     nameEn: 'Micro Footnote',
+    names: {
+      'zh-CN': '等宽微注脚',
+      'zh-TW': '等寬微註腳',
+      en: 'Micro Footnote',
+      ja: '等幅マイクロ注記',
+    },
     group: 'minimal',
     thumb: 'micro-foot',
   },
@@ -56,6 +107,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-minimal-stair',
     nameZh: '极简阶梯',
     nameEn: 'Minimal Stair',
+    names: {
+      'zh-CN': '极简阶梯',
+      'zh-TW': '極簡階梯',
+      en: 'Minimal Stair',
+      ja: 'ミニマル階段組版',
+    },
     group: 'minimal',
     thumb: 'stair',
   },
@@ -63,6 +120,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-capsule-horizon',
     nameZh: '胶囊地平线',
     nameEn: 'Capsule Horizon',
+    names: {
+      'zh-CN': '胶囊地平线',
+      'zh-TW': '膠囊地平線',
+      en: 'Capsule Horizon',
+      ja: 'カプセル地平線',
+    },
     group: 'minimal',
     thumb: 'capsule',
   },
@@ -70,6 +133,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-baseline',
     nameZh: '基线横齐',
     nameEn: 'Baseline',
+    names: {
+      'zh-CN': '基线横齐',
+      'zh-TW': '基線橫齊',
+      en: 'Baseline',
+      ja: 'ベースライン揃え',
+    },
     group: 'minimal',
     thumb: 'baseline',
   },
@@ -79,6 +148,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-editorial',
     nameZh: '编辑部标准头',
     nameEn: 'Editorial Standard',
+    names: {
+      'zh-CN': '编辑部标准头',
+      'zh-TW': '編輯部標準頭',
+      en: 'Editorial Standard',
+      ja: '標準エディトリアル',
+    },
     group: 'editorial',
     thumb: 'editorial',
   },
@@ -86,6 +161,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-stagger',
     nameZh: '错落双行',
     nameEn: 'Staggered',
+    names: {
+      'zh-CN': '错落双行',
+      'zh-TW': '錯落雙行',
+      en: 'Staggered',
+      ja: '段違い二行',
+    },
     group: 'editorial',
     thumb: 'stagger',
   },
@@ -93,6 +174,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-split',
     nameZh: '左右双栏对望',
     nameEn: 'Split Columns',
+    names: {
+      'zh-CN': '左右双栏对望',
+      'zh-TW': '左右雙欄對望',
+      en: 'Split Columns',
+      ja: '左右二段分割',
+    },
     group: 'editorial',
     thumb: 'split',
   },
@@ -100,6 +187,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-watermark',
     nameZh: '水印衬底',
     nameEn: 'Watermark',
+    names: {
+      'zh-CN': '水印衬底',
+      'zh-TW': '浮水印襯底',
+      en: 'Watermark',
+      ja: '透かし背景',
+    },
     group: 'editorial',
     thumb: 'watermark',
   },
@@ -107,6 +200,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-index-rail',
     nameZh: '左侧索引轨',
     nameEn: 'Index Rail',
+    names: {
+      'zh-CN': '左侧索引轨',
+      'zh-TW': '左側索引軌',
+      en: 'Index Rail',
+      ja: '左索引レール',
+    },
     group: 'editorial',
     thumb: 'index-rail',
   },
@@ -114,6 +213,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-monograph-folio',
     nameZh: '专著扉页',
     nameEn: 'Monograph Folio',
+    names: {
+      'zh-CN': '专著扉页',
+      'zh-TW': '專著扉頁',
+      en: 'Monograph Folio',
+      ja: 'モノグラフ扉',
+    },
     group: 'editorial',
     thumb: 'monograph',
   },
@@ -121,6 +226,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-catalog-band',
     nameZh: '编目横带',
     nameEn: 'Catalog Band',
+    names: {
+      'zh-CN': '编目横带',
+      'zh-TW': '編目橫帶',
+      en: 'Catalog Band',
+      ja: 'カタログ帯',
+    },
     group: 'editorial',
     thumb: 'band',
   },
@@ -128,6 +239,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-gallery-plinth',
     nameZh: '展台基座',
     nameEn: 'Gallery Plinth',
+    names: {
+      'zh-CN': '展台基座',
+      'zh-TW': '展台基座',
+      en: 'Gallery Plinth',
+      ja: 'ギャラリー台座',
+    },
     group: 'editorial',
     thumb: 'plinth',
   },
@@ -135,6 +252,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-cinema-credit',
     nameZh: '影展片头铭',
     nameEn: 'Cinema Credit',
+    names: {
+      'zh-CN': '影展片头铭',
+      'zh-TW': '影展片頭銘',
+      en: 'Cinema Credit',
+      ja: 'シネマクレジット',
+    },
     group: 'editorial',
     thumb: 'cinema',
   },
@@ -142,6 +265,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-asymmetric-folio',
     nameZh: '非对称对开',
     nameEn: 'Asymmetric Folio',
+    names: {
+      'zh-CN': '非对称对开',
+      'zh-TW': '非對稱對開',
+      en: 'Asymmetric Folio',
+      ja: '非対称フォリオ',
+    },
     group: 'editorial',
     thumb: 'asym',
   },
@@ -149,6 +278,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-editorial-mast',
     nameZh: '刊头中轴',
     nameEn: 'Editorial Mast',
+    names: {
+      'zh-CN': '刊头中轴',
+      'zh-TW': '刊頭中軸',
+      en: 'Editorial Mast',
+      ja: 'マストヘッド中軸',
+    },
     group: 'editorial',
     thumb: 'mast',
   },
@@ -158,6 +293,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-duotone-stroke',
     nameZh: '双色描边字',
     nameEn: 'Duotone Stroke',
+    names: {
+      'zh-CN': '双色描边字',
+      'zh-TW': '雙色描邊字',
+      en: 'Duotone Stroke',
+      ja: '二色アウトライン',
+    },
     group: 'poster',
     thumb: 'stroke',
   },
@@ -165,6 +306,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-superscript-index',
     nameZh: '上标序号海报',
     nameEn: 'Superscript Index',
+    names: {
+      'zh-CN': '上标序号海报',
+      'zh-TW': '上標序號海報',
+      en: 'Superscript Index',
+      ja: '上付き番号ポスター',
+    },
     group: 'poster',
     thumb: 'super',
   },
@@ -172,6 +319,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-diagonal-balance',
     nameZh: '对角张力',
     nameEn: 'Diagonal Balance',
+    names: {
+      'zh-CN': '对角张力',
+      'zh-TW': '對角張力',
+      en: 'Diagonal Balance',
+      ja: '対角バランス',
+    },
     group: 'poster',
     thumb: 'diag',
   },
@@ -179,6 +332,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-band-backdrop',
     nameZh: '色带衬背',
     nameEn: 'Band Backdrop',
+    names: {
+      'zh-CN': '色带衬背',
+      'zh-TW': '色帶襯背',
+      en: 'Band Backdrop',
+      ja: 'カラー帯背景',
+    },
     group: 'poster',
     thumb: 'backdrop',
   },
@@ -186,6 +345,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-giant-scale-clash',
     nameZh: '6:1 巨字反差',
     nameEn: 'Giant Scale Clash',
+    names: {
+      'zh-CN': '6:1 巨字反差',
+      'zh-TW': '6:1 巨字反差',
+      en: 'Giant Scale Clash',
+      ja: '6:1 ジャイアント対比',
+    },
     group: 'poster',
     thumb: 'giant',
   },
@@ -193,6 +358,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-kinetic-cascade',
     nameZh: '阶梯瀑布字',
     nameEn: 'Kinetic Cascade',
+    names: {
+      'zh-CN': '阶梯瀑布字',
+      'zh-TW': '階梯瀑布字',
+      en: 'Kinetic Cascade',
+      ja: '段階カスケード',
+    },
     group: 'poster',
     thumb: 'cascade',
   },
@@ -200,6 +371,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-right-flush-monograph',
     nameZh: '右齐专著',
     nameEn: 'Right-Flush Monograph',
+    names: {
+      'zh-CN': '右齐专著',
+      'zh-TW': '右齊專著',
+      en: 'Right-Flush Monograph',
+      ja: '右揃えモノグラフ',
+    },
     group: 'poster',
     thumb: 'right-flush',
   },
@@ -207,6 +384,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-crosshair-folio',
     nameZh: '十字四象限',
     nameEn: 'Crosshair Folio',
+    names: {
+      'zh-CN': '十字四象限',
+      'zh-TW': '十字四象限',
+      en: 'Crosshair Folio',
+      ja: 'クロスヘア四象限',
+    },
     group: 'poster',
     thumb: 'crosshair',
   },
@@ -214,6 +397,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-inverted-slab',
     nameZh: '反色展牌',
     nameEn: 'Inverted Slab',
+    names: {
+      'zh-CN': '反色展牌',
+      'zh-TW': '反色展牌',
+      en: 'Inverted Slab',
+      ja: '反転スラブ',
+    },
     group: 'poster',
     thumb: 'inverted',
   },
@@ -221,6 +410,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-split-folio-serif',
     nameZh: '衬线分栏大字',
     nameEn: 'Split Folio Serif',
+    names: {
+      'zh-CN': '衬线分栏大字',
+      'zh-TW': '襯線分欄大字',
+      en: 'Split Folio Serif',
+      ja: 'セリフ分割大見出し',
+    },
     group: 'poster',
     thumb: 'split-serif',
   },
@@ -228,6 +423,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-floating-index-tag',
     nameZh: '悬浮索引标牌',
     nameEn: 'Floating Index Tag',
+    names: {
+      'zh-CN': '悬浮索引标牌',
+      'zh-TW': '懸浮索引標牌',
+      en: 'Floating Index Tag',
+      ja: 'フローティング索引タグ',
+    },
     group: 'poster',
     thumb: 'float-tag',
   },
@@ -235,6 +436,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-kunsthalle-poster',
     nameZh: '美术馆海报',
     nameEn: 'Kunsthalle Poster',
+    names: {
+      'zh-CN': '美术馆海报',
+      'zh-TW': '美術館海報',
+      en: 'Kunsthalle Poster',
+      ja: '美術館ポスター',
+    },
     group: 'poster',
     thumb: 'kunsthalle',
   },
@@ -244,6 +451,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-ledger-sheet',
     nameZh: '账本横线表',
     nameEn: 'Ledger Sheet',
+    names: {
+      'zh-CN': '账本横线表',
+      'zh-TW': '帳本橫線表',
+      en: 'Ledger Sheet',
+      ja: '台帳罫線表',
+    },
     group: 'catalog',
     thumb: 'ledger',
   },
@@ -251,6 +464,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-bookplate-hanging',
     nameZh: '藏书票垂签',
     nameEn: 'Bookplate Hanging',
+    names: {
+      'zh-CN': '藏书票垂签',
+      'zh-TW': '藏書票垂籤',
+      en: 'Bookplate Hanging',
+      ja: '蔵書票タグ',
+    },
     group: 'catalog',
     thumb: 'bookplate',
   },
@@ -258,6 +477,12 @@ export const HEADING_PRESETS: readonly HeadingPresetMeta[] = [
     id: 'lockup-widescreen-split',
     nameZh: '宽银幕双栏签',
     nameEn: 'Widescreen Split',
+    names: {
+      'zh-CN': '宽银幕双栏签',
+      'zh-TW': '寬銀幕雙欄籤',
+      en: 'Widescreen Split',
+      ja: 'ワイドスクリーン二段組',
+    },
     group: 'catalog',
     thumb: 'widescreen',
   },
@@ -579,10 +804,54 @@ export function renderHeadingThumbnailSvg(presetIdOrThumb: string): ReactElement
   );
 }
 
+interface HeaderPickerLocaleCopy {
+  readonly choosePreset: string;
+  readonly dialogTitle: string;
+  readonly close: string;
+  readonly done: string;
+  readonly presetGroupsAria: string;
+  readonly allWithCount: string;
+}
+
+const HEADER_PICKER_TEXT: Readonly<Record<Locale, HeaderPickerLocaleCopy>> = {
+  'zh-CN': {
+    choosePreset: '选择样式',
+    dialogTitle: '选择章头排版样式（32 套）',
+    close: '关闭',
+    done: '完成',
+    presetGroupsAria: '章头分组',
+    allWithCount: '全部 ({count})',
+  },
+  'zh-TW': {
+    choosePreset: '選擇樣式',
+    dialogTitle: '選擇章頭排版樣式（32 套）',
+    close: '關閉',
+    done: '完成',
+    presetGroupsAria: '章頭分組',
+    allWithCount: '全部 ({count})',
+  },
+  en: {
+    choosePreset: 'Choose preset',
+    dialogTitle: 'Choose header preset (32)',
+    close: 'Close',
+    done: 'Done',
+    presetGroupsAria: 'Preset groups',
+    allWithCount: 'All ({count})',
+  },
+  ja: {
+    choosePreset: 'スタイルを選択',
+    dialogTitle: 'ヘッダー組版スタイルを選択（32 種）',
+    close: '閉じる',
+    done: '完了',
+    presetGroupsAria: 'スタイルグループ',
+    allWithCount: 'すべて ({count})',
+  },
+};
+
 export function headingPresetName(id: string, locale: string): string {
   const preset = PRESET_BY_ID.get(id);
   if (preset === undefined) return id;
-  return locale.startsWith('en') ? preset.nameEn : preset.nameZh;
+  return pickText(preset.names, resolveLocale(locale));
 }
 
 export function HeaderPresetPicker(props: {
@@ -590,10 +859,13 @@ export function HeaderPresetPicker(props: {
   readonly value: string | undefined;
   readonly allowedValues?: readonly string[];
   readonly locale: string;
+  readonly uiLang?: Locale;
   readonly label?: string;
   readonly onChange: (presetId: string) => void;
 }): ReactElement {
-  const isEn = props.locale.startsWith('en');
+  useUiLanguage();
+  const lang = props.uiLang ?? resolveLocale(props.locale);
+  const pt = pickText(HEADER_PICKER_TEXT, lang);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState<HeadingGroupId | 'all'>('all');
 
@@ -618,11 +890,11 @@ export function HeaderPresetPicker(props: {
         <div className="psb-bi-heading-thumb-box">{renderHeadingThumbnailSvg(currentId)}</div>
         <div className="psb-bi-heading-preview-meta">
           <strong className="psb-bi-heading-preview-name">
-            {headingPresetName(currentId, props.locale)}
+            {headingPresetName(currentId, lang)}
           </strong>
           {currentGroupMeta ? (
             <span className="psb-bi-heading-preview-group">
-              {isEn ? currentGroupMeta.nameEn : currentGroupMeta.nameZh}
+              {pickText(currentGroupMeta.names, lang)}
             </span>
           ) : null}
         </div>
@@ -633,15 +905,15 @@ export function HeaderPresetPicker(props: {
           data-psb="header-preset-open"
           onClick={() => setDialogOpen(true)}
         >
-          {isEn ? 'Choose preset' : '选择样式'}
+          {pt.choosePreset}
         </button>
       </div>
 
       <SideDialog
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
-        title={props.label ?? (isEn ? 'Choose header preset (32)' : '选择章头排版样式（32 套）')}
-        closeLabel={isEn ? 'Close' : '关闭'}
+        title={props.label ?? pt.dialogTitle}
+        closeLabel={pt.close}
         className="psb-bi-heading-dialog"
         dataPsb="header-preset-dialog"
         footer={
@@ -650,15 +922,11 @@ export function HeaderPresetPicker(props: {
             className="psb-button psb-button--primary psb-button--sm"
             onClick={() => setDialogOpen(false)}
           >
-            {isEn ? 'Done' : '完成'}
+            {pt.done}
           </button>
         }
       >
-        <div
-          className="psb-bi-heading-group-tabs"
-          role="tablist"
-          aria-label={isEn ? 'Preset groups' : '章头分组'}
-        >
+        <div className="psb-bi-heading-group-tabs" role="tablist" aria-label={pt.presetGroupsAria}>
           <button
             type="button"
             role="tab"
@@ -667,7 +935,7 @@ export function HeaderPresetPicker(props: {
             data-psb="header-group-all"
             onClick={() => setActiveGroup('all')}
           >
-            {isEn ? `All (${availablePresets.length})` : `全部 (${availablePresets.length})`}
+            {interpolate(pt.allWithCount, { count: availablePresets.length })}
           </button>
           {HEADING_GROUP_IDS.map((groupId) => {
             const meta = HEADING_GROUPS.find((g) => g.id === groupId)!;
@@ -682,7 +950,7 @@ export function HeaderPresetPicker(props: {
                 data-psb={`header-group-${groupId}`}
                 onClick={() => setActiveGroup(groupId)}
               >
-                {isEn ? `${meta.nameEn} (${count})` : `${meta.nameZh} (${count})`}
+                {`${pickText(meta.names, lang)} (${count})`}
               </button>
             );
           })}
@@ -705,9 +973,7 @@ export function HeaderPresetPicker(props: {
                 <div className="psb-bi-heading-thumb-box">
                   {renderHeadingThumbnailSvg(preset.id)}
                 </div>
-                <span className="psb-bi-heading-card-name">
-                  {isEn ? preset.nameEn : preset.nameZh}
-                </span>
+                <span className="psb-bi-heading-card-name">{pickText(preset.names, lang)}</span>
               </button>
             );
           })}

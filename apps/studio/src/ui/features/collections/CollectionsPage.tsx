@@ -6,7 +6,7 @@
 import { useMemo, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 
-import { interpolate, uiLanguage } from '../../app/messages.js';
+import { interpolate, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
 import type {
   AssetSummaryView,
@@ -653,10 +653,40 @@ export interface TopicAssignmentPanelProps {
   readonly readOnly?: boolean;
 }
 
+interface TopicPanelText {
+  readonly addedStatus: string;
+  readonly emptyTitle: string;
+  readonly assignedBadge: string;
+}
+
+const TOPIC_PANEL_TEXT: Readonly<Record<Locale, TopicPanelText>> = {
+  'zh-CN': {
+    addedStatus: '已加入当前合集。',
+    emptyTitle: '暂无可挑选的内容',
+    assignedBadge: '已归类',
+  },
+  'zh-TW': {
+    addedStatus: '已加入目前合集。',
+    emptyTitle: '暫無可挑選的內容',
+    assignedBadge: '已歸類',
+  },
+  en: {
+    addedStatus: 'Added to collection.',
+    emptyTitle: 'Nothing to pick yet',
+    assignedBadge: 'Assigned',
+  },
+  ja: {
+    addedStatus: '現在のコレクションに追加しました。',
+    emptyTitle: '選択できる項目がありません',
+    assignedBadge: '追加済み',
+  },
+};
+
 export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactElement {
   const client = useStudioClient();
-  const copy = u3Copy();
-  const isEn = uiLanguage() === 'en';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const panelText = pickText(TOPIC_PANEL_TEXT, lang);
   const readOnly = props.readOnly === true;
 
   const [mode, setMode] = useState<TopicMode>('works');
@@ -769,7 +799,7 @@ export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactEle
         setPanelState({
           key: stateKey,
           selectedIds: [],
-          statusMsg: isEn ? 'Added to collection.' : '已加入当前合集。',
+          statusMsg: panelText.addedStatus,
           errorMsg: null,
         });
         props.onSaved?.();
@@ -814,7 +844,7 @@ export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactEle
 
       {candidateCards.length === 0 ? (
         <div className="col-empty-box empty-state">
-          <strong>{isEn ? 'Nothing to pick yet' : '暂无可挑选的内容'}</strong>
+          <strong>{panelText.emptyTitle}</strong>
           <span>{copy.collections.pickerEmpty}</span>
         </div>
       ) : (
@@ -844,7 +874,7 @@ export function TopicAssignmentPanel(props: TopicAssignmentPanelProps): ReactEle
                   <span className="picker-work-name">{card.title}</span>
                   {card.assigned ? (
                     <span className="picker-work-cols" data-psb="collection-assigned-badge">
-                      已归类
+                      {panelText.assignedBadge}
                     </span>
                   ) : null}
                 </div>

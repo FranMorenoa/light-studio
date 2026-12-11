@@ -40,7 +40,7 @@ import {
 import type { PageHeaderBreadcrumb, SaveDockState } from '@psb/ui-kit';
 
 import { neighborIndexAfterDelete } from '../../app/focus-after-delete.js';
-import { interpolate, messages } from '../../app/messages.js';
+import { formatLocaleList, interpolate, messages, useUiLanguage } from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
 import { useAssetImageUrl } from '../../data/image-context.js';
 import type {
@@ -233,6 +233,7 @@ export interface PageEditorViewProps extends PageEditorOptions {
 }
 
 export function PageEditorView(props: PageEditorViewProps): ReactElement {
+  useUiLanguage();
   const text = messages.pages;
   // 添加模块面板（SideDialog 是传送门内容，SSR 不输出）；选中的类型在本地。
   const [addOpen, setAddOpen] = useState(false);
@@ -495,7 +496,9 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
           actions={<BackLink label={text.backToList} />}
         />
         <p className="psb-builder-empty" role="alert">
-          {text.loadFailed}：{text.errorKinds[props.state.errorKind]}
+          {text.loadFailed}
+          {messages.app.colon}
+          {text.errorKinds[props.state.errorKind]}
           {props.state.path === undefined
             ? null
             : ' ' + interpolate(text.fileMissing, { path: props.state.path })}
@@ -822,6 +825,8 @@ export function PageEditorView(props: PageEditorViewProps): ReactElement {
         message={interpolate(text.modulesSection.removeConfirmMessage, {
           label: pendingRemove === null ? '' : (moduleLabel(modules[pendingRemove] ?? null) ?? ''),
         })}
+        confirmLabel={text.modulesSection.remove}
+        cancelLabel={text.deleteCancel}
         onConfirm={confirmRemove}
         onCancel={() => {
           setPendingRemove(null);
@@ -1574,6 +1579,7 @@ export function PreviewPane(props: {
           kind="preview"
           device="desktop"
           maxWidth={DEVICE_WIDTHS.find((entry) => entry.width === deviceWidth)?.px ?? 1120}
+          title={text.heading}
         />
       ) : (
         <div className="psb-builder-pending" data-testid="builder-preview-pending">
@@ -1614,6 +1620,7 @@ function PageFields(props: {
     | 'onPageAddressSave'
   >;
 }): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.pages;
   const settings = text.pageSettings;
   // S9 多语言填充：intro 按语言 tab 切换；源语言那条是必填主字段，其余语言
@@ -1710,9 +1717,10 @@ function PageFields(props: {
 
   /** 子页 id → 标题（children 回显用）；查不到标题回退「未命名页面」。 */
   const titlesOf = (ids: readonly string[]): string =>
-    ids
-      .map((id) => props.pages.find((page) => page.id === id)?.title.trim() || text.untitled)
-      .join('、');
+    formatLocaleList(
+      ids.map((id) => props.pages.find((page) => page.id === id)?.title.trim() || text.untitled),
+      lang,
+    );
 
   const structureErrorText = (result: PageSettingsWriteResult): string => {
     if (result.ok) {
@@ -1732,7 +1740,7 @@ function PageFields(props: {
     if (result.reason === 'not-found') {
       return settings.pageNotFound;
     }
-    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+    return `${settings.writeFailed}${messages.app.colon}${text.errorKinds[result.errorKind]}`;
   };
 
   const addressErrorText = (result: PageSettingsWriteResult): string => {
@@ -1757,7 +1765,7 @@ function PageFields(props: {
     if (result.reason === 'not-found') {
       return settings.pageNotFound;
     }
-    return `${settings.writeFailed}：${text.errorKinds[result.errorKind]}`;
+    return `${settings.writeFailed}${messages.app.colon}${text.errorKinds[result.errorKind]}`;
   };
 
   return (
@@ -3145,6 +3153,7 @@ function CollectionMembersPreview(props: {
   works: readonly WorkSummaryView[];
   workIds: readonly string[];
 }): ReactElement {
+  const lang = useUiLanguage();
   const pickers = messages.pages.modulesSection.pickers;
   const shown = props.workIds.slice(0, 6);
   const titles = shown.map((workId) => {
@@ -3153,7 +3162,7 @@ function CollectionMembersPreview(props: {
   });
   return (
     <p className="psb-builder-hint" data-testid="picker-collection-members">
-      {interpolate(pickers.collectionMembers, { titles: titles.join('、') })}
+      {interpolate(pickers.collectionMembers, { titles: formatLocaleList(titles, lang) })}
       {props.workIds.length > shown.length
         ? ' ' + interpolate(pickers.collectionMembersMore, { count: props.workIds.length })
         : ''}
@@ -3319,7 +3328,12 @@ function PickerDrawer(props: {
     return null;
   }
   return (
-    <SideDialog open onClose={props.onCancel} title={props.title}>
+    <SideDialog
+      closeLabel={messages.pages.builder.narrowClose}
+      open
+      onClose={props.onCancel}
+      title={props.title}
+    >
       {props.children}
     </SideDialog>
   );
@@ -3414,7 +3428,7 @@ function SaveError(props: { failure: Extract<PageSaveOutcome, { kind: 'failed' }
           {props.failure.issues.map((issue, index) => (
             <li key={index}>
               {issue.path}
-              {issue.expected === undefined ? null : '：' + issue.expected}
+              {issue.expected === undefined ? null : messages.app.colon + issue.expected}
               {issue.received === undefined
                 ? null
                 : ' ' + interpolate(text.receivedValue, { value: issue.received })}

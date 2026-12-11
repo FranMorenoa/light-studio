@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
-import { interpolate, messages, uiLanguage } from '../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage } from '../app/messages.js';
 import type { StudioLang } from '../app/messages.js';
 import { mediaRouteHash, workEditorHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
@@ -88,6 +88,30 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     deleteProtectedHint: '该作品正被页面引用，请先到对应页面移除引用后再移出作品。',
     deleteBlockedMsg: '无法移出：作品仍被以下页面引用：',
   },
+  'zh-TW': {
+    worksTab: '作品',
+    libraryTab: '素材庫',
+    usageFilterLabel: '依引用狀態篩選',
+    usageAll: '全部狀態',
+    usageUsed: '已被引用',
+    usageUnused: '未被引用',
+    typeFilterLabel: '依作品類型篩選',
+    typeAll: '全部類型',
+    searchPlaceholder: '搜尋作品標題…',
+    newSeries: '+ 新增組照',
+    selectFromLibrary: '去素材庫選片建作品',
+    noMatchTitle: '沒有符合的作品',
+    noMatchDescription: '換個關鍵字，或重設兩個下拉篩選再試。',
+    resetFilter: '重設篩選',
+    usedInPages: '被 {count} 個頁面引用',
+    notInPages: '未入頁面',
+    hiddenTag: '已撤下',
+    openEdit: '開啟編輯',
+    addToCollection: '加入合集',
+    removeWork: '移出作品',
+    deleteProtectedHint: '該作品正被頁面引用，請先到對應頁面移除引用後再移出作品。',
+    deleteBlockedMsg: '無法移出：作品仍被以下頁面引用：',
+  },
   en: {
     worksTab: 'Works',
     libraryTab: 'Library',
@@ -111,6 +135,31 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     removeWork: 'Remove work',
     deleteProtectedHint: 'Referenced by pages. Remove those page references first before removing.',
     deleteBlockedMsg: 'Cannot remove while referenced by:',
+  },
+  ja: {
+    worksTab: '作品',
+    libraryTab: 'ライブラリー',
+    usageFilterLabel: '参照状態で絞り込み',
+    usageAll: 'すべての状態',
+    usageUsed: '参照中',
+    usageUnused: '未参照',
+    typeFilterLabel: '作品タイプで絞り込み',
+    typeAll: 'すべての種類',
+    searchPlaceholder: '作品タイトルを検索…',
+    newSeries: '+ 新規組写真',
+    selectFromLibrary: 'ライブラリーから写真を選ぶ',
+    noMatchTitle: '一致する作品がありません',
+    noMatchDescription: '検索キーワードを変えるか、フィルターをリセットしてください。',
+    resetFilter: 'フィルターをリセット',
+    usedInPages: '{count} ページで参照',
+    notInPages: 'ページ未配置',
+    hiddenTag: '取り下げ済み',
+    openEdit: '編集を開く',
+    addToCollection: 'コレクションに追加',
+    removeWork: '作品を外す',
+    deleteProtectedHint:
+      'ページから参照されているため、先に対象ページで参照を外してから削除してください。',
+    deleteBlockedMsg: '外せません：次のページから参照されています：',
   },
 };
 
@@ -458,9 +507,9 @@ export function WorksView(props: WorksViewProps): ReactElement {
   const [kindFilter, setKindFilter] = useState<WorksKindFilter>(props.initialKindFilter ?? 'all');
   const [usageFilter, setUsageFilter] = useState<WorksUsageFilter>('all');
   const [query, setQuery] = useState(props.initialQuery ?? '');
-  const lang = uiLanguage();
-  const extra = WORKS_EXTRA_TEXT[lang];
-  const copy = u3Copy();
+  const lang = useUiLanguage();
+  const extra = pickText(WORKS_EXTRA_TEXT, lang);
+  const copy = u3Copy(lang);
   const readOnly = props.readOnly ?? false;
   const { assetByWork } = indexLibrary(props.assets, props.usageByAssetId);
 
@@ -1055,8 +1104,9 @@ function WorksDeleteModal(props: {
   readonly onClose: () => void;
   readonly onConfirm: () => void;
 }): ReactElement {
-  const copy = u3Copy();
-  const extra = WORKS_EXTRA_TEXT[uiLanguage()];
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(WORKS_EXTRA_TEXT, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {

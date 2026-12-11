@@ -1,5 +1,4 @@
-import { SOURCE_LOCALE, t } from '@psb/i18n';
-import type { Locale } from '@psb/i18n';
+import { resolveLocale, t } from '@psb/i18n';
 import type {
   ComposedCatalogEntry,
   ComposedImage,
@@ -61,12 +60,8 @@ interface DocumentInput {
   ctx: RenderContext;
 }
 
-function messageLocale(locale: string): Locale {
-  return locale === 'en' ? 'en' : SOURCE_LOCALE;
-}
-
 function message(key: string, ctx: RenderContext, params?: Record<string, string>): string {
-  return t(key, params, messageLocale(ctx.locale));
+  return t(key, params, resolveLocale(ctx.locale));
 }
 
 /** `Localized<T>` 的三级回退：目标语言 → 内容源语言 → 第一个有值的键。 */

@@ -10,7 +10,7 @@ import { DiagnosisList } from '@psb/ui-kit';
 import type { DiagnosisView } from '@psb/ui-kit';
 
 import { DIAGNOSTICS_DRAWER_ID } from './navigation.js';
-import { interpolate, messages } from './messages.js';
+import { interpolate, messages, useUiLanguage } from './messages.js';
 
 const SEVERITIES = ['error', 'warning', 'info'] as const;
 
@@ -23,6 +23,7 @@ export interface DiagnosticsPanelProps {
 }
 
 export function DiagnosticsPanel(props: DiagnosticsPanelProps): ReactElement {
+  useUiLanguage();
   const emptyCopy = props.hasChecked === true ? messages.aside.passed : messages.aside.empty;
   return (
     <section
@@ -105,6 +106,7 @@ function resolveTriggerSummary(props: DiagnosticsTriggerProps): {
 
 /** 顶栏 / 侧栏通用检查状态入口：点击开关诊断抽屉。 */
 export function DiagnosticsTrigger(props: DiagnosticsTriggerProps): ReactElement {
+  useUiLanguage();
   const { variant = 'sidebar' } = props;
   const summary = resolveTriggerSummary(props);
   const counts: Record<(typeof SEVERITIES)[number], number> = {

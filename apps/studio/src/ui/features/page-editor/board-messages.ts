@@ -1,8 +1,7 @@
 /**
- * Stage U4 页面编辑器与动线白板专用双语词典。
- * 说明：按 U4 写域规范集中维护在 page-editor/ 下，不改动 app/messages.ts。
+ * Stage U4 页面编辑器与动线白板专用四语词典（zh-CN / zh-TW / en / ja）。
  */
-import { uiLanguage } from '../../app/messages.js';
+import { pickText, type Locale } from '../../app/messages.js';
 
 const zh = {
   // 顶栏模式与动作
@@ -122,6 +121,117 @@ const zh = {
   boardEmptyPageHint: '点击左下「新建页面」添加第一个独立页面。',
 };
 
+const zhTW: typeof zh = {
+  topbarBackToPages: '頁面與動線',
+  topbarSwitcherLabel: '切換編輯頁面',
+  topbarThemeShortcut: '全站外觀',
+  topbarPagesList: '頁面列表',
+  topbarFlowBoard: '動線白板',
+  topbarCreatePage: '新增頁面',
+  topbarSiteFooter: '全站頁尾',
+  topbarTidyBoard: '一鍵整齊排布',
+  topbarToggleLeft: '收合/展開左側欄',
+  topbarToggleRight: '收合/展開檢查器',
+
+  leftTabPages: '頁面',
+  leftTabTemplates: '模板',
+  leftTabOrder: '順序',
+  leftTabAssets: '素材',
+  leftTabNavLabel: '編輯器左側功能頁籤',
+
+  sectionNavPages: '頂部選單',
+  sectionInnerPages: '獨立內頁',
+  sectionDetailPreset: '作品詳情樣式',
+  setHomeAction: '設為首頁',
+  setHomeConfirmTitle: '更換網站首頁？',
+  setHomeConfirmBody: '確認將「{title}」設為網站首頁嗎？原首頁將變為一般選單頁，網址入口也會切換。',
+  setHomeConfirmOk: '確認設為首頁',
+  deletePageAction: '刪除頁面',
+  deletePageConfirmTitle: '確認刪除這個頁面？',
+  deletePageConfirmBody: '即將刪除「{title}」（檔案將移出目前專案），確認繼續嗎？',
+  deletePageConfirmOk: '確認刪除',
+  deletePageFailed: '未能刪除頁面，請確認未被其他頁面固定引用後重試。',
+  addToNav: '放入頂欄',
+  removeFromNav: '移出頂欄',
+  editCurrentTag: '編輯中',
+  homeTag: '首頁',
+  emptyNavTree: '尚無頂部選單頁',
+  emptyInnerTree: '尚無獨立內頁',
+  detailPresetSummary: '全站作品點開後的統一詳情版型。',
+  footerSummaryLabel: '頁尾版權與補充說明',
+  footerPlaceholder: '例如：© 2026 個人攝影作品集',
+  footerSave: '儲存頁尾',
+  footerSaved: '全站頁尾已儲存',
+
+  familyFilterAll: '全部風格',
+  familyFilterSwiss: '瑞士編輯風',
+  familyFilterSoft: '柔弧極簡',
+  familyFilterLegacy: '暗房基礎',
+  familyFilterCustom: '本站自訂',
+  loadMoreBlocks: '載入更多（剩餘 {count} 套）',
+  blockMatchCount: '共符合 {count} 套',
+  previewBlock: '檢視大圖與說明',
+  previewDialogTitle: '板塊效果預覽',
+  replaceCurrentBlock: '替換目前板塊',
+  insertIntoPage: '+ 插入到目前頁',
+  noBlockSelectedForReplace: '未選中可替換板塊，將改為插入到頁面末尾',
+  blockMetaInputs: '可填槽位',
+  blockMetaFamily: '所屬風格',
+
+  deleteBlockConfirmTitle: '確認移除這個板塊？',
+  deleteBlockConfirmBody: '確認從目前頁面移除板塊「{title}」嗎？移除前請核對綁定內容。',
+  deleteBlockConfirmOk: '確認移除',
+  assetsPanelTitle: '本站素材與作品速選',
+  assetsPanelHint:
+    '點選下方作品或圖片，可直接綁定到目前選中板塊的對應圖片槽位，或在圖片庫補充照片。',
+  assetsPanelTargetSlot: '目前寫入槽位：{slot}',
+  assetsPanelNoSlot: '先在頁面點選帶圖片或作品槽位的板塊，點擊素材即可快速填入。',
+  assetsWorksHeading: '已發布與草稿作品（{count}）',
+  assetsImagesHeading: '照片原圖素材（{count}）',
+  assetsPickSuccess: '已填入目前板塊槽位',
+  assetsGoLibrary: '前往素材庫管理',
+
+  readOnlyBannerTitle: '專案目前處於唯讀保護（存在未關閉的寫入鎖）',
+  readOnlyBannerDetail: '目前不可修改或儲存頁面結構，請先結束其他用戶端或終端裡的寫入操作。',
+  entityLabels: {
+    page: '站內頁面',
+    site: '全站資訊',
+    work: '攝影作品',
+    asset: '單張照片',
+  },
+  missingTargetPrefix: '原目標不存在',
+  previewScaleNote: '畫布已依目前視窗比例等比縮放顯示（實際寬 {width}px）',
+
+  boardHintLine1: '先選起點卡片上的圓點，再點擊終點卡片即可連線；點連線中點 × 可取消跳轉。',
+  boardHintReadOnly: '唯讀模式：不可拖曳連線或改動頂部選單結構。',
+  boardNavHubTitle: '頂部導覽',
+  boardNavHubSub: '網站頂欄常駐選單 · 點擊左側圖示切回列表調序',
+  boardOrphanSectionNote: '無入口提醒',
+  boardOrphanBadge: '暫無入口',
+  boardOrphanHelper: '目前沒有頂部選單或頁內按鈕指向該頁面',
+  boardPutInNav: '放入頂欄',
+  boardOutgoingTitle: '頁面出口',
+  boardNoOutgoing: '暫無對外跳轉（可在編輯器為按鈕或板塊綁定目標）',
+  boardConnectingFrom: '正在從「{title}」選擇跳轉終點 — 點擊右側任意目標卡片完成連線，或點此取消',
+  boardCancelConnect: '取消連線',
+  boardSameTargetAlert: '不能把頁面連向自身。',
+  boardEditPageBtn: '編輯此頁',
+  boardNonPageLabels: {
+    work: '作品詳情',
+    'block-anchor': '頁內錨點',
+    external: '外部連結',
+  },
+  boardSlotSummary: '槽位：{source}',
+  boardNavOrderDrawerTitle: '頂部選單順序與多語言標題',
+  boardSaveFailAlert: '儲存頁面跳轉失敗，請檢查鎖定狀態或欄位合法性後重試。',
+  boardLinkCreatedNote: '已將「{from}」中的跳轉指向「{to}」。',
+  boardLinkRemovedNote: '已移除「{from}」的對應跳轉連接。',
+  boardUnlinkLabel: '取消此連線',
+  boardLegendReachable: '可從首頁或頂欄存取',
+  boardLegendOrphan: '孤立頁面 / 未接入主循環',
+  boardEmptyPageHint: '點擊左下「新增頁面」加入第一個獨立頁面。',
+};
+
 const en: typeof zh = {
   topbarBackToPages: 'Pages & Flow',
   topbarSwitcherLabel: 'Switch page',
@@ -233,8 +343,130 @@ const en: typeof zh = {
   boardEmptyPageHint: 'Create your first standalone page with "New Page".',
 };
 
-export function boardText(): typeof zh {
-  return uiLanguage() === 'en' ? en : zh;
+const ja: typeof zh = {
+  topbarBackToPages: 'ページと導線',
+  topbarSwitcherLabel: '編集ページを切り替え',
+  topbarThemeShortcut: 'サイト外観',
+  topbarPagesList: 'ページ一覧',
+  topbarFlowBoard: 'フローボード',
+  topbarCreatePage: '新規ページ',
+  topbarSiteFooter: 'サイトフッター',
+  topbarTidyBoard: '自動整列',
+  topbarToggleLeft: '左パネルを表示/隠す',
+  topbarToggleRight: 'インスペクターを表示/隠す',
+
+  leftTabPages: 'ページ',
+  leftTabTemplates: 'テンプレート',
+  leftTabOrder: '順序',
+  leftTabAssets: '素材',
+  leftTabNavLabel: 'エディター左パネルタブ',
+
+  sectionNavPages: '上部メニュー',
+  sectionInnerPages: '独立ページ',
+  sectionDetailPreset: '作品詳細スタイル',
+  setHomeAction: 'ホームに設定',
+  setHomeConfirmTitle: 'サイトホームを変更しますか？',
+  setHomeConfirmBody:
+    '「{title}」を新しいホームページにしますか？元のホームは通常メニューページとなり、入口 URL も切り替わります。',
+  setHomeConfirmOk: 'ホームに設定',
+  deletePageAction: 'ページを削除',
+  deletePageConfirmTitle: 'このページを削除しますか？',
+  deletePageConfirmBody: '「{title}」を削除しますか（ファイルはプロジェクトから移動します）？',
+  deletePageConfirmOk: '削除する',
+  deletePageFailed: 'ページを削除できませんでした。固定リンクが残っていないか確認してください。',
+  addToNav: '上部ナビへ追加',
+  removeFromNav: '上部ナビから外す',
+  editCurrentTag: '編集中',
+  homeTag: 'ホーム',
+  emptyNavTree: '上部メニューのページはありません',
+  emptyInnerTree: '独立ページはまだありません',
+  detailPresetSummary: '作品詳細ページ共通のレイアウトです。',
+  footerSummaryLabel: 'フッター著作権表示・補足',
+  footerPlaceholder: '例：© 2026 Studio Portfolio',
+  footerSave: 'フッターを保存',
+  footerSaved: 'サイトフッターを保存しました',
+
+  familyFilterAll: 'すべてのスタイル',
+  familyFilterSwiss: 'スイス編集風',
+  familyFilterSoft: 'ソフトミニマル',
+  familyFilterLegacy: '暗室ベース',
+  familyFilterCustom: 'サイトカスタム',
+  loadMoreBlocks: 'さらに読み込む（残り {count} 件）',
+  blockMatchCount: '{count} 件一致',
+  previewBlock: 'プレビューと説明を見る',
+  previewDialogTitle: 'ブロックプレビュー',
+  replaceCurrentBlock: '選択中のブロックを置換',
+  insertIntoPage: '+ ページに追加',
+  noBlockSelectedForReplace: '置換対象が未選択のためページ末尾に追加します',
+  blockMetaInputs: '入力スロット',
+  blockMetaFamily: 'スタイル系統',
+
+  deleteBlockConfirmTitle: 'このブロックを外しますか？',
+  deleteBlockConfirmBody:
+    'ページからブロック「{title}」を削除しますか？関連コンテンツをご確認ください。',
+  deleteBlockConfirmOk: '削除する',
+  assetsPanelTitle: '作品・写真クイック選択',
+  assetsPanelHint:
+    '下の作品や画像をクリックすると、選択中ブロックの画像スロットへすぐ割り当てられます。',
+  assetsPanelTargetSlot: '書き込み先スロット：{slot}',
+  assetsPanelNoSlot: '先に画像・作品スロット付きブロックを選択してください。',
+  assetsWorksHeading: '作品一覧（{count}）',
+  assetsImagesHeading: '写真原版素材（{count}）',
+  assetsPickSuccess: '現在のブロックスロットに設定しました',
+  assetsGoLibrary: 'ライブラリーで管理',
+
+  readOnlyBannerTitle: '読み取り専用保護中（書き込みロックが有効）',
+  readOnlyBannerDetail: '別のウィンドウまたは端末での書き込みが終了するまで編集・保存できません。',
+  entityLabels: {
+    page: 'サイトページ',
+    site: 'サイト情報',
+    work: '写真作品',
+    asset: '写真素材',
+  },
+  missingTargetPrefix: 'リンク先が見つかりません',
+  previewScaleNote: 'ステージ幅に合わせて縮小表示しています（実幅 {width}px）',
+
+  boardHintLine1:
+    '始点カードの接続点を選び、終点カードをクリックすると接続します。線上の × で解除できます。',
+  boardHintReadOnly: '読み取り専用モード：導線やメニュー順序の変更はできません。',
+  boardNavHubTitle: '上部ナビゲーション',
+  boardNavHubSub: 'ヘッダー常設メニュー · ページ一覧側で並び順を調整できます',
+  boardOrphanSectionNote: '入口なし警告',
+  boardOrphanBadge: '入口なし',
+  boardOrphanHelper: '上部メニューからも他ページのボタンからもリンクされていません',
+  boardPutInNav: '上部ナビへ追加',
+  boardOutgoingTitle: '外部・ページ遷移',
+  boardNoOutgoing: '遷移先リンクはまだありません',
+  boardConnectingFrom:
+    '「{title}」からの接続先を選択中 — 右のカードをクリック（またはここでキャンセル）',
+  boardCancelConnect: '接続をキャンセル',
+  boardSameTargetAlert: '同じページ自身にはリンクできません。',
+  boardEditPageBtn: 'このページを編集',
+  boardNonPageLabels: {
+    work: '作品詳細',
+    'block-anchor': 'ページ内アンカー',
+    external: '外部リンク',
+  },
+  boardSlotSummary: 'スロット：{source}',
+  boardNavOrderDrawerTitle: '上部メニュー順序と多言語ラベル',
+  boardSaveFailAlert: 'リンク変更の保存に失敗しました。ロック状態や入力規則をご確認ください。',
+  boardLinkCreatedNote: '「{from}」の遷移先を「{to}」へ接続しました。',
+  boardLinkRemovedNote: '「{from}」の接続リンクを解除しました。',
+  boardUnlinkLabel: '接続を解除',
+  boardLegendReachable: 'ホームまたは上部ナビから到達可能',
+  boardLegendOrphan: '孤立ページ（未接続）',
+  boardEmptyPageHint: '左下の「新規ページ」から最初の独立ページを追加してください。',
+};
+
+export const BOARD_MESSAGE_TABLES: Readonly<Record<Locale, typeof zh>> = {
+  'zh-CN': zh,
+  'zh-TW': zhTW,
+  en,
+  ja,
+};
+
+export function boardText(lang?: Locale): typeof zh {
+  return pickText(BOARD_MESSAGE_TABLES, lang);
 }
 
 export function formatBoardMsg(

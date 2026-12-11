@@ -14,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { ConfirmDialog, InlineAlert, Toast } from '@psb/ui-kit';
 
-import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import type { BuildEvent, BuildViewState } from '../../data/build-events.js';
 import type { StudioClient } from '../../data/client.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
@@ -83,55 +83,129 @@ function formatPublishTime(iso: string): string {
   return trimmed;
 }
 
-function publishStepText() {
-  return uiLanguage() === 'en'
-    ? {
-        step1: 'Pre-publish check',
-        step2: 'Preview build & publish',
-        step3: 'Verify & export ZIP',
-        rollbackActionLabel: messages.publish.rollbackButton,
-        rollbackPickLabel: 'Switch to this version',
-        rollbackTargetLabel: 'Target release',
-        rollbackCurrentTag: 'Live',
-        precheckIdle: 'Pre-publish check has not run yet. Click below to verify links and pages.',
-        readonlyNotice:
-          'Read-only lock active: building, publishing, exporting, and rollback are disabled.',
-        backupHintServer:
-          'Static ZIP only contains dist/ output; for full backup (.tar.gz), go to Settings -> Directory & Backup.',
-        outputDirLabel: 'Output path',
-        openLocalPreview: 'Open local preview',
-        rebuildPreview: 'Rebuild preview',
-        previewReadySummary: 'Local preview is ready',
-        previewNotReadySummary: 'Preview has not been built yet',
-        latestPublishedAt: 'Last published: {time}',
-        liveUpdatedAt: 'Live version updated at {time}',
-        versionDetails: 'Version details',
-        publishIdLabel: 'Release ID',
-        buildIdLabel: 'Build ID',
-      }
-    : {
-        step1: '发布前检查',
-        step2: '构建预览与正式发布',
-        step3: '检查并导出 ZIP',
-        rollbackActionLabel: '切回上一发布版本',
-        rollbackPickLabel: '切回此版本',
-        rollbackTargetLabel: '目标版本',
-        rollbackCurrentTag: '当前线上',
-        precheckIdle: '尚未运行发布前检查，点击下方按钮核对全站链接与页面入口。',
-        readonlyNotice: '当前项目处于只读保护状态，构建、发布、导出与版本切换已禁用。',
-        backupHintServer:
-          '静态包仅含成品网页与图片（dist/）；完整备份（.tar.gz）请前往「设置 → 目录与备份」。',
-        outputDirLabel: '输出目录',
-        openLocalPreview: '打开本地预览',
-        rebuildPreview: '重新生成',
-        previewReadySummary: '本地预览已就绪',
-        previewNotReadySummary: '尚未生成预览页面',
-        latestPublishedAt: '最近发布于 {time}',
-        liveUpdatedAt: '当前线上更新于 {time}',
-        versionDetails: '查看版本详情',
-        publishIdLabel: '发布编号',
-        buildIdLabel: '构建编号',
-      };
+interface PublishStepCopy {
+  readonly step1: string;
+  readonly step2: string;
+  readonly step3: string;
+  readonly rollbackActionLabel: string;
+  readonly rollbackPickLabel: string;
+  readonly rollbackTargetLabel: string;
+  readonly rollbackCurrentTag: string;
+  readonly precheckIdle: string;
+  readonly readonlyNotice: string;
+  readonly backupHintServer: string;
+  readonly outputDirLabel: string;
+  readonly openLocalPreview: string;
+  readonly rebuildPreview: string;
+  readonly previewReadySummary: string;
+  readonly previewNotReadySummary: string;
+  readonly latestPublishedAt: string;
+  readonly liveUpdatedAt: string;
+  readonly versionDetails: string;
+  readonly publishIdLabel: string;
+  readonly buildIdLabel: string;
+}
+
+const PUBLISH_STEP_TEXT: Readonly<Record<Locale, PublishStepCopy>> = {
+  'zh-CN': {
+    step1: '发布前检查',
+    step2: '构建预览与正式发布',
+    step3: '检查并导出 ZIP',
+    rollbackActionLabel: '切回上一发布版本',
+    rollbackPickLabel: '切回此版本',
+    rollbackTargetLabel: '目标版本',
+    rollbackCurrentTag: '当前线上',
+    precheckIdle: '尚未运行发布前检查，点击下方按钮核对全站链接与页面入口。',
+    readonlyNotice: '当前项目处于只读保护状态，构建、发布、导出与版本切换已禁用。',
+    backupHintServer:
+      '静态包仅含成品网页与图片（dist/）；完整备份（.tar.gz）请前往「设置 → 目录与备份」。',
+    outputDirLabel: '输出目录',
+    openLocalPreview: '打开本地预览',
+    rebuildPreview: '重新生成',
+    previewReadySummary: '本地预览已就绪',
+    previewNotReadySummary: '尚未生成预览页面',
+    latestPublishedAt: '最近发布于 {time}',
+    liveUpdatedAt: '当前线上更新于 {time}',
+    versionDetails: '查看版本详情',
+    publishIdLabel: '发布编号',
+    buildIdLabel: '构建编号',
+  },
+  'zh-TW': {
+    step1: '發布前檢查',
+    step2: '建置預覽與正式發布',
+    step3: '檢查並匯出 ZIP',
+    rollbackActionLabel: '切回上一發布版本',
+    rollbackPickLabel: '切回此版本',
+    rollbackTargetLabel: '目標版本',
+    rollbackCurrentTag: '目前線上',
+    precheckIdle: '尚未執行發布前檢查，點擊下方按鈕核對全站連結與頁面入口。',
+    readonlyNotice: '目前專案處於唯讀保護狀態，建置、發布、匯出與版本切換已停用。',
+    backupHintServer:
+      '靜態包僅含成品網頁與圖片（dist/）；完整備份（.tar.gz）請前往「設定 → 目錄與備份」。',
+    outputDirLabel: '輸出目錄',
+    openLocalPreview: '開啟本地預覽',
+    rebuildPreview: '重新生成',
+    previewReadySummary: '本地預覽已就緒',
+    previewNotReadySummary: '尚未生成預覽頁面',
+    latestPublishedAt: '最近發布於 {time}',
+    liveUpdatedAt: '目前線上更新於 {time}',
+    versionDetails: '檢視版本詳情',
+    publishIdLabel: '發布編號',
+    buildIdLabel: '建置編號',
+  },
+  en: {
+    step1: 'Pre-publish check',
+    step2: 'Preview build & publish',
+    step3: 'Verify & export ZIP',
+    rollbackActionLabel: 'Roll back to previous release',
+    rollbackPickLabel: 'Switch to this version',
+    rollbackTargetLabel: 'Target release',
+    rollbackCurrentTag: 'Live',
+    precheckIdle: 'Pre-publish check has not run yet. Click below to verify links and pages.',
+    readonlyNotice:
+      'Read-only lock active: building, publishing, exporting, and rollback are disabled.',
+    backupHintServer:
+      'Static ZIP only contains dist/ output; for full backup (.tar.gz), go to Settings -> Directory & Backup.',
+    outputDirLabel: 'Output path',
+    openLocalPreview: 'Open local preview',
+    rebuildPreview: 'Rebuild preview',
+    previewReadySummary: 'Local preview is ready',
+    previewNotReadySummary: 'Preview has not been built yet',
+    latestPublishedAt: 'Last published: {time}',
+    liveUpdatedAt: 'Live version updated at {time}',
+    versionDetails: 'Version details',
+    publishIdLabel: 'Release ID',
+    buildIdLabel: 'Build ID',
+  },
+  ja: {
+    step1: '公開前チェック',
+    step2: 'プレビュービルドと正式公開',
+    step3: '検査して ZIP 出力',
+    rollbackActionLabel: '前のバージョンへ戻す',
+    rollbackPickLabel: 'このバージョンへ戻す',
+    rollbackTargetLabel: '対象バージョン',
+    rollbackCurrentTag: '公開中',
+    precheckIdle:
+      '公開前チェックはまだ実行されていません。下のボタンでサイト全体のリンクとページ入口を確認できます。',
+    readonlyNotice:
+      '現在読み取り専用保護中のため、ビルド・公開・エクスポート・バージョン切り替えは無効です。',
+    backupHintServer:
+      '静的 ZIP には公開用の Web ファイルと画像（dist/）のみ含まれます。完全バックアップ（.tar.gz）は「設定 → ディレクトリとバックアップ」をご利用ください。',
+    outputDirLabel: '出力フォルダー',
+    openLocalPreview: 'ローカルプレビューを開く',
+    rebuildPreview: 'プレビュー再生成',
+    previewReadySummary: 'ローカルプレビューの準備ができました',
+    previewNotReadySummary: 'プレビューページはまだ生成されていません',
+    latestPublishedAt: '最終公開：{time}',
+    liveUpdatedAt: '現在の公開版更新日時：{time}',
+    versionDetails: 'バージョン詳細を見る',
+    publishIdLabel: '公開 ID',
+    buildIdLabel: 'ビルド ID',
+  },
+};
+
+function publishStepText(lang?: Locale): PublishStepCopy {
+  return pickText(PUBLISH_STEP_TEXT, lang);
 }
 
 function IconShield(): ReactElement {
@@ -219,6 +293,7 @@ function IconExternalLink(): ReactElement {
 }
 
 export function PublishPanel(props: PublishPanelProps): ReactElement {
+  useUiLanguage();
   const client = props.client;
   const { runtimeMode } = useRuntimeContext();
   const isServer = runtimeMode === 'server';
@@ -589,9 +664,10 @@ export interface PublishPanelViewProps {
 }
 
 export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.publish;
   const exportText = messages.preview;
-  const stepText = publishStepText();
+  const stepText = publishStepText(lang);
   const running = props.action.status === 'running';
   const readOnly = props.readOnly === true;
   const publishable = !readOnly && canPublish(props.precheck, props.action);
@@ -785,7 +861,9 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
           </h3>
 
           <p className="pub-muted-note">
-            {stepText.outputDirLabel}：<code>{outputPathDisplay}</code>
+            {stepText.outputDirLabel}
+            {messages.app.colon}
+            <code>{outputPathDisplay}</code>
           </p>
 
           <div className="pub-step-actions">
@@ -904,7 +982,7 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
           confirmLabel={text.rollbackConfirmYes}
           message={
             props.selectedRollbackTarget !== undefined
-              ? `${text.rollbackConfirmMessage} (${stepText.rollbackTargetLabel}: ${props.selectedRollbackTarget})`
+              ? `${text.rollbackConfirmMessage} (${stepText.rollbackTargetLabel}${messages.app.colon}${props.selectedRollbackTarget})`
               : text.rollbackConfirmMessage
           }
           onCancel={() => {
@@ -935,6 +1013,7 @@ function RollbackPanel(props: {
   readonly liveUpdatedTemplate: string;
   readonly onOpenRollback: (targetPublishId?: string) => void;
 }): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.publish;
   const rollbackRunning = props.rollback.status === 'running';
   const rollbackResult = props.rollback.status === 'done' ? props.rollback.result : null;
@@ -1044,7 +1123,7 @@ function RollbackPanel(props: {
       {props.rollback.status === 'failed' ? (
         <div data-psb="publish-rollback-failure">
           <InlineAlert title={text.rollbackFailed} tone="danger">
-            {rollbackFailureText(props.rollback.errorKind, props.rollback.reason)}
+            {rollbackFailureText(props.rollback.errorKind, props.rollback.reason, lang)}
           </InlineAlert>
         </div>
       ) : null}
@@ -1314,8 +1393,9 @@ function PublishProgress(props: {
 }
 
 function SuccessCard(props: PublishPanelViewProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.publish;
-  const stepText = publishStepText();
+  const stepText = publishStepText(lang);
   const output = `dist/${props.locale}/`;
   return (
     <div className="pub-success-box" data-testid="publish-success">
@@ -1338,7 +1418,9 @@ function SuccessCard(props: PublishPanelViewProps): ReactElement {
         </dl>
       ) : (
         <p className="pub-muted-note">
-          {text.confirmOutput}：<code>{output}</code>
+          {text.confirmOutput}
+          {messages.app.colon}
+          <code>{output}</code>
         </p>
       )}
       {props.canReveal ? (
@@ -1457,6 +1539,7 @@ export interface PublishConfirmContentProps {
 
 /** 确认框正文：站点 / 输出目录 / 覆盖哪次发布 / 不可撤回（Portal 内容不进 SSR，单测直调）。 */
 export function PublishConfirmContent(props: PublishConfirmContentProps): ReactElement {
+  useUiLanguage();
   const text = messages.publish;
   const site = props.siteName.trim() === '' ? text.siteFallback : props.siteName;
   const previous =

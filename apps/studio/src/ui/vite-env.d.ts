@@ -28,6 +28,10 @@ interface PsbDesktopSession {
 interface PsbDesktopBridge {
   /** 启动时同步取一次会话（壳路径下非 null）。 */
   getSession(): PsbDesktopSession | null;
+  /** 启动时同步获取桌面端界面语言偏好（可选，未提供时回退本地偏好）。 */
+  getUiLanguage?: () => string;
+  /** 界面切换语言后通知桌面端主进程持久化并刷新托盘/标题。 */
+  setUiLanguage?: (lang: string) => Promise<void>;
   /** 原生目录选择器选一个项目根；取消返回 null。 */
   pickProject(): Promise<string | null>;
   /** 导入页：原生目录选择器选一个照片来源目录；取消返回 null。 */

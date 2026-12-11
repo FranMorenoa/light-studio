@@ -26,11 +26,19 @@ import { hostname } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
 import {
+  DEFAULT_DESKTOP_LOCALE,
+  DESKTOP_LOCALES,
+  getDesktopMessages,
+  type DesktopLocale,
+} from './i18n.js';
+import {
   InitIsolationError,
   killTree,
   launchSupervisedInit,
   type SupervisorDeps,
 } from './services.js';
+
+export const SUPPORTED_SITE_LOCALES = DESKTOP_LOCALES;
 
 /** 新建站点的超时（首次提交要跑 git；留足磁盘慢的余量）。 */
 export const CREATE_TIMEOUT_MS = 180_000;
@@ -103,6 +111,7 @@ export interface InitLaunchContext {
 }
 
 export interface RunCreateSiteInput extends InitInvocationInput {
+  readonly locale?: DesktopLocale;
   readonly timeoutMs?: number;
   /**
    * 测试注入：直接 spawn 内核，并由它裁决「写进程是否已全部停止」。生产调用不传
@@ -261,7 +270,19 @@ export function buildInitInvocation(input: InitInvocationInput): InitInvocation 
     trimmedName !== undefined && trimmedName.length > 0 ? trimmedName : basename(input.root);
   const trimmedAuthor = input.author?.trim();
   const trimmedSourceLocale = input.sourceLocale?.trim();
-  const normalizedLocales = input.locales?.map((l) => l.trim()).filter((l) => l.length > 0);
+  const rawLocales = input.locales?.map((l) => l.trim()).filter((l) => l.length > 0);
+  const normalizedLocales =
+    rawLocales !== undefined && rawLocales.length > 0
+      ? Array.from(
+          new Set(
+            trimmedSourceLocale !== undefined &&
+              trimmedSourceLocale.length > 0 &&
+              !rawLocales.includes(trimmedSourceLocale)
+              ? [trimmedSourceLocale, ...rawLocales]
+              : rawLocales,
+          ),
+        )
+      : undefined;
   const trimmedAssetsDir = input.assetsDir?.trim();
   const initArgs = [
     'init',
@@ -355,32 +376,22 @@ export function parseInitEnvelope(stdout: string): InitEnvelopeSummary | null {
  * （skill-commands.md §3.4），内核把它们写进 `stderrTail` 时用固定开头，这里按开头匹配。
  * 四类都是零删除，区别在于留下了什么。
  */
-const FIRST_COMMIT_FAILURES: readonly (readonly [marker: string, code: string, message: string])[] =
-  [
-    [
-      '首提交被否决',
-      'init-first-commit-rejected',
-      '首提交里出现了不属于本次建站的内容，已拒绝生成，站点未创建。目标文件夹里已写入的内容已保留，请换一个空文件夹重试。',
-    ],
-    [
-      '目标文件夹里出现了外部 Git 历史',
-      'init-external-history',
-      '目标文件夹里出现了不是本次新建产生的 Git 记录，已整体保留、未删除任何内容，站点未创建。请换一个空文件夹重试。',
-    ],
-    [
-      '首笔历史已生成，但暂存区未能同步',
-      'init-index-unaligned',
-      '站点文件和首笔历史已经写入，但 Git 暂存区没能同步完成；为避免损坏内容，没有做任何清理。请不要在这个文件夹里继续保存，换一个空文件夹重新新建。',
-    ],
-    [
-      '首提交的引用事务结果无法确认',
-      'init-ref-unknown',
-      '首笔提交可能已经写入，但没能确认结果；为避免删掉可能已建成的站点，所有文件、历史、暂存区与锁已整体保留。请不要在这个文件夹里继续保存，换一个空文件夹重新新建。',
-    ],
-  ];
+type FirstCommitMessageKey =
+  'firstCommitRejected' | 'externalHistory' | 'indexUnaligned' | 'refUnknown';
+
+const FIRST_COMMIT_FAILURES: readonly (readonly [
+  marker: string,
+  code: string,
+  messageKey: FirstCommitMessageKey,
+])[] = [
+  ['首提交被否决', 'init-first-commit-rejected', 'firstCommitRejected'],
+  ['目标文件夹里出现了外部 Git 历史', 'init-external-history', 'externalHistory'],
+  ['首笔历史已生成，但暂存区未能同步', 'init-index-unaligned', 'indexUnaligned'],
+  ['首提交的引用事务结果无法确认', 'init-ref-unknown', 'refUnknown'],
+];
 
 /**
- * 失败信封 → 稳定 code + 中文消息。
+ * 失败信封 → 稳定 code + 本地化消息。
  *
  * 只按契约 §3.4 的 `errorKind` / `reason` / `stderrTail` 查表；文案留在桌面侧，
  * 不把英文 reason 直接抛给用户。
@@ -388,18 +399,20 @@ const FIRST_COMMIT_FAILURES: readonly (readonly [marker: string, code: string, m
 export function mapInitFailure(
   envelope: InitEnvelopeSummary | null,
   exitCode: number | null,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): { readonly code: string; readonly message: string } {
+  const m = getDesktopMessages(locale).createProject;
   if (envelope === null) {
     return {
       code: 'init-envelope-missing',
-      message: `初始化命令没有返回可解析的结果（退出码 ${String(exitCode)}），未创建站点。`,
+      message: m.initEnvelopeMissing(exitCode),
     };
   }
 
   if (envelope.ok) {
     return {
       code: 'already-project',
-      message: '该文件夹已经是站点，请用「打开站点」。',
+      message: m.alreadyProject,
     };
   }
 
@@ -408,93 +421,91 @@ export function mapInitFailure(
       if (envelope.reason === 'target-not-empty') {
         return {
           code: 'target-not-empty',
-          message: '所选文件夹不是空的。请选择一个空文件夹新建站点；已有站点请用「打开站点」。',
+          message: m.targetNotEmptyInit,
         };
       }
       if (envelope.reason === 'invalid-state') {
         return {
           code: 'target-invalid',
-          message: '该文件夹不能作为新站点（路径被占用或已是旧格式项目），未做任何改动。',
+          message: m.targetInvalid,
         };
       }
       return {
         code: 'precondition',
-        message: '所选文件夹不满足新建条件，未做任何改动。',
+        message: m.preconditionFailed,
       };
     case 'env': {
       const tail = envelope.stderrTail ?? '';
       // 先认首提交三类：它们的 reason 同为 git-nonzero，但与「Git 不可用」无关。
       const firstCommit = FIRST_COMMIT_FAILURES.find(([marker]) => tail.includes(marker));
       if (firstCommit !== undefined) {
-        return { code: firstCommit[1], message: firstCommit[2] };
+        return { code: firstCommit[1], message: m[firstCommit[2]] };
       }
       if (envelope.reason === 'git-nonzero' || envelope.reason === 'git-index-locked') {
         if (tail.includes('随包 Git') || tail.includes('PSB_GIT_EXECUTABLE')) {
           return {
             code: 'git-unavailable',
-            message:
-              '安装包自带的 Git 组件不可用（随包 Git 缺失或无法执行），站点未建成。请重新安装应用。',
+            message: m.bundledGitUnavailable,
           };
         }
         return {
           code: 'git-unavailable',
-          message:
-            '初始化需要可用的 Git，但当前环境找不到或无法执行 Git，站点未建成。请安装 Git 后重试。',
+          message: m.gitUnavailable,
         };
       }
       if (tail.includes('site-template-unavailable')) {
         return {
           code: 'site-template-unavailable',
-          message: '所选搭配的资源缺失或未通过检查。可以改选空白站后重试。',
+          message: m.siteTemplateUnavailable,
         };
       }
       if (envelope.reason === 'io-error' && tail.includes('style-families')) {
         return {
           code: 'no-approved-style-family',
-          message: '当前没有获准的站点风格族，无法新建站点。请联系工具维护者配置已准入的风格族。',
+          message: m.noApprovedStyleFamily,
         };
       }
       if (envelope.reason === 'permission-denied') {
         return {
           code: 'permission-denied',
-          message: '没有写入所选文件夹的权限，站点未建成。请换一个有写权限的文件夹。',
+          message: m.permissionDenied,
         };
       }
       if (envelope.reason === 'disk-full') {
         return {
           code: 'disk-full',
-          message: '磁盘空间不足，站点未建成。',
+          message: m.diskFull,
         };
       }
       return {
         code: 'env',
-        message: '初始化环境不满足，站点未建成。',
+        message: m.envUnsatisfied,
       };
     }
     case 'locked':
       return {
         code: 'locked',
-        message: '目标文件夹正被另一个进程占用（存在 .lock），请稍后重试。',
+        message: m.locked,
       };
     case 'version':
       return {
         code: 'version',
-        message: '目标文件夹里的项目格式版本高于当前应用支持的版本，无法新建。',
+        message: m.versionUnsupported,
       };
     case 'schema':
       return {
         code: 'schema',
-        message: '初始化写出的项目格式校验失败，站点未建成。',
+        message: m.schemaFailed,
       };
     case 'internal':
       return {
         code: 'internal',
-        message: '初始化内部错误，站点未建成。',
+        message: m.internalError,
       };
     default:
       return {
         code: envelope.errorKind ?? 'init-failed',
-        message: `初始化失败（${envelope.errorKind ?? 'unknown'}），站点未建成。`,
+        message: m.initFailed(envelope.errorKind ?? 'unknown'),
       };
   }
 }
@@ -503,35 +514,37 @@ export function mapInitFailure(
 export async function verifyCreatedProject(
   root: string,
   git: ResolvedDesktopGit = { command: 'git', available: true },
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ readonly ok: true } | { readonly ok: false; readonly reason: string }> {
+  const m = getDesktopMessages(locale).createProject;
   let parsed: unknown;
   try {
     parsed = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as unknown;
   } catch {
-    return { ok: false, reason: '缺少可读的 project.json' };
+    return { ok: false, reason: m.missingProjectJson };
   }
   if (typeof parsed !== 'object' || parsed === null) {
-    return { ok: false, reason: 'project.json 不是 JSON 对象' };
+    return { ok: false, reason: m.projectJsonNotObject };
   }
   const schemaVersion = (parsed as Record<string, unknown>).schemaVersion;
   if (schemaVersion !== 2) {
-    return { ok: false, reason: `project.json schemaVersion=${String(schemaVersion)}，不是 2` };
+    return { ok: false, reason: m.wrongSchemaVersion(schemaVersion) };
   }
 
-  const head = await readGitHead(root);
+  const head = await readGitHead(root, locale);
   if (!head.ok) {
     return head;
   }
 
   if (!git.available) {
-    return { ok: false, reason: `随包 Git 不可用：${git.command}` };
+    return { ok: false, reason: m.bundledGitMissingPath(git.command) };
   }
   const count = await runGitCapture(['rev-list', '--count', 'HEAD'], root, git.command);
   if (count.code !== 0) {
-    return { ok: false, reason: '无法读取站点 Git 历史' };
+    return { ok: false, reason: m.cannotReadGitHistory };
   }
   if (count.stdout.trim() !== '1') {
-    return { ok: false, reason: `站点 Git 历史不是恰好 1 个提交（${count.stdout.trim()}）` };
+    return { ok: false, reason: m.gitHistoryCountInvalid(count.stdout.trim()) };
   }
   return { ok: true };
 }
@@ -547,6 +560,7 @@ async function launchInitProcess(
   invocation: InitInvocation,
   input: RunCreateSiteInput,
   context: InitLaunchContext,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<InitProcess> {
   if (input.launch !== undefined) {
     return input.launch(invocation, context);
@@ -555,14 +569,14 @@ async function launchInitProcess(
     return launchDirect(invocation, context, input.terminate);
   }
 
-  const launched = await launchSupervisedInit(invocation, input.supervisor ?? {});
+  const launched = await launchSupervisedInit(invocation, input.supervisor ?? {}, locale);
   if (launched.kind === 'supervised') {
     return launched.process;
   }
   const state = await inspectNewSiteTarget(input.root);
   if (state === 'non-empty' || state === 'existing-project') {
     throw new InitIsolationError(
-      `初始化隔离环境没能启动（${launched.detail}），且目标文件夹在这期间出现了内容；已保留现场，未删除任何文件。`,
+      getDesktopMessages(locale).createProject.isolationFailedDuringLaunch(launched.detail),
     );
   }
   console.warn(
@@ -617,13 +631,15 @@ async function waitForCloseBounded(child: ChildProcess, waitMs: number): Promise
  * 退出码 0 但信封丢失时仍走复核，通过才认（记一条告警，不静默）。
  */
 export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSiteResult> {
+  const locale = input.locale ?? DEFAULT_DESKTOP_LOCALE;
+  const m = getDesktopMessages(locale).createProject;
   const before = await inspectNewSiteTarget(input.root);
   if (before === 'existing-project') {
     return {
       ok: false,
       canceled: false,
       code: 'existing-project',
-      message: '该文件夹已经是站点，请用「打开站点」。',
+      message: m.alreadyProject,
     };
   }
   if (before === 'non-empty') {
@@ -631,7 +647,7 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'target-not-empty',
-      message: '所选文件夹不是空的，未做任何改动。请选择一个空文件夹新建站点。',
+      message: m.targetNotEmptyPrecheck,
     };
   }
   if (before === 'not-directory') {
@@ -639,7 +655,7 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'target-not-directory',
-      message: '所选路径不是文件夹，未做任何改动。',
+      message: m.targetNotDirectoryPrecheck,
     };
   }
 
@@ -650,7 +666,7 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'kernel-missing',
-      message: '安装包缺少初始化内核，无法新建站点。请重新安装应用。',
+      message: m.kernelMissing,
     };
   }
 
@@ -659,21 +675,26 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
   const spawnStartedAt = Date.now();
   let process: InitProcess;
   try {
-    process = await launchInitProcess(invocation, input, { root: input.root, spawnStartedAt });
+    process = await launchInitProcess(
+      invocation,
+      input,
+      { root: input.root, spawnStartedAt },
+      locale,
+    );
   } catch (error) {
     if (error instanceof InitIsolationError) {
       return {
         ok: false,
         canceled: false,
         code: 'init-isolation-failed',
-        message: `${error.message}请重新启动应用后再试。`,
+        message: m.isolationFailedSuffix(error.message),
       };
     }
     return {
       ok: false,
       canceled: false,
       code: 'spawn-failed',
-      message: `无法启动初始化命令：${describeError(error)}`,
+      message: m.spawnFailed(describeError(error)),
     };
   }
 
@@ -688,7 +709,7 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'spawn-failed',
-      message: `无法启动初始化命令：${outcome.message}`,
+      message: m.spawnFailed(outcome.message),
     };
   }
 
@@ -700,8 +721,7 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
         ok: false,
         canceled: false,
         code: 'timeout-unconfirmed',
-        message:
-          '初始化超时，且无法确认初始化进程已经退出；已保留目标目录与锁，未删除任何文件。请稍后重试或手动结束该进程。',
+        message: m.timeoutUnconfirmed,
         detail: stderrTail(),
       };
     }
@@ -711,22 +731,21 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       process.kernelPid,
       spawnStartedAt,
       git,
+      locale,
     );
+    const seconds = Math.round(timeoutMs / 1000);
     return {
       ok: false,
       canceled: false,
       code: 'timeout',
-      message:
-        cleanup.outcome === 'kept'
-          ? `初始化超时（${String(Math.round(timeoutMs / 1000))} 秒），未能确认是否完成；目标目录已保留，未删除任何无法证明归属的内容。请检查后再重试。`
-          : `初始化超时（${String(Math.round(timeoutMs / 1000))} 秒），未创建站点。`,
+      message: cleanup.outcome === 'kept' ? m.timeoutKept(seconds) : m.timeoutNotCreated(seconds),
       ...(cleanup.detail === '' ? {} : { detail: cleanup.detail }),
     };
   }
 
   const envelope = parseInitEnvelope(stdoutTail());
   if (configuredSuccess(outcome.code, envelope)) {
-    const verified = await verifyCreatedProject(input.root, git);
+    const verified = await verifyCreatedProject(input.root, git, locale);
     if (verified.ok) {
       if (envelope === null) {
         console.warn('[psb-desktop] 初始化退出 0 但信封丢失，已按 v2 + 单提交复核通过');
@@ -741,12 +760,12 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'verify-failed',
-      message: `初始化报告成功，但校验未通过：${verified.reason}。`,
+      message: m.verifyFailed(verified.reason),
       detail: stderrTail(),
     };
   }
 
-  const mapped = mapInitFailure(envelope, outcome.code);
+  const mapped = mapInitFailure(envelope, outcome.code, locale);
   // 提前失败也可能留下仍会写盘的后代（内核退出前已 detach 的最后一层）。先确认整棵
   // 写进程树真的结束；确认不了就保留锁与现场，绝不先删锁。
   const confirmed = await process.finish(false, TERMINATE_WAIT_MS);
@@ -755,16 +774,15 @@ export async function runCreateSite(input: RunCreateSiteInput): Promise<CreateSi
       ok: false,
       canceled: false,
       code: 'init-unconfirmed',
-      message:
-        '初始化提前失败，且无法确认初始化进程已经退出；已保留目标目录与锁，未删除任何文件。请稍后重试或手动结束该进程。',
-      detail: [stderrTail(), `初始化结果：${mapped.message}`]
+      message: m.earlyExitUnconfirmed,
+      detail: [stderrTail(), m.initResultLine(mapped.message)]
         .filter((item) => item !== '')
         .join('\n'),
     };
   }
   const audit = await (KEEP_LOCK_FAILURES.has(mapped.code)
-    ? auditAfterKeptFailure(input.root)
-    : auditAfterFailure(input.root, process.kernelPid, spawnStartedAt));
+    ? auditAfterKeptFailure(input.root, locale)
+    : auditAfterFailure(input.root, process.kernelPid, spawnStartedAt, locale));
   const detail = [stderrTail(), audit].filter((item) => item.length > 0).join('\n');
   return {
     ok: false,
@@ -803,13 +821,15 @@ export async function cleanupAfterTimeout(
   childPid: number | undefined,
   spawnStartedAt: number,
   git: ResolvedDesktopGit = { command: 'git', available: true },
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<TimeoutCleanupResult> {
+  const m = getDesktopMessages(locale).createProject;
   const notes: string[] = [];
   const released = await releaseOwnLock(root, childPid, spawnStartedAt);
   if (released === 'foreign') {
-    notes.push('目标里存在无法证明属于本次初始化的 .lock，已整体保留，未删除任何文件。');
+    notes.push(m.cleanupForeignLock);
   } else if (released === 'error') {
-    notes.push('无法释放本轮初始化留下的 .lock（读取或删除失败），已保留现场。');
+    notes.push(m.cleanupLockError);
   }
 
   let entries: string[];
@@ -823,19 +843,15 @@ export async function cleanupAfterTimeout(
         outcome: before === 'missing' ? 'removed' : 'clean-empty',
       };
     }
-    notes.push(`无法读取目标目录（${describeError(error)}），已保留现场，未删除任何文件。`);
+    notes.push(m.cleanupReadDirError(describeError(error)));
     return { detail: notes.join('\n'), outcome: 'kept' };
   }
 
   if (entries.length > 0) {
-    notes.push(
-      '目标目录里出现了不属于本次初始化的内容或无法证明归属，已全部保留，未删除任何文件。',
-    );
-    const probe = await verifyCreatedProject(root, git);
+    notes.push(m.cleanupKeptUnexpected);
+    const probe = await verifyCreatedProject(root, git, locale);
     if (probe.ok) {
-      notes.push(
-        '目标目录已通过站点复核（project.json v2 + 恰好 1 个提交），请用「打开站点」确认。',
-      );
+      notes.push(m.cleanupVerifiedSuggestOpen);
     }
     return { detail: notes.join('\n'), outcome: 'kept' };
   }
@@ -845,7 +861,7 @@ export async function cleanupAfterTimeout(
       await rmdir(root);
       return { detail: notes.join('\n'), outcome: 'removed' };
     } catch (error: unknown) {
-      notes.push(`无法移除空的根目录（${describeError(error)}），已保留现场。`);
+      notes.push(m.cleanupRemoveDirError(describeError(error)));
       return { detail: notes.join('\n'), outcome: 'kept' };
     }
   }
@@ -862,12 +878,16 @@ const KEEP_LOCK_FAILURES = new Set([
   'init-ref-unknown',
 ]);
 
-async function auditAfterKeptFailure(root: string): Promise<string> {
+async function auditAfterKeptFailure(
+  root: string,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
+): Promise<string> {
+  const m = getDesktopMessages(locale).createProject;
   const state = await inspectNewSiteTarget(root).catch(() => 'missing' as const);
   if (state === 'missing' || state === 'empty') {
-    return '已按首提交保护规则保留 .lock 与现场。';
+    return m.auditKeptEmpty;
   }
-  return '已按首提交保护规则保留 .lock 与现场，未删除任何文件。';
+  return m.auditKeptNonEmpty;
 }
 
 /**
@@ -878,19 +898,21 @@ async function auditAfterFailure(
   root: string,
   childPid: number | undefined,
   spawnStartedAt: number,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<string> {
+  const m = getDesktopMessages(locale).createProject;
   const released = await releaseOwnLock(root, childPid, spawnStartedAt);
   if (released === 'foreign') {
-    return '目标里存在不是本轮持有的 .lock，已保留待人工确认。';
+    return m.auditForeignLock;
   }
   if (released === 'error') {
-    return '无法释放本轮初始化留下的 .lock，已保留现场，请人工确认。';
+    return m.auditLockError;
   }
   const state = await inspectNewSiteTarget(root).catch(() => 'missing' as const);
   if (state === 'missing' || state === 'empty') {
     return '';
   }
-  return '目标目录仍有内容，请人工检查后再重试（本轮未删除任何文件）。';
+  return m.auditRemainingContent;
 }
 
 /** `.lock` 处理结论：`foreign` 表示归属无法证明，调用方必须保留现场。 */
@@ -978,20 +1000,22 @@ function describeError(error: unknown): string {
 /** `.git/HEAD` 必须存在且指向一个真实 ref 文件（打包仓的 packed-refs 不在 v0 范围）。 */
 async function readGitHead(
   root: string,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ readonly ok: true } | { readonly ok: false; readonly reason: string }> {
+  const m = getDesktopMessages(locale).createProject;
   let head: string;
   try {
     head = (await readFile(join(root, '.git', 'HEAD'), 'utf8')).trim();
   } catch {
-    return { ok: false, reason: '缺少 .git/HEAD（没有完成 Git 首提交）' };
+    return { ok: false, reason: m.missingGitHead };
   }
   const match = /^ref:\s*(?<ref>\S+)$/u.exec(head);
   const ref = match?.groups?.['ref'];
   if (ref === undefined) {
-    return { ok: false, reason: '.git/HEAD 不是指向分支的引用（没有完成首提交）' };
+    return { ok: false, reason: m.gitHeadNotBranchRef };
   }
   if (!existsSync(join(root, '.git', ...ref.split('/')))) {
-    return { ok: false, reason: `Git 引用 ${ref} 不存在（没有完成首提交）` };
+    return { ok: false, reason: m.gitRefMissing(ref) };
   }
   return { ok: true };
 }

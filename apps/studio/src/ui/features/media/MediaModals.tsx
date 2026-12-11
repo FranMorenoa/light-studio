@@ -2,13 +2,101 @@ import { useEffect, useRef } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
-import { interpolate, messages } from '../../app/messages.js';
-import type { AssetSummaryView } from '../../data/types.js';
+import {
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import type { AssetImageWidth } from '../../data/client.js';
+import type { AssetSummaryView } from '../../data/types.js';
 import { fileNameOf } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
 import { IconCamera, IconCheck } from '../library/u3-icons.js';
 import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+
+interface MediaModalsExtraCopy {
+  readonly imagePreview: string;
+  readonly previousPhoto: string;
+  readonly nextPhoto: string;
+  readonly videoFile: string;
+  readonly selectedPhotosAria: string;
+  readonly selectPhotosHint: string;
+  readonly coverBadge: string;
+  readonly swapPhotoTitle: string;
+  readonly demoteTitle: string;
+  readonly demoteBody: string;
+  readonly demoteConfirm: string;
+  readonly blockedByPages: string;
+  readonly countParens: (count: number) => string;
+}
+
+const MODAL_EXTRA_TABLES: Readonly<Record<Locale, MediaModalsExtraCopy>> = {
+  'zh-CN': {
+    imagePreview: '大图预览',
+    previousPhoto: '上一张',
+    nextPhoto: '下一张',
+    videoFile: '视频文件',
+    selectedPhotosAria: '已选照片',
+    selectPhotosHint: '请从下方点选要编进组照的照片。',
+    coverBadge: '封面',
+    swapPhotoTitle: '更换作品照片',
+    demoteTitle: '退回为未展出原图',
+    demoteBody: '确定把单图作品「{title}」退回为未展出原图吗？照片库里的原始文件会完整保留。',
+    demoteConfirm: '确认退回',
+    blockedByPages: '无法移出：该作品仍被以下页面引用：',
+    countParens: (count) => `（${count}）`,
+  },
+  'zh-TW': {
+    imagePreview: '大圖預覽',
+    previousPhoto: '上一張',
+    nextPhoto: '下一張',
+    videoFile: '影片檔案',
+    selectedPhotosAria: '已選照片',
+    selectPhotosHint: '請從下方點選要編進組照的照片。',
+    coverBadge: '封面',
+    swapPhotoTitle: '更換作品照片',
+    demoteTitle: '退回為未展出原圖',
+    demoteBody: '確定把單圖作品「{title}」退回為未展出原圖嗎？照片庫裡的原始檔案會完整保留。',
+    demoteConfirm: '確認退回',
+    blockedByPages: '無法移出：該作品仍被以下頁面引用：',
+    countParens: (count) => `（${count}）`,
+  },
+  en: {
+    imagePreview: 'Image preview',
+    previousPhoto: 'Previous photo',
+    nextPhoto: 'Next photo',
+    videoFile: 'Video',
+    selectedPhotosAria: 'Selected photos',
+    selectPhotosHint: 'Select photos below to include in the new series.',
+    coverBadge: 'Cover',
+    swapPhotoTitle: 'Swap work photo',
+    demoteTitle: 'Demote back to raw photo?',
+    demoteBody:
+      'Remove single work "{title}". The original photo file in your library will stay untouched.',
+    demoteConfirm: 'Demote to raw',
+    blockedByPages: 'Referenced by pages: ',
+    countParens: (count) => ` (${count})`,
+  },
+  ja: {
+    imagePreview: '拡大プレビュー',
+    previousPhoto: '前の写真',
+    nextPhoto: '次の写真',
+    videoFile: '動画ファイル',
+    selectedPhotosAria: '選択中の写真',
+    selectPhotosHint: '下から組写真に含める写真をクリックして選択してください。',
+    coverBadge: 'カバー',
+    swapPhotoTitle: '作品写真を差し替える',
+    demoteTitle: '未展示原版に戻しますか？',
+    demoteBody:
+      '単写真作品「{title}」の展示を取り消します。ライブラリー内の原版写真ファイルはそのまま残ります。',
+    demoteConfirm: '原版に戻す',
+    blockedByPages: '外せません：次のページから参照されています：',
+    countParens: (count) => `（${count}）`,
+  },
+};
 
 export function MediaThumbImage(props: {
   readonly assetId: string | null | undefined;
@@ -38,8 +126,9 @@ export function MediaNativeLightbox(props: {
   readonly onChangeIndex: (nextIndex: number) => void;
   readonly onClose: () => void;
 }): ReactElement | null {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(MODAL_EXTRA_TABLES, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const current = props.entries[props.index] ?? props.entries[0];
   const currentAsset = current?.asset;
@@ -102,7 +191,7 @@ export function MediaNativeLightbox(props: {
 
   const content = (
     <dialog
-      aria-label={isEn ? 'Image preview' : '大图预览'}
+      aria-label={extra.imagePreview}
       className="lightbox-dialog"
       data-psb="media-lightbox"
       onCancel={(event) => {
@@ -136,7 +225,7 @@ export function MediaNativeLightbox(props: {
       <div className="lb-stage" onClick={handleStageClick}>
         {total > 1 ? (
           <button
-            aria-label={isEn ? 'Previous photo' : '上一张'}
+            aria-label={extra.previousPhoto}
             className="icon-btn lb-arrow lb-prev"
             onClick={() => props.onChangeIndex((props.index - 1 + total) % total)}
             type="button"
@@ -148,12 +237,12 @@ export function MediaNativeLightbox(props: {
           <img alt={label} src={imageUrl} />
         ) : (
           <div className="lb-fallback">
-            <span>{isVideo ? (isEn ? 'Video' : '视频文件') : label}</span>
+            <span>{isVideo ? extra.videoFile : label}</span>
           </div>
         )}
         {total > 1 ? (
           <button
-            aria-label={isEn ? 'Next photo' : '下一张'}
+            aria-label={extra.nextPhoto}
             className="icon-btn lb-arrow lb-next"
             onClick={() => props.onChangeIndex((props.index + 1) % total)}
             type="button"
@@ -181,8 +270,9 @@ export function CreateSeriesModal(props: {
   readonly onClose: () => void;
   readonly onSubmit: () => void;
 }): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(MODAL_EXTRA_TABLES, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -227,13 +317,9 @@ export function CreateSeriesModal(props: {
         </button>
       </div>
       <div className="media-modal-body">
-        <div className="cs-thumbs" aria-label={isEn ? 'Selected photos' : '已选照片'}>
+        <div className="cs-thumbs" aria-label={extra.selectedPhotosAria}>
           {props.selectedIds.length === 0 ? (
-            <span className="cs-hint">
-              {isEn
-                ? 'Select photos below to include in the new series.'
-                : '请从下方点选要编进组照的照片。'}
-            </span>
+            <span className="cs-hint">{extra.selectPhotosHint}</span>
           ) : (
             props.selectedIds.map((aid, idx) => {
               const asset = props.assets.find((a) => a.id === aid);
@@ -241,9 +327,7 @@ export function CreateSeriesModal(props: {
               return (
                 <div className="cs-thumb-item" key={aid} title={name}>
                   <MediaThumbImage alt={name} assetId={aid} width={480} />
-                  {idx === 0 ? (
-                    <span className="cs-thumb-cover">{isEn ? 'Cover' : '封面'}</span>
-                  ) : null}
+                  {idx === 0 ? <span className="cs-thumb-cover">{extra.coverBadge}</span> : null}
                 </div>
               );
             })
@@ -301,7 +385,7 @@ export function CreateSeriesModal(props: {
               type="checkbox"
             />
             <span>
-              {`${copy.media.createSeriesKeepSinglesLabel}${isEn ? ` (${props.singleWorkCount})` : `（${props.singleWorkCount}）`}`}
+              {`${copy.media.createSeriesKeepSinglesLabel}${extra.countParens(props.singleWorkCount)}`}
             </span>
           </label>
         ) : null}
@@ -334,8 +418,9 @@ export function SwapSinglePhotoModal(props: {
   readonly onClose: () => void;
   readonly onPick: (assetId: string) => void;
 }): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(MODAL_EXTRA_TABLES, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -349,7 +434,7 @@ export function SwapSinglePhotoModal(props: {
     }
   }, []);
 
-  const title = isEn ? 'Swap work photo' : '更换作品照片';
+  const title = extra.swapPhotoTitle;
   const node = (
     <dialog
       aria-label={title}
@@ -422,8 +507,9 @@ export function DeleteWorkConfirmModal(props: {
   readonly onClose: () => void;
   readonly onConfirm: () => void;
 }): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(MODAL_EXTRA_TABLES, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -438,23 +524,13 @@ export function DeleteWorkConfirmModal(props: {
   }, []);
 
   const title =
-    props.mode === 'demote-single'
-      ? isEn
-        ? 'Demote back to raw photo?'
-        : '退回为未展出原图'
-      : messages.series.dissolveHeading;
+    props.mode === 'demote-single' ? extra.demoteTitle : messages.series.dissolveHeading;
   const bodyDesc =
     props.mode === 'demote-single'
-      ? isEn
-        ? `Remove single work "${props.workTitle}". The original photo file in your library will stay untouched.`
-        : `确定把单图作品「${props.workTitle}」退回为未展出原图吗？照片库里的原始文件会完整保留。`
+      ? interpolate(extra.demoteBody, { title: props.workTitle })
       : messages.series.dissolveConfirm;
   const confirmText =
-    props.mode === 'demote-single'
-      ? isEn
-        ? 'Demote to raw'
-        : '确认退回'
-      : messages.series.dissolveConfirmYes;
+    props.mode === 'demote-single' ? extra.demoteConfirm : messages.series.dissolveConfirmYes;
 
   const node = (
     <dialog
@@ -491,8 +567,8 @@ export function DeleteWorkConfirmModal(props: {
         {props.blockedPaths.length > 0 ? (
           <div className="media-notice-banner" data-tone="error" role="alert">
             <span>
-              {isEn ? 'Referenced by pages:' : '无法移出：该作品仍被以下页面引用：'}{' '}
-              {props.blockedPaths.join('、')}
+              {extra.blockedByPages}
+              {formatLocaleList(props.blockedPaths, lang)}
             </span>
           </div>
         ) : null}

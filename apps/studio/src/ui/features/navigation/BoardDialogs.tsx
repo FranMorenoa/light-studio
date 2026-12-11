@@ -6,7 +6,14 @@ import { useState } from 'react';
 import type { ReactElement } from 'react';
 import { ConfirmDialog, InlineAlert, SideDialog } from '@psb/ui-kit';
 
-import { errorKindLabels, messages } from '../../app/messages.js';
+import {
+  errorKindLabels,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import type { StudioClient } from '../../data/client.js';
 import type { PageSummaryView, ProjectView, SiteView } from '../../data/types.js';
 import { boardText } from '../page-editor/board-messages.js';
@@ -20,6 +27,13 @@ import {
   updateEntryLabel,
 } from './navigation-model.js';
 import type { NavigationEntryDraft } from './navigation-model.js';
+
+const REMOVE_NAV_CONFIRM_TEXT: Readonly<Record<Locale, string>> = {
+  'zh-CN': '移除「{title}」？',
+  'zh-TW': '移除「{title}」？',
+  en: 'Remove "{title}"?',
+  ja: '「{title}」を削除しますか？',
+};
 
 function cleanFooterDraft(
   source: Readonly<Record<string, unknown>> | undefined,
@@ -58,7 +72,8 @@ export function SiteFooterDialog(props: {
   readonly onSaved: () => Promise<void> | void;
   readonly onDirtyChange?: (dirty: boolean) => void;
 }): ReactElement | null {
-  const bt = boardText();
+  const lang = useUiLanguage();
+  const bt = boardText(lang);
   const [initialFooter] = useState<Readonly<Record<string, string>>>(() =>
     cleanFooterDraft(props.site?.footer),
   );
@@ -112,7 +127,7 @@ export function SiteFooterDialog(props: {
 
   return (
     <SideDialog
-      closeLabel={messages.pages.deleteCancel}
+      closeLabel={messages.pages.builder.narrowClose}
       dataPsb="site-footer-dialog"
       onClose={() => {
         props.onDirtyChange?.(false);
@@ -184,7 +199,8 @@ export function NavOrderDrawer(props: {
   readonly onSaved: () => Promise<void> | void;
   readonly onDirtyChange?: (dirty: boolean) => void;
 }): ReactElement | null {
-  const bt = boardText();
+  const lang = useUiLanguage();
+  const bt = boardText(lang);
   const navText = messages.navigationEditor;
   const [initialDraft] = useState<readonly NavigationEntryDraft[]>(() =>
     readNavigationDraft(props.navigation),
@@ -242,7 +258,7 @@ export function NavOrderDrawer(props: {
 
   return (
     <SideDialog
-      closeLabel={messages.pages.deleteCancel}
+      closeLabel={messages.pages.builder.narrowClose}
       dataPsb="board-nav-order-drawer"
       onClose={() => {
         props.onDirtyChange?.(false);
@@ -364,9 +380,9 @@ export function NavOrderDrawer(props: {
           message={
             deleteTargetIndex === null
               ? ''
-              : `${navText.remove}「${
-                  pageMap.get(draft[deleteTargetIndex]?.pageId ?? '')?.title ?? ''
-                }」？`
+              : interpolate(pickText(REMOVE_NAV_CONFIRM_TEXT, lang), {
+                  title: pageMap.get(draft[deleteTargetIndex]?.pageId ?? '')?.title ?? '',
+                })
           }
           onCancel={() => setDeleteTargetIndex(null)}
           onConfirm={() => {

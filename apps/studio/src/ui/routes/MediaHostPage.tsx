@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react';
 
-import { interpolate, messages, uiLanguage } from '../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../app/messages.js';
 import type { MediaTab } from '../app/router.js';
 import { routeToHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
@@ -85,13 +85,322 @@ function normalizeActiveKind(tab: MediaTab): UnifiedMediaKind {
   return 'all';
 }
 
+interface MediaHostText {
+  readonly createdSingleNotice: string;
+  readonly demotedSingleNotice: string;
+  readonly dissolvedSeriesNotice: string;
+  readonly filterByKindAria: string;
+  readonly tabAll: string;
+  readonly tabSingle: string;
+  readonly tabSeries: string;
+  readonly tabRaw: string;
+  readonly rescanExifTitle: string;
+  readonly newSeries: string;
+  readonly toggleInspectorAria: string;
+  readonly listRegionAria: string;
+  readonly searchAria: string;
+  readonly searchPlaceholder: string;
+  readonly filtersToolbarAria: string;
+  readonly statusFilterAria: string;
+  readonly statusAll: string;
+  readonly statusPublic: string;
+  readonly statusHidden: string;
+  readonly aspectFilterAria: string;
+  readonly aspectAll: string;
+  readonly aspectLand: string;
+  readonly aspectPort: string;
+  readonly aspectSquare: string;
+  readonly viewModeAria: string;
+  readonly viewGrid: string;
+  readonly viewList: string;
+  readonly emptyTitle: string;
+  readonly emptyAction: string;
+  readonly noMatchTitle: string;
+  readonly resetFilters: string;
+  readonly checkAction: string;
+  readonly uncheckAction: string;
+  readonly seriesBadgeCount: string;
+  readonly badgeRaw: string;
+  readonly badgeHidden: string;
+  readonly colThumb: string;
+  readonly colName: string;
+  readonly colKind: string;
+  readonly colCollectionRef: string;
+  readonly colStatus: string;
+  readonly colDateDim: string;
+  readonly listKindSeries: string;
+  readonly listKindSingle: string;
+  readonly listKindRaw: string;
+  readonly listStatusUnexhibited: string;
+  readonly listStatusHidden: string;
+  readonly listStatusPublished: string;
+  readonly listActionEditSeries: string;
+  readonly listActionPreview: string;
+  readonly listActionViewLarge: string;
+  readonly batchAria: string;
+  readonly batchSelectedCount: string;
+  readonly batchCreateSeries: string;
+  readonly batchExhibitSingles: string;
+  readonly batchAssignColAria: string;
+  readonly batchAssignColPlaceholder: string;
+  readonly batchPublishSelected: string;
+  readonly batchHideSelected: string;
+}
+
+const MEDIA_HOST_TEXT: Readonly<Record<Locale, MediaHostText>> = {
+  'zh-CN': {
+    createdSingleNotice: '已作为单图作品展出。',
+    demotedSingleNotice: '已退回为未展出原图，原图文件已保留。',
+    dissolvedSeriesNotice: '组照已解散。',
+    filterByKindAria: '按内容分类筛选',
+    tabAll: '全部',
+    tabSingle: '单图',
+    tabSeries: '组照',
+    tabRaw: '未展出原图',
+    rescanExifTitle: '扫描未读取过相机参数的老照片',
+    newSeries: '新建组照',
+    toggleInspectorAria: '折叠右侧属性栏',
+    listRegionAria: '照片与作品列表',
+    searchAria: '搜索照片与作品',
+    searchPlaceholder: '搜索标题、说明或合集…',
+    filtersToolbarAria: '筛选与视图',
+    statusFilterAria: '按公开状态筛选',
+    statusAll: '全部状态',
+    statusPublic: '已公开',
+    statusHidden: '暂不公开',
+    aspectFilterAria: '按画幅筛选',
+    aspectAll: '全部画幅',
+    aspectLand: '横图',
+    aspectPort: '竖图',
+    aspectSquare: '方图',
+    viewModeAria: '显示模式',
+    viewGrid: '网格视图',
+    viewList: '列表视图',
+    emptyTitle: '还没有照片或作品',
+    emptyAction: '导入第一批照片',
+    noMatchTitle: '没有符合当前条件的照片或作品',
+    resetFilters: '清除筛选',
+    checkAction: '勾选',
+    uncheckAction: '取消勾选',
+    seriesBadgeCount: '{count} 张',
+    badgeRaw: '仅原图',
+    badgeHidden: '未公开',
+    colThumb: '缩略图',
+    colName: '名称',
+    colKind: '类型',
+    colCollectionRef: '归属 / 引用',
+    colStatus: '状态',
+    colDateDim: '日期 / 尺寸',
+    listKindSeries: '组照 {count}张',
+    listKindSingle: '单图',
+    listKindRaw: '仅原图',
+    listStatusUnexhibited: '未展出',
+    listStatusHidden: '暂不公开',
+    listStatusPublished: '已公开',
+    listActionEditSeries: '编排组照',
+    listActionPreview: '查看大图',
+    listActionViewLarge: '查看大图',
+    batchAria: '批量操作',
+    batchSelectedCount: '已选 {count} 项',
+    batchCreateSeries: '建组照',
+    batchExhibitSingles: '设为单图',
+    batchAssignColAria: '批量加入合集',
+    batchAssignColPlaceholder: '加入合集…',
+    batchPublishSelected: '恢复公开',
+    batchHideSelected: '设为暂不公开',
+  },
+  'zh-TW': {
+    createdSingleNotice: '已作為單圖作品展出。',
+    demotedSingleNotice: '已退回為未展出原圖，原圖檔案已保留。',
+    dissolvedSeriesNotice: '組照已解散。',
+    filterByKindAria: '依內容分類篩選',
+    tabAll: '全部',
+    tabSingle: '單圖',
+    tabSeries: '組照',
+    tabRaw: '未展出原圖',
+    rescanExifTitle: '掃描未讀取過相機參數的老照片',
+    newSeries: '新增組照',
+    toggleInspectorAria: '摺疊右側屬性欄',
+    listRegionAria: '照片與作品列表',
+    searchAria: '搜尋照片與作品',
+    searchPlaceholder: '搜尋標題、說明或合集…',
+    filtersToolbarAria: '篩選與檢視',
+    statusFilterAria: '依公開狀態篩選',
+    statusAll: '全部狀態',
+    statusPublic: '已公開',
+    statusHidden: '暫不公開',
+    aspectFilterAria: '依畫幅篩選',
+    aspectAll: '全部畫幅',
+    aspectLand: '橫圖',
+    aspectPort: '直圖',
+    aspectSquare: '方圖',
+    viewModeAria: '顯示模式',
+    viewGrid: '格狀檢視',
+    viewList: '列表檢視',
+    emptyTitle: '還沒有照片或作品',
+    emptyAction: '匯入第一批照片',
+    noMatchTitle: '沒有符合目前條件的照片或作品',
+    resetFilters: '清除篩選',
+    checkAction: '勾選',
+    uncheckAction: '取消勾選',
+    seriesBadgeCount: '{count} 張',
+    badgeRaw: '僅原圖',
+    badgeHidden: '未公開',
+    colThumb: '縮圖',
+    colName: '名稱',
+    colKind: '類型',
+    colCollectionRef: '歸屬 / 引用',
+    colStatus: '狀態',
+    colDateDim: '日期 / 尺寸',
+    listKindSeries: '組照 {count}張',
+    listKindSingle: '單圖',
+    listKindRaw: '僅原圖',
+    listStatusUnexhibited: '未展出',
+    listStatusHidden: '暫不公開',
+    listStatusPublished: '已公開',
+    listActionEditSeries: '編排組照',
+    listActionPreview: '檢視大圖',
+    listActionViewLarge: '檢視大圖',
+    batchAria: '批次操作',
+    batchSelectedCount: '已選 {count} 項',
+    batchCreateSeries: '建組照',
+    batchExhibitSingles: '設為單圖',
+    batchAssignColAria: '批次加入合集',
+    batchAssignColPlaceholder: '加入合集…',
+    batchPublishSelected: '恢復公開',
+    batchHideSelected: '設為暫不公開',
+  },
+  en: {
+    createdSingleNotice: 'Exhibited as a single work.',
+    demotedSingleNotice: 'Demoted back to raw photo.',
+    dissolvedSeriesNotice: 'Series dissolved.',
+    filterByKindAria: 'Filter by content type',
+    tabAll: 'All',
+    tabSingle: 'Singles',
+    tabSeries: 'Series',
+    tabRaw: 'Unexhibited',
+    rescanExifTitle: 'Scan EXIF for existing photos',
+    newSeries: 'New series',
+    toggleInspectorAria: 'Toggle right inspector',
+    listRegionAria: 'Photos and works list',
+    searchAria: 'Search photos and works',
+    searchPlaceholder: 'Search title, story, or collection…',
+    filtersToolbarAria: 'Filters and view',
+    statusFilterAria: 'Filter by publish status',
+    statusAll: 'All status',
+    statusPublic: 'Published',
+    statusHidden: 'Hidden',
+    aspectFilterAria: 'Filter by aspect ratio',
+    aspectAll: 'All aspect',
+    aspectLand: 'Landscape',
+    aspectPort: 'Portrait',
+    aspectSquare: 'Square',
+    viewModeAria: 'View mode',
+    viewGrid: 'Grid view',
+    viewList: 'List view',
+    emptyTitle: 'No photos or works yet.',
+    emptyAction: 'Import first photos',
+    noMatchTitle: 'No matching photos or works.',
+    resetFilters: 'Reset filters',
+    checkAction: 'Check',
+    uncheckAction: 'Uncheck',
+    seriesBadgeCount: '{count}',
+    badgeRaw: 'Raw',
+    badgeHidden: 'Hidden',
+    colThumb: 'Thumb',
+    colName: 'Name',
+    colKind: 'Kind',
+    colCollectionRef: 'Collection / Ref',
+    colStatus: 'Status',
+    colDateDim: 'Date / Dim',
+    listKindSeries: 'Series {count}',
+    listKindSingle: 'Single',
+    listKindRaw: 'Raw',
+    listStatusUnexhibited: 'Unexhibited',
+    listStatusHidden: 'Hidden',
+    listStatusPublished: 'Published',
+    listActionEditSeries: 'Edit series',
+    listActionPreview: 'Preview',
+    listActionViewLarge: 'View large',
+    batchAria: 'Batch actions',
+    batchSelectedCount: '{count} selected',
+    batchCreateSeries: 'Create series',
+    batchExhibitSingles: 'Exhibit as singles',
+    batchAssignColAria: 'Add selected works to collection',
+    batchAssignColPlaceholder: 'Add to collection…',
+    batchPublishSelected: 'Publish selected',
+    batchHideSelected: 'Hide selected',
+  },
+  ja: {
+    createdSingleNotice: '単写真作品として展示しました。',
+    demotedSingleNotice: '未展示原版に戻しました（元ファイルは保持されています）。',
+    dissolvedSeriesNotice: '組写真を解散しました。',
+    filterByKindAria: 'コンテンツ種別で絞り込む',
+    tabAll: 'すべて',
+    tabSingle: '単写真',
+    tabSeries: '組写真',
+    tabRaw: '未展示原版',
+    rescanExifTitle: '撮影情報が未読み取りの既存写真をスキャン',
+    newSeries: '新規組写真',
+    toggleInspectorAria: '右パネルを切り替え',
+    listRegionAria: '写真と作品の一覧',
+    searchAria: '写真と作品を検索',
+    searchPlaceholder: 'タイトル・説明・コレクションを検索…',
+    filtersToolbarAria: '絞り込みと表示',
+    statusFilterAria: '公開状態で絞り込む',
+    statusAll: 'すべての状態',
+    statusPublic: '公開中',
+    statusHidden: '非公開',
+    aspectFilterAria: 'アスペクト比で絞り込む',
+    aspectAll: 'すべての比率',
+    aspectLand: '横長',
+    aspectPort: '縦長',
+    aspectSquare: 'スクエア',
+    viewModeAria: '表示モード',
+    viewGrid: 'グリッド表示',
+    viewList: 'リスト表示',
+    emptyTitle: '写真や作品がまだありません',
+    emptyAction: '最初の写真をインポート',
+    noMatchTitle: '条件に一致する写真や作品がありません',
+    resetFilters: '絞り込みを解除',
+    checkAction: '選択',
+    uncheckAction: '選択解除',
+    seriesBadgeCount: '{count} 枚',
+    badgeRaw: '原版のみ',
+    badgeHidden: '非公開',
+    colThumb: 'サムネイル',
+    colName: '名前',
+    colKind: '種類',
+    colCollectionRef: '所属 / 参照',
+    colStatus: '状態',
+    colDateDim: '日付 / サイズ',
+    listKindSeries: '組写真 {count}枚',
+    listKindSingle: '単写真',
+    listKindRaw: '原版のみ',
+    listStatusUnexhibited: '未展示',
+    listStatusHidden: '非公開',
+    listStatusPublished: '公開中',
+    listActionEditSeries: '組写真を編集',
+    listActionPreview: '拡大表示',
+    listActionViewLarge: '拡大表示',
+    batchAria: '一括操作',
+    batchSelectedCount: '{count} 件選択中',
+    batchCreateSeries: '組写真を作成',
+    batchExhibitSingles: '単写真にする',
+    batchAssignColAria: '選択した作品をコレクションに追加',
+    batchAssignColPlaceholder: 'コレクションに追加…',
+    batchPublishSelected: '公開に戻す',
+    batchHideSelected: '非公開にする',
+  },
+};
+
 export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   const { client, focusWorkId, onFocused } = props;
   const { locked: readOnly } = useReadOnlyLock(client);
   const { runtimeMode } = useRuntimeContext();
-  const copy = u3Copy();
-  const lang = uiLanguage();
-  const isEn = lang === 'en';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const text = pickText(MEDIA_HOST_TEXT, lang);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const effectiveKind = normalizeActiveKind(props.activeTab);
@@ -301,13 +610,13 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
         pageRefCounts,
         workMetaById,
         sourceLocale,
-        isEn,
+        lang,
       }),
     [
       assetById,
       collectionsByWork,
       effectiveAssets,
-      isEn,
+      lang,
       pageRefCounts,
       props.works,
       seriesCounts,
@@ -516,7 +825,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     setSelectedKey(`work:${res.value.id}`);
     setNotice({
       tone: 'ok',
-      text: isEn ? 'Exhibited as a single work.' : '已作为单图作品展出。',
+      text: text.createdSingleNotice,
     });
     await refreshData();
     props.onImported();
@@ -720,12 +1029,8 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       tone: 'ok',
       text:
         deleteTarget.mode === 'demote-single'
-          ? isEn
-            ? 'Demoted back to raw photo.'
-            : '已退回为未展出原图，原图文件已保留。'
-          : isEn
-            ? 'Series dissolved.'
-            : '组照已解散。',
+          ? text.demotedSingleNotice
+          : text.dissolvedSeriesNotice,
     });
     await refreshData();
     props.onImported();
@@ -818,17 +1123,17 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       {/* 第一行：统一 4 分类分段栏 + 右侧工具钮 */}
       <div className="media-top-bar">
         <div
-          aria-label={isEn ? 'Filter by content type' : '按内容分类筛选'}
+          aria-label={text.filterByKindAria}
           className="media-seg-tabs"
           data-psb="media-host-tabs"
           role="tablist"
         >
           {(
             [
-              { id: 'all', label: isEn ? 'All' : '全部', count: allItems.length },
-              { id: 'single', label: isEn ? 'Singles' : '单图', count: singleCount },
-              { id: 'series', label: isEn ? 'Series' : '组照', count: seriesCount },
-              { id: 'raw', label: isEn ? 'Unexhibited' : '未展出原图', count: rawCount },
+              { id: 'all', label: text.tabAll, count: allItems.length },
+              { id: 'single', label: text.tabSingle, count: singleCount },
+              { id: 'series', label: text.tabSeries, count: seriesCount },
+              { id: 'raw', label: text.tabRaw, count: rawCount },
             ] as const
           ).map((tab) => (
             <button
@@ -853,7 +1158,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             data-psb="library-rescan-exif"
             disabled={readOnly || rescanBusy || effectiveAssets.length === 0}
             onClick={handleRescanExif}
-            title={isEn ? 'Scan EXIF for existing photos' : '扫描未读取过相机参数的老照片'}
+            title={text.rescanExifTitle}
             type="button"
           >
             <IconCamera size={15} />
@@ -868,7 +1173,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             type="button"
           >
             <IconSeriesStack size={15} />
-            <span>{isEn ? 'New series' : '新建组照'}</span>
+            <span>{text.newSeries}</span>
           </button>
 
           <a
@@ -881,12 +1186,12 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
           </a>
 
           <button
-            aria-label={isEn ? 'Toggle right inspector' : '折叠右侧属性栏'}
+            aria-label={text.toggleInspectorAria}
             aria-pressed={inspectorCollapsed}
             className="pane-fold-btn"
             data-psb="media-fold-inspector"
             onClick={() => setInspectorCollapsed((prev) => !prev)}
-            title={isEn ? 'Toggle right inspector' : '折叠右侧属性栏'}
+            title={text.toggleInspectorAria}
             type="button"
           >
             <IconPanelRight size={15} />
@@ -920,29 +1225,22 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
 
       {/* 主体：左 筛选栏 + 网格/列表区，右 常驻快速编辑与属性栏 */}
       <div className="media-workspace" data-right-collapsed={String(inspectorCollapsed)}>
-        <section
-          aria-label={isEn ? 'Photos and works list' : '照片与作品列表'}
-          className="media-stage-col"
-        >
+        <section aria-label={text.listRegionAria} className="media-stage-col">
           {/* 第二行：搜索 + 状态/画幅双下拉 + 网格/列表视图切换 */}
           <div className="media-filter-bar">
             <input
-              aria-label={isEn ? 'Search photos and works' : '搜索照片与作品'}
+              aria-label={text.searchAria}
               className="field-input media-search-input"
               data-psb="media-search"
               onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
-              placeholder={isEn ? 'Search title, story, or collection…' : '搜索标题、说明或合集…'}
+              placeholder={text.searchPlaceholder}
               type="search"
               value={query}
             />
 
-            <div
-              aria-label={isEn ? 'Filters and view' : '筛选与视图'}
-              className="tb-cluster"
-              role="toolbar"
-            >
+            <div aria-label={text.filtersToolbarAria} className="tb-cluster" role="toolbar">
               <select
-                aria-label={isEn ? 'Filter by publish status' : '按公开状态筛选'}
+                aria-label={text.statusFilterAria}
                 className="field-select media-filter-select"
                 data-psb="media-filter-status"
                 disabled={effectiveKind === 'raw'}
@@ -951,13 +1249,13 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                 }
                 value={statusFilter}
               >
-                <option value="all">{isEn ? 'All status' : '全部状态'}</option>
-                <option value="public">{isEn ? 'Published' : '已公开'}</option>
-                <option value="withdrawn">{isEn ? 'Hidden' : '暂不公开'}</option>
+                <option value="all">{text.statusAll}</option>
+                <option value="public">{text.statusPublic}</option>
+                <option value="withdrawn">{text.statusHidden}</option>
               </select>
 
               <select
-                aria-label={isEn ? 'Filter by aspect ratio' : '按画幅筛选'}
+                aria-label={text.aspectFilterAria}
                 className="field-select media-filter-select"
                 data-psb="media-filter-aspect"
                 onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -965,33 +1263,33 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                 }
                 value={aspectFilter}
               >
-                <option value="all">{isEn ? 'All aspect' : '全部画幅'}</option>
-                <option value="land">{isEn ? 'Landscape' : '横图'}</option>
-                <option value="port">{isEn ? 'Portrait' : '竖图'}</option>
-                <option value="square">{isEn ? 'Square' : '方图'}</option>
+                <option value="all">{text.aspectAll}</option>
+                <option value="land">{text.aspectLand}</option>
+                <option value="port">{text.aspectPort}</option>
+                <option value="square">{text.aspectSquare}</option>
               </select>
 
-              <div aria-label={isEn ? 'View mode' : '显示模式'} className="icon-group" role="group">
+              <div aria-label={text.viewModeAria} className="icon-group" role="group">
                 <button
-                  aria-label={isEn ? 'Grid view' : '网格视图'}
+                  aria-label={text.viewGrid}
                   aria-pressed={viewMode === 'grid'}
                   className="icon-btn"
                   data-media-view="grid"
                   data-psb="media-view-grid"
                   onClick={() => setViewMode('grid')}
-                  title={isEn ? 'Grid view' : '网格视图'}
+                  title={text.viewGrid}
                   type="button"
                 >
                   <IconGrid size={15} />
                 </button>
                 <button
-                  aria-label={isEn ? 'List view' : '列表视图'}
+                  aria-label={text.viewList}
                   aria-pressed={viewMode === 'list'}
                   className="icon-btn"
                   data-media-view="list"
                   data-psb="media-view-list"
                   onClick={() => setViewMode('list')}
-                  title={isEn ? 'List view' : '列表视图'}
+                  title={text.viewList}
                   type="button"
                 >
                   <IconList size={15} />
@@ -1003,18 +1301,18 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
           <div className="media-scroll">
             {allItems.length === 0 ? (
               <div className="media-empty" data-psb="media-empty">
-                <div>{isEn ? 'No photos or works yet.' : '还没有照片或作品'}</div>
+                <div>{text.emptyTitle}</div>
                 <a
                   className="btn btn-primary"
                   data-psb="empty-state-action"
                   href={routeToHash('import')}
                 >
-                  {isEn ? 'Import first photos' : '导入第一批照片'}
+                  {text.emptyAction}
                 </a>
               </div>
             ) : visibleItems.length === 0 ? (
               <div className="media-empty" data-psb="media-no-match">
-                <div>{isEn ? 'No matching photos or works.' : '没有符合当前条件的照片或作品'}</div>
+                <div>{text.noMatchTitle}</div>
                 {hasVisibleFilters ? (
                   <button
                     className="btn"
@@ -1022,7 +1320,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                     onClick={resetFilters}
                     type="button"
                   >
-                    {isEn ? 'Reset filters' : '清除筛选'}
+                    {text.resetFilters}
                   </button>
                 ) : null}
               </div>
@@ -1069,7 +1367,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                       <div className="media-tile-frame">
                         <MediaThumbImage alt={item.title} assetId={item.coverAssetId} width={480} />
                         <button
-                          aria-label={`${isChecked ? (isEn ? 'Uncheck' : '取消勾选') : isEn ? 'Check' : '勾选'} ${item.title}`}
+                          aria-label={`${isChecked ? text.uncheckAction : text.checkAction} ${item.title}`}
                           aria-pressed={isChecked}
                           className="media-tile-check"
                           data-psb="media-tile-check"
@@ -1086,16 +1384,18 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                             {item.itemType === 'series' ? (
                               <span className="media-badge">
                                 <IconSeriesStack size={12} />
-                                <span>{`${item.seriesCount} 张`}</span>
+                                <span>
+                                  {interpolate(text.seriesBadgeCount, {
+                                    count: item.seriesCount,
+                                  })}
+                                </span>
                               </span>
                             ) : item.itemType === 'raw' ? (
-                              <span className="media-badge media-badge-raw">
-                                {isEn ? 'Raw' : '仅原图'}
-                              </span>
+                              <span className="media-badge media-badge-raw">{text.badgeRaw}</span>
                             ) : null}
                             {item.withdrawn ? (
                               <span className="media-badge media-badge-warn">
-                                {isEn ? 'Hidden' : '未公开'}
+                                {text.badgeHidden}
                               </span>
                             ) : null}
                           </div>
@@ -1116,12 +1416,12 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
               <>
                 <div className="media-list-head">
                   <span />
-                  <span>{isEn ? 'Thumb' : '缩略图'}</span>
-                  <span>{isEn ? 'Name' : '名称'}</span>
-                  <span>{isEn ? 'Kind' : '类型'}</span>
-                  <span>{isEn ? 'Collection / Ref' : '归属 / 引用'}</span>
-                  <span>{isEn ? 'Status' : '状态'}</span>
-                  <span className="media-col-date">{isEn ? 'Date / Dim' : '日期 / 尺寸'}</span>
+                  <span>{text.colThumb}</span>
+                  <span>{text.colName}</span>
+                  <span>{text.colKind}</span>
+                  <span>{text.colCollectionRef}</span>
+                  <span>{text.colStatus}</span>
+                  <span className="media-col-date">{text.colDateDim}</span>
                   <span />
                 </div>
                 <ul className="media-list" data-psb="media-list">
@@ -1130,28 +1430,16 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                     const isChecked = validCheckedKeys.includes(item.key);
                     const isSeries = item.itemType === 'series';
                     const kindText = isSeries
-                      ? isEn
-                        ? `Series ${item.seriesCount}`
-                        : `组照 ${item.seriesCount}张`
+                      ? interpolate(text.listKindSeries, { count: item.seriesCount })
                       : item.itemType === 'single'
-                        ? isEn
-                          ? 'Single'
-                          : '单图'
-                        : isEn
-                          ? 'Raw'
-                          : '仅原图';
+                        ? text.listKindSingle
+                        : text.listKindRaw;
                     const statusText =
                       item.itemType === 'raw'
-                        ? isEn
-                          ? 'Unexhibited'
-                          : '未展出'
+                        ? text.listStatusUnexhibited
                         : item.withdrawn
-                          ? isEn
-                            ? 'Hidden'
-                            : '暂不公开'
-                          : isEn
-                            ? 'Published'
-                            : '已公开';
+                          ? text.listStatusHidden
+                          : text.listStatusPublished;
                     const statusColor =
                       item.itemType === 'raw'
                         ? 'var(--text-dim)'
@@ -1176,7 +1464,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                         onDoubleClick={openAction}
                       >
                         <input
-                          aria-label={`${isEn ? 'Check' : '勾选'} ${item.title}`}
+                          aria-label={`${text.checkAction} ${item.title}`}
                           checked={isChecked}
                           className="media-list-chk"
                           onChange={() => toggleCheckedKey(item.key)}
@@ -1205,23 +1493,15 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                           <button
                             aria-label={
                               isSeries
-                                ? `${isEn ? 'Edit series' : '编排组照'} ${item.title}`
-                                : `${isEn ? 'Preview' : '查看大图'} ${item.title}`
+                                ? `${text.listActionEditSeries} ${item.title}`
+                                : `${text.listActionPreview} ${item.title}`
                             }
                             className="icon-btn icon-btn-sm"
                             onClick={(event) => {
                               event.stopPropagation();
                               openAction();
                             }}
-                            title={
-                              isSeries
-                                ? isEn
-                                  ? 'Edit series'
-                                  : '编排组照'
-                                : isEn
-                                  ? 'View large'
-                                  : '查看大图'
-                            }
+                            title={isSeries ? text.listActionEditSeries : text.listActionViewLarge}
                             type="button"
                           >
                             {isSeries ? <IconPencil size={14} /> : <IconCamera size={14} />}
@@ -1281,7 +1561,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       {/* 多选批量操作底栏 (.batch-dock) */}
       {validCheckedKeys.length > 0 ? (
         <div
-          aria-label={isEn ? 'Batch actions' : '批量操作'}
+          aria-label={text.batchAria}
           className="batch-dock"
           data-psb="media-batch-dock"
           role="region"
@@ -1291,7 +1571,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             data-psb="media-batch-count"
             style={{ fontSize: '12px', padding: '0 6px' }}
           >
-            {isEn ? `${validCheckedKeys.length} selected` : `已选 ${validCheckedKeys.length} 项`}
+            {interpolate(text.batchSelectedCount, { count: validCheckedKeys.length })}
           </span>
 
           <button
@@ -1301,7 +1581,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             onClick={() => openCreateSeriesModal(checkedPhotoIdsForSeries)}
             type="button"
           >
-            {isEn ? 'Create series' : '建组照'}
+            {text.batchCreateSeries}
           </button>
 
           {checkedRawItems.length > 0 ? (
@@ -1312,13 +1592,13 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
               onClick={() => void handleBatchSingles()}
               type="button"
             >
-              {isEn ? 'Exhibit as singles' : '设为单图'}
+              {text.batchExhibitSingles}
             </button>
           ) : null}
 
           {checkedWorkItems.length > 0 && collections.length > 0 ? (
             <select
-              aria-label={isEn ? 'Add selected works to collection' : '批量加入合集'}
+              aria-label={text.batchAssignColAria}
               className="field-select batch-col-select"
               data-psb="batch-assign-collection"
               disabled={readOnly || busyAction}
@@ -1331,7 +1611,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
               }}
               value=""
             >
-              <option value="">{isEn ? 'Add to collection…' : '加入合集…'}</option>
+              <option value="">{text.batchAssignColPlaceholder}</option>
               {collections.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.parentId !== null ? `└ ${c.name}` : c.name}
@@ -1348,13 +1628,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
               onClick={() => void handleBatchToggleWithdrawn()}
               type="button"
             >
-              {checkedAllWithdrawn
-                ? isEn
-                  ? 'Publish selected'
-                  : '恢复公开'
-                : isEn
-                  ? 'Hide selected'
-                  : '设为暂不公开'}
+              {checkedAllWithdrawn ? text.batchPublishSelected : text.batchHideSelected}
             </button>
           ) : null}
 

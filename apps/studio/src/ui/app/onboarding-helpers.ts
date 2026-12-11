@@ -1,7 +1,7 @@
 /**
  * 自托管空目录建站与备份恢复的纯函数共享辅助（避免 .tsx 组件导出非组件常量触发 HMR 警告）。
  */
-import { errorKindLabels, interpolate } from './messages.js';
+import { errorKindLabels, interpolate, pickText } from './messages.js';
 import type { ApiFailure, BackupRestoreProgress } from '../data/types.js';
 
 export const STARTER_TEMPLATE_IDS = [
@@ -29,7 +29,13 @@ export function resolveBackupRestoreFailureText(
     return restoreErrors['locked'] ?? fallback;
   }
   if (failure.errorKind === 'usage' && failure.usage?.arg !== undefined) {
-    return `${errorKindLabels[failure.errorKind]}（${failure.usage.arg}）`;
+    const wrapped = pickText({
+      'zh-CN': `（${failure.usage.arg}）`,
+      'zh-TW': `（${failure.usage.arg}）`,
+      en: ` (${failure.usage.arg})`,
+      ja: `（${failure.usage.arg}）`,
+    });
+    return `${errorKindLabels[failure.errorKind]}${wrapped}`;
   }
   return errorKindLabels[failure.errorKind] ?? fallback;
 }

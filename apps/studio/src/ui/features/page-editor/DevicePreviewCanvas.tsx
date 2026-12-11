@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import type { PageLayout } from '@psb/core-schema';
 
-import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
 import type { PageSummaryView, WorkSummaryView } from '../../data/types.js';
 import type { BindingOptions } from './BlockInspector.js';
@@ -39,6 +39,50 @@ const EDIT_CANVAS_WIDTHS: Readonly<Record<PreviewDeviceMode, number>> = {
   desktop: 1200,
   tablet: 768,
   mobile: 390,
+};
+
+interface CanvasLocaleCopy {
+  readonly canvasAria: string;
+  readonly quickJumpAria: string;
+  readonly back: string;
+  readonly detailWorkLabel: string;
+  readonly detailWorkAria: string;
+  readonly liveCanvasTitle: string;
+}
+
+const CANVAS_TEXT: Readonly<Record<Locale, CanvasLocaleCopy>> = {
+  'zh-CN': {
+    canvasAria: '页面画布',
+    quickJumpAria: '快捷切页预览',
+    back: '返回上一页',
+    detailWorkLabel: '详情预览作品',
+    detailWorkAria: '选择详情页预览作品',
+    liveCanvasTitle: '页面实时画布',
+  },
+  'zh-TW': {
+    canvasAria: '頁面畫布',
+    quickJumpAria: '快速切頁預覽',
+    back: '返回上一頁',
+    detailWorkLabel: '詳情預覽作品',
+    detailWorkAria: '選擇詳情頁預覽作品',
+    liveCanvasTitle: '頁面即時畫布',
+  },
+  en: {
+    canvasAria: 'Page canvas',
+    quickJumpAria: 'Jump to page',
+    back: 'Back',
+    detailWorkLabel: 'Preview work',
+    detailWorkAria: 'Select preview work',
+    liveCanvasTitle: 'Live page canvas',
+  },
+  ja: {
+    canvasAria: 'ページキャンバス',
+    quickJumpAria: 'ページ切り替えプレビュー',
+    back: '前のページへ戻る',
+    detailWorkLabel: '詳細プレビュー作品',
+    detailWorkAria: '詳細ページでプレビューする作品を選択',
+    liveCanvasTitle: 'ライブページキャンバス',
+  },
 };
 
 const DEFAULT_EDIT_CANVAS_HEIGHT = 760;
@@ -125,9 +169,10 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
     onPickText,
     onNavigatePage,
   } = props;
-  const isEn = uiLanguage() === 'en';
+  const lang = useUiLanguage();
+  const ct = pickText(CANVAS_TEXT, lang);
   const previewText = messages.pages.preview;
-  const labels = blockText();
+  const labels = blockText(lang);
 
   const slotRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
@@ -485,7 +530,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
 
   return (
     <section
-      aria-label={isEn ? 'Page canvas' : '页面画布'}
+      aria-label={ct.canvasAria}
       className="editor-stage"
       data-preview-only={String(props.previewMode)}
       data-psb="builder-stage"
@@ -518,11 +563,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
 
         <div className="psb-preview-route-actions">
           {quickJumpPages.length > 1 ? (
-            <div
-              className="psb-preview-quick-links"
-              role="group"
-              aria-label={isEn ? 'Jump to page' : '快捷切页预览'}
-            >
+            <div className="psb-preview-quick-links" role="group" aria-label={ct.quickJumpAria}>
               {quickJumpPages.slice(0, 5).map((p) => (
                 <button
                   aria-current={p.id === props.pageId ? 'page' : undefined}
@@ -570,7 +611,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
               }}
               type="button"
             >
-              ← {isEn ? 'Back' : '返回上一页'}
+              ← {ct.back}
             </button>
           ) : null}
           {props.onOpenPreviewWindow !== undefined && ready && !unpublished ? (
@@ -592,9 +633,9 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
       props.works !== undefined &&
       props.works.length > 0 ? (
         <div className="detail-preview-bar" data-psb="detail-preview-bar">
-          <span className="psb-detail-preview-label">{isEn ? 'Preview work' : '详情预览作品'}</span>
+          <span className="psb-detail-preview-label">{ct.detailWorkLabel}</span>
           <select
-            aria-label={isEn ? 'Select preview work' : '选择详情页预览作品'}
+            aria-label={ct.detailWorkAria}
             className="field-select psb-detail-preview-select"
             onChange={(event) => setSelectedDetailWorkId(event.target.value)}
             value={selectedDetailWorkId}
@@ -696,7 +737,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
                     ref={frameRef}
                     src={src}
                     style={props.previewMode ? undefined : { height: `${contentHeightPx}px` }}
-                    title={isEn ? 'Live page canvas' : '页面实时画布'}
+                    title={ct.liveCanvasTitle}
                   />
                 ) : (
                   <div className="psb-stage-pending" data-testid="builder-preview-pending">

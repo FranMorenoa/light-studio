@@ -10,9 +10,10 @@ import { useEffect, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 import { FieldGroup, InlineAlert, SurfaceCard } from '@psb/ui-kit';
 
+import { LanguageSwitcher } from '../components/LanguageSwitcher.js';
 import type { StudioClient } from '../data/client.js';
 import type { ApiFailure } from '../data/types.js';
-import { errorKindLabels, interpolate, messages } from './messages.js';
+import { errorKindLabels, interpolate, messages, useUiLanguage } from './messages.js';
 import {
   applyOnboardingTheme,
   readOnboardingTheme,
@@ -36,13 +37,21 @@ export interface AuthGateProps {
 }
 
 export function AuthGate(props: AuthGateProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.auth;
-  const extraCopy = getOnboardingCopy();
+  const extraCopy = getOnboardingCopy(lang);
   const needsSiteSetup = !props.initialized && props.projectInitialized === false;
   const [theme, setTheme] = useState<OnboardingTheme>(() => readOnboardingTheme());
   const [setupMode, setSetupMode] = useState<'create' | 'password-only'>('create');
   const [siteName, setSiteName] = useState(text.siteNameDefault);
   const [siteNameTouched, setSiteNameTouched] = useState(false);
+  const [prevLang, setPrevLang] = useState(lang);
+  if (lang !== prevLang) {
+    setPrevLang(lang);
+    if (!siteNameTouched) {
+      setSiteName(text.siteNameDefault);
+    }
+  }
   const [siteAuthor, setSiteAuthor] = useState('');
   const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
   const [setupCode, setSetupCode] = useState('');
@@ -269,6 +278,7 @@ export function AuthGate(props: AuthGateProps): ReactElement {
         <span className="psb-onb-pill">{extraCopy.serverPill}</span>
       </div>
       <div className="psb-onb-top-right">
+        <LanguageSwitcher className="psb-lang-trigger--gate" variant="menu" />
         <button
           aria-pressed={theme === 'light'}
           className="psb-onb-theme-btn"

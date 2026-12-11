@@ -46,6 +46,16 @@ import {
   type CreateSiteResult,
   type NewSiteDirectoryInspection,
 } from './create-project.js';
+import {
+  DEFAULT_DESKTOP_LOCALE,
+  formatStudioWindowTitle,
+  getDesktopMessages,
+  readUiPrefs,
+  readUiPrefsSync,
+  resolveDesktopLocale,
+  writeUiPrefs,
+  type DesktopLocale,
+} from './i18n.js';
 import { createLauncherWindow } from './launcher-window.js';
 import { isAllowedBackupFileName, restoreProjectArchive } from './restore-project.js';
 
@@ -63,7 +73,7 @@ import {
 } from './services.js';
 import { addRecent, readRecentFile, writeRecentFile } from './session.js';
 import type { RecentEntry } from './session.js';
-import { BUILD_DONE_PROTOCOL, buildToastXml } from './toast.js';
+import { BUILD_DONE_PROTOCOL, buildBuildDoneToast } from './toast.js';
 import { checkUpdateFrom, isManifestUrl } from './update.js';
 import { createMainWindow, titlebarOverlayForTheme } from './window.js';
 import type { ShellState } from './window.js';
@@ -152,15 +162,87 @@ let tray: Tray | null = null;
 let launcherWindow: BrowserWindow | null = null;
 /** 最近一条通知的引用：持有到关闭，避免通知对象被回收后点击回调失效。 */
 let lastNotification: Notification | null = null;
+/** 当前桌面壳界面语言（启动前由 userData/ui-prefs.json 初始化）。 */
+let activeLocale: DesktopLocale = DEFAULT_DESKTOP_LOCALE;
+let activeLocaleLoaded = false;
+/** 当前已打开站点的显示名（用于同步主窗口标题）。 */
+let activeSiteName: string | null = null;
+
+function getSystemLocaleCandidates(): readonly string[] {
+  try {
+    if (typeof app.getPreferredSystemLanguages === 'function') {
+      const preferred = app.getPreferredSystemLanguages();
+      if (preferred.length > 0) {
+        return preferred;
+      }
+    }
+    const single = app.getLocale();
+    return single.trim() !== '' ? [single] : [];
+  } catch {
+    return [];
+  }
+}
+
+async function initUiLocale(): Promise<void> {
+  if (activeLocaleLoaded) {
+    return;
+  }
+  activeLocale = await readUiPrefs(app.getPath('userData'), getSystemLocaleCandidates());
+  activeLocaleLoaded = true;
+}
+
+function getActiveLocale(): DesktopLocale {
+  if (!activeLocaleLoaded) {
+    try {
+      activeLocale = readUiPrefsSync(app.getPath('userData'), getSystemLocaleCandidates());
+      activeLocaleLoaded = true;
+    } catch {
+      // app ready 之前尚未初始化路径时先退回默认语言。
+    }
+  }
+  return activeLocale;
+}
+
+function applyLocaleToShell(locale: DesktopLocale): void {
+  const m = getDesktopMessages(locale);
+  if (tray !== null) {
+    tray.setToolTip(m.window.launcher);
+    void refreshTrayMenu();
+  }
+  if (launcherWindow !== null && !launcherWindow.isDestroyed()) {
+    launcherWindow.setTitle(m.window.launcher);
+    launcherWindow.webContents.send('psb:ui-lang:changed', locale);
+  }
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (win !== launcherWindow && !win.isDestroyed()) {
+      win.setTitle(formatStudioWindowTitle(locale, activeSiteName));
+    }
+  }
+}
 
 // D-147：preload 在窗口加载时 sendSync 一次，处理器必须先于第一个窗口注册。
 ipcMain.on('psb:session:sync', (event) => {
   event.returnValue = session;
 });
+ipcMain.on('psb:ui-lang:sync', (event) => {
+  event.returnValue = getActiveLocale();
+});
+ipcMain.handle('psb:ui-lang:set', async (_event, rawLang: unknown) => {
+  const current = getActiveLocale();
+  const next = resolveDesktopLocale(typeof rawLang === 'string' ? rawLang : undefined, current);
+  activeLocale = next;
+  activeLocaleLoaded = true;
+  await writeUiPrefs(app.getPath('userData'), next);
+  applyLocaleToShell(next);
+  return next;
+});
 ipcMain.handle('psb:project:pick', () => pickProjectRoot(1));
 // 导入页的照片来源目录：任意本机文件夹（校验与扫描由内核导入链路负责）。
 ipcMain.handle('psb:directory:pick', (event) =>
-  pickDirectory(BrowserWindow.fromWebContents(event.sender) ?? undefined, '选择照片文件夹'),
+  pickDirectory(
+    BrowserWindow.fromWebContents(event.sender) ?? undefined,
+    getDesktopMessages(getActiveLocale()).dialogs.pickPhotosTitle,
+  ),
 );
 ipcMain.handle('psb:project:open', (_event, root: unknown) => openProject(root));
 // 阶段 3-1 顶栏与启动页最近站点管理：严格白名单具名通道。
@@ -221,8 +303,9 @@ if (!app.requestSingleInstanceLock()) {
     void handleSecondInstance(argv);
   });
 
-  void app.whenReady().then(() => {
-    void boot();
+  void app.whenReady().then(async () => {
+    await initUiLocale();
+    await boot();
   });
 }
 
@@ -263,7 +346,8 @@ async function resolveProjectRoot(): Promise<string | null> {
   if (arg !== null) {
     const abs = resolve(arg);
     if (!(await isProjectRootDir(abs))) {
-      dialog.showErrorBox('不是项目根', `--project 指向的文件夹缺 project.json：\n${abs}`);
+      const m = getDesktopMessages(getActiveLocale()).errors;
+      dialog.showErrorBox(m.notProjectRootTitle, m.cliProjectMissingJson(abs));
       return null;
     }
     return abs;
@@ -288,10 +372,8 @@ async function pickProjectRoot(attempts: number): Promise<string | null> {
     if (await isProjectRootDir(picked)) {
       return picked;
     }
-    dialog.showErrorBox(
-      '不是项目根',
-      `所选文件夹缺 project.json（剩 ${String(remaining - 1)} 次机会）：\n${picked}`,
-    );
+    const m = getDesktopMessages(getActiveLocale()).errors;
+    dialog.showErrorBox(m.notProjectRootTitle, m.pickedMissingJson(remaining - 1, picked));
   }
   return null;
 }
@@ -305,6 +387,19 @@ interface StartedSession {
   readonly uiUrl: string;
 }
 
+async function readSiteDisplayName(projectRoot: string): Promise<string> {
+  try {
+    const raw = await readFile(join(projectRoot, 'project.json'), 'utf8');
+    const parsed = JSON.parse(raw) as { site?: { name?: unknown } };
+    if (typeof parsed.site?.name === 'string' && parsed.site.name.trim().length > 0) {
+      return parsed.site.name.trim();
+    }
+  } catch {
+    // 回退目录名
+  }
+  return basename(projectRoot);
+}
+
 /**
  * 起一整套会话：API →（开发期）界面 → 窗口，成功后记最近项目。
  *
@@ -312,8 +407,9 @@ interface StartedSession {
  * 错误留在页面上（不关启动页、不删已建成的站点）。本函数不吞异常。
  */
 async function startSession(projectRoot: string): Promise<void> {
+  const locale = getActiveLocale();
   if (booting) {
-    throw new Error('另一个启动流程正在进行，请稍后重试。');
+    throw new Error(getDesktopMessages(locale).errors.bootAlreadyRunning);
   }
   booting = true;
   try {
@@ -322,6 +418,7 @@ async function startSession(projectRoot: string): Promise<void> {
       : await startDevSession(projectRoot);
     running = { api: started.api, ui: started.ui };
     state.projectRoot = projectRoot;
+    activeSiteName = await readSiteDisplayName(projectRoot);
     session = {
       root: projectRoot,
       apiPort: started.apiPort,
@@ -337,6 +434,8 @@ async function startSession(projectRoot: string): Promise<void> {
     createMainWindow(state, started.uiUrl, {
       onOpenProject: () => void openProject(undefined),
       shouldHideOnClose: () => tray !== null && !quitting,
+      locale: getActiveLocale(),
+      siteName: activeSiteName,
     });
     createTray();
     // 最近项目写完再刷一次托盘菜单：本次打开的项目排在最前。
@@ -350,21 +449,30 @@ async function startSession(projectRoot: string): Promise<void> {
 function failStartup(error: unknown): void {
   stopRunning();
   session = null;
-  dialog.showErrorBox('启动失败', error instanceof Error ? error.message : String(error));
+  activeSiteName = null;
+  dialog.showErrorBox(
+    getDesktopMessages(getActiveLocale()).errors.startupFailedTitle,
+    error instanceof Error ? error.message : String(error),
+  );
   app.quit();
 }
 
 /** 开发路径（D-145）：serve.mjs + Vite dev，两棵子进程都看护。 */
 async function startDevSession(projectRoot: string): Promise<StartedSession> {
-  const { child: api, session: apiSession } = await startApi(projectRoot, START_TIMEOUT_MS);
-  watchForCrash(api, 'API 服务');
-  const ui = await startUiWithRetry(projectRoot, {
-    pickPort: pickFreePort,
-    start: startUi,
-    wait: (uiPort) => waitForUi(uiPort, START_TIMEOUT_MS),
-    kill: killTree,
-  });
-  watchForCrash(ui.child, '界面');
+  const locale = getActiveLocale();
+  const { child: api, session: apiSession } = await startApi(projectRoot, START_TIMEOUT_MS, locale);
+  watchForCrash(api, 'apiService');
+  const ui = await startUiWithRetry(
+    projectRoot,
+    {
+      pickPort: pickFreePort,
+      start: startUi,
+      wait: (uiPort) => waitForUi(uiPort, START_TIMEOUT_MS, getActiveLocale()),
+      kill: killTree,
+    },
+    locale,
+  );
+  watchForCrash(ui.child, 'uiProcess');
   return {
     api,
     ui: ui.child,
@@ -376,12 +484,14 @@ async function startDevSession(projectRoot: string): Promise<StartedSession> {
 
 /** 安装包路径（S4）：只起 resources/kernel，界面也由它提供，不再依赖 pnpm。 */
 async function startPackagedSession(projectRoot: string): Promise<StartedSession> {
+  const locale = getActiveLocale();
   const { child: api, session: apiSession } = await startPackagedApi(
     projectRoot,
     process.resourcesPath,
     START_TIMEOUT_MS,
+    locale,
   );
-  watchForCrash(api, '内核进程');
+  watchForCrash(api, 'kernelProcess');
   return {
     api,
     ui: null,
@@ -415,6 +525,7 @@ async function openProjectOnServer(
   token: string,
   projectRoot: string,
 ): Promise<void> {
+  const m = getDesktopMessages(getActiveLocale()).errors;
   let response: Response;
   try {
     response = await fetch(new URL('/api/open', baseUrl), {
@@ -424,7 +535,7 @@ async function openProjectOnServer(
       signal: AbortSignal.timeout(10_000),
     });
   } catch (error: unknown) {
-    throw new Error(`无法连接内核服务：${error instanceof Error ? error.message : String(error)}`, {
+    throw new Error(m.cannotConnectKernel(error instanceof Error ? error.message : String(error)), {
       cause: error,
     });
   }
@@ -434,7 +545,7 @@ async function openProjectOnServer(
   } | null;
   if (payload === null || payload.ok !== true) {
     const kind = typeof payload?.errorKind === 'string' ? ` / ${payload.errorKind}` : '';
-    throw new Error(`内核拒绝打开项目（HTTP ${String(response.status)}${kind}）`);
+    throw new Error(m.kernelRejectedOpen(response.status, kind));
   }
 }
 
@@ -518,17 +629,18 @@ async function switchProject(
   event: IpcMainInvokeEvent,
   root: unknown,
 ): Promise<{ ok: boolean; message?: string }> {
+  const m = getDesktopMessages(getActiveLocale()).errors;
   if (booting) {
-    return { ok: false, message: '正在切换站点，请稍候。' };
+    return { ok: false, message: m.switchingSiteBusy };
   }
   if (typeof root !== 'string' || root.trim().length === 0) {
-    return { ok: false, message: '无效的站点路径。' };
+    return { ok: false, message: m.invalidSitePath };
   }
   const abs = resolve(root);
   if (!(await isProjectRootDir(abs))) {
     return {
       ok: false,
-      message: '该站点目录已失效或缺少 project.json，请选择其他站点。',
+      message: m.siteDirInvalid,
     };
   }
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
@@ -544,7 +656,7 @@ async function switchProject(
     }
     return {
       ok: false,
-      message: result.canceled ? '操作已取消。' : result.message,
+      message: result.canceled ? m.actionCanceled : result.message,
     };
   }
   await restartSession(abs);
@@ -561,7 +673,7 @@ function showLauncher(): void {
     launcherWindow.focus();
     return;
   }
-  launcherWindow = createLauncherWindow();
+  launcherWindow = createLauncherWindow(getActiveLocale());
   launcherWindow.once('closed', () => {
     launcherWindow = null;
   });
@@ -648,7 +760,10 @@ async function pickNewSiteDirectoryForLauncher(event: IpcMainInvokeEvent): Promi
     }
 > {
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
-  const picked = await pickDirectory(parent, '新建站点：选择一个空文件夹');
+  const picked = await pickDirectory(
+    parent,
+    getDesktopMessages(getActiveLocale()).dialogs.pickNewSiteDirTitle,
+  );
   if (picked === null) {
     return { canceled: true };
   }
@@ -688,10 +803,12 @@ async function pickSeedFilesForLauncher(event: IpcMainInvokeEvent): Promise<{
       .filter((item) => item.length > 0);
   } else {
     const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const dialogs = getDesktopMessages(getActiveLocale()).dialogs;
     const options: OpenDialogOptions = {
-      title: '添加首批照片文件（支持 JPG/PNG/WebP/TIFF/HEIC/RAW）',
+      title: dialogs.pickSeedFilesTitle,
+      buttonLabel: dialogs.selectFilesButton,
       properties: ['openFile', 'multiSelections'],
-      filters: [{ name: '摄影作品文件', extensions: PHOTO_DIALOG_EXTENSIONS }],
+      filters: [{ name: dialogs.photoFilesFilterName, extensions: PHOTO_DIALOG_EXTENSIONS }],
     };
     const res = await (parent === undefined
       ? dialog.showOpenDialog(options)
@@ -734,8 +851,10 @@ async function pickSeedDirectoryForLauncher(
     picked = resolve(envOverride.trim());
   } else {
     const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const dialogs = getDesktopMessages(getActiveLocale()).dialogs;
     const options: OpenDialogOptions = {
-      title: '选择包含首批照片的文件夹',
+      title: dialogs.pickSeedDirTitle,
+      buttonLabel: dialogs.selectFolderButton,
       properties: ['openDirectory'],
     };
     const res = await (parent === undefined
@@ -774,10 +893,12 @@ async function pickBackupArchiveForLauncher(event: IpcMainInvokeEvent): Promise<
     candidate = resolve(envOverride.trim());
   } else {
     const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
+    const dialogs = getDesktopMessages(getActiveLocale()).dialogs;
     const options: OpenDialogOptions = {
-      title: '选择要恢复的站点备份包（.tar.gz / .tgz）',
+      title: dialogs.pickBackupArchiveTitle,
+      buttonLabel: dialogs.selectFileButton,
       properties: ['openFile'],
-      filters: [{ name: '站点备份压缩包 (.tar.gz / .tgz)', extensions: ['tar.gz', 'tgz', 'gz'] }],
+      filters: [{ name: dialogs.backupArchiveFilterName, extensions: ['tar.gz', 'tgz', 'gz'] }],
     };
     const res = await (parent === undefined
       ? dialog.showOpenDialog(options)
@@ -896,13 +1017,15 @@ async function createSiteFromLauncher(
   event: IpcMainInvokeEvent,
   rawPayload: unknown,
 ): Promise<CreateSiteResult> {
+  const locale = getActiveLocale();
+  const m = getDesktopMessages(locale);
   const payload = parseLauncherCreatePayload(rawPayload);
   if (payload === null || !/^[a-z0-9-]{1,64}$/u.test(payload.siteTemplate)) {
     return {
       ok: false,
       canceled: false,
       code: 'invalid-template',
-      message: '请选择一个网站搭配。',
+      message: m.launcherErrors.invalidTemplate,
     };
   }
   if (payload.hasExplicitName) {
@@ -912,7 +1035,7 @@ async function createSiteFromLauncher(
         ok: false,
         canceled: false,
         code: 'invalid-name',
-        message: '请填写网站名称，不能留空。',
+        message: m.launcherErrors.emptyName,
       };
     }
     if (trimmedName.endsWith('.')) {
@@ -920,7 +1043,7 @@ async function createSiteFromLauncher(
         ok: false,
         canceled: false,
         code: 'invalid-name',
-        message: '网站名称不能以英文句点结尾，请修改后再试。',
+        message: m.launcherErrors.trailingDotName,
       };
     }
   }
@@ -929,7 +1052,7 @@ async function createSiteFromLauncher(
       ok: false,
       canceled: false,
       code: 'invalid-locale',
-      message: '网站语言设置格式无效。',
+      message: m.launcherErrors.invalidSourceLocale,
     };
   }
   if (
@@ -940,7 +1063,7 @@ async function createSiteFromLauncher(
       ok: false,
       canceled: false,
       code: 'invalid-locale',
-      message: '网站语言列表格式无效。',
+      message: m.launcherErrors.invalidLocales,
     };
   }
 
@@ -948,7 +1071,7 @@ async function createSiteFromLauncher(
   const picked =
     payload.root !== undefined
       ? payload.root
-      : await pickDirectory(parent, '新建站点：选择一个空文件夹');
+      : await pickDirectory(parent, m.dialogs.pickNewSiteDirTitle);
   if (picked === null) {
     return { ok: false, canceled: true };
   }
@@ -964,7 +1087,7 @@ async function createSiteFromLauncher(
         ok: false,
         canceled: false,
         code: 'invalid-seed-dir',
-        message: '所选的首批照片文件夹不存在或不可读取，请重新选择。',
+        message: m.launcherErrors.invalidSeedDir,
       };
     }
     assetsDir = absSeed;
@@ -987,6 +1110,7 @@ async function createSiteFromLauncher(
       ...(payload.sourceLocale !== undefined ? { sourceLocale: payload.sourceLocale } : {}),
       ...(payload.locales !== undefined ? { locales: payload.locales } : {}),
       ...(assetsDir !== undefined ? { assetsDir } : {}),
+      locale: getActiveLocale(),
       packaged: isPackagedRuntime(),
       resourcesPath: process.resourcesPath,
       repoRoot: REPO_ROOT,
@@ -1008,12 +1132,13 @@ async function restoreSiteFromLauncher(
   event: IpcMainInvokeEvent,
   rawPayload: unknown,
 ): Promise<CreateSiteResult> {
+  const m = getDesktopMessages(getActiveLocale());
   if (typeof rawPayload !== 'object' || rawPayload === null || Array.isArray(rawPayload)) {
     return {
       ok: false,
       canceled: false,
       code: 'invalid-restore-payload',
-      message: '请先选择要恢复的备份包文件。',
+      message: m.launcherErrors.invalidRestorePayload,
     };
   }
   const obj = rawPayload as Record<string, unknown>;
@@ -1023,14 +1148,14 @@ async function restoreSiteFromLauncher(
       ok: false,
       canceled: false,
       code: 'invalid-archive-extension',
-      message: '请选择有效的 .tar.gz 或 .tgz 站点备份包文件。',
+      message: m.launcherErrors.invalidArchiveExtension,
     };
   }
 
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
   const rawTarget = typeof obj['targetRoot'] === 'string' ? obj['targetRoot'].trim() : '';
   const picked =
-    rawTarget.length > 0 ? rawTarget : await pickDirectory(parent, '恢复站点：选择一个空文件夹');
+    rawTarget.length > 0 ? rawTarget : await pickDirectory(parent, m.dialogs.pickRestoreDirTitle);
   if (picked === null) {
     return { ok: false, canceled: true };
   }
@@ -1038,6 +1163,7 @@ async function restoreSiteFromLauncher(
   const restored = await restoreProjectArchive({
     archivePath: resolve(rawArchive),
     targetRoot,
+    locale: getActiveLocale(),
     packaged: isPackagedRuntime(),
     resourcesPath: process.resourcesPath,
   });
@@ -1057,11 +1183,12 @@ async function openSiteFromLauncher(
   event: IpcMainInvokeEvent,
   rawDirPath?: unknown,
 ): Promise<CreateSiteResult> {
+  const m = getDesktopMessages(getActiveLocale());
   const parent = BrowserWindow.fromWebContents(event.sender) ?? undefined;
   const picked =
     typeof rawDirPath === 'string' && rawDirPath.trim().length > 0
       ? rawDirPath.trim()
-      : await pickDirectory(parent, '打开站点：选择包含 project.json 的文件夹');
+      : await pickDirectory(parent, m.dialogs.pickOpenSiteDirTitle);
   if (picked === null) {
     return { ok: false, canceled: true };
   }
@@ -1071,7 +1198,7 @@ async function openSiteFromLauncher(
       ok: false,
       canceled: false,
       code: 'not-a-project',
-      message: '所选文件夹不是站点（缺少 project.json）。请选择由本工具创建的站点文件夹。',
+      message: m.launcherErrors.notAProject,
     };
   }
   return await enterSessionFromLauncher(root);
@@ -1095,13 +1222,12 @@ async function enterSessionFromLauncher(root: string): Promise<CreateSiteResult>
     stopRunning();
     session = null;
     state.projectRoot = previousRoot;
+    const detail = error instanceof Error ? error.message : String(error);
     return {
       ok: false,
       canceled: false,
       code: 'editor-start-failed',
-      message: `站点已就绪（${root}），但编辑器启动失败：${
-        error instanceof Error ? error.message : String(error)
-      }\n站点文件与首笔历史已保留，请用「打开站点」重新打开这个目录。`,
+      message: getDesktopMessages(getActiveLocale()).launcherErrors.editorStartFailed(root, detail),
     };
   }
   closeLauncher();
@@ -1126,58 +1252,28 @@ function buildAiInstructions(): string {
     ? `"${join(process.resourcesPath, 'bin', 'psb.cmd')}"`
     : `node "${join(REPO_ROOT, 'scripts', 'psb.mjs')}"`;
   const git = packaged ? `"${join(process.resourcesPath, 'git', 'cmd', 'git.exe')}"` : 'git';
-  const writeExample = [
-    '',
-    '执行一项受保护的编辑（新建一个合集骨架）并自动记录一笔正式历史：',
-    `${command} content collection create --root "${root}"`,
-  ];
-  const mode = packaged ? '安装版' : '开发态（源码仓库）';
-
-  return [
-    `你是我的摄影建站助手。这是一个由「摄影建站工具」创建的站点（${mode}）。`,
-    '请只在下面的站点目录里工作，并使用下面给出的正式命令；不要另建项目或另造历史。',
-    '',
-    `站点目录：${root}`,
-    '',
-    '正式命令行入口（与桌面使用同一套检查、写锁与正式历史规则）：',
-    `${command} <命令> --root "${root}"`,
-    '',
-    '只读检查（退出码 0 表示通过；不要用其他方式改文件）：',
-    `${command} check --root "${root}"`,
-    ...writeExample,
-    '',
-    '这个站点是 v2 格式：结构类命令（如 link set）在本阶段会被拒绝（退出码 6）；',
-    '受保护的编辑用 content collection create / content work create，参数见 psb --help。',
-    '',
-    '查看当前改动（工作区相对最近一笔提交；只有一笔首提交的站点同样可用）：',
-    `${git} -C "${root}" status --short --branch`,
-    `${git} -C "${root}" diff HEAD`,
-    '',
-    '查看某一笔提交的内容（先用 log 找到提交哈希；HEAD 就是最近一笔）：',
-    `${git} -C "${root}" log --oneline --decorate`,
-    `${git} -C "${root}" show --stat HEAD`,
-    `${git} -C "${root}" show HEAD`,
-    '',
-    '写入冲突处理：',
-    '- 如果命令以退出码 3 或 errorKind "locked" 结束，说明桌面或 Studio 正在写这个站点：',
-    '  先让我关闭桌面窗口与 Studio，再重试同一条命令。',
-    '- 可以给写入命令加 --wait <秒>（0–300）等待锁释放；它只等待，不抢锁。',
-    '- 不要手动删除 .lock；不要重建 .git、不要改写历史、不要用其他 Git 初始化或提交。',
-    '- 正式记录只通过上面的命令行入口产生；随包 Git 只用于查看。',
-    '',
-    '这份说明由本机生成，路径只适用于这台电脑。',
-  ].join('\n');
+  return getDesktopMessages(getActiveLocale()).aiInstructions.format({
+    root,
+    command,
+    git,
+    packaged,
+  });
 }
 
-function watchForCrash(child: ChildProcess, label: string): void {
+function watchForCrash(
+  child: ChildProcess,
+  labelKey: 'apiService' | 'uiProcess' | 'kernelProcess',
+): void {
   const mine = generation;
   child.once('exit', (code) => {
     if (quitting || mine !== generation) {
       return; // 主动退出或重启换代的退出都不算事故。
     }
+    const m = getDesktopMessages(getActiveLocale());
+    const label = m.processLabels[labelKey];
     dialog.showErrorBox(
-      `${label}已退出`,
-      `${label}意外退出（退出码 ${String(code)}），应用将关闭。`,
+      m.errors.processExitedTitle(label),
+      m.errors.processExitedBody(label, code),
     );
     app.quit();
   });
@@ -1248,7 +1344,7 @@ function createTray(): void {
       throw new Error(`图标为空：${trayIconPath()}`);
     }
     tray = new Tray(icon.resize({ width: 16, height: 16 }));
-    tray.setToolTip('摄影建站工具');
+    tray.setToolTip(getDesktopMessages(getActiveLocale()).window.launcher);
     tray.on('click', showMainWindow);
     void refreshTrayMenu();
   } catch (error) {
@@ -1257,7 +1353,7 @@ function createTray(): void {
   }
 }
 
-/** 托盘菜单（显示窗口 / 打开最近项目 / 退出）；读盘失败按「没有最近项目」处理。 */
+/** 托盘菜单（打开工作台 / 最近项目 / 切换或打开站点 / 新建站点 / 退出）。 */
 async function refreshTrayMenu(): Promise<void> {
   if (tray === null) {
     return;
@@ -1271,9 +1367,10 @@ async function refreshTrayMenu(): Promise<void> {
   if (tray === null) {
     return;
   }
+  const t = getDesktopMessages(getActiveLocale()).tray;
   const recentItems: MenuItemConstructorOptions[] =
     recent.length === 0
-      ? [{ label: '（没有最近项目）', enabled: false }]
+      ? [{ label: t.noRecentSites, enabled: false }]
       : recent.map((entry) => ({
           label: basename(entry.root),
           click: () => {
@@ -1282,11 +1379,18 @@ async function refreshTrayMenu(): Promise<void> {
         }));
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: '显示窗口', click: showMainWindow },
-      { label: '打开最近项目', submenu: recentItems },
+      { label: t.openWorkbench, click: showMainWindow },
+      { label: t.recentSites, submenu: recentItems },
+      {
+        label: t.openSite,
+        click: () => {
+          void openProject(undefined);
+        },
+      },
+      { label: t.newSite, click: showLauncher },
       { type: 'separator' },
       {
-        label: '退出',
+        label: t.quit,
         click: () => {
           app.quit();
         },
@@ -1309,15 +1413,14 @@ function notifyBuildDone(): boolean {
       console.warn('[psb-desktop] 系统通知不可用，跳过构建完成通知');
       return false;
     }
-    const title = '构建完成';
-    const body = '预览已更新，点击回到 Studio。';
+    const { title, body, xml } = buildBuildDoneToast(getActiveLocale());
     const notification = new Notification({
       title,
       body,
       // D-166：Windows 用协议激活的 toast XML——通知中心里 Electron 的 click
       // 不触发（electron#49002），点击经 psb-studio:// 第二次启动转发回壳；
       // 弹出期点击与 macOS 仍走下面的 click 回调，两条路径都收敛到 showMainWindow。
-      ...(process.platform === 'win32' ? { toastXml: buildToastXml(title, body) } : {}),
+      ...(process.platform === 'win32' ? { toastXml: xml } : {}),
     });
     lastNotification = notification;
     notification.on('click', () => {
@@ -1413,7 +1516,7 @@ async function readValidRecent(): Promise<RecentEntry[]> {
  */
 async function pickDirectory(
   win: BrowserWindow | undefined,
-  title: string = '选择项目文件夹',
+  title?: string,
 ): Promise<string | null> {
   const override = process.env.PSB_DESKTOP_E2E_PICK_DIR;
   if (override === '__cancel__') {
@@ -1422,7 +1525,12 @@ async function pickDirectory(
   if (override !== undefined && override !== '') {
     return resolve(override);
   }
-  const options: OpenDialogOptions = { title, properties: ['openDirectory'] };
+  const dialogs = getDesktopMessages(getActiveLocale()).dialogs;
+  const options: OpenDialogOptions = {
+    title: title ?? dialogs.pickProjectDirTitle,
+    buttonLabel: dialogs.selectFolderButton,
+    properties: ['openDirectory'],
+  };
   const result = await (win === undefined
     ? dialog.showOpenDialog(options)
     : dialog.showOpenDialog(win, options));

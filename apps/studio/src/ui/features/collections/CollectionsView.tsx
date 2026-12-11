@@ -10,7 +10,15 @@ import type { ChangeEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom';
 import { Menu } from '@psb/ui-kit';
 
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import {
+  errorKindLabels,
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import { workEditorHash } from '../../app/router.js';
 import type { ErrorKind, WorkSummaryView } from '../../data/types.js';
 import { u3Copy } from '../library/u3-copy.js';
@@ -126,10 +134,329 @@ function countGraphemes(text: string): number {
   return count;
 }
 
+interface CollectionsExtraText {
+  readonly emptyColWithName: string;
+  readonly addWorksBtn: string;
+  readonly alsoInCols: string;
+  readonly openWorkAria: string;
+  readonly workActionsAria: string;
+  readonly editWorkAria: string;
+  readonly editWorkTitle: string;
+  readonly removeWorkFromColAria: string;
+  readonly removeWorkTitle: string;
+  readonly directWorksCount: string;
+  readonly fromSubCollectionsCount: string;
+  readonly parentSummaryEmpty: string;
+  readonly newBtn: string;
+  readonly unassignedNav: string;
+  readonly unassignedHeading: string;
+  readonly countBadge: string;
+  readonly allWorksAssigned: string;
+  readonly quickAssignAria: string;
+  readonly moveToCollectionPlaceholder: string;
+  readonly subCollectionCount: string;
+  readonly underParent: string;
+  readonly manageBtn: string;
+  readonly renameMenu: string;
+  readonly reparentMenu: string;
+  readonly newSubMenu: string;
+  readonly moveUpMenu: string;
+  readonly moveDownMenu: string;
+  readonly deleteMenu: string;
+  readonly filterBySubAria: string;
+  readonly allSubFilter: string;
+  readonly manageSubAction: string;
+  readonly newSubBtn: string;
+  readonly createBtn: string;
+  readonly renameDialogTitle: string;
+  readonly reparentDialogTitle: string;
+  readonly expandNodeAria: string;
+  readonly collapseNodeAria: string;
+  readonly pickerUpdateFailed: string;
+  readonly pickerDialogTitle: string;
+  readonly pickerSearchAria: string;
+  readonly pickerSearchPlaceholder: string;
+  readonly pickerFilterAria: string;
+  readonly pickerUnassignedPill: string;
+  readonly pickerUnselectVisible: string;
+  readonly pickerSelectVisible: string;
+  readonly pickerNoMatch: string;
+  readonly pickerWorkUnassigned: string;
+  readonly pickerSelectedWorks: string;
+  readonly deleteConfirmBefore: string;
+  readonly deleteConfirmQuoteOpen: string;
+  readonly deleteConfirmQuoteClose: string;
+  readonly deleteConfirmAfter: string;
+  readonly deleteOrphanHint: string;
+  readonly deleteChildrenPrompt: string;
+  readonly deletePromoteOption: string;
+  readonly deleteReparentOption: string;
+  readonly deleteReparentTargetAria: string;
+  readonly deleteRecursiveOption: string;
+  readonly expandSidebarAria: string;
+  readonly collapseSidebarAria: string;
+}
+
+const COLLECTIONS_EXTRA_TEXT: Readonly<Record<Locale, CollectionsExtraText>> = {
+  'zh-CN': {
+    emptyColWithName: '「{name}」还没有放入作品（{empty}）',
+    addWorksBtn: '添加作品',
+    alsoInCols: '亦在 {names}',
+    openWorkAria: '打开作品 {title}',
+    workActionsAria: '{title} 排序与操作',
+    editWorkAria: '编辑 {title}',
+    editWorkTitle: '编辑作品',
+    removeWorkFromColAria: '从 {col} 移出 {title}',
+    removeWorkTitle: '从本合集移出（不删作品）',
+    directWorksCount: '本层直接收录 ({count})',
+    fromSubCollectionsCount: '来自下级子合集的作品 ({count})',
+    parentSummaryEmpty: '各子合集内暂无作品，可先点上方子分类或右侧「添加作品」',
+    newBtn: '新建',
+    unassignedNav: '未归类作品',
+    unassignedHeading: '未归类作品',
+    countBadge: '{count} 件',
+    allWorksAssigned: '所有作品均已归入合集',
+    quickAssignAria: '将 {title} 归入合集',
+    moveToCollectionPlaceholder: '归入合集…',
+    subCollectionCount: '包含 {count} 个子合集',
+    underParent: '隶属「{name}」',
+    manageBtn: '管理',
+    renameMenu: '重命名合集…',
+    reparentMenu: '调整上级合集…',
+    newSubMenu: '新建子合集…',
+    moveUpMenu: '在同级中上移',
+    moveDownMenu: '在同级中下移',
+    deleteMenu: '删除合集…',
+    filterBySubAria: '按子合集筛选',
+    allSubFilter: '全部汇总',
+    manageSubAction: '进入「{name}」管理 →',
+    newSubBtn: '新建子合集',
+    createBtn: '创建',
+    renameDialogTitle: '重命名合集',
+    reparentDialogTitle: '调整上级合集',
+    expandNodeAria: '展开 {name}',
+    collapseNodeAria: '收起 {name}',
+    pickerUpdateFailed: '更新合集作品失败，请稍后重试。',
+    pickerDialogTitle: '挑选作品加入「{name}」',
+    pickerSearchAria: '搜索作品',
+    pickerSearchPlaceholder: '搜索作品标题或合集…',
+    pickerFilterAria: '作品筛选',
+    pickerUnassignedPill: '未归类',
+    pickerUnselectVisible: '取消全选',
+    pickerSelectVisible: '全选当前',
+    pickerNoMatch: '没有符合条件的作品',
+    pickerWorkUnassigned: '尚未归类',
+    pickerSelectedWorks: '已勾选 {count} 件作品',
+    deleteConfirmBefore: '确定要删除合集',
+    deleteConfirmQuoteOpen: '「',
+    deleteConfirmQuoteClose: '」',
+    deleteConfirmAfter: '吗？作品本身与原始照片都会完整保留，不会删除。',
+    deleteOrphanHint: '其中 {count} 件仅归属此合集的作品将回到「未归类作品」。',
+    deleteChildrenPrompt: '此合集下有 {count} 个子合集（{names}），请选择处理方式：',
+    deletePromoteOption: '提升为顶层独立合集（保留各自里面的所有作品）',
+    deleteReparentOption: '整体移入其他合集：',
+    deleteReparentTargetAria: '移入目标合集',
+    deleteRecursiveOption: '一并删除全部下级子合集（仅解除归属，作品与照片保留）',
+    expandSidebarAria: '展开合集目录',
+    collapseSidebarAria: '折叠合集目录',
+  },
+  'zh-TW': {
+    emptyColWithName: '「{name}」還沒有放入作品（{empty}）',
+    addWorksBtn: '加入作品',
+    alsoInCols: '亦在 {names}',
+    openWorkAria: '開啟作品 {title}',
+    workActionsAria: '{title} 排序與操作',
+    editWorkAria: '編輯 {title}',
+    editWorkTitle: '編輯作品',
+    removeWorkFromColAria: '從 {col} 移出 {title}',
+    removeWorkTitle: '從本合集移出（不刪作品）',
+    directWorksCount: '本層直接收錄 ({count})',
+    fromSubCollectionsCount: '來自下級子合集的作品 ({count})',
+    parentSummaryEmpty: '各子合集內暫無作品，可先點上方子分類或右側「加入作品」',
+    newBtn: '新增',
+    unassignedNav: '未歸類作品',
+    unassignedHeading: '未歸類作品',
+    countBadge: '{count} 件',
+    allWorksAssigned: '所有作品均已歸入合集',
+    quickAssignAria: '將 {title} 歸入合集',
+    moveToCollectionPlaceholder: '歸入合集…',
+    subCollectionCount: '包含 {count} 個子合集',
+    underParent: '隸屬「{name}」',
+    manageBtn: '管理',
+    renameMenu: '重新命名合集…',
+    reparentMenu: '調整上級合集…',
+    newSubMenu: '新增子合集…',
+    moveUpMenu: '在同級中上移',
+    moveDownMenu: '在同級中下移',
+    deleteMenu: '刪除合集…',
+    filterBySubAria: '依子合集篩選',
+    allSubFilter: '全部彙總',
+    manageSubAction: '進入「{name}」管理 →',
+    newSubBtn: '新增子合集',
+    createBtn: '建立',
+    renameDialogTitle: '重新命名合集',
+    reparentDialogTitle: '調整上級合集',
+    expandNodeAria: '展開 {name}',
+    collapseNodeAria: '收合 {name}',
+    pickerUpdateFailed: '更新合集作品失敗，請稍後重試。',
+    pickerDialogTitle: '挑選作品加入「{name}」',
+    pickerSearchAria: '搜尋作品',
+    pickerSearchPlaceholder: '搜尋作品標題或合集…',
+    pickerFilterAria: '作品篩選',
+    pickerUnassignedPill: '未歸類',
+    pickerUnselectVisible: '取消全選',
+    pickerSelectVisible: '全選目前項目',
+    pickerNoMatch: '沒有符合條件的作品',
+    pickerWorkUnassigned: '尚未歸類',
+    pickerSelectedWorks: '已勾選 {count} 件作品',
+    deleteConfirmBefore: '確定要刪除合集',
+    deleteConfirmQuoteOpen: '「',
+    deleteConfirmQuoteClose: '」',
+    deleteConfirmAfter: '嗎？作品本身與原始照片都會完整保留，不會刪除。',
+    deleteOrphanHint: '其中 {count} 件僅歸屬此合集的作品將回到「未歸類作品」。',
+    deleteChildrenPrompt: '此合集下有 {count} 個子合集（{names}），請選擇處理方式：',
+    deletePromoteOption: '提升為頂層獨立合集（保留各自裡面的所有作品）',
+    deleteReparentOption: '整體移入其他合集：',
+    deleteReparentTargetAria: '移入目標合集',
+    deleteRecursiveOption: '一併刪除全部下級子合集（僅解除歸屬，作品與照片保留）',
+    expandSidebarAria: '展開合集目錄',
+    collapseSidebarAria: '摺疊合集目錄',
+  },
+  en: {
+    emptyColWithName: 'No works in "{name}" yet.',
+    addWorksBtn: 'Add works',
+    alsoInCols: 'Also in {names}',
+    openWorkAria: 'Edit {title}',
+    workActionsAria: '{title} actions',
+    editWorkAria: 'Edit {title}',
+    editWorkTitle: 'Edit work',
+    removeWorkFromColAria: 'Remove {title} from {col}',
+    removeWorkTitle: 'Remove from collection (work stays safe)',
+    directWorksCount: 'Direct works ({count})',
+    fromSubCollectionsCount: 'From sub-collections ({count})',
+    parentSummaryEmpty:
+      'No works in sub-collections yet. Pick a sub-collection chip above to add works.',
+    newBtn: 'New',
+    unassignedNav: 'Unassigned',
+    unassignedHeading: 'Unassigned works',
+    countBadge: '{count}',
+    allWorksAssigned: 'All works are assigned to collections',
+    quickAssignAria: 'Assign {title} to collection',
+    moveToCollectionPlaceholder: 'Move to collection…',
+    subCollectionCount: '{count} sub-collection(s)',
+    underParent: 'Under "{name}"',
+    manageBtn: 'Manage',
+    renameMenu: 'Rename collection…',
+    reparentMenu: 'Change parent…',
+    newSubMenu: 'New sub-collection…',
+    moveUpMenu: 'Move up among siblings',
+    moveDownMenu: 'Move down among siblings',
+    deleteMenu: 'Delete collection…',
+    filterBySubAria: 'Filter by sub-collection',
+    allSubFilter: 'All works',
+    manageSubAction: 'Manage "{name}" →',
+    newSubBtn: 'New sub-collection',
+    createBtn: 'Create',
+    renameDialogTitle: 'Rename collection',
+    reparentDialogTitle: 'Change parent collection',
+    expandNodeAria: 'Expand {name}',
+    collapseNodeAria: 'Collapse {name}',
+    pickerUpdateFailed: 'Failed to update collection works.',
+    pickerDialogTitle: 'Pick works for "{name}"',
+    pickerSearchAria: 'Search works',
+    pickerSearchPlaceholder: 'Search works or collections…',
+    pickerFilterAria: 'Filter works',
+    pickerUnassignedPill: 'Unassigned',
+    pickerUnselectVisible: 'Unselect visible',
+    pickerSelectVisible: 'Select visible',
+    pickerNoMatch: 'No matching works',
+    pickerWorkUnassigned: 'Unassigned',
+    pickerSelectedWorks: '{count} selected',
+    deleteConfirmBefore: 'Delete collection ',
+    deleteConfirmQuoteOpen: '"',
+    deleteConfirmQuoteClose: '"',
+    deleteConfirmAfter: '? Works and original photos stay completely safe.',
+    deleteOrphanHint: ' {count} work(s) belonging only to this collection will become unassigned.',
+    deleteChildrenPrompt: 'Contains {count} sub-collection(s) ({names}):',
+    deletePromoteOption: 'Promote sub-collections to top-level (keep all works inside)',
+    deleteReparentOption: 'Move under another collection:',
+    deleteReparentTargetAria: 'Target parent collection',
+    deleteRecursiveOption: 'Also remove all sub-collections recursively (works remain untouched)',
+    expandSidebarAria: 'Expand collections list',
+    collapseSidebarAria: 'Collapse collections list',
+  },
+  ja: {
+    emptyColWithName: '「{name}」にはまだ作品がありません。',
+    addWorksBtn: '作品を追加',
+    alsoInCols: '{names} にも所属',
+    openWorkAria: '作品を開く {title}',
+    workActionsAria: '{title} の操作と並び替え',
+    editWorkAria: '編集 {title}',
+    editWorkTitle: '作品を編集',
+    removeWorkFromColAria: '{col} から {title} を外す',
+    removeWorkTitle: 'このコレクションから外す（作品は削除されません）',
+    directWorksCount: '直下の作品 ({count})',
+    fromSubCollectionsCount: '子コレクションの作品 ({count})',
+    parentSummaryEmpty:
+      '子コレクションにまだ作品がありません。上の子カテゴリーまたは右上の「作品を追加」から追加できます。',
+    newBtn: '新規',
+    unassignedNav: '未分類の作品',
+    unassignedHeading: '未分類の作品',
+    countBadge: '{count} 件',
+    allWorksAssigned: 'すべての作品がいずれかのコレクションに所属しています',
+    quickAssignAria: '{title} をコレクションに追加',
+    moveToCollectionPlaceholder: 'コレクションへ追加…',
+    subCollectionCount: '{count} 件の子コレクション',
+    underParent: '親コレクション「{name}」',
+    manageBtn: '管理',
+    renameMenu: 'コレクション名を変更…',
+    reparentMenu: '親コレクションを変更…',
+    newSubMenu: '子コレクションを作成…',
+    moveUpMenu: '同じ階層で上へ移動',
+    moveDownMenu: '同じ階層で下へ移動',
+    deleteMenu: 'コレクションを削除…',
+    filterBySubAria: '子コレクションで絞り込む',
+    allSubFilter: 'すべて',
+    manageSubAction: '「{name}」を管理 →',
+    newSubBtn: '新規子コレクション',
+    createBtn: '作成',
+    renameDialogTitle: 'コレクション名を変更',
+    reparentDialogTitle: '親コレクションを変更',
+    expandNodeAria: '{name} を展開',
+    collapseNodeAria: '{name} を折りたたむ',
+    pickerUpdateFailed: 'コレクション作品の更新に失敗しました。時間をおいて再試行してください。',
+    pickerDialogTitle: '「{name}」に追加する作品を選択',
+    pickerSearchAria: '作品を検索',
+    pickerSearchPlaceholder: '作品タイトルやコレクションを検索…',
+    pickerFilterAria: '作品を絞り込む',
+    pickerUnassignedPill: '未分類',
+    pickerUnselectVisible: '表示中の選択を解除',
+    pickerSelectVisible: '表示中をすべて選択',
+    pickerNoMatch: '条件に一致する作品がありません',
+    pickerWorkUnassigned: '未分類',
+    pickerSelectedWorks: '{count} 作品を選択中',
+    deleteConfirmBefore: 'コレクション',
+    deleteConfirmQuoteOpen: '「',
+    deleteConfirmQuoteClose: '」',
+    deleteConfirmAfter: 'を削除しますか？作品本体と原版写真はそのまま安全に保持されます。',
+    deleteOrphanHint:
+      'このコレクションのみに所属する {count} 件の作品は「未分類の作品」に戻ります。',
+    deleteChildrenPrompt:
+      'このコレクションには {count} 個の子コレクション（{names}）があります。処理方法を選択してください：',
+    deletePromoteOption: '最上位の独立コレクションに昇格する（内の作品はすべて保持）',
+    deleteReparentOption: '別のコレクション配下へ移動：',
+    deleteReparentTargetAria: '移動先の親コレクション',
+    deleteRecursiveOption: '配下の子コレクションもすべて削除する（所属解除のみで作品と写真は保持）',
+    expandSidebarAria: 'コレクション一覧を展開',
+    collapseSidebarAria: 'コレクション一覧を折りたたむ',
+  },
+};
+
 export function CollectionsView(props: CollectionsViewProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.collections;
-  const copy = u3Copy();
-  const isEn = uiLanguage() === 'en';
+  const copy = u3Copy(lang);
+  const extra = pickText(COLLECTIONS_EXTRA_TEXT, lang);
   const rootRef = useRef<HTMLDivElement>(null);
   const treeListRef = useRef<HTMLDivElement>(null);
   const readOnly = props.readOnly === true;
@@ -504,9 +831,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       return (
         <div className="col-empty-box empty-state" data-psb="collection-works-empty">
           <span>
-            {isEn
-              ? `No works in "${targetColName}" yet.`
-              : `「${targetColName}」还没有放入作品（${text.worksEmpty}）`}
+            {interpolate(extra.emptyColWithName, { name: targetColName, empty: text.worksEmpty })}
           </span>
           {readOnly ? null : (
             <button
@@ -518,7 +843,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
               type="button"
             >
               <IconPlus size={14} />
-              <span>{isEn ? 'Add works' : '添加作品'}</span>
+              <span>{extra.addWorksBtn}</span>
             </button>
           )}
         </div>
@@ -549,7 +874,12 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           const subMeta = [
             kindLabel,
             otherCols.length > 0
-              ? `${isEn ? 'Also in ' : '亦在 '}${otherCols.map((c) => c.name).join('、')}`
+              ? interpolate(extra.alsoInCols, {
+                  names: formatLocaleList(
+                    otherCols.map((c) => c.name),
+                    lang,
+                  ),
+                })
               : '',
           ]
             .filter((part) => part.length > 0)
@@ -611,7 +941,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             >
               <div className="col-work-stage">
                 <a
-                  aria-label={`${isEn ? 'Edit' : '打开作品'} ${title}`}
+                  aria-label={interpolate(extra.openWorkAria, { title })}
                   className="col-work-stage-link"
                   href={workEditorHash(workId)}
                 >
@@ -619,7 +949,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                 </a>
                 <span className="col-order-idx num">{String(idx + 1).padStart(2, '0')}</span>
                 <div
-                  aria-label={isEn ? `${title} actions` : `${title} 排序与操作`}
+                  aria-label={interpolate(extra.workActionsAria, { title })}
                   className="col-card-actions"
                   role="toolbar"
                 >
@@ -648,29 +978,24 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                     </>
                   ) : null}
                   <a
-                    aria-label={`${isEn ? 'Edit' : '编辑'} ${title}`}
+                    aria-label={interpolate(extra.editWorkAria, { title })}
                     className="icon-btn icon-btn-sm"
                     href={workEditorHash(workId)}
-                    title={isEn ? 'Edit work' : '编辑作品'}
+                    title={extra.editWorkTitle}
                   >
                     <IconMiniEdit />
                   </a>
                   {canMutateTarget ? (
                     <button
-                      aria-label={
-                        isEn
-                          ? `Remove ${title} from ${targetColName}`
-                          : `从 ${targetColName} 移出 ${title}`
-                      }
+                      aria-label={interpolate(extra.removeWorkFromColAria, {
+                        col: targetColName,
+                        title,
+                      })}
                       className="icon-btn icon-btn-sm icon-btn-danger"
                       data-psb="collection-work-remove"
                       disabled={props.opSaving}
                       onClick={() => handleRemoveForTarget(targetColId, workIds, workId)}
-                      title={
-                        isEn
-                          ? 'Remove from collection (work stays safe)'
-                          : '从本合集移出（不删作品）'
-                      }
+                      title={extra.removeWorkTitle}
                       type="button"
                     >
                       <IconMiniX />
@@ -719,9 +1044,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           <section className="col-section">
             <div className="col-sec-head">
               <IconMiniLayers />
-              <span>
-                {isEn ? `Direct works (${directIds.length})` : `本层直接收录 (${directIds.length})`}
-              </span>
+              <span>{interpolate(extra.directWorksCount, { count: directIds.length })}</span>
             </div>
             {renderEditableGrid(selected.id, selected.name, directIds)}
           </section>
@@ -732,20 +1055,14 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             <div className="col-sec-head">
               <IconMiniFolder />
               <span>
-                {isEn
-                  ? `From sub-collections (${summaryItems.length})`
-                  : `来自下级子合集的作品 (${summaryItems.length})`}
+                {interpolate(extra.fromSubCollectionsCount, { count: summaryItems.length })}
               </span>
             </div>
           ) : null}
 
           {summaryItems.length === 0 && directIds.length === 0 ? (
             <div className="col-empty-box empty-state" data-psb="collection-works-empty">
-              <span>
-                {isEn
-                  ? 'No works in sub-collections yet. Pick a sub-collection chip above to add works.'
-                  : '各子合集内暂无作品，可先点上方子分类或右侧「添加作品」'}
-              </span>
+              <span>{extra.parentSummaryEmpty}</span>
               {readOnly ? null : (
                 <button
                   className="btn btn-primary btn-with-icon"
@@ -756,7 +1073,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                   type="button"
                 >
                   <IconPlus size={14} />
-                  <span>{isEn ? 'Add works' : '添加作品'}</span>
+                  <span>{extra.addWorksBtn}</span>
                 </button>
               )}
             </div>
@@ -771,7 +1088,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                   <div className="col-work-card" data-psb="collection-work-item" key={workId}>
                     <div className="col-work-stage">
                       <a
-                        aria-label={`${isEn ? 'Edit' : '打开作品'} ${title}`}
+                        aria-label={interpolate(extra.openWorkAria, { title })}
                         className="col-work-stage-link"
                         href={workEditorHash(workId)}
                       >
@@ -779,10 +1096,10 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                       </a>
                       <div className="col-card-actions">
                         <a
-                          aria-label={`${isEn ? 'Edit' : '编辑'} ${title}`}
+                          aria-label={interpolate(extra.editWorkAria, { title })}
                           className="icon-btn icon-btn-sm"
                           href={workEditorHash(workId)}
-                          title={isEn ? 'Edit work' : '编辑作品'}
+                          title={extra.editWorkTitle}
                         >
                           <IconMiniEdit />
                         </a>
@@ -826,17 +1143,18 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       return null;
     }
     if (ds.children !== undefined) {
-      const names = ds.children
-        .map((childId) => collectionNameById.get(childId) ?? childId)
-        .join('、');
+      const names = formatLocaleList(
+        ds.children.map((childId) => collectionNameById.get(childId) ?? childId),
+        lang,
+      );
       return `${text.deleteBlocked}${interpolate(text.deleteChildren, { names })}`;
     }
     if (ds.paths !== undefined) {
       return `${text.deleteBlockedReferenced}${interpolate(text.deleteReferencedPaths, {
-        paths: ds.paths.join('、'),
+        paths: formatLocaleList(ds.paths, lang),
       })}`;
     }
-    return `${text.saveFailed}：${errorKindLabels[ds.errorKind]}`;
+    return `${text.saveFailed}${messages.app.colon}${errorKindLabels[ds.errorKind]}`;
   };
 
   const deleteBlockedText = renderDeleteBlockedText();
@@ -864,7 +1182,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             type="button"
           >
             <IconPlus size={13} />
-            <span>{isEn ? 'New' : '新建'}</span>
+            <span>{extra.newBtn}</span>
           </button>
         </div>
 
@@ -906,7 +1224,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             >
               <span className="col-tree-label">
                 <IconMiniImage />
-                <span>{isEn ? 'Unassigned' : '未归类作品'}</span>
+                <span>{extra.unassignedNav}</span>
               </span>
               <span className="col-count-pill col-count-badge num">{unassignedWorks.length}</span>
             </button>
@@ -941,7 +1259,9 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
         ) : props.outcome?.kind === 'failed' && !renameModalOpen && !reparentModalOpen ? (
           <div className="col-error-bar" role="alert">
             <span>
-              {text.saveFailed}：{props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
+              {text.saveFailed}
+              {messages.app.colon}
+              {props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
             </span>
             {props.onClearOutcome === undefined ? null : (
               <button
@@ -964,12 +1284,11 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                 <div className="col-title-line">
                   <SidebarFoldButton
                     collapsed={leftCollapsed}
-                    isEn={isEn}
                     onToggle={() => setLeftCollapsed((prev) => !prev)}
                   />
-                  <h1 className="col-title">{isEn ? 'Unassigned works' : '未归类作品'}</h1>
+                  <h1 className="col-title">{extra.unassignedHeading}</h1>
                   <span className="col-count-badge num">
-                    {isEn ? `${unassignedWorks.length}` : `${unassignedWorks.length} 件`}
+                    {interpolate(extra.countBadge, { count: unassignedWorks.length })}
                   </span>
                 </div>
               </div>
@@ -977,9 +1296,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             <div className="col-scroll">
               {unassignedWorks.length === 0 ? (
                 <div className="col-empty-box empty-state">
-                  <strong>
-                    {isEn ? 'All works are assigned to collections' : '所有作品均已归入合集'}
-                  </strong>
+                  <strong>{extra.allWorksAssigned}</strong>
                 </div>
               ) : (
                 <div
@@ -998,7 +1315,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                       >
                         <div className="col-work-stage">
                           <a
-                            aria-label={`${isEn ? 'Edit' : '打开作品'} ${title}`}
+                            aria-label={interpolate(extra.openWorkAria, { title })}
                             className="col-work-stage-link"
                             href={workEditorHash(work.id)}
                           >
@@ -1006,10 +1323,10 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                           </a>
                           <div className="col-card-actions">
                             <a
-                              aria-label={`${isEn ? 'Edit' : '编辑'} ${title}`}
+                              aria-label={interpolate(extra.editWorkAria, { title })}
                               className="icon-btn icon-btn-sm"
                               href={workEditorHash(work.id)}
-                              title={isEn ? 'Edit work' : '编辑作品'}
+                              title={extra.editWorkTitle}
                             >
                               <IconMiniEdit />
                             </a>
@@ -1027,9 +1344,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                           </div>
                           {props.rows.length > 0 ? (
                             <select
-                              aria-label={
-                                isEn ? `Assign ${title} to collection` : `将 ${title} 归入合集`
-                              }
+                              aria-label={interpolate(extra.quickAssignAria, { title })}
                               className="field-select col-quick-assign"
                               data-psb="collection-quick-assign"
                               disabled={readOnly || props.opSaving}
@@ -1055,7 +1370,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                               }}
                               value=""
                             >
-                              <option value="">{isEn ? 'Move to collection…' : '归入合集…'}</option>
+                              <option value="">{extra.moveToCollectionPlaceholder}</option>
                               {props.rows.map((row) => (
                                 <option key={row.collection.id} value={row.collection.id}>
                                   {`${row.depth > 0 ? `${'  '.repeat(row.depth - 1)}└ ` : ''}${row.collection.name}`}
@@ -1078,7 +1393,6 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                 <div className="col-title-line">
                   <SidebarFoldButton
                     collapsed={leftCollapsed}
-                    isEn={isEn}
                     onToggle={() => setLeftCollapsed((prev) => !prev)}
                   />
                   <h1 className="col-title">{text.heading}</h1>
@@ -1109,7 +1423,6 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                 <div className="col-title-line">
                   <SidebarFoldButton
                     collapsed={leftCollapsed}
-                    isEn={isEn}
                     onToggle={() => setLeftCollapsed((prev) => !prev)}
                   />
                   {selected.parentId !== null && selected.parentName !== null ? (
@@ -1129,20 +1442,16 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                   ) : null}
                   <h1 className="col-title">{selected.name}</h1>
                   <span className="col-count-badge num">
-                    {isEn
-                      ? `${uniqueCountFor(selected.id, true)}`
-                      : `${uniqueCountFor(selected.id, true)} 件`}
+                    {interpolate(extra.countBadge, { count: uniqueCountFor(selected.id, true) })}
                   </span>
                 </div>
                 {directChildren.length > 0 ? (
                   <div className="col-subhint">
-                    {isEn
-                      ? `${directChildren.length} sub-collection(s)`
-                      : `包含 ${directChildren.length} 个子合集`}
+                    {interpolate(extra.subCollectionCount, { count: directChildren.length })}
                   </div>
                 ) : selected.parentName !== null ? (
                   <div className="col-subhint">
-                    {isEn ? `Under "${selected.parentName}"` : `隶属「${selected.parentName}」`}
+                    {interpolate(extra.underParent, { name: selected.parentName })}
                   </div>
                 ) : null}
               </div>
@@ -1157,7 +1466,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                   type="button"
                 >
                   <IconPlus size={14} />
-                  <span>{isEn ? 'Add works' : '添加作品'}</span>
+                  <span>{extra.addWorksBtn}</span>
                 </button>
 
                 <Menu.Root>
@@ -1167,7 +1476,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                     disabled={readOnly || props.opSaving}
                     id="col-manage-btn"
                   >
-                    <span>{isEn ? 'Manage' : '管理'}</span>
+                    <span>{extra.manageBtn}</span>
                     <IconChevronDown size={13} />
                   </Menu.Trigger>
                   <Menu.Portal className="psb-dialog-portal">
@@ -1189,7 +1498,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconMiniEdit />
-                            <span>{isEn ? 'Rename collection…' : '重命名合集…'}</span>
+                            <span>{extra.renameMenu}</span>
                           </span>
                         </Menu.Item>
                         <Menu.Item
@@ -1200,7 +1509,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconMiniFolder />
-                            <span>{isEn ? 'Change parent…' : '调整上级合集…'}</span>
+                            <span>{extra.reparentMenu}</span>
                           </span>
                         </Menu.Item>
                         <Menu.Item
@@ -1211,7 +1520,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconPlus size={14} />
-                            <span>{isEn ? 'New sub-collection…' : '新建子合集…'}</span>
+                            <span>{extra.newSubMenu}</span>
                           </span>
                         </Menu.Item>
                         <div className="popover-sep" role="separator" />
@@ -1223,7 +1532,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconMiniArrowUp />
-                            <span>{isEn ? 'Move up among siblings' : '在同级中上移'}</span>
+                            <span>{extra.moveUpMenu}</span>
                           </span>
                         </Menu.Item>
                         <Menu.Item
@@ -1234,7 +1543,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconMiniArrowDown />
-                            <span>{isEn ? 'Move down among siblings' : '在同级中下移'}</span>
+                            <span>{extra.moveDownMenu}</span>
                           </span>
                         </Menu.Item>
                         <div className="popover-sep" role="separator" />
@@ -1246,7 +1555,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                         >
                           <span className="popover-item-main">
                             <IconTrash size={14} />
-                            <span>{isEn ? 'Delete collection…' : '删除合集…'}</span>
+                            <span>{extra.deleteMenu}</span>
                           </span>
                         </Menu.Item>
                       </Menu.Popup>
@@ -1257,18 +1566,14 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             </header>
 
             {directChildren.length > 0 ? (
-              <div
-                aria-label={isEn ? 'Filter by sub-collection' : '按子合集筛选'}
-                className="col-subchips-bar"
-                role="group"
-              >
+              <div aria-label={extra.filterBySubAria} className="col-subchips-bar" role="group">
                 <button
                   aria-pressed={effectiveSubFilter === 'all'}
                   className="col-chip"
                   onClick={() => setSubFilter('all')}
                   type="button"
                 >
-                  <span>{isEn ? 'All works' : '全部汇总'}</span>
+                  <span>{extra.allSubFilter}</span>
                   <span className="col-chip-cnt num">{uniqueCountFor(selected.id, true)}</span>
                 </button>
                 {directChildren.map((sub) => (
@@ -1292,9 +1597,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                     }}
                     type="button"
                   >
-                    {isEn
-                      ? `Manage "${activeSubCol.name}" →`
-                      : `进入「${activeSubCol.name}」管理 →`}
+                    {interpolate(extra.manageSubAction, { name: activeSubCol.name })}
                   </button>
                 ) : null}
                 <button
@@ -1304,7 +1607,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
                   type="button"
                 >
                   <IconPlus size={13} />
-                  <span>{isEn ? 'New sub-collection' : '新建子合集'}</span>
+                  <span>{extra.newSubBtn}</span>
                 </button>
               </div>
             ) : null}
@@ -1407,7 +1710,9 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           </div>
           {props.createError !== null ? (
             <p className="col-modal-error" role="alert">
-              {text.createFailed}：{errorKindLabels[props.createError]}
+              {text.createFailed}
+              {messages.app.colon}
+              {errorKindLabels[props.createError]}
             </p>
           ) : null}
         </div>
@@ -1429,7 +1734,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
             onClick={props.onCreate}
             type="button"
           >
-            {props.creating ? text.creating : isEn ? 'Create' : '创建'}
+            {props.creating ? text.creating : extra.createBtn}
           </button>
         </div>
       </NativeModalDialog>
@@ -1450,7 +1755,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       >
         <div className="col-modal-head">
           <h1 className="col-modal-title" id="rc-modal-title">
-            {isEn ? 'Rename collection' : '重命名合集'}
+            {extra.renameDialogTitle}
           </h1>
           <button
             aria-label={copy.common.close}
@@ -1492,7 +1797,9 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           </div>
           {props.outcome?.kind === 'failed' ? (
             <p className="col-modal-error" role="alert">
-              {text.saveFailed}：{props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
+              {text.saveFailed}
+              {messages.app.colon}
+              {props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
             </p>
           ) : null}
         </div>
@@ -1533,7 +1840,7 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       >
         <div className="col-modal-head">
           <h1 className="col-modal-title" id="rp-modal-title">
-            {isEn ? 'Change parent collection' : '调整上级合集'}
+            {extra.reparentDialogTitle}
           </h1>
           <button
             aria-label={copy.common.close}
@@ -1572,7 +1879,9 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           </div>
           {props.outcome?.kind === 'failed' ? (
             <p className="col-modal-error" role="alert">
-              {text.saveFailed}：{props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
+              {text.saveFailed}
+              {messages.app.colon}
+              {props.outcome.detail ?? errorKindLabels[props.outcome.errorKind]}
             </p>
           ) : null}
         </div>
@@ -1601,7 +1910,6 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
       {pickerTargetCollection !== null ? (
         <WorkMultiPickerDialog
           collectionsOfWorkMap={collectionsOfWorkMap}
-          isEn={isEn}
           onClose={() => setPickerTargetColId(null)}
           onConfirm={async (nextWorkIds) => {
             if (readOnly || props.onUpdateCollectionWorks === undefined) {
@@ -1623,7 +1931,6 @@ export function CollectionsView(props: CollectionsViewProps): ReactElement {
           childCollections={directChildren}
           collectionsOfWorkMap={collectionsOfWorkMap}
           deleteState={props.deleteState}
-          isEn={isEn}
           onCancel={props.onCancelDelete}
           onConfirmDirect={props.onDelete}
           onConfirmWithStrategy={props.onDeleteWithStrategy}
@@ -1645,6 +1952,8 @@ function CollectionTreeItems(props: {
   readonly onSelect: (id: string) => void;
   readonly onToggleCollapse: (id: string) => void;
 }): ReactElement {
+  const lang = useUiLanguage();
+  const extra = pickText(COLLECTIONS_EXTRA_TEXT, lang);
   const { rows } = props;
   const elements: ReactElement[] = [];
   let index = 0;
@@ -1674,7 +1983,9 @@ function CollectionTreeItems(props: {
         {hasChildren ? (
           <button
             aria-expanded={!isCollapsed}
-            aria-label={isCollapsed ? `展开 ${col.name}` : `收起 ${col.name}`}
+            aria-label={interpolate(isCollapsed ? extra.expandNodeAria : extra.collapseNodeAria, {
+              name: col.name,
+            })}
             className="col-tree-fold"
             data-psb="collection-fold"
             onClick={(event) => {
@@ -1740,7 +2051,10 @@ function CollectionTreeItems(props: {
                 {subHasChildren ? (
                   <button
                     aria-expanded={!subCollapsed}
-                    aria-label={subCollapsed ? `展开 ${sub.name}` : `收起 ${sub.name}`}
+                    aria-label={interpolate(
+                      subCollapsed ? extra.expandNodeAria : extra.collapseNodeAria,
+                      { name: sub.name },
+                    )}
                     className="col-tree-fold"
                     data-psb="collection-fold"
                     onClick={(event) => {
@@ -1791,11 +2105,12 @@ function WorkMultiPickerDialog(props: {
     readonly { readonly id: string; readonly name: string }[]
   >;
   readonly readOnly: boolean;
-  readonly isEn: boolean;
   readonly onClose: () => void;
   readonly onConfirm: (nextWorkIds: readonly string[]) => Promise<boolean>;
 }): ReactElement {
-  const copy = u3Copy();
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const extra = pickText(COLLECTIONS_EXTRA_TEXT, lang);
   const [query, setQuery] = useState('');
   const [filterKind, setFilterKind] = useState<PickerFilter>('all');
   const [selectedSet, setSelectedSet] = useState<ReadonlySet<string>>(
@@ -1890,9 +2205,7 @@ function WorkMultiPickerDialog(props: {
       props.onClose();
       return;
     }
-    setErrorText(
-      props.isEn ? 'Failed to update collection works.' : '更新合集作品失败，请稍后重试。',
-    );
+    setErrorText(extra.pickerUpdateFailed);
   };
 
   return (
@@ -1910,9 +2223,7 @@ function WorkMultiPickerDialog(props: {
     >
       <div className="col-modal-head">
         <strong id="picker-title" style={{ fontSize: '12px' }}>
-          {props.isEn
-            ? `Pick works for "${props.targetCollection.name}"`
-            : `挑选作品加入「${props.targetCollection.name}」`}
+          {interpolate(extra.pickerDialogTitle, { name: props.targetCollection.name })}
         </strong>
         <button
           aria-label={copy.common.close}
@@ -1929,23 +2240,19 @@ function WorkMultiPickerDialog(props: {
 
       <div className="picker-toolbar" id="picker-toolbar">
         <input
-          aria-label={props.isEn ? 'Search works' : '搜索作品'}
+          aria-label={extra.pickerSearchAria}
           className="field-input"
           id="picker-work-search"
           onChange={(event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)}
-          placeholder={props.isEn ? 'Search works or collections…' : '搜索作品标题或合集…'}
+          placeholder={extra.pickerSearchPlaceholder}
           type="search"
           value={query}
         />
-        <div
-          aria-label={props.isEn ? 'Filter works' : '作品筛选'}
-          className="picker-filter-pills"
-          role="group"
-        >
+        <div aria-label={extra.pickerFilterAria} className="picker-filter-pills" role="group">
           {(
             [
               { key: 'all', label: copy.media.tabAll },
-              { key: 'unassigned', label: props.isEn ? 'Unassigned' : '未归类' },
+              { key: 'unassigned', label: extra.pickerUnassignedPill },
               { key: 'single', label: copy.media.tabSingle },
               { key: 'series', label: copy.media.tabSeries },
             ] as const
@@ -1971,13 +2278,7 @@ function WorkMultiPickerDialog(props: {
         >
           <IconCheck size={13} />
           <span>
-            {allVisibleSelected
-              ? props.isEn
-                ? 'Unselect visible'
-                : '取消全选'
-              : props.isEn
-                ? 'Select visible'
-                : '全选当前'}
+            {allVisibleSelected ? extra.pickerUnselectVisible : extra.pickerSelectVisible}
           </span>
         </button>
       </div>
@@ -1988,9 +2289,7 @@ function WorkMultiPickerDialog(props: {
         id="picker-grid"
       >
         {visibleWorks.length === 0 ? (
-          <div className="col-picker-empty">
-            {props.isEn ? 'No matching works' : '没有符合条件的作品'}
-          </div>
+          <div className="col-picker-empty">{extra.pickerNoMatch}</div>
         ) : (
           visibleWorks.map((work) => {
             const title = work.title.trim() || copy.common.untitledWork;
@@ -2027,9 +2326,7 @@ function WorkMultiPickerDialog(props: {
                       {cols.map((c) => c.name).join(' · ')}
                     </span>
                   ) : (
-                    <span className="picker-work-cols is-empty">
-                      {props.isEn ? 'Unassigned' : '尚未归类'}
-                    </span>
+                    <span className="picker-work-cols is-empty">{extra.pickerWorkUnassigned}</span>
                   )}
                 </div>
               </button>
@@ -2046,7 +2343,7 @@ function WorkMultiPickerDialog(props: {
 
       <div className="picker-foot" id="picker-foot">
         <span className="picker-sel-count num" id="picker-sel-count">
-          {props.isEn ? `${selectedSet.size} selected` : `已勾选 ${selectedSet.size} 件作品`}
+          {interpolate(extra.pickerSelectedWorks, { count: selectedSet.size })}
         </span>
         <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
           <button
@@ -2090,13 +2387,14 @@ function DeleteCollectionDialog(props: {
   readonly deleteState: CollectionsDeleteState;
   readonly blockedText: string | null;
   readonly readOnly: boolean;
-  readonly isEn: boolean;
   readonly onCancel: () => void;
   readonly onConfirmDirect: () => void;
   readonly onConfirmWithStrategy?: ((strategy: CollectionDeleteStrategy) => void) | undefined;
 }): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.collections;
-  const copy = u3Copy();
+  const copy = u3Copy(lang);
+  const extra = pickText(COLLECTIONS_EXTRA_TEXT, lang);
   const hasChildren = props.childCollections.length > 0;
   const canChooseStrategy = hasChildren && props.onConfirmWithStrategy !== undefined;
   const otherTargets = props.reparentTargets;
@@ -2164,22 +2462,16 @@ function DeleteCollectionDialog(props: {
 
       <div className="col-del-body" id="del-col-body">
         <div style={{ color: 'var(--text)', lineHeight: 1.55 }}>
-          {props.isEn ? (
-            <>
-              Delete collection <strong>"{props.selected.name}"</strong>? Works and original photos
-              stay completely safe.
-            </>
-          ) : (
-            <>
-              确定要删除合集<strong>「{props.selected.name}」</strong>
-              吗？作品本身与原始照片都会完整保留，不会删除。
-            </>
-          )}
+          {extra.deleteConfirmBefore}
+          <strong>
+            {extra.deleteConfirmQuoteOpen}
+            {props.selected.name}
+            {extra.deleteConfirmQuoteClose}
+          </strong>
+          {extra.deleteConfirmAfter}
           {orphanCount > 0 ? (
             <span style={{ color: 'var(--text-muted)' }}>
-              {props.isEn
-                ? ` ${orphanCount} work(s) belonging only to this collection will become unassigned.`
-                : `其中 ${orphanCount} 件仅归属此合集的作品将回到「未归类作品」。`}
+              {interpolate(extra.deleteOrphanHint, { count: orphanCount })}
             </span>
           ) : null}
         </div>
@@ -2187,9 +2479,13 @@ function DeleteCollectionDialog(props: {
         {canChooseStrategy ? (
           <div className="del-col-box">
             <div style={{ fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>
-              {props.isEn
-                ? `Contains ${props.childCollections.length} sub-collection(s) (${props.childCollections.map((c) => c.name).join(', ')}):`
-                : `此合集下有 ${props.childCollections.length} 个子合集（${props.childCollections.map((c) => c.name).join('、')}），请选择处理方式：`}
+              {interpolate(extra.deleteChildrenPrompt, {
+                count: props.childCollections.length,
+                names: formatLocaleList(
+                  props.childCollections.map((c) => c.name),
+                  lang,
+                ),
+              })}
             </div>
             <label className="del-col-radio">
               <input
@@ -2200,11 +2496,7 @@ function DeleteCollectionDialog(props: {
                 type="radio"
                 value="promote"
               />
-              <span>
-                {props.isEn
-                  ? 'Promote sub-collections to top-level (keep all works inside)'
-                  : '提升为顶层独立合集（保留各自里面的所有作品）'}
-              </span>
+              <span>{extra.deletePromoteOption}</span>
             </label>
             {otherTargets.length > 0 ? (
               <label className="del-col-radio">
@@ -2216,9 +2508,9 @@ function DeleteCollectionDialog(props: {
                   type="radio"
                   value="reparent"
                 />
-                <span>{props.isEn ? 'Move under another collection:' : '整体移入其他合集：'}</span>
+                <span>{extra.deleteReparentOption}</span>
                 <select
-                  aria-label={props.isEn ? 'Target parent collection' : '移入目标合集'}
+                  aria-label={extra.deleteReparentTargetAria}
                   className="field-select"
                   disabled={props.readOnly || running || strategyKind !== 'reparent'}
                   onChange={(event: ChangeEvent<HTMLSelectElement>) =>
@@ -2249,11 +2541,7 @@ function DeleteCollectionDialog(props: {
                 type="radio"
                 value="recursive"
               />
-              <span>
-                {props.isEn
-                  ? 'Also remove all sub-collections recursively (works remain untouched)'
-                  : '一并删除全部下级子合集（仅解除归属，作品与照片保留）'}
-              </span>
+              <span>{extra.deleteRecursiveOption}</span>
             </label>
           </div>
         ) : null}
@@ -2370,16 +2658,11 @@ function NativeModalDialog(props: {
 
 function SidebarFoldButton(props: {
   readonly collapsed: boolean;
-  readonly isEn: boolean;
   readonly onToggle: () => void;
 }): ReactElement {
-  const label = props.collapsed
-    ? props.isEn
-      ? 'Expand collections list'
-      : '展开合集目录'
-    : props.isEn
-      ? 'Collapse collections list'
-      : '折叠合集目录';
+  const lang = useUiLanguage();
+  const extra = pickText(COLLECTIONS_EXTRA_TEXT, lang);
+  const label = props.collapsed ? extra.expandSidebarAria : extra.collapseSidebarAria;
   return (
     <button
       aria-label={label}

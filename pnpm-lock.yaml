@@ -234,6 +234,9 @@ importers:
       '@psb/git-service':
         specifier: workspace:*
         version: link:../../packages/git-service
+      '@psb/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@psb/media':
         specifier: workspace:*
         version: link:../../packages/media

@@ -3,13 +3,47 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { InlineAlert, SideDialog } from '@psb/ui-kit';
 import type { AppDiagnostic } from '../../data/types.js';
-import { uiLanguage } from '../../app/messages.js';
+import { pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { diagnosticMessage } from '../../data/mapping.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
 import { boardText, formatBoardMsg } from './board-messages.js';
 
 type OriginFilter = 'all' | 'swiss-editorial' | 'soft-minimal' | 'legacy-official' | 'project';
+
+interface LibraryLocaleCopy {
+  readonly searchAria: string;
+  readonly searchPlaceholder: string;
+  readonly familyFilterAria: string;
+  readonly preview: string;
+}
+
+const LIBRARY_TEXT: Readonly<Record<Locale, LibraryLocaleCopy>> = {
+  'zh-CN': {
+    searchAria: '搜索板块',
+    searchPlaceholder: '按名称或分类搜索…',
+    familyFilterAria: '风格来源筛选',
+    preview: '预览',
+  },
+  'zh-TW': {
+    searchAria: '搜尋板塊',
+    searchPlaceholder: '依名稱或分類搜尋…',
+    familyFilterAria: '風格來源篩選',
+    preview: '預覽',
+  },
+  en: {
+    searchAria: 'Search blocks',
+    searchPlaceholder: 'Search blocks…',
+    familyFilterAria: 'Style family filter',
+    preview: 'Preview',
+  },
+  ja: {
+    searchAria: 'ブロックを検索',
+    searchPlaceholder: '名前やカテゴリーで検索…',
+    familyFilterAria: 'スタイルファミリーで絞り込み',
+    preview: 'プレビュー',
+  },
+};
 
 const LIBRARY_BATCH_SIZE = 24;
 const SEARCH_DEBOUNCE_MS = 160;
@@ -102,9 +136,10 @@ export function BlockLibrary(props: {
   readonly onInsert: (block: BlockManifestView, variantId?: string) => void;
   readonly onReplace?: (block: BlockManifestView, variantId: string) => void;
 }): ReactElement {
-  const text = blockText();
-  const bt = boardText();
-  const isEn = uiLanguage() === 'en';
+  const lang = useUiLanguage();
+  const text = blockText(lang);
+  const bt = boardText(lang);
+  const lt = pickText(LIBRARY_TEXT, lang);
   const disabled = props.disabled === true;
 
   const [category, setCategory] = useState('');
@@ -195,21 +230,13 @@ export function BlockLibrary(props: {
   }, [remainingCount, visibleBlocks.length]);
 
   const projectBlockDiagnostics = props.projectBlockDiagnostics ?? [];
-  const groupLabels: Record<OriginFilter, string> = isEn
-    ? {
-        all: bt.familyFilterAll,
-        'swiss-editorial': bt.familyFilterSwiss,
-        'soft-minimal': bt.familyFilterSoft,
-        'legacy-official': bt.familyFilterLegacy,
-        project: bt.familyFilterCustom,
-      }
-    : {
-        all: bt.familyFilterAll,
-        'swiss-editorial': bt.familyFilterSwiss,
-        'soft-minimal': bt.familyFilterSoft,
-        'legacy-official': bt.familyFilterLegacy,
-        project: bt.familyFilterCustom,
-      };
+  const groupLabels: Record<OriginFilter, string> = {
+    all: bt.familyFilterAll,
+    'swiss-editorial': bt.familyFilterSwiss,
+    'soft-minimal': bt.familyFilterSoft,
+    'legacy-official': bt.familyFilterLegacy,
+    project: bt.familyFilterCustom,
+  };
 
   const filterButtons: OriginFilter[] = (
     ['all', 'swiss-editorial', 'soft-minimal', 'legacy-official', 'project'] as const
@@ -246,13 +273,13 @@ export function BlockLibrary(props: {
       {props.blocks.length === 0 ? null : (
         <div className="psb-block-library-filters">
           <input
-            aria-label={isEn ? 'Search blocks' : '搜索板块'}
+            aria-label={lt.searchAria}
             className="psb-input psb-block-library-search"
             onChange={(event) => {
               setRawQuery(event.target.value);
               setVisibleCount(LIBRARY_BATCH_SIZE);
             }}
-            placeholder={isEn ? 'Search blocks…' : '按名称或分类搜索…'}
+            placeholder={lt.searchPlaceholder}
             type="search"
             value={rawQuery}
           />
@@ -260,7 +287,7 @@ export function BlockLibrary(props: {
             <div
               className="psb-block-library-origins"
               role="group"
-              aria-label={isEn ? 'Style family filter' : '风格来源筛选'}
+              aria-label={lt.familyFilterAria}
             >
               {filterButtons.map((group) => (
                 <button
@@ -351,7 +378,7 @@ export function BlockLibrary(props: {
                       onClick={() => openPreview(block)}
                       type="button"
                     >
-                      {isEn ? 'Preview' : '预览'}
+                      {lt.preview}
                     </button>
                   </div>
                 </li>

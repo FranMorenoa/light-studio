@@ -13,11 +13,14 @@ import { createPortal } from 'react-dom';
 import {
   enMessages,
   interpolate,
-  uiLanguage,
+  jaMessages,
+  pickText,
+  useUiLanguage,
   workEditorMessages,
   zhCNMessages,
+  zhTWMessages,
 } from '../../app/messages.js';
-import type { StudioLang, UiMessages } from '../../app/messages.js';
+import type { Locale, StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash, workEditorHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
@@ -159,7 +162,14 @@ interface WorkEditorExtraText {
   readonly usagesHeading: string;
 }
 
-const EXTRA: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
+const MESSAGES_BY_LOCALE: Readonly<Record<Locale, UiMessages>> = {
+  'zh-CN': zhCNMessages,
+  'zh-TW': zhTWMessages,
+  en: enMessages,
+  ja: jaMessages,
+};
+
+const EXTRA: Readonly<Record<Locale, WorkEditorExtraText>> = {
   'zh-CN': {
     zoomOpen: '查看大图',
     lightboxLabel: '作品大图预览',
@@ -194,6 +204,41 @@ const EXTRA: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
     formatLabel: '文件格式',
     stripHeading: '相邻作品',
     usagesHeading: '同时属于组照',
+  },
+  'zh-TW': {
+    zoomOpen: '檢視大圖',
+    lightboxLabel: '作品大圖預覽',
+    lightboxClose: '關閉',
+    replacePhoto: '替換照片',
+    replaceModalTitle: '選擇要替換的未展出照片',
+    replaceEmpty: '暫無未用於其他單圖作品的照片可供替換。',
+    refreshExif: '重新整理 EXIF',
+    refreshingExif: '重新整理中…',
+    dirtyLabel: '有未儲存變更',
+    savedLabel: '已儲存 {time}',
+    cleanLabel: '已同步',
+    leaveTitle: '離開前儲存變更？',
+    leaveDesc: '這件作品還有未儲存的文字或照片變更，離開後未儲存的內容將會遺失。',
+    leaveStay: '繼續編輯',
+    leaveDiscard: '放棄變更並離開',
+    leaveSave: '儲存並離開',
+    exifHeading: '相機參數（唯讀）',
+    exifUnknown: '未記錄',
+    exifCapturedAt: '拍攝時間',
+    exifCamera: '相機',
+    exifLens: '鏡頭',
+    exifFocalLength: '焦距',
+    exifAperture: '光圈',
+    exifShutter: '快門',
+    exifIso: 'ISO',
+    locationLabel: '拍攝地點文字',
+    assetCaptionLabel: '原圖備註',
+    paramsHeading: '附加參數',
+    noPhotoTitle: '目前作品尚未關聯可用照片',
+    dimensionsLabel: '解析度',
+    formatLabel: '檔案格式',
+    stripHeading: '相鄰作品',
+    usagesHeading: '同時屬於組照',
   },
   en: {
     zoomOpen: 'Preview large',
@@ -230,6 +275,42 @@ const EXTRA: Readonly<Record<StudioLang, WorkEditorExtraText>> = {
     stripHeading: 'Nearby works',
     usagesHeading: 'Also included in series',
   },
+  ja: {
+    zoomOpen: '拡大プレビュー',
+    lightboxLabel: '作品プレビュー',
+    lightboxClose: '閉じる',
+    replacePhoto: '写真を差し替え',
+    replaceModalTitle: '差し替える未展示写真を選択',
+    replaceEmpty: '他の単写真作品で未使用の写真がありません。',
+    refreshExif: 'EXIF を更新',
+    refreshingExif: '更新中…',
+    dirtyLabel: '未保存の変更があります',
+    savedLabel: '{time} に保存済み',
+    cleanLabel: '保存済み',
+    leaveTitle: '移動前に変更を保存しますか？',
+    leaveDesc:
+      'この作品には未保存のテキストや写真の変更があります。このまま移動すると破棄されます。',
+    leaveStay: '編集を続ける',
+    leaveDiscard: '破棄して移動',
+    leaveSave: '保存して移動',
+    exifHeading: 'カメラ情報（読み取り専用）',
+    exifUnknown: '未記録',
+    exifCapturedAt: '撮影日時',
+    exifCamera: 'カメラ',
+    exifLens: 'レンズ',
+    exifFocalLength: '焦点距離',
+    exifAperture: '絞り',
+    exifShutter: 'シャッター',
+    exifIso: 'ISO',
+    locationLabel: '撮影場所（テキスト）',
+    assetCaptionLabel: '元画像のメモ',
+    paramsHeading: '追加パラメーター',
+    noPhotoTitle: 'この作品にはまだ写真が関連付けられていません',
+    dimensionsLabel: '解像度',
+    formatLabel: 'ファイル形式',
+    stripHeading: '前後の作品',
+    usagesHeading: '含まれる組写真',
+  },
 };
 
 interface WorkEditorCopySubset {
@@ -258,7 +339,7 @@ interface WorkEditorCopySubset {
   };
 }
 
-const WORK_COPY_FALLBACK: Readonly<Record<StudioLang, WorkEditorCopySubset>> = {
+const WORK_COPY_FALLBACK: Readonly<Record<Locale, WorkEditorCopySubset>> = {
   'zh-CN': {
     common: {
       readonlyBanner:
@@ -285,6 +366,32 @@ const WORK_COPY_FALLBACK: Readonly<Record<StudioLang, WorkEditorCopySubset>> = {
       cameraDetailsToggle: '照片拍摄参数与档案信息',
     },
   },
+  'zh-TW': {
+    common: {
+      readonlyBanner:
+        '目前處於唯讀保護模式（可能有其他視窗或檢查工具正在讀取本專案），儲存與變更已暫停。',
+      saving: '正在儲存…',
+      save: '儲存變更',
+      cancel: '取消',
+      close: '關閉',
+      untitledWork: '未命名作品',
+    },
+    editors: {
+      backToMedia: '返回照片與作品',
+      storySection: '作品文字與故事',
+      captionLabel: '簡短說明',
+      captionPlaceholder: '簡短的一兩句話，適合畫廊與圖片下方展示…',
+      detailStoryLabel: '完整拍攝故事',
+      detailStoryPlaceholder: '記錄當時的光線、靈感或完整創作過程（進入單頁詳情時顯示）…',
+      customFieldsSection: '展覽附註資訊',
+      customFieldName: '欄位名稱（如：媒材、沖洗掃描）',
+      customFieldValue: '填寫內容',
+      customFieldAdd: '新增一條附註',
+      customFieldRemove: '刪除',
+      visibilitySection: '網站公開狀態',
+      cameraDetailsToggle: '照片拍攝參數與檔案資訊',
+    },
+  },
   en: {
     common: {
       readonlyBanner: 'Read-only protection is active because another process holds this project.',
@@ -308,6 +415,32 @@ const WORK_COPY_FALLBACK: Readonly<Record<StudioLang, WorkEditorCopySubset>> = {
       customFieldRemove: 'Remove',
       visibilitySection: 'Visibility',
       cameraDetailsToggle: 'Camera & file details',
+    },
+  },
+  ja: {
+    common: {
+      readonlyBanner:
+        '別プロセスがプロジェクトを使用中のため読み取り専用モードです。保存と変更は一時停止されています。',
+      saving: '保存中…',
+      save: '変更を保存',
+      cancel: 'キャンセル',
+      close: '閉じる',
+      untitledWork: '無題の作品',
+    },
+    editors: {
+      backToMedia: '写真と作品に戻る',
+      storySection: '作品のテキストとストーリー',
+      captionLabel: '短いキャプション',
+      captionPlaceholder: 'ギャラリーや写真下部に添える 1〜2 行の解説…',
+      detailStoryLabel: '撮影ストーリー全文',
+      detailStoryPlaceholder: '撮影時の光や背景、制作ノートを記載（作品詳細ページに表示）…',
+      customFieldsSection: '展示メタ項目',
+      customFieldName: '項目名（例：技法・現像）',
+      customFieldValue: '内容を入力',
+      customFieldAdd: '項目を追加',
+      customFieldRemove: '削除',
+      visibilitySection: 'サイト公開ステータス',
+      cameraDetailsToggle: '撮影パラメーターとファイル情報',
     },
   },
 };
@@ -356,8 +489,8 @@ export function AssetFileMetaRows(props: {
   readonly height?: number | undefined;
   readonly showDimensions?: boolean | undefined;
 }): ReactElement {
-  const extra = EXTRA[props.lang];
-  const weMsg = workEditorMessages[props.lang];
+  const extra = pickText(EXTRA, props.lang);
+  const weMsg = pickText(workEditorMessages, props.lang);
   const showDims = props.showDimensions ?? false;
   const dimsText =
     props.width !== undefined && props.width > 0 && props.height !== undefined && props.height > 0
@@ -397,11 +530,13 @@ function fieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[
 export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
-  const lang = props.lang ?? uiLanguage();
-  const copy: WorkEditorCopySubset = lang === uiLanguage() ? u3Copy() : WORK_COPY_FALLBACK[lang];
-  const msg: UiMessages = lang === 'en' ? enMessages : zhCNMessages;
-  const extra = EXTRA[lang];
-  const weMsg = workEditorMessages[lang];
+  const activeUiLang = useUiLanguage();
+  const lang = props.lang ?? activeUiLang;
+  const copy: WorkEditorCopySubset =
+    lang === activeUiLang ? u3Copy(lang) : pickText(WORK_COPY_FALLBACK, lang);
+  const msg: UiMessages = pickText(MESSAGES_BY_LOCALE, lang);
+  const extra = pickText(EXTRA, lang);
+  const weMsg = pickText(workEditorMessages, lang);
   const readOnly = props.readOnly ?? false;
   const sourceLocale = props.sourceLocale ?? 'zh-CN';
   const activeLocale = props.activeLocale ?? sourceLocale;
@@ -527,7 +662,7 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
       {props.state.status === 'ready' && props.state.outcome?.kind === 'failed' ? (
         <div className="ed-alert-bar" data-psb="work-save-error" role="alert">
           <span>
-            {`${weMsg.saveFailed}${lang === 'en' ? ': ' : '：'}${weMsg.errorKinds[props.state.outcome.errorKind]}`}
+            {`${weMsg.saveFailed}${msg.app.colon}${weMsg.errorKinds[props.state.outcome.errorKind]}`}
             {props.state.outcome.path !== undefined ? ` (${props.state.outcome.path})` : ''}
           </span>
         </div>
@@ -660,7 +795,7 @@ function ReadyWorkBody(props: {
   readonly onRescanExif?: (() => void) | undefined;
 }): ReactElement {
   const { photo, state, copy, extra } = props;
-  const weMsg = workEditorMessages[props.lang];
+  const weMsg = pickText(workEditorMessages, props.lang);
   const heroUrl = useSafeAssetImageUrl(photo?.assetId ?? null, 960);
   const customFields = state.customFields ?? [];
   const exifRows = buildExifRows(photo?.exif, extra.exifUnknown);

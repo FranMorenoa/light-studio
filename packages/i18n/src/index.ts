@@ -3,9 +3,15 @@
  *
  * 纯数据 + 插值层：零 I/O、零第三方；只做查表与占位符替换，不判断业务规则（packages.md §5.13）。
  */
-import { CATALOGS, interpolate } from './catalog.js';
+import { CATALOGS, interpolate, listSeparator } from './catalog.js';
 import type { MessageParams } from './catalog.js';
-import { LOCALES, SOURCE_LOCALE } from './locales.js';
+import {
+  isSupportedLocale,
+  LOCALES,
+  LOCALE_NATIVE_NAMES,
+  resolveLocale,
+  SOURCE_LOCALE,
+} from './locales.js';
 import type { Locale } from './locales.js';
 
 /** 见 packages.md §5.13：形状最终归 core-schema，本包因「零运行时依赖」先自持。 */
@@ -50,7 +56,11 @@ export function missingKeys(locale: Locale): readonly string[] {
 }
 
 /** 见 packages.md §5.13：支持的语言，首项为 SOURCE_LOCALE。 */
-export { LOCALES };
-
-/** 见 packages.md §5.13：缺键回退目标 `'zh-CN'`。 */
-export { SOURCE_LOCALE };
+export {
+  isSupportedLocale,
+  listSeparator,
+  LOCALES,
+  LOCALE_NATIVE_NAMES,
+  resolveLocale,
+  SOURCE_LOCALE,
+};

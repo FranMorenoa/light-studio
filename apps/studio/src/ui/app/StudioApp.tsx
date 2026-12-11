@@ -17,14 +17,15 @@ import {
   TooltipProvider,
   readStoredTheme,
 } from '@psb/ui-kit';
-import type { DiagnosisView, ThemeName } from '@psb/ui-kit';
+import type { ThemeName } from '@psb/ui-kit';
 
 import '../styles/index.js';
 
 import { AuthGate } from './AuthGate.js';
 import { DiagnosticsPanel, DiagnosticsTrigger } from './DiagnosticsPanel.js';
 import { neighborIdAfterDelete } from './focus-after-delete.js';
-import { errorKindLabels, interpolate, messages } from './messages.js';
+import { LanguageSwitcher } from '../components/LanguageSwitcher.js';
+import { errorKindLabels, interpolate, messages, useUiLanguage } from './messages.js';
 import { ServerOnboardingGate } from './ServerOnboardingGate.js';
 import {
   DEFAULT_DRAWER_CLOSED,
@@ -214,6 +215,7 @@ export interface StudioAppProps {
 }
 
 export function StudioApp(props: StudioAppProps): ReactElement {
+  const uiLang = useUiLanguage();
   const rawClient = props.client;
   const [authBoot, setAuthBoot] = useState<AuthBootState>({
     status: 'checking',
@@ -231,7 +233,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readStoredSidebarCollapsed);
   const [snapshot, setSnapshot] = useState<SnapshotState>({ status: 'loading' });
   const [timeline, setTimeline] = useState<TimelineBlock>({ status: 'loading' });
-  const [diagnosisViews, setDiagnosisViews] = useState<readonly DiagnosisView[]>([]);
+  const [diagnosticsRaw, setDiagnosticsRaw] = useState<readonly AppDiagnostic[]>([]);
   const [hasChecked, setHasChecked] = useState(false);
   const [checkError, setCheckError] = useState<ErrorKind | null>(null);
   const [checking, setChecking] = useState(false);
@@ -243,7 +245,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     useState<Readonly<Record<RouteId, boolean>>>(initialDrawerState);
   const drawerOpen = drawerByRoute[route.page];
   const [recentProjects, setRecentProjects] = useState<readonly RecentProjectView[]>([]);
-  const [siteMenuNote, setSiteMenuNote] = useState<string | null>(null);
+  const [siteMenuDesktopOnly, setSiteMenuDesktopOnly] = useState(false);
 
   const handleSessionExpired = useCallback((): void => {
     setAuthBoot((previous) => {
@@ -263,7 +265,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     });
     setSnapshot({ status: 'loading' });
     setTimeline({ status: 'loading' });
-    setDiagnosisViews([]);
+    setDiagnosticsRaw([]);
     setHasChecked(false);
     setCheckError(null);
   }, []);
@@ -470,7 +472,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
         setCheckError(null);
         setHasChecked(true);
         const diagnostics: readonly AppDiagnostic[] = result.value.report.diagnostics ?? [];
-        setDiagnosisViews(toDiagnosisViews(diagnostics));
+        setDiagnosticsRaw(diagnostics);
       } else {
         setCheckError(result.errorKind);
       }
@@ -547,7 +549,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   }, [route.page]);
 
   const loadRecentProjects = useCallback((): void => {
-    setSiteMenuNote(null);
+    setSiteMenuDesktopOnly(false);
     const bridge = desktopBridge();
     if (bridge?.getRecentProjects === undefined) {
       setRecentProjects([]);
@@ -566,7 +568,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const handleSwitchProject = useCallback((targetRoot: string): void => {
     const bridge = desktopBridge();
     if (bridge === undefined) {
-      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      setSiteMenuDesktopOnly(true);
       return;
     }
     const call =
@@ -575,7 +577,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
         : bridge.openProject(targetRoot);
     void call.then((result) => {
       if (!result.ok) {
-        setSiteMenuNote(messages.topbar.desktopOnlyHint);
+        setSiteMenuDesktopOnly(true);
       }
     });
   }, []);
@@ -583,7 +585,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const handleOpenOtherSite = useCallback((): void => {
     const bridge = desktopBridge();
     if (bridge === undefined) {
-      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      setSiteMenuDesktopOnly(true);
       return;
     }
     void bridge.openProject().catch(() => undefined);
@@ -592,7 +594,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const handleNewSite = useCallback((): void => {
     const bridge = desktopBridge();
     if (bridge?.newSiteFromApp === undefined) {
-      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      setSiteMenuDesktopOnly(true);
       return;
     }
     void bridge.newSiteFromApp().catch(() => undefined);
@@ -601,7 +603,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
   const handleRevealSiteDir = useCallback((): void => {
     const bridge = desktopBridge();
     if (bridge === undefined) {
-      setSiteMenuNote(messages.topbar.desktopOnlyHint);
+      setSiteMenuDesktopOnly(true);
       return;
     }
     void bridge.revealInFolder('.').catch(() => undefined);
@@ -629,7 +631,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     imageStore.clear();
     setSnapshot({ status: 'loading' });
     setTimeline({ status: 'loading' });
-    setDiagnosisViews([]);
+    setDiagnosticsRaw([]);
     setHasChecked(false);
     setCheckError(null);
     setAuthBoot((previous) => ({
@@ -644,7 +646,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
   const handleProjectRestored = useCallback((): void => {
     imageStore.clear();
-    setDiagnosisViews([]);
+    setDiagnosticsRaw([]);
     setHasChecked(false);
     setCheckError(null);
     setPreview({ state: 'unknown' });
@@ -655,7 +657,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     await rawClient.authLogout().catch(() => undefined);
     setSnapshot({ status: 'loading' });
     setTimeline({ status: 'loading' });
-    setDiagnosisViews([]);
+    setDiagnosticsRaw([]);
     setHasChecked(false);
     setCheckError(null);
     setAuthBoot((previous) => ({
@@ -681,10 +683,17 @@ export function StudioApp(props: StudioAppProps): ReactElement {
     [authBoot, handleLogout],
   );
 
-  const diagnosisItems = [
-    ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
-    ...diagnosisViews,
-  ];
+  const diagnosisItems = useMemo(
+    () => [
+      ...toProblemViews(snapshot.status === 'ready' ? (snapshot.data.problems ?? []) : []),
+      ...toDiagnosisViews(diagnosticsRaw),
+    ],
+    // `uiLang` 变化后必须按当前语言重新格式化已有诊断与文件读取异常。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [diagnosticsRaw, snapshot, uiLang],
+  );
+
+  const siteMenuNote = siteMenuDesktopOnly ? messages.topbar.desktopOnlyHint : null;
 
   const siteTitle =
     snapshot.status === 'ready' && snapshot.data.project.site.name.trim().length > 0
@@ -707,7 +716,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
       };
     }
     return null;
-  }, [route, snapshot]);
+    // `uiLang` 变化时需同步刷新未命名作品/返回文案。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, snapshot, uiLang]);
 
   const isServerMode = authBoot.runtimeMode === 'server';
   const isDesktop = !isServerMode && desktopBridge() !== undefined;
@@ -936,6 +947,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 
                       <div className="psb-topbar-right">
                         <div className="psb-topbar-slot" id="psb-topbar-right-save-slot" />
+                        <LanguageSwitcher variant="menu" />
                         <button
                           aria-label={
                             theme === 'dark'
@@ -1081,7 +1093,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                     <>
                       {checkError === null ? null : (
                         <p className="psb-drawer-error" role="alert">
-                          {messages.app.loadFailed}：{errorKindLabels[checkError]}
+                          {messages.app.loadFailed}
+                          {messages.app.colon}
+                          {errorKindLabels[checkError]}
                         </p>
                       )}
                       <DiagnosticsPanel
@@ -1169,7 +1183,9 @@ function MainArea(props: {
   if (props.snapshot.status === 'error') {
     return (
       <p role="alert">
-        {messages.app.loadFailed}：{errorKindLabels[props.snapshot.errorKind]}
+        {messages.app.loadFailed}
+        {messages.app.colon}
+        {errorKindLabels[props.snapshot.errorKind]}
       </p>
     );
   }
@@ -1300,13 +1316,13 @@ function MainArea(props: {
               <TopbarPortal
                 left={
                   <a className="btn btn-sm" data-psb="editor-exit" href={routeToHash('project')}>
-                    ← 退出编辑
+                    {messages.app.exitEdit}
                   </a>
                 }
               />
               <div className="empty-state" data-psb="pages-empty">
-                <h3>暂无页面</h3>
-                <p>当前站点还没有任何页面，可先创建一个初始页面。</p>
+                <h3>{messages.app.pagesEmptyTitle}</h3>
+                <p>{messages.app.pagesEmptyDescription}</p>
                 <button
                   className="btn btn-primary"
                   data-psb="pages-create-starter"
@@ -1314,7 +1330,7 @@ function MainArea(props: {
                     void props.client
                       .createPage({
                         kind: 'about',
-                        title: '关于',
+                        title: messages.app.starterAboutTitle,
                         address: 'about',
                         inNavigation: true,
                       })
@@ -1324,7 +1340,7 @@ function MainArea(props: {
                   }}
                   type="button"
                 >
-                  新建页面
+                  {messages.app.pagesEmptyAction}
                 </button>
               </div>
             </>

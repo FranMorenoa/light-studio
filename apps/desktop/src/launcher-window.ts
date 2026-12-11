@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { BrowserWindow, Menu } from 'electron';
 
+import { DEFAULT_DESKTOP_LOCALE, getDesktopMessages, type DesktopLocale } from './i18n.js';
 import { DARKROOM_TITLEBAR_OVERLAY } from './window.js';
 
 export const LAUNCHER_WINDOW_SIZE = {
@@ -19,11 +20,13 @@ export const LAUNCHER_WINDOW_SIZE = {
   minHeight: 580,
 } as const;
 
-export function createLauncherWindow(): BrowserWindow {
+export function createLauncherWindow(
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
+): BrowserWindow {
   Menu.setApplicationMenu(null);
 
   const win = new BrowserWindow({
-    title: '摄影建站工具',
+    title: getDesktopMessages(locale).window.launcher,
     width: LAUNCHER_WINDOW_SIZE.width,
     height: LAUNCHER_WINDOW_SIZE.height,
     minWidth: LAUNCHER_WINDOW_SIZE.minWidth,
@@ -56,6 +59,8 @@ export function createLauncherWindow(): BrowserWindow {
     event.preventDefault();
   });
 
-  void win.loadFile(fileURLToPath(new URL('./launcher.html', import.meta.url)));
+  void win.loadFile(fileURLToPath(new URL('./launcher.html', import.meta.url)), {
+    query: { lang: locale },
+  });
   return win;
 }

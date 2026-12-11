@@ -13,7 +13,15 @@ import type {
   ReactElement,
 } from 'react';
 
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import {
+  errorKindLabels,
+  interpolate,
+  messages,
+  pickText,
+  uiLanguage,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import { computeFileSha256 } from '../../data/client.js';
 import type { StudioClient } from '../../data/client.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
@@ -174,184 +182,422 @@ export interface ImportPageProps {
   readonly onImported: () => void;
 }
 
-function importUiCopy() {
-  const isEn = uiLanguage() === 'en';
-  const bottomBar: ImportBottomBarCopy = isEn
-    ? {
-        modeLibraryOnly: 'Library only',
-        modeCreateSingles: 'As single works',
-        modeCreateSeries: 'As one series',
-        modeGroupAria: 'After import',
-        startLabel: 'Start import',
-        runningLabel: 'Importing…',
-        continueNextLabel: 'Import another batch',
-        goMediaLabel: 'Open Photos & Works',
-        goPreviewLabel: 'Preview',
-        retryFailedLabel: 'Retry failed',
-        clearDoneLabel: 'Clear completed',
-        openSeriesEditorLabel: 'Open series editor',
-      }
-    : {
-        modeLibraryOnly: '不建作品',
-        modeCreateSingles: '每张建单作',
-        modeCreateSeries: '合并建组照',
-        modeGroupAria: '导入后处理方式',
-        startLabel: '开始导入',
-        runningLabel: '正在导入…',
-        continueNextLabel: '继续导入下一批',
-        goMediaLabel: '前往照片与作品',
-        goPreviewLabel: '去预览',
-        retryFailedLabel: '重试失败项',
-        clearDoneLabel: '清空已完成',
-        openSeriesEditorLabel: '打开组照编排',
-      };
-
-  return isEn
-    ? {
-        desktopHeroTitle: 'Select or drop original photos to import',
-        serverHeroTitle: 'Drop photos here or browse to upload to the library',
-        pickPhotosBtn: 'Choose photos',
-        pickFolderBtn: 'Choose folder',
-        appendPhotosBtn: 'Add photos',
-        reselectBtn: 'Reselect',
-        selectAllBtn: 'Select all',
-        deselectAllBtn: 'Clear selection',
-        filterAria: 'Filter queue by import status',
-        filterAll: 'All',
-        filterUnimported: 'Unimported',
-        filterImported: 'Imported',
-        filterEmpty: 'No photos match this filter',
-        statTotal: 'Total',
-        statSelected: 'Selected',
-        statUnimported: 'Unimported',
-        statImported: 'Imported',
-        selectedSummary: 'Selected',
-        readySummary: 'Ready',
-        dupSummary: 'Already in library',
-        failedSummary: 'Failed',
-        skippedScanNote: 'Skipped {count} unsupported or unreadable file(s)',
-        noPhotosFound: 'No importable photos found in this folder',
-        rawHint: 'Camera RAW · decoded on import',
-        heicHint: 'HEIC · transcoded on import',
-        exifOnImportHint: 'EXIF read on import',
-        serverQuotaLeft: 'Supports JPG / PNG / WebP / TIFF / HEIC & Camera RAW',
-        serverQuotaRight: 'Max 100 MB per file · 4 MB chunked resume',
-        serverSourcePrefix: 'Local photos ({count})',
-        multiFolderError: 'Please choose photos from a single folder at a time.',
-        emptyFileError: 'File is empty and cannot be uploaded',
-        chunkProgress: '{done}/{total} chunks',
-        removeItem: 'Remove',
-        tagImported: 'Imported',
-        tagDuplicate: 'Exists',
-        tagCorrupt: 'Skipped',
-        tagFailed: 'Failed',
-        zoomAria: 'View full size {name}',
-        zoomTitle: 'View full size',
-        lightboxDialogAria: 'Photo preview',
-        lightboxCloseAria: 'Close preview (Esc)',
-        lightboxPrevAria: 'Previous photo',
-        lightboxNextAria: 'Next photo',
-        lightboxNoPreview: 'Original format preview is generated after import.',
-        scanningFolder: 'Scanning folder…',
-        importingProgress: 'Importing into project ({count} photos)…',
-        uploadingProgress: 'Uploading chunks ({done}/{total})…',
-        doneDesktop: 'Imported {added} photo(s)',
-        doneDesktopSkipped: 'Skipped {skipped} photo(s)',
-        doneDesktopFailed: 'Failed {failed} photo(s)',
-        doneServer: 'Uploaded {done} photo(s)',
-        doneServerDup: 'Instant matched {dup} existing',
-        doneServerFailed: '{failed} failed',
-        bottomBar,
-      }
-    : {
-        desktopHeroTitle: '选择或拖入要存入照片库的原片',
-        serverHeroTitle: '拖拽照片到浏览器，或点选原图上传到站点',
-        pickPhotosBtn: '选择照片',
-        pickFolderBtn: '选择文件夹',
-        appendPhotosBtn: '追加照片',
-        reselectBtn: '重新选择',
-        selectAllBtn: '全选',
-        deselectAllBtn: '取消全选',
-        filterAria: '按导入状态筛选',
-        filterAll: '全部',
-        filterUnimported: '未导入',
-        filterImported: '已导入',
-        filterEmpty: '当前筛选条件下没有照片',
-        statTotal: '总计',
-        statSelected: '已选',
-        statUnimported: '未导入',
-        statImported: '已导入',
-        selectedSummary: '已选',
-        readySummary: '待导入',
-        dupSummary: '已存在跳过',
-        failedSummary: '失败',
-        skippedScanNote: '另有 {count} 个不支持或损坏文件已跳过',
-        noPhotosFound: '该文件夹内没有可导入的照片',
-        rawHint: '相机 RAW · 导入后自动解析',
-        heicHint: 'HEIC 原片 · 导入后自动转码',
-        exifOnImportHint: '导入后自动读取参数',
-        serverQuotaLeft: '支持 JPG / PNG / WebP / TIFF / HEIC 及相机 RAW',
-        serverQuotaRight: '单张上限 100 MB · 4 MB 分片断点续传',
-        serverSourcePrefix: '本机照片 ({count} 张)',
-        multiFolderError: '请一次选择同一个文件夹里的照片。',
-        emptyFileError: '文件大小为 0，无法上传',
-        chunkProgress: '{done}/{total} 分片',
-        removeItem: '移除',
-        tagImported: '已入库',
-        tagDuplicate: '已存在',
-        tagCorrupt: '已跳过',
-        tagFailed: '上传失败',
-        zoomAria: '查看大图 {name}',
-        zoomTitle: '查看大图',
-        lightboxDialogAria: '大图预览',
-        lightboxCloseAria: '关闭大图预览 (Esc)',
-        lightboxPrevAria: '上一张',
-        lightboxNextAria: '下一张',
-        lightboxNoPreview: '该原片格式将在导入后由后台解码生成预览图。',
-        scanningFolder: '正在扫描文件夹…',
-        importingProgress: '正在导入项目（{count} 张）…',
-        uploadingProgress: '正在分片上传（{done}/{total}）…',
-        doneDesktop: '已导入 {added} 张照片',
-        doneDesktopSkipped: '跳过 {skipped} 张',
-        doneDesktopFailed: '异常 {failed} 个',
-        doneServer: '已入库 {done} 张照片',
-        doneServerDup: '秒传匹配 {dup} 张',
-        doneServerFailed: '失败 {failed} 个',
-        bottomBar,
-      };
+interface ImportUiCopy {
+  readonly desktopHeroTitle: string;
+  readonly serverHeroTitle: string;
+  readonly pickPhotosBtn: string;
+  readonly pickFolderBtn: string;
+  readonly appendPhotosBtn: string;
+  readonly reselectBtn: string;
+  readonly selectAllBtn: string;
+  readonly deselectAllBtn: string;
+  readonly filterAria: string;
+  readonly filterAll: string;
+  readonly filterUnimported: string;
+  readonly filterImported: string;
+  readonly filterEmpty: string;
+  readonly statTotal: string;
+  readonly statSelected: string;
+  readonly statUnimported: string;
+  readonly statImported: string;
+  readonly selectedSummary: string;
+  readonly photoUnitSuffix: string;
+  readonly readySummary: string;
+  readonly dupSummary: string;
+  readonly failedSummary: string;
+  readonly skippedScanNote: string;
+  readonly noPhotosFound: string;
+  readonly rawHint: string;
+  readonly heicHint: string;
+  readonly exifOnImportHint: string;
+  readonly serverQuotaLeft: string;
+  readonly serverQuotaRight: string;
+  readonly serverSourcePrefix: string;
+  readonly multiFolderError: string;
+  readonly emptyFileError: string;
+  readonly chunkProgress: string;
+  readonly removeItem: string;
+  readonly tagImported: string;
+  readonly tagDuplicate: string;
+  readonly tagCorrupt: string;
+  readonly tagFailed: string;
+  readonly zoomAria: string;
+  readonly zoomTitle: string;
+  readonly lightboxDialogAria: string;
+  readonly lightboxCloseAria: string;
+  readonly lightboxPrevAria: string;
+  readonly lightboxNextAria: string;
+  readonly lightboxNoPreview: string;
+  readonly scanningFolder: string;
+  readonly importingProgress: string;
+  readonly uploadingProgress: string;
+  readonly doneDesktop: string;
+  readonly doneDesktopSkipped: string;
+  readonly doneDesktopFailed: string;
+  readonly doneServer: string;
+  readonly doneServerDup: string;
+  readonly doneServerFailed: string;
+  readonly bottomBar: ImportBottomBarCopy;
 }
 
-function uploadFailureMessage(failure: ApiFailure): string {
-  const isEn = uiLanguage() === 'en';
+const IMPORT_BOTTOM_BAR_COPY: Readonly<Record<Locale, ImportBottomBarCopy>> = {
+  'zh-CN': {
+    modeLibraryOnly: '不建作品',
+    modeCreateSingles: '每张建单作',
+    modeCreateSeries: '合并建组照',
+    modeGroupAria: '导入后处理方式',
+    startLabel: '开始导入',
+    runningLabel: '正在导入…',
+    continueNextLabel: '继续导入下一批',
+    goMediaLabel: '前往照片与作品',
+    goPreviewLabel: '去预览',
+    retryFailedLabel: '重试失败项',
+    clearDoneLabel: '清空已完成',
+    openSeriesEditorLabel: '打开组照编排',
+  },
+  'zh-TW': {
+    modeLibraryOnly: '不建作品',
+    modeCreateSingles: '每張建單作',
+    modeCreateSeries: '合併建組照',
+    modeGroupAria: '匯入後處理方式',
+    startLabel: '開始匯入',
+    runningLabel: '正在匯入…',
+    continueNextLabel: '繼續匯入下一批',
+    goMediaLabel: '前往照片與作品',
+    goPreviewLabel: '前往預覽',
+    retryFailedLabel: '重試失敗項',
+    clearDoneLabel: '清空已完成',
+    openSeriesEditorLabel: '開啟組照編排',
+  },
+  en: {
+    modeLibraryOnly: 'Library only',
+    modeCreateSingles: 'As single works',
+    modeCreateSeries: 'As one series',
+    modeGroupAria: 'After import',
+    startLabel: 'Start import',
+    runningLabel: 'Importing…',
+    continueNextLabel: 'Import another batch',
+    goMediaLabel: 'Open Photos & Works',
+    goPreviewLabel: 'Preview',
+    retryFailedLabel: 'Retry failed',
+    clearDoneLabel: 'Clear completed',
+    openSeriesEditorLabel: 'Open series editor',
+  },
+  ja: {
+    modeLibraryOnly: '作品を作成しない',
+    modeCreateSingles: '1枚ずつ単写真に',
+    modeCreateSeries: 'まとめて組写真に',
+    modeGroupAria: 'インポート後の処理',
+    startLabel: 'インポート開始',
+    runningLabel: 'インポート中…',
+    continueNextLabel: '続けて次のバッチを取り込む',
+    goMediaLabel: '写真と作品を開く',
+    goPreviewLabel: 'プレビューへ',
+    retryFailedLabel: '失敗分を再試行',
+    clearDoneLabel: '完了済みをクリア',
+    openSeriesEditorLabel: '組写真エディターを開く',
+  },
+};
+
+const IMPORT_UI_COPY: Readonly<Record<Locale, ImportUiCopy>> = {
+  'zh-CN': {
+    desktopHeroTitle: '选择或拖入要存入照片库的原片',
+    serverHeroTitle: '拖拽照片到浏览器，或点选原图上传到站点',
+    pickPhotosBtn: '选择照片',
+    pickFolderBtn: '选择文件夹',
+    appendPhotosBtn: '追加照片',
+    reselectBtn: '重新选择',
+    selectAllBtn: '全选',
+    deselectAllBtn: '取消全选',
+    filterAria: '按导入状态筛选',
+    filterAll: '全部',
+    filterUnimported: '未导入',
+    filterImported: '已导入',
+    filterEmpty: '当前筛选条件下没有照片',
+    statTotal: '总计',
+    statSelected: '已选',
+    statUnimported: '未导入',
+    statImported: '已导入',
+    selectedSummary: '已选',
+    photoUnitSuffix: '张',
+    readySummary: '待导入',
+    dupSummary: '已存在跳过',
+    failedSummary: '失败',
+    skippedScanNote: '另有 {count} 个不支持或损坏文件已跳过',
+    noPhotosFound: '该文件夹内没有可导入的照片',
+    rawHint: '相机 RAW · 导入后自动解析',
+    heicHint: 'HEIC 原片 · 导入后自动转码',
+    exifOnImportHint: '导入后自动读取参数',
+    serverQuotaLeft: '支持 JPG / PNG / WebP / TIFF / HEIC 及相机 RAW',
+    serverQuotaRight: '单张上限 100 MB · 4 MB 分片断点续传',
+    serverSourcePrefix: '本机照片 ({count} 张)',
+    multiFolderError: '请一次选择同一个文件夹里的照片。',
+    emptyFileError: '文件大小为 0，无法上传',
+    chunkProgress: '{done}/{total} 分片',
+    removeItem: '移除',
+    tagImported: '已入库',
+    tagDuplicate: '已存在',
+    tagCorrupt: '已跳过',
+    tagFailed: '上传失败',
+    zoomAria: '查看大图 {name}',
+    zoomTitle: '查看大图',
+    lightboxDialogAria: '大图预览',
+    lightboxCloseAria: '关闭大图预览 (Esc)',
+    lightboxPrevAria: '上一张',
+    lightboxNextAria: '下一张',
+    lightboxNoPreview: '该原片格式将在导入后由后台解码生成预览图。',
+    scanningFolder: '正在扫描文件夹…',
+    importingProgress: '正在导入项目（{count} 张）…',
+    uploadingProgress: '正在分片上传（{done}/{total}）…',
+    doneDesktop: '已导入 {added} 张照片',
+    doneDesktopSkipped: '跳过 {skipped} 张',
+    doneDesktopFailed: '异常 {failed} 个',
+    doneServer: '已入库 {done} 张照片',
+    doneServerDup: '秒传匹配 {dup} 张',
+    doneServerFailed: '失败 {failed} 个',
+    bottomBar: IMPORT_BOTTOM_BAR_COPY['zh-CN'],
+  },
+  'zh-TW': {
+    desktopHeroTitle: '選擇或拖入要存入照片庫的原片',
+    serverHeroTitle: '拖曳照片到瀏覽器，或點選原圖上傳到網站',
+    pickPhotosBtn: '選擇照片',
+    pickFolderBtn: '選擇資料夾',
+    appendPhotosBtn: '追加照片',
+    reselectBtn: '重新選擇',
+    selectAllBtn: '全選',
+    deselectAllBtn: '取消全選',
+    filterAria: '依匯入狀態篩選',
+    filterAll: '全部',
+    filterUnimported: '未匯入',
+    filterImported: '已匯入',
+    filterEmpty: '目前篩選條件下沒有照片',
+    statTotal: '總計',
+    statSelected: '已選',
+    statUnimported: '未匯入',
+    statImported: '已匯入',
+    selectedSummary: '已選',
+    photoUnitSuffix: '張',
+    readySummary: '待匯入',
+    dupSummary: '已存在略過',
+    failedSummary: '失敗',
+    skippedScanNote: '另有 {count} 個不支援或損壞檔案已略過',
+    noPhotosFound: '該資料夾內沒有可匯入的照片',
+    rawHint: '相機 RAW · 匯入後自動解析',
+    heicHint: 'HEIC 原片 · 匯入後自動轉碼',
+    exifOnImportHint: '匯入後自動讀取參數',
+    serverQuotaLeft: '支援 JPG / PNG / WebP / TIFF / HEIC 及相機 RAW',
+    serverQuotaRight: '單張上限 100 MB · 4 MB 分片斷點續傳',
+    serverSourcePrefix: '本機照片 ({count} 張)',
+    multiFolderError: '請一次選擇同一個資料夾裡的照片。',
+    emptyFileError: '檔案大小為 0，無法上傳',
+    chunkProgress: '{done}/{total} 分片',
+    removeItem: '移除',
+    tagImported: '已入庫',
+    tagDuplicate: '已存在',
+    tagCorrupt: '已略過',
+    tagFailed: '上傳失敗',
+    zoomAria: '檢視大圖 {name}',
+    zoomTitle: '檢視大圖',
+    lightboxDialogAria: '大圖預覽',
+    lightboxCloseAria: '關閉大圖預覽 (Esc)',
+    lightboxPrevAria: '上一張',
+    lightboxNextAria: '下一張',
+    lightboxNoPreview: '該原片格式將在匯入後由後台解碼產生預覽圖。',
+    scanningFolder: '正在掃描資料夾…',
+    importingProgress: '正在匯入專案（{count} 張）…',
+    uploadingProgress: '正在分片上傳（{done}/{total}）…',
+    doneDesktop: '已匯入 {added} 張照片',
+    doneDesktopSkipped: '略過 {skipped} 張',
+    doneDesktopFailed: '異常 {failed} 個',
+    doneServer: '已入庫 {done} 張照片',
+    doneServerDup: '秒傳比對 {dup} 張',
+    doneServerFailed: '失敗 {failed} 個',
+    bottomBar: IMPORT_BOTTOM_BAR_COPY['zh-TW'],
+  },
+  en: {
+    desktopHeroTitle: 'Select or drop original photos to import',
+    serverHeroTitle: 'Drop photos here or browse to upload to the library',
+    pickPhotosBtn: 'Choose photos',
+    pickFolderBtn: 'Choose folder',
+    appendPhotosBtn: 'Add photos',
+    reselectBtn: 'Reselect',
+    selectAllBtn: 'Select all',
+    deselectAllBtn: 'Clear selection',
+    filterAria: 'Filter queue by import status',
+    filterAll: 'All',
+    filterUnimported: 'Unimported',
+    filterImported: 'Imported',
+    filterEmpty: 'No photos match this filter',
+    statTotal: 'Total',
+    statSelected: 'Selected',
+    statUnimported: 'Unimported',
+    statImported: 'Imported',
+    selectedSummary: 'Selected',
+    photoUnitSuffix: '',
+    readySummary: 'Ready',
+    dupSummary: 'Already in library',
+    failedSummary: 'Failed',
+    skippedScanNote: 'Skipped {count} unsupported or unreadable file(s)',
+    noPhotosFound: 'No importable photos found in this folder',
+    rawHint: 'Camera RAW · decoded on import',
+    heicHint: 'HEIC · transcoded on import',
+    exifOnImportHint: 'EXIF read on import',
+    serverQuotaLeft: 'Supports JPG / PNG / WebP / TIFF / HEIC & Camera RAW',
+    serverQuotaRight: 'Max 100 MB per file · 4 MB chunked resume',
+    serverSourcePrefix: 'Local photos ({count})',
+    multiFolderError: 'Please choose photos from a single folder at a time.',
+    emptyFileError: 'File is empty and cannot be uploaded',
+    chunkProgress: '{done}/{total} chunks',
+    removeItem: 'Remove',
+    tagImported: 'Imported',
+    tagDuplicate: 'Exists',
+    tagCorrupt: 'Skipped',
+    tagFailed: 'Failed',
+    zoomAria: 'View full size {name}',
+    zoomTitle: 'View full size',
+    lightboxDialogAria: 'Photo preview',
+    lightboxCloseAria: 'Close preview (Esc)',
+    lightboxPrevAria: 'Previous photo',
+    lightboxNextAria: 'Next photo',
+    lightboxNoPreview: 'Original format preview is generated after import.',
+    scanningFolder: 'Scanning folder…',
+    importingProgress: 'Importing into project ({count} photos)…',
+    uploadingProgress: 'Uploading chunks ({done}/{total})…',
+    doneDesktop: 'Imported {added} photo(s)',
+    doneDesktopSkipped: 'Skipped {skipped} photo(s)',
+    doneDesktopFailed: 'Failed {failed} photo(s)',
+    doneServer: 'Uploaded {done} photo(s)',
+    doneServerDup: 'Instant matched {dup} existing',
+    doneServerFailed: '{failed} failed',
+    bottomBar: IMPORT_BOTTOM_BAR_COPY.en,
+  },
+  ja: {
+    desktopHeroTitle: 'ライブラリーに取り込む原版写真を選択またはドロップ',
+    serverHeroTitle: 'ここへ写真をドロップ、またはファイルを選択してサイトへアップロード',
+    pickPhotosBtn: '写真を選択',
+    pickFolderBtn: 'フォルダーを選択',
+    appendPhotosBtn: '写真を追加',
+    reselectBtn: '選び直す',
+    selectAllBtn: 'すべて選択',
+    deselectAllBtn: 'すべて解除',
+    filterAria: '取り込み状態で絞り込む',
+    filterAll: 'すべて',
+    filterUnimported: '未取り込み',
+    filterImported: '取り込み済み',
+    filterEmpty: 'この条件に一致する写真がありません',
+    statTotal: '合計',
+    statSelected: '選択',
+    statUnimported: '未取り込み',
+    statImported: '取り込み済み',
+    selectedSummary: '選択中',
+    photoUnitSuffix: '枚',
+    readySummary: '待機中',
+    dupSummary: '既存スキップ',
+    failedSummary: '失敗',
+    skippedScanNote: '未対応または破損したファイル {count} 件をスキップしました',
+    noPhotosFound: 'このフォルダーに取り込める写真がありません',
+    rawHint: 'カメラ RAW · 取り込み後に自動現像',
+    heicHint: 'HEIC 原版 · 取り込み後に自動変換',
+    exifOnImportHint: '取り込み時に撮影情報を読み取り',
+    serverQuotaLeft: 'JPG / PNG / WebP / TIFF / HEIC・カメラ RAW に対応',
+    serverQuotaRight: '1 ファイル最大 100 MB · 4 MB チャンク再開対応',
+    serverSourcePrefix: 'ローカル写真 ({count} 枚)',
+    multiFolderError: '1 回につき同じフォルダー内の写真を選択してください。',
+    emptyFileError: 'ファイルサイズが 0 のためアップロードできません',
+    chunkProgress: '{done}/{total} チャンク',
+    removeItem: '削除',
+    tagImported: '登録済み',
+    tagDuplicate: '既存',
+    tagCorrupt: 'スキップ',
+    tagFailed: '失敗',
+    zoomAria: '拡大表示 {name}',
+    zoomTitle: '拡大表示',
+    lightboxDialogAria: '拡大プレビュー',
+    lightboxCloseAria: '拡大プレビューを閉じる (Esc)',
+    lightboxPrevAria: '前の写真',
+    lightboxNextAria: '次の写真',
+    lightboxNoPreview: 'この原版形式のプレビューは取り込み後にバックグラウンドで生成されます。',
+    scanningFolder: 'フォルダーをスキャン中…',
+    importingProgress: 'プロジェクトへ取り込み中（{count} 枚）…',
+    uploadingProgress: 'チャンクアップロード中（{done}/{total}）…',
+    doneDesktop: '{added} 枚の写真を取り込みました',
+    doneDesktopSkipped: 'スキップ {skipped} 枚',
+    doneDesktopFailed: 'エラー {failed} 件',
+    doneServer: '{done} 枚をライブラリーに登録しました',
+    doneServerDup: '重複一致 {dup} 枚',
+    doneServerFailed: '失敗 {failed} 件',
+    bottomBar: IMPORT_BOTTOM_BAR_COPY.ja,
+  },
+};
+
+function importUiCopy(lang: Locale = uiLanguage()): ImportUiCopy {
+  return pickText(IMPORT_UI_COPY, lang);
+}
+
+type UploadFailureReason =
+  | 'upload-session-limit'
+  | 'storage-quota-exceeded'
+  | 'insufficient-disk-space'
+  | 'sha256-mismatch'
+  | 'invalid-image'
+  | 'upload-commit-in-progress'
+  | 'upload-not-found';
+
+const UPLOAD_FAILURE_MESSAGES: Readonly<
+  Record<UploadFailureReason, Readonly<Record<Locale, string>>>
+> = {
+  'upload-session-limit': {
+    'zh-CN': '服务端同时上传任务过多，请稍后重试。',
+    'zh-TW': '伺服器同時上傳任務過多，請稍後重試。',
+    en: 'Too many active upload sessions on server; retry shortly.',
+    ja: 'サーバーの同時アップロード数が上限に達しています。しばらくしてから再試行してください。',
+  },
+  'storage-quota-exceeded': {
+    'zh-CN': '已超出项目存储空间配额。',
+    'zh-TW': '已超出專案儲存空間配額。',
+    en: 'Project storage quota exceeded.',
+    ja: 'プロジェクトのストレージ容量上限を超えています。',
+  },
+  'insufficient-disk-space': {
+    'zh-CN': '服务器磁盘剩余空间不足，已暂停接收新文件。',
+    'zh-TW': '伺服器磁碟剩餘空間不足，已暫停接收新檔案。',
+    en: 'Insufficient free disk space on server.',
+    ja: 'サーバーの空きディスク容量が不足しているため、新規受け入れを一時停止しています。',
+  },
+  'sha256-mismatch': {
+    'zh-CN': '上传文件校验不一致，请重试。',
+    'zh-TW': '上傳檔案校驗不一致，請重試。',
+    en: 'Uploaded file checksum mismatch; please retry.',
+    ja: 'アップロードされたファイルのチェックサムが一致しません。再試行してください。',
+  },
+  'invalid-image': {
+    'zh-CN': '文件未通过图片解码校验，请确认不是损坏文件或改名文件。',
+    'zh-TW': '檔案未通過圖片解碼校驗，請確認不是損壞檔案或改名檔案。',
+    en: 'File failed image decoding check; verify it is a valid photo.',
+    ja: '画像のデコード検証に失敗しました。破損や拡張子変更されたファイルでないか確認してください。',
+  },
+  'upload-commit-in-progress': {
+    'zh-CN': '该文件正在入库收尾中，请稍候。',
+    'zh-TW': '該檔案正在入庫收尾中，請稍候。',
+    en: 'Upload commit is already in progress.',
+    ja: 'このファイルの登録処理が進行中です。少々お待ちください。',
+  },
+  'upload-not-found': {
+    'zh-CN': '上传会话已失效，请点击重试重新上传。',
+    'zh-TW': '上傳工作階段已失效，請點擊重試重新上傳。',
+    en: 'Upload session expired; retry to re-upload.',
+    ja: 'アップロードセッションが期限切れです。再試行からやり直してください。',
+  },
+};
+
+function uploadFailureMessage(failure: ApiFailure, lang: Locale = uiLanguage()): string {
   const reason = failure.precondition?.reason ?? failure.reason;
   if (reason !== undefined) {
-    switch (reason) {
-      case 'file-too-large':
-        return messages.import.uploadSizeLimit;
-      case 'upload-session-limit':
-        return isEn
-          ? 'Too many active upload sessions on server; retry shortly.'
-          : '服务端同时上传任务过多，请稍后重试。';
-      case 'storage-quota-exceeded':
-        return isEn ? 'Project storage quota exceeded.' : '已超出项目存储空间配额。';
-      case 'insufficient-disk-space':
-        return isEn
-          ? 'Insufficient free disk space on server.'
-          : '服务器磁盘剩余空间不足，已暂停接收新文件。';
-      case 'sha256-mismatch':
-        return isEn
-          ? 'Uploaded file checksum mismatch; please retry.'
-          : '上传文件校验不一致，请重试。';
-      case 'invalid-image':
-        return isEn
-          ? 'File failed image decoding check; verify it is a valid photo.'
-          : '文件未通过图片解码校验，请确认不是损坏文件或改名文件。';
-      case 'upload-commit-in-progress':
-        return isEn ? 'Upload commit is already in progress.' : '该文件正在入库收尾中，请稍候。';
-      case 'upload-not-found':
-        return isEn
-          ? 'Upload session expired; retry to re-upload.'
-          : '上传会话已失效，请点击重试重新上传。';
+    if (reason === 'file-too-large') {
+      return messages.import.uploadSizeLimit;
+    }
+    if (reason in UPLOAD_FAILURE_MESSAGES) {
+      return pickText(UPLOAD_FAILURE_MESSAGES[reason as UploadFailureReason], lang);
     }
   }
   return errorKindLabels[failure.errorKind];
@@ -640,6 +886,7 @@ async function extractDroppedFiles(dataTransfer: DataTransfer): Promise<File[]> 
 }
 
 function ServerUploadPage(props: ImportPageProps): ReactElement {
+  const lang = useUiLanguage();
   const { locked: readOnly } = useReadOnlyLock(props.client);
   const [queue, setQueue] = useState<readonly UploadQueueItemState[]>([]);
   const [selectedIds, setSelectedIds] = useState<readonly string[]>([]);
@@ -729,7 +976,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
           }
         }
         if (!validation.ok) {
-          const copy = importUiCopy();
+          const copy = importUiCopy(lang);
           const error =
             validation.reason === 'format'
               ? messages.import.uploadSupportedFormats
@@ -786,7 +1033,7 @@ function ServerUploadPage(props: ImportPageProps): ReactElement {
       }
       setPostSummary(null);
     },
-    [],
+    [lang],
   );
 
   const updateItem = useCallback((id: string, patch: Partial<UploadQueueItemState>): void => {
@@ -1047,9 +1294,10 @@ export interface ServerUploadViewProps {
 }
 
 export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.import;
-  const copy = u3Copy();
-  const ui = importUiCopy();
+  const copy = u3Copy(lang);
+  const ui = importUiCopy(lang);
   const readOnly = props.readOnly === true;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const folderInputRef = useRef<HTMLInputElement | null>(null);
@@ -1657,7 +1905,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
                   <span>
                     {ui.selectedSummary}{' '}
                     <strong className="imp-gold-num num">{selectedQueuedItems.length}</strong>{' '}
-                    {uiLanguage() === 'en' ? '' : '张'}
+                    {ui.photoUnitSuffix}
                   </span>
                   {selectedQueuedItems.length > 0 ? (
                     <>
@@ -1708,6 +1956,7 @@ export function ServerUploadView(props: ServerUploadViewProps): ReactElement {
 }
 
 function DesktopImportPage(props: ImportPageProps): ReactElement {
+  const lang = useUiLanguage();
   const client = props.client;
   const { locked: readOnly } = useReadOnlyLock(client);
   const [directory, setDirectory] = useState('');
@@ -1806,18 +2055,18 @@ function DesktopImportPage(props: ImportPageProps): ReactElement {
         dirKeys.set(normalizePathKey(dir), dir);
       }
       if (dirKeys.size !== 1) {
-        setDropError(importUiCopy().multiFolderError);
+        setDropError(importUiCopy(lang).multiFolderError);
         return;
       }
       const singleDir = [...dirKeys.values()][0];
       if (singleDir === undefined || singleDir.length === 0) {
-        setDropError(importUiCopy().multiFolderError);
+        setDropError(importUiCopy(lang).multiFolderError);
         return;
       }
       setDirectory(singleDir);
       runScanDirectory(singleDir, paths);
     },
-    [runScanDirectory],
+    [lang, runScanDirectory],
   );
 
   const handleDropDirectory = useCallback(
@@ -1977,8 +2226,9 @@ export interface ImportViewProps {
 }
 
 export function ImportView(props: ImportViewProps): ReactElement {
-  const copy = u3Copy();
-  const ui = importUiCopy();
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const ui = importUiCopy(lang);
   const readOnly = props.readOnly === true;
   const filesInputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -2253,13 +2503,17 @@ export function ImportView(props: ImportViewProps): ReactElement {
 
               {props.scanError !== null ? (
                 <p className="imp-drop-error" role="alert">
-                  {messages.import.scanFailed}：{errorKindLabels[props.scanError]}
+                  {messages.import.scanFailed}
+                  {messages.app.colon}
+                  {errorKindLabels[props.scanError]}
                 </p>
               ) : null}
 
               {props.applyError !== null ? (
                 <p className="imp-drop-error" role="alert">
-                  {messages.import.applyFailed}：{errorKindLabels[props.applyError]}
+                  {messages.import.applyFailed}
+                  {messages.app.colon}
+                  {errorKindLabels[props.applyError]}
                 </p>
               ) : null}
             </div>
@@ -2457,7 +2711,9 @@ export function ImportView(props: ImportViewProps): ReactElement {
               summaryContent={
                 props.applyError !== null ? (
                   <span className="imp-bad-inline" role="alert">
-                    {messages.import.applyFailed}：{errorKindLabels[props.applyError]}
+                    {messages.import.applyFailed}
+                    {messages.app.colon}
+                    {errorKindLabels[props.applyError]}
                   </span>
                 ) : candidates.length === 0 ? (
                   <span>{ui.noPhotosFound}</span>
@@ -2466,7 +2722,7 @@ export function ImportView(props: ImportViewProps): ReactElement {
                     <span>
                       {ui.selectedSummary}{' '}
                       <strong className="imp-gold-num num">{props.selected.length}</strong>{' '}
-                      {uiLanguage() === 'en' ? '' : '张'}
+                      {ui.photoUnitSuffix}
                     </span>
                     {props.selected.length > 0 ? (
                       <>

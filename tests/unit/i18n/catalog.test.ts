@@ -1,15 +1,20 @@
 /**
- * message catalog 的形状契约：diagnostics.md §6 全部 code 覆盖、两个 locale 键集相等、
+ * message catalog 的形状契约：diagnostics.md §6 全部 code 覆盖、四语言键集相等、
  * 每条文案的占位符集合等于契约 params 键集合、命名空间不相交。
  */
 import { describe, expect, it } from 'vitest';
 import enDiagnostics from '../../../packages/i18n/src/messages/en/diagnostics.json' with { type: 'json' };
 import enUi from '../../../packages/i18n/src/messages/en/ui.json' with { type: 'json' };
+import jaDiagnostics from '../../../packages/i18n/src/messages/ja/diagnostics.json' with { type: 'json' };
+import jaUi from '../../../packages/i18n/src/messages/ja/ui.json' with { type: 'json' };
 import zhCnDiagnostics from '../../../packages/i18n/src/messages/zh-CN/diagnostics.json' with { type: 'json' };
 import zhCnUi from '../../../packages/i18n/src/messages/zh-CN/ui.json' with { type: 'json' };
+import zhTwDiagnostics from '../../../packages/i18n/src/messages/zh-TW/diagnostics.json' with { type: 'json' };
+import zhTwUi from '../../../packages/i18n/src/messages/zh-TW/ui.json' with { type: 'json' };
 import {
   hasMessage,
   LOCALES,
+  LOCALE_NATIVE_NAMES,
   missingKeys,
   SOURCE_LOCALE,
   t,
@@ -21,12 +26,16 @@ type MessageTable = Readonly<Record<string, string>>;
 
 const DIAGNOSTIC_TABLES: Readonly<Record<Locale, MessageTable>> = {
   'zh-CN': zhCnDiagnostics,
+  'zh-TW': zhTwDiagnostics,
   en: enDiagnostics,
+  ja: jaDiagnostics,
 };
 
 const UI_TABLES: Readonly<Record<Locale, MessageTable>> = {
   'zh-CN': zhCnUi,
+  'zh-TW': zhTwUi,
   en: enUi,
+  ja: jaUi,
 };
 
 const LOCALE_LIST: readonly Locale[] = LOCALES;
@@ -107,14 +116,16 @@ describe('界面文案 catalog', () => {
 });
 
 describe('locale 之间与命名空间之间的隔离', () => {
-  it('两个 locale 的 diagnostics 键集完全相等', () => {
-    expect(sorted(Object.keys(DIAGNOSTIC_TABLES.en))).toEqual(
-      sorted(Object.keys(DIAGNOSTIC_TABLES['zh-CN'])),
+  it.each([...LOCALE_LIST])('locale %s 的 diagnostics 与源语言键集完全相等', (locale) => {
+    expect(sorted(Object.keys(DIAGNOSTIC_TABLES[locale]))).toEqual(
+      sorted(Object.keys(DIAGNOSTIC_TABLES[SOURCE_LOCALE])),
     );
   });
 
-  it('两个 locale 的 ui 键集完全相等', () => {
-    expect(sorted(Object.keys(UI_TABLES.en))).toEqual(sorted(Object.keys(UI_TABLES['zh-CN'])));
+  it.each([...LOCALE_LIST])('locale %s 的 ui 与源语言键集完全相等', (locale) => {
+    expect(sorted(Object.keys(UI_TABLES[locale]))).toEqual(
+      sorted(Object.keys(UI_TABLES[SOURCE_LOCALE])),
+    );
   });
 
   it.each([...LOCALE_LIST])('diagnostics 与 ui 键不相交（%s）', (locale) => {
@@ -126,14 +137,17 @@ describe('locale 之间与命名空间之间的隔离', () => {
 });
 
 describe('LOCALES / hasMessage / missingKeys', () => {
-  it('SOURCE_LOCALE 是 LOCALES 首项', () => {
+  it('SOURCE_LOCALE 是 LOCALES 首项，且覆盖全部四个原生自称', () => {
     expect(SOURCE_LOCALE).toBe('zh-CN');
+    expect(LOCALES).toEqual(['zh-CN', 'zh-TW', 'en', 'ja']);
     expect(LOCALES[0]).toBe(SOURCE_LOCALE);
+    for (const locale of LOCALES) {
+      expect(LOCALE_NATIVE_NAMES[locale].trim()).not.toBe('');
+    }
   });
 
-  it('missingKeys(SOURCE_LOCALE) 与 missingKeys(en) 都是空数组', () => {
-    expect(missingKeys(SOURCE_LOCALE)).toEqual([]);
-    expect(missingKeys('en')).toEqual([]);
+  it.each([...LOCALE_LIST])('missingKeys(%s) 为空数组', (locale) => {
+    expect(missingKeys(locale)).toEqual([]);
   });
 
   it.each([...LOCALE_LIST])('hasMessage 对全部契约 code 都为 true（%s）', (locale) => {
@@ -142,8 +156,7 @@ describe('LOCALES / hasMessage / missingKeys', () => {
     expect(missing).toEqual([]);
   });
 
-  it('hasMessage 对不存在的键返回 false（只看该 locale，不做回退）', () => {
-    expect(hasMessage('address.not_a_real_code', 'zh-CN')).toBe(false);
-    expect(hasMessage('address.not_a_real_code', 'en')).toBe(false);
+  it.each([...LOCALE_LIST])('hasMessage 对不存在的键返回 false（%s）', (locale) => {
+    expect(hasMessage('address.not_a_real_code', locale)).toBe(false);
   });
 });

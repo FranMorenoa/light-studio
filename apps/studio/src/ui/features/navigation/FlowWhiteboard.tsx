@@ -15,7 +15,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
 import { ConfirmDialog, InlineAlert } from '@psb/ui-kit';
 
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../../app/messages.js';
+import {
+  errorKindLabels,
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import { pageEditorHash, routeToHash } from '../../app/router.js';
 import type { StudioClient } from '../../data/client.js';
 import type {
@@ -91,6 +99,191 @@ interface CardDragPending {
   readonly moved: boolean;
 }
 
+interface FlowBoardLocaleCopy {
+  readonly nonPageSlotProtected: string;
+  readonly noAvailableLinkSlot: string;
+  readonly addedToTopNav: string;
+  readonly removedFromTopNav: string;
+  readonly duplicatedPage: string;
+  readonly incompatibleEntry: string;
+  readonly semicolon: string;
+  readonly setHomeDone: string;
+  readonly deletedPage: string;
+  readonly boardTidied: string;
+  readonly exitEditorTitle: string;
+  readonly exitEditor: string;
+  readonly pageCount: string;
+  readonly boardFallbackTitle: string;
+  readonly viewModeAria: string;
+  readonly editViewTab: string;
+  readonly saving: string;
+  readonly unsavedDraft: string;
+  readonly whiteboardAria: string;
+  readonly boardLinkHint: string;
+  readonly orphanCheckTitle: string;
+  readonly orphanSummary: string;
+  readonly allPagesLinked: string;
+  readonly canvasZoomAria: string;
+  readonly zoomOutAria: string;
+  readonly zoomOut: string;
+  readonly zoomReset: string;
+  readonly zoomInAria: string;
+  readonly zoomIn: string;
+  readonly fitViewTitle: string;
+  readonly fitView: string;
+  readonly dismissNotice: string;
+  readonly menuOrderBtn: string;
+}
+
+const FLOW_BOARD_TEXT: Readonly<Record<Locale, FlowBoardLocaleCopy>> = {
+  'zh-CN': {
+    nonPageSlotProtected:
+      '该位置已配置了作品/外部链接，白板已保护不予直接覆写；请在页面编辑器新增跳转槽位。',
+    noAvailableLinkSlot: '该页面暂无可供写入的跳转槽位，请先双击进入页面添加按钮或开场板块。',
+    addedToTopNav: '已将「{title}」放入顶部导航。',
+    removedFromTopNav: '已将「{title}」移出顶部导航。',
+    duplicatedPage: '已复制页面「{title}」。',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+    setHomeDone: '已将「{title}」设为网站首页。',
+    deletedPage: '已删除页面「{title}」。',
+    boardTidied: '已整齐排布动线白板。',
+    exitEditorTitle: '退出编辑并返回项目概览',
+    exitEditor: '退出编辑',
+    pageCount: '{count} 页',
+    boardFallbackTitle: '全站动线',
+    viewModeAria: '页面编排视图',
+    editViewTab: '编辑视图',
+    saving: '正在保存…',
+    unsavedDraft: '有待保存修改',
+    whiteboardAria: '全站动线白板',
+    boardLinkHint: '拖拽圆点或先点圆点再点卡片即可连线',
+    orphanCheckTitle: '点击定位当前没有访问入口的孤岛页面',
+    orphanSummary: '孤岛排查：{count} 页暂无入口',
+    allPagesLinked: '各页均有访问入口',
+    canvasZoomAria: '画布缩放',
+    zoomOutAria: '缩小画布',
+    zoomOut: '缩小',
+    zoomReset: '重置为 100%',
+    zoomInAria: '放大画布',
+    zoomIn: '放大',
+    fitViewTitle: '适应视口',
+    fitView: '适应视口',
+    dismissNotice: '关闭提示',
+    menuOrderBtn: '菜单顺序与名称',
+  },
+  'zh-TW': {
+    nonPageSlotProtected:
+      '該位置已設定作品／外部連結，白板已保護不予直接覆寫；請在頁面編輯器新增跳轉槽位。',
+    noAvailableLinkSlot: '該頁面尚無可供寫入的跳轉槽位，請先雙擊進入頁面新增按鈕或開場板塊。',
+    addedToTopNav: '已將「{title}」放入頂部導覽。',
+    removedFromTopNav: '已將「{title}」移出頂部導覽。',
+    duplicatedPage: '已複製頁面「{title}」。',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+    setHomeDone: '已將「{title}」設為網站首頁。',
+    deletedPage: '已刪除頁面「{title}」。',
+    boardTidied: '已整齊排布動線白板。',
+    exitEditorTitle: '結束編輯並返回專案概覽',
+    exitEditor: '結束編輯',
+    pageCount: '{count} 頁',
+    boardFallbackTitle: '全站動線',
+    viewModeAria: '頁面編排檢視',
+    editViewTab: '編輯檢視',
+    saving: '正在儲存…',
+    unsavedDraft: '有待儲存修改',
+    whiteboardAria: '全站動線白板',
+    boardLinkHint: '拖曳圓點或先點圓點再點卡片即可連線',
+    orphanCheckTitle: '點擊定位目前沒有造訪入口的孤島頁面',
+    orphanSummary: '孤島排查：{count} 頁暫無入口',
+    allPagesLinked: '各頁均有造訪入口',
+    canvasZoomAria: '畫布縮放',
+    zoomOutAria: '縮小畫布',
+    zoomOut: '縮小',
+    zoomReset: '重設為 100%',
+    zoomInAria: '放大畫布',
+    zoomIn: '放大',
+    fitViewTitle: '適應視口',
+    fitView: '適應視口',
+    dismissNotice: '關閉提示',
+    menuOrderBtn: '選單順序與名稱',
+  },
+  en: {
+    nonPageSlotProtected:
+      'Existing non-page link slot is protected; add a link slot inside the page editor first.',
+    noAvailableLinkSlot:
+      'No linkable block slot available on this page yet. Add a CTA/hero block inside the page editor first.',
+    addedToTopNav: 'Added "{title}" to top navigation.',
+    removedFromTopNav: 'Removed "{title}" from top navigation.',
+    duplicatedPage: 'Duplicated "{title}".',
+    incompatibleEntry: '"{title}": {blocks}',
+    semicolon: '; ',
+    setHomeDone: 'Set "{title}" as home page.',
+    deletedPage: 'Deleted "{title}".',
+    boardTidied: 'Board cards tidied.',
+    exitEditorTitle: 'Exit editor and return to overview',
+    exitEditor: 'Exit editor',
+    pageCount: '{count} pages',
+    boardFallbackTitle: 'Flow Board',
+    viewModeAria: 'Pages view mode',
+    editViewTab: 'Edit view',
+    saving: 'Saving…',
+    unsavedDraft: 'Unsaved draft',
+    whiteboardAria: 'Site flow whiteboard',
+    boardLinkHint: 'Drag an anchor dot or click a dot then a card to link',
+    orphanCheckTitle: 'Click to locate unreachable pages',
+    orphanSummary: 'Orphan check: {count} unreachable',
+    allPagesLinked: 'All pages linked',
+    canvasZoomAria: 'Canvas zoom',
+    zoomOutAria: 'Zoom out',
+    zoomOut: 'Zoom out',
+    zoomReset: 'Reset to 100%',
+    zoomInAria: 'Zoom in',
+    zoomIn: 'Zoom in',
+    fitViewTitle: 'Fit all cards into view',
+    fitView: 'Fit view',
+    dismissNotice: 'Dismiss notice',
+    menuOrderBtn: 'Menu order',
+  },
+  ja: {
+    nonPageSlotProtected:
+      'このスロットには作品／外部リンクが設定されており保護されています。ページエディターで新しいリンク枠を追加してください。',
+    noAvailableLinkSlot:
+      'このページには利用可能なリンク枠がまだありません。先にページを開いてボタンやヒーローブロックを追加してください。',
+    addedToTopNav: '「{title}」をトップナビに追加しました。',
+    removedFromTopNav: '「{title}」をトップナビから外しました。',
+    duplicatedPage: 'ページ「{title}」を複製しました。',
+    incompatibleEntry: '「{title}」：{blocks}',
+    semicolon: '；',
+    setHomeDone: '「{title}」をホームページに設定しました。',
+    deletedPage: 'ページ「{title}」を削除しました。',
+    boardTidied: 'ボードの配置を整えました。',
+    exitEditorTitle: '編集を終了してプロジェクト概要へ戻る',
+    exitEditor: '編集を終了',
+    pageCount: '{count} ページ',
+    boardFallbackTitle: 'フローボード',
+    viewModeAria: 'ページ構成ビュー',
+    editViewTab: '編集ビュー',
+    saving: '保存中…',
+    unsavedDraft: '未保存の変更あり',
+    whiteboardAria: 'サイト導線ホワイトボード',
+    boardLinkHint: 'ドットをドラッグ、またはドットとカードを順にクリックしてリンク',
+    orphanCheckTitle: 'クリックして未接続ページへ移動',
+    orphanSummary: '孤立チェック：未接続 {count} ページ',
+    allPagesLinked: 'すべてのページに接続あり',
+    canvasZoomAria: 'キャンバス倍率',
+    zoomOutAria: 'キャンバスを縮小',
+    zoomOut: '縮小',
+    zoomReset: '100% にリセット',
+    zoomInAria: 'キャンバスを拡大',
+    zoomIn: '拡大',
+    fitViewTitle: '全体を表示範囲に合わせる',
+    fitView: '全体表示',
+    dismissNotice: '通知を閉じる',
+    menuOrderBtn: 'メニュー順序と名称',
+  },
+};
+
 const DEFAULT_CARD_WIDTH = 248;
 const DEFAULT_CARD_HEIGHT = 184;
 const CARD_DRAG_DEADZONE_PX = 6;
@@ -117,9 +310,10 @@ function isEdgeBetweenBoardCards(
 }
 
 export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
-  const bt = boardText();
+  const lang = useUiLanguage();
+  const bt = boardText(lang);
+  const ft = pickText(FLOW_BOARD_TEXT, lang);
   const text = messages.pages;
-  const isEn = uiLanguage() === 'en';
 
   const [liveState, setLiveState] = useState<{
     readonly lock?: LockSnapshotView | null;
@@ -448,12 +642,8 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
           tone: 'danger',
           message:
             mutated.reason === 'non-page-occupied'
-              ? isEn
-                ? 'Existing non-page link slot is protected; add a link slot inside the page editor first.'
-                : '该位置已配置了作品/外部链接，白板已保护不予直接覆写；请在页面编辑器新增跳转槽位。'
-              : isEn
-                ? 'No linkable block slot available on this page yet. Add a CTA/hero block inside the page editor first.'
-                : '该页面暂无可供写入的跳转槽位，请先双击进入页面添加按钮或开场板块。',
+              ? ft.nonPageSlotProtected
+              : ft.noAvailableLinkSlot,
         });
         return;
       }
@@ -476,7 +666,8 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       bt.boardSameTargetAlert,
       bt.boardSaveFailAlert,
       bt.boardLinkCreatedNote,
-      isEn,
+      ft.nonPageSlotProtected,
+      ft.noAvailableLinkSlot,
       commitPageLayout,
     ],
   );
@@ -533,18 +724,23 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       }
       setStatusNotice({
         tone: 'info',
-        message: putIn
-          ? isEn
-            ? `Added "${page.title}" to top navigation.`
-            : `已将「${page.title}」放入顶部导航。`
-          : isEn
-            ? `Removed "${page.title}" from top navigation.`
-            : `已将「${page.title}」移出顶部导航。`,
+        message: interpolate(putIn ? ft.addedToTopNav : ft.removedFromTopNav, {
+          title: page.title,
+        }),
       });
       await refreshAllContent();
       props.onSaved?.();
     },
-    [readOnly, busy, effectiveNav, props, bt.boardSaveFailAlert, isEn, refreshAllContent],
+    [
+      readOnly,
+      busy,
+      effectiveNav,
+      props,
+      bt.boardSaveFailAlert,
+      ft.addedToTopNav,
+      ft.removedFromTopNav,
+      refreshAllContent,
+    ],
   );
 
   const handleDuplicatePage = useCallback(
@@ -563,12 +759,12 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       }
       setStatusNotice({
         tone: 'info',
-        message: isEn ? `Duplicated "${page.title}".` : `已复制页面「${page.title}」。`,
+        message: interpolate(ft.duplicatedPage, { title: page.title }),
       });
       await refreshAllContent();
       props.onSaved?.();
     },
-    [readOnly, busy, props, text.duplicateFailed, isEn, refreshAllContent],
+    [readOnly, busy, props, text.duplicateFailed, ft.duplicatedPage, refreshAllContent],
   );
 
   const handleConfirmSetHome = useCallback(async () => {
@@ -584,16 +780,21 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
       let detail = `${text.setHomeFailed} (${errorKindLabels[res.errorKind] ?? res.errorKind})`;
       if (res.children !== undefined && res.children.length > 0) {
         detail = interpolate(text.setHomeBlockedChildren, {
-          titles: res.children.map((id) => pageMap.get(id) ?? id).join('、'),
+          titles: formatLocaleList(
+            res.children.map((id) => pageMap.get(id) ?? id),
+            lang,
+          ),
         });
       } else if (res.incompatible !== undefined && res.incompatible.length > 0) {
         detail = interpolate(text.setHomeBlockedBlocks, {
           details: res.incompatible
-            .map(
-              (entry) =>
-                `「${pageMap.get(entry.pageId) ?? entry.pageId}」：${entry.blocks.join('、')}`,
+            .map((entry) =>
+              interpolate(ft.incompatibleEntry, {
+                title: pageMap.get(entry.pageId) ?? entry.pageId,
+                blocks: formatLocaleList(entry.blocks, lang),
+              }),
             )
-            .join('；'),
+            .join(ft.semicolon),
         });
       }
       setStatusNotice({ tone: 'danger', message: detail });
@@ -601,13 +802,22 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     }
     setStatusNotice({
       tone: 'info',
-      message: isEn
-        ? `Set "${target.title}" as home page.`
-        : `已将「${target.title}」设为网站首页。`,
+      message: interpolate(ft.setHomeDone, { title: target.title }),
     });
     await refreshAllContent();
     props.onSaved?.();
-  }, [confirmHomeTarget, readOnly, busy, props, text, isEn, refreshAllContent]);
+  }, [
+    confirmHomeTarget,
+    readOnly,
+    busy,
+    props,
+    text,
+    lang,
+    ft.incompatibleEntry,
+    ft.semicolon,
+    ft.setHomeDone,
+    refreshAllContent,
+  ]);
 
   const handleConfirmDelete = useCallback(async () => {
     const target = confirmDeleteTarget;
@@ -627,7 +837,10 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         (res.children !== undefined && res.children.length > 0)
       ) {
         detail = interpolate(text.deleteBlockedChildren, {
-          titles: (res.children ?? []).map((id) => pageMap.get(id) ?? id).join('、'),
+          titles: formatLocaleList(
+            (res.children ?? []).map((id) => pageMap.get(id) ?? id),
+            lang,
+          ),
         });
       }
       setStatusNotice({ tone: 'danger', message: detail });
@@ -642,11 +855,21 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     });
     setStatusNotice({
       tone: 'info',
-      message: isEn ? `Deleted "${target.title}".` : `已删除页面「${target.title}」。`,
+      message: interpolate(ft.deletedPage, { title: target.title }),
     });
     await refreshAllContent();
     props.onSaved?.();
-  }, [confirmDeleteTarget, readOnly, busy, props, text, siteStorageKey, isEn, refreshAllContent]);
+  }, [
+    confirmDeleteTarget,
+    readOnly,
+    busy,
+    props,
+    text,
+    siteStorageKey,
+    lang,
+    ft.deletedPage,
+    refreshAllContent,
+  ]);
 
   const handleTidyBoard = useCallback(() => {
     clearBoardPositions(siteStorageKey);
@@ -655,9 +878,9 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
     writeBoardPositions(siteStorageKey, tidy);
     setStatusNotice({
       tone: 'info',
-      message: isEn ? 'Board cards tidied.' : '已整齐排布动线白板。',
+      message: ft.boardTidied,
     });
-  }, [siteStorageKey, navPages, innerPages, cardSizes, isEn]);
+  }, [siteStorageKey, navPages, innerPages, cardSizes, ft.boardTidied]);
 
   const handleFitViewport = useCallback(() => {
     const vp = viewportRef.current;
@@ -845,13 +1068,14 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   };
 
   // 顶部 Portal 左区：← 退出编辑 + 画布身份/页面数提示（与页面编辑器统一顶栏）
+  const pageCountLabel = interpolate(ft.pageCount, { count: boardCards.length });
   const portalLeft = (
     <div className="psb-board-top-left" data-psb="board-topbar-left">
       <a
         className="btn btn-sm btn-with-icon psb-board-exit-link"
         data-psb="board-exit-editor"
         href={routeToHash('project')}
-        title={isEn ? 'Exit editor and return to overview' : '退出编辑并返回项目概览'}
+        title={ft.exitEditorTitle}
       >
         <svg
           aria-hidden="true"
@@ -862,14 +1086,12 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         >
           <path d="M10 3 5 8l5 5" />
         </svg>
-        <span>{isEn ? 'Exit editor' : '退出编辑'}</span>
+        <span>{ft.exitEditor}</span>
       </a>
       <span className="psb-board-top-identity" data-psb="board-topbar-identity">
         {effectiveSite?.name?.trim()
-          ? `${effectiveSite.name.trim()} · ${isEn ? `${boardCards.length} pages` : `${boardCards.length} 页`}`
-          : isEn
-            ? `Flow Board · ${boardCards.length} pages`
-            : `全站动线 · ${boardCards.length} 页`}
+          ? `${effectiveSite.name.trim()} · ${pageCountLabel}`
+          : `${ft.boardFallbackTitle} · ${pageCountLabel}`}
       </span>
     </div>
   );
@@ -877,7 +1099,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
   // 顶部 Portal 中区：原型 .ed-mode-tabs 分段切换（编辑视图 | 动线白板）
   const portalCenter = (
     <div
-      aria-label={isEn ? 'Pages view mode' : '页面编排视图'}
+      aria-label={ft.viewModeAria}
       className="ed-mode-tabs"
       data-psb="board-mode-tabs"
       id="ed-mode-tabs"
@@ -908,7 +1130,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
           <rect height="11" rx="1.4" width="12" x="2" y="2.5" />
           <path d="M6 2.5v11M6 7h8" />
         </svg>
-        <span>{isEn ? 'Edit view' : '编辑视图'}</span>
+        <span>{ft.editViewTab}</span>
       </button>
       <button
         aria-selected={props.currentView !== 'tree'}
@@ -943,7 +1165,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
         data-psb="board-topbar-save-state"
         role="status"
       >
-        {busy ? (isEn ? 'Saving…' : '正在保存…') : isEn ? 'Unsaved draft' : '有待保存修改'}
+        {busy ? ft.saving : ft.unsavedDraft}
       </span>
     ) : null;
 
@@ -980,7 +1202,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
 
   return (
     <section
-      aria-label={isEn ? 'Site flow whiteboard' : '全站动线白板'}
+      aria-label={ft.whiteboardAria}
       className="ed-board-view"
       data-psb="flow-whiteboard"
       data-readonly={readOnly ? 'true' : undefined}
@@ -1009,9 +1231,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
               ? formatBoardMsg(bt.boardConnectingFrom, { title: connecting.fromTitle })
               : readOnly
                 ? bt.boardHintReadOnly
-                : isEn
-                  ? 'Drag an anchor dot or click a dot then a card to link'
-                  : '拖拽圆点或先点圆点再点卡片即可连线'}
+                : ft.boardLinkHint}
           </span>
           {connecting !== null ? (
             <button
@@ -1031,39 +1251,29 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
               className="board-orphan-summary is-warn"
               data-psb="board-orphan-summary"
               onClick={handleFocusNextOrphan}
-              title={
-                isEn ? 'Click to locate unreachable pages' : '点击定位当前没有访问入口的孤岛页面'
-              }
+              title={ft.orphanCheckTitle}
               type="button"
             >
               <span aria-hidden="true" className="board-status-dot is-orphan" />
-              <span>
-                {isEn
-                  ? `Orphan check: ${orphanCount} unreachable`
-                  : `孤岛排查：${orphanCount} 页暂无入口`}
-              </span>
+              <span>{interpolate(ft.orphanSummary, { count: orphanCount })}</span>
             </button>
           ) : (
             <span className="board-orphan-summary is-ok" data-psb="board-orphan-summary">
               <span aria-hidden="true" className="board-status-dot is-ok" />
-              <span>{isEn ? 'All pages linked' : '各页均有访问入口'}</span>
+              <span>{ft.allPagesLinked}</span>
             </span>
           )}
         </div>
 
         <div className="board-toolbar-right">
-          <div
-            aria-label={isEn ? 'Canvas zoom' : '画布缩放'}
-            className="board-zoom-group"
-            role="group"
-          >
+          <div aria-label={ft.canvasZoomAria} className="board-zoom-group" role="group">
             <button
-              aria-label={isEn ? 'Zoom out' : '缩小画布'}
+              aria-label={ft.zoomOutAria}
               className="icon-btn icon-btn-sm"
               data-psb="board-zoom-out"
               disabled={zoom <= MIN_ZOOM}
               onClick={() => setZoom((cur) => clampZoom(cur - ZOOM_STEP))}
-              title={isEn ? 'Zoom out' : '缩小'}
+              title={ft.zoomOut}
               type="button"
             >
               <svg
@@ -1080,18 +1290,18 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
               className="board-zoom-readout"
               data-psb="board-zoom-reset"
               onClick={() => setZoom(1)}
-              title={isEn ? 'Reset to 100%' : '重置为 100%'}
+              title={ft.zoomReset}
               type="button"
             >
               {Math.round(zoom * 100)}%
             </button>
             <button
-              aria-label={isEn ? 'Zoom in' : '放大画布'}
+              aria-label={ft.zoomInAria}
               className="icon-btn icon-btn-sm"
               data-psb="board-zoom-in"
               disabled={zoom >= MAX_ZOOM}
               onClick={() => setZoom((cur) => clampZoom(cur + ZOOM_STEP))}
-              title={isEn ? 'Zoom in' : '放大'}
+              title={ft.zoomIn}
               type="button"
             >
               <svg
@@ -1109,7 +1319,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
             className="btn btn-sm btn-with-icon"
             data-psb="board-fit-view"
             onClick={handleFitViewport}
-            title={isEn ? 'Fit all cards into view' : '适应视口'}
+            title={ft.fitViewTitle}
             type="button"
           >
             <svg
@@ -1121,7 +1331,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
             >
               <path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3" />
             </svg>
-            <span>{isEn ? 'Fit view' : '适应视口'}</span>
+            <span>{ft.fitView}</span>
           </button>
 
           <div aria-orientation="vertical" className="tb-sep" role="separator" />
@@ -1202,7 +1412,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
             tone={statusNotice.tone === 'danger' ? 'danger' : 'info'}
           />
           <button
-            aria-label={isEn ? 'Dismiss notice' : '关闭提示'}
+            aria-label={ft.dismissNotice}
             className="icon-btn icon-btn-sm board-alert-dismiss"
             onClick={() => setStatusNotice(null)}
             type="button"
@@ -1385,7 +1595,7 @@ export function FlowWhiteboard(props: FlowWhiteboardProps): ReactElement {
                     onClick={() => setNavDrawerOpen(true)}
                     type="button"
                   >
-                    {isEn ? 'Menu order' : '菜单顺序与名称'}
+                    {ft.menuOrderBtn}
                   </button>
                 </div>
 

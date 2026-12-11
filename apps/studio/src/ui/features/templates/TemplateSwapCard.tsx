@@ -14,7 +14,14 @@ import type { ReactElement } from 'react';
 
 import { Badge, ConfirmDialog, SurfaceCard } from '@psb/ui-kit';
 
-import { interpolate, messages } from '../../app/messages.js';
+import {
+  formatLocaleList,
+  interpolate,
+  messages,
+  uiLanguage,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import { markPreviewStale } from '../../app/preview-staleness.js';
 import type { StudioClient } from '../../data/client.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
@@ -35,6 +42,7 @@ export interface TemplateSwapCardProps {
 }
 
 export function TemplateSwapCard(props: TemplateSwapCardProps): ReactElement {
+  const uiLang = useUiLanguage();
   const { runtimeMode } = useRuntimeContext();
   const client = props.client;
   const pages = props.pages ?? EMPTY_PAGES;
@@ -177,6 +185,7 @@ export function TemplateSwapCard(props: TemplateSwapCardProps): ReactElement {
       current={current}
       selected={selected}
       lang={props.lang}
+      uiLang={uiLang}
       loadFailed={loadFailed}
       swap={swap}
       previewOpen={previewOpen}
@@ -277,6 +286,7 @@ export interface TemplateSwapCardViewProps {
   readonly current: string;
   readonly selected: string;
   readonly lang: string;
+  readonly uiLang?: Locale;
   readonly loadFailed: string | null;
   readonly swap: SwapState;
   readonly previewOpen: boolean;
@@ -303,6 +313,7 @@ export interface TemplateSwapCardViewProps {
 }
 
 export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactElement {
+  const uiLang = props.uiLang ?? uiLanguage();
   const text = messages.templates;
   if (props.presets === null) {
     return (
@@ -418,7 +429,7 @@ export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactEle
       {props.currentPreset === undefined ? null : (
         <p className="psb-hint" data-testid="template-capability">
           {interpolate(text.capability, {
-            modules: capabilityText(props.currentPreset),
+            modules: capabilityText(props.currentPreset, uiLang),
           })}
         </p>
       )}
@@ -466,6 +477,7 @@ export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactEle
             pages={props.pages}
             usage={props.usage}
             testId="template-swap-diagnostics"
+            uiLang={uiLang}
           />
         </div>
       ) : null}
@@ -523,6 +535,7 @@ export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactEle
               pages={props.pages}
               usage={props.usage}
               testId="template-copy-diagnostics"
+              uiLang={uiLang}
             />
           </div>
         ) : null}
@@ -575,6 +588,7 @@ export function TemplateSwapCardView(props: TemplateSwapCardViewProps): ReactEle
             lang={props.lang}
             pages={props.pages}
             to={props.selectedPreset}
+            uiLang={uiLang}
             usage={props.usage}
           />
         )}
@@ -591,10 +605,12 @@ export interface SwapPreviewContentProps {
   readonly pages: readonly PageSummaryView[];
   readonly failure: SwapFailureState | null;
   readonly lang: string;
+  readonly uiLang?: Locale;
 }
 
 /** 四块变更预览（纯展示，单测直接 SSR；确认框本身归 ConfirmDialog）。 */
 export function SwapPreviewContent(props: SwapPreviewContentProps): ReactElement {
+  const uiLang = props.uiLang ?? uiLanguage();
   const text = messages.templates;
   const toName = templateName(props.to, props.lang);
   const fromName =
@@ -634,7 +650,11 @@ export function SwapPreviewContent(props: SwapPreviewContentProps): ReactElement
               ))}
             </ul>
             {affectedTitles.length === 0 ? null : (
-              <p>{interpolate(text.affectedPages, { pages: affectedTitles.join('、') })}</p>
+              <p>
+                {interpolate(text.affectedPages, {
+                  pages: formatLocaleList(affectedTitles, uiLang),
+                })}
+              </p>
             )}
           </div>
         ) : null}
@@ -659,6 +679,7 @@ export function SwapPreviewContent(props: SwapPreviewContentProps): ReactElement
               pages={props.pages}
               usage={props.usage}
               testId="template-swap-diagnostics"
+              uiLang={uiLang}
             />
           </div>
         )}
@@ -722,7 +743,9 @@ export function SwapPreviewContent(props: SwapPreviewContentProps): ReactElement
             </p>
             {affectedTitles.length === 0 ? null : (
               <p className="psb-hint">
-                {interpolate(text.affectedPages, { pages: affectedTitles.join('、') })}
+                {interpolate(text.affectedPages, {
+                  pages: formatLocaleList(affectedTitles, uiLang),
+                })}
               </p>
             )}
           </>
@@ -789,7 +812,9 @@ function DiagnosticList(props: {
   readonly diagnostics: readonly AppDiagnostic[];
   readonly pages: readonly PageSummaryView[];
   readonly usage: readonly PageUsage[];
+  readonly uiLang?: Locale;
 }): ReactElement | null {
+  const uiLang = props.uiLang ?? uiLanguage();
   if (props.diagnostics.length === 0) {
     return null;
   }
@@ -803,7 +828,7 @@ function DiagnosticList(props: {
             <span className="psb-hint">
               {' '}
               {interpolate(messages.templates.affectedPages, {
-                pages: detail.affectedPageTitles.join('、'),
+                pages: formatLocaleList(detail.affectedPageTitles, uiLang),
               })}
             </span>
           )}
@@ -834,7 +859,7 @@ function paramText(value: unknown): string {
 }
 
 /** 当前模板接受的内容模块清单（slots.accepts 并集，按首现顺序）：未知类型原样。 */
-function capabilityText(preset: TemplateSummaryView): string {
+function capabilityText(preset: TemplateSummaryView, uiLang: Locale): string {
   const labels = messages.pages.modulesSection.typeLabels;
   const accepted: string[] = [];
   for (const slot of preset.slots) {
@@ -845,7 +870,7 @@ function capabilityText(preset: TemplateSummaryView): string {
       }
     }
   }
-  return accepted.join('、');
+  return formatLocaleList(accepted, uiLang);
 }
 
 /** 当前语言下的模板名：精确匹配 → 前缀匹配 → 第一条。 */

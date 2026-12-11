@@ -8,6 +8,8 @@
  * 注册，安装版与便携版通用。
  */
 
+import { DEFAULT_DESKTOP_LOCALE, getDesktopMessages, type DesktopLocale } from './i18n.js';
+
 export const BUILD_DONE_PROTOCOL = 'psb-studio';
 export const BUILD_DONE_LAUNCH_URL = `${BUILD_DONE_PROTOCOL}://build-done`;
 
@@ -24,4 +26,17 @@ export function buildToastXml(title: string, body: string): string {
     `<text>${escapeXmlText(body)}</text>` +
     '</binding></visual></toast>'
   );
+}
+
+export function buildBuildDoneToast(locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE): {
+  readonly title: string;
+  readonly body: string;
+  readonly xml: string;
+} {
+  const { buildDoneTitle: title, buildDoneBody: body } = getDesktopMessages(locale).notifications;
+  return {
+    title,
+    body,
+    xml: buildToastXml(title, body),
+  };
 }

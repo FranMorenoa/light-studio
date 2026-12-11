@@ -1,3 +1,4 @@
+import { pickText, uiLanguage, type Locale } from '../../app/messages.js';
 import type {
   AssetSummaryView,
   AssetUsageView,
@@ -6,6 +7,27 @@ import type {
   WorkSummaryView,
 } from '../../data/types.js';
 import { fileNameOf, pickLocalizedText } from '../library/library-filter.js';
+
+const UNCATEGORIZED_LABELS: Readonly<Record<Locale, string>> = {
+  'zh-CN': '未归类',
+  'zh-TW': '未歸類',
+  en: 'Uncategorized',
+  ja: '未分類',
+};
+
+const UNTITLED_WORK_LABELS: Readonly<Record<Locale, string>> = {
+  'zh-CN': '未命名作品',
+  'zh-TW': '未命名作品',
+  en: 'Untitled work',
+  ja: '無題の作品',
+};
+
+const UNASSIGNED_ORIGINAL_LABELS: Readonly<Record<Locale, string>> = {
+  'zh-CN': '未引用原图',
+  'zh-TW': '未引用原圖',
+  en: 'Unassigned original',
+  ja: '未参照の原版',
+};
 
 export type UnifiedMediaItemType = 'single' | 'series' | 'raw';
 export type UnifiedMediaKind = 'all' | UnifiedMediaItemType;
@@ -215,7 +237,8 @@ export function buildUnifiedMediaItems(params: {
   readonly pageRefCounts: Readonly<Record<string, number>>;
   readonly workMetaById: Readonly<Record<string, WorkMetaCacheEntry>>;
   readonly sourceLocale: string;
-  readonly isEn: boolean;
+  readonly lang?: Locale | undefined;
+  readonly isEn?: boolean | undefined;
 }): UnifiedMediaItem[] {
   const items: UnifiedMediaItem[] = [];
   const {
@@ -228,8 +251,8 @@ export function buildUnifiedMediaItems(params: {
     pageRefCounts,
     workMetaById,
     sourceLocale,
-    isEn,
   } = params;
+  const lang: Locale = params.lang ?? (params.isEn === true ? 'en' : uiLanguage());
 
   const workIdsSeen = new Set<string>();
   const exhibitedAssetIds = new Set<string>();
@@ -253,7 +276,7 @@ export function buildUnifiedMediaItems(params: {
     const coverAsset = effectiveCoverId !== null ? (assetById.get(effectiveCoverId) ?? null) : null;
     const cols = collectionsByWork.get(w.id) ?? [];
     const colLabel =
-      cols.length > 0 ? cols.map((c) => c.name).join(' · ') : isEn ? 'Uncategorized' : '未归类';
+      cols.length > 0 ? cols.map((c) => c.name).join(' · ') : pickText(UNCATEGORIZED_LABELS, lang);
     const title = meta?.title !== undefined && meta.title.length > 0 ? meta.title : w.title;
     const story = meta !== undefined ? pickLocalizedText(meta.text, sourceLocale) : '';
     const dimFallback =
@@ -287,7 +310,7 @@ export function buildUnifiedMediaItems(params: {
       work: w,
       asset: coverAsset,
       coverAssetId: effectiveCoverId,
-      title: title || (isEn ? 'Untitled work' : '未命名作品'),
+      title: title || pickText(UNTITLED_WORK_LABELS, lang),
       subtitleLeft: colLabel,
       subtitleRight: dateRight,
       searchText,
@@ -318,7 +341,7 @@ export function buildUnifiedMediaItems(params: {
       asset: a,
       coverAssetId: a.id,
       title: fileLabel,
-      subtitleLeft: isEn ? 'Unassigned original' : '未引用原图',
+      subtitleLeft: pickText(UNASSIGNED_ORIGINAL_LABELS, lang),
       subtitleRight: dimText,
       searchText: [a.title, fileNameOf(a.path), a.exif?.camera ?? '', locText, captionText]
         .join(' ')

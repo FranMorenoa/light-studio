@@ -1,11 +1,11 @@
 /**
- * U-：Diagnostic → DiagnosisView 的映射（P-Q07：映射落在 apps/studio）。
- * 断言 code 查表插值、target 标签、evidence 透传与缺键回退。
+ * U-：Diagnostic / ContentProblem → DiagnosisView 的四语映射（P-Q07）。
+ * 断言四语 code 查表插值、target 标签、列表分隔符、evidence 透传与缺键回退。
  */
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { setUiLanguage } from '../../../../apps/studio/src/ui/app/messages.js';
-import { toDiagnosisViews } from '../../../../apps/studio/src/ui/data/mapping.js';
+import { toDiagnosisViews, toProblemViews } from '../../../../apps/studio/src/ui/data/mapping.js';
 import type { AppDiagnostic } from '../../../../apps/studio/src/ui/data/types.js';
 
 const COVER_DIAGNOSTIC: AppDiagnostic = {
@@ -20,6 +20,7 @@ describe('toDiagnosisViews', () => {
   afterEach(() => {
     setUiLanguage('zh-CN');
   });
+
   it('按 code 查表拼 message，params 原样进占位符', () => {
     const [view] = toDiagnosisViews([COVER_DIAGNOSTIC]);
     expect(view?.message).toBe('组照封面不在成员里（封面素材 01ASSET）');
@@ -45,16 +46,28 @@ describe('toDiagnosisViews', () => {
     expect(view?.message).toContain('60');
   });
 
-  it('数组型 params 用顿号串接（M07-R05 列出全部位置）', () => {
-    const [view] = toDiagnosisViews([
-      {
-        code: 'address.duplicate',
-        severity: 'error',
-        params: { locale: 'zh-CN', slug: 'home', count: 2, ids: ['01A', '01B'] },
-        target: { kind: 'address', id: 'zh-CN:home' },
-      },
-    ]);
-    expect(view?.message).toContain('01A、01B');
+  it('数组型 params 随界面语言选用顿号或英文逗号拼接', () => {
+    const duplicateDiag: AppDiagnostic = {
+      code: 'address.duplicate',
+      severity: 'error',
+      params: { locale: 'zh-CN', slug: 'home', count: 2, ids: ['01A', '01B'] },
+      target: { kind: 'address', id: 'zh-CN:home' },
+    };
+
+    const [zhCn] = toDiagnosisViews([duplicateDiag]);
+    expect(zhCn?.message).toContain('01A、01B');
+
+    setUiLanguage('zh-TW');
+    const [zhTw] = toDiagnosisViews([duplicateDiag]);
+    expect(zhTw?.message).toContain('01A、01B');
+
+    setUiLanguage('ja');
+    const [ja] = toDiagnosisViews([duplicateDiag]);
+    expect(ja?.message).toContain('01A、01B');
+
+    setUiLanguage('en');
+    const [en] = toDiagnosisViews([duplicateDiag]);
+    expect(en?.message).toContain('01A, 01B');
   });
 
   it('缺文案的 code 回 code 本身，不编句子', () => {
@@ -83,7 +96,7 @@ describe('toDiagnosisViews', () => {
     expect('evidencePath' in (views[1] ?? {})).toBe(false);
   });
 
-  it('Stage 4 四条 block.* 诊断码映射完整，en 表无中文字符', () => {
+  it('Stage 4 四条 block.* 诊断码与目标标签在四语下完整映射，en 无非英文字符', () => {
     const diagnostics: AppDiagnostic[] = [
       {
         code: 'block.content_insufficient',
@@ -122,8 +135,38 @@ describe('toDiagnosisViews', () => {
     setUiLanguage('en');
     const enViews = toDiagnosisViews(diagnostics);
     for (const view of enViews) {
-      expect(view.message).not.toMatch(/[\u4e00-\u9fff]/u);
+      expect(view.message).not.toMatch(/[\u4e00-\u9fff\u3040-\u30ff]/u);
+      expect(view.targetLabel).not.toMatch(/[\u4e00-\u9fff\u3040-\u30ff]/u);
+      expect(view.targetLabel).toBe('Page 01P');
       expect(view.message).not.toBe(view.code);
     }
+
+    setUiLanguage('zh-TW');
+    const twViews = toDiagnosisViews(diagnostics);
+    expect(twViews[0]?.targetLabel).toBe('頁面 01P');
+    expect(twViews[3]?.message).toContain('摘要校驗不相符');
+
+    setUiLanguage('ja');
+    const jaViews = toDiagnosisViews(diagnostics);
+    expect(jaViews[0]?.targetLabel).toBe('ページ 01P');
+    expect(jaViews[3]?.message).toContain('ダイジェスト不一致');
+  });
+
+  it('toProblemViews 在四语下本地化内容文件标签与分隔符', () => {
+    const problems = [{ path: 'content/pages/about.md', expected: 'valid YAML frontmatter' }];
+    setUiLanguage('zh-CN');
+    expect(toProblemViews(problems)[0]?.targetLabel).toBe('内容文件');
+
+    setUiLanguage('zh-TW');
+    expect(toProblemViews(problems)[0]?.targetLabel).toBe('內容檔案');
+
+    setUiLanguage('en');
+    expect(toProblemViews(problems)[0]?.targetLabel).toBe('Content file');
+    expect(toProblemViews(problems)[0]?.message).toBe(
+      'content/pages/about.md: valid YAML frontmatter',
+    );
+
+    setUiLanguage('ja');
+    expect(toProblemViews(problems)[0]?.targetLabel).toBe('コンテンツファイル');
   });
 });

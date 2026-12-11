@@ -1,5 +1,4 @@
-import { SOURCE_LOCALE, t } from '@psb/i18n';
-import type { Locale } from '@psb/i18n';
+import { resolveLocale, t } from '@psb/i18n';
 import type { ComposedPage, RenderedPage } from '@psb/core-schema';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
@@ -17,12 +16,8 @@ import type { RenderContext } from './render-context.js';
  * 只给 `noindex` 与一条可读的说明。文案只用 i18n 预置键，渲染器不拼句子。
  */
 
-function messageLocale(locale: string): Locale {
-  return locale === 'en' ? 'en' : SOURCE_LOCALE;
-}
-
 function message(key: string, ctx: RenderContext, params?: Record<string, string>): string {
-  return t(key, params, messageLocale(ctx.locale));
+  return t(key, params, resolveLocale(ctx.locale));
 }
 
 function shell(input: {

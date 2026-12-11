@@ -8,7 +8,7 @@
 import type { PointerEvent as ReactPointerEvent, ReactElement } from 'react';
 import { Menu } from '@psb/ui-kit';
 
-import { interpolate, messages, uiLanguage } from '../../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { pageEditorHash } from '../../app/router.js';
 import type { PageSummaryView } from '../../data/types.js';
 import { canOfferDeletePage, canOfferSetHome } from '../../routes/pages-page-model.js';
@@ -18,6 +18,40 @@ import type {
   PageOutgoingLink,
 } from '../../routes/pages-page-model.js';
 import { boardText, formatBoardMsg } from '../page-editor/board-messages.js';
+
+interface BoardCardLocaleCopy {
+  readonly flowSummary: string;
+  readonly linkToPage: string;
+  readonly linkFromAria: string;
+  readonly dragOrClickToLink: string;
+}
+
+const BOARD_CARD_TEXT: Readonly<Record<Locale, BoardCardLocaleCopy>> = {
+  'zh-CN': {
+    flowSummary: '进 {incoming} · 出 {outgoing}',
+    linkToPage: '连向其他页面',
+    linkFromAria: '从「{title}」连出跳转',
+    dragOrClickToLink: '拖拽或点击连向目标页',
+  },
+  'zh-TW': {
+    flowSummary: '進 {incoming} · 出 {outgoing}',
+    linkToPage: '連向其他頁面',
+    linkFromAria: '從「{title}」連出跳轉',
+    dragOrClickToLink: '拖曳或點擊連向目標頁',
+  },
+  en: {
+    flowSummary: 'In {incoming} · Out {outgoing}',
+    linkToPage: 'Link to page',
+    linkFromAria: 'Link {title} to a page',
+    dragOrClickToLink: 'Drag or click a card to link',
+  },
+  ja: {
+    flowSummary: '入 {incoming} · 出 {outgoing}',
+    linkToPage: '他のページへリンク',
+    linkFromAria: '「{title}」から別ページへリンク',
+    dragOrClickToLink: 'ドラッグまたはクリックしてリンク先を選択',
+  },
+};
 
 export interface BoardCardProps {
   readonly page: PageSummaryView;
@@ -80,9 +114,10 @@ export function BoardCard({
   onRequestSetHome,
   onRequestDelete,
 }: BoardCardProps): ReactElement {
-  const bt = boardText();
+  const lang = useUiLanguage();
+  const bt = boardText(lang);
+  const ct = pickText(BOARD_CARD_TEXT, lang);
   const text = messages.pages;
-  const isEn = uiLanguage() === 'en';
   const canDuplicate = page.kind !== 'home' && page.kind !== 'detail-preset';
   const canToggleNav = page.kind !== 'home' && page.kind !== 'detail-preset';
   const canSetHome = canOfferSetHome(page, allPages);
@@ -96,9 +131,10 @@ export function BoardCard({
       : inNav
         ? text.inNavigation
         : bt.sectionInnerPages;
-  const flowSummary = isEn
-    ? `In ${incomingCount} · Out ${outgoing.length}`
-    : `进 ${incomingCount} · 出 ${outgoing.length}`;
+  const flowSummary = interpolate(ct.flowSummary, {
+    incoming: incomingCount,
+    outgoing: outgoing.length,
+  });
 
   return (
     <article
@@ -320,13 +356,13 @@ export function BoardCard({
 
         {readOnly || page.withdrawn ? null : (
           <div className="board-add-dot-row">
-            <span className="board-add-dot-label">{isEn ? 'Link to page' : '连向其他页面'}</span>
+            <span className="board-add-dot-label">{ct.linkToPage}</span>
             <button
-              aria-label={isEn ? `Link ${page.title} to a page` : `从「${page.title}」连出跳转`}
+              aria-label={interpolate(ct.linkFromAria, { title: page.title })}
               className={`anchor-dot is-add${activeSlotKey === `add:${page.id}` ? ' is-active' : ''}`}
               data-psb="board-anchor-dot-add"
               onPointerDown={(event) => onStartDot(event, `add:${page.id}`)}
-              title={isEn ? 'Drag or click a card to link' : '拖拽或点击连向目标页'}
+              title={ct.dragOrClickToLink}
               type="button"
             />
           </div>

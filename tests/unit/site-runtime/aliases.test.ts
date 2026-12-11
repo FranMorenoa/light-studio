@@ -110,4 +110,48 @@ describe('renderWithdrawn / §9 撤下页', () => {
     expect(html).not.toContain('http-equiv="refresh"');
     expect(html).not.toContain('<script');
   });
+
+  it.each([
+    {
+      locale: 'zh-TW',
+      expectedHtmlLang: '<html lang="zh-TW"',
+      movedMarker: '已移至新網址',
+      withdrawnMarker: '已下架',
+    },
+    {
+      locale: 'ja',
+      expectedHtmlLang: '<html lang="ja"',
+      movedMarker: '新しい URL に移動しました',
+      withdrawnMarker: '公開終了になりました',
+    },
+    {
+      locale: 'en-US',
+      expectedHtmlLang: '<html lang="en-US"',
+      movedMarker: 'has moved',
+      withdrawnMarker: 'has been withdrawn',
+    },
+  ])(
+    '按 BCP-47 协商输出 $locale 的旧地址页与撤下页文案',
+    async ({ locale, expectedHtmlLang, movedMarker, withdrawnMarker }) => {
+      const moved = await renderMovedAlias({
+        page: movedPage(),
+        ctx: renderContext({ locale }),
+      });
+      expect(moved.ok).toBe(true);
+      if (moved.ok) {
+        expect(moved.value.html).toContain(expectedHtmlLang);
+        expect(moved.value.html).toContain(movedMarker);
+      }
+
+      const withdrawn = await renderWithdrawn({
+        page: withdrawnPage(),
+        ctx: renderContext({ locale }),
+      });
+      expect(withdrawn.ok).toBe(true);
+      if (withdrawn.ok) {
+        expect(withdrawn.value.html).toContain(expectedHtmlLang);
+        expect(withdrawn.value.html).toContain(withdrawnMarker);
+      }
+    },
+  );
 });

@@ -38,6 +38,7 @@ import {
   type ExpectedBlob,
   type InitialCommitResult,
 } from '@psb/git-service';
+import { resolveLocale, type Locale } from '@psb/i18n';
 import { readImageMeta, sha256File } from '@psb/media';
 import {
   LOCK_FILE_NAME,
@@ -1119,16 +1120,24 @@ function buildProject(
  * "Home"：角色名不是替用户决定的公开内容，空骨架里没有任何伪造文案（照片、
  * 作者介绍、「敬请期待」一概不写）。`intro` 对每个声明语言都是空串。
  */
+const DEFAULT_HOME_TITLES: Readonly<Record<Locale, string>> = {
+  'zh-CN': '首页',
+  'zh-TW': '首頁',
+  en: 'Home',
+  ja: 'ホーム',
+};
+
 function buildHomePage(init: InitArgs, locales: readonly string[], homeId: string): PageV2 {
   const intro: PageV2['intro'] = {};
   for (const locale of locales) {
     intro[locale] = '';
   }
+  const titleLocale = resolveLocale(init.sourceLocale, 'en');
   return {
     id: homeId,
     kind: 'home',
     parentId: null,
-    title: init.sourceLocale.toLowerCase().startsWith('zh') ? '首页' : 'Home',
+    title: DEFAULT_HOME_TITLES[titleLocale],
     intro,
     inNavigation: false,
     order: 0,

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactElement } from 'react';
 
-import { interpolate, messages } from '../../app/messages.js';
+import {
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../../app/messages.js';
 import { workEditorHash } from '../../app/router.js';
 import type {
   AssetDetailPayload,
@@ -81,15 +88,293 @@ const EXIF_LABEL_KEYS: Readonly<
   iso: 'iso',
 };
 
+interface InspectorText {
+  readonly exifDetailsSummary: string;
+  readonly sourceFile: string;
+  readonly resolution: string;
+  readonly format: string;
+  readonly aspect: string;
+  readonly unknownDim: string;
+  readonly aspectLand: string;
+  readonly aspectPort: string;
+  readonly aspectSquare: string;
+  readonly viewLargePhoto: string;
+  readonly unexhibitedRawPill: string;
+  readonly exhibitAsSingle: string;
+  readonly rawFooterNote: string;
+  readonly saveFailed: string;
+  readonly unsavedEdits: string;
+  readonly autoSaved: string;
+  readonly swapPhoto: string;
+  readonly seriesStripAria: string;
+  readonly seriesMemberCardTitle: string;
+  readonly noSceneNote: string;
+  readonly editThisPhoto: string;
+  readonly seriesPill: string;
+  readonly singleWorkPill: string;
+  readonly editSeriesAndPhotos: string;
+  readonly seriesTitleLabel: string;
+  readonly titleLabel: string;
+  readonly seriesStoryLabel: string;
+  readonly descriptionLabel: string;
+  readonly seriesStoryPlaceholder: string;
+  readonly singleStoryPlaceholder: string;
+  readonly customFieldsLabel: string;
+  readonly addFieldBtn: string;
+  readonly customFieldsHint: string;
+  readonly fieldLabelPlaceholder: string;
+  readonly fieldValuePlaceholder: string;
+  readonly removeFieldBtn: string;
+  readonly collectionsMultiLabel: string;
+  readonly noCollectionsYet: string;
+  readonly hideFromSiteTitle: string;
+  readonly hideSeriesDesc: string;
+  readonly hideSingleDesc: string;
+  readonly undoEdits: string;
+  readonly saveBtn: string;
+  readonly detailEditorLink: string;
+  readonly usedInPages: string;
+  readonly moreActions: string;
+  readonly membersLabel: string;
+  readonly membersCount: string;
+  readonly coverLabel: string;
+  readonly dissolveSeries: string;
+  readonly demoteToRaw: string;
+  readonly noSelectionEmpty: string;
+}
+
+const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
+  'zh-CN': {
+    exifDetailsSummary: '文件与相机参数（EXIF）',
+    sourceFile: '对应原图',
+    resolution: '分辨率',
+    format: '格式',
+    aspect: '画幅',
+    unknownDim: '未知',
+    aspectLand: '横图',
+    aspectPort: '竖图',
+    aspectSquare: '方图',
+    viewLargePhoto: '查看大图',
+    unexhibitedRawPill: '未展出原图',
+    exhibitAsSingle: '作为单图展出',
+    rawFooterNote: '原始照片文件保留在项目目录内，这里支持一键转为单图或打包进组照展出。',
+    saveFailed: '保存失败',
+    unsavedEdits: '待保存改动',
+    autoSaved: '已自动保存',
+    swapPhoto: '更换照片',
+    seriesStripAria: '组内照片预览',
+    seriesMemberCardTitle: '第 {index}/{total} 张 · {name}',
+    noSceneNote: '暂无组内单张附注，点下方「编辑此张」可补充说明或调整顺序',
+    editThisPhoto: '编辑此张 →',
+    seriesPill: '组照 · {count} 张',
+    singleWorkPill: '单图作品',
+    editSeriesAndPhotos: '编辑组照与单张内容',
+    seriesTitleLabel: '组照标题',
+    titleLabel: '标题',
+    seriesStoryLabel: '整组简介',
+    descriptionLabel: '说明',
+    seriesStoryPlaceholder: '写一段这组照片的故事…',
+    singleStoryPlaceholder: '写一句拍摄时的故事或记忆…',
+    customFieldsLabel: '自定义文字栏',
+    addFieldBtn: '新增一栏',
+    customFieldsHint: '可补充拍摄年份、器材或地点',
+    fieldLabelPlaceholder: '栏名',
+    fieldValuePlaceholder: '内容',
+    removeFieldBtn: '删除此栏',
+    collectionsMultiLabel: '所属合集（可多选）',
+    noCollectionsYet: '尚未创建合集，可在「合集管理」新建。',
+    hideFromSiteTitle: '暂不公开',
+    hideSeriesDesc: '开启后在展示站中暂时隐藏整组',
+    hideSingleDesc: '开启后在展示站中暂时隐藏',
+    undoEdits: '撤销修改',
+    saveBtn: '保存',
+    detailEditorLink: '精编详情 →',
+    usedInPages: '被页面引用',
+    moreActions: '更多操作',
+    membersLabel: '成员数',
+    membersCount: '{count} 张',
+    coverLabel: '当前封面',
+    dissolveSeries: '解散组照…',
+    demoteToRaw: '退回为未展出原图',
+    noSelectionEmpty: '当前筛选下暂无选中内容',
+  },
+  'zh-TW': {
+    exifDetailsSummary: '檔案與相機參數（EXIF）',
+    sourceFile: '對應原圖',
+    resolution: '解析度',
+    format: '格式',
+    aspect: '畫幅',
+    unknownDim: '未知',
+    aspectLand: '橫圖',
+    aspectPort: '直圖',
+    aspectSquare: '方圖',
+    viewLargePhoto: '檢視大圖',
+    unexhibitedRawPill: '未展出原圖',
+    exhibitAsSingle: '作為單圖展出',
+    rawFooterNote: '原始照片檔案保留在專案目錄內，這裡支援一鍵轉為單圖或打包進組照展出。',
+    saveFailed: '儲存失敗',
+    unsavedEdits: '待儲存改動',
+    autoSaved: '已自動儲存',
+    swapPhoto: '更換照片',
+    seriesStripAria: '組內照片預覽',
+    seriesMemberCardTitle: '第 {index}/{total} 張 · {name}',
+    noSceneNote: '暫無組內單張附註，點下方「編輯此張」可補充說明或調整順序',
+    editThisPhoto: '編輯此張 →',
+    seriesPill: '組照 · {count} 張',
+    singleWorkPill: '單圖作品',
+    editSeriesAndPhotos: '編輯組照與單張內容',
+    seriesTitleLabel: '組照標題',
+    titleLabel: '標題',
+    seriesStoryLabel: '整組簡介',
+    descriptionLabel: '說明',
+    seriesStoryPlaceholder: '寫一段這組照片的故事…',
+    singleStoryPlaceholder: '寫一句拍攝時的故事或記憶…',
+    customFieldsLabel: '自訂文字欄',
+    addFieldBtn: '新增一欄',
+    customFieldsHint: '可補充拍攝年份、器材或地點',
+    fieldLabelPlaceholder: '欄名',
+    fieldValuePlaceholder: '內容',
+    removeFieldBtn: '刪除此欄',
+    collectionsMultiLabel: '所屬合集（可多選）',
+    noCollectionsYet: '尚未建立合集，可在「合集管理」新建。',
+    hideFromSiteTitle: '暫不公開',
+    hideSeriesDesc: '開啟後在展示站中暫時隱藏整組',
+    hideSingleDesc: '開啟後在展示站中暫時隱藏',
+    undoEdits: '復原修改',
+    saveBtn: '儲存',
+    detailEditorLink: '精編詳情 →',
+    usedInPages: '被頁面引用',
+    moreActions: '更多操作',
+    membersLabel: '成員數',
+    membersCount: '{count} 張',
+    coverLabel: '目前封面',
+    dissolveSeries: '解散組照…',
+    demoteToRaw: '退回為未展出原圖',
+    noSelectionEmpty: '目前篩選下暫無選取內容',
+  },
+  en: {
+    exifDetailsSummary: 'File & camera info (EXIF)',
+    sourceFile: 'Source file',
+    resolution: 'Resolution',
+    format: 'Format',
+    aspect: 'Aspect',
+    unknownDim: 'Unknown',
+    aspectLand: 'Landscape',
+    aspectPort: 'Portrait',
+    aspectSquare: 'Square',
+    viewLargePhoto: 'View large photo',
+    unexhibitedRawPill: 'Unexhibited raw',
+    exhibitAsSingle: 'Exhibit as single work',
+    rawFooterNote:
+      'Original files remain safely in your project folder; this view manages exhibitions without deleting source images.',
+    saveFailed: 'Save failed',
+    unsavedEdits: 'Unsaved edits',
+    autoSaved: 'Saved',
+    swapPhoto: 'Swap photo',
+    seriesStripAria: 'Series photos',
+    seriesMemberCardTitle: 'Photo {index}/{total} · {name}',
+    noSceneNote: 'No scene note yet. Click "Edit this photo" to write a caption or reorder.',
+    editThisPhoto: 'Edit this photo →',
+    seriesPill: 'Series · {count}',
+    singleWorkPill: 'Single work',
+    editSeriesAndPhotos: 'Edit series & photos',
+    seriesTitleLabel: 'Series title',
+    titleLabel: 'Title',
+    seriesStoryLabel: 'Series story',
+    descriptionLabel: 'Description',
+    seriesStoryPlaceholder: 'Write the story behind this series…',
+    singleStoryPlaceholder: 'Write a note or story for this photo…',
+    customFieldsLabel: 'Custom fields',
+    addFieldBtn: 'Add field',
+    customFieldsHint: 'Optional shooting year, gear or location',
+    fieldLabelPlaceholder: 'Label',
+    fieldValuePlaceholder: 'Value',
+    removeFieldBtn: 'Remove field',
+    collectionsMultiLabel: 'Collections (multi-select)',
+    noCollectionsYet: 'No collections yet.',
+    hideFromSiteTitle: 'Hide from site',
+    hideSeriesDesc: 'Temporarily hide this series on published site',
+    hideSingleDesc: 'Temporarily hide this work on published site',
+    undoEdits: 'Undo',
+    saveBtn: 'Save',
+    detailEditorLink: 'Detail editor →',
+    usedInPages: 'Used in pages',
+    moreActions: 'More actions',
+    membersLabel: 'Members',
+    membersCount: '{count} photos',
+    coverLabel: 'Cover',
+    dissolveSeries: 'Dissolve series…',
+    demoteToRaw: 'Demote to raw photo',
+    noSelectionEmpty: 'No matching item selected',
+  },
+  ja: {
+    exifDetailsSummary: 'ファイルとカメラ情報（EXIF）',
+    sourceFile: '元ファイル',
+    resolution: '解像度',
+    format: '形式',
+    aspect: '比率',
+    unknownDim: '不明',
+    aspectLand: '横長',
+    aspectPort: '縦長',
+    aspectSquare: 'スクエア',
+    viewLargePhoto: '拡大表示',
+    unexhibitedRawPill: '未展示原版',
+    exhibitAsSingle: '単写真として展示',
+    rawFooterNote:
+      '元の写真ファイルはプロジェクトフォルダー内に保持され、ここでワンクリックで単写真化や組写真への追加が行えます。',
+    saveFailed: '保存に失敗しました',
+    unsavedEdits: '未保存の変更',
+    autoSaved: '自動保存済み',
+    swapPhoto: '写真を差し替え',
+    seriesStripAria: '組写真プレビュー',
+    seriesMemberCardTitle: '{index}/{total} 枚目 · {name}',
+    noSceneNote:
+      'この写真のメモはまだありません。下の「この写真を編集」から説明の追加や並び替えができます',
+    editThisPhoto: 'この写真を編集 →',
+    seriesPill: '組写真 · {count} 枚',
+    singleWorkPill: '単写真作品',
+    editSeriesAndPhotos: '組写真と各写真を編集',
+    seriesTitleLabel: '組写真タイトル',
+    titleLabel: 'タイトル',
+    seriesStoryLabel: '組写真の概要',
+    descriptionLabel: '説明',
+    seriesStoryPlaceholder: 'この組写真のストーリーを入力…',
+    singleStoryPlaceholder: '撮影時のストーリーやメモを入力…',
+    customFieldsLabel: 'カスタム項目',
+    addFieldBtn: '項目を追加',
+    customFieldsHint: '撮影年、機材、撮影地などを追記できます',
+    fieldLabelPlaceholder: '項目名',
+    fieldValuePlaceholder: '内容',
+    removeFieldBtn: 'この項目を削除',
+    collectionsMultiLabel: '所属コレクション（複数選択可）',
+    noCollectionsYet: 'コレクションがまだありません。「コレクション管理」から作成できます。',
+    hideFromSiteTitle: '非公開にする',
+    hideSeriesDesc: 'オンにすると公開サイトでこの組写真を一時非表示にします',
+    hideSingleDesc: 'オンにすると公開サイトでこの作品を一時非表示にします',
+    undoEdits: '変更を元に戻す',
+    saveBtn: '保存',
+    detailEditorLink: '詳細編集 →',
+    usedInPages: '参照されているページ',
+    moreActions: 'その他の操作',
+    membersLabel: 'メンバー数',
+    membersCount: '{count} 枚',
+    coverLabel: '現在のカバー',
+    dissolveSeries: '組写真を解散…',
+    demoteToRaw: '未展示原版に戻す',
+    noSelectionEmpty: '現在の絞り込みでは選択項目がありません',
+  },
+};
+
 function renderExifDetails(
   asset: AssetSummaryView | null,
   detail: AssetDetailPayload | null,
-  isEn: boolean,
+  lang: Locale,
 ): ReactElement | null {
   if (asset === null && detail === null) {
     return null;
   }
-  const copy = u3Copy();
+  const copy = u3Copy(lang);
+  const text = pickText(INSPECTOR_TEXT, lang);
   const exif = asset?.exif ?? detail?.exif ?? null;
   const rows = buildExifRows(exif, copy.media.techNoExif);
   const exifLabels: Readonly<Record<ExifDisplayFieldKey, string>> = {
@@ -111,11 +396,11 @@ function renderExifDetails(
 
   return (
     <details className="insp-details" data-psb="mi-exif-details">
-      <summary>{isEn ? 'File & camera info (EXIF)' : '文件与相机参数（EXIF）'}</summary>
+      <summary>{text.exifDetailsSummary}</summary>
       <div className="insp-details-body">
         {filePath.length > 0 ? (
           <div className="meta-row">
-            <span className="meta-k">{isEn ? 'Source file' : '对应原图'}</span>
+            <span className="meta-k">{text.sourceFile}</span>
             <span className="meta-v" title={filePath}>
               {fileNameOf(filePath)}
             </span>
@@ -123,13 +408,13 @@ function renderExifDetails(
         ) : null}
         {width > 0 && height > 0 ? (
           <div className="meta-row">
-            <span className="meta-k">{isEn ? 'Resolution' : '分辨率'}</span>
+            <span className="meta-k">{text.resolution}</span>
             <span className="meta-v num">{`${width}×${height}`}</span>
           </div>
         ) : null}
         {mime.length > 0 ? (
           <div className="meta-row">
-            <span className="meta-k">{isEn ? 'Format' : '格式'}</span>
+            <span className="meta-k">{text.format}</span>
             <span className="meta-v num">{mime}</span>
           </div>
         ) : null}
@@ -210,8 +495,9 @@ function RawAssetInspector(props: {
     captionText: string,
   ) => Promise<boolean>;
 }): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const text = pickText(INSPECTOR_TEXT, lang);
   const { asset } = props;
   const initialLocation = pickLocalizedText(
     props.assetDetail?.locationName ?? asset.locationName,
@@ -229,23 +515,13 @@ function RawAssetInspector(props: {
   const effectiveCaption = captionDraft ?? initialCaption;
   const fileLabel = asset.title || fileNameOf(asset.path);
   const dimText =
-    asset.width > 0 && asset.height > 0
-      ? `${asset.width}×${asset.height}`
-      : isEn
-        ? 'Unknown'
-        : '未知';
+    asset.width > 0 && asset.height > 0 ? `${asset.width}×${asset.height}` : text.unknownDim;
   const aspectLabel =
     props.item.aspect === 'land'
-      ? isEn
-        ? 'Landscape'
-        : '横图'
+      ? text.aspectLand
       : props.item.aspect === 'port'
-        ? isEn
-          ? 'Portrait'
-          : '竖图'
-        : isEn
-          ? 'Square'
-          : '方图';
+        ? text.aspectPort
+        : text.aspectSquare;
 
   const handleMetaSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -269,11 +545,11 @@ function RawAssetInspector(props: {
           <MediaThumbImage alt={fileLabel} assetId={asset.id} iconSize={26} width={960} />
           <div className="stage-corner-bar" style={{ top: '8px', right: '8px' }}>
             <button
-              aria-label={isEn ? 'View large photo' : '查看大图'}
+              aria-label={text.viewLargePhoto}
               className="icon-btn icon-btn-sm"
               data-psb="media-open-lightbox"
               onClick={() => props.onOpenLightbox([asset], 0)}
-              title={isEn ? 'View large photo' : '查看大图'}
+              title={text.viewLargePhoto}
               type="button"
             >
               <IconFullscreen size={14} />
@@ -294,7 +570,7 @@ function RawAssetInspector(props: {
         </div>
 
         <div className="mi-head-row">
-          <span className="mi-kind-pill">{isEn ? 'Unexhibited raw' : '未展出原图'}</span>
+          <span className="mi-kind-pill">{text.unexhibitedRawPill}</span>
           <strong
             style={{
               fontSize: '14px',
@@ -319,21 +595,21 @@ function RawAssetInspector(props: {
           type="button"
         >
           <IconCamera size={14} />
-          <span>{isEn ? 'Exhibit as single work' : '作为单图展出'}</span>
+          <span>{text.exhibitAsSingle}</span>
         </button>
       </div>
 
       <div className="insp-group">
         <div className="meta-row">
-          <span className="meta-k">{isEn ? 'Resolution' : '分辨率'}</span>
+          <span className="meta-k">{text.resolution}</span>
           <span className="meta-v num">{dimText}</span>
         </div>
         <div className="meta-row">
-          <span className="meta-k">{isEn ? 'Aspect' : '画幅'}</span>
+          <span className="meta-k">{text.aspect}</span>
           <span className="meta-v">{aspectLabel}</span>
         </div>
         <div className="meta-row" style={{ borderBottom: 0 }}>
-          <span className="meta-k">{isEn ? 'Format' : '格式'}</span>
+          <span className="meta-k">{text.format}</span>
           <span className="meta-v num">{asset.mime}</span>
         </div>
       </div>
@@ -375,14 +651,10 @@ function RawAssetInspector(props: {
         </button>
       </form>
 
-      {renderExifDetails(asset, props.assetDetail, isEn)}
+      {renderExifDetails(asset, props.assetDetail, lang)}
 
       <div className="mi-footer-actions">
-        <div className="mi-note-sub">
-          {isEn
-            ? 'Original files remain safely in your project folder; this view manages exhibitions without deleting source images.'
-            : '原始照片文件保留在项目目录内，这里支持一键转为单图或打包进组照展出。'}
-        </div>
+        <div className="mi-note-sub">{text.rawFooterNote}</div>
       </div>
     </aside>
   );
@@ -418,8 +690,9 @@ function WorkQuickInspector(props: {
     workTitle: string,
   ) => void;
 }): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const copy = u3Copy(lang);
+  const text = pickText(INSPECTOR_TEXT, lang);
   const work = props.item.work!;
   const isSeries = props.item.itemType === 'series';
 
@@ -562,16 +835,10 @@ function WorkQuickInspector(props: {
   const statusLabel = saving
     ? copy.common.saving
     : savedNotice === 'error'
-      ? isEn
-        ? 'Save failed'
-        : '保存失败'
+      ? text.saveFailed
       : dirty
-        ? isEn
-          ? 'Unsaved edits'
-          : '待保存改动'
-        : isEn
-          ? 'Saved'
-          : '已自动保存';
+        ? text.unsavedEdits
+        : text.autoSaved;
 
   return (
     <aside className="media-inspector" data-psb="media-inspector">
@@ -586,12 +853,12 @@ function WorkQuickInspector(props: {
           <div className="stage-corner-bar" style={{ top: '8px', right: '8px' }}>
             {!isSeries ? (
               <button
-                aria-label={isEn ? 'Swap photo' : '更换照片'}
+                aria-label={text.swapPhoto}
                 className="icon-btn icon-btn-sm"
                 data-psb="mi-swap-photo-btn"
                 disabled={props.readOnly || props.busyAction}
                 onClick={() => props.onOpenSwapPhoto(work.id, singleAssetId)}
-                title={isEn ? 'Swap photo' : '更换照片'}
+                title={text.swapPhoto}
                 type="button"
               >
                 <IconSwapPhoto size={14} />
@@ -599,11 +866,11 @@ function WorkQuickInspector(props: {
             ) : null}
             {previewAsset !== null ? (
               <button
-                aria-label={isEn ? 'View large photo' : '查看大图'}
+                aria-label={text.viewLargePhoto}
                 className="icon-btn icon-btn-sm"
                 data-psb="media-open-lightbox"
                 onClick={openCurrentLightbox}
-                title={isEn ? 'View large photo' : '查看大图'}
+                title={text.viewLargePhoto}
                 type="button"
               >
                 <IconFullscreen size={14} />
@@ -626,7 +893,7 @@ function WorkQuickInspector(props: {
 
         {isSeries && memberIds.length > 0 ? (
           <>
-            <div className="mi-series-strip" aria-label={isEn ? 'Series photos' : '组内照片预览'}>
+            <div className="mi-series-strip" aria-label={text.seriesStripAria}>
               {memberIds.slice(0, 8).map((mid) => {
                 const ma = props.assetById.get(mid);
                 const mName = ma ? ma.title || fileNameOf(ma.path) : mid;
@@ -646,16 +913,14 @@ function WorkQuickInspector(props: {
             </div>
             <div className="mi-mem-card">
               <div className="mi-mem-card-title">
-                {`第 ${String(activeSeriesIndex + 1).padStart(2, '0')}/${String(memberIds.length).padStart(2, '0')} 张 · ${
-                  previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : ''
-                }`}
+                {interpolate(text.seriesMemberCardTitle, {
+                  index: String(activeSeriesIndex + 1).padStart(2, '0'),
+                  total: String(memberIds.length).padStart(2, '0'),
+                  name: previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : '',
+                })}
               </div>
               <div className={`mi-mem-card-note${memberNote.trim().length > 0 ? '' : ' is-empty'}`}>
-                {memberNote.trim().length > 0
-                  ? memberNote
-                  : isEn
-                    ? 'No scene note yet. Click "Edit this photo" to write a caption or reorder.'
-                    : '暂无组内单张附注，点下方「编辑此张」可补充说明或调整顺序'}
+                {memberNote.trim().length > 0 ? memberNote : text.noSceneNote}
               </div>
               <div className="mi-mem-card-foot">
                 <button
@@ -663,7 +928,7 @@ function WorkQuickInspector(props: {
                   onClick={() => props.onOpenWorkEditor(work.id)}
                   type="button"
                 >
-                  {isEn ? 'Edit this photo →' : '编辑此张 →'}
+                  {text.editThisPhoto}
                 </button>
               </div>
             </div>
@@ -673,12 +938,8 @@ function WorkQuickInspector(props: {
         <div className="mi-head-row">
           <span className="mi-kind-pill" data-tone="gold">
             {isSeries
-              ? isEn
-                ? `Series · ${props.item.seriesCount}`
-                : `组照 · ${props.item.seriesCount} 张`
-              : isEn
-                ? 'Single work'
-                : '单图作品'}
+              ? interpolate(text.seriesPill, { count: props.item.seriesCount })
+              : text.singleWorkPill}
           </span>
           {dimText.length > 0 ? <span className="mi-note-sub num">{dimText}</span> : null}
         </div>
@@ -692,7 +953,7 @@ function WorkQuickInspector(props: {
             type="button"
           >
             <IconSeriesStack size={14} />
-            <span>{isEn ? 'Edit series & photos' : '编辑组照与单张内容'}</span>
+            <span>{text.editSeriesAndPhotos}</span>
           </button>
         ) : null}
       </div>
@@ -701,7 +962,7 @@ function WorkQuickInspector(props: {
         <div className="insp-row">
           <div className="insp-label-bar">
             <label className="insp-label" htmlFor="mi-work-title">
-              {isSeries ? (isEn ? 'Series title' : '组照标题') : isEn ? 'Title' : '标题'}
+              {isSeries ? text.seriesTitleLabel : text.titleLabel}
             </label>
             <span
               className="insp-count num"
@@ -727,7 +988,7 @@ function WorkQuickInspector(props: {
 
         <div className="insp-row">
           <label className="insp-label" htmlFor="mi-work-story">
-            {isSeries ? (isEn ? 'Series story' : '整组简介') : isEn ? 'Description' : '说明'}
+            {isSeries ? text.seriesStoryLabel : text.descriptionLabel}
           </label>
           <textarea
             className="field-textarea"
@@ -738,15 +999,7 @@ function WorkQuickInspector(props: {
               setStoryDraft(event.target.value);
               setSavedNotice('idle');
             }}
-            placeholder={
-              isSeries
-                ? isEn
-                  ? 'Write the story behind this series…'
-                  : '写一段这组照片的故事…'
-                : isEn
-                  ? 'Write a note or story for this photo…'
-                  : '写一句拍摄时的故事或记忆…'
-            }
+            placeholder={isSeries ? text.seriesStoryPlaceholder : text.singleStoryPlaceholder}
             rows={3}
             value={effectiveStory}
           />
@@ -755,7 +1008,7 @@ function WorkQuickInspector(props: {
         {!isSeries ? (
           <div className="insp-row insp-row-cf">
             <div className="insp-label-bar">
-              <span className="insp-label">{isEn ? 'Custom fields' : '自定义文字栏'}</span>
+              <span className="insp-label">{text.customFieldsLabel}</span>
               <button
                 className="btn btn-sm"
                 data-psb="mi-cf-add-btn"
@@ -770,19 +1023,17 @@ function WorkQuickInspector(props: {
                 type="button"
               >
                 <IconPlus size={12} />
-                <span>{isEn ? 'Add field' : '新增一栏'}</span>
+                <span>{text.addFieldBtn}</span>
               </button>
             </div>
             {effectiveCustomFields.length === 0 ? (
-              <div className="mi-note-sub">
-                {isEn ? 'Optional shooting year, gear or location' : '可补充拍摄年份、器材或地点'}
-              </div>
+              <div className="mi-note-sub">{text.customFieldsHint}</div>
             ) : (
               <div className="mi-cf-rows">
                 {effectiveCustomFields.map((cf, idx) => (
                   <div className="custom-field-row" key={cf.key || idx}>
                     <input
-                      aria-label={isEn ? 'Label' : '栏名'}
+                      aria-label={text.fieldLabelPlaceholder}
                       className="field-input"
                       disabled={props.readOnly}
                       onChange={(event) => {
@@ -791,12 +1042,12 @@ function WorkQuickInspector(props: {
                         );
                         setCustomFieldsDraft(updated);
                       }}
-                      placeholder={isEn ? 'Label' : '栏名'}
+                      placeholder={text.fieldLabelPlaceholder}
                       type="text"
                       value={cf.label}
                     />
                     <input
-                      aria-label={isEn ? 'Value' : '内容'}
+                      aria-label={text.fieldValuePlaceholder}
                       className="field-input"
                       disabled={props.readOnly}
                       onChange={(event) => {
@@ -805,18 +1056,18 @@ function WorkQuickInspector(props: {
                         );
                         setCustomFieldsDraft(updated);
                       }}
-                      placeholder={isEn ? 'Value' : '内容'}
+                      placeholder={text.fieldValuePlaceholder}
                       type="text"
                       value={cf.value}
                     />
                     <button
-                      aria-label={isEn ? 'Remove field' : '删除此栏'}
+                      aria-label={text.removeFieldBtn}
                       className="icon-btn icon-btn-sm icon-btn-danger"
                       disabled={props.readOnly}
                       onClick={() => {
                         setCustomFieldsDraft(effectiveCustomFields.filter((_, i) => i !== idx));
                       }}
-                      title={isEn ? 'Remove field' : '删除此栏'}
+                      title={text.removeFieldBtn}
                       type="button"
                     >
                       ✕
@@ -830,15 +1081,11 @@ function WorkQuickInspector(props: {
 
         <div className="insp-row">
           <div className="insp-label-bar">
-            <span className="insp-label">
-              {isEn ? 'Collections (multi-select)' : '所属合集（可多选）'}
-            </span>
+            <span className="insp-label">{text.collectionsMultiLabel}</span>
             <span className="insp-count num">{props.item.collectionIds.length}</span>
           </div>
           {treeCollections.length === 0 ? (
-            <div className="mi-note-sub">
-              {isEn ? 'No collections yet.' : '尚未创建合集，可在「合集管理」新建。'}
-            </div>
+            <div className="mi-note-sub">{text.noCollectionsYet}</div>
           ) : (
             <div className="mi-col-chips">
               {treeCollections.map(({ col, isChild }) => {
@@ -869,15 +1116,9 @@ function WorkQuickInspector(props: {
         <div className="insp-row">
           <label className="ui-switch-row">
             <span className="ui-switch-copy">
-              <span className="ui-switch-title">{isEn ? 'Hide from site' : '暂不公开'}</span>
+              <span className="ui-switch-title">{text.hideFromSiteTitle}</span>
               <span className="ui-switch-desc">
-                {isSeries
-                  ? isEn
-                    ? 'Temporarily hide this series on published site'
-                    : '开启后在展示站中暂时隐藏整组'
-                  : isEn
-                    ? 'Temporarily hide this work on published site'
-                    : '开启后在展示站中暂时隐藏'}
+                {isSeries ? text.hideSeriesDesc : text.hideSingleDesc}
               </span>
             </span>
             <span className="ui-switch">
@@ -916,7 +1157,7 @@ function WorkQuickInspector(props: {
                   type="button"
                 >
                   <IconUndoArrow size={13} />
-                  <span>{isEn ? 'Undo' : '撤销修改'}</span>
+                  <span>{text.undoEdits}</span>
                 </button>
                 <button
                   className="btn btn-primary btn-sm"
@@ -925,7 +1166,7 @@ function WorkQuickInspector(props: {
                   onClick={() => void commitSave()}
                   type="button"
                 >
-                  {isEn ? 'Save' : '保存'}
+                  {text.saveBtn}
                 </button>
               </>
             ) : !isSeries ? (
@@ -934,7 +1175,7 @@ function WorkQuickInspector(props: {
                 data-psb="mi-open-detail-link"
                 href={workEditorHash(work.id)}
               >
-                {isEn ? 'Detail editor →' : '精编详情 →'}
+                {text.detailEditorLink}
               </a>
             ) : null}
           </div>
@@ -944,24 +1185,26 @@ function WorkQuickInspector(props: {
       {props.pageTitles.length > 0 ? (
         <div className="insp-group">
           <div className="meta-row" style={{ borderBottom: 0 }}>
-            <span className="meta-k">{isEn ? 'Used in pages' : '被页面引用'}</span>
-            <span className="meta-v">{props.pageTitles.join('、')}</span>
+            <span className="meta-k">{text.usedInPages}</span>
+            <span className="meta-v">{formatLocaleList(props.pageTitles, lang)}</span>
           </div>
         </div>
       ) : null}
 
-      {!isSeries ? renderExifDetails(previewAsset, null, isEn) : null}
+      {!isSeries ? renderExifDetails(previewAsset, null, lang) : null}
 
       {isSeries ? (
         <details className="insp-details">
-          <summary>{isEn ? 'More actions' : '更多操作'}</summary>
+          <summary>{text.moreActions}</summary>
           <div className="insp-details-body">
             <div className="meta-row">
-              <span className="meta-k">{isEn ? 'Members' : '成员数'}</span>
-              <span className="meta-v num">{`${props.item.seriesCount} 张`}</span>
+              <span className="meta-k">{text.membersLabel}</span>
+              <span className="meta-v num">
+                {interpolate(text.membersCount, { count: props.item.seriesCount })}
+              </span>
             </div>
             <div className="meta-row" style={{ marginBottom: '10px' }}>
-              <span className="meta-k">{isEn ? 'Cover' : '当前封面'}</span>
+              <span className="meta-k">{text.coverLabel}</span>
               <span className="meta-v">
                 {previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : '—'}
               </span>
@@ -974,7 +1217,7 @@ function WorkQuickInspector(props: {
               style={{ width: '100%' }}
               type="button"
             >
-              {isEn ? 'Dissolve series…' : '解散组照…'}
+              {text.dissolveSeries}
             </button>
           </div>
         </details>
@@ -987,7 +1230,7 @@ function WorkQuickInspector(props: {
             onClick={() => props.onRequestDeleteWork(work.id, 'demote-single', effectiveTitle)}
             type="button"
           >
-            {isEn ? 'Demote to raw photo' : '退回为未展出原图'}
+            {text.demoteToRaw}
           </button>
         </div>
       )}
@@ -996,14 +1239,14 @@ function WorkQuickInspector(props: {
 }
 
 export function MediaInspectorPane(props: MediaInspectorPaneProps): ReactElement {
-  const copy = u3Copy();
-  const isEn = copy.common.close === 'Close';
+  const lang = useUiLanguage();
+  const text = pickText(INSPECTOR_TEXT, lang);
 
   if (props.item === null) {
     return (
       <aside className="media-inspector" data-psb="media-inspector">
         <div className="media-empty" style={{ margin: 'auto 0' }}>
-          <div>{isEn ? 'No matching item selected' : '当前筛选下暂无选中内容'}</div>
+          <div>{text.noSelectionEmpty}</div>
         </div>
       </aside>
     );

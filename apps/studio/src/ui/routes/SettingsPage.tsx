@@ -16,11 +16,20 @@ import {
 } from '@psb/ui-kit';
 import type { ThemeName } from '@psb/ui-kit';
 
-import { errorKindLabels, interpolate, messages, uiLanguage } from '../app/messages.js';
+import {
+  errorKindLabels,
+  formatLocaleList,
+  interpolate,
+  messages,
+  pickText,
+  useUiLanguage,
+  type Locale,
+} from '../app/messages.js';
 import {
   formatRestoreProgressLabel,
   resolveBackupRestoreFailureText,
 } from '../app/onboarding-helpers.js';
+import { LanguageSwitcher } from '../components/LanguageSwitcher.js';
 import { SiteThemePanel } from '../components/SiteThemePanel.js';
 import { uploadAndRestoreBackup } from '../data/client.js';
 import type { StudioClient } from '../data/client.js';
@@ -114,196 +123,495 @@ function nowMs(): number {
     : Date.now();
 }
 
-function settingsCopy() {
-  return uiLanguage() === 'en'
-    ? {
-        navTitle: 'Settings',
-        navAria: 'Settings sections',
-        scopeApp: 'Workspace',
-        scopeSite: 'Current Site',
-        tabs: {
-          app: 'Appearance & Preferences',
-          site: 'Public Site',
-          theme: 'Style & Appearance',
-          storage: 'Directory & Backup',
-          agent: 'External Assistant & Updates',
-          account: 'Account & Security',
-          history: 'Version History',
-        },
-        subheads: {
-          interface: 'Interface & Controls',
-          locales: 'Languages & Localization',
-          navigation: 'Navigation & Access',
-          params: 'Camera Parameters',
-          historyDraft: 'Draft & Version Status',
-          historyRecords: 'Commit History',
-          security: 'Session & Password',
-        },
-        foldNavOpen: 'Expand settings navigation',
-        foldNavClose: 'Collapse settings navigation',
-        readonlyBadge: 'Read-only lock active',
-        readonlyNotice:
-          'A read-only lock is active (another process or session holds the project). Saving, theme changes, and backup restore are paused.',
-        savedState: 'Saved',
-        unsavedCount: '{count} unsaved change(s)',
-        invalidForm: 'Invalid input',
-        discardChanges: 'Discard',
-        basePathInvalid:
-          'Leave empty, or start with / without a trailing / (letters, digits, ., _, ~, - only).',
-        themeLabel: 'Workbench theme',
-        themeSub: 'Only changes the Studio workbench palette; public site theme stays separate.',
-        themeDark: 'Dark mode',
-        themeLight: 'Light mode',
-        sidebarLabel: 'Main sidebar state',
-        sidebarSub: 'Keep main navigation compact or expanded while editing.',
-        sidebarCollapsedText: 'Collapsed',
-        sidebarExpandedText: 'Expanded',
-        sidebarToggleCollapse: 'Collapse sidebar',
-        sidebarToggleExpand: 'Expand sidebar',
-        runtimeLabel: 'Runtime mode',
-        runtimeDesktopTitle: 'Local offline mode · photos and pages remain in your folder',
-        runtimeDesktopSub: 'No cloud account, no cloud upload, full local control.',
-        runtimeServerTitle: 'Self-hosted server mode · single-owner admin console',
-        runtimeServerSub: 'Static releases and backups are persisted in your server volume.',
-        localesSub: 'Declared languages for generated pages and fallback order.',
-        footerLabel: 'Footer & copyright',
-        footerEmpty: 'Managed in Pages & Layout',
-        paramsLabel: 'Show camera parameters',
-        paramsSub: 'Master toggle for photo detail pages; GPS coordinates are always excluded.',
-        navAndBoardLabel: 'Navigation & flow board',
-        navAndBoardSub: 'Visual link mapping, top navigation entries, and footer links.',
-        openBoard: 'Flow whiteboard',
-        openPages: 'Pages & layout',
-        themeSave: 'Save appearance',
-        themeSaving: 'Saving…',
-        themeSaved: 'Appearance saved.',
-        themeV1Hint: 'Site theme customization requires a v2 project.',
-        readOnlyNoteV2:
-          'Site locales stay read-only here; site name, author, and basePath can be edited and saved.',
-        backupSizeLabel: 'Archive size',
-        backupTimeLabel: 'Created at',
-        backupLockedHint: 'Another write task is active; try downloading again shortly.',
-        dirHeading: 'Project directory',
-        dirPathLabel: 'Root folder',
-        dirPathSub: 'Photos, stories, drafts, and version history live here.',
-        copyDirPath: 'Copy path',
-        copiedDirPath: 'Copied',
-        openDir: 'Open in folder',
-        countsHeading: 'Content summary',
-        accountSessionLabel: 'Admin session',
-        accountSessionSub: 'Single-owner cookie session; credentials stay intact across restores.',
-        accountSessionActive: 'Authenticated',
-        accountSessionInactive: 'Signed out',
-        accountPasswordLabel: 'Password management',
-        accountPasswordSub: 'Set during server setup; reset from server shell via CLI when needed.',
-        accountLogoutLabel: 'Sign out',
-        accountLogoutSub: 'Clear this browser session cookie without touching saved site files.',
-        accountLoggingOut: 'Signing out…',
-        historyDraftLabel: 'Unsaved draft',
-        historyDraftDirty: '{count} pending change(s)',
-        historyDraftClean: 'No unsaved changes',
-        historyActiveLabel: 'Latest committed version',
-        historyInitialTitle: 'Initial version',
-        historyCurrentBadge: 'Current',
-        historyEmpty: 'No version commits recorded yet.',
-        historyLoading: 'Loading version history…',
-        historyError: 'Failed to load version history.',
-        historyShowMore: 'Show earlier commits ({count} more)',
-        historyDefaultTitle: 'Updated project files',
-      }
-    : {
-        navTitle: '设置',
-        navAria: '设置分组',
-        scopeApp: '工作台',
-        scopeSite: '当前站点',
-        tabs: {
-          app: '外观与偏好',
-          site: '公开网站',
-          theme: '风格与外观',
-          storage: '目录与备份',
-          agent: '外部助手与更新',
-          account: '账户与安全',
-          history: '版本历史',
-        },
-        subheads: {
-          interface: '界面与操作',
-          locales: '语言与本地化',
-          navigation: '导航与访问',
-          params: '拍摄参数',
-          historyDraft: '当前草稿与版本',
-          historyRecords: '历史记录',
-          security: '会话与密码安全',
-        },
-        foldNavOpen: '展开设置目录',
-        foldNavClose: '收起设置目录',
-        readonlyBadge: '只读保护中',
-        readonlyNotice:
-          '当前处于只读保护状态（可能有其他进程或外部助手正在访问项目），保存、外观修改与恢复已禁用。',
-        savedState: '已保存',
-        unsavedCount: '有 {count} 项未保存更改',
-        invalidForm: '填写有误',
-        discardChanges: '放弃改动',
-        basePathInvalid: '请留空，或以 / 开头、不以 / 结尾（仅含字母、数字、.、_、~、-）。',
-        themeLabel: '工作台配色',
-        themeSub: '只改变工作台自身深浅界面颜色，不影响生成出去的公开网站风格。',
-        themeDark: '深色模式',
-        themeLight: '浅色模式',
-        sidebarLabel: '主侧边栏状态',
-        sidebarSub: '可随时收起左侧导航条，给画布和照片腾出更多桌面空间。',
-        sidebarCollapsedText: '当前已收起',
-        sidebarExpandedText: '当前已展开',
-        sidebarToggleCollapse: '收起侧边栏',
-        sidebarToggleExpand: '展开侧边栏',
-        runtimeLabel: '运行方式',
-        runtimeDesktopTitle: '本地离线运行 · 照片与网页保留在本机',
-        runtimeDesktopSub: '不经过任何第三方云端账号或云盘。',
-        runtimeServerTitle: '个人自托管服务器模式 · 站长专属后台',
-        runtimeServerSub: '原图、草稿与成品网页保存在你的服务器磁盘目录。',
-        localesSub: '公开站点声明的语言列表及默认回退顺序。',
-        footerLabel: '页脚与版权文案',
-        footerEmpty: '可在页面与板块编辑器中配置',
-        paramsLabel: '显示拍摄参数',
-        paramsSub: '全站总开关；隐藏经纬度坐标，读取不到相机信息时显示未知。',
-        navAndBoardLabel: '导航与动线编排',
-        navAndBoardSub: '在页面板块编辑器与连线动线白板中调整顶栏和跳转关系。',
-        openBoard: '动线白板',
-        openPages: '页面与板块',
-        themeSave: '保存外观',
-        themeSaving: '保存中…',
-        themeSaved: '全站外观已保存。',
-        themeV1Hint: '旧版 v1 项目暂不支持全站外观保存，请先升级为 v2。',
-        readOnlyNoteV2: '站点语言不可在此处修改，网站名称、作者署名与部署子路径可直接编辑保存。',
-        backupSizeLabel: '归档大小',
-        backupTimeLabel: '生成时间',
-        backupLockedHint: '项目正在写入（锁定中），请稍后再试下载备份。',
-        dirHeading: '项目目录',
-        dirPathLabel: '站点根目录',
-        dirPathSub: '原片照片、文字内容与修改历史全部保存在这个本机文件夹里。',
-        copyDirPath: '复制路径',
-        copiedDirPath: '已复制',
-        openDir: '打开文件夹',
-        countsHeading: '内容统计',
-        accountSessionLabel: '站长会话状态',
-        accountSessionSub: '单站长签名 Cookie 会话；备份恢复不会覆盖当前登录口令。',
-        accountSessionActive: '已登录',
-        accountSessionInactive: '未登录',
-        accountPasswordLabel: '密码重置方式',
-        accountPasswordSub: '密码于首次部署初始化时设置；如需重置请在服务器终端执行命令。',
-        accountLogoutLabel: '退出登录',
-        accountLogoutSub: '清除当前浏览器登录状态，已保存的站点与照片不受影响。',
-        accountLoggingOut: '正在退出…',
-        historyDraftLabel: '未保存草稿',
-        historyDraftDirty: '有 {count} 项待保存',
-        historyDraftClean: '无未存改动',
-        historyActiveLabel: '当前生效版本',
-        historyInitialTitle: '初始版本',
-        historyCurrentBadge: '当前',
-        historyEmpty: '当前还没有版本提交记录。',
-        historyLoading: '正在读取版本历史…',
-        historyError: '暂时无法读取版本历史。',
-        historyShowMore: '展开更早记录（余 {count} 条）',
-        historyDefaultTitle: '更新了项目内容',
-      };
+interface SettingsCopy {
+  readonly navTitle: string;
+  readonly navAria: string;
+  readonly scopeApp: string;
+  readonly scopeSite: string;
+  readonly tabs: {
+    readonly app: string;
+    readonly site: string;
+    readonly theme: string;
+    readonly storage: string;
+    readonly agent: string;
+    readonly account: string;
+    readonly history: string;
+  };
+  readonly subheads: {
+    readonly interface: string;
+    readonly locales: string;
+    readonly navigation: string;
+    readonly params: string;
+    readonly historyDraft: string;
+    readonly historyRecords: string;
+    readonly security: string;
+  };
+  readonly foldNavOpen: string;
+  readonly foldNavClose: string;
+  readonly readonlyBadge: string;
+  readonly readonlyNotice: string;
+  readonly savedState: string;
+  readonly unsavedCount: string;
+  readonly invalidForm: string;
+  readonly discardChanges: string;
+  readonly basePathInvalid: string;
+  readonly themeLabel: string;
+  readonly themeSub: string;
+  readonly themeDark: string;
+  readonly themeLight: string;
+  readonly sidebarLabel: string;
+  readonly sidebarSub: string;
+  readonly sidebarSubFormat: string;
+  readonly sidebarCollapsedText: string;
+  readonly sidebarExpandedText: string;
+  readonly sidebarToggleCollapse: string;
+  readonly sidebarToggleExpand: string;
+  readonly runtimeLabel: string;
+  readonly runtimeDesktopTitle: string;
+  readonly runtimeDesktopSub: string;
+  readonly runtimeServerTitle: string;
+  readonly runtimeServerSub: string;
+  readonly localesSub: string;
+  readonly footerLabel: string;
+  readonly footerEmpty: string;
+  readonly paramsLabel: string;
+  readonly paramsSub: string;
+  readonly navAndBoardLabel: string;
+  readonly navAndBoardSub: string;
+  readonly openBoard: string;
+  readonly openPages: string;
+  readonly themeSave: string;
+  readonly themeSaving: string;
+  readonly themeSaved: string;
+  readonly themeV1Hint: string;
+  readonly readOnlyNoteV2: string;
+  readonly backupSizeLabel: string;
+  readonly backupTimeLabel: string;
+  readonly backupLockedHint: string;
+  readonly dirHeading: string;
+  readonly dirPathLabel: string;
+  readonly dirPathSub: string;
+  readonly copyDirPath: string;
+  readonly copiedDirPath: string;
+  readonly openDir: string;
+  readonly countsHeading: string;
+  readonly accountSessionLabel: string;
+  readonly accountSessionSub: string;
+  readonly accountSessionActive: string;
+  readonly accountSessionInactive: string;
+  readonly accountPasswordLabel: string;
+  readonly accountPasswordSub: string;
+  readonly accountLogoutLabel: string;
+  readonly accountLogoutSub: string;
+  readonly accountLoggingOut: string;
+  readonly historyDraftLabel: string;
+  readonly historyDraftDirty: string;
+  readonly historyDraftClean: string;
+  readonly historyActiveLabel: string;
+  readonly historyInitialTitle: string;
+  readonly historyCurrentBadge: string;
+  readonly historyEmpty: string;
+  readonly historyLoading: string;
+  readonly historyError: string;
+  readonly historyShowMore: string;
+  readonly historyDefaultTitle: string;
+}
+
+const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
+  'zh-CN': {
+    navTitle: '设置',
+    navAria: '设置分组',
+    scopeApp: '工作台',
+    scopeSite: '当前站点',
+    tabs: {
+      app: '外观与偏好',
+      site: '公开网站',
+      theme: '风格与外观',
+      storage: '目录与备份',
+      agent: '外部助手与更新',
+      account: '账户与安全',
+      history: '版本历史',
+    },
+    subheads: {
+      interface: '界面与操作',
+      locales: '语言与本地化',
+      navigation: '导航与访问',
+      params: '拍摄参数',
+      historyDraft: '当前草稿与版本',
+      historyRecords: '历史记录',
+      security: '会话与密码安全',
+    },
+    foldNavOpen: '展开设置目录',
+    foldNavClose: '收起设置目录',
+    readonlyBadge: '只读保护中',
+    readonlyNotice:
+      '当前处于只读保护状态（可能有其他进程或外部助手正在访问项目），保存、外观修改与恢复已禁用。',
+    savedState: '已保存',
+    unsavedCount: '有 {count} 项未保存更改',
+    invalidForm: '填写有误',
+    discardChanges: '放弃改动',
+    basePathInvalid: '请留空，或以 / 开头、不以 / 结尾（仅含字母、数字、.、_、~、-）。',
+    themeLabel: '工作台配色',
+    themeSub: '只改变工作台自身深浅界面颜色，不影响生成出去的公开网站风格。',
+    themeDark: '深色模式',
+    themeLight: '浅色模式',
+    sidebarLabel: '主侧边栏状态',
+    sidebarSub: '可随时收起左侧导航条，给画布和照片腾出更多桌面空间。',
+    sidebarSubFormat: '{sub}（{state}）',
+    sidebarCollapsedText: '当前已收起',
+    sidebarExpandedText: '当前已展开',
+    sidebarToggleCollapse: '收起侧边栏',
+    sidebarToggleExpand: '展开侧边栏',
+    runtimeLabel: '运行方式',
+    runtimeDesktopTitle: '本地离线运行 · 照片与网页保留在本机',
+    runtimeDesktopSub: '不经过任何第三方云端账号或云盘。',
+    runtimeServerTitle: '个人自托管服务器模式 · 站长专属后台',
+    runtimeServerSub: '原图、草稿与成品网页保存在你的服务器磁盘目录。',
+    localesSub: '公开站点声明的语言列表及默认回退顺序。',
+    footerLabel: '页脚与版权文案',
+    footerEmpty: '可在页面与板块编辑器中配置',
+    paramsLabel: '显示拍摄参数',
+    paramsSub: '全站总开关；隐藏经纬度坐标，读取不到相机信息时显示未知。',
+    navAndBoardLabel: '导航与动线编排',
+    navAndBoardSub: '在页面板块编辑器与连线动线白板中调整顶栏和跳转关系。',
+    openBoard: '动线白板',
+    openPages: '页面与板块',
+    themeSave: '保存外观',
+    themeSaving: '保存中…',
+    themeSaved: '全站外观已保存。',
+    themeV1Hint: '旧版 v1 项目暂不支持全站外观保存，请先升级为 v2。',
+    readOnlyNoteV2: '站点语言不可在此处修改，网站名称、作者署名与部署子路径可直接编辑保存。',
+    backupSizeLabel: '归档大小',
+    backupTimeLabel: '生成时间',
+    backupLockedHint: '项目正在写入（锁定中），请稍后再试下载备份。',
+    dirHeading: '项目目录',
+    dirPathLabel: '站点根目录',
+    dirPathSub: '原片照片、文字内容与修改历史全部保存在这个本机文件夹里。',
+    copyDirPath: '复制路径',
+    copiedDirPath: '已复制',
+    openDir: '打开文件夹',
+    countsHeading: '内容统计',
+    accountSessionLabel: '站长会话状态',
+    accountSessionSub: '单站长签名 Cookie 会话；备份恢复不会覆盖当前登录口令。',
+    accountSessionActive: '已登录',
+    accountSessionInactive: '未登录',
+    accountPasswordLabel: '密码重置方式',
+    accountPasswordSub: '密码于首次部署初始化时设置；如需重置请在服务器终端执行命令。',
+    accountLogoutLabel: '退出登录',
+    accountLogoutSub: '清除当前浏览器登录状态，已保存的站点与照片不受影响。',
+    accountLoggingOut: '正在退出…',
+    historyDraftLabel: '未保存草稿',
+    historyDraftDirty: '有 {count} 项待保存',
+    historyDraftClean: '无未存改动',
+    historyActiveLabel: '当前生效版本',
+    historyInitialTitle: '初始版本',
+    historyCurrentBadge: '当前',
+    historyEmpty: '当前还没有版本提交记录。',
+    historyLoading: '正在读取版本历史…',
+    historyError: '暂时无法读取版本历史。',
+    historyShowMore: '展开更早记录（余 {count} 条）',
+    historyDefaultTitle: '更新了项目内容',
+  },
+  'zh-TW': {
+    navTitle: '設定',
+    navAria: '設定分組',
+    scopeApp: '工作台',
+    scopeSite: '目前網站',
+    tabs: {
+      app: '外觀與偏好',
+      site: '公開網站',
+      theme: '風格與外觀',
+      storage: '目錄與備份',
+      agent: '外部助手與更新',
+      account: '帳戶與安全',
+      history: '版本歷史',
+    },
+    subheads: {
+      interface: '介面與操作',
+      locales: '語言與在地化',
+      navigation: '導覽與存取',
+      params: '拍攝參數',
+      historyDraft: '目前草稿與版本',
+      historyRecords: '歷史紀錄',
+      security: '工作階段與密碼安全',
+    },
+    foldNavOpen: '展開設定目錄',
+    foldNavClose: '收起設定目錄',
+    readonlyBadge: '唯讀保護中',
+    readonlyNotice:
+      '目前處於唯讀保護狀態（可能有其他處理程序或外部助手正在存取專案），儲存、外觀修改與還原已停用。',
+    savedState: '已儲存',
+    unsavedCount: '有 {count} 項未儲存變更',
+    invalidForm: '填寫有誤',
+    discardChanges: '放棄改動',
+    basePathInvalid: '請留空，或以 / 開頭、不以 / 結尾（僅含字母、數字、.、_、~、-）。',
+    themeLabel: '工作台配色',
+    themeSub: '僅改變工作台自身深淺介面顏色，不影響產生出去的公開網站風格。',
+    themeDark: '深色模式',
+    themeLight: '淺色模式',
+    sidebarLabel: '主側邊欄狀態',
+    sidebarSub: '可隨時收起左側導覽列，給畫布與照片騰出更多桌面空間。',
+    sidebarSubFormat: '{sub}（{state}）',
+    sidebarCollapsedText: '目前已收起',
+    sidebarExpandedText: '目前已展開',
+    sidebarToggleCollapse: '收起側邊欄',
+    sidebarToggleExpand: '展開側邊欄',
+    runtimeLabel: '執行方式',
+    runtimeDesktopTitle: '本機離線執行 · 照片與網頁保留在本機',
+    runtimeDesktopSub: '不經過任何第三方雲端帳號或雲端硬碟。',
+    runtimeServerTitle: '個人自託管伺服器模式 · 站長專屬後台',
+    runtimeServerSub: '原圖、草稿與成品網頁儲存在你的伺服器磁碟目錄。',
+    localesSub: '公開網站宣告的語言清單及預設回退順序。',
+    footerLabel: '頁尾與版權文案',
+    footerEmpty: '可在頁面與板塊編輯器中設定',
+    paramsLabel: '顯示拍攝參數',
+    paramsSub: '全站總開關；隱藏經緯度座標，讀取不到相機資訊時顯示未知。',
+    navAndBoardLabel: '導覽與動線編排',
+    navAndBoardSub: '在頁面板塊編輯器與連線動線白板中調整頂欄和跳轉關係。',
+    openBoard: '動線白板',
+    openPages: '頁面與板塊',
+    themeSave: '儲存外觀',
+    themeSaving: '儲存中…',
+    themeSaved: '全站外觀已儲存。',
+    themeV1Hint: '舊版 v1 專案暫不支援全站外觀儲存，請先升級為 v2。',
+    readOnlyNoteV2: '網站語言不可在此修改，網站名稱、作者署名與部署子路徑可直接編輯儲存。',
+    backupSizeLabel: '封存大小',
+    backupTimeLabel: '產生時間',
+    backupLockedHint: '專案正在寫入（鎖定中），請稍後再試下載備份。',
+    dirHeading: '專案目錄',
+    dirPathLabel: '網站根目錄',
+    dirPathSub: '原片照片、文字內容與修改歷史全部儲存在這個本機資料夾裡。',
+    copyDirPath: '複製路徑',
+    copiedDirPath: '已複製',
+    openDir: '開啟資料夾',
+    countsHeading: '內容統計',
+    accountSessionLabel: '站長工作階段狀態',
+    accountSessionSub: '單站長簽章 Cookie 工作階段；備份還原不會覆寫目前登入密碼。',
+    accountSessionActive: '已登入',
+    accountSessionInactive: '未登入',
+    accountPasswordLabel: '密碼重設方式',
+    accountPasswordSub: '密碼於首次部署初始化時設定；如需重設請在伺服器終端機執行指令。',
+    accountLogoutLabel: '登出',
+    accountLogoutSub: '清除目前瀏覽器登入狀態，已儲存的網站與照片不受影響。',
+    accountLoggingOut: '正在登出…',
+    historyDraftLabel: '未儲存草稿',
+    historyDraftDirty: '有 {count} 項待儲存',
+    historyDraftClean: '無未存改動',
+    historyActiveLabel: '目前生效版本',
+    historyInitialTitle: '初始版本',
+    historyCurrentBadge: '目前',
+    historyEmpty: '目前還沒有版本提交紀錄。',
+    historyLoading: '正在讀取版本歷史…',
+    historyError: '暫時無法讀取版本歷史。',
+    historyShowMore: '展開更早紀錄（餘 {count} 條）',
+    historyDefaultTitle: '更新了專案內容',
+  },
+  en: {
+    navTitle: 'Settings',
+    navAria: 'Settings sections',
+    scopeApp: 'Workspace',
+    scopeSite: 'Current Site',
+    tabs: {
+      app: 'Appearance & Preferences',
+      site: 'Public Site',
+      theme: 'Style & Appearance',
+      storage: 'Directory & Backup',
+      agent: 'External Assistant & Updates',
+      account: 'Account & Security',
+      history: 'Version History',
+    },
+    subheads: {
+      interface: 'Interface & Controls',
+      locales: 'Languages & Localization',
+      navigation: 'Navigation & Access',
+      params: 'Camera Parameters',
+      historyDraft: 'Draft & Version Status',
+      historyRecords: 'Commit History',
+      security: 'Session & Password',
+    },
+    foldNavOpen: 'Expand settings navigation',
+    foldNavClose: 'Collapse settings navigation',
+    readonlyBadge: 'Read-only lock active',
+    readonlyNotice:
+      'A read-only lock is active (another process or session holds the project). Saving, theme changes, and backup restore are paused.',
+    savedState: 'Saved',
+    unsavedCount: '{count} unsaved change(s)',
+    invalidForm: 'Invalid input',
+    discardChanges: 'Discard',
+    basePathInvalid:
+      'Leave empty, or start with / without a trailing / (letters, digits, ., _, ~, - only).',
+    themeLabel: 'Workbench theme',
+    themeSub: 'Only changes the Studio workbench palette; public site theme stays separate.',
+    themeDark: 'Dark mode',
+    themeLight: 'Light mode',
+    sidebarLabel: 'Main sidebar state',
+    sidebarSub: 'Keep main navigation compact or expanded while editing.',
+    sidebarSubFormat: '{sub} ({state})',
+    sidebarCollapsedText: 'Collapsed',
+    sidebarExpandedText: 'Expanded',
+    sidebarToggleCollapse: 'Collapse sidebar',
+    sidebarToggleExpand: 'Expand sidebar',
+    runtimeLabel: 'Runtime mode',
+    runtimeDesktopTitle: 'Local offline mode · photos and pages remain in your folder',
+    runtimeDesktopSub: 'No cloud account, no cloud upload, full local control.',
+    runtimeServerTitle: 'Self-hosted server mode · single-owner admin console',
+    runtimeServerSub: 'Static releases and backups are persisted in your server volume.',
+    localesSub: 'Declared languages for generated pages and fallback order.',
+    footerLabel: 'Footer & copyright',
+    footerEmpty: 'Managed in Pages & Layout',
+    paramsLabel: 'Show camera parameters',
+    paramsSub: 'Master toggle for photo detail pages; GPS coordinates are always excluded.',
+    navAndBoardLabel: 'Navigation & flow board',
+    navAndBoardSub: 'Visual link mapping, top navigation entries, and footer links.',
+    openBoard: 'Flow whiteboard',
+    openPages: 'Pages & layout',
+    themeSave: 'Save appearance',
+    themeSaving: 'Saving…',
+    themeSaved: 'Appearance saved.',
+    themeV1Hint: 'Site theme customization requires a v2 project.',
+    readOnlyNoteV2:
+      'Site locales stay read-only here; site name, author, and basePath can be edited and saved.',
+    backupSizeLabel: 'Archive size',
+    backupTimeLabel: 'Created at',
+    backupLockedHint: 'Another write task is active; try downloading again shortly.',
+    dirHeading: 'Project directory',
+    dirPathLabel: 'Root folder',
+    dirPathSub: 'Photos, stories, drafts, and version history live here.',
+    copyDirPath: 'Copy path',
+    copiedDirPath: 'Copied',
+    openDir: 'Open in folder',
+    countsHeading: 'Content summary',
+    accountSessionLabel: 'Admin session',
+    accountSessionSub: 'Single-owner cookie session; credentials stay intact across restores.',
+    accountSessionActive: 'Authenticated',
+    accountSessionInactive: 'Signed out',
+    accountPasswordLabel: 'Password management',
+    accountPasswordSub: 'Set during server setup; reset from server shell via CLI when needed.',
+    accountLogoutLabel: 'Sign out',
+    accountLogoutSub: 'Clear this browser session cookie without touching saved site files.',
+    accountLoggingOut: 'Signing out…',
+    historyDraftLabel: 'Unsaved draft',
+    historyDraftDirty: '{count} pending change(s)',
+    historyDraftClean: 'No unsaved changes',
+    historyActiveLabel: 'Latest committed version',
+    historyInitialTitle: 'Initial version',
+    historyCurrentBadge: 'Current',
+    historyEmpty: 'No version commits recorded yet.',
+    historyLoading: 'Loading version history…',
+    historyError: 'Failed to load version history.',
+    historyShowMore: 'Show earlier commits ({count} more)',
+    historyDefaultTitle: 'Updated project files',
+  },
+  ja: {
+    navTitle: '設定',
+    navAria: '設定セクション',
+    scopeApp: 'ワークスペース',
+    scopeSite: '現在のサイト',
+    tabs: {
+      app: '外観と設定',
+      site: '公開サイト',
+      theme: 'スタイルと外観',
+      storage: 'ディレクトリとバックアップ',
+      agent: '外部アシスタントと更新',
+      account: 'アカウントとセキュリティ',
+      history: 'バージョン履歴',
+    },
+    subheads: {
+      interface: 'インターフェースと操作',
+      locales: '言語とローカライズ',
+      navigation: 'ナビゲーションとアクセス',
+      params: '撮影パラメーター',
+      historyDraft: '下書きと現在のバージョン',
+      historyRecords: '変更履歴',
+      security: 'セッションとパスワード',
+    },
+    foldNavOpen: '設定メニューを展開',
+    foldNavClose: '設定メニューを折りたたむ',
+    readonlyBadge: '読み取り専用保護中',
+    readonlyNotice:
+      '現在読み取り専用保護中です（別プロセスまたは外部アシスタントがプロジェクトを参照中の可能性があります）。保存・外観変更・復元は一時停止されています。',
+    savedState: '保存済み',
+    unsavedCount: '{count} 件の未保存変更',
+    invalidForm: '入力エラー',
+    discardChanges: '変更を破棄',
+    basePathInvalid:
+      '空欄にするか、/ で始まり末尾に / が付かない形式にしてください（英数字、.、_、~、- のみ）。',
+    themeLabel: 'ワークベンチ配色',
+    themeSub:
+      'ワークベンチ画面の明暗テーマのみを変更し、生成される公開サイトのスタイルには影響しません。',
+    themeDark: 'ダークモード',
+    themeLight: 'ライトモード',
+    sidebarLabel: 'メインサイドバー状態',
+    sidebarSub:
+      '左側のナビゲーションを折りたたんで、キャンバスや写真表示のスペースを広げられます。',
+    sidebarSubFormat: '{sub}（{state}）',
+    sidebarCollapsedText: '折りたたみ中',
+    sidebarExpandedText: '展開中',
+    sidebarToggleCollapse: 'サイドバーを折りたたむ',
+    sidebarToggleExpand: 'サイドバーを展開',
+    runtimeLabel: '動作モード',
+    runtimeDesktopTitle: 'ローカルオフライン実行 · 写真とサイトはこのコンピューターに保存',
+    runtimeDesktopSub: '外部クラウドアカウントやクラウドストレージを一切経由しません。',
+    runtimeServerTitle: 'セルフホストサーバーモード · オーナー専用管理画面',
+    runtimeServerSub:
+      'オリジナル画像・下書き・生成済みサイトはお使いのサーバーディスクに保存されます。',
+    localesSub: '公開サイトで宣言されている言語一覧と既定のフォールバック順です。',
+    footerLabel: 'フッターと著作権表記',
+    footerEmpty: 'ページとブロックエディターで設定できます',
+    paramsLabel: '撮影パラメーターを表示',
+    paramsSub:
+      'サイト全体のマスタースイッチです。位置座標は非表示になり、取得できない項目は不明として扱われます。',
+    navAndBoardLabel: 'ナビゲーションと動線構成',
+    navAndBoardSub: 'ページエディターや動線ボードでヘッダー項目やページ間のリンクを調整できます。',
+    openBoard: '動線ボード',
+    openPages: 'ページとブロック',
+    themeSave: '外観を保存',
+    themeSaving: '保存中…',
+    themeSaved: 'サイト外観を保存しました。',
+    themeV1Hint:
+      '旧形式の v1 プロジェクトではサイト外観の保存に対応していません。先に v2 へアップグレードしてください。',
+    readOnlyNoteV2:
+      'サイト言語はここでは変更できませんが、サイト名・作者名・basePath は編集して保存できます。',
+    backupSizeLabel: 'アーカイブサイズ',
+    backupTimeLabel: '作成日時',
+    backupLockedHint:
+      '別の書き込み処理が実行中のためロックされています。しばらくしてから再度ダウンロードをお試しください。',
+    dirHeading: 'プロジェクトディレクトリ',
+    dirPathLabel: 'ルートフォルダー',
+    dirPathSub:
+      'オリジナル写真・文章コンテンツ・変更履歴はすべてこのローカルフォルダーに保存されています。',
+    copyDirPath: 'パスをコピー',
+    copiedDirPath: 'コピー済み',
+    openDir: 'フォルダーを開く',
+    countsHeading: 'コンテンツ統計',
+    accountSessionLabel: '管理者セッション',
+    accountSessionSub:
+      'シングルオーナー向け署名 Cookie セッションです。バックアップ復元時もログインパスワードは上書きされません。',
+    accountSessionActive: 'ログイン中',
+    accountSessionInactive: '未ログイン',
+    accountPasswordLabel: 'パスワード再設定',
+    accountPasswordSub:
+      'パスワードは初回セットアップ時に設定されます。リセットが必要な場合はサーバーの端末でコマンドを実行してください。',
+    accountLogoutLabel: 'ログアウト',
+    accountLogoutSub:
+      'このブラウザーのログイン状態を解除します。保存済みのサイトや写真には影響しません。',
+    accountLoggingOut: 'ログアウト中…',
+    historyDraftLabel: '未保存の下書き',
+    historyDraftDirty: '{count} 件の未保存変更',
+    historyDraftClean: '未保存の変更なし',
+    historyActiveLabel: '現在の確定バージョン',
+    historyInitialTitle: '初期バージョン',
+    historyCurrentBadge: '現在',
+    historyEmpty: 'バージョン履歴はまだ記録されていません。',
+    historyLoading: 'バージョン履歴を読み込み中…',
+    historyError: 'バージョン履歴を読み込めませんでした。',
+    historyShowMore: 'さらに古い履歴を表示（残り {count} 件）',
+    historyDefaultTitle: 'プロジェクト内容を更新しました',
+  },
+};
+
+function settingsCopy(lang?: Locale): SettingsCopy {
+  return pickText(SETTINGS_COPY, lang);
 }
 
 function countThemeDiffs(
@@ -423,9 +731,10 @@ function NavTabIcon(props: { readonly tab: SettingsTabKey }): ReactElement {
 }
 
 export function SettingsPage(props: SettingsPageProps): ReactElement {
+  const lang = useUiLanguage();
   const { runtimeMode, authenticated, onLogout } = useRuntimeContext();
   const isServer = runtimeMode === 'server';
-  const copy = settingsCopy();
+  const copy = settingsCopy(lang);
   const readOnly = props.readOnly === true;
 
   const hasUpdateBridge =
@@ -690,7 +999,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     saveDotTone = 'danger';
     saveBarText =
       failureKind !== undefined
-        ? `${messages.settings.saveFailed}：${errorKindLabels[failureKind]}`
+        ? `${messages.settings.saveFailed}${messages.app.colon}${errorKindLabels[failureKind]}`
         : messages.settings.saveFailed;
   } else if (dirtyCount > 0 && hasValidationError) {
     saveBarTone = 'err';
@@ -891,11 +1200,12 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   <div className="st-row-spread-text st-row-info">
                     <span className="st-row-main">{copy.sidebarLabel}</span>
                     <span className="st-row-sub">
-                      {copy.sidebarSub}（
-                      {props.sidebarCollapsed
-                        ? copy.sidebarCollapsedText
-                        : copy.sidebarExpandedText}
-                      ）
+                      {interpolate(copy.sidebarSubFormat, {
+                        sub: copy.sidebarSub,
+                        state: props.sidebarCollapsed
+                          ? copy.sidebarCollapsedText
+                          : copy.sidebarExpandedText,
+                      })}
                     </span>
                   </div>
                   <div className="st-row-actions st-row-control">
@@ -925,6 +1235,14 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                     {isServer ? copy.runtimeServerTitle : copy.runtimeDesktopTitle}
                   </span>
                 </div>
+              </div>
+
+              <div className="st-subhead">
+                <h3 className="st-subhead-label">{messages.topbar.languageLabel}</h3>
+              </div>
+              <p className="st-hint">{messages.topbar.languageHint}</p>
+              <div className="st-theme-wrap" data-psb="settings-language-section">
+                <LanguageSwitcher variant="cards" />
               </div>
             </section>
 
@@ -1030,7 +1348,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   ) : null}
                   {failureKind !== undefined && !nameEmpty && basePathError === null ? (
                     <div className="st-inline-err" role="alert">
-                      {`${messages.settings.saveFailed}：${errorKindLabels[failureKind]}`}
+                      {`${messages.settings.saveFailed}${messages.app.colon}${errorKindLabels[failureKind]}`}
                     </div>
                   ) : null}
                 </div>
@@ -1044,7 +1362,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                 <Fact label={messages.settings.rows.sourceLocale} value={props.site.sourceLocale} />
                 <Fact
                   label={messages.settings.rows.locales}
-                  value={props.site.locales.join(' + ')}
+                  value={formatLocaleList(props.site.locales, lang)}
                 />
                 {showPresetRow ? (
                   <Fact label={messages.settings.rows.preset} value={presetValue} />
@@ -1172,7 +1490,9 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   ) : null}
                   {themeStatus === 'failed' && themeFailureKind !== undefined ? (
                     <span className="st-inline-err" role="alert">
-                      {messages.settings.saveFailed}：{errorKindLabels[themeFailureKind]}
+                      {messages.settings.saveFailed}
+                      {messages.app.colon}
+                      {errorKindLabels[themeFailureKind]}
                     </span>
                   ) : null}
                 </div>
@@ -1514,8 +1834,9 @@ function BackupArchiveSection(props: {
   readonly readOnly: boolean;
   readonly onRestored?: () => void;
 }): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.settings;
-  const copy = settingsCopy();
+  const copy = settingsCopy(lang);
   const restoreInputId = useId();
   const [includeGit, setIncludeGit] = useState(true);
   const [downloading, setDownloading] = useState(false);
@@ -1749,6 +2070,7 @@ function BackupArchiveSection(props: {
  * 「检查更新」（ADR-0060，仅桌面端，无卡片扁平排版）。
  */
 function CheckUpdateSection(props: { readonly bridge: UpdateCheckBridge }): ReactElement {
+  useUiLanguage();
   const text = messages.settings;
   const [url, setUrl] = useState(() => {
     if (typeof localStorage === 'undefined') {
@@ -1863,6 +2185,7 @@ function CheckUpdateSection(props: { readonly bridge: UpdateCheckBridge }): Reac
  * 「AI 协作」（ADR-0089，仅桌面端）：自动折行，彻底消除横向滚动条。
  */
 function AiInstructionsSection(props: { readonly bridge: AiInstructionsBridge }): ReactElement {
+  useUiLanguage();
   const text = messages.settings;
   const [instructions, setInstructions] = useState<string | null>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');

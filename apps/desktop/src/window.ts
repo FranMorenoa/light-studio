@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 import { BrowserWindow, Menu, type Input } from 'electron';
 
+import { DEFAULT_DESKTOP_LOCALE, formatStudioWindowTitle, type DesktopLocale } from './i18n.js';
+
 /** 主进程里流转的「当前会话状态」：项目根随会话更新（S3 起由 main 维护）。 */
 export interface ShellState {
   projectRoot: string | null;
@@ -21,6 +23,8 @@ export interface WindowHandlers {
   onOpenProject: () => void;
   /** true = 拦截关闭并隐藏（托盘可用且不在退出）；false = 正常关闭。 */
   shouldHideOnClose: () => boolean;
+  readonly locale?: DesktopLocale;
+  readonly siteName?: string | null;
 }
 
 export const MAIN_WINDOW_SIZE = {
@@ -75,6 +79,19 @@ export function matchWindowShortcut(
   return null;
 }
 
+export function withUiLanguageParam(uiUrl: string, locale: DesktopLocale): string {
+  try {
+    const parsed = new URL(uiUrl);
+    const existing = parsed.searchParams.get('lang');
+    if (existing === null || existing.trim() === '') {
+      parsed.searchParams.set('lang', locale);
+    }
+    return parsed.toString();
+  } catch {
+    return uiUrl;
+  }
+}
+
 export function createMainWindow(
   _state: ShellState,
   uiUrl: string,
@@ -82,8 +99,11 @@ export function createMainWindow(
 ): BrowserWindow {
   Menu.setApplicationMenu(null);
 
+  const locale = handlers.locale ?? DEFAULT_DESKTOP_LOCALE;
+  const initialTitle = formatStudioWindowTitle(locale, handlers.siteName);
+
   const win = new BrowserWindow({
-    title: 'Studio',
+    title: initialTitle,
     width: MAIN_WINDOW_SIZE.width,
     height: MAIN_WINDOW_SIZE.height,
     minWidth: MAIN_WINDOW_SIZE.minWidth,
@@ -103,6 +123,11 @@ export function createMainWindow(
 
   win.setMenu(null);
 
+  // 防止 index.html 固定 <title> 在非简体中文语言下覆写原生窗口标题栏。
+  win.on('page-title-updated', (event) => {
+    event.preventDefault();
+  });
+
   win.once('ready-to-show', () => {
     win.show();
   });
@@ -116,9 +141,16 @@ export function createMainWindow(
   });
 
   // D-150：页面不可信——新开窗口一律拒绝；导航只放行本机 UI 这一个源。
+  let allowedPrefix = uiUrl;
+  try {
+    const parsedBase = new URL(uiUrl);
+    allowedPrefix = `${parsedBase.origin}${parsedBase.pathname}`;
+  } catch {
+    allowedPrefix = uiUrl;
+  }
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(uiUrl)) {
+    if (!url.startsWith(allowedPrefix)) {
       event.preventDefault();
     }
   });
@@ -138,6 +170,6 @@ export function createMainWindow(
     }
   });
 
-  void win.loadURL(uiUrl);
+  void win.loadURL(withUiLanguageParam(uiUrl, locale));
   return win;
 }

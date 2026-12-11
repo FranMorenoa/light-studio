@@ -1,0 +1,23 @@
+{
+  "ui.action.save": "儲存",
+  "ui.action.cancel": "取消",
+  "ui.action.retry": "重試",
+  "ui.state.loading": "載入中…",
+  "ui.state.empty": "暫無內容",
+  "ui.label.required": "必填",
+  "ui.error.unknown": "發生未知錯誤（錯誤碼 {code}），請重試或聯絡支援。",
+  "ui.state.readonly": "目前為唯讀狀態（{reason}），無法修改。",
+  "ui.page.moved.title": "「{title}」已移至新網址",
+  "ui.page.moved.body": "「{title}」的原網址已變更，頁面已移至新網址：{href}。請更新書籤或連結。",
+  "ui.page.withdrawn.title": "「{title}」已下架",
+  "ui.page.withdrawn.body": "「{title}」已下架，不再公開。如果您是透過舊連結來到這裡，請從其他頁面繼續瀏覽。",
+  "ui.block.empty": "暫無內容。",
+  "ui.block.insufficient": "目前內容不足以使用此版式。",
+  "ui.block.invalid": "此處內容暫時無法顯示。",
+  "ui.block.not-found": "此頁面暫時無法顯示。",
+  "ui.block.home": "返回首頁",
+  "ui.block.destination": "前往新網址",
+  "ui.block.skip": "跳到主內容",
+  "ui.block.navigation": "網站導覽",
+  "ui.block.enhancement-failed": "互動暫時無法使用，仍可閱讀靜態內容。"
+}

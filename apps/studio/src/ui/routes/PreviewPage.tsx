@@ -12,7 +12,7 @@ import '../features/publish/publish.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { interpolate, messages, uiLanguage } from '../app/messages.js';
+import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../app/messages.js';
 import type { BuildViewState } from '../data/build-events.js';
 import type { StudioClient } from '../data/client.js';
 import type { PageSummaryView, PreviewProbe } from '../data/types.js';
@@ -46,35 +46,74 @@ export interface PreviewPageProps {
   readonly onLocaleChange?: (locale: string) => void;
 }
 
-function previewPageCopy() {
-  return uiLanguage() === 'en'
-    ? {
-        stageHeading: 'Preview & Publish',
-        pageSelectLabel: 'Preview page',
-        localeSelectLabel: 'Preview language',
-        deviceGroupLabel: 'Preview width',
-        deviceTablet: 'Tablet',
-        toggleRailClose: 'Collapse publish steps',
-        toggleRailOpen: 'Expand publish steps',
-        openPreview: 'Open local preview',
-        childSuffix: ' (subpage)',
-        iframeTitle: 'Full-site live preview',
-        readonlyBuildHint: 'Read-only lock active: preview build is disabled.',
-      }
-    : {
-        stageHeading: '预览与发布',
-        pageSelectLabel: '选择预览页面',
-        localeSelectLabel: '选择预览语言',
-        deviceGroupLabel: '预览宽度',
-        deviceTablet: '平板',
-        toggleRailClose: '折叠发布步骤',
-        toggleRailOpen: '展开发布步骤',
-        openPreview: '打开本地预览',
-        childSuffix: '（子页）',
-        iframeTitle: '发布整站预览',
-        readonlyBuildHint: '当前项目处于只读保护状态，暂不能重新构建预览。',
-      };
+interface PreviewPageCopy {
+  readonly stageHeading: string;
+  readonly pageSelectLabel: string;
+  readonly localeSelectLabel: string;
+  readonly deviceGroupLabel: string;
+  readonly deviceTablet: string;
+  readonly toggleRailClose: string;
+  readonly toggleRailOpen: string;
+  readonly openPreview: string;
+  readonly childSuffix: string;
+  readonly iframeTitle: string;
+  readonly readonlyBuildHint: string;
 }
+
+const PREVIEW_PAGE_COPY: Readonly<Record<Locale, PreviewPageCopy>> = {
+  'zh-CN': {
+    stageHeading: '预览与发布',
+    pageSelectLabel: '选择预览页面',
+    localeSelectLabel: '选择预览语言',
+    deviceGroupLabel: '预览宽度',
+    deviceTablet: '平板',
+    toggleRailClose: '折叠发布步骤',
+    toggleRailOpen: '展开发布步骤',
+    openPreview: '打开本地预览',
+    childSuffix: '（子页）',
+    iframeTitle: '发布整站预览',
+    readonlyBuildHint: '当前项目处于只读保护状态，暂不能重新构建预览。',
+  },
+  'zh-TW': {
+    stageHeading: '預覽與發布',
+    pageSelectLabel: '選擇預覽頁面',
+    localeSelectLabel: '選擇預覽語言',
+    deviceGroupLabel: '預覽寬度',
+    deviceTablet: '平板',
+    toggleRailClose: '摺疊發布步驟',
+    toggleRailOpen: '展開發布步驟',
+    openPreview: '開啟本地預覽',
+    childSuffix: '（子頁）',
+    iframeTitle: '發布整站預覽',
+    readonlyBuildHint: '目前專案處於唯讀保護狀態，暫無法重新建置預覽。',
+  },
+  en: {
+    stageHeading: 'Preview & Publish',
+    pageSelectLabel: 'Preview page',
+    localeSelectLabel: 'Preview language',
+    deviceGroupLabel: 'Preview width',
+    deviceTablet: 'Tablet',
+    toggleRailClose: 'Collapse publish steps',
+    toggleRailOpen: 'Expand publish steps',
+    openPreview: 'Open local preview',
+    childSuffix: ' (subpage)',
+    iframeTitle: 'Full-site live preview',
+    readonlyBuildHint: 'Read-only lock active: preview build is disabled.',
+  },
+  ja: {
+    stageHeading: 'プレビューと公開',
+    pageSelectLabel: 'プレビューページを選択',
+    localeSelectLabel: 'プレビュー言語を選択',
+    deviceGroupLabel: 'プレビュー幅',
+    deviceTablet: 'タブレット',
+    toggleRailClose: '公開手順パネルを折りたたむ',
+    toggleRailOpen: '公開手順パネルを展開',
+    openPreview: 'ローカルプレビューを開く',
+    childSuffix: '（子ページ）',
+    iframeTitle: 'サイト全体ライブプレビュー',
+    readonlyBuildHint: '現在読み取り専用保護中のため、プレビューの再ビルドはできません。',
+  },
+};
 
 function DeviceDesktopIcon(): ReactElement {
   return (
@@ -195,7 +234,8 @@ function FoldRailIcon(): ReactElement {
 }
 
 export function PreviewPage(props: PreviewPageProps): ReactElement {
-  const copy = previewPageCopy();
+  const lang = useUiLanguage();
+  const copy = pickText(PREVIEW_PAGE_COPY, lang);
   const [device, setDevice] = useState<DeviceKind>('desktop');
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [fetchedLocales, setFetchedLocales] = useState<readonly string[] | null>(null);

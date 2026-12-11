@@ -7,7 +7,7 @@ import '../styles/onboarding.css';
 import { useState } from 'react';
 import type { ReactElement } from 'react';
 
-import { messages } from './messages.js';
+import { messages, useUiLanguage } from './messages.js';
 import { STARTER_TEMPLATE_IDS, type StarterTemplateId } from './onboarding-helpers.js';
 import { getOnboardingCopy } from './onboarding-messages.js';
 
@@ -95,8 +95,9 @@ function renderTemplateArt(id: StarterTemplateId): ReactElement {
 }
 
 export function StarterTemplatePicker(props: StarterTemplatePickerProps): ReactElement {
+  const lang = useUiLanguage();
   const text = messages.auth;
-  const extraCopy = getOnboardingCopy();
+  const extraCopy = getOnboardingCopy(lang);
   const [detailOpen, setDetailOpen] = useState(true);
   const selectedOption = text.starterOptions[props.value];
   const selectedDetail = extraCopy.starterDetails[props.value];

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
 import { ConfirmDialog } from '@psb/ui-kit';
-import { messages } from '../../app/messages.js';
+import { messages, useUiLanguage } from '../../app/messages.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText, localizedName } from './block-editor-messages.js';
 import { boardText, formatBoardMsg } from './board-messages.js';
@@ -19,8 +19,9 @@ export function BlockList(props: {
   readonly onRemove: (index: number) => void;
   readonly onDuplicate?: (index: number) => void;
 }): ReactElement {
-  const text = blockText();
-  const bt = boardText();
+  const lang = useUiLanguage();
+  const text = blockText(lang);
+  const bt = boardText(lang);
   const duplicateLabel = messages.pages.builder.duplicate;
   const dragging = useRef<number | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<{

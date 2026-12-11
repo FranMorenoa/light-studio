@@ -25,6 +25,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { InitInvocation, InitProcess } from './create-project.js';
+import { DEFAULT_DESKTOP_LOCALE, getDesktopMessages, type DesktopLocale } from './i18n.js';
 
 /**
  * 开发布局：`dist/services.js`（apps/desktop/dist）→ 上三层 = 仓库根。
@@ -150,6 +151,7 @@ export async function waitForSession(
   expectedPid: number,
   timeoutMs: number,
   read: (path: string) => Promise<string> = readFileOrEmpty,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<ApiSession> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
@@ -158,7 +160,9 @@ export async function waitForSession(
       return session;
     }
     if (Date.now() > deadline) {
-      throw new Error(`等待 API 就绪超时（${String(timeoutMs)}ms）：${sessionFile}`);
+      throw new Error(
+        getDesktopMessages(locale).services.waitForSessionTimeout(timeoutMs, sessionFile),
+      );
     }
     await sleep(250);
   }
@@ -172,6 +176,7 @@ export async function waitForSession(
 export async function startApi(
   projectRoot: string,
   timeoutMs: number,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ child: ChildProcess; session: ApiSession }> {
   const child = spawn(process.execPath, [SERVE_SCRIPT, '--project', projectRoot], {
     cwd: REPO_ROOT,
@@ -179,7 +184,7 @@ export async function startApi(
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
   });
-  return awaitWithSession(child, projectRoot, timeoutMs);
+  return awaitWithSession(child, projectRoot, timeoutMs, locale);
 }
 
 /**
@@ -192,10 +197,11 @@ export async function startPackagedApi(
   projectRoot: string,
   resourcesPath: string,
   timeoutMs: number,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ child: ChildProcess; session: ApiSession }> {
   const layout = packagedLayout(resourcesPath);
   if (!existsSync(layout.kernelEntry)) {
-    throw new Error(`安装包缺少内核：${layout.kernelEntry}`);
+    throw new Error(getDesktopMessages(locale).services.packagedKernelMissing(layout.kernelEntry));
   }
   const child = spawn(
     process.execPath,
@@ -214,7 +220,7 @@ export async function startPackagedApi(
       windowsHide: true,
     },
   );
-  return awaitWithSession(child, projectRoot, timeoutMs);
+  return awaitWithSession(child, projectRoot, timeoutMs, locale);
 }
 
 /** 等子进程写出的 `session.json` 并认 pid；失败路径按 pid 杀树，不留孤儿。 */
@@ -222,11 +228,13 @@ async function awaitWithSession(
   child: ChildProcess,
   projectRoot: string,
   timeoutMs: number,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ child: ChildProcess; session: ApiSession }> {
+  const m = getDesktopMessages(locale).services;
   const stderrTail = createTail(child);
   const pid = child.pid;
   if (pid === undefined) {
-    throw new Error('API 子进程启动失败（未拿到 pid）');
+    throw new Error(m.apiMissingPid);
   }
   const sessionFile = join(projectRoot, '.studio', 'session.json');
   const deadline = Date.now() + timeoutMs;
@@ -234,15 +242,21 @@ async function awaitWithSession(
     for (;;) {
       // 子进程先退了就不必等超时（多半是 --project 无效，入口退出码 2）。
       if (child.exitCode !== null || child.signalCode !== null) {
-        throw new Error(`API 子进程提前退出（退出码 ${String(child.exitCode)}）\n${stderrTail()}`);
+        throw new Error(m.apiExitedEarly(child.exitCode, stderrTail()));
       }
       const remaining = deadline - Date.now();
       if (remaining <= 0) {
-        throw new Error(`等待 API 就绪超时（${String(timeoutMs)}ms）\n${stderrTail()}`);
+        throw new Error(m.apiReadyTimeout(timeoutMs, stderrTail()));
       }
       try {
         // 短窗轮询：窗口内要么拿到会话，要么回头检查子进程是否已退、时间是否耗尽。
-        const session = await waitForSession(sessionFile, pid, Math.min(remaining, 250));
+        const session = await waitForSession(
+          sessionFile,
+          pid,
+          Math.min(remaining, 250),
+          readFileOrEmpty,
+          locale,
+        );
         return { child, session };
       } catch {
         // 本轮窗口没等到：回循环顶。
@@ -276,7 +290,11 @@ export function startUi(projectRoot: string, uiPort: number): ChildProcess {
 }
 
 /** 轮询 UI 首页直到 200（Vite 起来之前连接被拒，视为未就绪继续等）。 */
-export async function waitForUi(uiPort: number, timeoutMs: number): Promise<void> {
+export async function waitForUi(
+  uiPort: number,
+  timeoutMs: number,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
+): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     try {
@@ -290,7 +308,7 @@ export async function waitForUi(uiPort: number, timeoutMs: number): Promise<void
       // 还没起来：继续轮询。
     }
     if (Date.now() > deadline) {
-      throw new Error(`等待界面就绪超时（端口 ${String(uiPort)}）`);
+      throw new Error(getDesktopMessages(locale).services.uiReadyTimeout(uiPort));
     }
     await sleep(250);
   }
@@ -791,10 +809,14 @@ function readReport(path: string): SupervisorEvent[] {
 }
 
 /** 最近一条带说明的事件里的说明（报告里的 `detail` 字段只用于人读）。 */
-function describeEvents(events: readonly SupervisorEvent[]): string {
+function describeEvents(
+  events: readonly SupervisorEvent[],
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
+): string {
+  const m = getDesktopMessages(locale).services;
   const last = events.at(-1);
-  if (last === undefined) return '守护进程没有留下任何报告';
-  return `守护进程最后报告：${last.state}`;
+  if (last === undefined) return m.supervisorNoReport;
+  return m.supervisorLastReport(last.state);
 }
 
 /**
@@ -806,7 +828,9 @@ function describeEvents(events: readonly SupervisorEvent[]): string {
 export async function launchSupervisedInit(
   invocation: InitInvocation,
   deps: SupervisorDeps = {},
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<SupervisedLaunch> {
+  const m = getDesktopMessages(locale).services;
   const powershell = supervisorInvocation(deps.powershell);
   const startTimeoutMs = deps.startTimeoutMs ?? SUPERVISOR_START_TIMEOUT_MS;
   const pollMs = deps.pollMs ?? SUPERVISOR_POLL_MS;
@@ -857,7 +881,7 @@ export async function launchSupervisedInit(
         };
       }
       if (closed.isClosed()) {
-        return { kind: 'not-running', detail: describeEvents(events) };
+        return { kind: 'not-running', detail: describeEvents(events, locale) };
       }
       if (Date.now() >= deadline) {
         // 迟迟不报告：结束守护进程。没有 `started`，内核就不在运行（见函数说明）。
@@ -866,7 +890,7 @@ export async function launchSupervisedInit(
         events = readReport(reportPath);
         return {
           kind: 'not-running',
-          detail: `守护进程在 ${String(Math.round(startTimeoutMs / 1000))} 秒内没有报告内核启动`,
+          detail: m.supervisorStartTimeout(Math.round(startTimeoutMs / 1000)),
         };
       }
       await sleepFn(pollMs);
@@ -1005,8 +1029,9 @@ export const UI_PORT_ATTEMPTS = 3;
 export async function startUiWithRetry(
   projectRoot: string,
   hooks: UiStartHooks,
+  locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<{ child: ChildProcess; port: number }> {
-  let lastError: unknown = new Error('界面未启动');
+  let lastError: unknown = new Error(getDesktopMessages(locale).services.uiNotStarted);
   for (let attempt = 1; attempt <= UI_PORT_ATTEMPTS; attempt += 1) {
     const port = await hooks.pickPort();
     const child = hooks.start(projectRoot, port);

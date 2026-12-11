@@ -53,6 +53,7 @@ export default defineConfig({
   reporter: process.env.CI === undefined ? 'list' : 'github',
   use: {
     baseURL: UI_ORIGIN,
+    locale: 'zh-CN',
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

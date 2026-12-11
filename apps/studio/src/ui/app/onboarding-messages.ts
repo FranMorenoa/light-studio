@@ -1,4 +1,4 @@
-import { messages } from './messages.js';
+import { pickText, type Locale } from '../i18n/locale-store.js';
 import type { StarterTemplateId } from './onboarding-helpers.js';
 
 export interface StarterTemplateDetailCopy {
@@ -34,9 +34,9 @@ const zhCNExtraCopy: OnboardingExtraCopy = {
   securityBarLogin: '连续输错 5 次将暂停登录 15 分钟 · 已启用安全会话保护',
   securityBarSetup: '管理密码仅用于解锁当前自托管工作台，建议不少于 8 位',
   lockoutHintActive: '为保护网站与图库安全，当前暂时锁定，倒计时结束后会自动恢复输入。',
-  languageLabel: '默认语言',
+  languageLabel: '默认站点语言',
   languageCurrent: '仅简体中文',
-  languageHint: '新建后随时可在工作台「设置 → 多语言与目录」里增加英文版本。',
+  languageHint: '新建后随时可在工作台「设置」里补充或管理其他站点语言。',
   previewSummaryTitle: '当前搭配结构与风格',
   previewHeadingPages: '初始页面构成',
   previewHeadingLook: '视觉与排版特点',
@@ -75,6 +75,56 @@ const zhCNExtraCopy: OnboardingExtraCopy = {
   dropzonePrompt: '把 .tar.gz 或 .tgz 备份包拖到这里，或点击选择文件',
   dropzoneSub: '恢复时会自动校验备份完整度并补齐历史记录，不会保留或覆盖旧登录凭据。',
   clearFile: '清除重选',
+};
+
+const zhTWExtraCopy: OnboardingExtraCopy = {
+  serverPill: '自託管工作台',
+  themeToLight: '淺色介面',
+  themeToDark: '深色介面',
+  securityBarLogin: '連續輸錯 5 次將暫停登入 15 分鐘 · 已啟用安全工作階段保護',
+  securityBarSetup: '管理密碼僅用於解鎖目前自託管工作台，建議不少於 8 位字元',
+  lockoutHintActive: '為保護網站與圖庫安全，目前暫時鎖定，倒數結束後會自動恢復輸入。',
+  languageLabel: '預設網站語言',
+  languageCurrent: '僅簡體中文',
+  languageHint: '新建後隨時可在工作台「設定」裡補充或管理其他網站語言。',
+  previewSummaryTitle: '目前搭配結構與風格',
+  previewHeadingPages: '初始頁面構成',
+  previewHeadingLook: '視覺與排版特色',
+  previewToggleShow: '展開搭配詳情',
+  previewToggleHide: '收合搭配詳情',
+  starterDetails: {
+    'photography-portfolio': {
+      pages: ['首頁', '精選作品集', '專題故事', '關於與聯絡'],
+      look: '暗房炭黑底色 · 極簡底軌按鈕 · 現代無襯線與襯線混排',
+    },
+    'swiss-editorial-portfolio': {
+      pages: ['封面目錄頁', '刊物專欄', '雙拼對照集', '作者檔案與聯絡'],
+      look: '暖紙白畫布 · 建築細線分欄 · 編目檔案排版',
+    },
+    'soft-minimal-gallery': {
+      pages: ['藝廊首頁', '原比例瀑布流', '單作細覽頁', '聯絡與約拍'],
+      look: '美術館柔光白 · 微弧邊角 · 大留白呼吸感',
+    },
+    'darkroom-narrative': {
+      pages: ['影調序幕', '時間軸暗房長卷', '底片檢視廳', '關於與展覽'],
+      look: '深墨暗房影調 · 柔霧漸層轉場 · 檢片劇場體驗',
+    },
+    'swiss-exhibition-chronicle': {
+      pages: ['折屏展廳入口', '空間長廊專題', '跨年時間軸', '履歷與聯絡'],
+      look: '影院深灰 · 折屏開場視窗 · 結構化編年刻度',
+    },
+    'soft-minimal-monograph': {
+      pages: ['藏書扉頁導覽', '主題畫冊目錄', '光桌看片台', '出版與聯絡'],
+      look: '柔光暖紙 · 柔霧膠囊按鈕 · 藏書級跨頁閱讀節奏',
+    },
+    blank: {
+      pages: ['基礎首頁'],
+      look: '乾淨素底骨架 · 自由增減頁面與欄目結構',
+    },
+  },
+  dropzonePrompt: '把 .tar.gz 或 .tgz 備份包拖到這裡，或點擊選擇檔案',
+  dropzoneSub: '還原時會自動校驗備份完整度並補齊歷史紀錄，不會保留或覆蓋舊登入憑證。',
+  clearFile: '清除重選',
 };
 
 const enExtraCopy: OnboardingExtraCopy = {
@@ -129,6 +179,64 @@ const enExtraCopy: OnboardingExtraCopy = {
   clearFile: 'Clear selection',
 };
 
-export function getOnboardingCopy(): OnboardingExtraCopy {
-  return messages.auth.loginSubmit === 'Sign in' ? enExtraCopy : zhCNExtraCopy;
+const jaExtraCopy: OnboardingExtraCopy = {
+  serverPill: 'セルフホストスタジオ',
+  themeToLight: 'ライト配色',
+  themeToDark: 'ダーク配色',
+  securityBarLogin: '5 回連続失敗すると 15 分間ロックされます · セッション保護有効',
+  securityBarSetup: '管理パスワードはこのセルフホストワークベンチのロック解除にのみ使われます。',
+  lockoutHintActive:
+    'サイトとライブラリー保護のため一時停止中です。カウント終了後に自動で再開されます。',
+  languageLabel: '初期サイト言語',
+  languageCurrent: '簡体字中国語（標準）',
+  languageHint: '作成後はいつでもワークベンチ「設定」からサイト言語を追加・管理できます。',
+  previewSummaryTitle: '選択中の構成とデザイン',
+  previewHeadingPages: '初期ページ構成',
+  previewHeadingLook: 'ビジュアルと組版の特徴',
+  previewToggleShow: '構成の詳細を開く',
+  previewToggleHide: '構成の詳細を閉じる',
+  starterDetails: {
+    'photography-portfolio': {
+      pages: ['ホーム', '厳選作品集', 'フォトエッセイ', 'プロフィール・連絡先'],
+      look: '暗室チャコール地 · ミニマルアンダーバー · サンセリフ＆セリフ調和',
+    },
+    'swiss-editorial-portfolio': {
+      pages: ['カバー目次', '編集コラム', '見開き対照集', '作者プロフィール・連絡先'],
+      look: 'ウォームペーパー地 · スイス細罫線グリッド · カタログ書体',
+    },
+    'soft-minimal-gallery': {
+      pages: ['ギャラリーホーム', '原比率グリッド', '作品詳細', '連絡・撮影依頼'],
+      look: 'ミュージアムホワイト · なめらかな角丸 · ゆとりの余白',
+    },
+    'darkroom-narrative': {
+      pages: ['序幕プレート', 'タイムライン長巻', 'ネガシアター', '展示ノート'],
+      look: '深墨暗室トーン · 柔らかなグラデーション遷移 · シアター体験',
+    },
+    'swiss-exhibition-chronicle': {
+      pages: ['見開きステージ', '回廊エッセイ', '年表タイムライン', '経歴・連絡先'],
+      look: 'シネマスレート · 折屏オープニング · 構造化された年代目盛り',
+    },
+    'soft-minimal-monograph': {
+      pages: ['蔵書タイトル', '帙入り目次', 'ライトテーブル', '奥付・連絡先'],
+      look: 'ウォームアーカイブ紙 · ピル型ボタン · 画集のような閲覧リズム',
+    },
+    blank: {
+      pages: ['ベースホーム'],
+      look: '余計な装飾のない素地フレーム · 自由にページと構成を追加',
+    },
+  },
+  dropzonePrompt: '.tar.gz または .tgz バックアップをドロップ、またはファイルを選択',
+  dropzoneSub: '復元時に整合性と履歴を安全に検証し、古い認証情報は上書きしません。',
+  clearFile: '選択をクリア',
+};
+
+export const ONBOARDING_EXTRA_TABLES: Readonly<Record<Locale, OnboardingExtraCopy>> = {
+  'zh-CN': zhCNExtraCopy,
+  'zh-TW': zhTWExtraCopy,
+  en: enExtraCopy,
+  ja: jaExtraCopy,
+};
+
+export function getOnboardingCopy(lang?: Locale): OnboardingExtraCopy {
+  return pickText(ONBOARDING_EXTRA_TABLES, lang);
 }

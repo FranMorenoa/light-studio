@@ -9,8 +9,16 @@ import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
-import { enMessages, interpolate, uiLanguage, zhCNMessages } from '../../app/messages.js';
-import type { StudioLang, UiMessages } from '../../app/messages.js';
+import {
+  enMessages,
+  interpolate,
+  jaMessages,
+  pickText,
+  useUiLanguage,
+  zhCNMessages,
+  zhTWMessages,
+} from '../../app/messages.js';
+import type { Locale, StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import type { ErrorKind, ExifSummaryView, Localized } from '../../data/types.js';
@@ -137,7 +145,14 @@ interface SeriesExtraText {
   readonly leaveSave: string;
 }
 
-const EXTRA: Readonly<Record<StudioLang, SeriesExtraText>> = {
+const MESSAGES_BY_LOCALE: Readonly<Record<Locale, UiMessages>> = {
+  'zh-CN': zhCNMessages,
+  'zh-TW': zhTWMessages,
+  en: enMessages,
+  ja: jaMessages,
+};
+
+const EXTRA: Readonly<Record<Locale, SeriesExtraText>> = {
   'zh-CN': {
     dirtyLabel: '有未保存更改',
     savedLabel: '已保存 {time}',
@@ -170,6 +185,38 @@ const EXTRA: Readonly<Record<StudioLang, SeriesExtraText>> = {
     leaveDiscard: '放弃修改并离开',
     leaveSave: '保存并离开',
   },
+  'zh-TW': {
+    dirtyLabel: '有未儲存變更',
+    savedLabel: '已儲存 {time}',
+    cleanLabel: '已同步',
+    refreshExif: '重新整理 EXIF',
+    refreshingExif: '重新整理中…',
+    zoomThumbAria: '檢視大圖',
+    lightboxLabel: '組照成員大圖預覽',
+    lightboxClose: '關閉',
+    lightboxPrev: '上一張',
+    lightboxNext: '下一張',
+    coverBadge: '封面',
+    setCover: '設為封面',
+    moveEarlier: '前移',
+    moveLater: '後移',
+    removeMember: '移出組照',
+    exifHeading: '封面相機參數（唯讀）',
+    exifUnknown: '未記錄',
+    exifCapturedAt: '拍攝時間',
+    exifCamera: '相機',
+    exifLens: '鏡頭',
+    exifFocalLength: '焦距',
+    exifAperture: '光圈',
+    exifShutter: '快門',
+    exifIso: 'ISO',
+    locationLabel: '拍攝地點文字',
+    leaveTitle: '離開前儲存變更？',
+    leaveDesc: '這組作品還有未儲存的順序或文字變更，離開後未儲存的內容將會遺失。',
+    leaveStay: '繼續編輯',
+    leaveDiscard: '放棄變更並離開',
+    leaveSave: '儲存並離開',
+  },
   en: {
     dirtyLabel: 'Unsaved changes',
     savedLabel: 'Saved at {time}',
@@ -201,6 +248,39 @@ const EXTRA: Readonly<Record<StudioLang, SeriesExtraText>> = {
     leaveStay: 'Keep editing',
     leaveDiscard: 'Discard & leave',
     leaveSave: 'Save & leave',
+  },
+  ja: {
+    dirtyLabel: '未保存の変更があります',
+    savedLabel: '{time} に保存済み',
+    cleanLabel: '保存済み',
+    refreshExif: 'EXIF を更新',
+    refreshingExif: '更新中…',
+    zoomThumbAria: '拡大プレビュー',
+    lightboxLabel: '組写真プレビュー',
+    lightboxClose: '閉じる',
+    lightboxPrev: '前へ',
+    lightboxNext: '次へ',
+    coverBadge: 'カバー',
+    setCover: 'カバーに設定',
+    moveEarlier: '前へ移動',
+    moveLater: '後ろへ移動',
+    removeMember: 'メンバーから外す',
+    exifHeading: 'カバー撮影情報（読み取り専用）',
+    exifUnknown: '未記録',
+    exifCapturedAt: '撮影日時',
+    exifCamera: 'カメラ',
+    exifLens: 'レンズ',
+    exifFocalLength: '焦点距離',
+    exifAperture: '絞り',
+    exifShutter: 'シャッター',
+    exifIso: 'ISO',
+    locationLabel: '撮影場所（テキスト）',
+    leaveTitle: '移動前に変更を保存しますか？',
+    leaveDesc:
+      'この組写真には未保存の並び順やテキストの変更があります。このまま移動すると破棄されます。',
+    leaveStay: '編集を続ける',
+    leaveDiscard: '破棄して移動',
+    leaveSave: '保存して移動',
   },
 };
 
@@ -235,7 +315,7 @@ interface SeriesCopySubset {
   };
 }
 
-const SERIES_COPY_FALLBACK: Readonly<Record<StudioLang, SeriesCopySubset>> = {
+const SERIES_COPY_FALLBACK: Readonly<Record<Locale, SeriesCopySubset>> = {
   'zh-CN': {
     common: {
       readonlyBanner:
@@ -265,6 +345,37 @@ const SERIES_COPY_FALLBACK: Readonly<Record<StudioLang, SeriesCopySubset>> = {
       addSeriesMembersBtn: '添加成员照片',
       addSeriesMembersTitle: '从照片库挑选照片加入这组作品',
       addSeriesMembersConfirm: '加入组照',
+    },
+  },
+  'zh-TW': {
+    common: {
+      readonlyBanner:
+        '目前處於唯讀保護模式（可能有其他視窗或檢查工具正在讀取本專案），儲存與變更已暫停。',
+      saving: '正在儲存…',
+      save: '儲存變更',
+      cancel: '取消',
+      close: '關閉',
+      untitledWork: '未命名作品',
+    },
+    editors: {
+      backToMedia: '返回照片與作品',
+      storySection: '作品文字與故事',
+      captionLabel: '簡短說明',
+      captionPlaceholder: '簡短的一兩句話，適合畫廊與圖片下方展示…',
+      detailStoryLabel: '完整拍攝故事',
+      detailStoryPlaceholder: '記錄當時的光線、靈感或完整創作過程（進入單頁詳情時顯示）…',
+      sceneNoteLabel: '目前照片旁白',
+      sceneNotePlaceholder: '為目前選中的這張成員照片寫一句說明…',
+      customFieldsSection: '展覽附註資訊',
+      customFieldName: '欄位名稱（如：媒材、沖洗掃描）',
+      customFieldValue: '填寫內容',
+      customFieldAdd: '新增一條附註',
+      customFieldRemove: '刪除',
+      visibilitySection: '網站公開狀態',
+      cameraDetailsToggle: '照片拍攝參數與檔案資訊',
+      addSeriesMembersBtn: '新增成員照片',
+      addSeriesMembersTitle: '從照片庫挑選照片加入這組作品',
+      addSeriesMembersConfirm: '加入組照',
     },
   },
   en: {
@@ -297,16 +408,49 @@ const SERIES_COPY_FALLBACK: Readonly<Record<StudioLang, SeriesCopySubset>> = {
       addSeriesMembersConfirm: 'Add to series',
     },
   },
+  ja: {
+    common: {
+      readonlyBanner:
+        '別プロセスがプロジェクトを使用中のため読み取り専用モードです。保存と変更は一時停止されています。',
+      saving: '保存中…',
+      save: '変更を保存',
+      cancel: 'キャンセル',
+      close: '閉じる',
+      untitledWork: '無題の作品',
+    },
+    editors: {
+      backToMedia: '写真と作品に戻る',
+      storySection: '作品のテキストとストーリー',
+      captionLabel: '短いキャプション',
+      captionPlaceholder: 'ギャラリーや写真下部に添える 1〜2 行の解説…',
+      detailStoryLabel: '撮影ストーリー全文',
+      detailStoryPlaceholder: '撮影時の光や背景、制作ノートを記載（作品詳細ページに表示）…',
+      sceneNoteLabel: 'この写真のメモ',
+      sceneNotePlaceholder: '現在選択中のメンバー写真に添える一文を入力…',
+      customFieldsSection: '展示メタ項目',
+      customFieldName: '項目名（例：技法・現像）',
+      customFieldValue: '内容を入力',
+      customFieldAdd: '項目を追加',
+      customFieldRemove: '削除',
+      visibilitySection: 'サイト公開ステータス',
+      cameraDetailsToggle: '撮影パラメーターとファイル情報',
+      addSeriesMembersBtn: '写真を追加',
+      addSeriesMembersTitle: 'ライブラリーから組写真に加える写真を選択',
+      addSeriesMembersConfirm: '組写真に追加',
+    },
+  },
 };
 
 export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
   const [addPickerOpen, setAddPickerOpen] = useState(false);
   const [pickedAssetIds, setPickedAssetIds] = useState<readonly string[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const lang = props.lang ?? uiLanguage();
-  const copy: SeriesCopySubset = lang === uiLanguage() ? u3Copy() : SERIES_COPY_FALLBACK[lang];
-  const msg: UiMessages = lang === 'en' ? enMessages : zhCNMessages;
-  const extra = EXTRA[lang];
+  const activeUiLang = useUiLanguage();
+  const lang = props.lang ?? activeUiLang;
+  const copy: SeriesCopySubset =
+    lang === activeUiLang ? u3Copy(lang) : pickText(SERIES_COPY_FALLBACK, lang);
+  const msg: UiMessages = pickText(MESSAGES_BY_LOCALE, lang);
+  const extra = pickText(EXTRA, lang);
   const readOnly = props.readOnly ?? false;
   const sourceLocale = props.sourceLocale ?? 'zh-CN';
   const activeLocale = props.activeLocale ?? sourceLocale;
@@ -439,7 +583,7 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
       {ready !== null && ready.outcome?.kind === 'failed' ? (
         <div className="ed-alert-bar" data-psb="series-save-error" role="alert">
           <span>
-            {`${msg.series.saveFailed}${lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[ready.outcome.errorKind]}`}
+            {`${msg.series.saveFailed}${msg.app.colon}${msg.series.errorKinds[ready.outcome.errorKind]}`}
             {ready.outcome.path !== undefined ? ` (${ready.outcome.path})` : ''}
           </span>
         </div>
@@ -1031,7 +1175,7 @@ function ReadySeriesBody(props: {
             ) : props.state.dissolve.phase === 'failed' ? (
               <div className="media-notice-banner" data-tone="error" role="alert">
                 <span>
-                  {`${msg.series.dissolveBlocked}${props.lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[props.state.dissolve.errorKind]}`}
+                  {`${msg.series.dissolveBlocked}${msg.app.colon}${msg.series.errorKinds[props.state.dissolve.errorKind]}`}
                   {props.state.dissolve.paths !== undefined && props.state.dissolve.paths.length > 0
                     ? interpolate(msg.series.referencedPaths, {
                         paths: props.state.dissolve.paths.join(' · '),
@@ -1308,7 +1452,7 @@ function DissolveModal(props: {
         {props.dissolve.phase === 'failed' ? (
           <div className="media-notice-banner" data-tone="error" role="alert">
             <span>
-              {`${msg.series.dissolveBlocked}${props.lang === 'en' ? ': ' : '：'}${msg.series.errorKinds[props.dissolve.errorKind]}`}
+              {`${msg.series.dissolveBlocked}${msg.app.colon}${msg.series.errorKinds[props.dissolve.errorKind]}`}
               {props.dissolve.paths !== undefined && props.dissolve.paths.length > 0
                 ? interpolate(msg.series.referencedPaths, {
                     paths: props.dissolve.paths.join(' · '),

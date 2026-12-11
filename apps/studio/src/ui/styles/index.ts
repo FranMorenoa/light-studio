@@ -2,6 +2,7 @@
  * Studio 工作台页面级与顶栏样式聚合入口（最后加载 1:1 原型样式与桥接规则以保证覆盖优先级）。
  */
 import './topbar.css';
+import './language-switcher.css';
 import '../components/site-theme-panel.css';
 import './overview.css';
 import './import.css';
