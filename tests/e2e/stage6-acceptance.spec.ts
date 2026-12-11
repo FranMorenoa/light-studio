@@ -834,7 +834,7 @@ test.describe('Stage 6 桌面工作台双视口验收（1440×900 & 1100×800）
       await expect(panel.locator('[data-psb^="site-theme-palette-"]')).toHaveCount(4);
       await expect(panel.locator('[data-psb^="site-theme-font-"]')).toHaveCount(3);
       await expect(panel.locator('[data-psb="site-theme-radius"]')).toBeVisible();
-      await expect(panel.locator('[data-psb^="site-theme-button-"]')).toHaveCount(8);
+      await expect(panel.locator('[data-psb^="site-theme-button-"]')).toHaveCount(40);
       await expect(panel.locator('[data-psb="site-theme-scale"]')).toBeVisible();
 
       await expect(page.getByTestId('settings-ai-instructions')).toBeVisible();

@@ -240,6 +240,9 @@ async function runBlockProjectCheck(
     ...(ctx.deps.productionStyleFamilyRoots === undefined
       ? {}
       : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),
+    ...(ctx.deps.runtimeVendorRoots === undefined
+      ? {}
+      : { runtimeVendorRoots: ctx.deps.runtimeVendorRoots }),
   });
   if (!loaded.ok) return failed(loaded.failure);
   const levels = resolveLevels(check);

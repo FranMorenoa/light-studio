@@ -207,6 +207,13 @@ export const zhCNMessages = {
       soft: '微弧 6px',
       round: '柔圆 12px',
     },
+    buttonKitGroups: {
+      all: '全部',
+      classic: '经典',
+      editorial: '刊物',
+      craft: '工艺',
+      softMinimal: '柔弧',
+    },
     buttonKits: {
       'minimal-rail': '极简底轨线',
       'serif-underline': '衬线画册下划线',
@@ -216,6 +223,38 @@ export const zhCNMessages = {
       'gallery-tag': '展签左侧脊线',
       'monolith-slab': '实心块面压印',
       'signal-dot-link': '圆点引导排印',
+      'liquid-glass': '磨砂液态玻璃',
+      'double-hairline': '双细线精装烫印',
+      'split-duo-badge': '双区分割徽章',
+      'soft-sculpt': '陶釉微浮雕',
+      'kinetic-underline-box': '底轨扫光框',
+      'hover-bloom-ghost': '晕开柔光无框',
+      'kinetic-roller-type': '竖标翻滚排印',
+      'elastic-underline-badge': '弹性底线徽章',
+      'spotlight-halo-touch': '聚光光晕触控',
+      'magnetic-pill-ring': '双轨环光胶囊',
+      'chamfer-octa-plate': '八角切角铭牌',
+      'editorial-index-num': '编目引线牵引',
+      'ribbon-fold-corner': '暗房折角相纸',
+      'vertical-spine-pair': '双竖脊夹护框',
+      'frosted-ink-badge': '反色实体铭牌',
+      'museum-plinth-elevated': '美术馆浮台微影',
+      'corner-reticle-marks': '暗房四角标尺',
+      'twin-notch-ticket': '美术馆双缺口票',
+      'split-curtain-lift': '显影上涌方框',
+      'hairline-pill-notch': '双层凹槽胶囊',
+      'diagonal-chevron-tab': '斜切尾翼导引',
+      'dotted-stitch-folio': '手作针脚虚线',
+      'sliding-pill-shutter': '斜扫快门滑幕',
+      'underline-orbit-dot': '悬浮星点底轨',
+      'slash-index-tab': '斜杠切分索引',
+      'contact-slip': '画册书签滑片',
+      'aperture-bezel': '光圈双环倒角',
+      'sm-kit-01': '柔弧发丝平框',
+      'sm-kit-02': '同心分段轨道',
+      'sm-kit-03': '克制胶囊筛片',
+      'sm-kit-04': '柔弧底轨微亮',
+      'sm-kit-05': '炭墨实底确认',
     },
     scalePresets: {
       compact: '紧凑',
@@ -1216,6 +1255,51 @@ export const zhCNMessages = {
     saveFailed: '保存失败',
     slotConflict: '导航槽位冲突，请重试。',
   },
+  blockPicker: {
+    majorCategories: {
+      all: '全部',
+      opening: '开场大幕',
+      gallery: '画廊与图文',
+      narrative: '特效与叙事',
+      detail: '详情与关于',
+    },
+    fineCategoryLabel: '细分品类',
+    fineCategoryAll: '全部细分品类',
+    fineCategoryRecommended: '推荐',
+    searchPlaceholder: '搜索板块中英文名、分类或编号…',
+    previewToneGroup: '预览明暗',
+    previewToneDark: '深色',
+    previewToneLight: '浅色',
+    previewVariantLabel: '变体',
+    previewLoading: '正在加载交互预览…',
+    fineCategories: {
+      hero: '开场大幕',
+      opening: '开场扉页',
+      titles: '标题视觉',
+      gallery: '画廊展墙',
+      waterfall: '瀑布流',
+      'pure-photo': '纯图静赏',
+      'single-photo': '单图精赏',
+      'full-bleed': '全出血大片',
+      'editorial-layout': '杂志编排',
+      'editorial-text': '杂志文字',
+      'editorial-utility': '目录与索引',
+      curatorial: '策展叙事',
+      portfolio: '作品集展示',
+      'scroll-story': '滚动叙事',
+      timeline: '时间线',
+      book: '翻页画册',
+      fan: '扇形卡片',
+      accordion: '手风琴展开',
+      compare: '前后对比',
+      interactive: '交互实验',
+      'spatial-lab': '空间视效',
+      'three-craft': '立体视效',
+      detail: '作品详情',
+      about: '关于与联系',
+      other: '其他板块',
+    },
+  },
 };
 
 export interface StudioMessagesShape {
@@ -1259,6 +1343,7 @@ export interface StudioMessagesShape {
     readonly palettes: Record<keyof typeof zhCNMessages.siteTheme.palettes, string>;
     readonly fontPairs: Record<keyof typeof zhCNMessages.siteTheme.fontPairs, string>;
     readonly radiusTiers: Record<keyof typeof zhCNMessages.siteTheme.radiusTiers, string>;
+    readonly buttonKitGroups: Record<keyof typeof zhCNMessages.siteTheme.buttonKitGroups, string>;
     readonly buttonKits: Record<keyof typeof zhCNMessages.siteTheme.buttonKits, string>;
     readonly scalePresets: Record<keyof typeof zhCNMessages.siteTheme.scalePresets, string>;
   };
@@ -1387,6 +1472,13 @@ export interface StudioMessagesShape {
     >;
   };
   readonly navigationEditor: Record<keyof typeof zhCNMessages.navigationEditor, string>;
+  readonly blockPicker: Omit<
+    Record<keyof typeof zhCNMessages.blockPicker, string>,
+    'majorCategories' | 'fineCategories'
+  > & {
+    readonly majorCategories: Record<keyof typeof zhCNMessages.blockPicker.majorCategories, string>;
+    readonly fineCategories: Record<keyof typeof zhCNMessages.blockPicker.fineCategories, string>;
+  };
 }
 
 export type StudioMessages = StudioMessagesShape;

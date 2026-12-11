@@ -19,6 +19,10 @@ apps/site-runtime/block-adapted/
 # W16 S7 P5 派生资产与示例站产物：派生 HTML/CSS 与清单的字节即证据（manifest.json 逐 bytes
 # 确定性比对、来源清单与派生 WebP），格式化会破坏可复现证明，prettier 整目录绕行。
 apps/site-runtime/review-assets/
+
+# B1 离线运行时厂商压缩资产（ADR-0099 / D-298）：按上游原字节留存以维持 SHA-256 校验一致，prettier 整目录绕行。
+apps/site-runtime/runtime-vendors/
+
 examples/local-photo-site/site-project/
 examples/local-photo-site/manifest/
 

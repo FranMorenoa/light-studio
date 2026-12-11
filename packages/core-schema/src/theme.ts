@@ -17,6 +17,7 @@ export const SiteRadiusTierIdSchema = z.enum(SITE_RADIUS_TIER_IDS);
 export type SiteRadiusTierId = z.infer<typeof SiteRadiusTierIdSchema>;
 
 export const SITE_BUTTON_KIT_IDS = [
+  // Existing 8 classic kits
   'minimal-rail',
   'serif-underline',
   'editorial-pill',
@@ -25,6 +26,41 @@ export const SITE_BUTTON_KIT_IDS = [
   'gallery-tag',
   'monolith-slab',
   'signal-dot-link',
+  // 4388 Tier 1 (21)
+  'liquid-glass',
+  'double-hairline',
+  'split-duo-badge',
+  'soft-sculpt',
+  'kinetic-underline-box',
+  'hover-bloom-ghost',
+  'kinetic-roller-type',
+  'elastic-underline-badge',
+  'spotlight-halo-touch',
+  'magnetic-pill-ring',
+  'chamfer-octa-plate',
+  'editorial-index-num',
+  'ribbon-fold-corner',
+  'vertical-spine-pair',
+  'frosted-ink-badge',
+  'museum-plinth-elevated',
+  'corner-reticle-marks',
+  'twin-notch-ticket',
+  'split-curtain-lift',
+  'hairline-pill-notch',
+  'diagonal-chevron-tab',
+  // 4388 Tier 2 (6)
+  'dotted-stitch-folio',
+  'sliding-pill-shutter',
+  'underline-orbit-dot',
+  'slash-index-tab',
+  'contact-slip',
+  'aperture-bezel',
+  // 4389 Soft-Minimal (5)
+  'sm-kit-01',
+  'sm-kit-02',
+  'sm-kit-03',
+  'sm-kit-04',
+  'sm-kit-05',
 ] as const;
 export const SiteButtonKitIdSchema = z.enum(SITE_BUTTON_KIT_IDS);
 export type SiteButtonKitId = z.infer<typeof SiteButtonKitIdSchema>;

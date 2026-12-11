@@ -276,14 +276,14 @@ describe('AuthGate 与 SiteThemePanel 与 RuntimeContext', () => {
     expect(expiredHtml).toContain(messages.auth.sessionExpired);
   });
 
-  it('SiteThemePanel 渲染 5 维外观控件并高亮当前选中项', () => {
+  it('SiteThemePanel 渲染 5 维外观控件、40 套分组按钮小样并高亮当前选中项', () => {
     const html = renderToStaticMarkup(
       createElement(SiteThemePanel, {
         value: {
           palette: 'paper',
           fontPair: 'serif-editorial',
           radiusTier: 'round',
-          buttonKit: 'monolith-slab',
+          buttonKit: 'chamfer-octa-plate',
           scalePreset: 'display',
         },
         onChange: () => undefined,
@@ -292,7 +292,22 @@ describe('AuthGate 与 SiteThemePanel 与 RuntimeContext', () => {
     expect(html).toContain('data-psb="site-theme-panel"');
     expect(html).toContain('data-psb="site-theme-palette-paper"');
     expect(html).toContain('data-psb="site-theme-font-serif-editorial"');
+    expect(html).toContain('data-psb="site-theme-kit-current"');
+    expect(html).toContain('data-psb="site-theme-kit-groups"');
+    expect(html).toContain('data-psb="site-theme-kit-group-all"');
+    expect(html).toContain('data-psb="site-theme-kit-group-classic"');
+    expect(html).toContain('data-psb="site-theme-kit-group-editorial"');
+    expect(html).toContain('data-psb="site-theme-kit-group-craft"');
+    expect(html).toContain('data-psb="site-theme-kit-group-softMinimal"');
+    expect(html).toContain('data-psb="site-theme-button-chamfer-octa-plate"');
     expect(html).toContain('data-psb="site-theme-button-monolith-slab"');
+    expect(html).toContain('data-psb="site-theme-button-liquid-glass"');
+    expect(html).toContain('data-psb="site-theme-button-aperture-bezel"');
+    expect(html).toContain('data-psb="site-theme-button-sm-kit-05"');
+    const kitMatches = html.match(/data-psb="site-theme-button-[a-z0-9-]+"/g) ?? [];
+    expect(kitMatches).toHaveLength(40);
+    expect(html).toContain('data-kit="chamfer-octa-plate"');
+    expect(html).toContain('data-kit="sm-kit-01"');
     expect(html).toContain('aria-pressed="true"');
   });
 

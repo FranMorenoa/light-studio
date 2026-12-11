@@ -13,7 +13,12 @@ import type { AssetArtifact, BlockSourceSnapshot, SiteManifestV2 } from '@psb/co
 import { ReadableSiteManifestSchema } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import { canonicalJson, readTrashManifest } from '@psb/project-io';
-import { renderBlockPage, type BlockOutputFile, type BlockRenderBundle } from '@psb/site-runtime';
+import {
+  renderBlockPage,
+  type BlockOutputFile,
+  type BlockRenderBundle,
+  type RuntimeVendorMap,
+} from '@psb/site-runtime';
 import type { BuildArgs, GlobalArgs } from '../args.js';
 import { loadBlockSource } from '../block-source.js';
 import { buildBlockCheckInput } from '../check-input.js';
@@ -45,6 +50,7 @@ export function planBlockLocale(
   input: {
     readonly snapshot: BlockSourceSnapshot;
     readonly bundles: readonly BlockRenderBundle[];
+    readonly runtimeVendors?: RuntimeVendorMap;
     readonly locale: string;
     readonly buildId: string;
     readonly purpose: 'production' | 'review';
@@ -93,6 +99,7 @@ export function planBlockLocale(
       bundles: input.bundles,
       purpose: input.purpose,
       sha256Hex,
+      ...(input.runtimeVendors === undefined ? {} : { runtimeVendors: input.runtimeVendors }),
     });
     if (!rendered.ok) return { ok: false, failure: diagnosticsError(rendered.diagnostics) };
     for (const resource of rendered.value.resources) output.set(resource.path, resource);
@@ -275,6 +282,9 @@ export async function runBlockBuild(
     ...(ctx.deps.productionStyleFamilyRoots === undefined
       ? {}
       : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),
+    ...(ctx.deps.runtimeVendorRoots === undefined
+      ? {}
+      : { runtimeVendorRoots: ctx.deps.runtimeVendorRoots }),
   });
   if (!loaded.ok) return failed(loaded.failure);
   if (loaded.diagnostics.some((item) => item.severity === 'error'))
@@ -341,6 +351,7 @@ export async function runBlockBuild(
         const planned = planBlockLocale(ctx, {
           snapshot: loaded.snapshot,
           bundles: loaded.bundles,
+          runtimeVendors: loaded.runtimeVendors,
           locale,
           buildId,
           purpose: 'production',
@@ -356,6 +367,9 @@ export async function runBlockBuild(
                 ...(ctx.deps.productionStyleFamilyRoots === undefined
                   ? {}
                   : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),
+                ...(ctx.deps.runtimeVendorRoots === undefined
+                  ? {}
+                  : { runtimeVendorRoots: ctx.deps.runtimeVendorRoots }),
               });
               return (
                 current.ok &&

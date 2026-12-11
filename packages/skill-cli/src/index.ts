@@ -39,7 +39,7 @@ export { COMMAND_SPECS, createProgram } from './program.js';
 export type { CommandSpec, Program } from './program.js';
 
 export { HELP_TEXT, main } from './main.js';
-export { PSB_VERSION, BUILTIN_TEMPLATES_ENV, systemDeps } from './deps.js';
+export { PSB_VERSION, BUILTIN_TEMPLATES_ENV, RUNTIME_VENDORS_ENV, systemDeps } from './deps.js';
 export { createUlid } from './ulid.js';
 export { validateBlockPageDraft } from './page-draft.js';
 
@@ -88,15 +88,28 @@ export type { PresetLoad, PresetLoadInput } from './templates.js';
 export { checkSwapCompatibility, listTemplates, loadTemplate } from '@psb/templates';
 export type { ListTemplatesInput, TemplateListing } from '@psb/templates';
 
-export { collectOfficialBlockIds, createNodeResourceSource } from './block-source.js';
+export {
+  RUNTIME_VENDOR_RELATIVE_PATHS,
+  collectOfficialBlockIds,
+  createNodeResourceSource,
+  loadRuntimeVendors,
+} from './block-source.js';
 export {
   MAX_CUSTOM_BLOCK_SCRIPT_BYTES,
+  blockResourceView,
+  computeManifestDigest,
+  isWithinRoot,
+  loadBlock,
   loadProductionFamilyCatalog,
   loadProjectBlock,
   loadProjectBlocksCatalog,
-  computeManifestDigest,
+  loadStyleFamily,
+  projectBlockResourceView,
   validateCustomBlockScript,
   validateParamsValue,
+  validateRelativePath,
+  type BlockBundle,
+  type BlockManifest,
   type ProductionBlockListing,
   type ProductionCompositionListing,
   type ProductionFamilyCatalog,
@@ -107,6 +120,16 @@ export {
   type ScriptGuardResult,
   type ScriptGuardViolation,
 } from '@psb/templates';
+export { createBlockPageView, createBlockSourceSnapshot, resolvePageBlocks } from '@psb/compose';
+export {
+  renderBlockPage,
+  type BlockOutputFile,
+  type BlockRenderBundle,
+  type RenderedBlockPage,
+  type RuntimeVendorAsset,
+  type RuntimeVendorId,
+  type RuntimeVendorMap,
+} from '@psb/site-runtime';
 
 export { computePageFallbackDigests } from './page-draft.js';
 export { buildCheckInput } from './check-input.js';

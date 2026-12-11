@@ -30,7 +30,10 @@
     "reviewedAt": "2026-12-08"
   },
   "preview": {
-    "sourceViewport": "desktop-1600"
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
   },
   "pageKinds": ["home", "gallery", "custom"],
   "inputs": [
@@ -191,5 +194,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6ba51c30f11eadb0da485113b1c07494d5036e5a01a1cdd397fe01aaf0a58dc5"
+  "digest": "6ada86eb735eeaa890fac1253ea713d9d2cedd70d61e008adea46ff926ca70a2"
 }

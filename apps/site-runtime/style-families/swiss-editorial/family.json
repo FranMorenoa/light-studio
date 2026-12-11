@@ -11,1352 +11,1352 @@
     {
       "id": "about-archive-index-wall",
       "version": "1.0.0",
-      "digest": "c696384cab45d7cc43b890a1665c047db59a83f4a45d1ab23f23d28e11e4c6a8"
+      "digest": "67ad3cf4791afe7498307c863b98fba6e2d7e9bf80754bc7c711b36f905d391f"
     },
     {
       "id": "about-artist-monograph",
       "version": "1.0.0",
-      "digest": "276518bf25545ec6fd7e27cefbc3e8a37b4180f4bad83f2697b46a351820686a"
+      "digest": "d36d0c301eb67817c69fdfa907a401a95eab43163112105bb3c8e1cc80d622d3"
     },
     {
       "id": "about-booking-manual",
       "version": "1.0.0",
-      "digest": "d6d71c42013c7a6ec018b5f541b289907929c3f58ef9f45168fa20623fa5f492"
+      "digest": "6790338cd7ef3afbbdd53e1f5d582b870cf3b05ee1df659987ae999d0c124e1d"
     },
     {
       "id": "about-camera-bag-flatlay",
       "version": "1.0.0",
-      "digest": "4eee2818be58d3383e04019c5ce434e826374b240176c52386b47e0b7403b590"
+      "digest": "a0b3e40ff778fadf05f9621a8d0c402c4870995acc6645e480cbdb37eb39962e"
     },
     {
       "id": "about-collective-credits",
       "version": "1.0.0",
-      "digest": "a78ba18836ee38f39336892b859262d0bde99be1b523ecc08fcac15df89a8fd7"
+      "digest": "fd855e7846385cf8fe0caf50cf6ea60ecdbec6a00940584cf90e2c3de163cc83"
     },
     {
       "id": "about-colophon-analytics",
       "version": "1.0.0",
-      "digest": "3713d92bd0baab670f040229299f7e981e207ac4b48b700fde0590930a6b63fb"
+      "digest": "5c8360e5d5299a54646d931bbc40a62bdd9a296f278659763708408fed6c3d02"
     },
     {
       "id": "about-contact-hub-card",
       "version": "1.0.0",
-      "digest": "e7a6cf373283e70af0d252d099e1595cfe6dfa4f8c307912cb483496b8577b85"
+      "digest": "53997a2cc19838f8afe79716143e9f204c21d76a8f9f4e0b7006b7c60f6d0d3d"
     },
     {
       "id": "about-contact-selfportrait",
       "version": "1.0.0",
-      "digest": "e798ed6ebae38ee7ea7a81f15f8d5680369c0043847f51aa1dc9b92be2d77116"
+      "digest": "337f0af19114088833dd479cc2191807846165d592e0a8af6308a871d6381f60"
     },
     {
       "id": "about-darkroom-tabs",
       "version": "1.0.0",
-      "digest": "d3d883511c0524c88640736e81e9a5e7294e3fe998bede3ce09c9b809f7c4892"
+      "digest": "79bac1339a86a2b67f6ca1edbec004b8f0dff880d64105b764e621e42927b7fc"
     },
     {
       "id": "about-day-in-light",
       "version": "1.0.0",
-      "digest": "8d2f55e20827f48d315c7aa7c16c1947f6a765b9f8bc1bf3dd306059ce8c0f71"
+      "digest": "6220e5cf2b10b80e90c1db1f7cbec088c6e98c92497275fd6d1acbdba3678c0f"
     },
     {
       "id": "about-dual-persona-split",
       "version": "1.0.0",
-      "digest": "a2dffe002a5756ccdd42caee4320525cc81008192ec4a50f08924a8e4f24f8ce"
+      "digest": "50a7abf3d27fb5bc5be66c63709347ff48f3d2b95b971d072814eda41eedd255"
     },
     {
       "id": "about-footprint-ruler",
       "version": "1.0.0",
-      "digest": "8647811b0f7b973a4f9bacfb045de0e9148f128e96dc6d42a937b049223d1b58"
+      "digest": "58b4bb3ccba4a1e16cbbb243fb16a923c207fa071bdf70381f9e57dbb1fc03f0"
     },
     {
       "id": "about-interview-qa",
       "version": "1.0.0",
-      "digest": "a560681806bb928d634d931847a6ca70ce5370818c9071c62e2ab5aec128fcbe"
+      "digest": "5c253139341b0e71baf1b95349871bfb10cdef49d897836ed2b71548627adb6f"
     },
     {
       "id": "about-letter-darkroom",
       "version": "1.0.0",
-      "digest": "df8f06cb11dec5751151f16cfa0cd9df6a3870f2231732c74a2ced9ea35afbd7"
+      "digest": "68032bcd9d79add5aac6d8bb9b6fc43c0e9f805960b8871f6941f10b77ebbbd9"
     },
     {
       "id": "about-minimal-manifesto",
       "version": "1.0.0",
-      "digest": "6050c2eaad2eb7af812e86409895d82a613fe9730ef033acc0f67ad2ce55371e"
+      "digest": "2bd021575f8304e0668fa7b02bbd9da312bd5b833a5c2aa69988c1cfc986696b"
     },
     {
       "id": "about-motif-matrix",
       "version": "1.0.0",
-      "digest": "ca022067819431cfca21f8971b4d4928a14bd64d54c04a7561037c6a912b9cde"
+      "digest": "f203ac2e58be0dbdbe7ef612e454754179c1847c89b9c3533f7873030c30f2a1"
     },
     {
       "id": "about-press-bio-kit",
       "version": "1.0.0",
-      "digest": "94662cdcb2555daf3c2a4f6cc200f925950f17b069c52726c3d8a1aa5f46a5b2"
+      "digest": "88d08a5250c149ae88b95ad7c4ee4030df86bd2b4bfe9687a27228f23fefa222"
     },
     {
       "id": "about-profile",
       "version": "1.0.0",
-      "digest": "57fa8395a045a60d97d3bf57668562552e585f1fb78a040b1c56da727dd6d1b0"
+      "digest": "4a96f20bdea8aa0b7339ac7a3825a2ee68ca0b91247ec23e084fdcc8675bb04c"
     },
     {
       "id": "about-studio-visiting-card",
       "version": "1.0.0",
-      "digest": "b1d83c114398405acbeadac369c359a83755658ab32bc7ebb75284605e1b5d4e"
+      "digest": "f59ef76f319de6288d8c45a562f0c888281c1b5b63836e0d056aa619404a25ea"
     },
     {
       "id": "acc-corner-pivot-gallery",
       "version": "1.0.0",
-      "digest": "e52eaf4aeeea32fa69d900cd7e681adf8769dfd3a172368d55337d39c43970da"
+      "digest": "921e724102fd8afeceec028d2863b80f52062c6bae9cfb37922e7d7ad59e641e"
     },
     {
       "id": "acc-diagonal-shear-bays",
       "version": "1.0.0",
-      "digest": "a47f89b88fe0c9560e4a4d133ba06c0d14ff35d5f7e051e435d2531b8922075d"
+      "digest": "ef2c6f74eb16e24085ba6d2a68d2e92fb8538d9a99a5ab28691565931ca6a1cb"
     },
     {
       "id": "acc-floating-spine-shelves",
       "version": "1.0.0",
-      "digest": "17101a7229ec9fa7b677bc28347fc6a4f00c4e57dc36403bd27c8ebf0ad340d5"
+      "digest": "a41d362e25e96b667a46cef181372091d80d3c13fd8a05ca0dfd05f92152131c"
     },
     {
       "id": "acc-folded-wall-gallery",
       "version": "1.0.0",
-      "digest": "f2a871938652ac21ec14ef666a97b8f50902d11bd6f363d3a256abd525fb8063"
+      "digest": "61b7a04f8fb1fe64c590d9efbf6436cf1f9923966155807e14eb907edd02542d"
     },
     {
       "id": "acc-horizon-film-blades",
       "version": "1.0.0",
-      "digest": "54678f985122d74686e2092cf96604e8f22edc95dafca71bc4dbfa3f1d2364bb"
+      "digest": "68498a5c98f7a8d27ccbd711f65653da9df0bf9b0b71415134cd195869af6f0a"
     },
     {
       "id": "acc-split-curtain",
       "version": "1.0.0",
-      "digest": "ff0c2c41a2f2c556e2a453117cb31090d10978b3e082aa0e9f92871ff732c6a6"
+      "digest": "6bb4190304bfcf852e87bebf933f941ddff604a2ec922092b37e4dd7bb15b8ab"
     },
     {
       "id": "acc-spotlight-rail-wall",
       "version": "1.0.0",
-      "digest": "34a316c0ce782a5c05dd849f322b38777e8072f532dfe027abaa96e81d18b437"
+      "digest": "101e9eb54ae6128b97f7814646ad37fd822f81cba87b5685d56722f452de09b2"
     },
     {
       "id": "acc-vertical-index-drawer",
       "version": "1.0.0",
-      "digest": "85931e3b8744d6efac28f9405efdadcbe24b43262721f620ce5ffd62b9d4eb4c"
+      "digest": "5f7d1dd275e9e921f7a1c776b81864272d31e7797b4ece473641dd4952916fa4"
     },
     {
       "id": "accordion-panels",
       "version": "1.0.0",
-      "digest": "dc7e9b25b7d798fd32d9780c887524dacfc4c1f2177d1e639fa9026f1134c8e4"
+      "digest": "4e3f8c5083d0c9decdfdf9fbd70f34caa77bfc66f47298e8ecc48396892a1322"
     },
     {
       "id": "bento-accordion",
       "version": "1.0.0",
-      "digest": "f17459b45533daba07a5e14e54f0ac33b1af34900df8b62a746c6c72e257757e"
+      "digest": "ccdb55accb14ed308c9488953f103513e17976166cb3e8a840808bbfae3e6d31"
     },
     {
       "id": "bleed-center-veil",
       "version": "1.0.0",
-      "digest": "aaac7df904200addf6aaa03381e2aba48ed6b13a649c3d8a1b482612e174de36"
+      "digest": "353e21ce925b596e4946cd958d295937ab3a96456219217a0a051a6d5f9a6028"
     },
     {
       "id": "bleed-corner-bloom",
       "version": "1.0.0",
-      "digest": "d117c831893ec44cfedcd5f64f393cd226daa0a79324b4887288b619afde5630"
+      "digest": "969710e688ba7a06c0e908402e72092c1f4980ee51303bc4e6864974a8f3d52b"
     },
     {
       "id": "bleed-diagonal-wedge",
       "version": "1.0.0",
-      "digest": "1b3a4ebff4f3f4793d08b60f4fb11011ddc9bbabc0c55d1d7df7541fcdb6917c"
+      "digest": "2db689f8ad431152c2428e10a34b473690c1d873b76ebb77071e4bc793ed7c18"
     },
     {
       "id": "bleed-equator-band",
       "version": "1.0.0",
-      "digest": "090591c4281975de6f3ba92b0fe92f628a755faae6e39a59db9ab06d3cfb08bc"
+      "digest": "15e8ca21a3bb1da01a6ac8ef06465a272c72ac24f6183d8ec7d9970451c13e5c"
     },
     {
       "id": "bleed-halo-portal",
       "version": "1.0.0",
-      "digest": "b7e7e4c4308caf350ea12b96e0cdd951f795909ee22caa9dec2169a13bb808ed"
+      "digest": "bd2918e29edaad5c51632972cb2d6cf3ea98f943fd7bbf39ac0d332e2555039a"
     },
     {
       "id": "bleed-horizon-mist",
       "version": "1.0.0",
-      "digest": "48eaaf961c220abee0dd1ee4fec28fbf8aa8e0ad820cd933ef5fea678fd03fe7"
+      "digest": "8a7d5403f885477d46d402a3efe2974f6c4551970ba83a08626c84d7f70e41c8"
     },
     {
       "id": "bleed-side-feather",
       "version": "1.0.0",
-      "digest": "19c65de5a681163ae1f82a14b72f02f58828117f1096c273d9cc44c6fc3f2615"
+      "digest": "acc1e146e2d0324b4834626283f19e1ea0977c1932788936bdfba6fcc4abd438"
     },
     {
       "id": "bleed-twin-wings",
       "version": "1.0.0",
-      "digest": "a92e829e29b7dd5f6c245673f758a16fc47f3470d06c4b5fd5598369260a0580"
+      "digest": "a4416a730cfdbdf43b3ccc657e17c6dd8530f0ba96e0c1a73bf84a56b9692f31"
     },
     {
       "id": "bleed-zenith-dome",
       "version": "1.0.0",
-      "digest": "b9971c2f0d50da5a01810ec6df408a4605e44d1bd8734abb66bab8b5b6c3b8e8"
+      "digest": "04000b68793d8e644dfd7acda7957f905112c76fde502944296057ab6185dcc1"
     },
     {
       "id": "book-clamshell-plate-index",
       "version": "1.0.0",
-      "digest": "2f629f16813691f35a4f787dff4f3a24bcb1e3e461228a3eb2d2b4904fc83dc8"
+      "digest": "81cdf774df898f0a55393c93d96d97220314d5db6914fced7f567fe19da07680"
     },
     {
       "id": "book-dutch-door-split",
       "version": "1.0.0",
-      "digest": "584cd7af13267136e81b00c7c3453b8aceb26c2a55d52478a67a1677fc7b65ed"
+      "digest": "3617edca3a9f757d709731f90fc7b9e8ba2acc14299e323e445a80e1d39e1c6b"
     },
     {
       "id": "book-folio-case",
       "version": "1.0.0",
-      "digest": "b4af39c14c42a0b6f4ba761674f9763bf4321eb885b42dceb5845de0118bc2f2"
+      "digest": "a4581346a249b944dcc32e16f25d167fc0b6f6aadf08914de8b8649cff06b696"
     },
     {
       "id": "book-french-fold-sheet",
       "version": "1.0.0",
-      "digest": "1c1e70d1a9edfb4acfd29823ea65270232e0cf5627aa4f8f9b38d6078888f4ec"
+      "digest": "7bcc50d2c827fcac6e3e0d8765c7e6bf59f65db3ca87fb7e1d65d74dd787797b"
     },
     {
       "id": "book-gatefold-panorama",
       "version": "1.0.0",
-      "digest": "ef2cb20111945a8ecb5c5cdd7571d7ab46a90490006a1fde0b72d2a861abff62"
+      "digest": "a5cd8dccb563e0a7624f64810a9ab9f8276412891a3c996359b928b3fe7d89df"
     },
     {
       "id": "book-japanese-stab-folio",
       "version": "1.0.0",
-      "digest": "231a3d78c9def2b8e312f854cf63f9a7b5d44144584a6100579ae8dd29c36e65"
+      "digest": "a2ff53a3ab0753d8be9c16e2ae7728b6f5051169038acac79d992e526475fbe3"
     },
     {
       "id": "book-leporello",
       "version": "1.0.0",
-      "digest": "f4ae7af6473c41309dbba7e262e8d1f02a5c1c2c3a40bd5748e3571946c6db2c"
+      "digest": "3108816def5d3b948c05fcb44a437543714247dcb4913aa183270d5e025a5035"
     },
     {
       "id": "book-postcard-unbound-deck",
       "version": "1.0.0",
-      "digest": "bc90bc81cb335ba929e34555d2a84ca402197d6ff46ccab3953922e70290fa68"
+      "digest": "83ba4fe01c85453ea6dcf489cabc5bb44c2bc298f00b6c21fee9319b121e101f"
     },
     {
       "id": "book-saddle-zine",
       "version": "1.0.0",
-      "digest": "b5bfacb20b0ed11e6a0de54040a401a8cd3e861ade2972de8277422114571942"
+      "digest": "63add952e8411dfd95f22c5527c28c5bb709f01bb1acee90d3c5422a9c06835b"
     },
     {
       "id": "book-slipcase-pullout",
       "version": "1.0.0",
-      "digest": "043e98b389468b599e8f4e11a26163eafd83465a2e02cfb2e15ebd437f822000"
+      "digest": "3d84cc75fed57379a496e4b79b403ba5229adaa3500f41a9144e31816b9fbcfb"
     },
     {
       "id": "book-vellum-overlay",
       "version": "1.0.0",
-      "digest": "fdc315aba58d1b397e023495aafada18c2329c7ce5baca1c716a1bc2c7f18f1c"
+      "digest": "dacaafef250c4efab96465c16cdf5619ec813582c99a1e14976e90b75eebc799"
     },
     {
       "id": "browse-entrances",
       "version": "1.0.0",
-      "digest": "d15d89684d0fd42cc1c709c122159c86ac7935b41edb6817f0e0a4182e872972"
+      "digest": "22539bf48f700dbe2d132e9c062bd51087523cf148dde46fd47ae876961829ba"
     },
     {
       "id": "cinema-hero",
       "version": "1.0.0",
-      "digest": "ff4c2320f37e6445428e23c48cbcdb4547e3b2a7210d8d4686b0f579ce0888ad"
+      "digest": "2d228e765aa51e2f166d6086648b50bd0b465bd824d5cf084875de2c3e8fa548"
     },
     {
       "id": "cinema-reel",
       "version": "1.0.0",
-      "digest": "ce74b44ed2be57b3857fd964b0a7cf559e1fd9a9804a5e966a0b9021dddc88ef"
+      "digest": "43d97e0d1cef4611db95e517309fc287b5ffbb27c32e47db9a982f1331cda328"
     },
     {
       "id": "compare-diagonal-wipe",
       "version": "1.0.0",
-      "digest": "fe4821fe9a1bf560bb0cfb44435a8a36d282dd450ff9ade26b31cc9a756bedf9"
+      "digest": "12856be2ccac72fbe5a03f3843bd90118bf15bccf90bd1d0e06fe4770d884647"
     },
     {
       "id": "compare-floating-slice",
       "version": "1.0.0",
-      "digest": "f58ef29b2b840f6fa1784295da05414b3d46853bd9ca12919f4c6a2759ba5631"
+      "digest": "b07ecc235f6a52d9c8359ed5e4ae2a8e9cadb6e9895d279c0ca0dc3f812b376b"
     },
     {
       "id": "compare-hold-peek",
       "version": "1.0.0",
-      "digest": "e3911ffaac130abd815cf2425098da1c0fb07a6fe88a73a9783430bd2425682f"
+      "digest": "32e69a28d73a392c27a79f2ec8804341939e7e61486624a25985c7f5bb409b8b"
     },
     {
       "id": "compare-horizon-peel",
       "version": "1.0.0",
-      "digest": "48cec781169276e53d618b5a7dc1cea59e2856991407b8f616d53cd43ec19f11"
+      "digest": "9bc0024a9c3bab559d293dfc97c885d476467f1790d3f8f62667f0eeffcbf93e"
     },
     {
       "id": "compare-iris-fade",
       "version": "1.0.0",
-      "digest": "ad1f363de440ca7208db5a7331d310a0b5befb5fc8d38735a23a180e4f956129"
+      "digest": "8d51d61bf9713de249a24ebd731b6931e8df7ef9d7bdb8244c8c3864c3f8d280"
     },
     {
       "id": "compare-loupe",
       "version": "1.0.0",
-      "digest": "1dcf89a2c3f9c4384e7fab51d2517c87db1efabd4b37e49773861967c604c29b"
+      "digest": "6b9ba0a6a3cc7c752cf2a5656774ad06c2f9d02baff243cc60dc604c1d725716"
     },
     {
       "id": "compare-twin-zoom-sync",
       "version": "1.0.0",
-      "digest": "999d614c2837c094899384d0169ed27f37231cc4805d6e0d0cf4787b8767aa5f"
+      "digest": "c78d0ab14f10c70df36c70dafe421db4c66d5146a0d62a80019ce59ac6f61bc1"
     },
     {
       "id": "contact-table",
       "version": "1.0.0",
-      "digest": "15c42b209de8c14d0cd9438fb6ac8d951a98d9915e579f131d8d1637125d3f53"
+      "digest": "67d24b82ea5aa32e4235262e99b62c193c26dc59a63ed2104801252b6114a34e"
     },
     {
       "id": "curated-pair",
       "version": "1.0.0",
-      "digest": "dae1231bfb91b63defb279c01ba5d391c8a6fbe8eba735124ba76f4f3156f6b2"
+      "digest": "6c04fb941f3fcfa325cbc94547235d23b146cdd33fa0dc14a067eded94016097"
     },
     {
       "id": "curatorial-chapter-index",
       "version": "1.0.0",
-      "digest": "05804cee6ad589035ad104717285fd378c8efb8a3ae7d3b2b879dc88cc3aece4"
+      "digest": "672b873b847c0efd9716156a1480cbdcdaa8c90dc0ea4efeff7dcc9490a49bc1"
     },
     {
       "id": "curatorial-contact-cluster",
       "version": "1.0.0",
-      "digest": "be2d63de36fe900ff2821000dc018894afd8b3132aa9927bc62cf7384734207f"
+      "digest": "f1991543846bbf8513b3ad826e0052e35833b133528b0d84743cca8f2d66d92a"
     },
     {
       "id": "curatorial-split-diptych",
       "version": "1.0.0",
-      "digest": "0d7d8bcd5678b8853fdc096bcec8e7585c9582c616bed84de04512fdeb4f4bd3"
+      "digest": "116e0e0bcce81297f7cf2819309c6a8964744163fc501b96151231b74ae8a880"
     },
     {
       "id": "det-ambient-aura-stage",
       "version": "1.0.0",
-      "digest": "a8c3e8a8245ec71a0501ed9d863f813808624686ac409bbb07b220745df82c34"
+      "digest": "bb6e23ea87fde61b7d99341576b52474fd0feb729add6bbbe1de780122ad8bbe"
     },
     {
       "id": "det-archive-dossier",
       "version": "1.0.0",
-      "digest": "e8d84a14352b48ca0905198f20027f498f60dbe1d38d1cb82684c7a7eac61ef9"
+      "digest": "28b72068633bdb846fecb9209c75be33c84dd097a66f2ce54fc37896b51dbd6d"
     },
     {
       "id": "det-book-facing-page",
       "version": "1.0.0",
-      "digest": "2e3085ef0c0684215e27633108c702b03e5cf85be83cf7851059473aeb3b2256"
+      "digest": "2a3d894d784a3d3094339278febace34ec1664620018d305375fb78fcac22a9f"
     },
     {
       "id": "det-classic-adaptive",
       "version": "1.0.0",
-      "digest": "2e1923515f175461ace0960b6ebab325ff4910371335323131e7b2b599e6622a"
+      "digest": "2694a47a2d0f1894b825e27efe20a59fe53b0ee9c111874b0de9bc1ad82c39ec"
     },
     {
       "id": "det-contact-context-sheet",
       "version": "1.0.0",
-      "digest": "4a46191b861697ae4551c3ded964575070008c93bc4bfd967fbabf77332d62fb"
+      "digest": "0d699471eeb554ae77ecac16a4602b898ed055b4d5c7ae3fc76878b6a06caca9"
     },
     {
       "id": "det-curtain-drawer-stage",
       "version": "1.0.0",
-      "digest": "ca4430a489a88bb52f970c3658da0d1b7c8551f70cda0b4225be598405c344ce"
+      "digest": "a06d5af492d43586361283662e08c41c7611872be4e1eb1045e2765a580daa55"
     },
     {
       "id": "det-darkroom-theater",
       "version": "1.0.0",
-      "digest": "47a5538684f5c50cd6a29181e1938c742e10598aa3b0ead1056851949c8f4a1e"
+      "digest": "f005d83ee6094a1b35997f11ea237a1cc2bd27951441ed5db996a884b9689f96"
     },
     {
       "id": "det-diptych-context",
       "version": "1.0.0",
-      "digest": "b4443ff31d5f552b0dc97042ab5e1e8b6b5bb42b4283f35a96809fe253be073b"
+      "digest": "bce9a934b0d6068b914ffb63be26740fc67fadf43749f900f763be922797ea12"
     },
     {
       "id": "det-editorial-masthead",
       "version": "1.0.0",
-      "digest": "224fc55d59553ed30f072a99b083a8260cbcd6be8d408ce8d5491b95739798bc"
+      "digest": "93096d81cdbc724f45f954d9e16fac0c52669de273a6574237fcf71cb2a3cf55"
     },
     {
       "id": "det-essay-chronicle",
       "version": "1.0.0",
-      "digest": "426385a7c6fc870b4f2079e64516a0d320e27be7d099bf1a197525558d4850ee"
+      "digest": "fb023e721840f13904f24b3ce99f9e67ea2a072650f0f4afe78931668e7353f5"
     },
     {
       "id": "det-floating-glass",
       "version": "1.0.0",
-      "digest": "9bba926e5f0e008206b98bcb97a382b35f56133f4b815a9bcd0c518c68a11a63"
+      "digest": "a6e7b028ff6a5f940665041e97da396ce09bf0feea5ee848b581b43b8b8e43b1"
     },
     {
       "id": "det-gallery-mat",
       "version": "1.0.0",
-      "digest": "3de0087cdbcedd9a48453540f811fb27df404ee33057c163f1736458f44335e6"
+      "digest": "572dc51c54e5e45c819e8bc6c4717504292647ff76d66d15ff39c66e7c7b1570"
     },
     {
       "id": "det-gallery-wall-scale",
       "version": "1.0.0",
-      "digest": "235df65c0f8db87ff24a7851159108de9ebf8f56491e76626717f124649018e2"
+      "digest": "0abdd11a94d316a7f9a50bd3e5dbf46825660d73f234702362af8e72c6340b5d"
     },
     {
       "id": "det-horizontal-reel",
       "version": "1.0.0",
-      "digest": "98687be054087cbf14a808b2433ed60ff29274f36e1e825c6481477b651c1875"
+      "digest": "ea107ada13e10001e176a9b1cf6bade4bbdd0b98edf7667fdf3e1a2b2b43e0a0"
     },
     {
       "id": "det-loupe-inspect",
       "version": "1.0.0",
-      "digest": "6ed3b9e1b7625b4b1a12f05ef2925215f9725c424b7f2cb2128a1ffae295c0da"
+      "digest": "6d29dbe353172e0485a112b37e65c0f72ab168da011127620cd4378ad3314bae"
     },
     {
       "id": "det-magazine-interleave",
       "version": "1.0.0",
-      "digest": "322246fcf82c1f2cf8d7e6cbc180c011769076039ffabea901d02c8f2af315fa"
+      "digest": "33230c58dfe04ae2285d35240325631cd33be4514e032a2d2b54e0b5bbaf8b3b"
     },
     {
       "id": "det-minimal-typographic-frame",
       "version": "1.0.0",
-      "digest": "4b6d3769f39c25341820796a1ecc43862dd6c1f1f4f6002b518007a4c87fc549"
+      "digest": "da2130859ce0a313a2b0fc80a706f41981e5cd94624bf2925b68e426aeb050fa"
     },
     {
       "id": "det-monograph-colophon",
       "version": "1.0.0",
-      "digest": "34d6d26e323857919362d07c058fce1e238e6456617837b2d0c30c235411bf0a"
+      "digest": "a8065820904445c9b3ed38ed1eaa994a9e9382ba4554a64ba23892f7772c7e3b"
     },
     {
       "id": "det-museum-plinth",
       "version": "1.0.0",
-      "digest": "dbcf319ddd25bef60a08962aa72637f34bae2bef23fef2db07320d414597bcd6"
+      "digest": "f078633714ec874b1c04a0ab2ba3b0ec14548e13f1cd578bd1e2ae8d8a9e7647"
     },
     {
       "id": "det-portrait-split",
       "version": "1.0.0",
-      "digest": "b79ec50dff75d70f78a039341a3511d67615c70268d40fe7b861baba875f81e8"
+      "digest": "4b63a22d0102dbf829405c4410393aa44d3327e0177ded070adb0609f7a21219"
     },
     {
       "id": "det-print-edition-sheet",
       "version": "1.0.0",
-      "digest": "891841584377fa236ad990f0d61efba6f1741ae070f151993029e7ed0a0ee0bc"
+      "digest": "92934f5906c98346dc3222b918e284417075f6b2bf8552a2aa792c6de0899448"
     },
     {
       "id": "det-pure-floating-card",
       "version": "1.0.0",
-      "digest": "d3a9ea338bf971c8ecedbb4240898a4d9d110d487c346ea69bc67a9412886e9e"
+      "digest": "8311fe6b88bef39e8f93952453500944bd00e87bfeb3dd57a239c3d450aaae3d"
     },
     {
       "id": "det-radar-filmstrip",
       "version": "1.0.0",
-      "digest": "ee486456aa178f98d653efc21095b83fe844b1fc0c4e183a3e1ebc9f63ea1973"
+      "digest": "18002fa0444dbe37842a076d2612060584a4913fd91878e5310af1cc722abdb7"
     },
     {
       "id": "det-split-loupe-compare",
       "version": "1.0.0",
-      "digest": "47609b01f098c860aa23e0eb0e97b5927d3f82d9a719af1773aa51436b5fb0f8"
+      "digest": "62cdbdaa3900e23940023492904e12098129187726a789654fce27fa1064317a"
     },
     {
       "id": "det-sticky-split",
       "version": "1.0.0",
-      "digest": "2963427b8698b3e4e2c773dc7d33902db0b7dc551c4e9ae78c7039851543effe"
+      "digest": "4f64c9cc4cfd432ae9bdc8f6434b013bfb61fc2946b40b9c989705c2b6f60eab"
     },
     {
       "id": "det-story-ribbon-footer",
       "version": "1.0.0",
-      "digest": "d11583c9206380dae6ceebef5f769b887c8020130cd6a5da8b7f4de4fcc3ceb3"
+      "digest": "7467c8f6c458448ac94e4f0811718e518eb525900d595fca6a4b034044cf6dec"
     },
     {
       "id": "det-swiss-grid-dossier",
       "version": "1.0.0",
-      "digest": "0016060291ab1d19d21676a853e2d527b3b309ffc0153c115eaac54da8065c2c"
+      "digest": "d0cf34a1b40afc35674440505dad78173528084aa14a6d5869c5b0a9ddc75c74"
     },
     {
       "id": "det-tone-palette-study",
       "version": "1.0.0",
-      "digest": "45ce3f5ad0eff4d805fd59631d97fc22ab435e11c99eeb8af0db6920e6129823"
+      "digest": "e56d363133fd85f9cb5a747c3d667568b13027977ac9659132f4e14fbcaa7425"
     },
     {
       "id": "det-widescreen-band",
       "version": "1.0.0",
-      "digest": "9d0fadd4407489ca73d2a82b2e69ce6fe32eadb77118670ec177e62ac667a684"
+      "digest": "d27be2f404ed35aba1f1bd5f1f2cbf89a5a7fbcb700c4080c247a247dea30a8c"
     },
     {
       "id": "editorial-spread",
       "version": "1.0.0",
-      "digest": "4ae76c3501d2387381ff1ed188f5b96db9f34300202100ce8fd4f0fb9760972d"
+      "digest": "6d86ebbe49947991bff131dd0c2dfbcc6095c0f45578fc4590dca98745ed7eba"
     },
     {
       "id": "fan-coverflow",
       "version": "1.0.0",
-      "digest": "800e7ab0b2161485976c21f2ccfdb40c0cfe4bdba50865cc56e9ba9bf4426221"
+      "digest": "5a0b9c6daa04115eca2bd19dcca12c0956274b3962621df02b25d5c9759ed21e"
     },
     {
       "id": "fan-deck",
       "version": "1.0.0",
-      "digest": "5abac616c8c9035634f4d0499eaaab7174f3a33de88e4714a58a3d79f573312b"
+      "digest": "11f620a56d5f6026614baac0a35168d3fd138c7c796270c7da1e3c956bc4a01c"
     },
     {
       "id": "fan-ribbon-carousel",
       "version": "1.0.0",
-      "digest": "17f2e2a4f47e6c9ca648b6813c989ca267854c19e20a24412e55377f260e269f"
+      "digest": "02fbd7b968c4b5c84de921cb5f391657eb4a8e0a394b1f1afd97ee929fe4cad4"
     },
     {
       "id": "fan-stage",
       "version": "1.0.0",
-      "digest": "37a6b756d367e5275e441cd7c3eeb5063751fdc3c47c9152c2e1597e18f8a3c7"
+      "digest": "9aa991ee96b9cd6cdec7aa97fe2db28b326e64ac99ec17daa27cd4fb29aa2cb4"
     },
     {
       "id": "fn-chronicle-timeline-bar",
       "version": "1.0.0",
-      "digest": "24db356b83151252bb658df8607ced6b1a436bcd126a2800a98ffbf4ddd11d12"
+      "digest": "f945d678ddf564682db3a8b78289a061083449a9d8cb6899a287324f878f3316"
     },
     {
       "id": "fn-colophon-spec-note",
       "version": "1.0.0",
-      "digest": "9a8c3d28e2cf1e90dae88cd13025eebe65d5bbf54fb759a12155b182ecbc825e"
+      "digest": "ef045b56d492cdf6db4399ea3a7540b44ef26d9ff49bf861da245a3ea6832f7a"
     },
     {
       "id": "fn-contact-caption-strip",
       "version": "1.0.0",
-      "digest": "e3f5c4ff081db4aa13315905b75449bb1ac08851e21e6e0f573505a658711803"
+      "digest": "eb5ba451ae5cd74315e931bc3f26572063641400ded8af850b2e5c3fdc2bb971"
     },
     {
       "id": "fn-didactic-wall-placard",
       "version": "1.0.0",
-      "digest": "b9a7430e6e1b2e495f68c57eeb1bcbb8c13b07410986a43ffb08317a52bc5295"
+      "digest": "1d53ceb394097ff8f8f918daf4f4c84b2ddc046831a905c062cced57d71b3646"
     },
     {
       "id": "fn-editorial-footnote-grid",
       "version": "1.0.0",
-      "digest": "6909c4ca48b48250656e373c1fa844434185e2a117422690b7d229fa526b5883"
+      "digest": "650fa0e68a46914c7eb5ee08abf2a07a0e1a42b3e87f65b71faf57db1c0e76fd"
     },
     {
       "id": "fn-exhibition-schedule-card",
       "version": "1.0.0",
-      "digest": "b2fee35db0b6701fe526787026803eb8caa4fb39d54312baf6c89923883b199a"
+      "digest": "60d249df95971378e00b72c3c8e2d3731d5f5e20a9a295d8fda6ed43c32e9ea1"
     },
     {
       "id": "fn-monograph-toc-index",
       "version": "1.0.0",
-      "digest": "67b4550807859b61ab987d0a0d1c6413db4f0ab3821667c7ebcc089fa749ce2b"
+      "digest": "62abb30c2a4c4bf88acab95d237bff55d9c1e5167c76854e82a86474690e72dd"
     },
     {
       "id": "fn-soft-atelier-card",
       "version": "1.0.0",
-      "digest": "9b3317d799c6ffb435c782eff2e7091a73b2f14938048303573c2a04e11543f9"
+      "digest": "03f9435c401c16e448fe9201c27a508b709776bd0e6ab3f20ac4f94f7a430db6"
     },
     {
       "id": "gallery-wall",
       "version": "1.0.0",
-      "digest": "5d0a5bab71c49e9bc003dc7cf2cadab6257ef48424a463d224894ad31315c1a8"
+      "digest": "ff79672360b22a205a73590f97ff71387b99d187b8e726b137c1e762b9698ffa"
     },
     {
       "id": "hero-atelier-veil",
       "version": "1.0.0",
-      "digest": "1c6e34fa18d07796aa945b73626dee2238c53a142b3789c886cc3f81c8a95350"
+      "digest": "0693c52f343c3848b48b5ca22dd601bcdc33c6df1d181da9af2ea85ea16d97cd"
     },
     {
       "id": "hero-bleed",
       "version": "1.0.0",
-      "digest": "359ea6d288b2d47347b0bb4e3f70c0f96abcfae00061906a585aa6131811da81"
+      "digest": "b8cc6b97b312789676f8e720c76e5bb4a46853b128c4dcb6a7fe85932e0c69e3"
     },
     {
       "id": "hero-cinema-fold",
       "version": "1.0.0",
-      "digest": "10a345f4c51f91cfb52cd1aa5d2b52079f30648ed7b1a2261f42114230e23946"
+      "digest": "49f86c9dcab71cb110b7ef0d7169c8792d28245f398b01c41214e044b84d6d73"
     },
     {
       "id": "hero-cinema-reel-stage",
       "version": "1.0.0",
-      "digest": "c385d401a131ef718a9b4cb46b396dcc6d091a787e09254d7e7611d5b862c712"
+      "digest": "7fef61dafc87e6e4c82e540cf5dc62c56df34de2aff380350fc0548a537e5226"
     },
     {
       "id": "hero-curtain-masthead",
       "version": "1.0.0",
-      "digest": "5cc5048213c99b878404898dc6b12d31c53989556602f6cddb50cfabb58c5dfd"
+      "digest": "e417843643d4015d8257e75e7381591d75676a8ddb490efb405853d1c579fd96"
     },
     {
       "id": "hero-darkroom-reveal",
       "version": "1.0.0",
-      "digest": "72e00b9e37764ba807505c04e2f3c424b370b65ed18a7c416632161f1959b5b7"
+      "digest": "bfe002f69c641a9bd480ef69cf134c383b55d68a7a3c29e6e3b46d254e31f7c8"
     },
     {
       "id": "hero-depth-parallax",
       "version": "1.0.0",
-      "digest": "cf9f98eb51c3504a46a52eccc5aeae1d1e74723a44394000f9d02321f724c020"
+      "digest": "c6dccc28b97db8133b6408411e3f6617c0b6dcf5a8b4b533624edbfb545673e7"
     },
     {
       "id": "hero-editorial-diptych",
       "version": "1.0.0",
-      "digest": "c2a482f90237907963e5f1cec33f850a3af834250618c8f0a300fd00a737b7d8"
+      "digest": "a78a1fb2635c5ad2e1f48905eff9fdaef78146b384dbcd3b55722550b03486bc"
     },
     {
       "id": "hero-film-reel-premiere",
       "version": "1.0.0",
-      "digest": "3db72f2bdae151a2dafcf268b9439d74d1f95e49bc0cfc937bb69f2547e0b4fc"
+      "digest": "9d3663e26b045f26b2029a1498c8f24d7c334371d09553d67c83c656e7a11ceb"
     },
     {
       "id": "hero-horizon-mist",
       "version": "1.0.0",
-      "digest": "09395895c5013ce459ebab86410848c6611117aee2fd2c34615e3c6d08eb2205"
+      "digest": "90cb4da2e3cceb0e2b4d4a6f627f79455b06781739c9d75921a59efb27931224"
     },
     {
       "id": "hero-iris-masthead",
       "version": "1.0.0",
-      "digest": "b2ac3334955d4d94d3afe7abb1d4606bf81e21c872d2921b834d9e09239fb350"
+      "digest": "51aa2bf21169cfed74def8b84a89f9794d33be170bfddc4c9c612f69dd434c2b"
     },
     {
       "id": "hero-kinetic-gallery",
       "version": "1.0.0",
-      "digest": "ac4f1e6f38af686526dfa7caf8454ee965ae8c060892b1db0ae778bc70b9039c"
+      "digest": "1b8d1d8fc1f3bfc6f69b331f3411cfff33a3f1f80d5685f9ad5849d8825e6501"
     },
     {
       "id": "hero-lens-focus-cover",
       "version": "1.0.0",
-      "digest": "2bd7d23d7a2465671e4e562ef5eeced83e82a380eb2ddea412b5ad7bf8d0dd0c"
+      "digest": "4273d2032242f1079a93495dbd0a9be1a7ea6a8913cc868e90808233519baedc"
     },
     {
       "id": "hero-letterbox-cinema",
       "version": "1.0.0",
-      "digest": "035599c4eba24ab6d136c122016cfc64b1efe88e1c6bb18b35f4dfb2cc2e3e6f"
+      "digest": "fff8cbee9aefdeaca9a01e85dd4dc6cb9fa8ecb85a671d7e2e9975de77c97c98"
     },
     {
       "id": "hero-louvers-gallery",
       "version": "1.0.0",
-      "digest": "55d421446bf6e0f0044c3a03a440160d927ff292b4ac8e3f29f25f82eb3df26f"
+      "digest": "2f9d605ad28f23b2b3f56e2fd271c5c8cd7084b8e32790369fe4c96ae94e41df"
     },
     {
       "id": "hero-magazine-toc",
       "version": "1.0.0",
-      "digest": "77ba4060c498e04ee72e221be798eb1ba7ed5d60f57fd4326011190f8cb4168f"
+      "digest": "5cc98e7bad6bd53737b6630784afe7dda86337d6d0d78be11c6b3e04da9fe7da"
     },
     {
       "id": "hero-oblique-slash",
       "version": "1.0.0",
-      "digest": "1b39c6d975e0e513ab1c40e69c31727c5f1e5b6879a4aa0aad395b03358dcfe0"
+      "digest": "ec3a2100acfbc370d0c300dd7ddd945301ba1c18674693552f1ce77aab387ecb"
     },
     {
       "id": "hero-poster-index",
       "version": "1.0.0",
-      "digest": "e2008d2af279728e4127eebe98bc241197a31235105ae2f6d694ab450b26a86e"
+      "digest": "c73598b12806605479caca7e6699e4260f6144480cad2a2e652a2f6d5a5dabaf"
     },
     {
       "id": "hero-prism-portal",
       "version": "1.0.0",
-      "digest": "e08e22028b3e7ebfa8567c67900e56b74cb25a67d9edd385d3c3d116e26c4ac8"
+      "digest": "fc0da6dfa6948231ac35f8799edd57435df0fa11fdc0e8e12cf464bf579bc8b3"
     },
     {
       "id": "hero-radial-sundial",
       "version": "1.0.0",
-      "digest": "f96f6ea44f91319bcd57e1949c43fb9b6d6843eb51fb248610f937a02d1aa04c"
+      "digest": "f14472e6ffdfde564fae238d5cfefcf8bd75328c94f308aff188f28d57887e27"
     },
     {
       "id": "hero-scroll-aperture",
       "version": "1.0.0",
-      "digest": "cd31c5876d34069b18239c1bc9a3c656e43a5f09f11bec0259b14c250d1d2d6b"
+      "digest": "7ed3413b9f4ef88a3afdb7520ad635975147682004658863c3f1dcabe00cc952"
     },
     {
       "id": "hero-terrace-unveil",
       "version": "1.0.0",
-      "digest": "f9ae544510b88001e42167e929b64973fe0840919ba29ee1e7b3ba3f2b7c34ca"
+      "digest": "1d43cd5af402671aa8f2b7e758686957d02a58ff949bda2d77a74cf38d9b8dd2"
     },
     {
       "id": "hero-triptych-showcase",
       "version": "1.0.0",
-      "digest": "e95938b9b3edac2c4a5ba5cc0aeca00b07e6e09cb49a7c94366ac6a963127152"
+      "digest": "2c2a911636de2022f64fe829d2e1dd1ae6f276f5dc6fcd67a8fea377b9a787f5"
     },
     {
       "id": "hero-type-cutout",
       "version": "1.0.0",
-      "digest": "9e05e0196ba1c1cd606333e87614300eaabd2498558cb4d9f62bb45d84624803"
+      "digest": "99984ff3d5ca4d944cbb2914cecd3384d84bcb4d5195bd4bc22be63d2d7a8dda"
     },
     {
       "id": "int-geo-journey",
       "version": "1.0.0",
-      "digest": "8d939904b7ddff1ec4b3ec7cb2824dbcd486a3a429c027866a2c227def761147"
+      "digest": "2ce6231a177772299d13aae99d0b7dd76e982e2d8bc8e004dc9ff32655fc592f"
     },
     {
       "id": "layout-architectural-quartet",
       "version": "1.0.0",
-      "digest": "4bb98dec3777f25192f083491f75f62824720df502a84abffd89a3f90cc41425"
+      "digest": "0bb961eae6190ddfaf0c2631bdad27e6f95f23acd8eb66ec869bb99b823c557b"
     },
     {
       "id": "layout-asymmetric-pair",
       "version": "1.0.0",
-      "digest": "8a7d79fae86f47f821d5cc2456618322a7a412f0d98a8826e5350ea79c41b3d1"
+      "digest": "aa6fb6ea42498e8e7d0e1ae765fab272e3b2e880d502dbf2579f53d6bfa88c17"
     },
     {
       "id": "layout-cinema-cadence",
       "version": "1.0.0",
-      "digest": "2aac9ab490b41dfe186ac66fa50041f9446b6b608d03fac224831f31ecb0ceff"
+      "digest": "64191845f20c215f7f08d81ad259b327f653b938f2596bfa96db02f9b7ffaad6"
     },
     {
       "id": "layout-contact-folio",
       "version": "1.0.0",
-      "digest": "a02a4640c1d07f5b3d6810549e4abaa95be1749e2af1cb6afb65180dac834c4c"
+      "digest": "2f43de5b031ea487f46e108975e009c3bf302b60699e560914d03727b29d75fc"
     },
     {
       "id": "layout-magazine-folio",
       "version": "1.0.0",
-      "digest": "48e529603796ffb5c95f0d2e064630ab4efb30ae4d9531d36003c3cbfb849d19"
+      "digest": "f77792ebf32f1072749f33aac371fff81b2079ab58257b50e38f9aa393c048f7"
     },
     {
       "id": "layout-monolith-index",
       "version": "1.0.0",
-      "digest": "fb64b0ded506ee5ea6ae6eba4b67d2bbab01f57b3fecaf43ed02103d24ea42a4"
+      "digest": "5c90b9098eb7fb19fecf0947817f8d883ee19c731415e433e0e72e0e53a19b64"
     },
     {
       "id": "layout-portrait-gallery-row",
       "version": "1.0.0",
-      "digest": "f85dc480017d61659c036c1377344eb846a3d0bb6a42b65ce2db32f1ad0e0256"
+      "digest": "1afa84c387919eca502bbbae9e1269b2510aae4366282015939084cfb243dbb9"
     },
     {
       "id": "layout-publication-ledger",
       "version": "1.0.0",
-      "digest": "ed43a0878b15a250f075bb739039fedfa644510d66a4648aa9fc44722f9e97d8"
+      "digest": "b1fbf8ae09a3d5c31f333cf51ceb77a9deea1c3785d9e2fb2ae8f404854a538e"
     },
     {
       "id": "layout-triptych-rhythm",
       "version": "1.0.0",
-      "digest": "bdaab437b0eae1f84a4f2fc18cb382498b84d4bca0f381387ce1686e0333840d"
+      "digest": "ccd50f5c79fbc828f0ff9a27ab6565365fc2a5b6360d00d63cff6088fffd7ec0"
     },
     {
       "id": "monograph-cover",
       "version": "1.0.0",
-      "digest": "27e44e1dbc935acd49e5819c43e91977c2de622aaaf2c66c368292bacc13736b"
+      "digest": "c16ee8e7ef9bf6057ed2014e343206ab9831eada54e050cc0342f27758b1c93f"
     },
     {
       "id": "optical-loupe",
       "version": "1.0.0",
-      "digest": "a07433c617f52deb6ade771a7e6da3de74a3d3c60fdee4b3238cad944dda9796"
+      "digest": "20ff6b58cdac8932327f1b3e2ed58b848c327cd0ec7462543d5988510e6ca6f1"
     },
     {
       "id": "parallax-divider",
       "version": "1.0.0",
-      "digest": "296d4745e0432f00238b9eb9f72988cdc77180a1dfd72863acf5022809b1a256"
+      "digest": "bd0c4e15a10d3d0a4362bbccfac4716f2ea321730c6e5ee06ab471449210ab70"
     },
     {
       "id": "photobook-spread",
       "version": "1.0.0",
-      "digest": "d8182bcde937f15bc933b7c6f6ef2b27183c10c39edc5457638a681cfe748afe"
+      "digest": "4ac56ad571b862b526bb1990cbab140f000eff942becb178c909d9eec1f735a4"
     },
     {
       "id": "scroll-ambient-palette-journey",
       "version": "1.0.0",
-      "digest": "9fe8e7777c6993bd69d152801208e4994025e877be3b9bc7dc83cd57bf4c1b6a"
+      "digest": "bbcb970a98e63f65bcd84901bcaba6007c4825bd45198c775316223a65bc17af"
     },
     {
       "id": "scroll-chapter-index-curtain",
       "version": "1.0.0",
-      "digest": "4c7c181f63eab2c39e660cdaeb30b78a70f597c6243a2e71b8b11be67a12a93a"
+      "digest": "f79eea8fedf3f4a766c1442dd551950cee99ac69d918bdd17ff25caff4a95cc3"
     },
     {
       "id": "scroll-contact-sheet-hero-pull",
       "version": "1.0.0",
-      "digest": "1981b5f15d6d2b13aae5a39505462d88c78ad86d6b3cd679ebc2567d1bbe8e03"
+      "digest": "649bda9b81ebd4f5d09c5b5522b2006ea5dae383727f72350ba8609a76f52b72"
     },
     {
       "id": "scroll-depth-parallax-collage",
       "version": "1.0.0",
-      "digest": "2f1c84481ba28011594cba65319ed7cddf263bb540a41b90202b1d46e7b7933d"
+      "digest": "78f7d8c014697e30ebee05404fbbfa502ce87604f8c974ef5eb3c0982acb2f1c"
     },
     {
       "id": "scroll-dual-horizon-timeline-weave",
       "version": "1.0.0",
-      "digest": "fc7f751c0280cc3463533ccfeb20c7837bcea720e551cb8184f2e51010e06d3a"
+      "digest": "17ddb88b189a3fd5e677bbd0e2dad16de5f8dea503b26b6034fb5a396a2d26ba"
     },
     {
       "id": "scroll-film-story-storyboard",
       "version": "1.0.0",
-      "digest": "b1bb386030e53830a9c8350eb9f6c6bd1f77b6d08f84bbcc6682848df29e1b26"
+      "digest": "bfe11aa3fefe33a0f30f048d8e0ca3648bea4df75b9f9621a26cce4e3e9ed13a"
     },
     {
       "id": "scroll-scale-crescendo-gallery",
       "version": "1.0.0",
-      "digest": "ac51577324d7d61d6f870b16015c28a8d5f2a4c0ed12fe7b431818262e8d0a36"
+      "digest": "63ca6f8139ddfbf760f7720784158db8edf1cc7f3b590bf94bad9b977608521f"
     },
     {
       "id": "scroll-scrollytelling-camera-pan",
       "version": "1.0.0",
-      "digest": "d04728fd4fcd0d6e0e096aae8f9e34f3eb6dd10652940fab3c3f77f6bad4adc8"
+      "digest": "11f6e53d768b5f3ddf0626f26b0d7b8590a7eca90ea405d39e44f17b25c7848e"
     },
     {
       "id": "scroll-sticky-prose-photo-beats",
       "version": "1.0.0",
-      "digest": "bac09949bc869de16417b8de99d218dc028cdc5a66a9c9289170a529fd244929"
+      "digest": "688264f4ca436cf8047ada7728f2a50da1b33a570d7f66c6a6bea12734c77cd8"
     },
     {
       "id": "scroll-typographic-essay-weave",
       "version": "1.0.0",
-      "digest": "a0bfa942ffecb8cb930f3473c7c06e7aaffcf44367a2d34493e7c1e59a58e92f"
+      "digest": "843fac12b1499c49c0b16ecad75c73455f44922a935c89628d035ac4770d1c35"
     },
     {
       "id": "single-ambient-echo",
       "version": "1.0.0",
-      "digest": "f057c952f0826cfc22ebeaea81b79648958b7227ac7de0e74c212a853553ad44"
+      "digest": "74a5f52e5f8ddd19bb855802ac0446042d1d86680b0610db7515df2b811d47dd"
     },
     {
       "id": "single-arch-portal",
       "version": "1.0.0",
-      "digest": "4ea5a8d7ff811764655cfe4e6142759c54e898c4a9f8c81427a424b2ea77a05d"
+      "digest": "a563ac6e276215ca09a4f3ad2cb5fee446196c28f9d1ae407046ebb3740864ca"
     },
     {
       "id": "single-archive-edition-sheet",
       "version": "1.0.0",
-      "digest": "5ec5ce037157c401fbbe4bfb0ad0a006e9e90944f9fb92e4429a59aabac09e54"
+      "digest": "c3d4269d8adc0e502bf93f555c0da1434f49c22cb57077775501dca4b923421d"
     },
     {
       "id": "single-cinema-letterbox",
       "version": "1.0.0",
-      "digest": "2c7c0c38db7526bab8facbc23fc5c2213a91f2b10ea6e4e11c56875d0beb1084"
+      "digest": "c3959af5c190031c1aac9795f88fb46e6106ce20e0ce3ab09d7dbb5149919adc"
     },
     {
       "id": "single-color-swatches-plate",
       "version": "1.0.0",
-      "digest": "4f4cc83a819abdeea14589670778cdca19b25e3408c4a2eb805e3eb0126cb491"
+      "digest": "4d63f930adf9665505571810a1f1d3a96760b1e49c4df6ad5330be772cfad57e"
     },
     {
       "id": "single-detail-crop-duo",
       "version": "1.0.0",
-      "digest": "4cefc780ce81b5bf659aa7ef29cfaf154b4281434d7d544b004151f14ea19e52"
+      "digest": "59498313540fbdd65166eb9885f62817f133d218d6b7ca3a48c4635481373a41"
     },
     {
       "id": "single-diagonal-ribbon",
       "version": "1.0.0",
-      "digest": "87687efda0c999d8a6ba9788c7986acf05abaf9be0fa596b23463747805434ff"
+      "digest": "fd6e4996e970f4aed43d8f69e0f08bb56b4e049f09039cde1e51cdeaa83d52e4"
     },
     {
       "id": "single-duotone-curtain",
       "version": "1.0.0",
-      "digest": "43cacf85886ad0554e4c02d8c3b2d170fc60ba54bf41e5e1d5f85128a7b0ba00"
+      "digest": "8a2e2bf17befc931de23a0210d58689779051c4c4e89d60bf0e29897a783bdf1"
     },
     {
       "id": "single-editorial-cover-sheet",
       "version": "1.0.0",
-      "digest": "761e22897230e0c1ea145fc4d1c1d759754f8d5d78ba7d58ef16b51d0e42b65b"
+      "digest": "6b192450d81cd67cac2b0809620a72ac51bee3b4fae8433707f2ddfed0a2957c"
     },
     {
       "id": "single-floating-caption-band",
       "version": "1.0.0",
-      "digest": "9572ac15a663d48e9bcc603fa01b8d46dd352e94b9dfad495e49196d52c8499e"
+      "digest": "eb2ea668f7fe700af7bb759ff1c9bc3dee4d92ba8ebb5f9eea444ffaf692d3c8"
     },
     {
       "id": "single-loupe-strip",
       "version": "1.0.0",
-      "digest": "e54409752182d73f867bb0c1b1697bd864628f5889690d1e93cfead141a59ab3"
+      "digest": "ac7cc4a726b552da5b4730712aab0b87ab93ede04426bd59cfb7d4938cc8d72e"
     },
     {
       "id": "single-margin-notes",
       "version": "1.0.0",
-      "digest": "e784e5ff8984b7c5d75b99e937fda1d043d0d10d67db82e7778c0c60ca96ddc7"
+      "digest": "c671ed1408dc6ab22e25ed134e22eba80781b6d26b3bd29023ca8d285f5879f4"
     },
     {
       "id": "single-monolith-pedestal",
       "version": "1.0.0",
-      "digest": "fa45daf9de9bf89201e0767ce4133fd257ffa88616481e7784396606f9cdf83f"
+      "digest": "111db7d7267f9192a9d00a8be2407a2abde0b79c5b8d568c9ba9e369baf5600d"
     },
     {
       "id": "single-offset-micro",
       "version": "1.0.0",
-      "digest": "235a00e08aa5357ac165e86e66227322e185df0889ef691afb4c7ca7144ac959"
+      "digest": "468937f03f329874b4f61d6b07c014ffa1890adac23e7d7f859484404714d3af"
     },
     {
       "id": "single-poster-frame",
       "version": "1.0.0",
-      "digest": "e2d1f8440bfaefd868ff84442a88a6b6ee1ea6b203f1fd16e85ca4384866d1ff"
+      "digest": "048b918b8d1993c901d5a8f8d8cc50adcb10a1bc6f9bec75177bafcbb36bbd5f"
     },
     {
       "id": "single-quiet-focus-stage",
       "version": "1.0.0",
-      "digest": "51bb7fb9f7fc9d2261ee10f2e6939c4d4faf9bed3e3923f9619764784b3f0b67"
+      "digest": "5e9dbaef5a93cb657145514f71ea3e333ef391a5334d340e6eca67706e4ea3a5"
     },
     {
       "id": "single-scale-comparison",
       "version": "1.0.0",
-      "digest": "0af1181964e2054d602e4dc7109531c9227977ab088b534e8e1a8f538a6abe9d"
+      "digest": "efbf3158fa02a9896b6bc503d346a909114e66cfcc65a6593aebbde9b4d9b013"
     },
     {
       "id": "single-split-dissolve",
       "version": "1.0.0",
-      "digest": "db0cdbcc410719d81fbabd33546f4ea2186658182e92ff63fc05246e30b2f8e7"
+      "digest": "5037f5ab44213958060be39fb92fb88e8855d95f23db5178eb3f43fc0aea9362"
     },
     {
       "id": "single-spotlight-vignette",
       "version": "1.0.0",
-      "digest": "f6451f43000e7c3c5b825696382dad0c7da9a08d7e9d5dd617dc1c5d87027150"
+      "digest": "a126a197730adfe882e6f47f7fa7010d1191045dc5f8d037f48c0eb554d81a79"
     },
     {
       "id": "single-triptych-slice",
       "version": "1.0.0",
-      "digest": "61685ec82bd1805e107c38bb6a9bff763040c879774f1bcea412282ef72d2afe"
+      "digest": "dc86e92a64f47a7d29ef981cdcf30e5ba882d60d55e00512ec548cecacac37ab"
     },
     {
       "id": "single-typo-interweave",
       "version": "1.0.0",
-      "digest": "c7d2394e8c9fb1a0571b5754e328604b0b46bed0a32e8e1f9341550839dd7b5c"
+      "digest": "b9147a9cfed4e60376be6b123f105c01a5eabc35fc64dc78b21e47538459aeed"
     },
     {
       "id": "spatial-cursor-loupe",
       "version": "1.0.0",
-      "digest": "5e15d19d4227966cc87c0427332abcf6586d8491bd41a9e27c9e6997b8f59fda"
+      "digest": "a56ac5b2883e65bfe929ea52b4be425b8616827702834da7ed450bb2bbb3bb68"
     },
     {
       "id": "spatial-depth-corridor",
       "version": "1.0.0",
-      "digest": "b86a11a40ff1119c6d16b9759f70a06bc9d72223bc2c74a9ce119364e738fee2"
+      "digest": "990852bdfc99549093adaa2f17884a7fac8533a0d917ec6c46b6dd43718df3bf"
     },
     {
       "id": "spatial-free-canvas",
       "version": "1.0.0",
-      "digest": "51cee1d1816132e367cdd52f6d3ba191a5a7a4b8311aea5df5c44aa910959c45"
+      "digest": "8ab2dee804a78e5e5d836a5fb051c9226491941600d2ac2131429fff0a20ea08"
     },
     {
       "id": "spatial-gravity-shelf",
       "version": "1.0.0",
-      "digest": "f4547bc95606decdbd0d041167d2e3c22646730b5b22c2916a1859f23c313804"
+      "digest": "5d6e4e910d5e24bd66baca5b90ecbb8f2a7ec2aa0729151f2dddc96adabbb027"
     },
     {
       "id": "spatial-hover-strata",
       "version": "1.0.0",
-      "digest": "b16998c067ad69effee364098c127a87ff5451a2e3e28efa817588cdc6b2b096"
+      "digest": "043fdd6966889bfabc9ec08be5c0f7409184e44342adad5493c1e7e61d3ed951"
     },
     {
       "id": "spatial-kinetic-marquee",
       "version": "1.0.0",
-      "digest": "775847606f2c44bc5f2f0202c049e6c8451e254076a6929e70b952d1d60fe844"
+      "digest": "386d4fe22a73aa0128933324622b3bc1f61b20bfcd2c5d9ae6f6bb3dbcd823c3"
     },
     {
       "id": "spatial-kinetic-trail",
       "version": "1.0.0",
-      "digest": "7aeadbec583a0b05a420b1a4d6f9483e60dcecce058f91dae9bc9e674a153974"
+      "digest": "ce480be8a82aed0c7de49d583ad82324db0dc6828f3dbf58ea41973e537d0e9a"
     },
     {
       "id": "spatial-lens-diptych",
       "version": "1.0.0",
-      "digest": "bdc43ca7dacfdf3e5e22186879017945d8c93f8f761bfca61c0dbd0d28feb60a"
+      "digest": "9b8e5378d42e223a95b973e7b06d4e10c2471d4385028b4fa04381c2b9723640"
     },
     {
       "id": "spatial-magnetic-atelier",
       "version": "1.0.0",
-      "digest": "bdd703d6d77fcd4b1ec2e07e2ec2f7da0fbb1dd655b18354c50e41b91d24aa75"
+      "digest": "de6214d2712d92f6d39ff6d9447610027592225efa380a1a89270746ddad1318"
     },
     {
       "id": "spatial-morph-gallery",
       "version": "1.0.0",
-      "digest": "f8b1850f461039994eb73d7192975432169a156927aa8e6235f0115247038c58"
+      "digest": "d2d684d22d8c05484bacb769bc3a9a0d4540d4dc6ac4e4aaa47ffd99831764ed"
     },
     {
       "id": "spatial-mosaic-bloom",
       "version": "1.0.0",
-      "digest": "8691c6ce6b4d7d641804bdc63b54ce9ed382f96a8a54966251d854ae3589b17f"
+      "digest": "d5b79d849442b7131d30592b3fe0f6319c5e734907d3b144334a31c83e3d6d74"
     },
     {
       "id": "spatial-orbit-wheel",
       "version": "1.0.0",
-      "digest": "d7fa3a1bcf5c5143284ebe6ebcfa95d0150e67c21e857917dcf648ecf3f170c4"
+      "digest": "ae13e0515e2cf65aea31ae78f82a7a5e2ff2dff3beadb1b5b4a30d4d02c872c9"
     },
     {
       "id": "spatial-scroll-aperture",
       "version": "1.0.0",
-      "digest": "6b6f6df98d5dc8b65e69723f65f21d7cd4d84a57eefe10923792844c741ae2f4"
+      "digest": "44e9e86721a589d3c8505d8e2e94ac4dfd3cd6b40ea0df90fb8da1eb2867d95b"
     },
     {
       "id": "spatial-scroll-diamond-prism",
       "version": "1.0.0",
-      "digest": "79a23ae4c42340673d5cc712aca9fa13457dfd725f89932e85c97c49c150e312"
+      "digest": "5100f1d52105bfe2c9f70d93d8ee4268d59d8bba4a3c209565845c9f5fbe5947"
     },
     {
       "id": "spatial-scroll-diaphragm",
       "version": "1.0.0",
-      "digest": "8afebebaa71d50a8cb63c0e3ddbba30514da29d6192606c9c8ecf1ff0eb762d1"
+      "digest": "519c1b78bc39083ed22fe0038b350f7aeb1715936256659eb26c97fd940df238"
     },
     {
       "id": "spatial-scroll-diptych",
       "version": "1.0.0",
-      "digest": "20f50fa9a8376c1ba7c10faef0ff812600bcd115b369851ebbc2b4405783f87f"
+      "digest": "9834d43fb08af1a2097a61a089e3a51013b1f291363cb55f2506ecc209e11897"
     },
     {
       "id": "spatial-scroll-film-gate",
       "version": "1.0.0",
-      "digest": "dbeea559faf5f42c3d6bc45c9f28fda60211ba95aadeabe92a7e59f3eb3e5bbb"
+      "digest": "f3a8c802e851a63eddf7543f17bd734eeb8963e64b5f93a0c117b4e907fa3570"
     },
     {
       "id": "spatial-scroll-focus-rack",
       "version": "1.0.0",
-      "digest": "a9e0ea150d9d1dd02deeb1e67a1808f6433662c4d24ee7d1ce97d0b858b60c9d"
+      "digest": "e4cbc23e6b127feb288b4b088047b4249f6b3682dafe0c45c8ffaf299687867c"
     },
     {
       "id": "spatial-scroll-horizon",
       "version": "1.0.0",
-      "digest": "523758bebf01c9c92c7d25053c2885b858a4144b572115f36d1ebe32e79e72cc"
+      "digest": "59157489de7baaeec6f17048cbab6acb6d18ccc3afd9061b28a2ecc598f61358"
     },
     {
       "id": "spatial-scroll-horizon-veil",
       "version": "1.0.0",
-      "digest": "5a831a549f6a97491ecdd52dff0d41117997b794e93cc1f209b7c9e01a424ae9"
+      "digest": "af1fb393de65107403bcf5c90a3752b0d0e7480a7b34fba4cdb6dc297731911c"
     },
     {
       "id": "spatial-scroll-letterbox",
       "version": "1.0.0",
-      "digest": "e05d7eb33e77b23c31aba46baf63c8e6f380ee4ba404be43cff3609f2561108e"
+      "digest": "4302b52aae7402142045669215a3cfd5ac1980cd792893fa640887e4895090f0"
     },
     {
       "id": "spatial-scroll-louvers",
       "version": "1.0.0",
-      "digest": "cfab4df67116bc9fe77b13f939269fd1a2b05840ac49582904aae4937e11bb00"
+      "digest": "b2ec43a4db32e6f7e240c189ada7528d830dac1ef1cede1ca529550f8a42c88b"
     },
     {
       "id": "spatial-scroll-oblique",
       "version": "1.0.0",
-      "digest": "d453e566653d5d123af07de359638500a80a8ac58dd05818ada262bb7490688d"
+      "digest": "b8196429e5844dc405454bdf61f7368cc363f795ed973ec07a136b5af935d272"
     },
     {
       "id": "spatial-scroll-parallax-cube",
       "version": "1.0.0",
-      "digest": "275f201b2df39564470123009f37669023570c0b21c8dffd2ea208f338438e59"
+      "digest": "86275f65d25b4e58feb1ec8e758ee463c487ad5389263b2b030324441fac4dbb"
     },
     {
       "id": "spatial-scroll-quadrants",
       "version": "1.0.0",
-      "digest": "4017dd094e2924c269d408632ec7a0efc02c5c7914196dcab755b85326691947"
+      "digest": "acecfd4f3692ce2e7dcb0d93ef46b03cd9bb62d1a81670c21f61fe9f3dc57bf7"
     },
     {
       "id": "spatial-scroll-radial-clock",
       "version": "1.0.0",
-      "digest": "37f74d7dcd1362758f8ddf954c9cce41f656ea3d6911cf99f64d175cac11f1f5"
+      "digest": "cf693b297ef3569a95d698802828084469d73b6fb3eed3b4216301ba49dfa518"
     },
     {
       "id": "spatial-scroll-ripple-rings",
       "version": "1.0.0",
-      "digest": "c606fb8e5dc9dce77d05e9b8d7fc5576b5eb1439355cbd43ce23dc374dcaf3af"
+      "digest": "342b4c17f6ddc61ccc332c4dd1e981a23d1aa88f061e071fd867056614fef03a"
     },
     {
       "id": "spatial-scroll-split",
       "version": "1.0.0",
-      "digest": "a426adecf1126ad20da9db721a11884e7bbca5d4d5aa4305dc025ab998639378"
+      "digest": "2fd6410bb639d7d736884c4f21cb4a3ec22a21eab96ce654b06e756905e772ed"
     },
     {
       "id": "spatial-scroll-split-curtain",
       "version": "1.0.0",
-      "digest": "9d4fb50e233d68630712af1873e18f54bfbda248e6d425f11001786ffb7167e6"
+      "digest": "890833bccc62331ef8cfed46ded416cb0d42768558867a0cd726d86e92edf80c"
     },
     {
       "id": "spatial-scroll-stepped-terraces",
       "version": "1.0.0",
-      "digest": "79a2430d78d77c53faa26b2d83a9a68b53c3b4dc5fe9403c2ab61764825697e9"
+      "digest": "a9a6a660aa9188a5c7964fb171fbed05d9942b39c3f9b0e7f798423c69ff703f"
     },
     {
       "id": "spatial-scroll-tilted-cards",
       "version": "1.0.0",
-      "digest": "b73f78b805e88c8469a9729519a411f7698929b04fd17d5ae0306cc86682c625"
+      "digest": "cffc5d320366ae61f06a58cdc8f7e5385dd74680d203144c886c3eda615d32a3"
     },
     {
       "id": "spatial-scroll-zoom",
       "version": "1.0.0",
-      "digest": "d0781633997e206011f5f3c2850609129e19b64c8d1bed52cd8f8e65997d6e73"
+      "digest": "c3617974322ad3168a199cdcdb960a7295efa4916a533b64c95cff02dd32ea6f"
     },
     {
       "id": "spatial-shutter-stack",
       "version": "1.0.0",
-      "digest": "e01e12555af7b837673e9d6aa44ff22fc708ef15a4ed2c2795b87f22b97ab074"
+      "digest": "c6e212d5c194f035f4f6c99d94e67dfae6dc3d17553e6d1add28eb8932a507b7"
     },
     {
       "id": "spatial-type-portal",
       "version": "1.0.0",
-      "digest": "c81e546c1e089e73be266d3bd50229392b67d8153bee8d159d5e4a4360a37fcf"
+      "digest": "b839560d8a5af3cea2eebc8ff68107666e115722b280b192b195e812cbdeca98"
     },
     {
       "id": "spatial-typographic-index",
       "version": "1.0.0",
-      "digest": "78fe9f97d48619e91e535e484a4cb77564250f9b919836db8059d9368af191bb"
+      "digest": "37e88e73b08744d32b1687664dee11d2f05c49122de7a37882fabcf09fd6ad5e"
     },
     {
       "id": "split-compare",
       "version": "1.0.0",
-      "digest": "c392b9c5fc7eededbc594f786504615fa53fe6c980bdb6e76a407b9846ebd74a"
+      "digest": "6a1acc20524005c3cd73eb3477c582aee6f50620a383084d2d4cde0b6d7e0d48"
     },
     {
       "id": "split-diptych",
       "version": "1.0.0",
-      "digest": "efaf080a21729c3207ca8b86914d6bbc6b66602585a881e02ed06bd3a4cf33f6"
+      "digest": "2704b49279bd47caad960ce3abdf5f4bcd421c32a245eac0cd7ab79effa1f7cb"
     },
     {
       "id": "stepped-folio",
       "version": "1.0.0",
-      "digest": "b05c4bc01dbc93a50ef15b35ecb35b6c2b2dcb631cc42e776834a94f70394de3"
+      "digest": "67d31a21c939f1df51befdc6259fcb7ade118186731e44e8640ef805c4164a0b"
     },
     {
       "id": "text-award-laurel-citation",
       "version": "1.0.0",
-      "digest": "6c2b6e59723904245c6e0f7902b96a203eb6b54ce9340e784feee991b07cf3a9"
+      "digest": "97c839e24f11d11d0dcad77c9eddb9d492f022cf0f386bf2868ac40a7180efec"
     },
     {
       "id": "text-bilingual-split-manifesto",
       "version": "1.0.0",
-      "digest": "79d6301805499e12be6ca4b38d6c9f0fdfa52a082700b49a14ed2199a2604b8c"
+      "digest": "fbd626b793fb0074b110c9f45c2aa454cb59fd89d4f9a8bd4eb8cc2a54a198aa"
     },
     {
       "id": "text-dropcap-essay-opener",
       "version": "1.0.0",
-      "digest": "7d1a63dd0a3990598d5bf3cfe6a28a89fe90f3f26d28e1d0654a349f70428518"
+      "digest": "407c6d75aaae518d6fbcdc5bf01d87fa20ae93f19c674aabf543490e8b0d3d26"
     },
     {
       "id": "text-exhibition-statement",
       "version": "1.0.0",
-      "digest": "89a9087140f74ae6fc0801d1a2c73dcfcdc15bcf0d34d57b14330faf8544b526"
+      "digest": "e8d1b2b56e41a6f6d0efa513884d688d3718ef5174b1c845ebe14ea1e80ed59b"
     },
     {
       "id": "text-interview-dialogue-lead",
       "version": "1.0.0",
-      "digest": "6d8dd988bb3a1931514cf0e956d1a4602bfbeef806ec0402da9a6baef381bb1f"
+      "digest": "138f82226cabba9df59f351088f0fd156105f4c4a400e17d6bd8a82fc0f09f1c"
     },
     {
       "id": "text-margin-annotation-prose",
       "version": "1.0.0",
-      "digest": "5a44f257a61c31ce29cdd9931f3c3f86f1c7d7f0e85c7ecd0a412f7a6a8537c0"
+      "digest": "2e3363268638e4d4e17d9b2a41e206ca1167d0d3105634829542165f213a2414"
     },
     {
       "id": "text-poetic-stanza-center",
       "version": "1.0.0",
-      "digest": "e565a52ad470f06ba5ba43e56abf66a12962e0d59abeb9f64547074346ba254d"
+      "digest": "339d5d781b3c259b92f1cd3e76b621dad75f7d6554dcb8cf591459bad72427e3"
     },
     {
       "id": "text-pullquote-epigraph",
       "version": "1.0.0",
-      "digest": "0773d6c54dfcd4f7486383afa6b1677ad9940ff4042da5a08621982177c1acd8"
+      "digest": "d3b4a57970c9b192dd063c39c8dfc585f93e479efbb24e5a8babb28431469837"
     },
     {
       "id": "three-darkroom-bath",
       "version": "1.0.0",
-      "digest": "0aa9874b935c2af3f400130e1a9f98469ae1818a2edde9d04a260066e6f74acc"
+      "digest": "ac9e8663cd8123712064b415227ffb73d3260dc20634bf1c6b80c65b82fee616"
     },
     {
       "id": "three-fluted-gallery",
       "version": "1.0.0",
-      "digest": "97a299a64dc6e6e1894a4f50cba98eaaa9a7797f3c7b9577837d7fbd05008401"
+      "digest": "f78200b7fd10aac8363ad1e9808fc8a6674bda207758b04c7435d74d66fa8a00"
     },
     {
       "id": "three-fluted-glass",
       "version": "1.0.0",
-      "digest": "f1f5287c8f82ef44ef2b7f057cbe7929ec5ff903368723dd6e90a1fbe8b46e92"
+      "digest": "37b82042bbbd5af7f22f3b0943d7d2b4dfb84235ab068d9dc7021171e4eef5b6"
     },
     {
       "id": "three-hand-curl",
       "version": "1.0.0",
-      "digest": "3c1bf21309e33323e33f71b9153639e58d249509fbc4a4ef920d46325926795e"
+      "digest": "6e8ade1ada3a365ffa29a3877e88a21a271d8b1238734e30d8c1f6cb7696576b"
     },
     {
       "id": "three-kinetic-ribbon",
       "version": "1.0.0",
-      "digest": "b41f17730786f26920f0e52965360ca5b6a1eb063abb2507a7526e2e1ef87bbf"
+      "digest": "dd690be2073b150586f81b27b8bb05024c3f0d862969c3cd1bb7373576e7a38f"
     },
     {
       "id": "three-toss-deck",
       "version": "1.0.0",
-      "digest": "0b5eaca15b8565cb0350150319339f3a7fed57c034a7647b16d89f150a5f4a55"
+      "digest": "ac823a5ce62267ad0b3eea2899a9c05ea16c4d41375046c7a119549597d97a46"
     },
     {
       "id": "timeline-scrubber",
       "version": "1.0.0",
-      "digest": "a57e6a946f9faed3cb68a4f381f23059511c907a032da412cb579aebe3c0c6ef"
+      "digest": "2e7503728dd5b427e06cfead5af9b269bba7d4b7fef611757d08134b86964952"
     },
     {
       "id": "tl-accordion-node-drawer",
       "version": "1.0.0",
-      "digest": "754e4224293d2feac8d9e94cd3722ea6f37a2af21f187fff7038c8464a2c03e2"
+      "digest": "8351361d77ec23124e6363e8ec727cc693d5dc896c8f78c08deac4ff0214b87d"
     },
     {
       "id": "tl-alternating-axis-journal",
       "version": "1.0.0",
-      "digest": "f7936c0c424ee17df90ce32e9620e151e845b2c0601b39ed2f94aa34f9cc05b7"
+      "digest": "9d1836a299ee8eaa94bde8498254e2dc90e5a6bda7b269250f189061e737126d"
     },
     {
       "id": "tl-alternating-horizon-wire",
       "version": "1.0.0",
-      "digest": "908e8b5433b5b1bf428b763ea358677dc1723f282ecf3c337bbaab51425a86bc"
+      "digest": "581408a2762cb57226e626ee31ef82be439c362cd361a12f0cd41369f28f9ba5"
     },
     {
       "id": "tl-arc-constellation-wire",
       "version": "1.0.0",
-      "digest": "8e22a83ab01e9f9d06ec7b68236c8f53ed9953bd5f2cf38a2a97168426505d2b"
+      "digest": "6f928537f94ec69e3a28af939f8db566390af7d241c5dd1ed287be01a933b04c"
     },
     {
       "id": "tl-branching-tree-chronicle",
       "version": "1.0.0",
-      "digest": "db0dbf2d531c07e07c981842e85ca1904bde44ca884e9499168a8fc99df32088"
+      "digest": "1210ba0250a7ffbcfb20140751c5c88f7e64094203cce64f399c3a0b6b45fc88"
     },
     {
       "id": "tl-calendar-density-matrix",
       "version": "1.0.0",
-      "digest": "7d28eb3b47a4da25ed77c61694e13f0597b3d3b5e1051d9f7152f7c74d4f8933"
+      "digest": "defa7e66fcfb7236c7c4782b237e5c1729ec430fd7c10d1eba9b803f9a19e0fd"
     },
     {
       "id": "tl-contact-filmstrip-timeline",
       "version": "1.0.0",
-      "digest": "0d6b4fa1d370992b133aabd96d73fd0a9d2c64bfdd33e0cf1c9a8349f0a25a44"
+      "digest": "12d766cceda529e3bb771ecb04b706783b21d7dfe7b26266fd5d0761ec926fc6"
     },
     {
       "id": "tl-dual-city-parallel-lanes",
       "version": "1.0.0",
-      "digest": "6488f127d6786b473ad812785aea84b2e31a39f80e84b7e90d78a4984777c255"
+      "digest": "2813a9b388cb6c7dde08180c7fb2ddf20352874f022ccaa308bc2da14bc330ed"
     },
     {
       "id": "tl-horizontal-node-rail",
       "version": "1.0.0",
-      "digest": "005d3ae82781176b785ec1374fe213a8cdb0b0699b4349d0350215a1f12ccfe2"
+      "digest": "cf8b92153f5a847f8775ea809179e794558c76e8bee114a352c7e896b5784d6c"
     },
     {
       "id": "tl-horizontal-ruler-reel",
       "version": "1.0.0",
-      "digest": "3ab56d1fd7405c2f0a6d4006e4622e9226ff50d11610485b44f6cda78aa839df"
+      "digest": "447a9f1c65446b28b34bd0f8cc7f5b37ee10b8752562713872687b851fd0c34a"
     },
     {
       "id": "tl-metro-transit-line",
       "version": "1.0.0",
-      "digest": "3892dcf8eb0087d030a2773d4001c0e3f2aaacbe6a826c9b1905d57c1e4c127e"
+      "digest": "48b7457bc96f58b27f33c76decabb8f28155c5323bd56e190b7c31ddefe2ab8c"
     },
     {
       "id": "tl-orbital-year-dial",
       "version": "1.0.0",
-      "digest": "c5b29514597e2e966a0158f1486afb11982f05b8469837a70e92b69a70070450"
+      "digest": "7fc7a7b14a52049e7736557ccd4d80e88d4630b594004c20ff1875fe3f2ae07f"
     },
     {
       "id": "tl-proportional-gap-spine",
       "version": "1.0.0",
-      "digest": "029bf88d1b5b753e76cd6688f4207b0bbcb6fdbd7505fa885394c962e2cb93de"
+      "digest": "956b9732fd08415a648daf096f9326c846f25a4c182dff7c272e038ed14fcc4c"
     },
     {
       "id": "tl-scroll-driven-era-stage",
       "version": "1.0.0",
-      "digest": "40e20a13c9bc1c48ea246157abf6249493de13af525807d58b41d1e2be78463d"
+      "digest": "88295bd02704de4f325e4479feac75a092fe966f73f59abc2c6b4a378fecb1c4"
     },
     {
       "id": "tl-seasonal-four-acts",
       "version": "1.0.0",
-      "digest": "63a5c8aec64e5afc521fb0634b53ba944787d505a00e5ad92ddd14b06d442b27"
+      "digest": "0116567302364a17024e7953bcb628c28d4b52dbaf191de829f65df709b6bc32"
     },
     {
       "id": "tl-serpentine-ribbon-nodes",
       "version": "1.0.0",
-      "digest": "e7b11cb073ebed7a120bb79b7e4efb14912e9aac8ef6cafb85b6b2809576044d"
+      "digest": "294b3912f698ba447e88edc380c4805bc952e74a47228fa15ca346d2bf8d66ab"
     },
     {
       "id": "tl-stepped-terraces-wire",
       "version": "1.0.0",
-      "digest": "99bdebc94f343b1611822fab4c152e34fe03c18b346b218460a08e3a8e4b33c2"
+      "digest": "29bb7899de025501ab937cbb40911314b7396c20e83ba781b0822d2eea0a3f01"
     },
     {
       "id": "tl-sticky-spine-chronicle",
       "version": "1.0.0",
-      "digest": "2f0b0757babda3992b96ff9d845d4e6acfe183e377675ab6e830ca2b2fed60a6"
+      "digest": "8c9199d1b9face0e80761b867934aa8b477917d549218c200705de01df8fd420"
     },
     {
       "id": "tl-swiss-archive-ledger",
       "version": "1.0.0",
-      "digest": "07fd2b98b87b0b0b4818b9744f9dd699d2dadc0b27238fe8c627ee80d1cf22ef"
+      "digest": "ea499799987ab6f77868c3d36cd3b8d6ce7621205c73ff7e3d81ad7e3de070b3"
     },
     {
       "id": "tl-vertical-spine-milestones",
       "version": "1.0.0",
-      "digest": "2197479a4c84df65c6323bb28fbc341d90da0e74c31e270ee30fae36a5bc0c17"
+      "digest": "7d107bf7259f1327ae0eb2359902b8f46a79a3e783d5090d84a3f3bbbf393848"
     },
     {
       "id": "vertical-blinds",
       "version": "1.0.0",
-      "digest": "78e7d028950010d4f658acbe65ba9b22e8d98e44a8cc1e621e979b41077ee90f"
+      "digest": "139aa05bc0b13dc8b0645356cd43f288851c857338a4a50e695aa2339b466628"
     },
     {
       "id": "wf-accordion-strip",
       "version": "1.0.0",
-      "digest": "945adec58a0a598098a055f379499f792fa918f7bee709df25943f6e167d1cf6"
+      "digest": "1d333d8380cc969f96c9cc09e70533c1202a3334c42fed8da2128d1cff0b10bb"
     },
     {
       "id": "wf-archive-caption",
       "version": "1.0.0",
-      "digest": "4474658d74fb240b7774e6a085f89357612c51a0d45cd34469a4d03af258c242"
+      "digest": "6b5f9ce07360ce33482afefcace606d6b3fc87c71389988f026d954874ebc398"
     },
     {
       "id": "wf-borderless",
       "version": "1.0.0",
-      "digest": "c300915d54f3298c814d1d3d8399056d02c345c0d54718d69a170f29db7dc45e"
+      "digest": "553cfa56a06bf0383c0d69b22d036e593051aa98af5fa74ea5ef7670f2df9f86"
     },
     {
       "id": "wf-cadence-triplet",
       "version": "1.0.0",
-      "digest": "51c24977ba8b1c7b95c1b2607435d3a86f1044536d18f24d995bb06582348ee7"
+      "digest": "468f3968f01387b948f4f52f7117854ab22fecababaa82f0adbdf4bad820dd68"
     },
     {
       "id": "wf-cinema-rhythms",
       "version": "1.0.0",
-      "digest": "88e9674ff5ae80a6f2938b2f5c6b6eb55e466d90443dd8874e1d4c781fcd0d6a"
+      "digest": "adc354c9107c0bc4838e0ddcb04ff61ad031a8063c0ab7816178b38cd26abd55"
     },
     {
       "id": "wf-dense-index",
       "version": "1.0.0",
-      "digest": "f8734f74ed3eefbfd4ee46846cc843f3a34621478ba0bad00a44c427c52121a7"
+      "digest": "e8540dfa12f979045e99c42286db18cf2d7debac7fdad8f2c8972560b3a999d7"
     },
     {
       "id": "wf-diagonal-wave",
       "version": "1.0.0",
-      "digest": "22712ee1f334ffb0cae22ccbfd5fc7607b08a6cf2f8934552815b02f961d6f8a"
+      "digest": "199e4e7269a5ae0890d080a65fb9f4d3145315e04cf99edef0f8a5ecc685e87b"
     },
     {
       "id": "wf-dual-speed",
       "version": "1.0.0",
-      "digest": "2f1548c9ad2b0399d07469fb489fe2fe7c01313c5b894c27c400854f1254aa83"
+      "digest": "ed2fffd4a43287a475d2e1e7fde0bca3583b06915bfd46aad053594d37d2b039"
     },
     {
       "id": "wf-editorial-magazine",
       "version": "1.0.0",
-      "digest": "e843f4a52134ed8dcbff397ea69c5d004f2226f6e3902ca52e0dee4cf85b30d3"
+      "digest": "c0b3a68f74c909db3bc308ab2f49f4dd914c1684dd90510bfeabb84c87f01fc9"
     },
     {
       "id": "wf-gallery-plinth",
       "version": "1.0.0",
-      "digest": "da8fd3c4f286029f53e08470d30389495755f723af067cdb3335d486b4a2d584"
+      "digest": "41309c77f37e1adb309c03a59a5efb15341401b705d328690bf01b1b00503c74"
     },
     {
       "id": "wf-horizon-three-lane",
       "version": "1.0.0",
-      "digest": "48f843db033a137bf8b238b374b6225cf3ba78eefc1126cc2c4b7559a018dff9"
+      "digest": "1db8ab4f02fb17d7af57ac28770c99ab4be774e2d0cfaf8961b745743beb1d10"
     },
     {
       "id": "wf-horizontal-double-scroll",
       "version": "1.0.0",
-      "digest": "e2161a7a5c56e837eed441fe9b72847317e6d57178d05666365666dce94dd05b"
+      "digest": "f2a58455410c2787b1595aa757233e9b25a6a505d15faf72c7c6bd1eeee434c1"
     },
     {
       "id": "wf-justified",
       "version": "1.0.0",
-      "digest": "8538c3cf6fbc40ddb3d29f1cbda0ad3741134a28fea212183a3f51aab126c241"
+      "digest": "feb25abb96a4cd65a03226bc3678c74f2c071b3819b3e8a120af3a4fc1ab0980"
     },
     {
       "id": "wf-monograph-duo",
       "version": "1.0.0",
-      "digest": "ee668a26172c72356d1eb77f7074415049a1c9b2525382398d32126699e0c313"
+      "digest": "21dc8fdb709f34485ad3560c5e9e736ab2a81353443c769fb73336e78d3f8fd5"
     },
     {
       "id": "wf-mosaic-quilt",
       "version": "1.0.0",
-      "digest": "a0c8d2a526b8784581a97308f40f9fd6dc030e4c20e16e88f3a8701aff08bf9c"
+      "digest": "29dac54c430f726639d2ba25888ccc650d8f14456145c22e35d873328967db05"
     },
     {
       "id": "wf-nebula-scatter",
       "version": "1.0.0",
-      "digest": "bd51b68f9f9dcbf735538cb6688f86eac225b85502aa1e038d8023dc76369d9f"
+      "digest": "a00e94fb3d26d0218f3d2ca6594742b1f21cdf9f85433b834092432a9c5b5055"
     },
     {
       "id": "wf-ribbon-masonry",
       "version": "1.0.0",
-      "digest": "ad74adb9bfa34b837d4246e126df76260f5dbdf5972eb14e97eddee41cee6231"
+      "digest": "4e7b49a811a0d4950afffce77732c01f05711cb3c3155cc39f459316ea05d52b"
     },
     {
       "id": "wf-spotlight-focus",
       "version": "1.0.0",
-      "digest": "c22a9c58f5718b0c87c3d69ae0ffd79cb29ff76ec2916f0c9c6ba3272a14fa4d"
+      "digest": "34306b711dd50a489cd32a524177796f2d0f9dde020ea0e7e78e7578a696d62f"
     },
     {
       "id": "wf-swiss-ledger",
       "version": "1.0.0",
-      "digest": "3b60149963a6ecfb2c610ee3101bf69b19ff202967b9321bf7c1f9678a976c06"
+      "digest": "2622123c3c6fa13964877d4e4d78d49d70b748f2e6c44e2bbb8fff7ba0f8aee3"
     },
     {
       "id": "wf-timeline-ruler-scroll",
       "version": "1.0.0",
-      "digest": "66fbf2d694af887766178a45b1d2838bba203967e87f37fa7e9cda36eb87db2d"
+      "digest": "64c181b24741d10d507beeb7f8d6e0f4d3fd5a875a2d60eb546d30c7c02582dd"
     }
   ],
   "compositions": [
@@ -1437,5 +1437,5 @@
       "note": "Original Render Contract v4 Swiss Editorial style family engineered for this project. System fonts only. Zero external media or scripts."
     }
   },
-  "digest": "5a794c59ee3c97db62566f4f4d8645e059f46b10b385b3e14ba6bfd7ec244206"
+  "digest": "74420f71d20aa4c458e48fe44e1f227897ab7b04df8d4afc85993c9444d6042f"
 }

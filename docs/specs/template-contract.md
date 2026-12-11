@@ -493,3 +493,23 @@ SSR 消费 S4 已核验的 items 有限标记和已解析内容；标记语法�
 3. **静态接缝与三段式滚动转场**：
    - `<section>` 按 `surface` 输出 `data-tone`、`data-spacing`、`data-width`、`data-seam`（7 模式）与 `data-scroll-transition`（`none` + 4 款轻量 + 9 款重型电影级共 14 预设）。
    - 运行时脚本作为外置 `.mjs`（仅页面实际启用非 `'none'` 转场时输出）执行「底部停靠 → `0→1` CSSOM 遮罩揭幕 → `100%` 卸妆归零（移除全部临时裁剪/滤镜/变换/粘性）」三段式流程，并强制全局 `overflow-x: clip`、`100dvh`、`@media (prefers-reduced-motion: reduce)` 归零延迟直切静态、移动端压浅弧高及重遮罩轻量化保底，全程保持零 `'unsafe-inline'` 严格 CSP。
+
+### 17.5 增补：官方脚本通道、按需运行时厂商资源与双色缩略图（ADR-0099 / D-297～D-299）
+
+本小节由 [ADR-0099](../adr/0099-official-block-scripts-and-workbench-preview.md)（`D-297`～`D-299`）授权，保持对既有 v3 与 v4 清单及 62 条冻结诊断码完全向下兼容：
+
+1. **按需运行时厂商声明 `VariantSchema.runtimeAssets`**：
+   - `VariantSchema`（及 `ProjectVariantSchema`）新增可选字段 `runtimeAssets?: ('three')[]`；元素必须属于受控枚举集合且不得重复（重复项由 Schema 与 `validateBlockManifestStructure` 拒绝）。
+   - `BlockResourceView` 新增可选字段 `runtimeAssets?: readonly ('three')[]`，由 `blockResourceView()` 与 `projectBlockResourceView()` 原样透传。
+2. **双色缩略图声明 `BlockManifestSchema.preview`**：
+   - `BlockManifestSchema.preview`（及 `ProjectBlockManifestSchema.preview`）新增可选字段 `thumbnailDark?: string` 与 `thumbnailLight?: string`，保留原有 `thumbnail?: string` 与 `sourceViewport?: string` 向下兼容。
+   - 推荐相对块版本目录放置 `thumb-dark.webp` 与 `thumb-light.webp`（宽 480px），供 Studio 工作台卡片按当前深浅主题按需读取。
+3. **官方受审脚本通道（`host-reviewed`）**：
+   - 仅当官方板块通过宿主注入的 `productionStyleFamilyRoots` 加载、所属族与块 `provenance.status` 均为 `'approved'`、且变体声明的 `files.script` 通过字节与 SHA-256 校验时，宿主加载器为其装配 `enhancement: { source, sha256, admission: 'host-reviewed', motion: Boolean(variant.layoutBehavior?.viewportEffects) }`；不对官方受审脚本套用站点私有块的 `project-guarded` AST 检查器。
+   - 位于项目根 `templates/style-families/` 且未经 `productionStyleFamilyRoots` 管控的目录不得自动获得 `host-reviewed` 准入。
+   - 运行时仍由 `createEnhancementController` 管理，严格遵守 `script-src 'self'`（零 `'unsafe-inline'`），官方脚本一律通过 CSSOM 或属性驱动样式，抛错时自动恢复完整静态 SSR DOM。
+4. **按需离线 Three.js 注入**：
+   - 离线厂商文件由宿主经 `runtimeVendorRoots` / `runtimeVendors` 注入（仓库默认存放于 `apps/site-runtime/runtime-vendors/three/three.min.js` 及 `LICENSE.txt`），`packages/*` 绝不直接 import `apps/*`。
+   - `renderBlockPage` 检查页面内所有 `state === 'ready'` 板块：若存在任一块声明 `runtimeAssets` 含 `'three'`，则在同页输出唯一一份 `assets/<sha256>.js`，并在 `<script type="module" src="...boot.mjs">` **之前** 输出 `<script defer src="..."></script>`；若页面无此类就绪板块，则输出 **0 字节** 厂商脚本且不追加任何 `<script>` 标签。
+   - 厂商字节缺失或 SHA-256 不匹配时：`production` 模式按既有 `block.incompatible`（`reason: 'resource-missing'`）失败关闭，`review` 模式仅对该块降级为中性失效态。
+5. **全站按钮套件扩展**：`SITE_BUTTON_KIT_IDS` 由 8 套扩展至 40 套，统一覆盖深浅双主题与交互焦点反馈。

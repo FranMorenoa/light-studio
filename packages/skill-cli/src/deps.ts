@@ -25,6 +25,9 @@ export const PSB_VERSION: string = pkg.version;
 /** 环境变量名：内置模板根（见文件头）。 */
 export const BUILTIN_TEMPLATES_ENV = 'PSB_BUILTIN_TEMPLATES';
 
+/** 环境变量名：离线运行时厂商脚本根（如 `apps/site-runtime/runtime-vendors`）。 */
+export const RUNTIME_VENDORS_ENV = 'PSB_RUNTIME_VENDORS';
+
 /**
  * 生产依赖。
  *
@@ -49,11 +52,16 @@ export function systemDeps(overrides: Partial<KernelDeps> = {}): KernelDeps {
       .sort();
   }
 
+  const vendorDirectory =
+    process.env[RUNTIME_VENDORS_ENV] ?? join(cwd, 'apps', 'site-runtime', 'runtime-vendors');
+  const runtimeVendorRoots: string[] = existsSync(vendorDirectory) ? [vendorDirectory] : [];
+
   return {
     version: PSB_VERSION,
     appVersion: PSB_VERSION,
     builtinTemplatesDir,
     productionStyleFamilyRoots,
+    runtimeVendorRoots,
     now: () => new Date(),
     newId: () => createUlid(),
     env: process.env,

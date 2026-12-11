@@ -132,6 +132,7 @@ status: living
 - [ADR-0096 Render Contract v4：静态参数、主题令牌、32 章头与跨块通用滚动转场](adr/0096-render-contract-v4-and-site-chrome.md) —— 登记 D-289～D-291：Render Contract v4（兼容 v3/v4 双清单）、ParamsNode UI 元数据、三类容量门槛、轻富文本白名单、四级图注装配、32 章头与 8 套按钮令牌注入、无诊断 code 膨胀的编辑护栏（保持 62 条冻结码）以及跨块三段式滚动转场引擎
 - [ADR-0097 个人自托管单人服务器后台模式与部署契约](adr/0097-self-hosted-single-admin-mode.md) —— 登记 D-292～D-293：锁定「111」自托管单人服务器模式（同域 /admin/ + /api/*、首次网页引导设密、scryptSync 会话与四重 CSRF 分片上传、PSB_WEB_ROOT 原子发布与 K=3 回退、整站归档备份、5 类桌面专属路由禁用），以及 Studio Vite 双基路径构建与 sideEffects 样式保留验证契约
 - [ADR-0098 苹果 HEIC 完整解码与相机 RAW 轻量快解导入](adr/0098-heic-and-raw-lightweight-import.md) —— 登记 D-294～D-296：准入 libheif-js@1.23.7 解决预编译 sharp 缺 HEVC 解码器的断口、纯 TS 轻量提取 8 种主流相机 RAW 内嵌高清预览与扩展 Asset.mime 枚举，以及 HEIC/RAW EXIF 补扫、GPS 严格脱敏与全入口放行契约
+- [ADR-0099 官方板块脚本通道、按需离线三维引擎、全套外观与工作台实时预览](adr/0099-official-block-scripts-and-workbench-preview.md) —— 登记 D-297～D-300：放行宿主受审官方板块 script.mjs 通道、引入按需离线 Three.js 宿主注入通道、扩展 40 套全站按钮与双色缩略图清单字段，并冻结 Studio 板块缩略图与单块实时预览只读接口
 
 ## 开发与发布（dev/）
 
@@ -449,4 +450,5 @@ status: living
 - [W16 F1-B M1 搭页实施手记（2026-11-21）](records/2026-11-21-w16-f1b-m1-搭页实施手记.md)
 - [2026-11-27 · W16 三项改进（工作树手记）](records/2026-11-27-w16-text-export-acceptance-工作树手记.md)
 - [现代圆角平面化设计参考底座与保险库索引（2026-12-06）](records/2026-12-06-design-reference-vault-index.md) —— 记录三层持久化设计参考底座的仓库外保险库落点（14 个开源标杆仓库、8 个标杆站双端实拍与样式参数）、本仓 DESIGN.md 视觉规范与 32 项全局前端设计技能映射
+- [2026-12-11 · B1 底座通道、全套按钮/章头、自动化工具与工作台挑积木重构（工作树手记）](records/2026-12-11-b1-工作树手记.md) —— B1 第一大阶段五切片完工总结、用户批准的 runtime-vendors 忽略例外、全量自验收实测结果与交接主对话复核清单
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

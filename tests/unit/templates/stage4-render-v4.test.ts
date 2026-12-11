@@ -389,11 +389,12 @@ describe('Stage 4 templates v4 契约与渲染能力（ADR-0096）', () => {
     }
   });
 
-  it('32 章头分组计数、8 按钮家族令牌（含 dock/mini/lb）与 StyleFamily.tokens 分层安全注入', () => {
+  it('32 章头分组计数与精修样式、40 按钮家族令牌（含 dock/mini/lb 与深浅双主题）与 StyleFamily.tokens 分层安全注入', () => {
     expect(SITE_PALETTES).toHaveLength(4);
     expect(SITE_FONT_PAIRS).toHaveLength(3);
     expect(SITE_RADIUS_TIERS).toHaveLength(3);
-    expect(SITE_BUTTON_KITS).toHaveLength(8);
+    expect(SITE_BUTTON_KITS).toHaveLength(40);
+    expect(new Set(SITE_BUTTON_KITS.map((k) => k.id)).size).toBe(40);
     expect(SITE_SCALE_PRESETS).toHaveLength(3);
     expect(SURFACE_SEAMS).toHaveLength(7);
     expect(SCROLL_TRANSITIONS).toHaveLength(14);
@@ -443,9 +444,23 @@ describe('Stage 4 templates v4 契约与渲染能力（ADR-0096）', () => {
     expect(css).toContain('.psb-dock-btn');
     expect(css).toContain('.psb-mini-btn');
     expect(css).toContain('.psb-lb-btn');
+    expect(css).toContain('body[data-psb-light="false"]');
+    expect(css).toContain('body[data-psb-light="true"]');
     for (const kit of SITE_BUTTON_KITS) {
       expect(css).toContain(`data-button-kit='${kit.id}'`);
+      expect(css).toContain(`data-button-kit='${kit.id}'`);
     }
+    // 全部 32 套精修章头均有独立选择器，且包含双梁顶线/空心描边/十字象限/悬挂缩进/反色展牌/极简阶梯与窄屏回落
+    for (const preset of HEADING_PRESETS) {
+      expect(css).toContain(`.psb-lockup--${preset.id}`);
+    }
+    expect(css).toContain('.psb-lockup--lockup-kunsthalle-poster');
+    expect(css).toContain('-webkit-text-stroke:');
+    expect(css).toContain('.psb-lockup--lockup-crosshair-folio::after');
+    expect(css).toContain('.psb-lockup--lockup-bookplate-hanging .psb-lk-sub::before');
+    expect(css).toContain('.psb-lockup--lockup-inverted-slab');
+    expect(css).toContain('.psb-lockup--lockup-minimal-stair .psb-lk-title::before');
+    expect(css).toContain('@media(max-width:640px)');
     expect(css).toContain('overflow-x:clip');
     expect(css).toContain('100dvh');
     expect(css).toContain('prefers-reduced-motion:reduce');

@@ -1632,8 +1632,8 @@ body {
   height: 24px;
   padding: 0 8px;
   border-radius: var(--r-sm);
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--line);
+  background: var(--surface-low);
   color: var(--text-muted);
   font-family: inherit;
   font-size: 11px;
@@ -1641,22 +1641,26 @@ body {
   transition-property: background-color, border-color, color;
   transition-duration: 100ms;
 }
+.tpl-cat-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
 @media (hover: hover) {
   .tpl-cat-btn:hover:not([aria-pressed='true']) {
     background: rgba(255, 255, 255, 0.08);
-    border-color: transparent;
+    border-color: var(--line-strong);
     color: var(--text);
   }
   :root[data-theme='light'] .tpl-cat-btn:hover:not([aria-pressed='true']) {
     background: rgba(15, 23, 42, 0.07);
-    border-color: transparent;
+    border-color: var(--line-strong);
     color: var(--text);
   }
 }
 .tpl-cat-btn[aria-pressed='true'],
 :root[data-theme='light'] .tpl-cat-btn[aria-pressed='true'] {
   background: var(--gold-dim);
-  border-color: transparent;
+  border-color: var(--gold-line);
   color: var(--gold);
 }
 
@@ -3637,9 +3641,9 @@ dialog.diag-drawer[popover]:popover-open {
 
 /* 3. 板块模板大图预览弹窗 */
 .modal-dialog.tpl-preview-dialog {
-  width: min(1060px, 92vw);
-  max-width: 92vw;
-  max-height: 88vh;
+  width: min(1280px, 95vw);
+  max-width: 95vw;
+  max-height: 92vh;
   padding: 0;
 }
 
@@ -3650,9 +3654,10 @@ dialog.diag-drawer[popover]:popover-open {
 
 .tpl-prev-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
@@ -3679,7 +3684,7 @@ dialog.diag-drawer[popover]:popover-open {
   min-height: 0;
   overflow-y: auto;
   background: var(--surface-lowest);
-  padding: 20px;
+  padding: 16px 20px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -3687,13 +3692,19 @@ dialog.diag-drawer[popover]:popover-open {
 
 .tpl-prev-shell {
   width: 100%;
-  max-width: 980px;
+  max-width: 1200px;
   flex-shrink: 0;
-  border: 1px solid #2b3029;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
   background: #0d0e0f;
   overflow: clip;
-  transition-property: max-width;
+  transition-property: max-width, background-color, border-color;
   transition-duration: 180ms;
+}
+
+.tpl-prev-shell[data-tone='light'] {
+  background: #f7f6f2;
+  border-color: rgba(15, 23, 42, 0.18);
 }
 
 .tpl-prev-shell[data-device='mobile'] {
@@ -3703,9 +3714,9 @@ dialog.diag-drawer[popover]:popover-open {
 .tpl-prev-frame {
   display: block;
   width: 100%;
-  height: 620px;
+  height: min(680px, 68vh);
   border: 0;
-  background: #0d0e0f;
+  background: transparent;
 }
 
 /* 4. 结构与导航：所见即所得菜单栏 + 带表头树形表 + 底部预览 */
@@ -10427,5 +10438,44 @@ select[data-csel-enhanced='true'] {
   }
   .sub-toolbar.media-sub-toolbar .media-filter-select {
     min-width: 96px;
+  }
+}
+
+/* 手机端（<=680px）编辑器顶栏防重叠收紧，确保页面切换下拉不盖住左/右抽屉切换按钮 */
+@media (max-width: 680px) {
+  .psb-topbar {
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .psb-topbar-left,
+  .psb-topbar-slot,
+  .psb-editor-top-left {
+    gap: 4px;
+  }
+
+  .psb-editor-top-left [data-psb='editor-back'] {
+    padding: 0 6px;
+  }
+
+  .psb-editor-top-left [data-psb='editor-back'] span {
+    display: none;
+  }
+
+  .ed-page-switcher {
+    max-width: 112px;
+  }
+
+  .ed-page-switcher .dropdown-trigger {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 6px;
+    gap: 3px;
+  }
+
+  .ed-mode-btn {
+    padding: 0 7px;
+    font-size: 11.5px;
   }
 }

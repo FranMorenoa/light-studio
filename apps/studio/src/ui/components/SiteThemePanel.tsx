@@ -3,7 +3,7 @@
  * 配色（palette）/ 字体组合（fontPair）/ 圆角阶梯（radiusTier）/ 按钮家族（buttonKit）/ 字阶比例（scalePreset）。
  * 供页面编辑器的「全站外观」页签（M3）与设置页（M5）共享复用。
  */
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import {
   SITE_BUTTON_KIT_IDS,
   SITE_FONT_PAIR_IDS,
@@ -15,6 +15,7 @@ import { SegmentedControl } from '@psb/ui-kit';
 
 import { messages } from '../app/messages.js';
 import type {
+  SiteButtonKitIdView,
   SiteFontPairIdView,
   SitePaletteIdView,
   SiteRadiusTierIdView,
@@ -28,6 +29,66 @@ export interface SiteThemePanelProps {
   readonly disabled?: boolean;
   readonly compact?: boolean;
 }
+
+type ButtonKitGroupKey = 'classic' | 'editorial' | 'craft' | 'softMinimal';
+type ButtonKitFilterKey = 'all' | ButtonKitGroupKey;
+
+const BUTTON_KIT_GROUP_ORDER: readonly ButtonKitGroupKey[] = [
+  'classic',
+  'editorial',
+  'craft',
+  'softMinimal',
+];
+
+const BUTTON_KIT_GROUP_MAP: Readonly<Record<SiteButtonKitIdView, ButtonKitGroupKey>> = {
+  'minimal-rail': 'classic',
+  'serif-underline': 'classic',
+  'editorial-pill': 'classic',
+  'orb-arrow': 'classic',
+  'curtain-fill': 'classic',
+  'gallery-tag': 'classic',
+  'monolith-slab': 'classic',
+  'signal-dot-link': 'classic',
+  'liquid-glass': 'editorial',
+  'double-hairline': 'editorial',
+  'split-duo-badge': 'editorial',
+  'soft-sculpt': 'editorial',
+  'kinetic-underline-box': 'editorial',
+  'hover-bloom-ghost': 'editorial',
+  'kinetic-roller-type': 'editorial',
+  'elastic-underline-badge': 'editorial',
+  'spotlight-halo-touch': 'editorial',
+  'magnetic-pill-ring': 'editorial',
+  'editorial-index-num': 'editorial',
+  'frosted-ink-badge': 'editorial',
+  'chamfer-octa-plate': 'craft',
+  'ribbon-fold-corner': 'craft',
+  'vertical-spine-pair': 'craft',
+  'museum-plinth-elevated': 'craft',
+  'corner-reticle-marks': 'craft',
+  'twin-notch-ticket': 'craft',
+  'split-curtain-lift': 'craft',
+  'hairline-pill-notch': 'craft',
+  'diagonal-chevron-tab': 'craft',
+  'dotted-stitch-folio': 'craft',
+  'sliding-pill-shutter': 'craft',
+  'underline-orbit-dot': 'craft',
+  'slash-index-tab': 'craft',
+  'contact-slip': 'craft',
+  'aperture-bezel': 'craft',
+  'sm-kit-01': 'softMinimal',
+  'sm-kit-02': 'softMinimal',
+  'sm-kit-03': 'softMinimal',
+  'sm-kit-04': 'softMinimal',
+  'sm-kit-05': 'softMinimal',
+};
+
+const BUTTON_KITS_BY_GROUP: Readonly<Record<ButtonKitGroupKey, readonly SiteButtonKitIdView[]>> = {
+  classic: SITE_BUTTON_KIT_IDS.filter((id) => BUTTON_KIT_GROUP_MAP[id] === 'classic'),
+  editorial: SITE_BUTTON_KIT_IDS.filter((id) => BUTTON_KIT_GROUP_MAP[id] === 'editorial'),
+  craft: SITE_BUTTON_KIT_IDS.filter((id) => BUTTON_KIT_GROUP_MAP[id] === 'craft'),
+  softMinimal: SITE_BUTTON_KIT_IDS.filter((id) => BUTTON_KIT_GROUP_MAP[id] === 'softMinimal'),
+};
 
 const PALETTE_SWATCHES: Readonly<
   Record<SitePaletteIdView, { readonly bg: string; readonly accent: string; readonly ink: string }>
@@ -46,6 +107,7 @@ const FONT_SPECIMEN: Readonly<Record<SiteFontPairIdView, { readonly sampleClass:
 
 export function SiteThemePanel(props: SiteThemePanelProps): ReactElement {
   const text = messages.siteTheme;
+  const [activeKitGroup, setActiveKitGroup] = useState<ButtonKitFilterKey>('all');
   const current: Required<SiteThemeView> = {
     palette: props.value?.palette ?? 'darkroom',
     fontPair: props.value?.fontPair ?? 'sans-modern',
@@ -62,6 +124,34 @@ export function SiteThemePanel(props: SiteThemePanelProps): ReactElement {
       ...props.value,
       [key]: nextValue,
     });
+  };
+
+  const visibleGroups: readonly ButtonKitGroupKey[] =
+    activeKitGroup === 'all' ? BUTTON_KIT_GROUP_ORDER : [activeKitGroup];
+
+  const renderKitCard = (id: SiteButtonKitIdView): ReactElement => {
+    const selected = current.buttonKit === id;
+    return (
+      <button
+        aria-pressed={selected}
+        className="psb-theme-kit-btn"
+        data-psb={`site-theme-button-${id}`}
+        disabled={props.disabled === true}
+        key={id}
+        onClick={() => {
+          update('buttonKit', id);
+        }}
+        title={text.buttonKits[id]}
+        type="button"
+      >
+        <span aria-hidden="true" className="psb-theme-kit-stage">
+          <span className="psb-theme-kit-preview" data-kit={id}>
+            {text.previewButtonText}
+          </span>
+        </span>
+        <span className="psb-theme-kit-name">{text.buttonKits[id]}</span>
+      </button>
+    );
   };
 
   return (
@@ -153,29 +243,52 @@ export function SiteThemePanel(props: SiteThemePanelProps): ReactElement {
       </section>
 
       <section className="psb-site-theme-group" aria-label={text.buttonKitLabel}>
-        <h4 className="psb-site-theme-label">{text.buttonKitLabel}</h4>
-        <div className="psb-theme-kit-grid">
-          {SITE_BUTTON_KIT_IDS.map((id) => {
-            const selected = current.buttonKit === id;
+        <div className="psb-theme-kit-header">
+          <h4 className="psb-site-theme-label">{text.buttonKitLabel}</h4>
+          <span className="psb-theme-kit-current" data-psb="site-theme-kit-current">
+            {text.buttonKits[current.buttonKit]}
+          </span>
+        </div>
+        <div
+          className="psb-theme-kit-tabs"
+          data-psb="site-theme-kit-groups"
+          role="group"
+          aria-label={text.buttonKitLabel}
+        >
+          {(['all', ...BUTTON_KIT_GROUP_ORDER] as const).map((groupKey) => {
+            const count =
+              groupKey === 'all'
+                ? SITE_BUTTON_KIT_IDS.length
+                : BUTTON_KITS_BY_GROUP[groupKey].length;
+            const pressed = activeKitGroup === groupKey;
             return (
               <button
-                aria-pressed={selected}
-                className="psb-theme-kit-btn"
-                data-psb={`site-theme-button-${id}`}
-                disabled={props.disabled === true}
-                key={id}
+                aria-pressed={pressed}
+                className="psb-theme-kit-tab"
+                data-psb={`site-theme-kit-group-${groupKey}`}
+                key={groupKey}
                 onClick={() => {
-                  update('buttonKit', id);
+                  setActiveKitGroup(groupKey);
                 }}
                 type="button"
               >
-                <span aria-hidden="true" className="psb-theme-kit-preview" data-kit={id}>
-                  {text.previewButtonText}
-                </span>
-                <span className="psb-theme-kit-name">{text.buttonKits[id]}</span>
+                <span>{text.buttonKitGroups[groupKey]}</span>
+                <span className="psb-theme-kit-tab-count">{count}</span>
               </button>
             );
           })}
+        </div>
+        <div className="psb-theme-kit-scroll">
+          {visibleGroups.map((groupKey) => (
+            <div className="psb-theme-kit-section" key={groupKey}>
+              {activeKitGroup === 'all' ? (
+                <div className="psb-theme-kit-section-title">{text.buttonKitGroups[groupKey]}</div>
+              ) : null}
+              <div className="psb-theme-kit-grid">
+                {BUTTON_KITS_BY_GROUP[groupKey].map((id) => renderKitCard(id))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

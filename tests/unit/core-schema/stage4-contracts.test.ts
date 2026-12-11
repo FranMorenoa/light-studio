@@ -178,11 +178,16 @@ describe('Stage 4 core-schema 契约与向后兼容（ADR-0095 / ADR-0096）', (
     expect(withTheme.success).toBe(true);
   });
 
-  it('枚举目录数量与分组严格闭合（4 配色 / 3 字体 / 3 圆角 / 8 按钮 / 3 字阶 / 32 章头 / 7 接缝 / 14 转场）', () => {
+  it('枚举目录数量与分组严格闭合（4 配色 / 3 字体 / 3 圆角 / 40 按钮 / 3 字阶 / 32 章头 / 7 接缝 / 14 转场）', () => {
     expect(SITE_PALETTE_IDS).toHaveLength(4);
     expect(SITE_FONT_PAIR_IDS).toHaveLength(3);
     expect(SITE_RADIUS_TIER_IDS).toHaveLength(3);
-    expect(SITE_BUTTON_KIT_IDS).toHaveLength(8);
+    expect(SITE_BUTTON_KIT_IDS).toHaveLength(40);
+    expect(new Set(SITE_BUTTON_KIT_IDS).size).toBe(40);
+    for (const kitId of SITE_BUTTON_KIT_IDS) {
+      expect(SiteThemeSchema.safeParse({ buttonKit: kitId }).success).toBe(true);
+    }
+    expect(SiteThemeSchema.safeParse({ buttonKit: 'nonexistent-kit' }).success).toBe(false);
     expect(SITE_SCALE_PRESET_IDS).toHaveLength(3);
     expect(HEADING_GROUP_IDS).toEqual(['minimal', 'editorial', 'poster', 'catalog']);
     expect(new Set(HEADING_PRESET_IDS).size).toBe(32);

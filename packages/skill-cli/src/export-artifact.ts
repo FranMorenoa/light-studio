@@ -154,6 +154,9 @@ export async function verifyFormalFreshness(
     ...(ctx.deps.productionStyleFamilyRoots === undefined
       ? {}
       : { productionStyleFamilyRoots: ctx.deps.productionStyleFamilyRoots }),
+    ...(ctx.deps.runtimeVendorRoots === undefined
+      ? {}
+      : { runtimeVendorRoots: ctx.deps.runtimeVendorRoots }),
   });
   if (!loaded.ok) return loaded.failure;
   if (loaded.diagnostics.some((item) => item.severity === 'error'))
@@ -163,6 +166,7 @@ export async function verifyFormalFreshness(
     const planned = planBlockLocale(ctx, {
       snapshot: loaded.snapshot,
       bundles: loaded.bundles,
+      runtimeVendors: loaded.runtimeVendors,
       locale: formalLocale.locale,
       buildId: '01JD8Q2W3X4Y5Z6A7B8C9DEXP0',
       purpose: 'production',

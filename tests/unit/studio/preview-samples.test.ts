@@ -1,0 +1,283 @@
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import {
+  createBlockPageView,
+  createBlockSourceSnapshot,
+  resolvePageBlocks,
+} from '../../../packages/compose/src/index.js';
+import {
+  AssetSchema,
+  CollectionSchema,
+  PageV2Schema,
+  ProjectV2Schema,
+  WorkSchema,
+  type BlockResourceView,
+} from '../../../packages/core-schema/src/index.js';
+import { sha256Hex } from '../../../packages/media/src/index.js';
+import {
+  renderBlockPage,
+  type BlockRenderBundle,
+} from '../../../packages/site-runtime/src/index.js';
+import { createNodeResourceSource } from '../../../packages/skill-cli/src/index.js';
+import {
+  blockResourceView,
+  loadBlock,
+  loadStyleFamily,
+} from '../../../packages/templates/src/index.js';
+import { describe, expect, it } from 'vitest';
+
+import {
+  PREVIEW_LOCALES,
+  assembleBlockPreviewSample,
+  findPreviewMediaByPath,
+  findPreviewMediaBySha12,
+  loadPreviewSamplePack,
+  previewTargetFromManifest,
+} from '../../../apps/studio/src/server/preview-samples/index.js';
+
+const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
+const STYLE_FAMILIES_ROOT = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
+
+describe('apps/studio/src/server/preview-samples', () => {
+  it('ships 6-8 local WebP sample photos totaling <= 600 KB covering all key aspects', () => {
+    const pack = loadPreviewSamplePack();
+    expect(pack.media.length).toBeGreaterThanOrEqual(6);
+    expect(pack.media.length).toBeLessThanOrEqual(8);
+    expect(pack.totalBytes).toBeLessThanOrEqual(600 * 1024);
+
+    const aspects = new Set(pack.media.map((item) => item.aspect));
+    expect(aspects.has('landscape')).toBe(true);
+    expect(aspects.has('portrait')).toBe(true);
+    expect(aspects.has('wide')).toBe(true);
+    expect(aspects.has('square')).toBe(true);
+    expect(aspects.has('compare')).toBe(true);
+
+    const comparePair = pack.media.filter((item) => item.aspect === 'compare');
+    expect(comparePair).toHaveLength(2);
+    expect(comparePair[0]!.width).toBe(comparePair[1]!.width);
+    expect(comparePair[0]!.height).toBe(comparePair[1]!.height);
+
+    for (const file of pack.media) {
+      expect(file.mime).toBe('image/webp');
+      expect(file.bytes.byteLength).toBeGreaterThan(1024);
+      // WebP RIFF header check
+      expect(Buffer.from(file.bytes.subarray(0, 4)).toString('ascii')).toBe('RIFF');
+      expect(Buffer.from(file.bytes.subarray(8, 12)).toString('ascii')).toBe('WEBP');
+      expect(findPreviewMediaByPath(file.path)).toBe(file);
+      expect(findPreviewMediaBySha12(file.sha256.slice(0, 12))).toBe(file);
+    }
+
+    for (const asset of pack.assets) {
+      expect(AssetSchema.safeParse(asset).success).toBe(true);
+      expect(asset.exif?.readOk).toBe(true);
+      expect(asset.exif?.capturedAt).toBeTruthy();
+    }
+    for (const work of pack.works) {
+      expect(WorkSchema.safeParse(work).success).toBe(true);
+    }
+    for (const collection of pack.collections) {
+      expect(CollectionSchema.safeParse(collection).success).toBe(true);
+    }
+  });
+
+  it('supports all 4 locales, dark/light tones, collection inputs, paired compare, and project custom blocks with zero external URLs', () => {
+    const customResource: BlockResourceView = {
+      origin: 'project',
+      blockId: 'custom-pair-demo',
+      blockVersion: '1.0.0',
+      variantId: 'default',
+      styleFamilyId: 'project',
+      familyVersion: '1.0.0',
+      digest: 'a'.repeat(64),
+      adapterVersion: 'project-custom',
+      admission: 'production-approved',
+      pageKinds: ['home', 'custom'],
+      inputs: [
+        { name: 'heading', type: 'text', required: true, role: 'content', localizable: true },
+        {
+          name: 'body',
+          type: 'text',
+          required: false,
+          role: 'content',
+          localizable: true,
+          richText: true,
+        },
+        {
+          name: 'collection',
+          type: 'collection',
+          required: true,
+          role: 'content',
+          localizable: false,
+          expand: 'cover',
+        },
+        {
+          name: 'pair',
+          type: 'works',
+          required: true,
+          role: 'content',
+          localizable: false,
+          expand: 'cover',
+        },
+        { name: 'portrait', type: 'assets', required: true, role: 'content', localizable: false },
+        { name: 'actions', type: 'links', required: false, role: 'content', localizable: true },
+      ],
+      contentRequirements: {
+        collection: { minItems: 3, preferredItems: 4, maxItems: 6, requiresExifDate: true },
+        pair: { minItems: 2, preferredItems: 2, maxItems: 2, requiresPairedCompare: true },
+        portrait: { minItems: 1, preferredItems: 1, maxItems: 1, preferredAspect: 'portrait' },
+        actions: { maxItems: 2 },
+      },
+      files: [],
+      resolveParams: () => ({ ok: true, value: {} }),
+    };
+
+    for (const locale of PREVIEW_LOCALES) {
+      const assembled = assembleBlockPreviewSample(customResource, {
+        locale,
+        tone: locale === 'en' ? 'light' : 'dark',
+      });
+      expect(ProjectV2Schema.safeParse(assembled.snapshot.project).success).toBe(true);
+      for (const page of assembled.snapshot.pages) {
+        expect(PageV2Schema.safeParse(page).success).toBe(true);
+      }
+      expect(assembled.instance.source).toBe('project');
+      expect(assembled.snapshot.project.site.theme?.palette).toBe(
+        locale === 'en' ? 'paper' : 'darkroom',
+      );
+      expect(JSON.stringify(assembled.snapshot.project)).not.toMatch(/https?:\/\//i);
+      expect(JSON.stringify(assembled.page)).not.toMatch(/https?:\/\//i);
+
+      const snapshot = createBlockSourceSnapshot(assembled.snapshot);
+      const resolved = resolvePageBlocks(assembled.page, snapshot, {
+        locale: assembled.locale,
+        purpose: 'review',
+        sha256Hex,
+      });
+      expect(resolved.contentReady).toBe(true);
+      expect(resolved.diagnostics).toEqual([]);
+      expect(resolved.blocks[0]?.state).toBe('ready');
+      expect(resolved.blocks[0]?.inputs['collection']?.status).toBe('ready');
+      expect(resolved.blocks[0]?.inputs['collection']?.count).toBe(4);
+      expect(resolved.blocks[0]?.inputs['pair']?.status).toBe('ready');
+      expect(resolved.blocks[0]?.inputs['pair']?.count).toBe(2);
+      expect(resolved.blocks[0]?.inputs['portrait']?.status).toBe('ready');
+      expect(resolved.blocks[0]?.inputs['actions']?.status).toBe('ready');
+    }
+  });
+
+  it('resolves and renders ALL 587 real blocks across swiss-editorial (270) and soft-minimal (317) to ready with zero empty/missing/insufficient errors', async () => {
+    const families = [
+      { id: 'swiss-editorial', expectedCount: 270 },
+      { id: 'soft-minimal', expectedCount: 317 },
+    ] as const;
+
+    let totalBlocks = 0;
+    const failures: string[] = [];
+
+    for (const fam of families) {
+      const familyRoot = join(STYLE_FAMILIES_ROOT, fam.id);
+      const source = createNodeResourceSource(familyRoot);
+      const familyResult = await loadStyleFamily(source);
+      expect(familyResult.ok).toBe(true);
+      if (!familyResult.ok) continue;
+
+      const family = familyResult.value;
+      expect(family.blocks).toHaveLength(fam.expectedCount);
+
+      for (const entry of family.blocks) {
+        totalBlocks += 1;
+        const loaded = await loadBlock(source, {
+          blockId: entry.id,
+          version: entry.version,
+          variantId: 'default',
+        });
+        if (!loaded.ok) {
+          failures.push(`${fam.id}/${entry.id}: loadBlock failed`);
+          continue;
+        }
+
+        const bundle = loaded.value;
+        const resource = blockResourceView(bundle, {
+          admission: 'production-approved',
+          familyDigest: family.digest,
+          adapterVersion: bundle.manifest.provenance.adapted?.adapterVersion ?? 'native',
+        });
+
+        // Verify previewTargetFromManifest stays consistent with BlockResourceView
+        const targetFromManifest = previewTargetFromManifest(
+          bundle.manifest,
+          bundle.variant.id,
+          family.digest,
+        );
+        expect(targetFromManifest.blockId).toBe(resource.blockId);
+
+        const assembled = assembleBlockPreviewSample(resource, {
+          locale: 'zh-CN',
+          tone: totalBlocks % 2 === 0 ? 'light' : 'dark',
+        });
+
+        const snapshot = createBlockSourceSnapshot(assembled.snapshot);
+        const resolved = resolvePageBlocks(assembled.page, snapshot, {
+          locale: assembled.locale,
+          ...(assembled.currentWorkId === undefined
+            ? {}
+            : { currentWorkId: assembled.currentWorkId }),
+          purpose: 'review',
+          sha256Hex,
+        });
+
+        const block = resolved.blocks[0];
+        if (!resolved.contentReady || block === undefined || block.state !== 'ready') {
+          failures.push(
+            `${fam.id}/${entry.id}: state=${String(block?.state)} diagnostics=${JSON.stringify(resolved.diagnostics)}`,
+          );
+          continue;
+        }
+
+        for (const [inputName, resolvedInput] of Object.entries(block.inputs)) {
+          if (
+            resolvedInput.status === 'missing' ||
+            resolvedInput.status === 'empty' ||
+            resolvedInput.status === 'insufficient' ||
+            resolvedInput.status === 'overflow'
+          ) {
+            failures.push(
+              `${fam.id}/${entry.id}: input "${inputName}" status=${resolvedInput.status} count=${String(resolvedInput.count)}`,
+            );
+          }
+        }
+
+        const pageView = createBlockPageView(snapshot, resolved);
+        const renderBundle: BlockRenderBundle = {
+          bundle,
+          resource,
+        };
+        const rendered = renderBlockPage({
+          page: pageView,
+          bundles: [renderBundle],
+          purpose: 'review',
+          sha256Hex,
+        });
+        if (!rendered.ok) {
+          failures.push(
+            `${fam.id}/${entry.id}: renderBlockPage failed ${JSON.stringify(rendered.diagnostics)}`,
+          );
+          continue;
+        }
+        if (rendered.value.rendered.html.includes('psb-neutral-state')) {
+          failures.push(`${fam.id}/${entry.id}: rendered degraded neutral state`);
+          continue;
+        }
+        for (const imagePath of rendered.value.imagePaths) {
+          if (!assembled.mediaFiles.has(imagePath)) {
+            failures.push(`${fam.id}/${entry.id}: unresolved preview image path ${imagePath}`);
+          }
+        }
+      }
+    }
+
+    expect(totalBlocks).toBe(587);
+    expect(failures).toEqual([]);
+  }, 60_000);
+});

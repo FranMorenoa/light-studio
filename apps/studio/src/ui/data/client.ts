@@ -53,6 +53,7 @@ import type {
   BackupRestoreInitPayload,
   BackupRestoreInitRequest,
   BackupRestoreProgress,
+  BlockThumbRequest,
   BuildPayload,
   CheckPayload,
   CollectionIdPayload,
@@ -160,6 +161,11 @@ export interface StudioClient {
    * sha 必须是最近一次成功扫描里出现过的；未命中返回 null。
    */
   importThumb(sha: string): Promise<Blob | null>;
+  /**
+   * 取板块真实静态缩略图（`GET /api/blocks/thumb/:familyId/:blockId/:version?tone=&origin=`，ADR-0099）：
+   * 返回 WebP 二进制，界面经对象 URL 展示；未命中返回 null 以优雅回落线框示意。
+   */
+  blockThumb?(request: BlockThumbRequest): Promise<Blob | null>;
   /**
    * 素材库聚合（`GET /api/library`，studio-http.md §3，ADR-0026 拍板）：
    * 一次拿全部素材（带 usage 反向引用）与组照作品（带 memberCount），消掉
@@ -469,6 +475,14 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     assetImage: (id, width = 480) =>
       requestBinary(`/api/asset/${encodeURIComponent(id)}/image?width=${String(width)}`),
     importThumb: (sha) => requestBinary(`/api/import/thumb/${encodeURIComponent(sha)}`),
+    blockThumb: (input) => {
+      const query = new URLSearchParams();
+      if (input.tone !== undefined) query.set('tone', input.tone);
+      if (input.origin !== undefined) query.set('origin', input.origin);
+      const qs = query.toString();
+      const base = `/api/blocks/thumb/${encodeURIComponent(input.familyId)}/${encodeURIComponent(input.blockId)}/${encodeURIComponent(input.version)}`;
+      return requestBinary(qs === '' ? base : `${base}?${qs}`);
+    },
     library: () => request<LibraryPayload>('/api/library'),
     createWork: (input) =>
       post<WorkIdPayload>('/api/content/work', {

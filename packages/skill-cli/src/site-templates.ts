@@ -23,12 +23,12 @@ const gallery: StyleFamilyReference = {
 const swissEditorial: StyleFamilyReference = {
   id: 'swiss-editorial',
   version: '1.0.0',
-  digest: '5a794c59ee3c97db62566f4f4d8645e059f46b10b385b3e14ba6bfd7ec244206',
+  digest: '74420f71d20aa4c458e48fe44e1f227897ab7b04df8d4afc85993c9444d6042f',
 };
 const softMinimal: StyleFamilyReference = {
   id: 'soft-minimal',
   version: '1.0.0',
-  digest: '006e264f62cd33cb5d220e4790533acbe90ec52cce7891b89a4334611d1274f5',
+  digest: 'f216c3695c689874047a198f684d57e85000c9b306d5106236c3945d97c830c9',
 };
 
 interface SiteSkeleton {

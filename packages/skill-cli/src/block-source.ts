@@ -12,7 +12,13 @@ import type {
   PageV2,
 } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
-import type { BlockOutputFile, BlockRenderBundle } from '@psb/site-runtime';
+import type {
+  BlockOutputFile,
+  BlockRenderBundle,
+  RuntimeVendorAsset,
+  RuntimeVendorId,
+  RuntimeVendorMap,
+} from '@psb/site-runtime';
 import {
   canonicalJson,
   createProjectBlocksReader,
@@ -23,6 +29,7 @@ import {
 import {
   blockResourceView,
   computeManifestDigest,
+  isWithinRoot,
   loadBlock,
   loadProjectBlock,
   loadProjectBlocksCatalog,
@@ -100,6 +107,61 @@ export async function collectOfficialBlockIds(
   return ids;
 }
 
+/** 受支持的离线运行时厂商脚本在宿主 `runtimeVendorRoots` 下的相对路径映射。 */
+export const RUNTIME_VENDOR_RELATIVE_PATHS: Readonly<Record<RuntimeVendorId, string>> = {
+  three: 'three/three.min.js',
+};
+
+/**
+ * 从宿主注入的 `runtimeVendorRoots` 按序探查并读取离线运行时厂商脚本（例如 `three/three.min.js`）。
+ * 经 `realpath` 校验严禁逃逸对应 root 目录；返回内容寻址字节与 SHA-256 映射，供 CLI / Studio / 截图脚本复用。
+ */
+export async function loadRuntimeVendors(
+  vendorRoots: readonly string[] = [],
+  requested?: readonly RuntimeVendorId[],
+): Promise<RuntimeVendorMap> {
+  const absent = (error: unknown): boolean =>
+    ['ENOENT', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '');
+  const targets: readonly RuntimeVendorId[] =
+    requested ?? (Object.keys(RUNTIME_VENDOR_RELATIVE_PATHS) as RuntimeVendorId[]);
+  const result: Partial<Record<RuntimeVendorId, RuntimeVendorAsset>> = {};
+  for (const vendorId of targets) {
+    if (result[vendorId] !== undefined) continue;
+    const relativePath = RUNTIME_VENDOR_RELATIVE_PATHS[vendorId];
+    for (const root of vendorRoots) {
+      let rootReal: string;
+      try {
+        rootReal = await realpath(root);
+      } catch (error) {
+        if (absent(error)) continue;
+        throw error;
+      }
+      const candidate = join(root, ...relativePath.split('/'));
+      let fileStat;
+      try {
+        fileStat = await stat(candidate);
+      } catch (error) {
+        if (absent(error)) continue;
+        throw error;
+      }
+      if (!fileStat.isFile()) continue;
+      let fileReal: string;
+      try {
+        fileReal = await realpath(candidate);
+      } catch (error) {
+        if (absent(error)) continue;
+        throw error;
+      }
+      if (!isWithinRoot(rootReal, fileReal)) continue;
+      const bytes = new Uint8Array(await readFile(fileReal));
+      if (bytes.byteLength === 0) continue;
+      result[vendorId] = { bytes, sha256: sha256Hex(bytes) };
+      break;
+    }
+  }
+  return result;
+}
+
 export async function loadBlockSource(
   root: string,
   options: {
@@ -107,6 +169,7 @@ export async function loadBlockSource(
     readonly resources?: readonly BlockResourceView[];
     readonly pageOverride?: PageV2;
     readonly productionStyleFamilyRoots?: readonly string[];
+    readonly runtimeVendorRoots?: readonly string[];
     readonly scanAllProjectBlocks?: boolean;
   },
 ): Promise<
@@ -116,6 +179,7 @@ export async function loadBlockSource(
       readonly sourceFiles: readonly ScopedSourceFile[];
       readonly diagnostics: readonly Diagnostic[];
       readonly bundles: readonly BlockRenderBundle[];
+      readonly runtimeVendors: RuntimeVendorMap;
     }
   | { readonly ok: false; readonly failure: CliFailure }
 > {
@@ -166,6 +230,21 @@ export async function loadBlockSource(
   const resources: BlockResourceView[] = [...(options.resources ?? [])];
   const bundles: BlockRenderBundle[] = [];
   const diagnostics: Diagnostic[] = [];
+  const runtimeVendorMap: Partial<Record<RuntimeVendorId, RuntimeVendorAsset>> = {};
+  const probedVendors = new Set<RuntimeVendorId>();
+  const ensureRuntimeVendors = async (
+    ids: readonly RuntimeVendorId[] | undefined,
+  ): Promise<void> => {
+    if (ids === undefined || ids.length === 0) return;
+    const missing = ids.filter((id) => !probedVendors.has(id));
+    if (missing.length === 0) return;
+    for (const id of missing) probedVendors.add(id);
+    const loaded = await loadRuntimeVendors(options.runtimeVendorRoots ?? [], missing);
+    for (const id of missing) {
+      const asset = loaded[id];
+      if (asset !== undefined) runtimeVendorMap[id] = asset;
+    }
+  };
   const project = document.value.value;
   const hasDetails = content.value.works.some(
     (work) =>
@@ -319,6 +398,17 @@ export async function loadBlockSource(
               path: 'assets/' + font.sha256 + '.' + (font.path.split('.').at(-1) ?? 'woff2'),
             };
         }
+        await ensureRuntimeVendors(block.value.variant.runtimeAssets);
+        for (const vendorId of block.value.variant.runtimeAssets ?? []) {
+          const vendor = runtimeVendorMap[vendorId];
+          if (vendor !== undefined) {
+            files.push({
+              path: `runtime-vendors/${RUNTIME_VENDOR_RELATIVE_PATHS[vendorId]}`,
+              scope: 'templates',
+              sha256: vendor.sha256,
+            });
+          }
+        }
         resources.push(
           blockResourceView(block.value, {
             admission: 'production-approved',
@@ -328,8 +418,26 @@ export async function loadBlockSource(
           }),
         );
         const resource = resources.at(-1);
+        const scriptFile = block.value.variant.files.script;
+        const officialEnhancement =
+          options.productionStyleFamilyRoots !== undefined &&
+          block.value.manifest.provenance.status === 'approved' &&
+          block.value.script !== undefined &&
+          scriptFile !== undefined
+            ? {
+                source: block.value.script,
+                sha256: scriptFile.sha256,
+                admission: 'host-reviewed' as const,
+                motion: Boolean(block.value.variant.layoutBehavior?.viewportEffects),
+              }
+            : undefined;
         if (resource !== undefined)
-          bundles.push({ bundle: block.value, resource, files: runtimeFiles });
+          bundles.push({
+            bundle: block.value,
+            resource,
+            files: runtimeFiles,
+            ...(officialEnhancement === undefined ? {} : { enhancement: officialEnhancement }),
+          });
         for (const file of files) {
           if (
             !sourceFiles.some(
@@ -364,7 +472,23 @@ export async function loadBlockSource(
         diagnostics.push(...loaded.diagnostics);
         continue;
       }
-      const resource = projectBlockResourceView(loaded.value);
+      await ensureRuntimeVendors(loaded.value.bundle.variant.runtimeAssets);
+      const baseResource = projectBlockResourceView(loaded.value);
+      const vendorSourceFiles: ScopedSourceFile[] = [];
+      for (const vendorId of loaded.value.bundle.variant.runtimeAssets ?? []) {
+        const vendor = runtimeVendorMap[vendorId];
+        if (vendor !== undefined) {
+          vendorSourceFiles.push({
+            path: `runtime-vendors/${RUNTIME_VENDOR_RELATIVE_PATHS[vendorId]}`,
+            scope: 'templates',
+            sha256: vendor.sha256,
+          });
+        }
+      }
+      const resource: BlockResourceView =
+        vendorSourceFiles.length === 0
+          ? baseResource
+          : { ...baseResource, files: [...baseResource.files, ...vendorSourceFiles] };
       resources.push(resource);
       const script = loaded.value.bundle.script;
       const scriptSha256 = loaded.value.scriptSha256;
@@ -397,6 +521,7 @@ export async function loadBlockSource(
     ok: true,
     diagnostics,
     bundles,
+    runtimeVendors: runtimeVendorMap,
     sourceFiles,
     snapshot: createBlockSourceSnapshot({
       project: document.value.value,

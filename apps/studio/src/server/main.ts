@@ -12,6 +12,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { isProjectRoot } from '@psb/project-io';
+import { RUNTIME_VENDORS_ENV } from '@psb/skill-cli';
 
 import { createStudioServer } from './index.js';
 import { AUTH_FILE_NAME } from './server-auth.js';
@@ -26,6 +27,9 @@ const BUILTIN_TEMPLATES =
 const PRODUCTION_STYLE_FAMILIES =
   process.env.PSB_PRODUCTION_STYLE_FAMILIES ??
   resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'style-families');
+const RUNTIME_VENDORS_DIR =
+  process.env[RUNTIME_VENDORS_ENV] ??
+  resolve(SERVER_DIR, '..', '..', '..', 'site-runtime', 'runtime-vendors');
 
 export interface StartStudioOptions {
   /** 被打开的项目根（绝对路径）。 */
@@ -166,6 +170,7 @@ export async function startStudio(options: StartStudioOptions): Promise<void> {
         throw error;
       },
     ),
+    runtimeVendorRoots: existsSync(RUNTIME_VENDORS_DIR) ? [RUNTIME_VENDORS_DIR] : [],
     runtimeMode,
     authMode,
     ...(options.port === undefined ? {} : { port: options.port }),

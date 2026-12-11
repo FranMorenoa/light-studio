@@ -69,6 +69,7 @@ export interface BlockResourceView {
       }
     | undefined;
   readonly defaultClickAction?: BlockClickAction | undefined;
+  readonly runtimeAssets?: readonly 'three'[] | undefined;
   readonly files: readonly ScopedSourceFile[];
   readonly resolveParams: (
     params: Params,

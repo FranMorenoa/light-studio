@@ -28,7 +28,10 @@
     }
   },
   "preview": {
-    "sourceViewport": "desktop-1600"
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
   },
   "pageKinds": ["home", "gallery", "custom"],
   "inputs": [
@@ -207,5 +210,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "f7936c0c424ee17df90ce32e9620e151e845b2c0601b39ed2f94aa34f9cc05b7"
+  "digest": "9d1836a299ee8eaa94bde8498254e2dc90e5a6bda7b269250f189061e737126d"
 }

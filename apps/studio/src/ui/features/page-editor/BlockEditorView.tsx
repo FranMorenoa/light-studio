@@ -21,6 +21,7 @@ import {
 } from '@psb/ui-kit';
 import type {
   AppDiagnostic,
+  BlockPreviewTone,
   CollectionSummaryView,
   ErrorKind,
   Localized,
@@ -81,6 +82,19 @@ import {
 import type { BlockManifestView, CompositionView } from './block-editor-model.js';
 import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
 import { boardText, formatBoardMsg } from './board-messages.js';
+import {
+  MAJOR_BLOCK_CATEGORIES,
+  blockMatchesSearchQuery,
+  buildBlockPreviewUrl,
+  buildFineCategoryOptions,
+  classifyBlockMajorCategory,
+  countMajorBlockCategories,
+  fineCategoryDisplayLabel,
+  normalizeBlockFineCategory,
+  resolveSitePreviewTone,
+  type MajorBlockCategory,
+} from './block-catalog-filter.js';
+import { BlockThumbImage } from './BlockThumbImage.js';
 import { isPageDirty, pageSubtreeIds, siblingSwapOrder } from './page-editor-model.js';
 import type { PageDraft } from './page-editor-model.js';
 import type {
@@ -197,12 +211,6 @@ interface EditorCopy {
   readonly familySwiss: string;
   readonly familySoft: string;
   readonly familyCustom: string;
-  readonly catAll: string;
-  readonly catHero: string;
-  readonly catFeature: string;
-  readonly catGallery: string;
-  readonly catFolio: string;
-  readonly searchPlaceholder: string;
   readonly insertBlock: string;
   readonly replaceBlock: string;
   readonly previewBlock: string;
@@ -301,12 +309,6 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     familySwiss: '瑞士编辑',
     familySoft: '柔弧极简',
     familyCustom: '自定义',
-    catAll: '全部',
-    catHero: '开场封面',
-    catFeature: '图文专题',
-    catGallery: '画廊展墙',
-    catFolio: '个人联系',
-    searchPlaceholder: '搜索板块名称或分类…',
     insertBlock: '加到本页',
     replaceBlock: '替换',
     previewBlock: '预览',
@@ -405,12 +407,6 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     familySwiss: '瑞士編輯',
     familySoft: '柔弧極簡',
     familyCustom: '自訂',
-    catAll: '全部',
-    catHero: '開場封面',
-    catFeature: '圖文專題',
-    catGallery: '畫廊展牆',
-    catFolio: '個人聯絡',
-    searchPlaceholder: '搜尋板塊名稱或分類…',
     insertBlock: '加入本頁',
     replaceBlock: '替換',
     previewBlock: '預覽',
@@ -509,12 +505,6 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     familySwiss: 'Swiss',
     familySoft: 'Soft Minimal',
     familyCustom: 'Custom',
-    catAll: 'All',
-    catHero: 'Hero',
-    catFeature: 'Feature',
-    catGallery: 'Gallery',
-    catFolio: 'About & Contact',
-    searchPlaceholder: 'Search blocks…',
     insertBlock: 'Add',
     replaceBlock: 'Replace',
     previewBlock: 'Preview',
@@ -613,12 +603,6 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     familySwiss: 'スイス編集',
     familySoft: 'ソフトミニマル',
     familyCustom: 'カスタム',
-    catAll: 'すべて',
-    catHero: 'ヒーロー',
-    catFeature: '特集',
-    catGallery: 'ギャラリー',
-    catFolio: 'プロフィール・連絡先',
-    searchPlaceholder: 'ブロック名またはカテゴリーを検索…',
     insertBlock: '追加',
     replaceBlock: '置換',
     previewBlock: 'プレビュー',
@@ -696,49 +680,15 @@ function blockFamilyGroup(block: BlockManifestView): Exclude<FamilyFilter, 'all'
   return 'black-gold';
 }
 
-function blockCategoryBucket(block: BlockManifestView): 'hero' | 'feature' | 'gallery' | 'folio' {
-  const cat = (block.manifest.category ?? '').toLowerCase();
-  const id = block.blockId.toLowerCase();
-  if (
-    cat.includes('hero') ||
-    id.includes('hero') ||
-    id.includes('opening') ||
-    id.includes('cover')
-  ) {
-    return 'hero';
-  }
-  if (
-    cat.includes('gallery') ||
-    cat.includes('grid') ||
-    id.includes('grid') ||
-    id.includes('strip') ||
-    id.includes('wall')
-  ) {
-    return 'gallery';
-  }
-  if (
-    cat.includes('folio') ||
-    cat.includes('contact') ||
-    cat.includes('about') ||
-    cat.includes('pricing') ||
-    id.includes('contact') ||
-    id.includes('author') ||
-    id.includes('pricing')
-  ) {
-    return 'folio';
-  }
-  return 'feature';
-}
-
 function renderBlockSchematicSvg(block: BlockManifestView, compact = false): ReactElement {
-  const bucket = blockCategoryBucket(block);
+  const bucket = classifyBlockMajorCategory(block);
   const accent = 'var(--gold, var(--psb-accent))';
   const ink = 'var(--text, var(--psb-text))';
   const muted = 'var(--line-strong, var(--psb-line-strong))';
   const fillSoft = 'var(--surface-highest, var(--psb-surface-raised))';
   const cls = compact ? 'psb-outline-schematic' : 'psb-block-schematic';
 
-  if (bucket === 'hero') {
+  if (bucket === 'opening') {
     return (
       <svg aria-hidden="true" className={cls} fill="none" viewBox="0 0 160 90">
         <rect fill={fillSoft} height="74" rx="4" stroke={muted} width="144" x="8" y="8" />
@@ -760,7 +710,7 @@ function renderBlockSchematicSvg(block: BlockManifestView, compact = false): Rea
       </svg>
     );
   }
-  if (bucket === 'folio') {
+  if (bucket === 'detail') {
     return (
       <svg aria-hidden="true" className={cls} fill="none" viewBox="0 0 160 90">
         <rect fill={ink} height="7" rx="1.5" width="58" x="12" y="18" />
@@ -917,16 +867,19 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
   const [structureOpen, setStructureOpen] = useState<boolean>(false);
   const [inspectorOpen, setInspectorOpen] = useState<boolean>(false);
 
-  // 左栏「板块」筛选状态
+  // 左栏「板块」筛选状态（5 大类 + 细分品类下拉 + 全语种搜索）
   const [familyFilter, setFamilyFilter] = useState<FamilyFilter>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [majorCategory, setMajorCategory] = useState<MajorBlockCategory>('all');
+  const [fineCategory, setFineCategory] = useState<string>('all');
   const [rawBlockQuery, setRawBlockQuery] = useState<string>('');
   const [debouncedBlockQuery, setDebouncedBlockQuery] = useState<string>('');
   const [blockLimit, setBlockLimit] = useState<number>(LIBRARY_BATCH_SIZE);
 
-  // 模板预览弹窗 (.tpl-preview-modal)
+  // 模板实时交互预览弹窗 (.tpl-preview-modal)
+  const sitePreviewTone = resolveSitePreviewTone(props.siteTheme?.palette);
   const [previewTpl, setPreviewTpl] = useState<BlockManifestView | null>(null);
   const [previewTplDevice, setPreviewTplDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [previewTplTone, setPreviewTplTone] = useState<BlockPreviewTone>(sitePreviewTone);
   const [previewTplVariantId, setPreviewTplVariantId] = useState<string>('');
   const tplModalRef = useRef<HTMLDialogElement | null>(null);
 
@@ -1264,34 +1217,94 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
     [props.blocks, familyFilter],
   );
 
-  const bucketCounts = useMemo(() => {
-    const c = { all: familyMatchedBlocks.length, hero: 0, feature: 0, gallery: 0, folio: 0 };
-    for (const b of familyMatchedBlocks) {
-      c[blockCategoryBucket(b)] += 1;
-    }
-    return c;
-  }, [familyMatchedBlocks]);
+  const pickerMsg = messages.blockPicker;
+  const currentPageKind =
+    props.options.pages.find((page) => page.id === props.options.pageId)?.kind ?? 'custom';
+
+  const openBlockPreview = useCallback(
+    (block: BlockManifestView) => {
+      setPreviewTpl(block);
+      setPreviewTplVariantId(block.manifest.variants[0]?.id ?? 'default');
+      setPreviewTplDevice('desktop');
+      setPreviewTplTone(sitePreviewTone);
+    },
+    [sitePreviewTone],
+  );
+
+  const majorCounts = useMemo(
+    () => countMajorBlockCategories(familyMatchedBlocks),
+    [familyMatchedBlocks],
+  );
+
+  const majorMatchedBlocks = useMemo(
+    () =>
+      majorCategory === 'all'
+        ? familyMatchedBlocks
+        : familyMatchedBlocks.filter((b) => classifyBlockMajorCategory(b) === majorCategory),
+    [familyMatchedBlocks, majorCategory],
+  );
+
+  const fineCategoryOptions = useMemo(
+    () =>
+      buildFineCategoryOptions(
+        familyMatchedBlocks,
+        majorCategory,
+        currentPageKind,
+        pickerMsg.fineCategories,
+      ),
+    [familyMatchedBlocks, majorCategory, currentPageKind, pickerMsg.fineCategories],
+  );
+
+  const effectiveFineCategory = useMemo(() => {
+    if (fineCategory === 'all') return 'all';
+    return fineCategoryOptions.some((opt) => opt.id === fineCategory) ? fineCategory : 'all';
+  }, [fineCategory, fineCategoryOptions]);
 
   const filteredBlocks = useMemo(() => {
-    return familyMatchedBlocks.filter((b) => {
-      if (categoryFilter !== 'all' && blockCategoryBucket(b) !== categoryFilter) {
+    return majorMatchedBlocks.filter((b) => {
+      if (
+        effectiveFineCategory !== 'all' &&
+        normalizeBlockFineCategory(b) !== effectiveFineCategory
+      ) {
         return false;
       }
-      if (debouncedBlockQuery === '') return true;
-      const title = localizedName(b.manifest.name, props.options.locale).toLowerCase();
-      const cat = (b.manifest.category ?? '').toLowerCase();
-      return (
-        title.includes(debouncedBlockQuery) ||
-        cat.includes(debouncedBlockQuery) ||
-        b.blockId.toLowerCase().includes(debouncedBlockQuery)
+      return blockMatchesSearchQuery(
+        b,
+        debouncedBlockQuery,
+        pickerMsg.fineCategories,
+        pickerMsg.majorCategories,
       );
     });
-  }, [familyMatchedBlocks, categoryFilter, debouncedBlockQuery, props.options.locale]);
+  }, [
+    majorMatchedBlocks,
+    effectiveFineCategory,
+    debouncedBlockQuery,
+    pickerMsg.fineCategories,
+    pickerMsg.majorCategories,
+  ]);
 
   const visibleBlocks = useMemo(
     () => filteredBlocks.slice(0, blockLimit),
     [filteredBlocks, blockLimit],
   );
+
+  const siteButtonKit = props.siteTheme?.buttonKit;
+  const previewIframeUrl = useMemo(() => {
+    if (previewTpl === null) return '';
+    return buildBlockPreviewUrl(previewTpl, {
+      variantId: previewTplVariantId,
+      tone: previewTplTone,
+      locale: props.previewLocale ?? props.options.locale,
+      ...(siteButtonKit === undefined ? {} : { buttonKit: siteButtonKit }),
+    });
+  }, [
+    previewTpl,
+    previewTplVariantId,
+    previewTplTone,
+    props.previewLocale,
+    props.options.locale,
+    siteButtonKit,
+  ]);
 
   // 新建页面校验状态
   const sourceLocale = props.options.locale;
@@ -2268,47 +2281,96 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
 
           <div className="tpl-filter-bar">
             <input
-              aria-label={ui.searchPlaceholder}
+              aria-label={pickerMsg.searchPlaceholder}
               className="field-input"
+              data-psb="block-search-input"
               onChange={(event) => {
                 setRawBlockQuery(event.target.value);
                 setBlockLimit(LIBRARY_BATCH_SIZE);
               }}
-              placeholder={ui.searchPlaceholder}
+              placeholder={pickerMsg.searchPlaceholder}
               type="search"
               value={rawBlockQuery}
             />
-            <div className="tpl-cat-row" role="group" aria-label={text.category}>
-              {(
-                [
-                  { id: 'all', label: `${ui.catAll} (${bucketCounts.all})` },
-                  { id: 'hero', label: `${ui.catHero} (${bucketCounts.hero})` },
-                  { id: 'feature', label: `${ui.catFeature} (${bucketCounts.feature})` },
-                  { id: 'gallery', label: `${ui.catGallery} (${bucketCounts.gallery})` },
-                  { id: 'folio', label: `${ui.catFolio} (${bucketCounts.folio})` },
-                ] as const
-              )
-                .filter((cat) => cat.id === 'all' || bucketCounts[cat.id] > 0)
-                .map((cat) => (
+            <div
+              aria-label={text.category}
+              className="tpl-cat-row"
+              data-psb="block-major-categories"
+              role="group"
+            >
+              {MAJOR_BLOCK_CATEGORIES.filter((cat) => cat === 'all' || majorCounts[cat] > 0).map(
+                (cat) => (
                   <button
-                    aria-pressed={categoryFilter === cat.id}
+                    aria-pressed={majorCategory === cat}
                     className="tpl-cat-btn"
-                    key={cat.id}
+                    data-psb={`block-major-${cat}`}
+                    key={cat}
                     onClick={() => {
-                      setCategoryFilter(cat.id);
+                      setMajorCategory(cat);
+                      setFineCategory('all');
                       setBlockLimit(LIBRARY_BATCH_SIZE);
                     }}
                     type="button"
                   >
-                    {cat.label}
+                    {pickerMsg.majorCategories[cat]} ({majorCounts[cat]})
                   </button>
-                ))}
+                ),
+              )}
             </div>
+            {fineCategoryOptions.length > 0 ? (
+              <div className="tpl-subcat-row">
+                <select
+                  aria-label={pickerMsg.fineCategoryLabel}
+                  className="field-select tpl-subcat-select"
+                  data-psb="block-fine-category"
+                  onChange={(event) => {
+                    setFineCategory(event.target.value);
+                    setBlockLimit(LIBRARY_BATCH_SIZE);
+                  }}
+                  value={effectiveFineCategory}
+                >
+                  <option value="all">
+                    {pickerMsg.fineCategoryAll} ({majorMatchedBlocks.length})
+                  </option>
+                  {fineCategoryOptions.some((opt) => opt.recommended) &&
+                  fineCategoryOptions.some((opt) => !opt.recommended) ? (
+                    <>
+                      <optgroup label={pickerMsg.fineCategoryRecommended}>
+                        {fineCategoryOptions
+                          .filter((opt) => opt.recommended)
+                          .map((opt) => (
+                            <option key={opt.id} value={opt.id}>
+                              {opt.label} ({opt.count})
+                            </option>
+                          ))}
+                      </optgroup>
+                      <optgroup label={pickerMsg.fineCategoryLabel}>
+                        {fineCategoryOptions
+                          .filter((opt) => !opt.recommended)
+                          .map((opt) => (
+                            <option key={opt.id} value={opt.id}>
+                              {opt.label} ({opt.count})
+                            </option>
+                          ))}
+                      </optgroup>
+                    </>
+                  ) : (
+                    fineCategoryOptions.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label} ({opt.count})
+                      </option>
+                    ))
+                  )}
+                </select>
+              </div>
+            ) : null}
           </div>
 
           <div className="tpl-grid">
             {visibleBlocks.map((block) => {
               const name = localizedName(block.manifest.name, props.options.locale);
+              const fineSlug = normalizeBlockFineCategory(block);
+              const fineLabel = fineCategoryDisplayLabel(fineSlug, pickerMsg.fineCategories);
               const isCustom = block.origin === 'project';
               const activeForSelected =
                 selected !== undefined &&
@@ -2326,34 +2388,29 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                   <button
                     aria-label={`${ui.previewBlock} ${name}`}
                     className="tpl-thumb-frame psb-tpl-thumb-btn"
-                    onClick={() => {
-                      setPreviewTpl(block);
-                      setPreviewTplVariantId(block.manifest.variants[0]?.id ?? 'default');
-                      setPreviewTplDevice('desktop');
-                    }}
+                    onClick={() => openBlockPreview(block)}
                     title={bt.previewBlock}
                     type="button"
                   >
-                    {renderBlockSchematicSvg(block)}
+                    <BlockThumbImage
+                      block={block}
+                      client={props.client}
+                      fallback={renderBlockSchematicSvg(block)}
+                      tone={sitePreviewTone}
+                    />
                   </button>
                   <div className="tpl-card-head">
                     <div className="psb-tpl-name-col">
                       <span className="tpl-card-name" title={name}>
                         {name}
                       </span>
-                      {block.manifest.category !== undefined ? (
-                        <span className="tpl-sub-tag">{block.manifest.category}</span>
-                      ) : null}
+                      <span className="tpl-sub-tag">{fineLabel}</span>
                     </div>
                     <div className="tpl-card-actions">
                       <button
                         aria-label={`${ui.previewBlock} ${name}`}
                         className="tpl-act-btn tpl-act-icon"
-                        onClick={() => {
-                          setPreviewTpl(block);
-                          setPreviewTplVariantId(block.manifest.variants[0]?.id ?? 'default');
-                          setPreviewTplDevice('desktop');
-                        }}
+                        onClick={() => openBlockPreview(block)}
                         title={ui.previewBlock}
                         type="button"
                       >
@@ -3343,7 +3400,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
         />
       ) : null}
 
-      {/* 模板预览弹窗 (.tpl-preview-modal) */}
+      {/* 模板实时交互预览弹窗 (.tpl-preview-modal) */}
       {previewTpl === null ? null : (
         <dialog
           aria-label={ui.tplPreviewTitle}
@@ -3363,15 +3420,80 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
             <div className="tpl-prev-title-wrap">
               <strong>{localizedName(previewTpl.manifest.name, props.options.locale)}</strong>
               <span className="tpl-prev-cat">
-                {previewTpl.manifest.category ?? blockCategoryBucket(previewTpl)}
+                {fineCategoryDisplayLabel(
+                  normalizeBlockFineCategory(previewTpl),
+                  pickerMsg.fineCategories,
+                )}
               </span>
             </div>
             <div className="psb-ed-modal-head-right">
-              <div className="icon-group" role="group" aria-label={ui.tplPreviewTitle}>
+              {previewTpl.manifest.variants.length > 1 ? (
+                <select
+                  aria-label={pickerMsg.previewVariantLabel}
+                  className="field-select tpl-prev-variant-select"
+                  data-psb="tpl-preview-variant"
+                  onChange={(event) => setPreviewTplVariantId(event.target.value)}
+                  value={previewTplVariantId}
+                >
+                  {previewTpl.manifest.variants.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {localizedName(v.name, props.options.locale)}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <div
+                aria-label={pickerMsg.previewToneGroup}
+                className="tpl-prev-toggle-group"
+                role="group"
+              >
                 <button
-                  aria-label={ui.deviceDesktop}
+                  aria-pressed={previewTplTone === 'dark'}
+                  className="tpl-prev-toggle-btn"
+                  data-psb="tpl-preview-tone-dark"
+                  onClick={() => setPreviewTplTone('dark')}
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M12.5 9.8A5.2 5.2 0 0 1 6.2 3.5a5.2 5.2 0 1 0 6.3 6.3Z" />
+                  </svg>
+                  <span>{pickerMsg.previewToneDark}</span>
+                </button>
+                <button
+                  aria-pressed={previewTplTone === 'light'}
+                  className="tpl-prev-toggle-btn"
+                  data-psb="tpl-preview-tone-light"
+                  onClick={() => setPreviewTplTone('light')}
+                  type="button"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    viewBox="0 0 16 16"
+                  >
+                    <circle cx="8" cy="8" r="2.8" />
+                    <path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" />
+                  </svg>
+                  <span>{pickerMsg.previewToneLight}</span>
+                </button>
+              </div>
+              <div
+                aria-label={ui.previewViewportLabel}
+                className="tpl-prev-toggle-group"
+                role="group"
+              >
+                <button
                   aria-pressed={previewTplDevice === 'desktop'}
-                  className="icon-btn"
+                  className="tpl-prev-toggle-btn"
+                  data-psb="tpl-preview-device-desktop"
                   onClick={() => setPreviewTplDevice('desktop')}
                   type="button"
                 >
@@ -3385,11 +3507,12 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                     <rect height="9" rx="1" width="13" x="1.5" y="2.5" />
                     <path d="M5.5 13.5h5M8 11.5v2" />
                   </svg>
+                  <span>{ui.deviceDesktop}</span>
                 </button>
                 <button
-                  aria-label={ui.deviceMobile}
                   aria-pressed={previewTplDevice === 'mobile'}
-                  className="icon-btn"
+                  className="tpl-prev-toggle-btn"
+                  data-psb="tpl-preview-device-mobile"
                   onClick={() => setPreviewTplDevice('mobile')}
                   type="button"
                 >
@@ -3403,6 +3526,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                     <rect height="12" rx="1.2" width="7" x="4.5" y="2" />
                     <path d="M7 12h2" />
                   </svg>
+                  <span>{ui.deviceMobile}</span>
                 </button>
               </div>
               <button
@@ -3417,40 +3541,18 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
           </div>
 
           <div className="tpl-prev-stage">
-            <div className="tpl-prev-shell psb-tpl-prev-card" data-device={previewTplDevice}>
-              <div className="psb-tpl-prev-visual">{renderBlockSchematicSvg(previewTpl)}</div>
-              <div className="psb-tpl-prev-details">
-                {previewTpl.manifest.variants.length > 1 ? (
-                  <label className="insp-row">
-                    <span className="insp-label">{ui.tplPreviewVariants}</span>
-                    <select
-                      className="field-select"
-                      onChange={(event) => setPreviewTplVariantId(event.target.value)}
-                      value={previewTplVariantId}
-                    >
-                      {previewTpl.manifest.variants.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {localizedName(v.name, props.options.locale)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ) : null}
-                <div className="insp-row">
-                  <span className="insp-label">{ui.tplPreviewSlots}</span>
-                  <div className="psb-tpl-slot-pills">
-                    {previewTpl.manifest.inputs.length === 0 ? (
-                      <span className="psb-builder-hint">{text.all}</span>
-                    ) : (
-                      previewTpl.manifest.inputs.map((inp) => (
-                        <span className="ed-tree-badge is-linked" key={inp.name}>
-                          {friendlyFieldLabel(inp.name, undefined, props.options.locale, inp.name)}
-                        </span>
-                      ))
-                    )}
-                  </div>
-                </div>
-              </div>
+            <div
+              className="tpl-prev-shell"
+              data-device={previewTplDevice}
+              data-tone={previewTplTone}
+            >
+              <iframe
+                className="tpl-prev-frame"
+                data-psb="tpl-preview-iframe"
+                key={previewIframeUrl}
+                src={previewIframeUrl}
+                title={localizedName(previewTpl.manifest.name, props.options.locale)}
+              />
             </div>
           </div>
 

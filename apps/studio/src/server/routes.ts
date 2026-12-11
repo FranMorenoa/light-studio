@@ -12,6 +12,12 @@ import { checkAuth, checkBinaryChunkCsrf, isJsonWriteRequest, normalizeOrigin } 
 import { streamProjectBackupArchive } from './backup-archive.js';
 import type { BackupRestoreManager } from './backup-restore.js';
 import {
+  BlockPreviewAssetStore,
+  readBlockPreviewAsset,
+  renderSingleBlockPreview,
+} from './block-preview.js';
+import { readBlockThumb } from './block-thumb.js';
+import {
   createCollection,
   createPage,
   createWork,
@@ -94,6 +100,8 @@ export interface RouterDeps {
   readonly hub: EventHub;
   /** 扫描会话与缩略图 LRU（studio-http.md §3 的 `/api/import/thumb/:sha`）。 */
   readonly media: MediaSession;
+  /** 单块实时预览有界子资源 LRU（studio-http.md §3 的 `/api/blocks/preview-asset/:hash`）。 */
+  readonly blockPreviewAssets?: BlockPreviewAssetStore;
   readonly startedAt: string;
   /** `/api/health` 的 `version`（Studio 服务自身版本，非 `psb` 版本）。 */
   readonly version: string;
@@ -126,11 +134,18 @@ function isDesktopOnlyRoute(pathname: string): boolean {
   );
 }
 
+const fallbackBlockPreviewAssets = new BlockPreviewAssetStore();
+
+function hasEncodedTraversal(rawPathname: string): boolean {
+  return /(?:%2e|%2f|%5c|\.\.|\\)/iu.test(rawPathname);
+}
+
 export async function handleRequest(
   req: IncomingMessage,
   res: ServerResponse,
   deps: RouterDeps,
 ): Promise<void> {
+  const rawPathname = (req.url ?? '/').split('?')[0] ?? '/';
   const url = new URL(req.url ?? '/', 'http://127.0.0.1');
   const pathname = url.pathname;
   const method = req.method ?? 'GET';
@@ -143,7 +158,6 @@ export async function handleRequest(
   if (!apiPath && deps.uiDir !== undefined) {
     // 静态面用**原始** pathname：`new URL` 会把 `%2e%2e` 规范化成普通路径，
     // 那样就分不清「编码的穿越」与「合法文件」；原始串交给 static.ts 严格判定。
-    const rawPathname = (req.url ?? '/').split('?')[0] ?? '/';
     await serveUiRequest(res, deps.uiDir, rawPathname, method, deps.uiBasePrefix ?? '/');
     return;
   }
@@ -199,6 +213,139 @@ export async function handleRequest(
       return;
     }
     await servePreview(res, deps, preview[1] ?? '', preview[2] ?? '');
+    return;
+  }
+
+  // GET /api/blocks/thumb/:familyId/:blockId/:version（ADR-0099 / D-300）：只读双底色缩略图
+  const blockThumbMatch = /^\/api\/blocks\/thumb\/([^/]+)\/([^/]+)\/([^/]+)$/u.exec(pathname);
+  if (blockThumbMatch !== null) {
+    await respondRead(res, method, pathname, async () => {
+      if (hasEncodedTraversal(rawPathname)) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      let familyId: string;
+      let blockId: string;
+      let version: string;
+      try {
+        familyId = decodeURIComponent(blockThumbMatch[1] ?? '');
+        blockId = decodeURIComponent(blockThumbMatch[2] ?? '');
+        version = decodeURIComponent(blockThumbMatch[3] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const result = await readBlockThumb({
+        familyId,
+        blockId,
+        version,
+        tone: url.searchParams.get('tone'),
+        origin: url.searchParams.get('origin'),
+        productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+        projectRoot: deps.service.root,
+      });
+      if (!result.ok) {
+        sendEnvelope(res, result.failure, result.status);
+        return;
+      }
+      const value = result.value;
+      const ifNoneMatch = req.headers['if-none-match'];
+      if (
+        value.etag !== undefined &&
+        typeof ifNoneMatch === 'string' &&
+        ifNoneMatch.split(',').some((tag) => tag.trim() === value.etag)
+      ) {
+        sendNotModified(res, value.cacheControl, value.etag);
+        return;
+      }
+      sendBinary(res, value);
+    });
+    return;
+  }
+
+  // GET /api/blocks/preview/:familyId/:blockId/:version（ADR-0099 / D-300）：单块实时预览 HTML
+  const blockPreviewMatch = /^\/api\/blocks\/preview\/([^/]+)\/([^/]+)\/([^/]+)$/u.exec(pathname);
+  if (blockPreviewMatch !== null) {
+    await respondRead(res, method, pathname, async () => {
+      if (hasEncodedTraversal(rawPathname)) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      let familyId: string;
+      let blockId: string;
+      let version: string;
+      try {
+        familyId = decodeURIComponent(blockPreviewMatch[1] ?? '');
+        blockId = decodeURIComponent(blockPreviewMatch[2] ?? '');
+        version = decodeURIComponent(blockPreviewMatch[3] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const assetStore = deps.blockPreviewAssets ?? fallbackBlockPreviewAssets;
+      const result = await renderSingleBlockPreview({
+        familyId,
+        blockId,
+        version,
+        variant: url.searchParams.get('variant'),
+        tone: url.searchParams.get('tone'),
+        locale: url.searchParams.get('locale'),
+        buttonKit: url.searchParams.get('buttonKit'),
+        origin: url.searchParams.get('origin'),
+        productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+        runtimeVendorRoots: deps.service.runtimeVendorRoots,
+        projectRoot: deps.service.root,
+        assetStore,
+        appVersion: deps.service.appVersion,
+      });
+      if (!result.ok) {
+        sendEnvelope(res, result.failure, result.status);
+        return;
+      }
+      const bytes = Buffer.from(result.html, 'utf8');
+      res.writeHead(200, {
+        'content-type': result.contentType,
+        'content-length': bytes.length,
+        'cache-control': 'no-store',
+      });
+      res.end(bytes);
+    });
+    return;
+  }
+
+  // GET /api/blocks/preview-asset/:hash（ADR-0099 / D-300）：单块预览静态子资源只读通道
+  const blockPreviewAssetMatch = /^\/api\/blocks\/preview-asset\/([^/]+)$/u.exec(pathname);
+  if (blockPreviewAssetMatch !== null) {
+    await respondRead(res, method, pathname, () => {
+      if (hasEncodedTraversal(rawPathname)) {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      let hash: string;
+      try {
+        hash = decodeURIComponent(blockPreviewAssetMatch[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const assetStore = deps.blockPreviewAssets ?? fallbackBlockPreviewAssets;
+      const result = readBlockPreviewAsset(assetStore, hash);
+      if (!result.ok) {
+        sendEnvelope(res, result.failure, result.status);
+        return;
+      }
+      const value = result.value;
+      const ifNoneMatch = req.headers['if-none-match'];
+      if (
+        value.etag !== undefined &&
+        typeof ifNoneMatch === 'string' &&
+        ifNoneMatch.split(',').some((tag) => tag.trim() === value.etag)
+      ) {
+        sendNotModified(res, value.cacheControl, value.etag);
+        return;
+      }
+      sendBinary(res, value);
+    });
     return;
   }
 

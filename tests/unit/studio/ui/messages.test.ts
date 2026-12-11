@@ -5,6 +5,7 @@
  * - en 渲染壳零中日文字符泄漏；四语 SSR 壳均能正常渲染；订阅机制即时通知。
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SITE_BUTTON_KIT_IDS } from '../../../../packages/core-schema/src/index.js';
 
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { StudioApp } from '../../../../apps/studio/src/ui/app/StudioApp.js';
@@ -212,5 +213,64 @@ describe('四语渲染壳与防泄漏门禁', () => {
     expect(jaHtml).toContain(jaMessages.app.loading);
     expect(jaHtml).toContain(jaMessages.nav.settings);
     expect(jaHtml).toContain(LOCALE_NATIVE_NAMES.ja);
+  });
+
+  it('40 套按钮家族四语文案全覆盖且亚洲语种零英文回落', () => {
+    expect(SITE_BUTTON_KIT_IDS).toHaveLength(40);
+    for (const id of SITE_BUTTON_KIT_IDS) {
+      const zhCn = zhCNMessages.siteTheme.buttonKits[id];
+      const zhTw = zhTWMessages.siteTheme.buttonKits[id];
+      const en = enMessages.siteTheme.buttonKits[id];
+      const ja = jaMessages.siteTheme.buttonKits[id];
+      expect(zhCn.trim().length, `zh-CN missing ${id}`).toBeGreaterThan(0);
+      expect(zhTw.trim().length, `zh-TW missing ${id}`).toBeGreaterThan(0);
+      expect(en.trim().length, `en missing ${id}`).toBeGreaterThan(0);
+      expect(ja.trim().length, `ja missing ${id}`).toBeGreaterThan(0);
+      expect(zhCn, `zh-CN fallback ${id}`).not.toBe(en);
+      expect(zhTw, `zh-TW fallback ${id}`).not.toBe(en);
+      expect(ja, `ja fallback ${id}`).not.toBe(en);
+      expect(zhCn, `zh-CN non-CJK ${id}`).toMatch(CJK_OR_KANA);
+      expect(zhTw, `zh-TW non-CJK ${id}`).toMatch(CJK_OR_KANA);
+      expect(ja, `ja non-CJK/Kana ${id}`).toMatch(CJK_OR_KANA);
+      expect(en, `en leaked CJK ${id}`).not.toMatch(CJK_OR_KANA);
+    }
+  });
+
+  it('板块库 5 大类与全部细分品类四语文案全覆盖且亚洲语种零英文回落', () => {
+    const majorKeys = Object.keys(zhCNMessages.blockPicker.majorCategories) as Array<
+      keyof typeof zhCNMessages.blockPicker.majorCategories
+    >;
+    expect(majorKeys).toEqual(['all', 'opening', 'gallery', 'narrative', 'detail']);
+    for (const key of majorKeys) {
+      const zhCn = zhCNMessages.blockPicker.majorCategories[key];
+      const zhTw = zhTWMessages.blockPicker.majorCategories[key];
+      const en = enMessages.blockPicker.majorCategories[key];
+      const ja = jaMessages.blockPicker.majorCategories[key];
+      expect(zhCn).toMatch(CJK_OR_KANA);
+      expect(zhTw).toMatch(CJK_OR_KANA);
+      expect(ja).toMatch(CJK_OR_KANA);
+      expect(en).not.toMatch(CJK_OR_KANA);
+      expect(zhCn).not.toBe(en);
+      expect(zhTw).not.toBe(en);
+      expect(ja).not.toBe(en);
+    }
+
+    const fineKeys = Object.keys(zhCNMessages.blockPicker.fineCategories) as Array<
+      keyof typeof zhCNMessages.blockPicker.fineCategories
+    >;
+    expect(fineKeys.length).toBeGreaterThanOrEqual(25);
+    for (const key of fineKeys) {
+      const zhCn = zhCNMessages.blockPicker.fineCategories[key];
+      const zhTw = zhTWMessages.blockPicker.fineCategories[key];
+      const en = enMessages.blockPicker.fineCategories[key];
+      const ja = jaMessages.blockPicker.fineCategories[key];
+      expect(zhCn, `zh-CN non-CJK ${key}`).toMatch(CJK_OR_KANA);
+      expect(zhTw, `zh-TW non-CJK ${key}`).toMatch(CJK_OR_KANA);
+      expect(ja, `ja non-CJK/Kana ${key}`).toMatch(CJK_OR_KANA);
+      expect(en, `en leaked CJK ${key}`).not.toMatch(CJK_OR_KANA);
+      expect(zhCn, `zh-CN fallback ${key}`).not.toBe(en);
+      expect(zhTw, `zh-TW fallback ${key}`).not.toBe(en);
+      expect(ja, `ja fallback ${key}`).not.toBe(en);
+    }
   });
 });

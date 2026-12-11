@@ -11,6 +11,7 @@ export async function validateBlockPageDraft(
   options: {
     readonly toolVersion: string;
     readonly productionStyleFamilyRoots?: readonly string[];
+    readonly runtimeVendorRoots?: readonly string[];
   },
 ): Promise<
   | { readonly ok: true; readonly diagnostics: readonly Diagnostic[] }
@@ -43,6 +44,7 @@ export async function computePageFallbackDigests(
   options: {
     readonly toolVersion: string;
     readonly productionStyleFamilyRoots?: readonly string[];
+    readonly runtimeVendorRoots?: readonly string[];
     readonly layoutOverride?: unknown;
     readonly locale?: string;
   },
@@ -70,6 +72,9 @@ export async function computePageFallbackDigests(
     ...(options.productionStyleFamilyRoots === undefined
       ? {}
       : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
+    ...(options.runtimeVendorRoots === undefined
+      ? {}
+      : { runtimeVendorRoots: options.runtimeVendorRoots }),
   });
   if (!loaded.ok) {
     return null;

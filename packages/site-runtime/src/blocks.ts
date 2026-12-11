@@ -34,6 +34,13 @@ import {
 } from './scroll-transitions.js';
 import { buildSiteThemeStylesheet } from './theme-css.js';
 
+export type RuntimeVendorId = 'three';
+export interface RuntimeVendorAsset {
+  readonly bytes: Uint8Array;
+  readonly sha256: string;
+}
+export type RuntimeVendorMap = Readonly<Partial<Record<RuntimeVendorId, RuntimeVendorAsset>>>;
+
 export interface BlockOutputFile {
   readonly path: string;
   readonly kind: 'style' | 'script' | 'font' | 'image';
@@ -556,8 +563,9 @@ export function renderBlockPage(input: {
   readonly bundles: readonly BlockRenderBundle[];
   readonly purpose: 'production' | 'review';
   readonly sha256Hex: Sha256Hex;
+  readonly runtimeVendors?: RuntimeVendorMap;
 }): Result<RenderedBlockPage> {
-  const { page, bundles, purpose, sha256Hex } = input;
+  const { page, bundles, purpose, sha256Hex, runtimeVendors } = input;
   const resources = new Map<string, BlockOutputFile>();
   const use = (file: BlockOutputFile): void => {
     resources.set(file.path, file);
@@ -580,6 +588,7 @@ export function renderBlockPage(input: {
   const capabilities: string[] = [];
   const blocks: RenderedBlockPage['blocks'] = [];
   const imagePaths = new Set<string>();
+  const neededVendors = new Set<RuntimeVendorId>();
   const scripts: Array<{
     instanceId: string;
     module: string;
@@ -676,6 +685,26 @@ export function renderBlockPage(input: {
         body.push(prefix + invalidState(page.title) + '</section>');
         continue;
       }
+      const requiredVendors =
+        bundle.resource.runtimeAssets ?? bundle.bundle.variant.runtimeAssets ?? [];
+      let vendorMissing = false;
+      for (const vendorId of requiredVendors) {
+        const vendor = runtimeVendors?.[vendorId];
+        if (
+          vendor === undefined ||
+          vendor.bytes.byteLength === 0 ||
+          vendor.sha256 !== sha256Hex(vendor.bytes)
+        ) {
+          vendorMissing = true;
+          break;
+        }
+      }
+      if (vendorMissing) {
+        if (purpose === 'production')
+          return { ok: false, diagnostics: [diagnostic(page, block, 'resource-missing')] };
+        body.push(prefix + invalidState(page.title) + '</section>');
+        continue;
+      }
       let result: ReturnType<typeof renderBlock>;
       try {
         result = renderBlock({ block, page, bundle, sha256Hex });
@@ -705,6 +734,9 @@ export function renderBlockPage(input: {
         adapterVersion: bundle.resource.adapterVersion,
         digest: bundle.resource.digest,
       });
+      for (const vendorId of requiredVendors) {
+        neededVendors.add(vendorId);
+      }
       if (bundle.enhancement !== undefined) {
         const module = outputFile('script', bundle.enhancement.source, 'mjs', sha256Hex);
         use(module);
@@ -728,6 +760,19 @@ export function renderBlockPage(input: {
         heading: false,
       }),
     );
+  const vendorScripts: BlockOutputFile[] = [];
+  for (const vendorId of neededVendors) {
+    const vendor = runtimeVendors?.[vendorId];
+    if (vendor === undefined) continue;
+    const vendorFile: BlockOutputFile = {
+      kind: 'script',
+      bytes: vendor.bytes,
+      sha256: vendor.sha256,
+      path: 'assets/' + vendor.sha256 + '.js',
+    };
+    use(vendorFile);
+    vendorScripts.push(vendorFile);
+  }
   let boot: BlockOutputFile | undefined;
   if (scripts.length > 0) {
     const runtime = outputFile('script', BLOCK_ENHANCEMENT_SOURCE, 'mjs', sha256Hex);
@@ -834,6 +879,12 @@ export function renderBlockPage(input: {
     (fields === '' ? '' : '<section class="psb-neutral-content">' + fields + '</section>') +
     '</main>' +
     chrome.after +
+    vendorScripts
+      .map(
+        (file) =>
+          '<script defer src="' + escapeBlockText(blockHref(page, file.path)) + '"></script>',
+      )
+      .join('') +
     (boot === undefined
       ? ''
       : '<script type="module" src="' +

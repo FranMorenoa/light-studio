@@ -30,6 +30,7 @@ import type { BlockBundle, BlockRef } from './block-load.js';
 import {
   ContentRequirementsSchema,
   ParamsNodeSchema,
+  RuntimeAssetsSchema,
   VariantHeaderSchema,
   validateBlockManifestStructure,
   validateParamsValue,
@@ -131,6 +132,7 @@ const ProjectVariantSchema = z
       .optional(),
     header: VariantHeaderSchema.optional(),
     defaultClickAction: BlockClickActionSchema.optional(),
+    runtimeAssets: RuntimeAssetsSchema.optional(),
     fallback: z.string().min(1).nullable().optional(),
   })
   .strict();
@@ -150,6 +152,8 @@ const ProjectBlockManifestSchema = z
     preview: z
       .object({
         thumbnail: z.string().min(1).optional(),
+        thumbnailDark: z.string().min(1).optional(),
+        thumbnailLight: z.string().min(1).optional(),
         sourceViewport: z.string().min(1).optional(),
       })
       .strict()
@@ -876,6 +880,7 @@ async function readProjectBlockVariantsInternal(
       ...(variant.defaultClickAction === undefined
         ? {}
         : { defaultClickAction: variant.defaultClickAction }),
+      ...(variant.runtimeAssets === undefined ? {} : { runtimeAssets: [...variant.runtimeAssets] }),
       ...(variant.fallback === undefined ? {} : { fallback: variant.fallback }),
     });
 
@@ -1225,6 +1230,7 @@ export function projectBlockResourceView(loaded: ProjectLoadedBlock): BlockResou
     ...(variant.defaultClickAction === undefined
       ? {}
       : { defaultClickAction: variant.defaultClickAction }),
+    ...(variant.runtimeAssets === undefined ? {} : { runtimeAssets: [...variant.runtimeAssets] }),
     files,
     resolveParams(params: Params) {
       if (schema === undefined) {

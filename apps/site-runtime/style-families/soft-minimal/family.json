@@ -11,1587 +11,1587 @@
     {
       "id": "sm-about-contact",
       "version": "1.0.0",
-      "digest": "ff21f28a128e2f19986871af063b86a9e46872772682f6fae51ec1c73d16336c"
+      "digest": "3230bc0eda73d77e913935122f6d2d44f57a5d2320d4291ecd35642917d95dcc"
     },
     {
       "id": "sm-about-profile",
       "version": "1.0.0",
-      "digest": "24f812f03359f7139ae9f517bd4d0aa11693bd950a194889f5fe389279b070cb"
+      "digest": "452d78812b376d53afadeb03cf8ffd7bae996c49c8364310cecbe4ccf6b1a927"
     },
     {
       "id": "sm-about-statement",
       "version": "1.0.0",
-      "digest": "d7c5577d67621c104acbfd97313382c345628623c0f0e6052fb3e6dc425f12ec"
+      "digest": "a89d8a740dcbe5a773d5b7700fda29076f02644f22f5ee0c58974a15a23ec724"
     },
     {
       "id": "sm-about-w3-01",
       "version": "1.0.0",
-      "digest": "db1443fe50a9168329b0f2eb4cc246962e33dd675a8e7bebcbdf948bb27adcd5"
+      "digest": "0f9397ad06f564d82602ac8de00aedd16cb2e78617022ec0a1f7879187925639"
     },
     {
       "id": "sm-about-w3-02",
       "version": "1.0.0",
-      "digest": "51c08125c82fdd97229e656c9da90885028057999b31f5343ee60d0852be5f3a"
+      "digest": "645166ea4f1e58daa9e3f0e97445eed84d780867a6b22d7a565e1f37b9fbdac9"
     },
     {
       "id": "sm-about-w3-03",
       "version": "1.0.0",
-      "digest": "078e9940a7902785d0df71e7b920fcc7ade31a37f5ec7645e5c1fab315a5732f"
+      "digest": "a5777563f647fde278ff25f04151325f5a7efad4722b2df2e151d34c869d65d8"
     },
     {
       "id": "sm-about-w3-04",
       "version": "1.0.0",
-      "digest": "faac6242faefd5136a45c5bdb68da143e91c8a7f0835c54f263314502f6b9c8a"
+      "digest": "156312aff408d51d05bf12f36c06eecad87841460c86ee1d464615237cb2f7d9"
     },
     {
       "id": "sm-about-w3-05",
       "version": "1.0.0",
-      "digest": "63d7512126e27ac7c16a5c4fd1428d61b4005369831b638bdd9d0415546e0299"
+      "digest": "87cbaef3787a6047cb594918f3bc2b74f28f3089a0daff5ab63523d4fa8c5649"
     },
     {
       "id": "sm-about-w4-01",
       "version": "1.0.0",
-      "digest": "dd27ea1db3b1843745deab342b3d7fdfcfdcb3351c302e4b2219fa3ac96d1102"
+      "digest": "dc6e0b28fe78a2559fa7116f6970381669f265431807232143909776300c736f"
     },
     {
       "id": "sm-about-w4-02",
       "version": "1.0.0",
-      "digest": "6f5febe1c9b6a94ef1555c2bbadf40ef4512cf30bc22187699b9871d1b8289d2"
+      "digest": "8a68fac7980884581cac3e05cea266eb436888d77477d8744ec45c5324a47c2b"
     },
     {
       "id": "sm-about-w4-03",
       "version": "1.0.0",
-      "digest": "7088c624465427486b68572d0630a711cb8f6d454f2e5b3223f78c61c2b6ba4e"
+      "digest": "60f498e332aaa2cae05967186f1e18de06d341c0c2f1a67b3db41d652f8709b9"
     },
     {
       "id": "sm-about-w4-04",
       "version": "1.0.0",
-      "digest": "b71de37cf7ef07ba9ce6cbc7fa3bcaca85442274ac358c1d40e6fb3936868486"
+      "digest": "3f8145de284efaaa9704fddcc6020281de4750fd0da67240b62a54f87f5fe010"
     },
     {
       "id": "sm-about-w4-05",
       "version": "1.0.0",
-      "digest": "2ed1be637211ce1c4ab8a013513f47100410236918f1c9da0f587c8e0c0970af"
+      "digest": "f86da5615149c5e4e0e414df1567b5430f7d4e1b5d689da3a60e8ca1a0ed5c06"
     },
     {
       "id": "sm-acc-02",
       "version": "1.0.0",
-      "digest": "e28d001cc81374154648812291cc0389f121c516afb311669d9c3be28c427374"
+      "digest": "022897d311d457f87f552583e4aaaf100658d58153b672d4ea9cb8dc9a845fef"
     },
     {
       "id": "sm-acc-03",
       "version": "1.0.0",
-      "digest": "e887efde36d66934067b79be72f49c6be89d6242b4ebc567d2e37c8019d60001"
+      "digest": "f8d25ff8b5c58ef819b515a93b5d5ef982d34eb538401e13a74e4ab8a531bd93"
     },
     {
       "id": "sm-acc-04",
       "version": "1.0.0",
-      "digest": "e37b8e7bb4d21604416a53672b57a30d400c615be3e7a972a6529fe8d6679668"
+      "digest": "6a3fd437919ec91ab88226774c2b7123f46d9922c81590f8651da4985c603403"
     },
     {
       "id": "sm-acc-05",
       "version": "1.0.0",
-      "digest": "f6ab24fcddb7d50aa5e051a9e726308e3137236053b6ff29daecf987da3254ba"
+      "digest": "fa57bb87df1148d623f0ca094b6805d94b1adb0a20471250626731fa44215bf3"
     },
     {
       "id": "sm-acc-06",
       "version": "1.0.0",
-      "digest": "e6529da9cd1e15f7c182ea6f418c8e5bb48b317a6f19174fb1bca1675ecb5fdd"
+      "digest": "266345cd6abc9131d0e5b955a4969bb69aba9b306cb4cfa7b915974aa532d58c"
     },
     {
       "id": "sm-acc-07",
       "version": "1.0.0",
-      "digest": "70f91effd9a69f41b46f63e28ed9e51f7f077fb83be91441aab6e6abd5ebc5c2"
+      "digest": "ff40a5e267345dc236cbf5bcd4ee4694062c826c1922643858b78d4d46f3258b"
     },
     {
       "id": "sm-acc-08",
       "version": "1.0.0",
-      "digest": "7f3f21331a30dc0b58a7a06f05f9b101f9b5f2d844207a43e6af7f94b5a3b101"
+      "digest": "a8597525702d3baf0850a90c64be45d28de2a3111240d53de771b92aa1f4258d"
     },
     {
       "id": "sm-acc-09",
       "version": "1.0.0",
-      "digest": "8ba370d28f967e89c384b1dac5865c83fe000be5150df01260259e0b2bf34a91"
+      "digest": "eb13922bfd3e6070df6aa764895b5483385fc02056f6c36050d92c12909f5ce9"
     },
     {
       "id": "sm-acc-10",
       "version": "1.0.0",
-      "digest": "7832b5e8ce951cb208ea0d70935cfe80ee2a131a2fe8fe46f059358f4898f1ce"
+      "digest": "4cdca7752d15cc2f77570ab9104170f681630aa1b1d406997d4c3e75227cead1"
     },
     {
       "id": "sm-acc-11",
       "version": "1.0.0",
-      "digest": "9e1e50539c088f5cb9b2bf51d7cf99465d338f8566fde77d52b2126998b1a06e"
+      "digest": "16fb8bb311edda2fcc9bbfcd66ace713fd8ac4ab9fd2947a8b19017ff9668d6f"
     },
     {
       "id": "sm-acc-strip",
       "version": "1.0.0",
-      "digest": "821ed47d6b4380684faf135d852d84a22c6a6679d73aed8c525a7006678ca772"
+      "digest": "4d69f225aa0b6e5c2e763afac004086be3110798b167ee5700341e1a7dbf649f"
     },
     {
       "id": "sm-acc-w3-01",
       "version": "1.0.0",
-      "digest": "45a30b3b7bdc67331d3a748fc7772c0168de1eca346c1e0ddc86679479090e5c"
+      "digest": "b905fb1f3bc5b18bdd3780837dba7c5f75eb2243a7b7e8feeee1b5b3e6500ad5"
     },
     {
       "id": "sm-acc-w3-02",
       "version": "1.0.0",
-      "digest": "e69c4e1292e76bf7ebe698b39f0b70b992194814e00b124a7e6f8acf63b7ef14"
+      "digest": "f9ac36d38f95c10081901623cfaeb0bb802800daf53a3501b1c85f59ff092170"
     },
     {
       "id": "sm-acc-w3-03",
       "version": "1.0.0",
-      "digest": "c41fecaaa41dcd4474571365cf23a836468ca5b05d69a877fc43736255e14819"
+      "digest": "d5568255f093bdba9c18283b352b8bf04a23d818e81fde6fbc78c5deccf3b3be"
     },
     {
       "id": "sm-acc-w3-04",
       "version": "1.0.0",
-      "digest": "c0dc88f3eb1c39da459a0eb9fa5e1c62e1acbbea4c2c15b7213336768f329be3"
+      "digest": "ec667b8335d680627f96e8aede372915881a3e814c3f300d83c3fa475e82b8c6"
     },
     {
       "id": "sm-acc-w3-05",
       "version": "1.0.0",
-      "digest": "9d081672d1b8945a10b99d19f3f4df940aa73a0a65072001caf42b345f87520d"
+      "digest": "bf5300623e8af7ccf3aed3d1452d1c4e6dc6e526a54c151632092614b7a6eead"
     },
     {
       "id": "sm-acc-w4-01",
       "version": "1.0.0",
-      "digest": "73d2ab1e432fcde7818516779a0e7c30956928d86251f55d001affbc55557985"
+      "digest": "984d7cd794139ccd0938e588ce27156dbc0f20f6580fa1d351d4d93893929f18"
     },
     {
       "id": "sm-acc-w4-02",
       "version": "1.0.0",
-      "digest": "55a62e339cafb1aa1c85c00e8b6d42686f16ad8377ec55358406d6a6b234d8fc"
+      "digest": "d6a61c7cc5c24d301fb5b73b7adcddf770c11e3d73528c38418ce43f1fb0cd47"
     },
     {
       "id": "sm-acc-w4-03",
       "version": "1.0.0",
-      "digest": "0db916a714029bb9d2cb383248f1e5a1b5511e3f31d0647b523142ee14e2cfaf"
+      "digest": "189779cb6b193911d1f20d3213d5d314cf05f2ce401e9e58752d59bcdd4deb61"
     },
     {
       "id": "sm-acc-w4-04",
       "version": "1.0.0",
-      "digest": "a9a011d02d7dd65ee463cf4cbad659f8c79fb06a48ded840c39364641724bbfc"
+      "digest": "65cc7ae662b3fb287a767f052bdd2a3b28fe157ee5dfcd5becf4f7fa4e6b7f0b"
     },
     {
       "id": "sm-acc-w4-05",
       "version": "1.0.0",
-      "digest": "5d06b1f9dfd3536f1b4ffbc8401140b050ac418be13ea4b95e742f7293e6fdf9"
+      "digest": "741cdd17516ff69bbe2861bffb1832147d67cb8b7c56ccaa59bcc0ba4272b4af"
     },
     {
       "id": "sm-book-03",
       "version": "1.0.0",
-      "digest": "25719117bd559e89b49514766d8e39820e5f81f6725f31cb0c966e237e1ef4b3"
+      "digest": "2fe92328c04dc9d544308a177aca6bf1dfee87d3f0f942a4adc1365560cc0c08"
     },
     {
       "id": "sm-book-04",
       "version": "1.0.0",
-      "digest": "c5e28ebf529fcbda2bdcf7dd6bf3107acb25665d3505bd7e2c0398a85a59cb39"
+      "digest": "5a97b063d78ae0f138f13d2ae7cb0a037c5116dddc97517f85e6a771fa145653"
     },
     {
       "id": "sm-book-05",
       "version": "1.0.0",
-      "digest": "3f23a7f3b9dfe995b4ffeeef7a8a351b942a4659449675c1def8691f39009030"
+      "digest": "75f38d8f1b3e3d0a353c49c80524f41303f2fb4353e56cba3d48c5c03ab12e89"
     },
     {
       "id": "sm-book-leporello",
       "version": "1.0.0",
-      "digest": "1af7ea0100241c188a92bb34a6eb9f94f60f6048eac68f3d1de52c7bdd32a743"
+      "digest": "5287809ab027c41e9b820da5fba1ee74099ede573e8ca9243736d74e6c27bb20"
     },
     {
       "id": "sm-book-spread",
       "version": "1.0.0",
-      "digest": "cc8c984e45fd573c411bcdebcc9c56a0676a2feaafde6f73c0d1ffb04b459ec9"
+      "digest": "4d8c20f0ba172ed06cc1818f583ec2511b74e98042681526e93a358d140632f7"
     },
     {
       "id": "sm-book-w3-01",
       "version": "1.0.0",
-      "digest": "17a8469a6e1f52276d5423cc7ec2e9d5ea0c627d1c94e7be95573f1c453c91a5"
+      "digest": "7e40cf1d6544c9063e87e09949b0bc476da6b80bc16d4337d3ae5b3c3437185c"
     },
     {
       "id": "sm-book-w3-02",
       "version": "1.0.0",
-      "digest": "10ed384c23c57790faab091568ba1db930abd901edd64e8f63c0dc07f1e7e91a"
+      "digest": "e4e778905455c95f3c2eae35104aefaf5a62a96caa15fe496a6f271aa09cebb7"
     },
     {
       "id": "sm-book-w3-03",
       "version": "1.0.0",
-      "digest": "a1bc7f87d0ac2312011603fc28ec096f7ff2d8965b5091bf785623135fb1f1ca"
+      "digest": "aff4b2805aecaf105c7032cf8f9a2c601c91478cec311f9ed755a8626727a2cb"
     },
     {
       "id": "sm-book-w3-04",
       "version": "1.0.0",
-      "digest": "c2a42c291b51a5c80acd100127f7e43f8dc7e627b09ecf0adc0ced3a92b56d9b"
+      "digest": "dc0c9de25e59f37d5166275dd9fe48d069d336510cd50870abd7164669ec90b1"
     },
     {
       "id": "sm-book-w3-05",
       "version": "1.0.0",
-      "digest": "facd34c03c367286e6bcff61c3bd29e9dab63fb0a5ac8ba07a9042307f88883f"
+      "digest": "178b0062f0a7c9a90934048df912c4331ae92048682df749391ab92d56be314e"
     },
     {
       "id": "sm-book-w4-01",
       "version": "1.0.0",
-      "digest": "cc2af3acea71ef0976f3263fd9fa16a03629bea8189aeeb6106ef97cd3935080"
+      "digest": "e95c65ba0461bb495afaf041e89ef8e6abf29d05cdb4a6fa68d15718c1673ab6"
     },
     {
       "id": "sm-book-w4-02",
       "version": "1.0.0",
-      "digest": "e0ba068bff64aa89dca22308d31ef8e9279cad1aa4e965f8254beeca669d4d0c"
+      "digest": "e448853c85d4880e3c90d7c57e609b6c364bfb03d0e859bce9054eb9535f29ff"
     },
     {
       "id": "sm-book-w4-03",
       "version": "1.0.0",
-      "digest": "9bc1cb578f3d6534026d049efa85fc77c1d55e1dbab16da4355be88205744102"
+      "digest": "2547a4a1d68fc1ef21ba260ec960531e7785fa0f56086649d9060b2beb8895ac"
     },
     {
       "id": "sm-book-w4-04",
       "version": "1.0.0",
-      "digest": "4ccf8be662c7693ee6eaa9eefe47561f1184c72457233ffe6ed5b36ab9885651"
+      "digest": "7cb7154581f3259146e6070ecd983179ac9524b31b5ba6014ec889a1d7e83d6f"
     },
     {
       "id": "sm-book-w4-05",
       "version": "1.0.0",
-      "digest": "842bb6a5443f01e0cf26fca173f94d048e6434351c018bcd71b829d2ce4f1a4e"
+      "digest": "e1aed69b3a79de19726d2ed959be92a8448820309f9a203abb0cc7a3aeb70ef9"
     },
     {
       "id": "sm-cmp-03",
       "version": "1.0.0",
-      "digest": "06f5a88ffb564aaad0eca41dc3162251ad73969d26314a10e5b7c985b18ba1bb"
+      "digest": "d1888e8a8de76ff11049df7cc188e4ef805c7f8a568783d708670fc6ed50d3dd"
     },
     {
       "id": "sm-cmp-04",
       "version": "1.0.0",
-      "digest": "f55138e24604bc1538b23f78a3d77ecfe22b0ee974ad27708df0eb28b48c9c04"
+      "digest": "c7653b4ed35b1583c37a0e928330c4ac1832becde9d4ff0c713dedeea9598664"
     },
     {
       "id": "sm-cmp-05",
       "version": "1.0.0",
-      "digest": "a7a676d8684b9a4712264431d61f805a57da7102fba5fe0a38a666d242a7ff3f"
+      "digest": "ddfb4028ffbee745b287e4abf5cd0bb7efde5e0aff421bfb2b489bba31e8e748"
     },
     {
       "id": "sm-cmp-paired",
       "version": "1.0.0",
-      "digest": "9f16633a4ab5fd5705c3df26601b588b528be6f511c282e1e217249c6c5f4fae"
+      "digest": "be11f2af6cd9044f14c0831cb496849ae81186029ca82e67bcefd293726b58c9"
     },
     {
       "id": "sm-cmp-vertical-split",
       "version": "1.0.0",
-      "digest": "6f69ab6d0d8d4216baabc928fe708c554469bf6cef9712dd5a3e5fab9bed3be8"
+      "digest": "c2120205a4817bb66cdcb37ba00753a4538ccc7d3ccda76d27b78f9e5a522d9d"
     },
     {
       "id": "sm-cmp-w3-01",
       "version": "1.0.0",
-      "digest": "94fc9db88be55e4eac5432f3c30201e66daa876a76c9c2e910018399d44140fd"
+      "digest": "1d19168167477fb4e68a633bed94d80d3b053f0f4d98ba52eb221ff7653d3c9a"
     },
     {
       "id": "sm-cmp-w3-02",
       "version": "1.0.0",
-      "digest": "80f9df25bad854d6cd4136200a1df7acaf0ca3ef4f94096e6205b9341bc17130"
+      "digest": "cb76675e03c00acd1888f5c7f6c610ea176c74b6f9b593f250f8e4c656624a3a"
     },
     {
       "id": "sm-cmp-w3-03",
       "version": "1.0.0",
-      "digest": "db6493273564ff3dc1eed29a0e2b883414bb05204aa1964e3bd8c952bd21903e"
+      "digest": "933d5257cfbb592b60969be1a3f671e35a9c1ff4682b9b5e55305ea47809f203"
     },
     {
       "id": "sm-cmp-w3-05",
       "version": "1.0.0",
-      "digest": "b22f00b4a3e1d6e1d8017b3132f8921c484717fe236542072fee6e4b36f91182"
+      "digest": "0f9fd5255462a98c44232c69aa4cf96ce46660b5dd2c32237188f2fe8712d754"
     },
     {
       "id": "sm-cmp-w4-01",
       "version": "1.0.0",
-      "digest": "b14390e5f83fc4ecbd40e4c968f688e7c0105a271c83f3e6cff1d7030ff1f26a"
+      "digest": "2ebb66473279dadb75546661d154598a7727712a54f140f4f907ceab70f0b926"
     },
     {
       "id": "sm-cmp-w4-02",
       "version": "1.0.0",
-      "digest": "4383655d5e23e4c739239fb632c342d4fac5e3edc1755e99882773e48b0bb7d9"
+      "digest": "878c4bd049086563fddd045bb2e3b8408c42e9293c69f64aee8a661c84415fea"
     },
     {
       "id": "sm-cmp-w4-03",
       "version": "1.0.0",
-      "digest": "80bfdbda7047a5837000d1219ee06349a617fc5b6573759674e7ecd2fe0da953"
+      "digest": "9c4d01e1b1c760335c376bb3131742fb78f684f96f2a31db2939606b84677579"
     },
     {
       "id": "sm-cmp-w4-04",
       "version": "1.0.0",
-      "digest": "265937c8a4c7a9b6f9cb0e30e40c3faa85d3eaa8ae430ccde6c22845b02c8f0d"
+      "digest": "4f0d277ee85a14e0cef992d07b8792651efbb084095542fb6b3d83bc849ec711"
     },
     {
       "id": "sm-cmp-w4-05",
       "version": "1.0.0",
-      "digest": "63a45f62e5c3d73353e71ab06ec729f8bbc53f61d6a16742c29f4110c8ce80ac"
+      "digest": "8dc2f06d7cc965bd04345ce6ae462556bbcacd7bf13d9cee927fc2ae65d932c9"
     },
     {
       "id": "sm-cur-04",
       "version": "1.0.0",
-      "digest": "c579272f3007f22dee8c170f8c8cb8d4ac321c812f60e2a96feee2abbb5c5742"
+      "digest": "9b42f1ce4672dd63c6282972befff10d7b6f0612f9592a26d72f7e78124848ec"
     },
     {
       "id": "sm-cur-directory",
       "version": "1.0.0",
-      "digest": "6af130b1de4689038b4102d0a457c2c8ea56ac76b64098c2744edb6005c6ee97"
+      "digest": "09019ed342fe2a499435cbbf4f3b46121a986eb0bcc600f26dc0d0331a361b7b"
     },
     {
       "id": "sm-cur-horizon-reel",
       "version": "1.0.0",
-      "digest": "50313c61b983fdf48a86119a8bd28eaf499e249d48eaf58385fe759136badc2c"
+      "digest": "aec4c78e237f208427887ef982f470a6e37a14d108c11633bed58feb364dda39"
     },
     {
       "id": "sm-cur-nine-board",
       "version": "1.0.0",
-      "digest": "1e553d08eaf02e4f9d1f2cbea4d3163ec94f087813050c26b0a351567b5d0ec7"
+      "digest": "c817b31a29a1d3b4bc865a60a9e8229af8d736eda1de682313cea56f9810a4b2"
     },
     {
       "id": "sm-cur-seasons-acts",
       "version": "1.0.0",
-      "digest": "9cab48f325d42d8a539bd73f9749e852d43b8501e6c7d9a0f2d756b65de9837b"
+      "digest": "4828a8f3ea7711b124ed7ce5c3c3771505813303ee15bf68e1a761d50b2361c6"
     },
     {
       "id": "sm-cur-w3-01",
       "version": "1.0.0",
-      "digest": "4a3fb8df9fb33bd6d153dda8603d1da3f06029591a08ca3854b471f0250689b5"
+      "digest": "b1c485627fa6376ad1ae401a7f80626de46e5bc612eb407b367abc67ae79a89d"
     },
     {
       "id": "sm-cur-w3-02",
       "version": "1.0.0",
-      "digest": "3906435c08fd308ba36ab68c1aeb90dc4a24f8bd64540e0b84ae0f091cb55390"
+      "digest": "7452e902cd6690e271c4e6736fc18eea714efc57b90db6ef3478b0cfce86f7c0"
     },
     {
       "id": "sm-cur-w3-03",
       "version": "1.0.0",
-      "digest": "c60261e03cd160a3a146f04b749d690e7c5bdbc76405735b19389c3b9451518b"
+      "digest": "030ff66f17adccf67ed7dec2ca84ae2ccf1f1d620801d4c83bc66731df4f7e7c"
     },
     {
       "id": "sm-cur-w3-04",
       "version": "1.0.0",
-      "digest": "4323310bffc29cc63283c67e0429f9f3f6004f93096fa0fc731d93ae4b00a516"
+      "digest": "82e630867c4cacfd3ae40c4be45482e29f24ca0bf1d1673ece5724c2ab161b47"
     },
     {
       "id": "sm-cur-w3-05",
       "version": "1.0.0",
-      "digest": "975bc6e23a53360e978939ffbd198993a9f9f3a37680544360bb040e1e69dca1"
+      "digest": "a4d3ba5e80e2ad68b2a331b9f049d3baf5c9eaed0c81163374bbc32feed21a73"
     },
     {
       "id": "sm-cur-w4-01",
       "version": "1.0.0",
-      "digest": "b3e255325b23e08998922bdc72751b6b51511ac7a387e3e3241aca10e1a1ea43"
+      "digest": "68f1dc0ae0a3d6b7b2fcd4c082099a996fccb187b51756fdc7e54d9b3d4c7ff3"
     },
     {
       "id": "sm-cur-w4-02",
       "version": "1.0.0",
-      "digest": "0bce1fd7114f1343a6ce12aa90d265642416cba5b448aaf72e99229c67f46623"
+      "digest": "4e2f8bbb6fc667b7e8a410584cbc9d6b61c82ac78b214c68aa5420f9ec5bb614"
     },
     {
       "id": "sm-cur-w4-03",
       "version": "1.0.0",
-      "digest": "140481ee97d9ffbfc33e1a82838e95721ef01e76cee4cdd86abee5f86b41a5d5"
+      "digest": "3c4429feb72eabd159dc2688a18f3365d11a79a117ec23e7b3aa68a6ea2055ec"
     },
     {
       "id": "sm-cur-w4-04",
       "version": "1.0.0",
-      "digest": "fba6917f24c97b1c500df4d61ac443d63a8291f97d64f04a37cdf0e6f46fd45e"
+      "digest": "3f9d0c0e92aa76d2c04969f3852191b640552ae4aa83eb67e8a90fdad5f7c706"
     },
     {
       "id": "sm-cur-w4-05",
       "version": "1.0.0",
-      "digest": "163bd32014a79c05b86c88af6c406d3dbbf9fd9ad2ad4eb816cc0e6d51fc4741"
+      "digest": "457587fb322d4cc5ad366a023b5027662e62ed6a91bf510944f6fdc49743faf1"
     },
     {
       "id": "sm-detail-08",
       "version": "1.0.0",
-      "digest": "7f92be46ca0ae2c6fb8a61c16565c4d65b6acc015548ab7226bc9d23bff7a13c"
+      "digest": "a39da8bc168b2319b89269e3d0c43591f254c537a29e351a4b7c54f66a674d76"
     },
     {
       "id": "sm-detail-09",
       "version": "1.0.0",
-      "digest": "0c0e6c54fca63a63f6668368c9ef356c47566dd8de0891dd5ea4b92746264632"
+      "digest": "0ae358a818421629b62709375a137f8d4e221b77281f6941a7274fd658f7bc3a"
     },
     {
       "id": "sm-detail-10",
       "version": "1.0.0",
-      "digest": "ebe12d28d6739acc0b0b8457c74a978792b0e0f0c4338276ffda7d01df8a3681"
+      "digest": "35b6685ee07df60490835739479c6a3c21f698c40105899c97eecfb0cac575d5"
     },
     {
       "id": "sm-detail-11",
       "version": "1.0.0",
-      "digest": "a1d049c3be93352de884eb62d0924b2be89244c04a23b2cc9aa0c45c473995f9"
+      "digest": "9aa2bee350883e4a5c62575df505eb8d04294a049cece22a1e817588828ed6b9"
     },
     {
       "id": "sm-detail-centered",
       "version": "1.0.0",
-      "digest": "12a654577fa58a4907fd26f9e346cf700f5d97e585af4634dfb161fd41093798"
+      "digest": "8636c401ba73bcdf3783188afccb059b6f36d2fc0d0b85517c7d7efffe1e9180"
     },
     {
       "id": "sm-detail-filmstrip",
       "version": "1.0.0",
-      "digest": "18586090796e6b6db52406caeab143110ad8a1ade9f6eb9e3e9b9d7a088c27e1"
+      "digest": "5d1ac14bcb12632fba2e1d7396cd26c7c703eac65a9418d130f45a81d6df3f54"
     },
     {
       "id": "sm-detail-folio-spread",
       "version": "1.0.0",
-      "digest": "866b764988882acf19cc90432c3f464571263f2f84d623ae44eeed23fc01747f"
+      "digest": "3b2c919bab58df6c6690265a08b5024e064693c40c4cc2653f70bc13d6b97687"
     },
     {
       "id": "sm-detail-inspect",
       "version": "1.0.0",
-      "digest": "b520fa7b9139e67e89d28f24eaa4e58cbd130f83bde0c7b9f58326d42ccad58e"
+      "digest": "618047479087de7cfcc3423092f743aab36f086cf73b6a284690301021398873"
     },
     {
       "id": "sm-detail-plinth",
       "version": "1.0.0",
-      "digest": "ab90619afced8d418919edff5ae58346035ad266563789a231b9eee9097d0770"
+      "digest": "2cc8434066df344ffbcd18a7cf362cdadc4d47cf5687bb654fd158d2bd25a644"
     },
     {
       "id": "sm-detail-sidenote",
       "version": "1.0.0",
-      "digest": "415c3bbea2ef1575575707560c0da2339344dee5371b04667fcd1a45df91aa89"
+      "digest": "8bd20a578d755dc92d5047e300851d663fdb1d482705605f318910a09bd48ad4"
     },
     {
       "id": "sm-detail-w3-01",
       "version": "1.0.0",
-      "digest": "20a020d3039dd293e6be27fc8cdb359073230a91f6e231ac4f51f75662a06197"
+      "digest": "4536d644c452ee9facde076cf58f3b89430a9d45bb992bdc4790db4425308ae8"
     },
     {
       "id": "sm-detail-w3-02",
       "version": "1.0.0",
-      "digest": "f6bffadb10dc6fe14198dbfda8729d8a7c6c34e1f771a6cb8966867a9250180b"
+      "digest": "8b68082c206e716fc06b83947bb1a1a126f927c6e70855aab459343c6561ed2e"
     },
     {
       "id": "sm-detail-w3-03",
       "version": "1.0.0",
-      "digest": "79f607cfd8ab4be515349c42ec161f692fe6270fd5d5dbd394a941f329342323"
+      "digest": "256e0045169d13d14ecdd2f58584af3dcf6bbc412a3cf709129af381963a6b08"
     },
     {
       "id": "sm-detail-w3-04",
       "version": "1.0.0",
-      "digest": "89f8dc9a6d3989ea79951539316dec264d200fc31bdb5965deaad73cfd5b0359"
+      "digest": "25a1b3c96dc6a8015984bd4e52fa3d2d331eaba1faa41df4d1eee6840038664e"
     },
     {
       "id": "sm-detail-w3-05",
       "version": "1.0.0",
-      "digest": "9284ca63a8281902a9f6b875c620ce024db50c7a451d2d82de5f2a6e91fc2468"
+      "digest": "bc2b3291dd5543948d20a816481aebc20e8ccaafc94a750530b826bb09eb38ee"
     },
     {
       "id": "sm-detail-w4-01",
       "version": "1.0.0",
-      "digest": "38bbbca26cb61c251128bec1d9e9ad8c297f0b34b9741efb469fe176094cbd82"
+      "digest": "ff4cb45c9af2919d609571a400d39e94bb9d690e1b0b02a2bd7f72bfa4710852"
     },
     {
       "id": "sm-detail-w4-02",
       "version": "1.0.0",
-      "digest": "6a4e66f87885021e130a8b7594e8069edbdf458f7b98f1ddae89237d43438568"
+      "digest": "f00d1dfd29921442b12049201b3710bd61e358c71883648eb8735520c1e97f80"
     },
     {
       "id": "sm-detail-w4-03",
       "version": "1.0.0",
-      "digest": "30bf20a245ca4d88452803b7ac3be5dd24a58272961b98127a803e26c06aa875"
+      "digest": "de6f758c9b5350d5468bcc9b496d04b3ab2a427d20fea019b1d01f560a2c3efa"
     },
     {
       "id": "sm-detail-w4-04",
       "version": "1.0.0",
-      "digest": "a83921514f4d4aef447b5b1ba227e2d6be260990d13adc5e9cab5ca8d3469957"
+      "digest": "0e80131d3f7f4c0e1f43e0ce8f1c8ec528bf36ada2b4848fe04697139aa45297"
     },
     {
       "id": "sm-detail-w4-05",
       "version": "1.0.0",
-      "digest": "26fcaa156e97edd9c95d1a10839325e6b90cd8e34ed5ecf058e6efac6ef8deaa"
+      "digest": "23cc4cc548c89c55b40acc8e731347bbccc9e5497fbcb875eb2987c08beaa690"
     },
     {
       "id": "sm-ed-04",
       "version": "1.0.0",
-      "digest": "0bf22f6e8a12e0a24c0ad7a1eb5520ddb46300f1b5bc6c511fe8f6127335f0f0"
+      "digest": "c8c50acafbf1966fc25e57a7e4713c2745d143e17257fbf96d45e32f7f7ef570"
     },
     {
       "id": "sm-ed-arch-quartet",
       "version": "1.0.0",
-      "digest": "60ebd9e6cad9ab83b3606f32ad716701e0e04fd657350cf86d73b5202338bb34"
+      "digest": "ce966d606d5a4a122e765ecf772a7895950af0de1e893bf97ba5823ba9b764f4"
     },
     {
       "id": "sm-ed-cinema-counterpoint",
       "version": "1.0.0",
-      "digest": "5cd74c749ec7403a4c09ce2c113805f8351fa369e5bb1c0da52b94d7de3a9844"
+      "digest": "8bdfd79a4a8071e92f442edcecddfcac27ae7dd56ca650655dcb11dacf18666f"
     },
     {
       "id": "sm-ed-monolith-rail",
       "version": "1.0.0",
-      "digest": "7781be401f6220f6b99f2301069a36988c5d39dcc63cf6e358d2e7ad041e5a4a"
+      "digest": "e2c2dfe4c768749528eae9176c269211efc9388c50b55f9fcae435c417544290"
     },
     {
       "id": "sm-ed-scale-triptych",
       "version": "1.0.0",
-      "digest": "fbff3e49e49479505e9a101be4c40e14710e386b64e27d1c5fd01526e4c59eb1"
+      "digest": "c2aaeb3d0ed364dfdafe5744012290599bd449da39893358393a010c4571b0d4"
     },
     {
       "id": "sm-ed-w3-01",
       "version": "1.0.0",
-      "digest": "17ab55dbf7ceca2beaaaee93a364b87c55103252554d225635fd644fc0937961"
+      "digest": "8c69a6e00f2c06bb1b4744efcc6c75e459001b094cdf128079a3c754a8171125"
     },
     {
       "id": "sm-ed-w3-02",
       "version": "1.0.0",
-      "digest": "f7bbc49583e53527efc14b77d1d5588500a22abd64669eff2262e9b9cd39882c"
+      "digest": "c3bd366bad48279fdafbc7505d98da2be0b55ebbbcd52d96e4bce3975b302a9a"
     },
     {
       "id": "sm-ed-w3-03",
       "version": "1.0.0",
-      "digest": "60f0ad9b6205a8ad122b913f264ab70f36c0a5453f04d61825fc928883a239ac"
+      "digest": "99f6ab0860dc36a6db0bcda74676c3684ab9f581cbadc8615fb4c6db7c3c3f01"
     },
     {
       "id": "sm-ed-w3-04",
       "version": "1.0.0",
-      "digest": "d5363bfa78abd561b89acb68f6328efd49db5940fe39500a8d2984d680153a58"
+      "digest": "847442074450ce74081276e13c9c258592c611aad907d8b5f6591fb6360a4ff5"
     },
     {
       "id": "sm-ed-w3-05",
       "version": "1.0.0",
-      "digest": "028ff58c673b2eb15307d7f5ade0943488242e960414616497a71b716dde6a20"
+      "digest": "c9d4cad9d2ad53f9db7e22fcb1e64b7a301511a78179837e762153ca4f114158"
     },
     {
       "id": "sm-ed-w4-01",
       "version": "1.0.0",
-      "digest": "ce9dede22f368fc2905633ec0a016df797b66a49ea0698d8ee703e4a5b412d5f"
+      "digest": "cee4d4b41b53db8c5ef9575b7193536466c18b5776348d2b4722bd3b45a34efe"
     },
     {
       "id": "sm-ed-w4-02",
       "version": "1.0.0",
-      "digest": "3276bda085d2950577192abf04b399778e5e24752af5c9aa559d7770404a3e25"
+      "digest": "cdf21581b2c2a5ba59d4d749b67e6cc310a2293e16f8c0afda04a14478d54974"
     },
     {
       "id": "sm-ed-w4-03",
       "version": "1.0.0",
-      "digest": "57d120f756d76ca1547d573b7aed6d7e843c7a8a69c2dbe29db3c477c2764331"
+      "digest": "4ad013e1b09c7038269e3725c4eb6c00b992469604eb995cb9183fa940e5d8c3"
     },
     {
       "id": "sm-ed-w4-04",
       "version": "1.0.0",
-      "digest": "2dcac0c6af8851bc2bafe1d512802e2c3192b4d81184d4cba2ef85da77bb30cd"
+      "digest": "55c1397cc4b3e4c7e336b908b9d4f443909aed8bc97941773be4d991fa478c0f"
     },
     {
       "id": "sm-ed-w4-05",
       "version": "1.0.0",
-      "digest": "405156dd75cb88b4da1dfd89684f0de88b132c15616e09571fb7c085419c7b9a"
+      "digest": "7b42ad5216c30712c0e80557b9174ce339d7c893bc6cd5083cd294f8f14fb898"
     },
     {
       "id": "sm-fan-02",
       "version": "1.0.0",
-      "digest": "520c9d02266e410b5416ff3fab973a698ab3b0faa43f70f9203cd0cd7ce438e1"
+      "digest": "7b9e44f6b1421e41af84ba46ec49dee1b7a01ba0357af38d0f913ddd37a35ef1"
     },
     {
       "id": "sm-fan-03",
       "version": "1.0.0",
-      "digest": "028b2642e66a509dec7ff8b63c4e7086dbea2dedb094c5df36e41990fedf0704"
+      "digest": "db0c39fdce0ce13913b758e1b7f0d57466d4e9204043f8a4d5e758e50aa8333f"
     },
     {
       "id": "sm-fan-04",
       "version": "1.0.0",
-      "digest": "5cf6f6c23e3961f9582ec0ee5b0a8ed8eb478dbb7747343bcbc5c9b24b49a872"
+      "digest": "a31e80693265fdea4df74e67cdad2a5f25e234c6e9b5d1a00a65ec86cda90150"
     },
     {
       "id": "sm-fan-05",
       "version": "1.0.0",
-      "digest": "b5f03154cec0b1a36a48a9c7d889706f70f82776a76470379421600dde2a0227"
+      "digest": "29703c4f7cae133ae7b2aec353546ec5b3d65ce06a47b7c68b7699b8d147c7f3"
     },
     {
       "id": "sm-fan-06",
       "version": "1.0.0",
-      "digest": "cd4add91573fc192f436c46c2245baf15636958750f5979aad1f6a308b51302e"
+      "digest": "e887d564dee7dac923a9540824d9d5cded86debace2b85000408c3b812d4c223"
     },
     {
       "id": "sm-fan-07",
       "version": "1.0.0",
-      "digest": "7660dd1edb3d544e578a9dfd30a9bdfa288f026962e99cdbfb9060836c03b427"
+      "digest": "3b9e7bd65f6aec6502b95e7fad445f0ed89569a0cb800f235afaef04c9b00e5c"
     },
     {
       "id": "sm-fan-08",
       "version": "1.0.0",
-      "digest": "7680aa768a600849e5def00ce654d42d359200e01fbddc7192322f03aaeb73a2"
+      "digest": "b7f23ccb1fabf34de8ab98e71fa709884bc8acedc706e3dfa68f709d5e4abc35"
     },
     {
       "id": "sm-fan-09",
       "version": "1.0.0",
-      "digest": "0743ca57e81e0277142717ab6500446bf8deb7a6970490ddb907052f9f661e5c"
+      "digest": "b5f87a493672b6ae8047e8fd72ef63e1c7500b04692266bd5ffff4a49851841d"
     },
     {
       "id": "sm-fan-10",
       "version": "1.0.0",
-      "digest": "318165c2e77f9feecee103eff08f3a8928c3291b21400f1c49385a28e44ecf49"
+      "digest": "b51cafb9bf2a650d74300d37626c84e0773226fad9b451e9107177b1c310607a"
     },
     {
       "id": "sm-fan-11",
       "version": "1.0.0",
-      "digest": "e006620d875dc43e92b194a2a39d5b6dcf0d685b449aa71b07b2f71ae3854c9f"
+      "digest": "afa918a5124a2fbf02e9f942c81c6cf443a491756f6807d181a594dd04624056"
     },
     {
       "id": "sm-fan-arc",
       "version": "1.0.0",
-      "digest": "caeaf66e066db80469bd3470112206bd282e86b2dd909d458763497f8dabfa58"
+      "digest": "e02a57d0462b6b06217a728d0f9391095f2a427f8531d8e8c429ab81a1981b95"
     },
     {
       "id": "sm-fan-w3-01",
       "version": "1.0.0",
-      "digest": "43129c9a36c2c81aea692d4ee9ae8b7916cf9c2d045a59d2c17d1ce9ca557ce8"
+      "digest": "247e5d64b8f8f1495999ed18c96ef069d4161d354fdc32f3c952b63a6f461ecb"
     },
     {
       "id": "sm-fan-w3-02",
       "version": "1.0.0",
-      "digest": "c1da9ce32fe090fc7950f1770414ee95ec207abb6c4809811271bb6ec3e4fd9c"
+      "digest": "ecf53969df58d4fbdfc6d336cde48cc079dee7515b425b5a6705024435c652a0"
     },
     {
       "id": "sm-fan-w3-03",
       "version": "1.0.0",
-      "digest": "aeeabb2f379fbca7d26ff747b932d41913131eb01733f33e720383d5fd69ed89"
+      "digest": "b45c9deef2c40b680163615b5a2f6c60694d5ce930b2390e10c4c50f613cd71c"
     },
     {
       "id": "sm-fan-w3-04",
       "version": "1.0.0",
-      "digest": "7eba25c702ea734a2019c0ec96f3f5b8f40e9d2c34899d150501f9de1db3c892"
+      "digest": "c72e40fb9aa63f3154a05d0cc30d77e8e16557c05dc2ea09b9669867718fe8f0"
     },
     {
       "id": "sm-fan-w3-05",
       "version": "1.0.0",
-      "digest": "e5904bb0d8ba2a0bebf064b976d870f31885c3c758311328a6487c5dc4e071f6"
+      "digest": "b37aaae68337181869c2e2202e660ba5ccb65d2d890e6e72a50bc388ea9c57b6"
     },
     {
       "id": "sm-fan-w4-01",
       "version": "1.0.0",
-      "digest": "62ad1a608ca5bfd58628ccf8447706451ecbfed3c84c9a69944b539bbcef5f1f"
+      "digest": "e41c789e2543b4e3e0c7329e92972aab6a2c374fd2207a0dc6768f6d74c4d800"
     },
     {
       "id": "sm-fan-w4-02",
       "version": "1.0.0",
-      "digest": "d9f268e06952ffcf57873681ccdf40c72e9b9597f9f4f5deab1fe7e8ceefac2a"
+      "digest": "9fc29cb456b4d4b25be3f78bf554d34ba1376352c63a73de66c68988f63d5b67"
     },
     {
       "id": "sm-fan-w4-03",
       "version": "1.0.0",
-      "digest": "96dd9510dc3d162b4f13ad953bc4cf049456e4d0b1bc0fa0da5068ba3bd96a3d"
+      "digest": "9dfc331f3bc318929c744f28816f996b00f930308335cc3beba3dc52f2d7b2dd"
     },
     {
       "id": "sm-fan-w4-04",
       "version": "1.0.0",
-      "digest": "4b06d33df5b80cf3c4e29f0f352df675d36ce11900111bd0ebcd68aaa92eb571"
+      "digest": "ed74961da3e47b1aa5d61c9ce19a25a2974e9ea574bdc75b14e3f53269f12261"
     },
     {
       "id": "sm-fan-w4-05",
       "version": "1.0.0",
-      "digest": "b987ab2398bd464e3e408ae84c23a6cbd202c8f0a69166444bf8a64534fd0f7f"
+      "digest": "13105db941e3aaa563a3f42294bff51101c5f409b04e0f0f34dd5a83e747a16c"
     },
     {
       "id": "sm-fb-02",
       "version": "1.0.0",
-      "digest": "f584d5d9638f77b6e59fc5d9e554c4b3553cab76dc0b33e01d11689f66b59511"
+      "digest": "fb70c389cd7fb91c068243c34d00419c3d16edf8c84d0bd6015315bdc4ee5c50"
     },
     {
       "id": "sm-fb-03",
       "version": "1.0.0",
-      "digest": "6108ce7074ce10dee95eb9e4dfa0e23645581061467cfd91926b3524af2c5bf1"
+      "digest": "daaaef7f6472f2fcd61c50b072822f12afe493acffea84a52cd288ab1e6a9583"
     },
     {
       "id": "sm-fb-04",
       "version": "1.0.0",
-      "digest": "47a8e1595223e6657eafe8cc6a8075991ef79e7e9cb596486d1ae58be5edee2d"
+      "digest": "5d06d05c84e9a34f6f5da9eff0e36ad1b0d44856c28cd4bd599c0054ba1bf610"
     },
     {
       "id": "sm-fb-05",
       "version": "1.0.0",
-      "digest": "726ccfeff20411f9799e66409b633f46bc78ad5bee064b9fc01067733849f000"
+      "digest": "6927ff0416802b934d22698b48150c63ae2a48df61065e56566366625c918137"
     },
     {
       "id": "sm-fb-horizon-band",
       "version": "1.0.0",
-      "digest": "bfe3b752dbb2982ebd6b859dc50e71543d23874a272d0871f31dae7da932d84d"
+      "digest": "6f4f92473607fb1d35a954d0aa3dca943d3917b3916c22723f836faf7d8a4d9e"
     },
     {
       "id": "sm-fb-paper-feather",
       "version": "1.0.0",
-      "digest": "6e9f9ee1238306002c75562b645e6444b0bf3aca4045f1da393a7957fa400c6b"
+      "digest": "d1e8b02ec71f6298576def5f8f6f7ece72c69525d6ea30d284dd0207aab2adb5"
     },
     {
       "id": "sm-fb-w3-01",
       "version": "1.0.0",
-      "digest": "33818efad4ba7a1f6af32b82cc69397806e84b1cc92484a622765ee2f17fbb2b"
+      "digest": "86ca15836856d84c705da763d0a67ee9eedb699631e58ac7a82371dadd023f2c"
     },
     {
       "id": "sm-fb-w3-02",
       "version": "1.0.0",
-      "digest": "0ff57d00397ffd0dde89ea4873570233cf9bf822e9f57c5972b22a41f676be90"
+      "digest": "781c96bae8951a579f41e4d6109065d94c44d2050796a0980afce4c83f10cdf5"
     },
     {
       "id": "sm-fb-w3-03",
       "version": "1.0.0",
-      "digest": "2ebb0e9937800070b27142da51404bbe49cbbdd7d66dcea4bfa745017384c011"
+      "digest": "8da4328e22749b540db8bd04f17f46f2ce685a777f75dcdd623b7a2e2a0808cf"
     },
     {
       "id": "sm-fb-w3-04",
       "version": "1.0.0",
-      "digest": "b3ed1b1467e76ccd9bb088bf723ffed23dbb421fd9f8aec19046212dd0c9ac1e"
+      "digest": "958281254638abad94ad60c477acab488f4184bc1676f85368054b36804f3051"
     },
     {
       "id": "sm-fb-w3-05",
       "version": "1.0.0",
-      "digest": "c5213538d425cb0be8afddbd4ae01efc331a3b36b8e6bb0bb75f15f678079160"
+      "digest": "e901d48bfe5e2340f1377040c7e9a3e75601a5c078927b8bae96cf8b9b649838"
     },
     {
       "id": "sm-fb-w4-01",
       "version": "1.0.0",
-      "digest": "0b0d6242934f92aaccd3a08ab98ec5088b55fa1617efca99bb04d22811594da4"
+      "digest": "01df6f9b5119d52acf520d11c37763d970d3b9b4993c7850e3e436a5a0937a86"
     },
     {
       "id": "sm-fb-w4-02",
       "version": "1.0.0",
-      "digest": "2445d768bd50afa2addb3fa11766b64ed5551d9f6e5dd4a90be9c33dae04ab80"
+      "digest": "fc9089cbd79eee6b8d174c0796c166571599599f13af1f4a595fc8c30218d1e1"
     },
     {
       "id": "sm-fb-w4-04",
       "version": "1.0.0",
-      "digest": "aba830557c5b343ecf73140727f90e43f7755138391643107af8845abecfa77e"
+      "digest": "e100acf7d57f729eb1e58d6a48cf3fc4cd94d36f1b9bf9c9e3cd058916ba36a8"
     },
     {
       "id": "sm-fb-w4-05",
       "version": "1.0.0",
-      "digest": "f5ea5a22c63d4498f9332ebf90da07018f6403bbbd47f5c51b77460b239f506c"
+      "digest": "c65b9746cfc90b0ea189ddbb431447a2c345268dbb5cdca26e2f350a410d1113"
     },
     {
       "id": "sm-flat-21",
       "version": "1.0.0",
-      "digest": "5b21d6e206f22c5e005fbcbf17b5ef465fbec03910eb7a5c88318127170807fc"
+      "digest": "d3d41d154cb68cb120dc91a3270012cbbb33498b9eeb3358cb7103424c86ad27"
     },
     {
       "id": "sm-flat-24",
       "version": "1.0.0",
-      "digest": "0d1ac80f3af0876e489062e614282a92002473f5b2fb3e7bdccfe55ea84a7cbe"
+      "digest": "3d496a09f39fc394d3c5e29809c48955ead9aded5fa806673eb33673bf5eb1be"
     },
     {
       "id": "sm-flat-26",
       "version": "1.0.0",
-      "digest": "b0504557ac54398cb5b5ad5ccbdf11a0009a6bc3debd685c5b3a4ddce5604576"
+      "digest": "d4e64a66ab891de908d7e1b759c36e6fdd54753c3de2f3575c70e36917ecfd63"
     },
     {
       "id": "sm-flat-28",
       "version": "1.0.0",
-      "digest": "593f70aa1fb5dfdd7b630a6584d4742e7e27504850195d4566284d6521c6c46b"
+      "digest": "d3c7f031cc4830f995a3b166251ab520287396a13d87f8e260ea9a0cef6a7ebc"
     },
     {
       "id": "sm-flat-29",
       "version": "1.0.0",
-      "digest": "35feea472a253e85efcb393ce23c88316b34ee46563c6084a370757c8a464ad9"
+      "digest": "892c0cb0625b0a548bb53a1dc41b340d175edd598f475a7771959ebf99281172"
     },
     {
       "id": "sm-flat-30",
       "version": "1.0.0",
-      "digest": "6b3d3d66f4df593266803783f662980c1b9bdf2a706a5a74fc2788f23e8786af"
+      "digest": "f32fd0f7c1354c47f1fd18a627e3d3eaa5fe7ca4a01892f784ccfadeee6ed5b1"
     },
     {
       "id": "sm-flat-32",
       "version": "1.0.0",
-      "digest": "8902d54443f9cbb43090f8e69762dce5c1f2a9a368e49efbcc0ca9b43c0aed5d"
+      "digest": "db1fcef5bf54170945404158fc851ad39785241a80fa57c6eccf30b62dc922b0"
     },
     {
       "id": "sm-flat-33",
       "version": "1.0.0",
-      "digest": "6b31144be97d4469cd943fb4bad663f96cee7be78931490925cecab9cc22b061"
+      "digest": "1d3d148e403c54125a16c60d9f21267c691e6bdfc919b64a1fbc4470c7bcca06"
     },
     {
       "id": "sm-flat-34",
       "version": "1.0.0",
-      "digest": "c4ab9ee077ae9d23881925f0e3864d3169b8ff1062cb0b6ec5eb97b19aa48dbf"
+      "digest": "809c9240cc1164f3ba74cb42f9d45b6d39cc7f13d01bfa411d8fb7d6c237e42b"
     },
     {
       "id": "sm-int-04",
       "version": "1.0.0",
-      "digest": "bf7d097b6e38ea8ee1bf52933741a3e483a04c39d6c0bdf398ebf72782c7bab1"
+      "digest": "b01df1224fd71e899c6b962cf08ee2e3d2ec099faa705540b47f0388bc3fe1d0"
     },
     {
       "id": "sm-int-05",
       "version": "1.0.0",
-      "digest": "b94ad25a3bef568cc4034c9dd1c9c57ec023c03a9eec2dcde60b21b8625d4d1a"
+      "digest": "756c22e02795acde0724a261d6c3be1e41cf476750762f2015705804d0e142ce"
     },
     {
       "id": "sm-int-w3-01",
       "version": "1.0.0",
-      "digest": "39491d0982401440f924e7f390a1834c81130ef3badcd38aab7d158acfe45d5f"
+      "digest": "79272e9408da54cb6912ef6cdb9d7f728adc22b33f38f132146036e393097ece"
     },
     {
       "id": "sm-int-w3-02",
       "version": "1.0.0",
-      "digest": "5eaf3c78172a681a22ceaf3f5d7cfc34e2307789e92d25635531e750ee341e90"
+      "digest": "fabc1b5d2ca1e81195f6458339d0d96fcf662263e0aa7ffe3fa6ffad039fe41d"
     },
     {
       "id": "sm-int-w3-03",
       "version": "1.0.0",
-      "digest": "1ae2ad51a148a0fe988d9592813b51c06cc39a33e5b114b412901babb954fbc2"
+      "digest": "bacbae828cb03030f0e1fd32caa4d71aa81766b3ffad594c5c31e4676fe32953"
     },
     {
       "id": "sm-int-w3-04",
       "version": "1.0.0",
-      "digest": "7a87657e1cd0baf112d9b167cfd9e51fe3395ad512055270217c708cc6ab5d37"
+      "digest": "c4ed72988d3e192ac1059734eefca65bcc4fd0a7d194b8dfa76db13ec509005b"
     },
     {
       "id": "sm-int-w3-05",
       "version": "1.0.0",
-      "digest": "7c00120c6c272987b060f817408f663d339639541de712f7b5496b86f9b21476"
+      "digest": "6eb01791c7bd72262e36e4c44b640d756afd379528d05929f08b0f5457b23ca6"
     },
     {
       "id": "sm-int-w4-01",
       "version": "1.0.0",
-      "digest": "a616f4ccb37b1140b8fe255328d4d00e37e476198b86669b078a50af17d88808"
+      "digest": "aeeadd9bd310db4de287732c9430dc47eb7253ed1ca9a6e398860039a59d48d1"
     },
     {
       "id": "sm-int-w4-02",
       "version": "1.0.0",
-      "digest": "df4fa22afbb3b3bf4b0e6e5a7d855f85283aa7cce74067294feefdbdf69093d0"
+      "digest": "ca54e2aecfd6fdcae7c5e850360321a305dc272f4f0a55a894e73edaeef5741c"
     },
     {
       "id": "sm-int-w4-03",
       "version": "1.0.0",
-      "digest": "508f1ab72521b1bfb9d9d66d6d1ecc7b870fbf7c5dbcda9dd05200e16dee1630"
+      "digest": "7c68b0fff26ae9813604734e1a6c90e02f729e4fa7f0ae24b845fd3cbfd85b9d"
     },
     {
       "id": "sm-int-w4-04",
       "version": "1.0.0",
-      "digest": "8e71c57df791291d3596f2681a52a1109b118f63ef2ea51de037ae808181700c"
+      "digest": "c168d9c45b3f295b2b854eba386ee0c4b0366021312d5dc976dab787c0f8f700"
     },
     {
       "id": "sm-int-w4-05",
       "version": "1.0.0",
-      "digest": "d47ee635f75a831d17ff35291c55ca72aba2bf19e6c760ce0726d11a20eced51"
+      "digest": "d2b42ccdb1c520a4811aed52c853a08506efb494e22d82b146fe99f83a4b7e75"
     },
     {
       "id": "sm-mat-01",
       "version": "1.0.0",
-      "digest": "760f342ea732db1bab5d4e9fa3f4cc5fab6b949625155989ccd26351b5bf05f7"
+      "digest": "995e5038807cb97cd5bb40fde34facebcdf3c57cbba14b6ec5dbfe435fb14714"
     },
     {
       "id": "sm-mat-02",
       "version": "1.0.0",
-      "digest": "324a2e1fd0c94d94c7da12e37621a5dafa0249b9a717fd413bb146d11186c1d1"
+      "digest": "8415393b4a0384dc6a13f3f36b250494fe6d799ad8da2b83115c0df9ec8c766d"
     },
     {
       "id": "sm-mat-03",
       "version": "1.0.0",
-      "digest": "2e5e42d25bfdec6bede3169738a5fa2aee48f39c9f7aafade1ee176558be17f2"
+      "digest": "d2a86acbb43b7a51345ebfead294e9e0ee8fb1dc6ecc1570bad564b763b1702d"
     },
     {
       "id": "sm-mat-04",
       "version": "1.0.0",
-      "digest": "b228111d4ee4c994d0be35ffa9f22ba82e9e36f7c6f5bf016c970747e0ef3964"
+      "digest": "3a69d768bed75423d3a2d597d7bdecc068c9e1dbdeff6261685f53866670f8b8"
     },
     {
       "id": "sm-mat-05",
       "version": "1.0.0",
-      "digest": "78a56904a17314ad17c87d6593f4df6daee96502ae2349af12e92b0e04f2357e"
+      "digest": "6b07d3897a00a837c573253e26bb0997c3698069ce4d9c667b62d1ce2ec55422"
     },
     {
       "id": "sm-open-cinema",
       "version": "1.0.0",
-      "digest": "7a738c9e6694d0b506d98668bd115ddc3bb2a7200b4e1a889d5356ffcd8dff7d"
+      "digest": "11107bc56ed169ad15c96d129cbb831442609d79a7d8098d0733938d70bbcc1d"
     },
     {
       "id": "sm-open-diptych",
       "version": "1.0.0",
-      "digest": "74cab27af1d0ab25ed6efdb2455b5a7ac7edc5445042a2f618b29ffabe77444a"
+      "digest": "2e290aafeaf0a4251f16714b2d8a504cda15c8a0da4b3bd9669929745fc681a8"
     },
     {
       "id": "sm-open-index",
       "version": "1.0.0",
-      "digest": "a4071816671ed8e7fd7d9e5b6e3b9253401f2c55b174150283edfc142941e8cf"
+      "digest": "cdfa93de1a309feb8b311148e7f290ea9c8a6badfbff9c47016db75c18210a84"
     },
     {
       "id": "sm-open-screening",
       "version": "1.0.0",
-      "digest": "5da096923a99b96289c5ecef5a6dc4d6730a1f5c7feb3d726c2c0adbac0b382a"
+      "digest": "8c8ebf777060ce43dbc94373cfdb86d5596756ed56f3e96f43a5563410021960"
     },
     {
       "id": "sm-open-stage",
       "version": "1.0.0",
-      "digest": "c03a7420824f3e6e1e9647cbab88df3dfa8fd7b3511bec35c8d208f54cdef865"
+      "digest": "608bb9867dad01927c91941015310335cad6da4631edff49e76876e368b17e36"
     },
     {
       "id": "sm-open-triptych",
       "version": "1.0.0",
-      "digest": "519edae88981f68dc3786c13945dd8be93f264fe476baca39e0008b640e10292"
+      "digest": "057795160ef485117df9d8f3fbb8bd1fe9001ae488a6f3bd1c5d4cdfa0925653"
     },
     {
       "id": "sm-open-w3-01",
       "version": "1.0.0",
-      "digest": "c0ac646d2f3c64df1d4bbf675795ecb3160fe0a2d8389ee7753e5a646d0c5420"
+      "digest": "751144a7cc67c736b3c710c6daa3e689a0f3f2d1dbd1298f045f08113abe486a"
     },
     {
       "id": "sm-open-w3-02",
       "version": "1.0.0",
-      "digest": "364d11bdba54dab5ee7b789e3b0095a1b7c2e850bd1f4b35555a5045e22c356d"
+      "digest": "a49960b0958ff02ad2d9726ba82e457cf9efab762e8835afee0c0af944e6fceb"
     },
     {
       "id": "sm-open-w3-03",
       "version": "1.0.0",
-      "digest": "acaa2e222a842885b243dde968f4dbefad5a3d3095ae2ccfa286db07a1349499"
+      "digest": "caf4fabb5dd2a8e06e3f53f1df112dc4f4c13fae49ce3a255a7bd5616fbb0059"
     },
     {
       "id": "sm-open-w3-04",
       "version": "1.0.0",
-      "digest": "1a0b2f4dc7b2d712bb528d8ed496bc2b6a16a010bcead00f306c325719494f3f"
+      "digest": "90ff74c813d440523c6cee0b192e6c2da0104164be62942a04af602e0aa12079"
     },
     {
       "id": "sm-open-w3-05",
       "version": "1.0.0",
-      "digest": "571b80c106ce13c9881cea0fe6a21f641bd7133e71f34f2cd16d54f74a5b8892"
+      "digest": "2d4437b6a7c918f1cd62ce89c518586a4c025dfbc19f2d31a7aa74390bedc863"
     },
     {
       "id": "sm-open-w4-01",
       "version": "1.0.0",
-      "digest": "9da8f8d6bb1f82ef0df70e10e2c1b3c5592035f4df23b45c39539a0e6a12dc0f"
+      "digest": "21af7e69f0d0b088972f6765b136cc288f90a64d96922ef6120c1ccb906b2662"
     },
     {
       "id": "sm-open-w4-02",
       "version": "1.0.0",
-      "digest": "157bff9862e655c7e0122c619da8649ba7d6dec3b944020316ea4c2f43994bce"
+      "digest": "722801948f36e2752f999694f765146da249064e4656f23ab5eec7d2871d013e"
     },
     {
       "id": "sm-open-w4-03",
       "version": "1.0.0",
-      "digest": "299437405a185f9f989055e48a91f23befd153b6331d7e80e671fc06c84dea82"
+      "digest": "6274d57e23414481337cc588c1b528f27bc55ebbd2187d6646f118c77c2f79d7"
     },
     {
       "id": "sm-open-w4-04",
       "version": "1.0.0",
-      "digest": "ac3979e270cc3b8a00b0adce3df0d45b572348b3b22d769ce5f53f61bf0eadda"
+      "digest": "8b192bf27fb94a5894fd4d502456c6582db36972cddc611670a2f609642d795a"
     },
     {
       "id": "sm-open-w4-05",
       "version": "1.0.0",
-      "digest": "9a5bc8c6ab892559b2f51401bc31dcc319ce37dfd0c03629f040a969c4b82753"
+      "digest": "f6fbfd7de4472a101cb56c52fd8879145264c33cb6b5a5aaa97acfa93ef607d6"
     },
     {
       "id": "sm-pure-02",
       "version": "1.0.0",
-      "digest": "2736f7189eff07c8b004c0d5afdb9793ae1a6407dc27084f5e964efaefbb79b6"
+      "digest": "4520f2655f73b1493a6276af00177f0f33afb8dd9a283b8c95f72ea8c9f08d25"
     },
     {
       "id": "sm-pure-08",
       "version": "1.0.0",
-      "digest": "d80e2a024c84eccbf1044fee8380875d508dd37114aae59e625cfc7b62991be3"
+      "digest": "149f8a2180081315173a8579be975bb477622c409fc9cd5a5f5f090f63f538ca"
     },
     {
       "id": "sm-pure-09",
       "version": "1.0.0",
-      "digest": "42f9aacc38d75ede19f1be9b5f5aa96ec9950413473677c97a26b76b015ab909"
+      "digest": "91429ed428d3be270385c37c06c0e872db5da19099d13aa2ae3ddad737c43339"
     },
     {
       "id": "sm-pure-10",
       "version": "1.0.0",
-      "digest": "5d1bc82c510dd034374bf50380d39b00139cd75d5164f46d286e84eaa07f34bc"
+      "digest": "4883722d127ed82670908cb2ae22064ee38abec6321ac84827d0e8383f4d34d5"
     },
     {
       "id": "sm-pure-11",
       "version": "1.0.0",
-      "digest": "1414600f7512a397f0c9c081333f7433868028068a8a212490b00f8c29484d63"
+      "digest": "3bbd26f2fa5471c08d795dd9348ee762003fe7bf433b4e0172f87b13907179e6"
     },
     {
       "id": "sm-pure-12",
       "version": "1.0.0",
-      "digest": "6aea39c123ea29aa0b481d57279c5ba5f8d0109df003fdd346efedcfb2900289"
+      "digest": "2d42be15b1f5a6724029012c3cac52200e7a1f18f73f7a4daeef373b5bf95dce"
     },
     {
       "id": "sm-pure-13",
       "version": "1.0.0",
-      "digest": "f166f56560a438dff2c489fc6b63307f264ee8ba585d7df725944e4b8310c421"
+      "digest": "dbd54ffa55f0bea513c2629b8b11d0d8747962c79c4e70acdc2d6bc35f3e03b0"
     },
     {
       "id": "sm-pure-14",
       "version": "1.0.0",
-      "digest": "f6f0ede8e829cdd8728099d8c75e7d25dda6b8010cb3c41394f281327a5bac36"
+      "digest": "6f867689f5a8339f572227fd29be277065e07c27e87cd57ee4e15ba92db9b4c8"
     },
     {
       "id": "sm-pure-15",
       "version": "1.0.0",
-      "digest": "52437994ba3e6c9b0ac7c073826b8d5cdd8363c84477cb93ddc9d3580e445c24"
+      "digest": "2412729b2c62fae6824869bd5683fe0b056534ead007212ed4f09f03e82e7b9d"
     },
     {
       "id": "sm-pure-contact-matrix",
       "version": "1.0.0",
-      "digest": "22d9454545a1ffac7925ec7d5f2361568cb3a85915d56f2b9b09836bb5958f7d"
+      "digest": "906dd0315255ab7b4d619f9f25fab6f46bbbcfc6d796ae2cd3cc8c8c0101d9b8"
     },
     {
       "id": "sm-pure-cross-quartet",
       "version": "1.0.0",
-      "digest": "a6e38530da32ec759afb07a5986277594752b5262d2a8458689de2b5fd8706d8"
+      "digest": "1e24080811a3c842e77a53319a2bca4f4d838c0dbb64a1db6cd8850e51ec1146"
     },
     {
       "id": "sm-pure-horizon-strip",
       "version": "1.0.0",
-      "digest": "c72d0b4d3fd9d1b52d9e79d73012f64dca43885676678f4a5ebabc67cc86461c"
+      "digest": "178d3d9c4e3e1ba93fe1facfcdec458760671803d08a39a951b846fc5d65bb07"
     },
     {
       "id": "sm-pure-monolith-echo",
       "version": "1.0.0",
-      "digest": "1cdc6525c7d3205dece6575e82fa14043e7c168e81728e4b10d0663b11cf6167"
+      "digest": "e04cd34e1f870adeafc73c620396928da460a0e629279fc97e0d78298e4aefa0"
     },
     {
       "id": "sm-pure-portrait-cadence",
       "version": "1.0.0",
-      "digest": "3455f6552041abd01b78df76734129320cd6836284d76c2c68e478a2ed57a75b"
+      "digest": "33c271d95f555eb49ee22064d47a1de4d4fd0c48150bb2bce010897b1473260f"
     },
     {
       "id": "sm-pure-triptych",
       "version": "1.0.0",
-      "digest": "edc6985c92051cbd01acda5a1920aa0a50b79efab430950fdc0830480caab9e5"
+      "digest": "5f59ba3192be831e5c2b87ae9b1f94d117791110045291d2b4d63e0bbd9f25e6"
     },
     {
       "id": "sm-scr-02",
       "version": "1.0.0",
-      "digest": "6ba51c30f11eadb0da485113b1c07494d5036e5a01a1cdd397fe01aaf0a58dc5"
+      "digest": "6ada86eb735eeaa890fac1253ea713d9d2cedd70d61e008adea46ff926ca70a2"
     },
     {
       "id": "sm-scr-03",
       "version": "1.0.0",
-      "digest": "e32b38b29f51e3bf9e79016ce9728fadd17a1cb18bf7596389e44468364e7d2f"
+      "digest": "cadef734cc9dec8d79d46faec9022d63955668822543d0a62457bb9207062322"
     },
     {
       "id": "sm-scr-04",
       "version": "1.0.0",
-      "digest": "f03ad8c09fa88ece0bb03a572cae31edc6a91ecec2b3bea44b05c98fc9712cc1"
+      "digest": "33f77c93bcd3830f958f523cbf40cb273d395db5876b29af4aa1920f78112fe3"
     },
     {
       "id": "sm-scr-05",
       "version": "1.0.0",
-      "digest": "63461d0b5dacf21de55a16930b28f17888a0a4368add0e8bb4f3aff1b2de55a0"
+      "digest": "b46e5887f2e8c7a0b5db3508c0915f4ac1e93b7a4b946a4e5d02841731cf9382"
     },
     {
       "id": "sm-scr-w3-01",
       "version": "1.0.0",
-      "digest": "f8cf056c6196ac593b826a96f80a234f1bf23c2a9926e7bf99c360c170285820"
+      "digest": "81147934a4fa04f75a8c15f979bd8b0dee8197f3dd865df5cba9549f1cc050c0"
     },
     {
       "id": "sm-scr-w3-02",
       "version": "1.0.0",
-      "digest": "67284d5a3af0a28cfd7a924e18b80c71325aae504e7af36021a88dbe04f78917"
+      "digest": "af0044d705708dfaba9179afea72efab34b78cab5808e82d3c7b7003e127b82e"
     },
     {
       "id": "sm-scr-w3-03",
       "version": "1.0.0",
-      "digest": "8b936f22b8ce7ae67eafa5d7e1fff9bc8415b25e8cf5bf10cf8dfaa25ed5f6e3"
+      "digest": "4daeb10ea7fba18f52e699623b9d94f61fcb90022ed65511190d0028026eb0ce"
     },
     {
       "id": "sm-scr-w3-04",
       "version": "1.0.0",
-      "digest": "8aebff1eb52c0aaa5cfdd57d862bbf0f160ca5dc3aefef0876367dbf5371c9bf"
+      "digest": "0121869928f633a820524abcdb6551caba54743f4f68955a0b0d63477acef9f2"
     },
     {
       "id": "sm-scr-w3-05",
       "version": "1.0.0",
-      "digest": "c71ab3ed5f58d0cb193f21a286ab52fc318c7750f5103cd3668e4c12a5220bee"
+      "digest": "fae9c11f5870aaaeb92895133777b76451a98acb528385aa51b572b2c3451501"
     },
     {
       "id": "sm-scr-w4-01",
       "version": "1.0.0",
-      "digest": "30a8f63694875e3eb9c038713670cf1aca8809352d789b37251c81135722bebf"
+      "digest": "3580d9c9e39337ee3063a2b18474ce586d7405d239a6c0e2f90957b16728ee45"
     },
     {
       "id": "sm-scr-w4-02",
       "version": "1.0.0",
-      "digest": "2ffcf5a87bceaf7595d7d61f27d61519acdcfb4b96ff2638810a3446f8f4ee3d"
+      "digest": "af7427b4045d67d50e6ea7b5f06d291fc2fe6ac07ab3330c7c5d11977982174d"
     },
     {
       "id": "sm-scr-w4-03",
       "version": "1.0.0",
-      "digest": "e7c0f0a241ea6f89bd7574b49658ee0c59d3d65cc936d20f6f362afb9a056378"
+      "digest": "5faf57b0381270c2325084325f2474c6addb4b4744c1ee09f906533d326c032b"
     },
     {
       "id": "sm-scr-w4-04",
       "version": "1.0.0",
-      "digest": "95cc0f6cd19212ecd89d61c3570cf9cfb767c0abfc77ce7a8a8a87f274f3b7ff"
+      "digest": "bd5fd616760cfa3aa0aff2049a215ae62b4cc6e60b3eaeccb0a44e1eec9a3e84"
     },
     {
       "id": "sm-scr-w4-05",
       "version": "1.0.0",
-      "digest": "efef25be500179609c581cca8fe5ef03099406c6ffb26067e5636164778e0c85"
+      "digest": "cc2314941e843926e68c660163d3e5f300284659429f85f7bdcd445b45f73457"
     },
     {
       "id": "sm-sp-02",
       "version": "1.0.0",
-      "digest": "ff9169b1e09428e7bd6e6abaf938255648f12c41442266c295cc78caff041710"
+      "digest": "b8a58defe90dc842d111c5e3cf8ccc26d8b4b5a461d1f1a2f77eb269339122e7"
     },
     {
       "id": "sm-sp-04",
       "version": "1.0.0",
-      "digest": "f036d630d050d5b99695eb21e49bb35a9b2401b5280d732bb437e84da81bfd01"
+      "digest": "fc9dceb4c17ac385807d97fb0a72ecae73ad14d03edb8e4cd57292ef3a65ed03"
     },
     {
       "id": "sm-sp-05",
       "version": "1.0.0",
-      "digest": "826120e8a39d7bc361e4683fb34281116764321009789a7bf7805ad2e7097ca3"
+      "digest": "3ea06236c1638591bfb07060d95628c8fb111404dc938cdda35285440df8552c"
     },
     {
       "id": "sm-sp-asymmetric-dialogue",
       "version": "1.0.0",
-      "digest": "c94a88880ccae001e5905750c4cc522c53e1cd1f81758349858c16c87578305f"
+      "digest": "b6d83f31b415bc42613d44e947c8fabd8eb96e733015234983772f18cd734126"
     },
     {
       "id": "sm-sp-monolith",
       "version": "1.0.0",
-      "digest": "862e77f5d5d885360e28daceabd478ab0df39aef41ac67bdeaba204984a9c451"
+      "digest": "d9fc29cc0a70a44ce3808c4f3526401d9aaa99466e06dffe1570ec1a4a7687b2"
     },
     {
       "id": "sm-sp-w3-01",
       "version": "1.0.0",
-      "digest": "5e33d0423bb5d4e58d6d6d4f536eab978db057dba46f195705fbde06313c87db"
+      "digest": "6d0a1b17c76059a389c0e447a5d9b98b1d54834d2aea6121e18d6175147a3334"
     },
     {
       "id": "sm-sp-w3-02",
       "version": "1.0.0",
-      "digest": "742756b755cf89a42c07aa36d83ecf4f854841e8c9f24cc7e37327f4c0ef06a2"
+      "digest": "d5df20f9439f777fbef2f7ad64c5d979c01550708319798ef0acd1f6056b52ef"
     },
     {
       "id": "sm-sp-w3-03",
       "version": "1.0.0",
-      "digest": "39de86a84412386d6292e7dfe3f6bc1147ab37af6a4792baaa2a91c4282b3d24"
+      "digest": "4ea293168c270512e9aad0b92a0345447e6a7133329ee191b0303b8934aff748"
     },
     {
       "id": "sm-sp-w3-04",
       "version": "1.0.0",
-      "digest": "0cb09fd5853c8d3d4b615b5f3dfe120469002a72b04e523a06cfedf3a5e9ba2e"
+      "digest": "db2ee88eb9a7fdc955163bdd40f7e6e1d5a0cabb20273519e5554a549b6cbbc9"
     },
     {
       "id": "sm-sp-w3-05",
       "version": "1.0.0",
-      "digest": "8e34571d307bdef2b4e28d53030c147377328778d4291cc34e6e42b2553b7c03"
+      "digest": "dcad4db1d9b99a6d658f70e43dfdda75b9efd131a8e4f634f64199b8d2e763b1"
     },
     {
       "id": "sm-sp-w4-01",
       "version": "1.0.0",
-      "digest": "f561fba1a5d1a5cab2dbb622988d90bbc3e5c68858dd4e689daeafd2d63637b1"
+      "digest": "c5310793e5935e4fceee69af71a04ab3364b7f8c3457e73a266c40f54d0f2e1c"
     },
     {
       "id": "sm-sp-w4-02",
       "version": "1.0.0",
-      "digest": "cdc2f3a06eca6708151245fd8375f38e2c1ce1267d5e1b64b310677fb578a73d"
+      "digest": "8ec2b452456e69aab49095de09d602896011f7f42b8dcab0a121accd68f208c6"
     },
     {
       "id": "sm-sp-w4-03",
       "version": "1.0.0",
-      "digest": "92d90d46f4445a9d9879cdd18363b3fd874e9791c0087376da20527defff34e6"
+      "digest": "1f8506bc78d9c08bb3cb015e7c9e6e680f284362c3d01583481162cb936d9bf1"
     },
     {
       "id": "sm-sp-w4-04",
       "version": "1.0.0",
-      "digest": "eb728e906ced49a0d9f48822ed5a59870e0c813c00e9b162ac42ee00039fcdc5"
+      "digest": "9b34d9077401b0debc5fa504fac4e6e150368f23a3ab99db83fe1108751b4655"
     },
     {
       "id": "sm-sp-w4-05",
       "version": "1.0.0",
-      "digest": "89c26d92739becfdaf8aa87caa9b0f294a25bda2188c1c42af8fa50de9586c3d"
+      "digest": "8a62edc3d64bb94a60d14dcb615f970bcdf88c7066e4a04c4ff2c54f67073c86"
     },
     {
       "id": "sm-spa-01",
       "version": "1.0.0",
-      "digest": "1822a651367b686fb2916e9e6d03d99bd31722d9dcf8182fcb2625b9fd8dd2a0"
+      "digest": "5e6fe31a6b779d12874b450edb6ba0aef3cab92a89ec49f6bc8240cdd07928ca"
     },
     {
       "id": "sm-spa-02",
       "version": "1.0.0",
-      "digest": "137dfa40f83d4f4b65624205d2620e7f22bd490fbc8ff807e8b9b666de521d2f"
+      "digest": "08fa81a57f3a870d5e45c2399d816416c707f6e02825a83c5b61c370f56cb7ad"
     },
     {
       "id": "sm-spa-03",
       "version": "1.0.0",
-      "digest": "180ad4788ecca60154a1110418f5c8b69fa95c46ad436de95b1731f4a291d631"
+      "digest": "ea2602d8d639c14a1ffe99efb9fd3328623b0178738b334fc7e97966547064f4"
     },
     {
       "id": "sm-spa-04",
       "version": "1.0.0",
-      "digest": "9e63db77fa65fe5643655cf0c7187ea31789ed678f291462b5e1900bc7996498"
+      "digest": "d9f4124805b58dd10c17ef5251caee465ba1b4556ccda51c2df46ea1eb48a58e"
     },
     {
       "id": "sm-spa-05",
       "version": "1.0.0",
-      "digest": "d20cbb101da6d640cee6f14604b2ae0cf075b26c6f77c021cb2e1d55994ce360"
+      "digest": "77459492e6e5244d5fa5c475c4960cc57a400ad84d6f27fb1798ae987b391a9b"
     },
     {
       "id": "sm-spa-w3-01",
       "version": "1.0.0",
-      "digest": "5fc0654455191845374dcbf0952300bace9d54ff33fdae2e59889a3cf015db21"
+      "digest": "08ca69e50f3a98d63c680171b6948fad12203cdac140db7b13f076edbbdc0c16"
     },
     {
       "id": "sm-spa-w3-02",
       "version": "1.0.0",
-      "digest": "42518c5725770a5c6025fe95d54efcb2e7de1095a79813a838d4d788bfe2c726"
+      "digest": "60a2bcc9c8a1fc2b27b3296ca45265ec91ef089cb90cc57c81ce00b8cb4ea2bc"
     },
     {
       "id": "sm-spa-w3-03",
       "version": "1.0.0",
-      "digest": "26e2cc205ba985c766e4ee5ec242bcc7d329e28ad270f6e1a3b96e053360f20f"
+      "digest": "456c4c4c08868817053797e82852f78a020d00232c8c1641f09ebbbe3b6801c5"
     },
     {
       "id": "sm-spa-w3-04",
       "version": "1.0.0",
-      "digest": "6f5bc0f2b6c3a7dc3e6a913f769947e6aee8fe230ddd9597ca43f638b3274e4d"
+      "digest": "9d3b9ce5430d058cac019ab0103510e7438437d3d812d0d43a7ac4ed83c2dbb1"
     },
     {
       "id": "sm-spa-w3-05",
       "version": "1.0.0",
-      "digest": "b63241f0972c12ae7827ca9b5384e8723f3d598851efb913be9a17f6da0f40dc"
+      "digest": "f2dbe5176454e98bde79a7e6e6b4bd9807e9de3fb00157462208d6d9a33be546"
     },
     {
       "id": "sm-spa-w4-01",
       "version": "1.0.0",
-      "digest": "910de59906a50e8ec788afe0d70e8acb6030bcf5d29358c9dfd588de9d831735"
+      "digest": "ebd83af8b6f0e45126536a69fe48058450646fe27b48f33eef8a7e629ceb5107"
     },
     {
       "id": "sm-spa-w4-02",
       "version": "1.0.0",
-      "digest": "92896d45f3fb72fdae32accc2ce624c398d3525c5c6247b88d4fb0682a21891a"
+      "digest": "0c631123ad352dcad0d4a53c9ac033692c60d01794a641b0e5759e38f5a30269"
     },
     {
       "id": "sm-spa-w4-03",
       "version": "1.0.0",
-      "digest": "265c042ba0b7d6bba9ed1b039a074c159415da8fdc606ca294f736d2d9e0b199"
+      "digest": "ce893d9dcb439db9586355d1a2adc23d6728026542d23507d6a0869d41c5cd75"
     },
     {
       "id": "sm-spa-w4-04",
       "version": "1.0.0",
-      "digest": "9f6b1fb6bd07d396cdc40dd4ba1d3fb0c85e041b30ea76235ee3d7bdc971f9bf"
+      "digest": "dcb998bf048c4da4cd8edd1be9ed11b367fa03cd4e569a4967e1125f38bbd915"
     },
     {
       "id": "sm-spa-w4-05",
       "version": "1.0.0",
-      "digest": "b1cc372843c61fe549324393c7a8ca6abceaa447c6be4c16e8d616da30ed1f06"
+      "digest": "d74290de5e86093042e37c2d8a0e897e195ed79ded2c65eca57a6bdad613235f"
     },
     {
       "id": "sm-tc-w3-01",
       "version": "1.0.0",
-      "digest": "337584baa9fdb7a0134b7be86512641ca39bddf2eeba2c2b50faccfa6a1cf9e2"
+      "digest": "653f92a3daa16fdc0d2a5d0228779af27040417ec82fcf0763d089b7a9db46ce"
     },
     {
       "id": "sm-tc-w3-02",
       "version": "1.0.0",
-      "digest": "3d525c2dc356da5fe32f0f5924cea0893984e2cd1a24b5844ccee5d1b25c2ca2"
+      "digest": "1b5ba0f59b54aa9415c01edd5d99e3d9b7bb46146d6d8489a65346f4d8db4161"
     },
     {
       "id": "sm-tc-w3-03",
       "version": "1.0.0",
-      "digest": "ecd868bf90ceda3d036cebbd2c331bb86a76bae0ce3b66ddd21c98f160c1199a"
+      "digest": "2afc290ad23ed85217d1fd5c226023a4e09d24460ffeed9aaea02f97ffe75746"
     },
     {
       "id": "sm-tc-w3-04",
       "version": "1.0.0",
-      "digest": "54fa3ec943463490b85d7c813ca046e4a6598d20c4b12cc4afb1b93004a54e80"
+      "digest": "a174eca6fadfc2b5512d449751c37b5fb28daa03420cc444f5030c97f8956bf5"
     },
     {
       "id": "sm-tc-w3-05",
       "version": "1.0.0",
-      "digest": "383c4669e7cd6bea1b132458b28f18df6e058f554791dd829186ff712d68d73e"
+      "digest": "bec0ca2329afa6ff55f07b5bcb96472df894df8b2b490158bfbeb9aa07625811"
     },
     {
       "id": "sm-tc-w4-01",
       "version": "1.0.0",
-      "digest": "82d48636b6da19c058f4af4e60aae3e2e34238535b563e0f69dd368de6b81d44"
+      "digest": "94eaaa8d2d27a52d7a360207d00a9c8515323cb23b24719f23dc2755ab6a0b64"
     },
     {
       "id": "sm-tc-w4-02",
       "version": "1.0.0",
-      "digest": "2244ecb6fa67593e244c0a704afdf548b2934e430433644ab9b99eaaca555bbb"
+      "digest": "0ef15e15385b1486cb4613ea3ba67c4fd57aad9285cfbf7e385e4bcdf236df04"
     },
     {
       "id": "sm-tc-w4-03",
       "version": "1.0.0",
-      "digest": "28e391c0b6bc30a793b943541e56b4d6b12cb081bb685390a76c7770ab092932"
+      "digest": "d6f6e94c77edec0eab83d5a0c7a6d0eac06ed771ae34613b6b0cfbccc037a846"
     },
     {
       "id": "sm-tc-w4-04",
       "version": "1.0.0",
-      "digest": "edf13cda9abf74dc61be0ea99c002481d389c954090b01e2356b18aaea4ff683"
+      "digest": "787ece2aa060bc571dba5b0c32bdc69099d4e0003e9849d0f263a5554194496d"
     },
     {
       "id": "sm-tc-w4-05",
       "version": "1.0.0",
-      "digest": "22d6054a9f83e7cb095c03b6e16683d6f26a0c07dbe5cd31595e7445aef165c3"
+      "digest": "4340fd3893e73548363fa94c80063188b17b242171ad5254055306a787eafd96"
     },
     {
       "id": "sm-title-01",
       "version": "1.0.0",
-      "digest": "c91a3807a67bc4735e6602eb5bb034a9dbcc08ff6722ab50d307d2a38d4982cb"
+      "digest": "983823ed3c2c539d26129a34e6785171a17afa58fff11c46513baf31ca8429b9"
     },
     {
       "id": "sm-title-02",
       "version": "1.0.0",
-      "digest": "c7f5b41c5f2fb78b37ec38c6bb80b6c010a2473fef5df4b08484b29363f04f72"
+      "digest": "6cd224c7411309d480ef28a7d26814befc124ba094a33b945b433bf77365651e"
     },
     {
       "id": "sm-title-03",
       "version": "1.0.0",
-      "digest": "6a691071b4ae7be2217aae9781e255fe021cce8ba6d38aaa75ae1d2e7bbbf68d"
+      "digest": "1074fc95e9bd54482d3dff9f71aaf0c454d5979e0bda48e5dae3875f867451cc"
     },
     {
       "id": "sm-title-04",
       "version": "1.0.0",
-      "digest": "a9410bf9424143ec737c0684d596e590ce37c12e086cee0514413570db950d24"
+      "digest": "69b6670b63f2c3bc073e81c28282d655f70b79b462871ef36ba4139f0ed8c572"
     },
     {
       "id": "sm-title-05",
       "version": "1.0.0",
-      "digest": "d89fe4220de42c449b71e6094749c299906bfed75545a4e7cef3ec70aaa3e62c"
+      "digest": "ec9fc5104888da0b7a73b6de1bb34fc59e8c2162994fa2865dab71f4c51f29c6"
     },
     {
       "id": "sm-title-06",
       "version": "1.0.0",
-      "digest": "18e43be68608a6dad8a3e48cdd84751fa29069f1b5e413cf1c7cb967a770eb7e"
+      "digest": "6c011b7f78a4c3a5b456bcab0d99b49dbf890de476dd6325758adb51062d3563"
     },
     {
       "id": "sm-title-07",
       "version": "1.0.0",
-      "digest": "269a04b77527bd1426155c714fc64d1408d0ce0a550b20667115e5f06d926d63"
+      "digest": "bbf7194e18ee524603184c60bb0c16702dfa1e9a4815314aa9263956d3507655"
     },
     {
       "id": "sm-title-08",
       "version": "1.0.0",
-      "digest": "d350327e04cf9705ce8d9b5a9097124ba122ca5b642caf534d064fa7421067bf"
+      "digest": "8e5898de2eab625b4dd3a44c0d148a745bf9561d343396fce89d0d3a13f7f95e"
     },
     {
       "id": "sm-title-09",
       "version": "1.0.0",
-      "digest": "b87c16316fa07c7165cf07274e8535e0602c19d0494fb64bf56a2bb99a37d5aa"
+      "digest": "0f3d1e65cd83ae7ff66a4bad083234b1a23bb9ffbfddb397eb39d87fb3553e65"
     },
     {
       "id": "sm-title-10",
       "version": "1.0.0",
-      "digest": "f76aca076eb98314957a3459385d37c353b7f01ef5ba53c1b08a9119ba71ff27"
+      "digest": "fea27409b61685ae74a0b8ab6e172f951cecd1cc5fafe113a2b5cd965d395206"
     },
     {
       "id": "sm-title-11",
       "version": "1.0.0",
-      "digest": "a7385d0450500476926b52c5495bd542774e6a28690507c4a6a122263254bf41"
+      "digest": "44c1ca5d0677260772b836f7697658394c4f3a3e528486a17e053a3d9ae3aeb6"
     },
     {
       "id": "sm-title-12",
       "version": "1.0.0",
-      "digest": "dcce18b19f77da182cb2a584596846ca61f3484ce5f584d2eb7aa6f871b5e017"
+      "digest": "0d17d663e61caed903de1aaf8c6c212202537583a37eb929ebee34e694a0c0c6"
     },
     {
       "id": "sm-title-13",
       "version": "1.0.0",
-      "digest": "bd8f55e88de411297308fb0b864d69b5d14f0b8bb01cc6886c2d4ec2b49143dd"
+      "digest": "f35200941a9d1465c6f9ea5f6ccaf826a24417ffe41a38985b36701fcdf18d08"
     },
     {
       "id": "sm-title-14",
       "version": "1.0.0",
-      "digest": "98c62db9953006598553d25e22e3e30a54a57813b1e3a1c219d98371acf868d7"
+      "digest": "84f732c8a42a70331ed7eb481388ed9fba7ccd2ef45b32e4f9b0ef3b7a9d793a"
     },
     {
       "id": "sm-title-15",
       "version": "1.0.0",
-      "digest": "da7ccfe8813f3901fc260986bce57ba9dba1a9f86cb173b77e7c96d8680cbc0c"
+      "digest": "ec75c7b7542b6279ef1543cf48fd7a491b860914e04268d698e14f1c38e45fb8"
     },
     {
       "id": "sm-title-16",
       "version": "1.0.0",
-      "digest": "ebe46a3d1341e7c721c9615c8ddbdfcbac8ab2a9d33462e6e4e81acced3bf589"
+      "digest": "16a624b19a9045a3211ea90fcc69ecbe091794a735632da9195a9c092751586b"
     },
     {
       "id": "sm-title-17",
       "version": "1.0.0",
-      "digest": "0a5fa26e205f06a501f2377bb6b94de905a952e2ce7c23ddcb8c14b95664d0ee"
+      "digest": "66f73321ac78fcddedb0aacebe26c66e7bccd8821f105976c2b795f9a8243a80"
     },
     {
       "id": "sm-title-18",
       "version": "1.0.0",
-      "digest": "d328c72329ff7ba0f7bebb53927d580291795df27112eb3c6a9c084e3acd1904"
+      "digest": "a0416f6b4859366a5a931c44413412b38420a2b558083b8b81410f87a0314567"
     },
     {
       "id": "sm-title-19",
       "version": "1.0.0",
-      "digest": "ee1516712b0dd8ff42ebe22f80f80ba461975ed26c5324deb6e961209c329bcb"
+      "digest": "af6b36314ded66659245fb351c9d92d7d6b8be4664bdb4daba8c53574ad2e372"
     },
     {
       "id": "sm-title-20",
       "version": "1.0.0",
-      "digest": "b700cf1463c42bdc7926edf5deb0df19e21778b7b7c4a3a3cdf05fa7f0f47910"
+      "digest": "1f9ecfed66a81886fc41424c32dc052131f7cb0b16c416464b7907ed70d8a8f5"
     },
     {
       "id": "sm-title-21",
       "version": "1.0.0",
-      "digest": "49c56a1ec60dcb6679c1227edb74696ec46aafc89429d853441db45dd4eef279"
+      "digest": "d4bce5d1c9b0074ab83ba03d5306d88d86928c7f525f5240c9f5224f6620f403"
     },
     {
       "id": "sm-tl-03",
       "version": "1.0.0",
-      "digest": "108b5986b2fea7e80c1d2e5312f31a7db17e75643f3a0d96c5bb03841bc62bf5"
+      "digest": "4369dca6c6592690557449eafd2611ee2cad68abb54fd967d6fa5159822f1a6a"
     },
     {
       "id": "sm-tl-04",
       "version": "1.0.0",
-      "digest": "2bed6ebfa5b01d07d7f29a301b79c882323239a823b39a03ae378593f977ae3a"
+      "digest": "dea01d702fa1b765708439331e3f4b5872ca4b76dae8478d76981f34f9d43680"
     },
     {
       "id": "sm-tl-05",
       "version": "1.0.0",
-      "digest": "18edaf8f74b75fea017b1461497ed89c9fb749a1e4a80555febc95abec740fad"
+      "digest": "39905d7281350d02efaeb2818ad0ee2a8b889e1cd4344fd2d8eb7346bc1215c8"
     },
     {
       "id": "sm-tl-chronicle",
       "version": "1.0.0",
-      "digest": "73c8576acff681ecca44afc630764b83fb43c3e295bbd25e42dbcc8af4d07b2d"
+      "digest": "6bb83562745ea8eca20ba3a53c063714b10163c3b1abda619e758464d965e39d"
     },
     {
       "id": "sm-tl-density-matrix",
       "version": "1.0.0",
-      "digest": "454916ce8da619d5c8b87d687b03215fef4cb42e79ba048ebf6d68c175707101"
+      "digest": "dda135b04fe943e936d8cb166d96caac6f761c1cc503b08251ccd82b06dcd290"
     },
     {
       "id": "sm-tl-w3-01",
       "version": "1.0.0",
-      "digest": "4ec1fd265b07d56c40f6f02692e4bab838382ca17bfebcc683ff895ce9af2e3d"
+      "digest": "996fcf9fdcf5a1664f7bcf154dccee838d550e2c27b76a505daf7a26273a3b00"
     },
     {
       "id": "sm-tl-w3-02",
       "version": "1.0.0",
-      "digest": "2a1f6a7182226fac65b6192b0fa205b00644b6cfcc01a6afb1011811b3067810"
+      "digest": "e2e6ab5bcacf9b3eca970e7693140e6ebec7faa8bdf08ea58dfd17efd56c92a4"
     },
     {
       "id": "sm-tl-w3-03",
       "version": "1.0.0",
-      "digest": "b74df65c33ea9760be39df125efa9ce45c573517f403c17396dcecb9b69f5a7d"
+      "digest": "1f44eeef21c4ffc3160741b084336ed3182d696f61bb34c90a1a5ccf7a0a3efc"
     },
     {
       "id": "sm-tl-w3-04",
       "version": "1.0.0",
-      "digest": "cee64ca4a210829159e0553445a30f4bc9aa8eadace164fefe3ad2d76c289472"
+      "digest": "ea58a59c6d25d91547cfdc619147bb750405cc46c7ccc62537786a32f07e1c90"
     },
     {
       "id": "sm-tl-w3-05",
       "version": "1.0.0",
-      "digest": "6effd27481c20859af042d935444fc7a840d23ae3afd48ced040911a2bf90d09"
+      "digest": "332bdc8fe18b2fb21a13b42df1f62e73d6bd1b0b1cfc605ff1bfc5885ab008dc"
     },
     {
       "id": "sm-tl-w4-01",
       "version": "1.0.0",
-      "digest": "999e31e039c5675330a7f425f3e4875c0b666ea6442145fb0ec48c42d7d09ed7"
+      "digest": "c60b101d4cba01e971484ab62e009f3d75c8a40b1a5f199d0a6559c52bc66759"
     },
     {
       "id": "sm-tl-w4-02",
       "version": "1.0.0",
-      "digest": "7edc6d31f040ce597637935205f7147eed54265f9c5cce9ebcd5281628fbc31f"
+      "digest": "530a66e8b3f08765dc385b307a71927311160807471f94d4a0063ff31d18b288"
     },
     {
       "id": "sm-tl-w4-03",
       "version": "1.0.0",
-      "digest": "f272601eba4cfe6f4bb3f7dc653e810d9769826143404325740c3d83896296c1"
+      "digest": "685edf87d7b88d568f650369cc35a700b9eb135e57f793ea897a962e87025359"
     },
     {
       "id": "sm-tl-w4-04",
       "version": "1.0.0",
-      "digest": "6fbc1b43a0b6c98776db0a0416962999f32e4471d7672a7374fb5f1a24a4e028"
+      "digest": "7b9e7f6801d083cc547324d98317b2ac52cc56905817853559d302237437375b"
     },
     {
       "id": "sm-tl-w4-05",
       "version": "1.0.0",
-      "digest": "7297224f0e6d0e85c4e9bffdd03dd553a464f76ff0018e76b3f8b812a28ca191"
+      "digest": "685df1d963ddcb1f9868cad1459cf617f16ee7d922a313a6d15220c2a83404af"
     },
     {
       "id": "sm-wf-06",
       "version": "1.0.0",
-      "digest": "17ab9adbb16853931ea8893619cca4da83bced5caa908cdfa8a940114c1613e7"
+      "digest": "1adb8b4eca2506f0b09ba0f5356decfc3b5f45ed2e642e8f5299dbaa61f495b3"
     },
     {
       "id": "sm-wf-07",
       "version": "1.0.0",
-      "digest": "04faaf2b291c8a7bb2e664cf0d7589ba1046a063fe29da5db1d1a946089b285e"
+      "digest": "867af6f67428d193adeccc7102a6dbe0e65fb0d8283b7dbe5375d6b47d77b419"
     },
     {
       "id": "sm-wf-10",
       "version": "1.0.0",
-      "digest": "33e23e7a69a83fbe0fa16d1a2c8dd726649fda83ad2680737754cc90827005e7"
+      "digest": "087ee9e55dec2b344facd0a156e388e4c07f51dcde5e09d8b41342825ea5691a"
     },
     {
       "id": "sm-wf-11",
       "version": "1.0.0",
-      "digest": "d240afdea692022d6886c5ba813224f70a9ee94d501fbde2e7a583af9214cb67"
+      "digest": "344c7e61aad8361b28cd70e319871475d62fb1d25576373bc46a924faee792cb"
     },
     {
       "id": "sm-wf-cinema-rhythm",
       "version": "1.0.0",
-      "digest": "4d907d47fb896e9d47b2b7c5d06b9fd72f62caec14a0bb664c529626422f84a5"
+      "digest": "e8d32a7c7213d2ff6b082cfa4809b3290185a90f9536b53eda9593e4f1d61383"
     },
     {
       "id": "sm-wf-contact-sheet",
       "version": "1.0.0",
-      "digest": "797807859041be29496e83355abe0667872fad7dd75a4c4076a6cb217369c865"
+      "digest": "494d9498ab8cf5caf73c21c118f0fedb13755511cb262fc78fb47ac921a60376"
     },
     {
       "id": "sm-wf-dense-wall",
       "version": "1.0.0",
-      "digest": "2a15ea16df9fac94577ec744e02b38ecab6f7e385de55ed009daf6f0398434f9"
+      "digest": "7fe6b32876a46edef3682cb862797c7e33580c187c45e024fd11e38244e0aa51"
     },
     {
       "id": "sm-wf-duo-flow",
       "version": "1.0.0",
-      "digest": "25ca24cc6c739fb97c7e5fac14e7e745354746f0efa66973ccd841fcc9b307ad"
+      "digest": "b77c4130737a55d803c66567678b53683ad9ca7c14dc86e0465430d645cf7581"
     },
     {
       "id": "sm-wf-justified",
       "version": "1.0.0",
-      "digest": "86d11dfa51c44364aa10e0af50cdb4adc1c48c43fbe46c57b3555885e3f388b9"
+      "digest": "c58323183012038ff8fd2e99fd5894d1d705ce684f164462c693ee032a2f4042"
     },
     {
       "id": "sm-wf-ledger",
       "version": "1.0.0",
-      "digest": "03252957e2194ff02239d7a07c597b4ecfb9236065b8a506f999311690528082"
+      "digest": "f2db1eb1256c6ab664b662e79037aece10ceff4a323c41ba2e4c94c9888def9d"
     },
     {
       "id": "sm-wf-masonry",
       "version": "1.0.0",
-      "digest": "fde36af8102c34212fabdbf06bf6fdff5c755d68a437b78c17baf814f5e8083a"
+      "digest": "87e8022052a39fae058a7a2f6f04d77c85897358b59993a03a033841c376ea9e"
     },
     {
       "id": "sm-wf-w3-01",
       "version": "1.0.0",
-      "digest": "38d9587b4b730ecf915a1c4820edf81fe7f66c513d72a38e2c1b9ee94f32ebce"
+      "digest": "ae2e50df1c01bd2d55ceef866e40a0df497e0af11214f12db7d9bde49bdaf67e"
     },
     {
       "id": "sm-wf-w3-02",
       "version": "1.0.0",
-      "digest": "1156b8aaf939455c66d0f0ee6265624846053253e80401c8b773d00a2048756d"
+      "digest": "57bb67d1fe8dfdc0be1a5268e18f284f7284b592cb18adc7d2068e49acffe647"
     },
     {
       "id": "sm-wf-w3-03",
       "version": "1.0.0",
-      "digest": "dc09d788a29e3f738fce92f0419b54e7266b8dff8806d49fef8ebb58f3407ad9"
+      "digest": "9d643143b1196d4a6d805882284e0d83d22d3d599826a8030039b1eb4b591b2b"
     },
     {
       "id": "sm-wf-w3-04",
       "version": "1.0.0",
-      "digest": "88c1dfdd004aa6ee56fb68abb6ca0c6278993092d1edecc8709e8c300ca414b2"
+      "digest": "e5971d982a1b3a098582cac0c837187875c249281f686faedec6673fa2dd73f0"
     },
     {
       "id": "sm-wf-w3-05",
       "version": "1.0.0",
-      "digest": "e37052ffbfa29a967bb3ae136354de58340d03831b188e38a970e14a32e95d70"
+      "digest": "8a8e90c982b0727485fa253fc7e0f2882521aaa28d231b0250050c46fdf31b6f"
     },
     {
       "id": "sm-wf-w4-01",
       "version": "1.0.0",
-      "digest": "4ef7a6c3b065b60f53197d919225a8f5c356d0735d2c4defdcc0e696418f8e54"
+      "digest": "531828db898835d6379b06f13c3d1789aa40028dda873e761c9c8b7a04e5665c"
     },
     {
       "id": "sm-wf-w4-02",
       "version": "1.0.0",
-      "digest": "41ce6361ebcd719e609f114672092387108cd9463bdff99f2f32987e925d5b24"
+      "digest": "d29ba239209180b9df0daa6224afa1dfeaa222b6ad9b9929ba920badfe0504ec"
     },
     {
       "id": "sm-wf-w4-03",
       "version": "1.0.0",
-      "digest": "573d61d77bca750e39acccc543b4f3a385896ef930859126c9b6a3699b306432"
+      "digest": "70ceaaaf93a9bb5338a70d66771c60d5e0b663da1c6fe91c3094af5da7902896"
     },
     {
       "id": "sm-wf-w4-04",
       "version": "1.0.0",
-      "digest": "e06b97b64b64e01953083421979fc7162c6be73eaa555505768da132a34a3bab"
+      "digest": "1b1d88872e5bc12b0597903f5ca31f90d1afee86b97d2fa477407d27e69cd6e0"
     },
     {
       "id": "sm-wf-w4-05",
       "version": "1.0.0",
-      "digest": "6cf33bfaadeffb1e12bebe840720533a9426434b8a395136edfcb574f7a913ff"
+      "digest": "fb47473a0454bebdd93e7ce4ec37c0be9baa09a4fa55237daaae400d607f793c"
     }
   ],
   "compositions": [
@@ -1779,5 +1779,5 @@
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
   },
-  "digest": "006e264f62cd33cb5d220e4790533acbe90ec52cce7891b89a4334611d1274f5"
+  "digest": "f216c3695c689874047a198f684d57e85000c9b306d5106236c3945d97c830c9"
 }

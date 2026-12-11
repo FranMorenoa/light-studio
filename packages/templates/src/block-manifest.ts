@@ -246,6 +246,15 @@ export type VariantHeader = {
   readonly defaultPreset?: HeadingPresetId | undefined;
 };
 
+export const RuntimeAssetIdSchema = z.enum(['three']);
+export type RuntimeAssetId = z.infer<typeof RuntimeAssetIdSchema>;
+
+export const RuntimeAssetsSchema = z.array(RuntimeAssetIdSchema).superRefine((items, context) => {
+  if (new Set(items).size !== items.length) {
+    context.addIssue({ code: 'custom', message: 'duplicate' });
+  }
+});
+
 const VariantSchema = z
   .object({
     id: BlockSlugSchema,
@@ -276,6 +285,7 @@ const VariantSchema = z
       .optional(),
     header: VariantHeaderSchema.optional(),
     defaultClickAction: BlockClickActionSchema.optional(),
+    runtimeAssets: RuntimeAssetsSchema.optional(),
     fallback: z.string().min(1).nullable().optional(),
   })
   .strict();
@@ -298,6 +308,8 @@ export const BlockManifestSchema = z
     preview: z
       .object({
         thumbnail: z.string().min(1).optional(),
+        thumbnailDark: z.string().min(1).optional(),
+        thumbnailLight: z.string().min(1).optional(),
         sourceViewport: z.string().min(1).optional(),
       })
       .strict()
@@ -445,6 +457,12 @@ export function validateBlockManifestStructure(manifest: BlockManifest): Diagnos
     }
     if (variant.paramsSchema !== undefined && hasDefaultMismatch(variant.paramsSchema)) {
       push('paramsSchema', 'default-mismatch');
+    }
+    if (
+      variant.runtimeAssets !== undefined &&
+      new Set(variant.runtimeAssets).size !== variant.runtimeAssets.length
+    ) {
+      push('runtimeAssets', 'duplicate');
     }
   }
   return problems;

@@ -566,6 +566,7 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
     },
     importThumb: (sha) =>
       Promise.resolve(/^[0-9a-f]{64}$/u.test(sha) ? fixtureImageBlob(128, 128) : null),
+    blockThumb: () => Promise.resolve(null),
     library: () => {
       // 与真实服务同一口径（studio-http.md §3 的 /api/library 行）：usage 由
       // usageOf 反向推导，series 是组照作品的 memberCount。无服务端过滤参数。

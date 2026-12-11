@@ -5,7 +5,14 @@
 export const RENDER_CONTRACT_VERSION = 1;
 export const BLOCK_RENDER_CONTRACT_VERSION = 4;
 export { renderBlock, renderBlockPage } from './blocks.js';
-export type { BlockOutputFile, BlockRenderBundle, RenderedBlockPage } from './blocks.js';
+export type {
+  BlockOutputFile,
+  BlockRenderBundle,
+  RenderedBlockPage,
+  RuntimeVendorAsset,
+  RuntimeVendorId,
+  RuntimeVendorMap,
+} from './blocks.js';
 export { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
 export {
   BLOCK_SCROLL_TRANSITION_SOURCE,

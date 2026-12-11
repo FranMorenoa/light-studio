@@ -98,7 +98,39 @@ export type SiteButtonKitIdView =
   | 'curtain-fill'
   | 'gallery-tag'
   | 'monolith-slab'
-  | 'signal-dot-link';
+  | 'signal-dot-link'
+  | 'liquid-glass'
+  | 'double-hairline'
+  | 'split-duo-badge'
+  | 'soft-sculpt'
+  | 'kinetic-underline-box'
+  | 'hover-bloom-ghost'
+  | 'kinetic-roller-type'
+  | 'elastic-underline-badge'
+  | 'spotlight-halo-touch'
+  | 'magnetic-pill-ring'
+  | 'chamfer-octa-plate'
+  | 'editorial-index-num'
+  | 'ribbon-fold-corner'
+  | 'vertical-spine-pair'
+  | 'frosted-ink-badge'
+  | 'museum-plinth-elevated'
+  | 'corner-reticle-marks'
+  | 'twin-notch-ticket'
+  | 'split-curtain-lift'
+  | 'hairline-pill-notch'
+  | 'diagonal-chevron-tab'
+  | 'dotted-stitch-folio'
+  | 'sliding-pill-shutter'
+  | 'underline-orbit-dot'
+  | 'slash-index-tab'
+  | 'contact-slip'
+  | 'aperture-bezel'
+  | 'sm-kit-01'
+  | 'sm-kit-02'
+  | 'sm-kit-03'
+  | 'sm-kit-04'
+  | 'sm-kit-05';
 export type SiteScalePresetIdView = 'compact' | 'standard' | 'display';
 
 export interface SiteThemeView {
@@ -144,6 +176,16 @@ export type HeadingPresetIdView =
   | 'lockup-ledger-sheet'
   | 'lockup-bookplate-hanging'
   | 'lockup-widescreen-split';
+
+export type BlockPreviewTone = 'dark' | 'light';
+
+export interface BlockThumbRequest {
+  readonly familyId: string;
+  readonly blockId: string;
+  readonly version: string;
+  readonly tone?: BlockPreviewTone;
+  readonly origin?: 'official' | 'project';
+}
 
 export type PageHeadingModeView = 'auto' | 'show' | 'hide';
 

@@ -241,6 +241,7 @@ export interface StudioServiceOptions {
   readonly appVersion: string;
   readonly builtinTemplatesDir?: string;
   readonly productionStyleFamilyRoots?: readonly string[];
+  readonly runtimeVendorRoots?: readonly string[];
   readonly now: () => Date;
   readonly newId: () => string;
   /** 保存刚写过的文件（相对项目根、POSIX）：监听器用来抑制自己的 `file.changed`。 */
@@ -283,6 +284,9 @@ export class StudioService {
       ...(options.productionStyleFamilyRoots === undefined
         ? {}
         : { productionStyleFamilyRoots: options.productionStyleFamilyRoots }),
+      ...(options.runtimeVendorRoots === undefined
+        ? {}
+        : { runtimeVendorRoots: options.runtimeVendorRoots }),
     });
   }
 
@@ -317,6 +321,11 @@ export class StudioService {
    */
   get productionStyleFamilyRoots(): readonly string[] {
     return this.deps.productionStyleFamilyRoots ?? [];
+  }
+
+  /** 离线运行时厂商脚本根（与 `systemDeps` / `loadRuntimeVendors` 同源，ADR-0099）。 */
+  get runtimeVendorRoots(): readonly string[] {
+    return this.deps.runtimeVendorRoots ?? [];
   }
 
   async productionCatalog(): Promise<ServiceResult<StudioCatalogValue>> {

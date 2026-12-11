@@ -90,6 +90,7 @@ export function blockResourceView(
     ...(variant.defaultClickAction === undefined
       ? {}
       : { defaultClickAction: variant.defaultClickAction }),
+    ...(variant.runtimeAssets === undefined ? {} : { runtimeAssets: [...variant.runtimeAssets] }),
     files:
       options.files ??
       bundle.files.map((file) => ({

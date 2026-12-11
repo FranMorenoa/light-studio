@@ -41,6 +41,8 @@ export default [
       // 说明书生成物（ADR-0036）：scripts/gen-skills.mjs 的产出，内容一致性由
       // pnpm skills:check 把关，lint 不掺手。
       'packages/skill-cli/src/skills.generated.ts',
+      // 离线运行时厂商压缩资产（ADR-0099 / D-298）：按上游原始字节保存以保 SHA-256 一致，lint 不掺手。
+      'apps/site-runtime/runtime-vendors/**',
     ],
   },
   js.configs.recommended,
