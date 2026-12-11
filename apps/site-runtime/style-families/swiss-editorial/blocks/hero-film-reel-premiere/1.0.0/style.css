@@ -228,6 +228,56 @@
 .se-hero-film-reel-premiere[data-psb-param-showcaptions='false'] .se-hfrp-cap {
   display: none;
 }
+.se-hero-film-reel-premiere.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hfrp-sticky {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.se-hero-film-reel-premiere.se-js-active .se-hfrp-gate {
+  grid-area: 1 / 1;
+  max-block-size: 86dvh;
+  overflow: hidden;
+  z-index: 3;
+}
+.se-hero-film-reel-premiere.se-js-active .se-hfrp-frame:not(:first-child) {
+  display: none;
+}
+.se-hfrp-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+.se-hfrp-hero img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hfrp-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 10, 14, 0.45) 0%, transparent 50%);
+  pointer-events: none;
+}
+.se-hfrp-ticks {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0.75rem;
+  block-size: 10px;
+  z-index: 4;
+  border-top: 1px dashed var(--psb-line, rgba(255, 255, 255, 0.35));
+  pointer-events: none;
+}
 @media (max-width: 767px) {
   .se-hero-film-reel-premiere {
     min-block-size: auto;

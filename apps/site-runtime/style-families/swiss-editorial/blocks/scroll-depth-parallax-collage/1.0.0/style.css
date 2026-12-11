@@ -195,8 +195,14 @@
 .se-sdp-collage[data-psb-param-showcaptions='false'] .se-dpc-meta {
   display: none;
 }
+.se-sdp-collage.se-js-active .se-dpc-plate {
+  transition:
+    transform 120ms linear,
+    opacity 280ms ease;
+  will-change: transform;
+}
 @media (hover: hover) and (pointer: fine) {
-  .se-dpc-plate:hover {
+  .se-sdp-collage:not(.se-js-active) .se-dpc-plate:hover {
     transform: translateY(-0.45rem);
   }
 }

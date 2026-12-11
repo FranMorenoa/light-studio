@@ -155,15 +155,21 @@
   -webkit-mask-image: radial-gradient(
     ellipse 68% 46% at 50% 26%,
     #000 0%,
-    #000 28%,
-    rgba(0, 0, 0, 0.5) 56%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 38%,
+    rgba(0, 0, 0, 0.56) 50%,
+    rgba(0, 0, 0, 0.28) 62%,
+    rgba(0, 0, 0, 0.08) 74%,
     transparent 86%
   );
   mask-image: radial-gradient(
     ellipse 68% 46% at 50% 26%,
     #000 0%,
-    #000 28%,
-    rgba(0, 0, 0, 0.5) 56%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 38%,
+    rgba(0, 0, 0, 0.56) 50%,
+    rgba(0, 0, 0, 0.28) 62%,
+    rgba(0, 0, 0, 0.08) 74%,
     transparent 86%
   );
 }
@@ -171,15 +177,21 @@
   -webkit-mask-image: radial-gradient(
     ellipse 48% 38% at 50% 24%,
     #000 0%,
-    #000 22%,
-    rgba(0, 0, 0, 0.45) 50%,
+    #000 20%,
+    rgba(0, 0, 0, 0.82) 32%,
+    rgba(0, 0, 0, 0.5) 44%,
+    rgba(0, 0, 0, 0.22) 56%,
+    rgba(0, 0, 0, 0.06) 68%,
     transparent 80%
   );
   mask-image: radial-gradient(
     ellipse 48% 38% at 50% 24%,
     #000 0%,
-    #000 22%,
-    rgba(0, 0, 0, 0.45) 50%,
+    #000 20%,
+    rgba(0, 0, 0, 0.82) 32%,
+    rgba(0, 0, 0, 0.5) 44%,
+    rgba(0, 0, 0, 0.22) 56%,
+    rgba(0, 0, 0, 0.06) 68%,
     transparent 80%
   );
 }
@@ -229,11 +241,26 @@
     gap: 1.15rem;
     padding: 0;
   }
-  .se-fbz-media {
+  .se-fbz-media,
+  .se-bleed-zenith[data-psb-param-domeaperture='focused'] .se-fbz-media {
     position: relative;
     aspect-ratio: 16 / 10;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 54%,
+      rgba(0, 0, 0, 0.7) 68%,
+      rgba(0, 0, 0, 0.28) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 54%,
+      rgba(0, 0, 0, 0.7) 68%,
+      rgba(0, 0, 0, 0.28) 84%,
+      transparent 100%
+    );
   }
   .se-fbz-bar,
   .se-bleed-zenith[data-psb-param-footeralign='split'] .se-fbz-bar {

@@ -149,6 +149,7 @@
   max-inline-size: 92ch;
   columns: var(--psb-param-essaycolumns, 2);
   column-gap: clamp(1.5rem, 3.5vw, 3rem);
+  column-rule: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
   padding-bottom: 1.5rem;
   border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
 }
@@ -166,13 +167,15 @@
 }
 .se-mf-fig {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 .se-mf-meta {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
 }
 .se-layout-magfolio[data-psb-param-showcaptions='false'] .se-mf-meta {
   display: none;
@@ -180,6 +183,7 @@
 @media (max-width: 767px) {
   .se-mf-essay {
     columns: 1;
+    column-rule: none;
   }
   .se-mf-gallery {
     grid-template-columns: minmax(0, 1fr);

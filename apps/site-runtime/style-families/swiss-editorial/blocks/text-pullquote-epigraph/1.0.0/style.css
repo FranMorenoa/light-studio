@@ -172,6 +172,7 @@
 }
 .se-pq-echo {
   font-style: italic;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 70%, transparent));
 }
 .se-pq-attr {
   justify-self: end;

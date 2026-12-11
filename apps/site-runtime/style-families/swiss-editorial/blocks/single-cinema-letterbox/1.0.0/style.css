@@ -137,8 +137,6 @@
 }
 
 .se-single-cinema {
-  background: #07080a;
-  color: #f3f2ee;
   padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5.5rem);
 }
 .se-single-cinema[data-psb-param-bandpadding='compact'] {
@@ -147,6 +145,14 @@
 .se-sc-box {
   max-inline-size: 1440px;
   margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.4rem) clamp(1rem, 2.8vw, 2.2rem);
+  background: #07080a;
+  color: #f1f2f5;
+  border: 1px solid var(--psb-line, rgba(255, 255, 255, 0.16));
+  --psb-ink: #f1f2f5;
+  --psb-muted: #a2a8b2;
+  --psb-accent: #e5e1d8;
+  --psb-line: rgba(255, 255, 255, 0.16);
   display: grid;
   gap: clamp(0.85rem, 2vw, 1.4rem);
 }

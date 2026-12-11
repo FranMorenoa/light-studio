@@ -216,6 +216,92 @@
 .se-ap-actions {
   justify-content: flex-start;
 }
+.se-hero-aperture.se-js-active {
+  display: block;
+  block-size: 225dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-aperture.se-js-active .se-ap-inner {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+  align-content: space-between;
+}
+.se-hero-aperture.se-js-active .se-ap-head,
+.se-hero-aperture.se-js-active .se-ap-actions {
+  position: relative;
+  z-index: 4;
+}
+.se-hero-aperture.se-js-active .se-ap-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  max-inline-size: none;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-aperture.se-js-active .se-ap-plate {
+  position: absolute;
+  inset: 0;
+  gap: 0;
+}
+.se-hero-aperture.se-js-active .se-ap-frame {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.se-hero-aperture.se-js-active .se-ap-frame img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition: none;
+}
+.se-hero-aperture.se-js-active .se-ap-meta {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.5rem;
+  z-index: 3;
+  border-top: 0;
+  padding: 0.5rem 0.85rem;
+  background: rgba(10, 12, 16, 0.62);
+  color: #f4f2ec;
+}
+.se-hero-aperture.se-js-active .se-ap-meta .se-counter,
+.se-hero-aperture.se-js-active .se-ap-meta .se-caption,
+.se-hero-aperture.se-js-active .se-ap-meta .se-exif {
+  color: inherit;
+}
+.se-ap-rail {
+  position: absolute;
+  inset-inline-end: 1rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: grid;
+  gap: 0.4rem;
+}
+.se-ap-step {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 12, 16, 0.66);
+  color: #f4f2ec;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.se-ap-step[data-current='step'] {
+  border-color: var(--psb-accent, #ddc28e);
+  background: rgba(10, 12, 16, 0.92);
+}
+@media (pointer: coarse) {
+  .se-ap-step {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .se-ap-plate:hover img {
     transform: scale(1.018);

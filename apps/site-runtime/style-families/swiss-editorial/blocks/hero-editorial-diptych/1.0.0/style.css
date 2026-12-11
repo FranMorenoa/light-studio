@@ -188,6 +188,24 @@
 .se-hero-editorial-diptych[data-psb-param-showcaptions='false'] .se-hed-cap {
   display: none;
 }
+.se-hero-editorial-diptych.se-js-active {
+  display: block;
+  block-size: 210dvh;
+  min-block-size: 0;
+}
+.se-hero-editorial-diptych.se-js-active .se-hed-stage {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  overflow: hidden;
+}
+.se-hero-editorial-diptych.se-js-active .se-hed-grid {
+  block-size: 100%;
+}
+.se-hero-editorial-diptych.se-js-active .se-hed-media {
+  min-block-size: 0;
+  block-size: 100%;
+}
 .se-hed-center {
   grid-area: 1 / 1;
   place-self: center;

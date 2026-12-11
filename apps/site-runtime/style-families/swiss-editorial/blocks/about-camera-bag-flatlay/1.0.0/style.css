@@ -87,16 +87,6 @@
   block-size: auto;
   border-radius: var(--psb-radius-inner, 0px);
 }
-.se-tile-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-inline-size: 0;
-}
-.se-tile-link:focus-visible {
-  outline: 2px solid var(--psb-accent, currentColor);
-  outline-offset: 3px;
-}
 .se-actions {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +110,8 @@
 }
 @media (pointer: coarse) {
   .se-actions a,
-  .se-tile-link,
-  summary {
+  .se-ab-tab,
+  .se-ab-opt {
     min-block-size: 44px;
     min-inline-size: 44px;
   }
@@ -166,6 +156,42 @@
 .se-about-bench[data-psb-param-showfocalscale='false'] .se-ab-scale {
   display: none;
 }
+.se-ab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.se-ab-tablist,
+.se-ab-optlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.se-ab-tab,
+.se-ab-opt {
+  padding: 0.42rem 0.8rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.se-ab-tab[data-selected='true'],
+.se-ab-opt[data-selected='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #111));
+  border-color: var(--psb-accent, currentColor);
+}
+.se-ab-tab:focus-visible,
+.se-ab-opt:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
 .se-ab-specs {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -182,6 +208,12 @@
   border-top: 2px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
   font-size: 0.9rem;
   line-height: 1.65;
+}
+.se-ab-col[data-active='true'] {
+  border-top-color: var(--psb-accent, currentColor);
+}
+.se-ab-col[hidden] {
+  display: none;
 }
 .se-ab-col p {
   margin: 0 0 0.6em;
@@ -201,6 +233,10 @@
 .se-ab-plate {
   display: grid;
   gap: 0.45rem;
+  transition: opacity 180ms ease;
+}
+.se-ab-plate[data-dimmed='true'] {
+  opacity: 0.34;
 }
 .se-ab-cap {
   display: grid;

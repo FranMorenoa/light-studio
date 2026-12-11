@@ -217,3 +217,174 @@
     position: static;
   }
 }
+
+.se-root [hidden] {
+  display: none;
+}
+.se-igj-enh {
+  max-inline-size: 1360px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.25rem, 2.8vw, 2.5rem);
+  align-items: start;
+}
+.se-int-geo[data-psb-param-layoutmode='stacked'] .se-igj-enh {
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-igj-map-panel {
+  display: grid;
+  gap: 0.85rem;
+  min-inline-size: 0;
+}
+.se-igj-map-wrap {
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  padding: 0.75rem;
+}
+.se-igj-map-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  color: var(--psb-ink, currentColor);
+}
+.se-igj-graticule line {
+  stroke: var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  stroke-width: 1;
+}
+.se-igj-contours path {
+  fill: none;
+  stroke: var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  stroke-width: 1.2;
+}
+.se-igj-route-bg {
+  fill: none;
+  stroke: var(--psb-line, color-mix(in srgb, currentColor 28%, transparent));
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+.se-igj-route-fg {
+  fill: none;
+  stroke: var(--psb-accent, currentColor);
+  stroke-width: 2.5;
+}
+.se-igj-pin {
+  cursor: pointer;
+}
+.se-igj-pin:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+}
+.se-igj-pin-halo {
+  fill: color-mix(in srgb, var(--psb-accent, currentColor) 16%, transparent);
+  stroke: var(--psb-muted, currentColor);
+  stroke-width: 1;
+}
+.se-igj-pin-dot {
+  fill: var(--psb-bg, #111);
+  stroke: var(--psb-accent, currentColor);
+  stroke-width: 2;
+}
+.se-igj-pin.is-passed .se-igj-pin-dot {
+  fill: var(--psb-accent, currentColor);
+}
+.se-igj-pin.is-active .se-igj-pin-halo {
+  fill: color-mix(in srgb, var(--psb-accent, currentColor) 32%, transparent);
+  stroke: var(--psb-accent, currentColor);
+  stroke-width: 1.5;
+}
+.se-igj-pin-lbl {
+  fill: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+.se-igj-stop-list {
+  display: grid;
+  gap: 0.45rem;
+}
+.se-igj-stop-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  inline-size: 100%;
+  text-align: start;
+}
+.se-igj-stop-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #fff);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-igj-stage {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  min-inline-size: 0;
+}
+.se-igj-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block-end: 0.65rem;
+  border-block-end: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-igj-photo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--psb-bg, transparent);
+  padding: 0.4rem;
+}
+.se-igj-photo-wrap img {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: min(54dvh, 500px);
+  inline-size: auto;
+  block-size: auto;
+  object-fit: contain;
+}
+.se-igj-thumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-block: 0.2rem;
+}
+.se-igj-thumb {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  background: var(--psb-bg, transparent);
+  cursor: pointer;
+  opacity: 0.68;
+}
+.se-igj-thumb.is-active {
+  opacity: 1;
+  border-color: var(--psb-accent, currentColor);
+}
+.se-igj-thumb img {
+  display: block;
+  block-size: 3.75rem;
+  inline-size: auto;
+  object-fit: contain;
+}
+.se-int-geo[data-psb-param-showexif='false'] .se-igj-stage .se-exif,
+.se-int-geo[data-psb-param-showexif='false'] .se-igj-stage .se-igj-loc {
+  display: none;
+}
+@media (pointer: coarse) {
+  .se-igj-stop-btn,
+  .se-igj-thumb,
+  .se-igj-stage-nav .psb-mini-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (max-width: 820px) {
+  .se-igj-enh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

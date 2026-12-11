@@ -217,3 +217,94 @@
     transform: none;
   }
 }
+
+.se-root [hidden] {
+  display: none;
+}
+.se-3d-shell {
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+  display: grid;
+  gap: 1rem;
+}
+.se-3d-ribbon-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(21.5rem, 44dvh, 28.5rem);
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.se-tkr[data-psb-param-ribbonheight='tall'] .se-3d-ribbon-stage {
+  block-size: clamp(24rem, 54dvh, 34rem);
+}
+.se-3d-ribbon-stage.is-dragging {
+  cursor: grabbing;
+}
+.se-3d-ribbon-stage:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.se-3d-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.se-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-3d-copy {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+.se-tkr[data-psb-param-showcaptions='false'] .se-3d-copy {
+  display: none;
+}
+.se-3d-ctrls {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: end;
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+}
+.se-3d-tabs,
+.se-3d-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  max-inline-size: 100%;
+}
+.se-3d-tabs .psb-mini-btn.is-active,
+.se-3d-acts .psb-mini-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #fff);
+  border-color: var(--psb-ink, currentColor);
+}
+@media (pointer: coarse) {
+  .se-3d-tabs .psb-mini-btn,
+  .se-3d-acts .psb-mini-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .se-3d-ribbon-stage {
+    block-size: clamp(17.5rem, 44dvh, 22rem);
+  }
+  .se-3d-ctrls {
+    inline-size: 100%;
+    justify-items: start;
+  }
+}

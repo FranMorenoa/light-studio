@@ -158,6 +158,7 @@
   block-size: 9px;
   border-radius: 999px;
   background: var(--psb-accent, currentColor);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--psb-accent, currentColor) 18%, transparent);
   flex-shrink: 0;
 }
 .se-fn-chronicle[data-psb-param-shownodedot='false'] .se-ch-dot {

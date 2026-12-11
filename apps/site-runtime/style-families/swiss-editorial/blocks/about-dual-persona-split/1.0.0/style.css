@@ -87,16 +87,6 @@
   block-size: auto;
   border-radius: var(--psb-radius-inner, 0px);
 }
-.se-tile-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-inline-size: 0;
-}
-.se-tile-link:focus-visible {
-  outline: 2px solid var(--psb-accent, currentColor);
-  outline-offset: 3px;
-}
 .se-actions {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +110,9 @@
 }
 @media (pointer: coarse) {
   .se-actions a,
-  .se-tile-link,
-  summary {
+  .se-adp-step,
+  .se-adp-dot,
+  .se-adp-copy {
     min-block-size: 44px;
     min-inline-size: 44px;
   }
@@ -193,9 +184,58 @@
   gap: 1.15rem;
   align-content: start;
 }
+.se-adp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+.se-adp-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-adp-step,
+.se-adp-dot,
+.se-adp-copy {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.se-adp-dot[data-selected='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #111));
+  border-color: var(--psb-accent, currentColor);
+}
+.se-adp-step:focus-visible,
+.se-adp-dot:focus-visible,
+.se-adp-copy:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-adp-copy-status {
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--psb-accent, currentColor);
+  padding: 0.25rem 0.5rem;
+  border: 1px dashed var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+}
+.se-adp-copy-status[hidden] {
+  display: none;
+}
 .se-adp-fig {
   display: grid;
   gap: 0.45rem;
+}
+.se-adp-fig[hidden] {
+  display: none;
 }
 .se-adp-cap {
   display: grid;

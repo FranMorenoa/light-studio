@@ -1,18 +1,34 @@
 <div class="se-root se-smg">
-  <div class="se-smg-stage">
-    {{#items}}
-    <details class="se-smg-card">
-      <summary class="se-smg-summary">
-        <figure class="se-plate se-smg-plate">
+  <div class="se-smg-wrap">
+    <div class="se-smg-stage" data-smg-stage data-mode="spread" data-rail="right">
+      {{#items}}
+      <button type="button" class="se-smg-card" data-smg-card aria-pressed="false">
+        <span class="se-smg-imgbox">
           <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        </figure>
-        <span class="se-counter se-smg-idx" data-psb-omit-empty>{{item.counter}}</span>
-      </summary>
-      <div class="se-smg-meta" data-psb-omit-empty>
-        <span class="se-caption se-smg-cap" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="se-exif se-smg-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </span>
+        <span class="se-smg-meta">
+          <span class="se-counter se-smg-idx" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption se-smg-cap" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif se-smg-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </span>
+      </button>
+      {{/items}}
+    </div>
+    <div class="se-smg-focusbar" data-smg-focusbar hidden>
+      <div class="se-smg-copy">
+        <span class="se-counter se-smg-focus-meta" data-smg-fmeta hidden></span>
+        <p class="se-title se-smg-focus-title" data-smg-ftitle hidden></p>
+        <p class="se-exif se-smg-focus-exif" data-smg-fexif hidden></p>
       </div>
-    </details>
-    {{/items}}
+      <div class="se-smg-acts">
+        <button type="button" class="psb-btn se-smg-btn" data-smg-step="-1" aria-label="Previous">
+          &#8592;
+        </button>
+        <button type="button" class="psb-btn se-smg-btn" data-smg-step="1" aria-label="Next">
+          &#8594;
+        </button>
+        <button type="button" class="psb-btn se-smg-back" data-smg-back></button>
+      </div>
+    </div>
   </div>
 </div>

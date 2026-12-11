@@ -165,6 +165,7 @@
 }
 .se-epl-item:first-child {
   grid-column: 1 / -1;
+  padding-bottom: 0.5rem;
 }
 .se-epl-cap {
   display: grid;

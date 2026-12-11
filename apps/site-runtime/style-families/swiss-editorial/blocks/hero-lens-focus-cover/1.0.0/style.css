@@ -223,6 +223,44 @@
   align-self: end;
   margin-bottom: clamp(2.25rem, 6dvh, 4.5rem);
 }
+.se-hero-lens-focus-cover.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  overflow: visible;
+}
+.se-hlfc-sticky {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.se-hero-lens-focus-cover.se-js-active .se-hlfc-backdrop {
+  position: absolute;
+  inset: 0;
+  grid-auto-flow: initial;
+  grid-auto-columns: initial;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-lens-focus-cover.se-js-active .se-hlfc-plate {
+  position: absolute;
+  inset: 0;
+}
+.se-hero-lens-focus-cover.se-js-active .se-hlfc-plate img {
+  transition: none;
+}
+.se-hlfc-focusbadge {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 4vw, 3rem);
+  inset-block-start: 1.25rem;
+  z-index: 5;
+  padding: 0.35rem 0.7rem;
+  background: rgba(10, 12, 16, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f4f2ec;
+}
 .se-hlfc-kicker {
   color: rgba(245, 244, 239, 0.8);
 }

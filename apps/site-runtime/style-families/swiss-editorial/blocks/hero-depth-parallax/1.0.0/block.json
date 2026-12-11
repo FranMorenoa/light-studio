@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "5f4c84ef92c5e87082bdd010db02e21c668492ec040c65eff505e503ba05cf3d",
-      "style.css": "1e553510b36d777716e22ddc57e425f1cb6f1abe846f268e54c42e6cea67f051"
+      "style.css": "40a42cf619f3c03ccbed935d452188a57ac7bd2bbfcb6ec39dbd3ea969452524",
+      "script.mjs": "100da9b981c42a18289d280fcbfa56c3e4bda18fdf7dc2a7e9a8277dbcb223fe"
     }
   },
   "preview": {
@@ -88,8 +89,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "1e553510b36d777716e22ddc57e425f1cb6f1abe846f268e54c42e6cea67f051",
-          "bytes": 5808
+          "sha256": "40a42cf619f3c03ccbed935d452188a57ac7bd2bbfcb6ec39dbd3ea969452524",
+          "bytes": 6739
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "100da9b981c42a18289d280fcbfa56c3e4bda18fdf7dc2a7e9a8277dbcb223fe",
+          "bytes": 3888
         }
       },
       "paramsSchema": {
@@ -158,7 +164,7 @@
       },
       "layoutBehavior": {
         "minHeight": "84dvh",
-        "viewportEffects": true
+        "viewportEffects": false
       },
       "header": {
         "suppressesPageHeading": true,
@@ -167,5 +173,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c6dccc28b97db8133b6408411e3f6617c0b6dcf5a8b4b533624edbfb545673e7"
+  "digest": "315689025967b100cf3bd2a25f8a9ebbe740051d9edb4a4c611e5e9d3e097e77"
 }

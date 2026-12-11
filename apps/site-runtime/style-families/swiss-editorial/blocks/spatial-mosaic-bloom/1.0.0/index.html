@@ -1,15 +1,31 @@
 <div class="se-root se-smb">
-  <div class="se-smb-grid">
-    {{#items}}
-    <figure class="se-plate se-smb-cell" tabindex="0">
-      <div class="se-smb-frame">
+  <div class="se-smb-wrap" data-smb-wrap data-gap="hairline" data-solo="false">
+    <div class="se-smb-stage" data-smb-stage data-has-focus="false">
+      {{#items}}
+      <button type="button" class="se-plate se-smb-cell" data-smb-cell aria-pressed="false">
         <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="se-smb-cap" data-psb-omit-empty>
-        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+        <span class="se-counter se-smb-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-smb-label" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-smb-exif" hidden data-psb-omit-empty>{{item.exifLine}}</span>
+      </button>
+      {{/items}}
+    </div>
+    <button type="button" class="psb-btn se-smb-back" data-smb-back hidden></button>
+  </div>
+  <div class="se-smb-foot" data-smb-foot>
+    <div class="se-smb-info">
+      <span class="se-counter se-smb-fmeta" data-smb-fmeta hidden></span>
+      <p class="se-title se-smb-ftitle" data-smb-ftitle hidden></p>
+      <p class="se-exif se-smb-fexif" data-smb-fexif hidden></p>
+    </div>
+    <div class="se-smb-acts" data-smb-acts>
+      <button type="button" class="psb-btn se-smb-btn" data-smb-step="-1" aria-label="Previous">
+        &#8592;
+      </button>
+      <button type="button" class="psb-btn se-smb-btn" data-smb-step="1" aria-label="Next">
+        &#8594;
+      </button>
+      <button type="button" class="psb-btn se-smb-toggle" data-smb-toggle></button>
+    </div>
   </div>
 </div>

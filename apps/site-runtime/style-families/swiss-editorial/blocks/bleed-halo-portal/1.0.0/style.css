@@ -158,31 +158,43 @@
   -webkit-mask-image: radial-gradient(
     ellipse 36% 52% at 68% 50%,
     #000 0%,
-    #000 32%,
-    rgba(0, 0, 0, 0.48) 58%,
-    transparent 86%
+    #000 28%,
+    rgba(0, 0, 0, 0.84) 40%,
+    rgba(0, 0, 0, 0.56) 52%,
+    rgba(0, 0, 0, 0.28) 64%,
+    rgba(0, 0, 0, 0.08) 76%,
+    transparent 88%
   );
   mask-image: radial-gradient(
     ellipse 36% 52% at 68% 50%,
     #000 0%,
-    #000 32%,
-    rgba(0, 0, 0, 0.48) 58%,
-    transparent 86%
+    #000 28%,
+    rgba(0, 0, 0, 0.84) 40%,
+    rgba(0, 0, 0, 0.56) 52%,
+    rgba(0, 0, 0, 0.28) 64%,
+    rgba(0, 0, 0, 0.08) 76%,
+    transparent 88%
   );
 }
 .se-bleed-portal[data-psb-param-portalshape='circle'] .se-fbp-media {
   -webkit-mask-image: radial-gradient(
     circle 28% at 68% 50%,
     #000 0%,
-    #000 34%,
-    rgba(0, 0, 0, 0.46) 60%,
+    #000 30%,
+    rgba(0, 0, 0, 0.82) 42%,
+    rgba(0, 0, 0, 0.52) 54%,
+    rgba(0, 0, 0, 0.24) 66%,
+    rgba(0, 0, 0, 0.06) 78%,
     transparent 88%
   );
   mask-image: radial-gradient(
     circle 28% at 68% 50%,
     #000 0%,
-    #000 34%,
-    rgba(0, 0, 0, 0.46) 60%,
+    #000 30%,
+    rgba(0, 0, 0, 0.82) 42%,
+    rgba(0, 0, 0, 0.52) 54%,
+    rgba(0, 0, 0, 0.24) 66%,
+    rgba(0, 0, 0, 0.06) 78%,
     transparent 88%
   );
 }
@@ -190,16 +202,45 @@
   -webkit-mask-image: radial-gradient(
     ellipse 36% 52% at 32% 50%,
     #000 0%,
-    #000 32%,
-    rgba(0, 0, 0, 0.48) 58%,
-    transparent 86%
+    #000 28%,
+    rgba(0, 0, 0, 0.84) 40%,
+    rgba(0, 0, 0, 0.56) 52%,
+    rgba(0, 0, 0, 0.28) 64%,
+    rgba(0, 0, 0, 0.08) 76%,
+    transparent 88%
   );
   mask-image: radial-gradient(
     ellipse 36% 52% at 32% 50%,
     #000 0%,
-    #000 32%,
-    rgba(0, 0, 0, 0.48) 58%,
-    transparent 86%
+    #000 28%,
+    rgba(0, 0, 0, 0.84) 40%,
+    rgba(0, 0, 0, 0.56) 52%,
+    rgba(0, 0, 0, 0.28) 64%,
+    rgba(0, 0, 0, 0.08) 76%,
+    transparent 88%
+  );
+}
+.se-bleed-portal[data-psb-param-portalside='left'][data-psb-param-portalshape='circle']
+  .se-fbp-media {
+  -webkit-mask-image: radial-gradient(
+    circle 28% at 32% 50%,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0.82) 42%,
+    rgba(0, 0, 0, 0.52) 54%,
+    rgba(0, 0, 0, 0.24) 66%,
+    rgba(0, 0, 0, 0.06) 78%,
+    transparent 88%
+  );
+  mask-image: radial-gradient(
+    circle 28% at 32% 50%,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0.82) 42%,
+    rgba(0, 0, 0, 0.52) 54%,
+    rgba(0, 0, 0, 0.24) 66%,
+    rgba(0, 0, 0, 0.06) 78%,
+    transparent 88%
   );
 }
 .se-fbp-media img {
@@ -214,6 +255,8 @@
   max-inline-size: min(100%, 30rem);
   display: grid;
   gap: 0.75rem;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
 }
 .se-fbp-title {
   font-size: clamp(1.65rem, 1.15rem + 1.9vw, calc(2.7rem * var(--psb-scale-mul, 1)));
@@ -233,13 +276,32 @@
     gap: 1.15rem;
     padding: 0;
   }
-  .se-fbp-media {
+  .se-fbp-media,
+  .se-bleed-portal[data-psb-param-portalshape='circle'] .se-fbp-media,
+  .se-bleed-portal[data-psb-param-portalside='left'] .se-fbp-media,
+  .se-bleed-portal[data-psb-param-portalside='left'][data-psb-param-portalshape='circle']
+    .se-fbp-media {
     position: relative;
     aspect-ratio: 4 / 3;
-    -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 36%, transparent 94%);
-    mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 36%, transparent 94%);
+    -webkit-mask-image: radial-gradient(
+      ellipse 72% 72% at 50% 50%,
+      #000 0%,
+      #000 32%,
+      rgba(0, 0, 0, 0.72) 52%,
+      rgba(0, 0, 0, 0.3) 72%,
+      transparent 94%
+    );
+    mask-image: radial-gradient(
+      ellipse 72% 72% at 50% 50%,
+      #000 0%,
+      #000 32%,
+      rgba(0, 0, 0, 0.72) 52%,
+      rgba(0, 0, 0, 0.3) 72%,
+      transparent 94%
+    );
   }
   .se-fbp-copy {
+    border-inline-start: 0;
     padding: 0 1.25rem 1.75rem;
   }
 }

@@ -161,7 +161,7 @@
   padding: clamp(1rem, 2.5vw, 1.5rem);
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
   border-radius: var(--psb-radius-card, 0px);
-  background: color-mix(in srgb, var(--psb-bg-alt, #14161a) 90%, transparent);
+  background: color-mix(in srgb, var(--psb-bg, transparent) 88%, currentColor 6%);
   backdrop-filter: blur(10px);
   display: grid;
   gap: 0.45rem;

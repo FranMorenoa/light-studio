@@ -234,6 +234,89 @@
 .se-hero-cinema-reel-stage[data-psb-param-showcaptions='false'] .se-hcrs-info {
   display: none;
 }
+.se-hero-cinema-reel-stage.se-js-active .se-hcrs-reel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-cinema-reel-stage.se-js-active .se-hcrs-item {
+  display: none;
+}
+.se-hero-cinema-reel-stage.se-js-active .se-hcrs-item.is-active {
+  display: grid;
+  gap: 0.6rem;
+}
+.se-hero-cinema-reel-stage.se-js-active .se-hcrs-item.is-active .se-hcrs-viewport {
+  inline-size: 100%;
+  max-block-size: min(60dvh, 42rem);
+  transition: aspect-ratio 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-hero-cinema-reel-stage.se-js-active .se-hcrs-item.is-active .se-hcrs-viewport img {
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: min(58dvh, 40rem);
+  object-fit: contain;
+}
+.se-hero-cinema-reel-stage.se-js-active[data-reduced-motion='true']
+  .se-hcrs-item.is-active
+  .se-hcrs-viewport {
+  transition: none;
+}
+.se-hcrs-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-hcrs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.se-hcrs-tab,
+.se-hcrs-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  background: transparent;
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.se-hcrs-tab[data-pressed='true'] {
+  border-color: var(--psb-accent, currentColor);
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 8%, transparent));
+}
+.se-hcrs-tab:focus-visible,
+.se-hcrs-step:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-hcrs-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.se-hcrs-step {
+  min-inline-size: 2.25rem;
+  padding-inline: 0.6rem;
+  font-size: 1rem;
+}
+@media (pointer: coarse) {
+  .se-hcrs-tab,
+  .se-hcrs-step {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (max-width: 767px) {
   .se-hero-cinema-reel-stage {
     min-block-size: auto;

@@ -1,0 +1,197 @@
+export function init({ root, signal, reducedMotion }) {
+  const seRoot = root.querySelector('.se-root');
+  if (!seRoot) return;
+  const inst =
+    seRoot.getAttribute('data-psb-instance') ||
+    root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
+    '';
+  const nodes = Array.from(seRoot.querySelectorAll('.se-tlr-card'));
+  if (nodes.length === 0) return;
+
+  seRoot.dataset.enhanced = 'true';
+  if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
+  seRoot.querySelectorAll('img').forEach((im) => {
+    im.loading = 'eager';
+  });
+
+  function setPressed(el, on) {
+    if (!el) return;
+    el.setAttribute('aria-pressed', String(on));
+    el.dataset.pressed = String(on);
+  }
+  function stamp(el) {
+    if (!inst || !el) return el;
+    if (el.nodeType === 1) el.setAttribute('data-psb-instance', inst);
+    el.querySelectorAll?.('*').forEach((child) => child.setAttribute('data-psb-instance', inst));
+    return el;
+  }
+  function makeEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return stamp(el);
+  }
+  function setVar(el, name, val) {
+    if (!el) return;
+    el.style.setProperty(name, val);
+    if (inst && name.startsWith('--')) {
+      el.style.setProperty('--' + inst + '-' + name.slice(2), val);
+    }
+  }
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+  function readNodeMeta(node, idx) {
+    const img = node.querySelector('img');
+    const link = node.querySelector('a.se-tile-link');
+    const num = node.querySelector('.se-counter')?.textContent?.trim() || pad2(idx + 1);
+    const cap = node.querySelector('.se-caption')?.textContent?.trim() || '';
+    const exif = node.querySelector('.se-exif')?.textContent?.trim() || '';
+    const note = node.querySelector('.se-prose')?.textContent?.trim() || '';
+    const href = link?.getAttribute('href') || '';
+    return { img, link, num, cap, exif, note, href };
+  }
+
+  let activeIdx = 0;
+  const scrollWrap = seRoot.querySelector('.se-tlr-reel');
+
+  const bar = makeEl('div', 'se-tl-bar');
+  const pillsWrap = makeEl('div', 'se-tl-pills');
+  pillsWrap.setAttribute('role', 'group');
+  pillsWrap.setAttribute('aria-label', 'Timeline nodes');
+  const ctrlsWrap = makeEl('div', 'se-tl-ctrls');
+  const counterEl = makeEl('span', 'se-counter', '01 / ' + pad2(nodes.length));
+  const prevBtn = makeEl('button', 'se-tl-btn', '←');
+  prevBtn.type = 'button';
+  prevBtn.setAttribute('aria-label', 'Previous node');
+  const nextBtn = makeEl('button', 'se-tl-btn', '→');
+  nextBtn.type = 'button';
+  nextBtn.setAttribute('aria-label', 'Next node');
+  if (nodes.length <= 1) {
+    prevBtn.disabled = true;
+    nextBtn.disabled = true;
+  }
+  ctrlsWrap.append(counterEl, prevBtn, nextBtn);
+
+  const pills = nodes.map((node, idx) => {
+    const meta = readNodeMeta(node, idx);
+    const btn = makeEl('button', 'se-tl-pill', meta.num);
+    btn.type = 'button';
+    setPressed(btn, idx === 0);
+    btn.addEventListener('click', () => activate(idx, true), { signal });
+    pillsWrap.append(btn);
+    return btn;
+  });
+
+  bar.append(pillsWrap, ctrlsWrap);
+  const sc = seRoot.querySelector('.se-tlr-scale');
+  if (sc) sc.before(bar);
+  else seRoot.prepend(bar);
+
+  const scaleEl = seRoot.querySelector('.se-tlr-scale');
+  if (scaleEl) {
+    const needle = makeEl('span', 'se-tlr-needle');
+    needle.setAttribute('aria-hidden', 'true');
+    scaleEl.append(needle);
+  }
+
+  function activate(rawIdx, doScroll = false) {
+    if (nodes.length === 0) return;
+    activeIdx = ((rawIdx % nodes.length) + nodes.length) % nodes.length;
+    nodes.forEach((node, idx) => {
+      const isAct = idx === activeIdx;
+      node.dataset.active = String(isAct);
+      node.dataset.passed = String(idx <= activeIdx);
+      node.setAttribute('aria-current', isAct ? 'step' : 'false');
+    });
+    pills.forEach((p, idx) => setPressed(p, idx === activeIdx));
+    counterEl.textContent = pad2(activeIdx + 1) + ' / ' + pad2(nodes.length);
+    if (doScroll) {
+      nodes[activeIdx]?.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'center',
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }
+
+  prevBtn.addEventListener(
+    'click',
+    () => {
+      activate(activeIdx - 1, true);
+    },
+    { signal },
+  );
+  nextBtn.addEventListener(
+    'click',
+    () => {
+      activate(activeIdx + 1, true);
+    },
+    { signal },
+  );
+
+  nodes.forEach((node, idx) => {
+    node.addEventListener(
+      'pointerenter',
+      () => {
+        activate(idx, false);
+      },
+      { signal },
+    );
+    node.addEventListener(
+      'focusin',
+      () => {
+        activate(idx, false);
+      },
+      { signal },
+    );
+    node.addEventListener(
+      'click',
+      () => {
+        activate(idx, false);
+      },
+      { signal },
+    );
+  });
+
+  if (scrollWrap) {
+    scrollWrap.setAttribute('tabindex', '0');
+    scrollWrap.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          activate(activeIdx + 1, true);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          activate(activeIdx - 1, true);
+        }
+      },
+      { signal },
+    );
+    let scrollTick = 0;
+    scrollWrap.addEventListener(
+      'scroll',
+      () => {
+        if (scrollTick) return;
+        scrollTick = window.requestAnimationFrame(() => {
+          scrollTick = 0;
+          if (!scrollWrap.isConnected) return;
+          const maxScroll = Math.max(1, scrollWrap.scrollWidth - scrollWrap.clientWidth);
+          const pct = Math.min(100, Math.max(0, (scrollWrap.scrollLeft / maxScroll) * 100));
+          setVar(seRoot, '--tl-progress', pct.toFixed(1) + '%');
+        });
+      },
+      { passive: true, signal },
+    );
+    signal.addEventListener(
+      'abort',
+      () => {
+        if (scrollTick) cancelAnimationFrame(scrollTick);
+      },
+      { once: true },
+    );
+  }
+
+  activate(0, false);
+}

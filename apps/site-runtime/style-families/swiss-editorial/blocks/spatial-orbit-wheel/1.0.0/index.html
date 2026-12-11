@@ -1,19 +1,46 @@
 <div class="se-root se-sow">
-  <div class="se-sow-shell">
-    <div class="se-sow-arc" aria-hidden="true"></div>
-    <div class="se-sow-rail">
-      {{#items}}
-      <figure class="se-plate se-sow-card" tabindex="0">
-        <div class="se-sow-frame">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+  <div class="se-sow-wrap" data-sow-wrap data-axis="vertical">
+    <div class="se-sow-copy">
+      <div class="se-sow-meta-col">
+        <div class="se-sow-counter">
+          <strong class="se-sow-num" data-sow-num>01</strong>
+          <span class="se-counter se-sow-deg" data-sow-deg>/ 01 · 000°</span>
         </div>
-        <figcaption class="se-sow-meta" data-psb-omit-empty>
-          <span class="se-counter" data-psb-omit-empty>DEG · {{item.counter}}</span>
-          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
-          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-        </figcaption>
-      </figure>
-      {{/items}}
+        <p class="se-title se-sow-title" data-sow-title hidden></p>
+        <p class="se-caption se-sow-cap" data-sow-cap hidden></p>
+        <p class="se-exif se-sow-exif" data-sow-exif hidden></p>
+      </div>
+      <div class="se-sow-acts" data-sow-acts>
+        <button type="button" class="psb-btn se-sow-btn" data-sow-step="-1" aria-label="Previous">
+          &#8592;
+        </button>
+        <button type="button" class="psb-btn se-sow-btn" data-sow-step="1" aria-label="Next">
+          &#8594;
+        </button>
+      </div>
+    </div>
+    <div
+      class="se-sow-dial"
+      data-sow-dial
+      tabindex="0"
+      role="region"
+      aria-label="Radial dial gallery"
+    >
+      <svg class="se-sow-arcguide" data-sow-svg aria-hidden="true"></svg>
+      <div class="se-sow-items" data-sow-items>
+        {{#items}}
+        <button type="button" class="se-plate se-sow-item" data-sow-item aria-pressed="false">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <span class="se-counter se-sow-item-idx" hidden data-psb-omit-empty
+            >{{item.counter}}</span
+          >
+          <span class="se-caption se-sow-item-cap" hidden data-psb-omit-empty
+            >{{item.caption}}</span
+          >
+          <span class="se-exif se-sow-item-exif" hidden data-psb-omit-empty>{{item.exifLine}}</span>
+        </button>
+        {{/items}}
+      </div>
     </div>
   </div>
 </div>

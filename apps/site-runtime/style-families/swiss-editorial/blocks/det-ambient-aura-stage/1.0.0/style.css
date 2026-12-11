@@ -219,6 +219,101 @@
   margin-inline: auto;
   text-align: center;
 }
+.se-det-ambient-aura-stage[data-aura-tone='amber'] {
+  background: radial-gradient(ellipse 80% 55% at 50% 35%, rgba(186, 130, 82, 0.24), #121110 85%);
+  color: #f0efe9;
+}
+.se-det-ambient-aura-stage[data-aura-tone='mist'] {
+  background: radial-gradient(ellipse 80% 55% at 50% 35%, rgba(168, 174, 182, 0.18), #141416 85%);
+  color: #f0efe9;
+}
+.se-daas-dockwrap {
+  display: flex;
+  justify-content: center;
+}
+.se-daas-dock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: var(--psb-radius-pill, 999px);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.se-daas-btn {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  padding: 0.36rem 0.72rem;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.se-daas-btn[data-pressed='true'],
+.se-daas-btn[data-expanded='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, #12110e);
+  border-color: var(--psb-accent, currentColor);
+}
+.se-daas-btn:focus-visible,
+.se-daas-thumb:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-daas-halo {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.se-daas-halo[data-zoom='true'] {
+  cursor: zoom-out;
+}
+.se-daas-halo[data-zoom='true'] img {
+  transform: scale(2.15);
+}
+.se-daas-halo img {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-daas-plate[hidden],
+.se-daas-foot[hidden] {
+  display: none;
+}
+.se-daas-strip {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  padding-block: 0.25rem;
+}
+.se-daas-thumb {
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: transparent;
+  cursor: pointer;
+}
+.se-daas-thumb[data-selected='true'] {
+  border-color: var(--psb-accent, currentColor);
+  border-width: 2px;
+}
+.se-daas-thumb img {
+  display: block;
+  block-size: 44px;
+  inline-size: auto;
+  object-fit: contain;
+}
+@media (pointer: coarse) {
+  .se-daas-btn,
+  .se-daas-thumb {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (max-width: 767px) {
   .se-det-ambient-aura-stage {
     padding: 1.25rem 0.9rem;

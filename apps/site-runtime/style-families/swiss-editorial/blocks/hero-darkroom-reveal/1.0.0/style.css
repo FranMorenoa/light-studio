@@ -221,6 +221,93 @@
 .se-hero-darkroom-reveal[data-psb-param-veilcontrast='subtle'] .se-hdr-center {
   background: radial-gradient(ellipse 96% 88% at 50% 50%, rgba(7, 8, 11, 0.45) 0%, transparent 90%);
 }
+.se-hero-darkroom-reveal.se-js-active .se-hdr-backdrop {
+  grid-auto-flow: initial;
+  grid-auto-columns: initial;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-darkroom-reveal.se-js-active .se-hdr-plate {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.se-hero-darkroom-reveal.se-js-active .se-hdr-plate.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+}
+.se-hero-darkroom-reveal.se-js-active .se-hdr-sharp {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  z-index: 2;
+  pointer-events: none;
+}
+.se-hero-darkroom-reveal.se-js-active.is-lit .se-hdr-sharp {
+  opacity: 1;
+}
+.se-hero-darkroom-reveal.se-js-active .se-hdr-ring {
+  position: absolute;
+  inline-size: 280px;
+  block-size: 280px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+.se-hdr-tools {
+  position: absolute;
+  inset-inline: 1.5rem;
+  inset-block-start: 1.15rem;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.9rem;
+  pointer-events: none;
+}
+.se-hdr-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  pointer-events: auto;
+}
+.se-hdr-toolbtn,
+.se-hdr-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(10, 12, 16, 0.68);
+  color: #f4f2ec;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+.se-hdr-toolbtn[data-pressed='true'],
+.se-hdr-pill[data-pressed='true'] {
+  border-color: var(--psb-accent, #ddc28e);
+  background: rgba(10, 12, 16, 0.9);
+}
+.se-hdr-toolbtn:focus-visible,
+.se-hdr-pill:focus-visible {
+  outline: 2px solid var(--psb-accent, #ddc28e);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .se-hdr-toolbtn,
+  .se-hdr-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 .se-hdr-kicker {
   color: rgba(246, 245, 240, 0.82);
 }

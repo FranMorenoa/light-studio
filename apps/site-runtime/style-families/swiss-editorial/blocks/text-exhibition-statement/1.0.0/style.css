@@ -200,6 +200,9 @@
     padding-bottom: 1rem;
     border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
   }
+  .se-text-statement[data-psb-param-showrules='false'] .se-stmt-lead {
+    border-bottom-color: transparent;
+  }
   .se-stmt-body {
     padding-inline-start: 0;
     padding-top: 1.15rem;

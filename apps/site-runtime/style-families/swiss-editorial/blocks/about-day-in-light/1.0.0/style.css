@@ -87,16 +87,6 @@
   block-size: auto;
   border-radius: var(--psb-radius-inner, 0px);
 }
-.se-tile-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-inline-size: 0;
-}
-.se-tile-link:focus-visible {
-  outline: 2px solid var(--psb-accent, currentColor);
-  outline-offset: 3px;
-}
 .se-actions {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +110,7 @@
 }
 @media (pointer: coarse) {
   .se-actions a,
-  .se-tile-link,
-  summary {
+  .se-adl-tab {
     min-block-size: 44px;
     min-inline-size: 44px;
   }
@@ -169,8 +158,40 @@
 .se-adl-dial span:last-child {
   border-inline-end: 0;
 }
-.se-about-daylight[data-psb-param-showdialbar='false'] .se-adl-dial {
+.se-adl-dial[data-enhanced='true'] {
   display: none;
+}
+.se-about-daylight[data-psb-param-showdialbar='false'] .se-adl-dial,
+.se-about-daylight[data-psb-param-showdialbar='false'] .se-adl-tablist {
+  display: none;
+}
+.se-adl-tablist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  border-block: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-adl-tab {
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-inline-end: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+}
+.se-adl-tab:last-child {
+  border-inline-end: 0;
+}
+.se-adl-tab[data-selected='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #111));
+}
+.se-adl-tab:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: -2px;
 }
 .se-adl-schedule {
   column-count: 2;
@@ -181,6 +202,12 @@
 .se-adl-schedule p {
   margin: 0 0 0.9em;
   break-inside: avoid;
+  transition:
+    opacity 160ms ease,
+    color 160ms ease;
+}
+.se-adl-schedule p[data-active='true'] {
+  color: var(--psb-accent, currentColor);
 }
 .se-adl-plates {
   display: grid;
@@ -197,6 +224,10 @@
 .se-adl-fig {
   display: grid;
   gap: 0.45rem;
+  transition: opacity 180ms ease;
+}
+.se-adl-fig[data-dimmed='true'] {
+  opacity: 0.32;
 }
 .se-adl-cap {
   display: flex;

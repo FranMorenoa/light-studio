@@ -1,21 +1,53 @@
 <div class="se-root se-sti">
-  <div class="se-sti-list">
-    {{#items}}
-    <details class="se-sti-row">
-      <summary class="se-sti-trigger">
-        <span class="se-counter se-sti-no" data-psb-omit-empty>INDEX · {{item.counter}}</span>
+  <div
+    class="se-sti-stage"
+    data-sti-stage
+    data-view="float"
+    data-hover="false"
+    data-focused="false"
+  >
+    <div class="se-sti-backdrop" data-sti-backdrop aria-hidden="true"></div>
+    <div class="se-sti-bgscrim" aria-hidden="true"></div>
+
+    <div class="se-sti-float" data-sti-float aria-hidden="true">
+      <img data-sti-fimg alt="" />
+    </div>
+
+    <div class="se-sti-list" data-sti-list>
+      {{#items}}
+      <button type="button" class="se-sti-row" data-sti-row>
+        <span class="se-counter se-sti-num" data-psb-omit-empty>{{item.counter}}</span>
         <span class="se-title se-sti-name" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="se-exif se-sti-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-        <span class="se-sti-peek" aria-hidden="true">
+        <span class="se-exif se-sti-meta" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="se-sti-peek" data-sti-peek aria-hidden="true">
           <img src="{{item.image}}" alt="" loading="lazy" />
         </span>
-      </summary>
-      <div class="se-sti-stage">
-        <figure class="se-plate se-sti-plate">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        </figure>
+      </button>
+      {{/items}}
+    </div>
+
+    <div class="se-sti-focuslayer" data-sti-focuslayer hidden>
+      <div class="se-sti-focustop">
+        <button type="button" class="psb-btn se-sti-back" data-sti-back></button>
+        <div class="se-sti-nav">
+          <button
+            type="button"
+            class="psb-btn se-sti-step"
+            data-sti-step="-1"
+            aria-label="Previous"
+          >
+            &#8592;
+          </button>
+          <button type="button" class="psb-btn se-sti-step" data-sti-step="1" aria-label="Next">
+            &#8594;
+          </button>
+        </div>
       </div>
-    </details>
-    {{/items}}
+      <div class="se-sti-focusfoot">
+        <span class="se-counter se-sti-fmeta" data-sti-fmeta hidden></span>
+        <h3 class="se-title se-sti-ftitle" data-sti-ftitle hidden></h3>
+        <p class="se-exif se-sti-fexif" data-sti-fexif hidden></p>
+      </div>
+    </div>
   </div>
 </div>

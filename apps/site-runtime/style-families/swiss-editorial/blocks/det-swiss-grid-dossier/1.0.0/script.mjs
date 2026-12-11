@@ -1,0 +1,255 @@
+export function init({ root, signal }) {
+  const setAriaState = (n, k, v) => {
+    const s = String(v);
+    if (k === 'pressed') {
+      n.setAttribute('aria-pressed', s);
+      n.setAttribute('data-pressed', s);
+    } else if (k === 'selected') {
+      n.setAttribute('aria-selected', s);
+      n.setAttribute('data-selected', s);
+    } else if (k === 'expanded') {
+      n.setAttribute('aria-expanded', s);
+      n.setAttribute('data-expanded', s);
+    } else if (k === 'current') {
+      n.setAttribute('aria-current', s);
+      n.setAttribute('data-current', s);
+    }
+  };
+  const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
+  const makeTag = (tag) => {
+    switch (tag) {
+      case 'button':
+        return document.createElement('button');
+      case 'span':
+        return document.createElement('span');
+      case 'img':
+        return document.createElement('img');
+      case 'code':
+        return document.createElement('code');
+      case 'p':
+        return document.createElement('p');
+      case 'figure':
+        return document.createElement('figure');
+      case 'figcaption':
+        return document.createElement('figcaption');
+      case 'aside':
+        return document.createElement('aside');
+      case 'nav':
+        return document.createElement('nav');
+      case 'article':
+        return document.createElement('article');
+      case 'strong':
+        return document.createElement('strong');
+      case 'small':
+        return document.createElement('small');
+      case 'dl':
+        return document.createElement('dl');
+      case 'dt':
+        return document.createElement('dt');
+      case 'dd':
+        return document.createElement('dd');
+      default:
+        return document.createElement('div');
+    }
+  };
+  const el = (tag, cls, text) => {
+    const node = makeTag(tag);
+    if (inst) node.setAttribute('data-psb-instance', inst);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+
+  const sheet = root.querySelector('.se-dsgd-sheet');
+  const rows = Array.from(root.querySelectorAll('.se-dsgd-row'));
+  const foot = root.querySelector('.se-dsgd-foot');
+  const note = root.querySelector('.se-dsgd-note');
+  if (!sheet || rows.length === 0) return;
+
+  const bestSrc = (img) => {
+    const ss = img?.getAttribute('srcset') || '';
+    let url = img?.currentSrc || img?.getAttribute('src') || '';
+    let bestW = 0;
+    for (const part of ss.split(',')) {
+      const tokens = part.trim().split(/\s+/);
+      const u = tokens[0];
+      const w = parseInt(tokens[1] || '0', 10);
+      if (u && w > bestW) {
+        bestW = w;
+        url = u;
+      }
+    }
+    return url;
+  };
+
+  let activeIdx = 0;
+  let zoomed = false;
+
+  const controls = el('div', 'se-dsgd-controls');
+  const zoomBtn = el('button', 'se-dsgd-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  zoomBtn.type = 'button';
+  setAriaState(zoomBtn, 'pressed', 'false');
+  zoomBtn.setAttribute('data-active', 'false');
+  controls.append(zoomBtn);
+
+  const hasNote = Boolean(note && note.textContent && note.textContent.trim().length > 0);
+  if (foot && hasNote) {
+    let noteOpen = false;
+    foot.hidden = true;
+    const noteBtn = el('button', 'se-dsgd-btn', isZh ? '展开网格注记' : 'Show Notes');
+    noteBtn.type = 'button';
+    setAriaState(noteBtn, 'expanded', 'false');
+    noteBtn.setAttribute('data-active', 'false');
+    noteBtn.addEventListener(
+      'click',
+      () => {
+        noteOpen = !noteOpen;
+        foot.hidden = !noteOpen;
+        setAriaState(noteBtn, 'expanded', String(noteOpen));
+        noteBtn.setAttribute('data-active', String(noteOpen));
+        noteBtn.textContent = noteOpen
+          ? isZh
+            ? '收起网格注记'
+            : 'Hide Notes'
+          : isZh
+            ? '展开网格注记'
+            : 'Show Notes';
+      },
+      { signal },
+    );
+    controls.append(noteBtn);
+  }
+
+  sheet.before(controls);
+
+  const syncZoom = () => {
+    const cell = rows[activeIdx]?.querySelector('.se-dsgd-cell-img');
+    const img = cell?.querySelector('img');
+    if (cell) cell.setAttribute('data-zoom', String(zoomed));
+    setAriaState(zoomBtn, 'pressed', String(zoomed));
+    zoomBtn.setAttribute('data-active', String(zoomed));
+    zoomBtn.textContent = zoomed
+      ? isZh
+        ? '退出放大'
+        : 'Exit Zoom'
+      : isZh
+        ? '2400px 放大检视'
+        : 'Inspect 2400px';
+    if (img && zoomed) {
+      const hi = bestSrc(img);
+      if (hi) img.src = hi;
+    }
+  };
+
+  rows.forEach((row, idx) => {
+    const cell = row.querySelector('.se-dsgd-cell-img');
+    const img = cell?.querySelector('img');
+    if (!cell || !img) return;
+    cell.addEventListener(
+      'click',
+      (e) => {
+        if (idx !== activeIdx) return;
+        const r = cell.getBoundingClientRect();
+        if (r.width && r.height) {
+          img.style.transformOrigin = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
+        }
+        zoomed = !zoomed;
+        syncZoom();
+      },
+      { signal },
+    );
+    cell.addEventListener(
+      'pointermove',
+      (e) => {
+        if (idx !== activeIdx || !zoomed || e.pointerType === 'touch') return;
+        const r = cell.getBoundingClientRect();
+        if (r.width && r.height) {
+          img.style.transformOrigin = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
+        }
+      },
+      { signal },
+    );
+  });
+
+  zoomBtn.addEventListener(
+    'click',
+    () => {
+      zoomed = !zoomed;
+      const img = rows[activeIdx]?.querySelector('img');
+      if (img && zoomed) img.style.transformOrigin = '50% 50%';
+      syncZoom();
+    },
+    { signal },
+  );
+
+  if (rows.length > 1) {
+    const prevBtn = el('button', 'se-dsgd-btn', isZh ? '← 上一帧' : '← Prev');
+    prevBtn.type = 'button';
+    const nextBtn = el('button', 'se-dsgd-btn', isZh ? '下一帧 →' : 'Next →');
+    nextBtn.type = 'button';
+    const counter = el('span', 'se-meta', `01 / ${String(rows.length).padStart(2, '0')}`);
+    controls.prepend(prevBtn, counter, nextBtn);
+
+    const strip = el('div', 'se-dsgd-strip');
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+
+    const thumbBtns = rows.map((row, i) => {
+      const img = row.querySelector('img');
+      const b = el('button', 'se-dsgd-thumb');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.setAttribute('data-selected', i === 0 ? 'true' : 'false');
+      b.setAttribute('aria-label', `${String(i + 1).padStart(2, '0')} · ${img?.alt || ''}`);
+      const ti = el('img');
+      ti.loading = 'eager';
+      ti.src = img?.getAttribute('src') || '';
+      ti.alt = img?.alt || '';
+      b.append(ti);
+      strip.append(b);
+      return b;
+    });
+
+    const selectFrame = (nextIdx) => {
+      const len = rows.length;
+      activeIdx = ((nextIdx % len) + len) % len;
+      zoomed = false;
+      rows.forEach((row, i) => {
+        row.hidden = i !== activeIdx;
+      });
+      thumbBtns.forEach((b, i) => {
+        const on = String(i === activeIdx);
+        b.setAttribute('aria-selected', on);
+        b.setAttribute('data-selected', on);
+      });
+      counter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(len).padStart(2, '0')}`;
+      syncZoom();
+    };
+
+    prevBtn.addEventListener('click', () => selectFrame(activeIdx - 1), { signal });
+    nextBtn.addEventListener('click', () => selectFrame(activeIdx + 1), { signal });
+    thumbBtns.forEach((b, i) => b.addEventListener('click', () => selectFrame(i), { signal }));
+
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        if (!root.contains(document.activeElement)) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectFrame(activeIdx - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectFrame(activeIdx + 1);
+        }
+      },
+      { signal },
+    );
+
+    sheet.after(strip);
+    selectFrame(0);
+  } else {
+    syncZoom();
+  }
+}

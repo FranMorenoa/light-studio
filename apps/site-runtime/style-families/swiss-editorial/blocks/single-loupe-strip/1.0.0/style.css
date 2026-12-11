@@ -153,19 +153,92 @@
   position: relative;
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
   background: var(--psb-bg-alt, transparent);
+  overflow: hidden;
+}
+.se-single-loupestrip[data-loupe-enhanced='true'] .se-sls-stage {
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+}
+.se-sls-stage:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 3px;
 }
 .se-sls-reticle {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  inline-size: 72px;
-  block-size: 72px;
+  top: var(--se-fy, 50%);
+  left: var(--se-fx, 50%);
+  inline-size: clamp(2.8rem, 7vw, 4.4rem);
+  block-size: clamp(1.6rem, 3.6vw, 2.5rem);
   transform: translate(-50%, -50%);
-  border: 1px solid var(--psb-accent, currentColor);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.58),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.35);
   pointer-events: none;
+  display: grid;
+  place-items: center;
+  transition:
+    top 140ms ease-out,
+    left 140ms ease-out;
+}
+.se-sls-reticle-dot {
+  inline-size: 0.3rem;
+  block-size: 0.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
 }
 .se-single-loupestrip[data-psb-param-reticleshape='circle'] .se-sls-reticle {
+  inline-size: clamp(3rem, 7vw, 4.5rem);
+  block-size: clamp(3rem, 7vw, 4.5rem);
   border-radius: 50%;
+}
+.se-sls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem 1rem;
+}
+.se-sls-hint,
+.se-sls-coords {
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+}
+.se-sls-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.se-sls-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.34rem 0.72rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+.se-sls-chip:hover,
+.se-sls-chip:focus-visible {
+  border-color: var(--psb-accent, currentColor);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.se-sls-chip:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
 }
 .se-sls-strip {
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
@@ -187,8 +260,9 @@
   content: '×';
 }
 .se-sls-cropbox {
+  position: relative;
   overflow: hidden;
-  block-size: clamp(8rem, 18dvh, 13rem);
+  block-size: clamp(8.5rem, 19dvh, 13.5rem);
   border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
 }
 .se-sls-cropbox img {
@@ -198,8 +272,29 @@
   transform: scale(2);
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.se-single-loupestrip[data-psb-param-zoomlevel='3x'] .se-sls-cropbox img {
+.se-single-loupestrip[data-loupe-enhanced='true'] .se-sls-cropbox img {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  object-fit: fill;
+  transform: translate3d(0, 0, 0);
+  transition: none;
+  will-change: transform;
+  pointer-events: none;
+}
+.se-single-loupestrip:not([data-loupe-enhanced='true'])[data-psb-param-zoomlevel='3x']
+  .se-sls-cropbox
+  img {
   transform: scale(2.8);
+}
+@media (pointer: coarse) {
+  .se-sls-chip {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
 }
 .se-sls-cap {
   display: flex;

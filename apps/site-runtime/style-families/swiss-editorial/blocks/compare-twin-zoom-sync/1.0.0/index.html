@@ -1,15 +1,16 @@
 <div class="se-root se-twin-compare">
   <div class="se-tw-head" data-psb-omit-empty>
-    <span class="se-kicker" data-psb-omit-empty>{{text.label-before}}</span>
-    <span class="se-kicker" data-psb-omit-empty>{{text.label-after}}</span>
+    <span class="se-kicker se-tw-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-tw-after" data-psb-omit-empty>{{text.label-after}}</span>
   </div>
   <div class="se-tw-grid">
     {{#items}}
-    <figure class="se-plate se-tw-plate">
+    <figure class="se-plate se-tw-plate" data-title="{{item.title}}">
       <div class="se-tw-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
       </div>
       <figcaption class="se-tw-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
         <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
         <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>

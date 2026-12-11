@@ -210,6 +210,60 @@
 .se-hero-horizon-mist[data-psb-param-showcaptions='false'] .se-hhm-cap {
   display: none;
 }
+.se-hero-horizon-mist.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-stack {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(2rem, 5dvh, 4rem) clamp(1.25rem, 5vw, 5.5rem);
+  align-content: start;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-cover {
+  position: relative;
+  z-index: 4;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-plates {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  grid-auto-flow: initial;
+  grid-auto-columns: initial;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-fig {
+  position: absolute;
+  inset: 0;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-mistwrap {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-mistwrap img {
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: none;
+  object-fit: cover;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-cap {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.25rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background: rgba(10, 12, 16, 0.56);
+  color: #f4f2ec;
+}
+.se-hero-horizon-mist.se-js-active .se-hhm-cap .se-caption,
+.se-hero-horizon-mist.se-js-active .se-hhm-cap .se-exif {
+  color: inherit;
+}
 @media (max-width: 767px) {
   .se-hero-horizon-mist {
     min-block-size: auto;

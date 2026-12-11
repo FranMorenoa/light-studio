@@ -188,6 +188,83 @@
 .se-dd-title {
   font-size: clamp(1.45rem, 1.05rem + 1.5vw, calc(2.25rem * var(--psb-scale-mul, 1)));
 }
+.se-dd-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-dd-btn {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  padding: 0.38rem 0.72rem;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.se-dd-btn[data-pressed='true'],
+.se-dd-btn[data-expanded='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, #12110e);
+  border-color: var(--psb-accent, currentColor);
+}
+.se-dd-btn:focus-visible,
+.se-dd-thumb:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-dd-imgwrap {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.se-dd-imgwrap[data-zoom='true'] {
+  cursor: zoom-out;
+}
+.se-dd-imgwrap[data-zoom='true'] img {
+  transform: scale(2.15);
+}
+.se-dd-imgwrap img {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-dd-fig[hidden],
+.se-dd-note[hidden] {
+  display: none;
+}
+.se-dd-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  padding-block: 0.25rem;
+}
+.se-dd-thumb {
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: transparent;
+  cursor: pointer;
+}
+.se-dd-thumb[data-selected='true'] {
+  border-color: var(--psb-accent, currentColor);
+  border-width: 2px;
+}
+.se-dd-thumb img {
+  display: block;
+  block-size: 46px;
+  inline-size: auto;
+  object-fit: contain;
+}
+@media (pointer: coarse) {
+  .se-dd-btn,
+  .se-dd-thumb {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-det-dossier[data-psb-param-stickyimage='true'] .se-dd-stage {
     position: static;

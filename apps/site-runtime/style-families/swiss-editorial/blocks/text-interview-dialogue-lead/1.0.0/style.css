@@ -177,7 +177,8 @@
 .se-tqa-awrap {
   margin-inline-start: clamp(0.75rem, 2.5vw, 2.5rem);
   padding-inline-start: clamp(1rem, 2.5vw, 1.75rem);
-  border-inline-start: 2px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  border-inline-start: 2px solid
+    var(--psb-accent, color-mix(in srgb, currentColor 24%, transparent));
   display: grid;
   gap: 0.85rem;
 }

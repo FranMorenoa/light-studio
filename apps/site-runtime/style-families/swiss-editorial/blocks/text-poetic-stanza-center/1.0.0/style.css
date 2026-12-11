@@ -162,7 +162,9 @@
 .se-stz-title {
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, calc(2.35rem * var(--psb-scale-mul, 1)));
   font-weight: 400;
+  letter-spacing: 0.01em;
 }
 .se-stz-body {
   max-inline-size: 46ch;
+  line-height: 1.9;
 }

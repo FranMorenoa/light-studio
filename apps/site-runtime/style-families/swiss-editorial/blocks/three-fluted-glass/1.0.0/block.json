@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "23d99021e6c8898f7eba7b926be5e30b6c87518ad99f62bd3fa77e812ac5312d",
-      "style.css": "84ea9d71bbc75f5c5558227b218759b572192fd8f45020f301413d56daa7a393"
+      "style.css": "94431a552c923b27711db084ba63cdb08bc78d75a44cfa34da829f2a14a8a889",
+      "script.mjs": "66da9eba0c0439072f00da6090c3779e28ac9bb77e1d24e24003c207078802f7"
     }
   },
   "preview": {
@@ -60,8 +61,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "84ea9d71bbc75f5c5558227b218759b572192fd8f45020f301413d56daa7a393",
-          "bytes": 5547
+          "sha256": "94431a552c923b27711db084ba63cdb08bc78d75a44cfa34da829f2a14a8a889",
+          "bytes": 7475
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "66da9eba0c0439072f00da6090c3779e28ac9bb77e1d24e24003c207078802f7",
+          "bytes": 19527
         }
       },
       "paramsSchema": {
@@ -207,8 +213,9 @@
         "hasHeadingSlot": true,
         "defaultPreset": "lockup-editorial"
       },
-      "defaultClickAction": "lightbox"
+      "defaultClickAction": "lightbox",
+      "runtimeAssets": ["three"]
     }
   ],
-  "digest": "37b82042bbbd5af7f22f3b0943d7d2b4dfb84235ab068d9dc7021171e4eef5b6"
+  "digest": "4f1062971cab821757a4e690d5382b14b2b955ccee23855e289a0fc7b90203c3"
 }

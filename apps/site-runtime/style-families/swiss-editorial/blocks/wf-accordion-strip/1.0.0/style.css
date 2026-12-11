@@ -139,10 +139,30 @@
 .se-wf-accordion-strip {
   padding-block: clamp(1rem, 2.5vw, 2rem);
 }
+.se-was-list {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.35rem, 2.8vw, 2.35rem);
+}
+.se-was-band-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.se-was-band-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 60%, transparent));
+}
 .se-was-band {
   display: flex;
   gap: 3px;
-  block-size: clamp(24rem, 62dvh, 42rem);
+  block-size: clamp(22rem, 56dvh, 38rem);
   max-inline-size: 100%;
   overflow-x: auto;
   background: var(--psb-line);
@@ -158,20 +178,24 @@
   block-size: 100%;
   overflow: hidden;
   background: var(--psb-bg-alt);
+  cursor: pointer;
   transition:
     flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 260ms ease;
 }
-.se-was-band:hover .se-was-blade:not(:hover):not(:focus-within) {
+.se-was-band:hover .se-was-blade:not(:hover):not(:focus-within),
+.se-was-band:has(.se-was-blade.is-active) .se-was-blade:not(.is-active):not(:hover) {
   opacity: 0.72;
 }
 .se-was-blade:hover,
-.se-was-blade:focus-within {
+.se-was-blade:focus-within,
+.se-was-blade.is-active {
   flex-grow: 5.5;
   opacity: 1;
 }
 .se-wf-accordion-strip[data-psb-param-expandratio='gentle'] .se-was-blade:hover,
-.se-wf-accordion-strip[data-psb-param-expandratio='gentle'] .se-was-blade:focus-within {
+.se-wf-accordion-strip[data-psb-param-expandratio='gentle'] .se-was-blade:focus-within,
+.se-wf-accordion-strip[data-psb-param-expandratio='gentle'] .se-was-blade.is-active {
   flex-grow: 3;
 }
 .se-was-blade img {
@@ -189,21 +213,18 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.75rem 0.9rem;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--psb-ink) 78%, transparent),
-    transparent
-  );
-  color: var(--psb-bg);
+  background: linear-gradient(to top, rgba(8, 9, 12, 0.8), transparent);
+  color: #f5f4f0;
   opacity: 0;
   transition: opacity 240ms ease;
 }
 .se-was-cap .se-counter,
 .se-was-cap .se-caption {
-  color: var(--psb-bg);
+  color: #f5f4f0;
 }
 .se-was-blade:hover .se-was-cap,
-.se-was-blade:focus-within .se-was-cap {
+.se-was-blade:focus-within .se-was-cap,
+.se-was-blade.is-active .se-was-cap {
   opacity: 1;
 }
 .se-wf-accordion-strip[data-psb-param-showcaptions='false'] .se-was-cap {

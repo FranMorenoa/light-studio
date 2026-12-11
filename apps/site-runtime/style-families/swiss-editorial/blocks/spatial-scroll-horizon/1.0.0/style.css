@@ -190,17 +190,99 @@
 .se-ssh[data-psb-param-showcaptions='false'] .se-ssh-meta {
   display: none;
 }
+.se-ssh.se-js-active {
+  padding-block: 0;
+}
+.se-ssh-sticky {
+  position: sticky;
+  top: 0;
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  overflow: hidden;
+  padding-block: clamp(1.5rem, 4dvh, 3rem);
+}
+.se-ssh.se-js-active .se-ssh-track {
+  overflow-x: visible;
+  scroll-snap-type: none;
+  will-change: transform;
+  border-block: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-ssh-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem clamp(1.5rem, 6vw, 6rem) 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--psb-ink, currentColor);
+}
+.se-ssh-bar {
+  flex: 1 1 8rem;
+  block-size: 2px;
+  background: var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  position: relative;
+  overflow: hidden;
+}
+.se-ssh-bar-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--psb-accent, currentColor);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+.se-ssh-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-ssh-pill {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.36rem 0.56rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.se-ssh-pill:hover,
+.se-ssh-pill:focus-visible {
+  border-color: var(--psb-ink, currentColor);
+  outline: none;
+}
+.se-ssh-pill[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
 @media (hover: hover) and (pointer: fine) {
   .se-ssh-card:hover {
     transform: translateY(0) scale(1.025);
   }
 }
 @media (pointer: coarse) {
-  .se-ssh-card {
+  .se-ssh-card,
+  .se-ssh-pill {
     min-block-size: 44px;
+    min-inline-size: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .se-ssh-sticky {
+    position: static;
+    min-block-size: auto;
+  }
   .se-ssh-card,
   .se-ssh-card:nth-child(n) {
     transform: none;
@@ -208,6 +290,16 @@
   }
 }
 @media (max-width: 767px) {
+  .se-ssh-sticky {
+    position: static;
+    min-block-size: auto;
+    overflow: visible;
+  }
+  .se-ssh.se-js-active .se-ssh-track {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    transform: none;
+  }
   .se-ssh-card,
   .se-ssh-card:nth-child(n) {
     transform: none;

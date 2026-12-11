@@ -159,6 +159,9 @@
   display: grid;
   gap: 0.65rem;
 }
+.se-elc-plate img {
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--psb-ink, #000) 13%, transparent);
+}
 .se-elc-plate:nth-child(3n + 1) {
   inline-size: 100%;
 }
@@ -180,6 +183,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.9rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
 }
 .se-layout-cadence[data-psb-param-showcaptions='false'] .se-elc-cap {
   display: none;

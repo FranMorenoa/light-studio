@@ -196,4 +196,8 @@
     border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
     padding-top: 1.25rem;
   }
+  .se-text-bilingual[data-psb-param-showcenterrule='false'] .se-bl-right {
+    border-top: 0;
+    padding-top: 0.25rem;
+  }
 }

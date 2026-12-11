@@ -157,18 +157,18 @@
   content: '';
   position: absolute;
   inset-block: 0;
-  inline-size: 16px;
-  border-top: 1px solid var(--psb-accent, currentColor);
-  border-bottom: 1px solid var(--psb-accent, currentColor);
+  inline-size: 20px;
+  border-top: 1.5px solid var(--psb-accent, currentColor);
+  border-bottom: 1.5px solid var(--psb-accent, currentColor);
   pointer-events: none;
 }
 .se-cit-frame::before {
   inset-inline-start: 0;
-  border-inline-start: 1px solid var(--psb-accent, currentColor);
+  border-inline-start: 1.5px solid var(--psb-accent, currentColor);
 }
 .se-cit-frame::after {
   inset-inline-end: 0;
-  border-inline-end: 1px solid var(--psb-accent, currentColor);
+  border-inline-end: 1.5px solid var(--psb-accent, currentColor);
 }
 .se-text-citation[data-psb-param-showbrackets='false'] .se-cit-frame::before,
 .se-text-citation[data-psb-param-showbrackets='false'] .se-cit-frame::after {

@@ -228,6 +228,50 @@
 .se-hero-radial-sundial[data-psb-param-showcaptions='false'] .se-hrs-cap {
   display: none;
 }
+.se-hero-radial-sundial.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-radial-sundial.se-js-active .se-hrs-stage {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-hrs-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+.se-hrs-sweep img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hrs-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 4;
+  pointer-events: none;
+  color: #f4f2ec;
+}
+.se-hrs-az {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1.5rem;
+  z-index: 5;
+  padding: 0.3rem 0.65rem;
+  background: color-mix(in srgb, var(--psb-bg, #0d0f12) 78%, transparent);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+}
 @media (max-width: 767px) {
   .se-hero-radial-sundial {
     min-block-size: auto;

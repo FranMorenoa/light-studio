@@ -222,6 +222,73 @@
 .se-hero-terrace-unveil[data-psb-param-showcaptions='false'] .se-htu-cap {
   display: none;
 }
+.se-hero-terrace-unveil.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-terrace-unveil.se-js-active .se-htu-wrap {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-terrace-unveil.se-js-active .se-htu-mast {
+  position: relative;
+  z-index: 4;
+  max-inline-size: 38rem;
+}
+.se-hero-terrace-unveil.se-js-active .se-htu-terrace {
+  display: none;
+}
+.se-htu-locked {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+}
+.se-htu-locked img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-htu-lscrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 10, 14, 0.45) 0%, transparent 55%);
+  pointer-events: none;
+}
+.se-htu-cols {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  pointer-events: none;
+}
+.se-hero-terrace-unveil[data-psb-param-columngap='airy'] .se-htu-cols {
+  gap: 10px;
+}
+.se-htu-rcol {
+  position: relative;
+  overflow: hidden;
+}
+.se-htu-rmono {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+}
+.se-htu-rmono img {
+  position: absolute;
+  max-inline-size: none;
+  object-fit: cover;
+}
 @media (max-width: 767px) {
   .se-hero-terrace-unveil {
     min-block-size: auto;

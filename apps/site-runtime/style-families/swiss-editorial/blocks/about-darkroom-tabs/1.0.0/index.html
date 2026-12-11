@@ -4,34 +4,34 @@
       <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
       <h2 class="se-title se-at-title" data-psb-omit-empty>{{text.heading}}</h2>
     </header>
-    <div class="se-at-folders">
-      <details class="se-at-folder" open>
-        <summary class="se-at-tab">
+    <div class="se-at-folders" data-psb-omit-empty>
+      <section class="se-at-folder" data-at-panel="identity" data-psb-omit-empty>
+        <div class="se-at-folder-hd">
           <span class="se-at-idx">01</span>
           <span class="se-at-label">IDENTITY</span>
-        </summary>
+        </div>
         <div class="se-at-panel">
           <div class="se-prose" data-psb-omit-empty>{{richtext.identity}}</div>
         </div>
-      </details>
-      <details class="se-at-folder">
-        <summary class="se-at-tab">
+      </section>
+      <section class="se-at-folder" data-at-panel="practice" data-psb-omit-empty>
+        <div class="se-at-folder-hd">
           <span class="se-at-idx">02</span>
           <span class="se-at-label">PRACTICE</span>
-        </summary>
+        </div>
         <div class="se-at-panel">
           <div class="se-prose" data-psb-omit-empty>{{richtext.practice}}</div>
         </div>
-      </details>
-      <details class="se-at-folder">
-        <summary class="se-at-tab">
+      </section>
+      <section class="se-at-folder" data-at-panel="equipment" data-psb-omit-empty>
+        <div class="se-at-folder-hd">
           <span class="se-at-idx">03</span>
           <span class="se-at-label">EQUIPMENT</span>
-        </summary>
+        </div>
         <div class="se-at-panel">
           <div class="se-prose se-at-gear" data-psb-omit-empty>{{paragraphs.equipment}}</div>
         </div>
-      </details>
+      </section>
     </div>
     <div class="se-at-plates" data-psb-omit-empty>
       {{#items}}

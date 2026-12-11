@@ -184,6 +184,8 @@
 .se-elap-cap {
   display: grid;
   gap: 0.2rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
 }
 .se-layout-asympair[data-psb-param-showcaptions='false'] .se-elap-cap {
   display: none;

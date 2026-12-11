@@ -232,9 +232,49 @@
 .se-sap[data-psb-param-showcaptions='false'] .se-sap-meta {
   display: none;
 }
+.se-sap-spectrum {
+  position: relative;
+}
+.se-sap-cursor {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0%;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 999px;
+  background: var(--psb-ink, #fff);
+  border: 2px solid var(--psb-bg, #0b0c0e);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: inset-inline-start 90ms linear;
+}
+.se-sap-live {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--psb-accent, currentColor);
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+}
+.se-sap.se-js-active .se-sap-rail {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+.se-sap.se-js-active .se-sap-chapter {
+  opacity: 0.72;
+  transition:
+    opacity 280ms ease,
+    border-color 280ms ease;
+}
+.se-sap.se-js-active .se-sap-chapter[data-active='true'] {
+  opacity: 1;
+}
 @media (prefers-reduced-motion: reduce) {
   .se-sap-rail {
     position: static;
+  }
+  .se-sap.se-js-active .se-sap-chapter {
+    opacity: 1;
   }
 }
 @media (max-width: 767px) {

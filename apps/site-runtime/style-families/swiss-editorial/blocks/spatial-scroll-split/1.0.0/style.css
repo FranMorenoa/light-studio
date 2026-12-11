@@ -185,11 +185,73 @@
 .se-ssp[data-psb-param-showcaptions='false'] .se-ssp-meta {
   display: none;
 }
+.se-ssp-hud {
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+}
+.se-ssp-hud-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-ssp-pill {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  line-height: 1;
+  padding: 0.35rem 0.56rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.se-ssp-pill:hover,
+.se-ssp-pill:focus-visible {
+  border-color: var(--psb-ink, currentColor);
+  outline: none;
+}
+.se-ssp-pill[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-ssp.se-js-active .se-ssp-pane {
+  will-change: transform;
+  transition:
+    transform 120ms linear,
+    opacity 260ms ease;
+}
+@media (pointer: coarse) {
+  .se-ssp-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-ssp-pane,
   .se-ssp-pane:nth-child(even) {
     position: static;
     margin-top: 0;
+  }
+  .se-ssp.se-js-active .se-ssp-pane {
+    transform: none;
+    transition: none;
   }
 }
 @media (max-width: 767px) {
@@ -202,5 +264,6 @@
   .se-ssp-pane:nth-child(even) {
     position: static;
     margin-top: 0;
+    transform: none;
   }
 }

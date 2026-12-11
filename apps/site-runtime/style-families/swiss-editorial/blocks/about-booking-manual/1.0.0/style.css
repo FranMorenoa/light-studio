@@ -87,16 +87,6 @@
   block-size: auto;
   border-radius: var(--psb-radius-inner, 0px);
 }
-.se-tile-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-inline-size: 0;
-}
-.se-tile-link:focus-visible {
-  outline: 2px solid var(--psb-accent, currentColor);
-  outline-offset: 3px;
-}
 .se-actions {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +110,8 @@
 }
 @media (pointer: coarse) {
   .se-actions a,
-  .se-tile-link,
-  summary {
+  .se-bk-tab-btn,
+  .se-bk-copy-btn {
     min-block-size: 44px;
     min-inline-size: 44px;
   }
@@ -153,16 +143,63 @@
 .se-bk-title {
   font-size: clamp(1.75rem, 1.2rem + 2vw, calc(2.75rem * var(--psb-scale-mul, 1)));
 }
+.se-bk-scopes-wrap {
+  display: grid;
+  gap: 1rem;
+}
+.se-bk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.se-bk-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.se-bk-tab-btn,
+.se-bk-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.48rem 0.85rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+.se-bk-tab-btn[data-selected='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #111));
+  border-color: var(--psb-accent, currentColor);
+}
+.se-bk-tab-btn:focus-visible,
+.se-bk-copy-btn:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
 .se-bk-scopes {
   display: grid;
   grid-template-columns: repeat(var(--psb-param-scopecolumns, 3), minmax(0, 1fr));
   gap: clamp(1rem, 2.5vw, 2rem);
+}
+.se-bk-scopes[data-single-view='true'] {
+  grid-template-columns: minmax(0, 1fr);
 }
 .se-bk-scope {
   border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
   padding-top: 0.9rem;
   font-size: 0.95rem;
   line-height: 1.72;
+}
+.se-bk-scope[hidden] {
+  display: none;
 }
 .se-bk-scope p {
   margin: 0 0 0.65em;
@@ -173,6 +210,17 @@
 .se-about-booking[data-psb-param-showrules='false'] .se-bk-scope {
   border-top: 0;
   padding-top: 0;
+}
+.se-bk-copy-status {
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  color: var(--psb-accent, currentColor);
+  padding: 0.25rem 0.5rem;
+  border: 1px dashed var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-bk-copy-status[hidden] {
+  display: none;
 }
 .se-bk-refs {
   display: grid;

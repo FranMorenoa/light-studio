@@ -202,10 +202,81 @@
 .se-sfs[data-psb-param-showcaptions='false'] .se-sfs-notes {
   display: none;
 }
+.se-sfs-slate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.se-sfs-slate-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--psb-ink, currentColor);
+}
+.se-sfs-tc {
+  color: var(--psb-accent, currentColor);
+}
+.se-sfs-ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-sfs-tick {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  line-height: 1;
+  padding: 0.35rem 0.54rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.se-sfs-tick:hover,
+.se-sfs-tick:focus-visible {
+  border-color: var(--psb-ink, currentColor);
+  outline: none;
+}
+.se-sfs-tick[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-sfs.se-js-active .se-sfs-scene {
+  opacity: 0.58;
+  transition:
+    opacity 280ms ease,
+    border-color 240ms ease;
+}
+.se-sfs.se-js-active .se-sfs-scene[data-active='true'] {
+  opacity: 1;
+  border-color: var(--psb-accent, currentColor);
+}
+@media (pointer: coarse) {
+  .se-sfs-tick {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-sfs-slate,
   .se-sfs-essay-col {
     position: static;
+  }
+  .se-sfs.se-js-active .se-sfs-scene {
+    opacity: 1;
   }
 }
 @media (max-width: 767px) {

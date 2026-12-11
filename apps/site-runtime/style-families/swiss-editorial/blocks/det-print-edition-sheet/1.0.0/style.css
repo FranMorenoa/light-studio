@@ -204,9 +204,171 @@
   border-block-start: 1px solid var(--psb-line);
   font-size: 0.88rem;
 }
+.se-dpes-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--psb-line);
+}
+.se-dpes-toggles,
+.se-dpes-seg,
+.se-dpes-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-dpes-btn {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  padding: 0.4rem 0.78rem;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.se-dpes-btn[data-pressed='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, #12110e);
+  border-color: var(--psb-accent, currentColor);
+}
+.se-dpes-btn:focus-visible,
+.se-dpes-thumb:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-dpes-paper {
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.se-dpes-paper[data-zoom='true'] {
+  cursor: zoom-out;
+}
+.se-dpes-paper[data-zoom='true'] img {
+  transform: scale(2.15);
+}
+.se-dpes-paper img {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-dpes-plate[hidden] {
+  display: none;
+}
+.se-det-print-edition-sheet[data-print-mode='wall'] .se-dpes-gallery {
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--psb-line);
+}
+.se-det-print-edition-sheet[data-print-mode='wall'][data-print-wall='charcoal'] .se-dpes-gallery {
+  background: #1a1a1c;
+  color: #ecebe7;
+}
+.se-det-print-edition-sheet[data-print-mode='wall'][data-print-wall='gallery'] .se-dpes-gallery {
+  background: #f5f3ee;
+  color: #1c1b19;
+}
+.se-dpes-wallmeta {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.se-det-print-edition-sheet[data-print-mode='wall'] .se-dpes-wallmeta {
+  display: flex;
+}
+.se-dpes-bench {
+  inline-size: min(100%, 24rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  opacity: 0.78;
+}
+.se-dpes-benchtop {
+  display: block;
+  inline-size: 100%;
+  block-size: 6px;
+  background: currentColor;
+  opacity: 0.65;
+}
+.se-dpes-benchlegs {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 76%;
+}
+.se-dpes-benchlegs span {
+  display: block;
+  inline-size: 5px;
+  block-size: 14px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.se-dpes-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--psb-line);
+}
+.se-dpes-metric dt {
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--psb-muted);
+}
+.se-dpes-metric dd {
+  margin: 0.18rem 0 0;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.se-dpes-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  padding-block: 0.25rem;
+}
+.se-dpes-thumb {
+  flex: 0 0 auto;
+  padding: 2px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: transparent;
+  cursor: pointer;
+}
+.se-dpes-thumb[data-selected='true'] {
+  border-color: var(--psb-accent, currentColor);
+  border-width: 2px;
+}
+.se-dpes-thumb img {
+  display: block;
+  block-size: 46px;
+  inline-size: auto;
+  object-fit: contain;
+}
+@media (pointer: coarse) {
+  .se-dpes-btn,
+  .se-dpes-thumb {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (max-width: 767px) {
   .se-dpes-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem;
+  }
+  .se-dpes-metrics {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

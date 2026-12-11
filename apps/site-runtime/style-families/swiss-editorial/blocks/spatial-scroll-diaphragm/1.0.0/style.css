@@ -189,6 +189,40 @@
 .se-sdp[data-psb-param-showcaptions='false'] .se-sdp-meta {
   display: none;
 }
+.se-sdp-hud {
+  max-inline-size: 1320px;
+  margin-inline: auto;
+  padding: 0.6rem clamp(1.25rem, 5vw, 5.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+.se-sdp-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-sdp-pill {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  line-height: 1;
+  padding: 0.36rem 0.56rem;
+  cursor: pointer;
+}
+.se-sdp-pill[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
 @media (hover: hover) and (pointer: fine) {
   .se-sdp-act:hover .se-sdp-iris,
   .se-sdp-act:focus-within .se-sdp-iris {
@@ -198,6 +232,12 @@
   .se-sdp[data-psb-param-irisshape='circle'] .se-sdp-act:hover .se-sdp-iris,
   .se-sdp[data-psb-param-irisshape='circle'] .se-sdp-act:focus-within .se-sdp-iris {
     clip-path: circle(76% at 50% 50%);
+  }
+}
+@media (pointer: coarse) {
+  .se-sdp-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

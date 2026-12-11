@@ -193,3 +193,74 @@
     grid-column: 1 / -1;
   }
 }
+
+.se-root[data-enhanced='true'] .se-acc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.65rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-root[data-enhanced='true'] .se-acc-active-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+.se-root[data-enhanced='true'] .se-acc-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+.se-root[data-enhanced='true'] .se-acc-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.se-root[data-enhanced='true'] .se-acc-btn:hover:not(:disabled),
+.se-root[data-enhanced='true'] .se-acc-btn:focus-visible:not(:disabled) {
+  border-color: var(--psb-accent, currentColor);
+  background: color-mix(in srgb, var(--psb-accent, currentColor) 12%, transparent);
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-root[data-enhanced='true'] .se-acc-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .se-root[data-enhanced='true'] .se-acc-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+.se-root[data-reduced-motion='true'] *,
+.se-root[data-reduced-motion='true'] *::before,
+.se-root[data-reduced-motion='true'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.se-acc-drawer[data-enhanced='true'] .se-ad-item[open] .se-ad-summary {
+  background: color-mix(in srgb, var(--psb-accent, currentColor) 8%, transparent);
+}
+.se-acc-drawer[data-enhanced='true'] .se-ad-fig img {
+  object-fit: contain;
+}

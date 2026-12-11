@@ -204,6 +204,62 @@
 .se-slv[data-psb-param-showcaptions='false'] .se-slv-meta {
   display: none;
 }
+.se-slv-hud {
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding: 0.6rem clamp(1.25rem, 5vw, 5.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+.se-slv-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-slv-pill {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  line-height: 1;
+  padding: 0.36rem 0.56rem;
+  cursor: pointer;
+}
+.se-slv-pill[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-slv.se-js-active .se-slv-grille::after {
+  display: none;
+}
+.se-slv-blades {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  pointer-events: none;
+}
+.se-slv[data-psb-param-louverdir='horizontal'] .se-slv-blades {
+  grid-template-columns: 1fr;
+  grid-template-rows: repeat(8, 1fr);
+}
+.se-slv-blade {
+  background: color-mix(in srgb, var(--psb-bg, #0b0c0e) 76%, transparent);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+.se-slv[data-psb-param-louverdir='horizontal'] .se-slv-blade {
+  transform-origin: center top;
+}
 @media (hover: hover) and (pointer: fine) {
   .se-slv-act:hover .se-slv-grille::after,
   .se-slv-act:focus-within .se-slv-grille::after {
@@ -211,12 +267,19 @@
     transform: scaleX(1.06);
   }
 }
+@media (pointer: coarse) {
+  .se-slv-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-slv-act {
     position: static;
     min-block-size: auto;
   }
-  .se-slv-grille::after {
+  .se-slv-grille::after,
+  .se-slv-blades {
     display: none;
   }
 }
@@ -227,5 +290,8 @@
   }
   .se-slv-grille::after {
     opacity: 0.35;
+  }
+  .se-slv-blades {
+    display: none;
   }
 }

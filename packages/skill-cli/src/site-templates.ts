@@ -23,7 +23,7 @@ const gallery: StyleFamilyReference = {
 const swissEditorial: StyleFamilyReference = {
   id: 'swiss-editorial',
   version: '1.0.0',
-  digest: '74420f71d20aa4c458e48fe44e1f227897ab7b04df8d4afc85993c9444d6042f',
+  digest: '1c678a6caa813a85b9aee9224b8eb871a740e90ce80d3c5121d794f0ae8a64e7',
 };
 const softMinimal: StyleFamilyReference = {
   id: 'soft-minimal',

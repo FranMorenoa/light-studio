@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "a296d5e0b03e6e42133df919d9c8fef7ea70c64ee75d176a62e40cdc4d9f9adc",
-      "style.css": "b73d2ea1d910d1c17ebeb9acb3d292115784ff77dfa7e262b58be90252ecd1ad"
+      "style.css": "6ec364c7ed25fe7a41e310ba6cbbb7408e42e64fec2e66def36f9581c99e4cec",
+      "script.mjs": "460090ed9ae9cbd8bbe7b1f03eec6a3551e81d22d7da31e8d36d3d0d72cf68a5"
     }
   },
   "preview": {
@@ -60,8 +61,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "b73d2ea1d910d1c17ebeb9acb3d292115784ff77dfa7e262b58be90252ecd1ad",
-          "bytes": 5615
+          "sha256": "6ec364c7ed25fe7a41e310ba6cbbb7408e42e64fec2e66def36f9581c99e4cec",
+          "bytes": 7877
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "460090ed9ae9cbd8bbe7b1f03eec6a3551e81d22d7da31e8d36d3d0d72cf68a5",
+          "bytes": 27487
         }
       },
       "paramsSchema": {
@@ -207,8 +213,9 @@
         "hasHeadingSlot": true,
         "defaultPreset": "lockup-editorial"
       },
-      "defaultClickAction": "lightbox"
+      "defaultClickAction": "lightbox",
+      "runtimeAssets": ["three"]
     }
   ],
-  "digest": "6e8ade1ada3a365ffa29a3877e88a21a271d8b1238734e30d8c1f6cb7696576b"
+  "digest": "17b7876f2ae8941ee177c08cfa9f544bf53d489bd84886eb7bfcc1d9169fe3be"
 }

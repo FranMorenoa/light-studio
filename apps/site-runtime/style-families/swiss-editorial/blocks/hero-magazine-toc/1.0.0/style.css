@@ -212,6 +212,57 @@
 .se-hero-toc[data-psb-param-showcaptions='false'] .se-toc-cap {
   display: none;
 }
+.se-hero-toc.se-js-active .se-toc-stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-toc.se-js-active .se-toc-plate {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+.se-hero-toc.se-js-active .se-toc-plate.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+}
+.se-hero-toc.se-js-active[data-reduced-motion='true'] .se-toc-plate {
+  transition: none;
+}
+.se-hero-toc.se-js-active .se-toc-row.is-active .se-toc-link {
+  color: var(--psb-accent, currentColor);
+  padding-inline-start: 0.45rem;
+}
+.se-toc-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-toc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  background: transparent;
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.se-toc-btn:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .se-toc-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .se-toc-link:hover {
     padding-inline-start: 0.6rem;

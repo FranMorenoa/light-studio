@@ -7,8 +7,11 @@
       </div>
       <figcaption class="se-sld-label" data-psb-omit-empty>
         <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-sld-item-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
+      <a class="se-tile-link se-sld-link" href="{{item.href}}" hidden></a>
     </figure>
     {{/items}}
   </div>

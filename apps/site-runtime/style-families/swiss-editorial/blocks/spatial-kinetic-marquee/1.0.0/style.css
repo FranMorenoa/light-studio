@@ -199,6 +199,49 @@
 .se-skm[data-psb-param-showcaptions='false'] .se-skm-cap {
   display: none;
 }
+.se-skm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0 1.25rem 0.85rem clamp(1rem, 4vw, 4rem);
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+}
+.se-skm-toggle {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  padding: 0.36rem 0.68rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.se-skm-toggle:hover,
+.se-skm-toggle:focus-visible {
+  border-color: var(--psb-ink, currentColor);
+  outline: none;
+}
+.se-skm-toggle[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-skm.se-js-active .se-skm-stage {
+  overflow: hidden;
+}
+.se-skm.se-js-active .se-skm-track {
+  animation: none;
+  will-change: transform;
+}
 @media (hover: hover) and (pointer: fine) {
   .se-skm-stage:hover .se-skm-track,
   .se-skm-stage:focus-within .se-skm-track {
@@ -212,6 +255,12 @@
     z-index: 3;
   }
 }
+@media (pointer: coarse) {
+  .se-skm-toggle {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-skm-track {
     animation: none;
@@ -221,11 +270,15 @@
   }
 }
 @media (max-width: 767px) {
+  .se-skm.se-js-active .se-skm-stage {
+    overflow-x: visible;
+  }
   .se-skm-track {
     animation: none;
     grid-auto-flow: row;
     grid-template-rows: auto;
     grid-template-columns: minmax(0, 1fr);
+    transform: none;
   }
   .se-skm-frame img {
     block-size: auto;

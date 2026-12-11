@@ -162,7 +162,7 @@
   grid-row: 2;
   padding: 0.9rem;
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
-  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  background: var(--psb-surface, color-mix(in srgb, currentColor 3%, transparent));
 }
 .se-cur-splitdip[data-psb-param-frameborder='false'] .se-csd-fig:nth-of-type(2) {
   padding: 0;

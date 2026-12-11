@@ -218,3 +218,78 @@
     transform: none;
   }
 }
+
+.se-root [hidden] {
+  display: none;
+}
+.se-3d-shell {
+  max-inline-size: 1420px;
+  margin-inline: auto;
+  display: grid;
+  gap: 1rem;
+}
+.se-3d-deck-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: clamp(24rem, 50dvh, 31.5rem);
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.se-3d-deck-stage.is-dragging {
+  cursor: grabbing;
+}
+.se-3d-deck-stage:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.se-3d-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.se-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.75rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-3d-copy {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+.se-ttd[data-psb-param-showcaptions='false'] .se-3d-copy {
+  display: none;
+}
+.se-3d-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+}
+.se-3d-acts .psb-mini-btn.is-active,
+.se-3d-acts .psb-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #fff);
+  border-color: var(--psb-ink, currentColor);
+}
+@media (pointer: coarse) {
+  .se-3d-acts .psb-mini-btn,
+  .se-3d-acts .psb-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (max-width: 860px) {
+  .se-3d-deck-stage {
+    block-size: clamp(19rem, 48dvh, 24rem);
+  }
+}

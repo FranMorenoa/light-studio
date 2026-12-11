@@ -203,6 +203,84 @@
 .se-hero-type-cutout[data-psb-param-showcaptions='false'] .se-htc-cap {
   display: none;
 }
+.se-hero-type-cutout.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-type-cutout.se-js-active .se-htc-shell {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+  align-content: end;
+}
+.se-hero-type-cutout.se-js-active .se-htc-band {
+  position: relative;
+  z-index: 4;
+  border-bottom: 0;
+}
+.se-hero-type-cutout.se-js-active .se-htc-title {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.se-hero-type-cutout.se-js-active .se-htc-portal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  grid-auto-flow: initial;
+  grid-auto-columns: initial;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-type-cutout.se-js-active .se-htc-plate:not(:first-child) {
+  display: none;
+}
+.se-hero-type-cutout.se-js-active .se-htc-plate {
+  position: absolute;
+  inset: 0;
+}
+.se-hero-type-cutout.se-js-active .se-htc-window,
+.se-hero-type-cutout.se-js-active[data-psb-param-windowratio='tall'] .se-htc-window {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.se-hero-type-cutout.se-js-active .se-htc-window img,
+.se-hero-type-cutout.se-js-active[data-psb-param-windowratio='tall'] .se-htc-window img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hero-type-cutout.se-js-active .se-htc-cap {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.25rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background: rgba(10, 12, 16, 0.62);
+  color: #f4f2ec;
+}
+.se-hero-type-cutout.se-js-active .se-htc-cap .se-caption,
+.se-hero-type-cutout.se-js-active .se-htc-cap .se-exif {
+  color: inherit;
+}
+.se-htc-maskwrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.se-htc-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  display: block;
+  color: var(--psb-bg, #0d0f12);
+}
 @media (max-width: 767px) {
   .se-hero-type-cutout {
     min-block-size: auto;

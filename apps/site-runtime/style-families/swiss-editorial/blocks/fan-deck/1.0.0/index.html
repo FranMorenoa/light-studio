@@ -1,9 +1,14 @@
 <div class="se-root se-fan-deck">
   <div class="se-fd-table">
     {{#items}}
-    <figure class="se-plate se-fd-print" tabindex="0">
+    <figure
+      class="se-plate se-fd-print"
+      data-title="{{item.title}}"
+      data-href="{{item.href}}"
+      tabindex="0"
+    >
       <div class="se-fd-photo">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
       </div>
       <figcaption class="se-fd-tag" data-psb-omit-empty>
         <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>

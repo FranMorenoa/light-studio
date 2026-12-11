@@ -181,4 +181,8 @@
     border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
     padding-top: 1rem;
   }
+  .se-fn-grid3[data-psb-param-showcolumndividers='false'] .se-g3-col + .se-g3-col {
+    border-top: 0;
+    padding-top: 0.5rem;
+  }
 }

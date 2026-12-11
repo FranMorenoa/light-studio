@@ -158,31 +158,89 @@
   -webkit-mask-image: linear-gradient(
     124deg,
     #000 0%,
-    #000 30%,
-    rgba(0, 0, 0, 0.58) 46%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 34%,
+    rgba(0, 0, 0, 0.56) 43%,
+    rgba(0, 0, 0, 0.28) 52%,
+    rgba(0, 0, 0, 0.08) 62%,
     transparent 72%
   );
-  mask-image: linear-gradient(124deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.58) 46%, transparent 72%);
+  mask-image: linear-gradient(
+    124deg,
+    #000 0%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 34%,
+    rgba(0, 0, 0, 0.56) 43%,
+    rgba(0, 0, 0, 0.28) 52%,
+    rgba(0, 0, 0, 0.08) 62%,
+    transparent 72%
+  );
 }
 .se-bleed-wedge[data-psb-param-tilt='steep'] .se-fbw-media {
   -webkit-mask-image: linear-gradient(
     142deg,
     #000 0%,
-    #000 34%,
-    rgba(0, 0, 0, 0.28) 50%,
-    transparent 64%
+    #000 30%,
+    rgba(0, 0, 0, 0.8) 38%,
+    rgba(0, 0, 0, 0.46) 46%,
+    rgba(0, 0, 0, 0.18) 54%,
+    rgba(0, 0, 0, 0.04) 60%,
+    transparent 65%
   );
-  mask-image: linear-gradient(142deg, #000 0%, #000 34%, rgba(0, 0, 0, 0.28) 50%, transparent 64%);
+  mask-image: linear-gradient(
+    142deg,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0.8) 38%,
+    rgba(0, 0, 0, 0.46) 46%,
+    rgba(0, 0, 0, 0.18) 54%,
+    rgba(0, 0, 0, 0.04) 60%,
+    transparent 65%
+  );
 }
 .se-bleed-wedge[data-psb-param-slope='tr-bl'] .se-fbw-media {
   -webkit-mask-image: linear-gradient(
     236deg,
     #000 0%,
-    #000 30%,
-    rgba(0, 0, 0, 0.58) 46%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 34%,
+    rgba(0, 0, 0, 0.56) 43%,
+    rgba(0, 0, 0, 0.28) 52%,
+    rgba(0, 0, 0, 0.08) 62%,
     transparent 72%
   );
-  mask-image: linear-gradient(236deg, #000 0%, #000 30%, rgba(0, 0, 0, 0.58) 46%, transparent 72%);
+  mask-image: linear-gradient(
+    236deg,
+    #000 0%,
+    #000 26%,
+    rgba(0, 0, 0, 0.84) 34%,
+    rgba(0, 0, 0, 0.56) 43%,
+    rgba(0, 0, 0, 0.28) 52%,
+    rgba(0, 0, 0, 0.08) 62%,
+    transparent 72%
+  );
+}
+.se-bleed-wedge[data-psb-param-slope='tr-bl'][data-psb-param-tilt='steep'] .se-fbw-media {
+  -webkit-mask-image: linear-gradient(
+    218deg,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0.8) 38%,
+    rgba(0, 0, 0, 0.46) 46%,
+    rgba(0, 0, 0, 0.18) 54%,
+    rgba(0, 0, 0, 0.04) 60%,
+    transparent 65%
+  );
+  mask-image: linear-gradient(
+    218deg,
+    #000 0%,
+    #000 30%,
+    rgba(0, 0, 0, 0.8) 38%,
+    rgba(0, 0, 0, 0.46) 46%,
+    rgba(0, 0, 0, 0.18) 54%,
+    rgba(0, 0, 0, 0.04) 60%,
+    transparent 65%
+  );
 }
 .se-fbw-media img {
   display: block;
@@ -215,11 +273,28 @@
     gap: 1.15rem;
     padding: 0;
   }
-  .se-fbw-media {
+  .se-fbw-media,
+  .se-bleed-wedge[data-psb-param-tilt='steep'] .se-fbw-media,
+  .se-bleed-wedge[data-psb-param-slope='tr-bl'] .se-fbw-media,
+  .se-bleed-wedge[data-psb-param-slope='tr-bl'][data-psb-param-tilt='steep'] .se-fbw-media {
     position: relative;
     aspect-ratio: 16 / 10;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 54%,
+      rgba(0, 0, 0, 0.7) 68%,
+      rgba(0, 0, 0, 0.28) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 54%,
+      rgba(0, 0, 0, 0.7) 68%,
+      rgba(0, 0, 0, 0.28) 84%,
+      transparent 100%
+    );
   }
   .se-fbw-copy {
     padding: 0 1.25rem 1.75rem;

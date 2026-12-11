@@ -3,7 +3,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { createBlockPageView, resolvePageBlocks } from '../../../packages/compose/src/index.js';
+import { assembleBlockPreviewSample } from '../../../apps/studio/src/server/preview-samples/index.js';
+import {
+  createBlockPageView,
+  createBlockSourceSnapshot,
+  resolvePageBlocks,
+} from '../../../packages/compose/src/index.js';
 import type {
   Asset,
   BlockInstance,
@@ -16,11 +21,16 @@ import type {
 } from '../../../packages/core-schema/src/index.js';
 import {
   BLOCK_RENDER_CONTRACT_VERSION,
+  BLOCK_SCROLL_TRANSITION_SOURCE,
   hasActiveScrollTransitions,
   renderBlockPage,
   type BlockRenderBundle,
+  type RuntimeVendorMap,
 } from '../../../packages/site-runtime/src/index.js';
-import { createNodeResourceSource } from '../../../packages/skill-cli/src/block-source.js';
+import {
+  createNodeResourceSource,
+  loadRuntimeVendors,
+} from '../../../packages/skill-cli/src/block-source.js';
 import {
   blockResourceView,
   loadBlock,
@@ -32,6 +42,7 @@ import {
 const ROOT = process.cwd();
 const STYLE_FAMILIES_ROOT = join(ROOT, 'apps', 'site-runtime', 'style-families');
 const FAMILY_ROOT = join(STYLE_FAMILIES_ROOT, 'swiss-editorial');
+const RUNTIME_VENDORS_ROOT = join(ROOT, 'apps', 'site-runtime', 'runtime-vendors');
 const sha256Hex = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
 const ID_PAGE_HOME = '01ARZ3NDEKTSV4RRFFQ69G5P01';
@@ -78,6 +89,25 @@ const FORBIDDEN_PATTERNS: readonly { readonly name: string; readonly pattern: Re
   { name: 'position: fixed', pattern: /position\s*:\s*fixed\b/i },
   { name: 'hardcoded demo city/person', pattern: /沈阳|天津|付赞平|奉天工厂/ },
   { name: 'cross-port prototype ref', pattern: /\b438[89]\b/ },
+];
+
+const SCRIPT_CSP_FORBIDDEN_PATTERNS: readonly {
+  readonly name: string;
+  readonly pattern: RegExp;
+}[] = [
+  { name: 'setAttribute style', pattern: /setAttribute\s*\(\s*['"]style['"]/i },
+  { name: 'style.cssText', pattern: /\.style\.cssText\b/i },
+  { name: 'innerHTML with <script', pattern: /innerHTML[\s\S]*<script\b/i },
+  {
+    name: 'inline HTML event handler',
+    pattern:
+      /<[a-z][^>]*\bon[a-z]+\s*=|setAttribute\s*\(\s*['"]on[a-z]+['"]|\bon(?:click|dblclick|mousedown|mouseup|mousemove|mouseover|mouseout|mouseenter|mouseleave|pointerdown|pointerup|pointermove|keydown|keyup|keypress|change|input|submit|focus|blur|load|error|scroll|resize|touchstart|touchend|touchmove)\s*=\s*['"]/i,
+  },
+  { name: 'eval()', pattern: /\beval\s*\(/ },
+  { name: 'new Function', pattern: /new\s+Function\b/ },
+  { name: 'external http(s) URL', pattern: /https?:\/\//i },
+  { name: 'cross-port prototype ref', pattern: /\b438[89]\b/ },
+  { name: 'hardcoded demo city/person', pattern: /沈阳|天津|付赞平|奉天工厂/ },
 ];
 
 function buildSampleAssets(mode: 'full' | 'no-exif'): Asset[] {
@@ -218,10 +248,23 @@ function buildSnapshot(options: {
     }),
   );
 
-  const renderBundles: BlockRenderBundle[] = options.bundles.map((bundle, idx) => ({
-    bundle,
-    resource: resources[idx]!,
-  }));
+  const renderBundles: BlockRenderBundle[] = options.bundles.map((bundle, idx) => {
+    const scriptFile = bundle.variant.files.script;
+    const enhancement =
+      bundle.script !== undefined && scriptFile !== undefined
+        ? {
+            source: bundle.script,
+            sha256: scriptFile.sha256,
+            admission: 'host-reviewed' as const,
+            motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
+          }
+        : undefined;
+    return {
+      bundle,
+      resource: resources[idx]!,
+      ...(enhancement === undefined ? {} : { enhancement }),
+    };
+  });
 
   const targetPage: PageV2 = {
     id: ID_PAGE_HOME,
@@ -548,7 +591,52 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       expect(bundle.manifest.provenance.status).toBe('approved');
       expect(bundle.manifest.provenance.license?.status).toBe('confirmed');
       expect(bundle.manifest.fonts).toEqual([]);
-      expect(bundle.variant.files.script).toBeUndefined();
+      const scriptDecl = bundle.variant.files.script;
+      const scriptDiskPath = join(FAMILY_ROOT, 'blocks', entry.id, entry.version, 'script.mjs');
+      if (scriptDecl !== undefined) {
+        const declaredScriptPath = join(
+          FAMILY_ROOT,
+          'blocks',
+          entry.id,
+          entry.version,
+          scriptDecl.path,
+        );
+        expect(existsSync(declaredScriptPath), `${entry.id} 声明的脚本文件必须存在`).toBe(true);
+        const rawScriptBytes = readFileSync(declaredScriptPath);
+        expect(rawScriptBytes.byteLength, `${entry.id} script bytes 不一致`).toBe(scriptDecl.bytes);
+        expect(sha256Hex(rawScriptBytes), `${entry.id} script sha256 不一致`).toBe(
+          scriptDecl.sha256,
+        );
+        expect(bundle.script, `${entry.id} loadBlock 应返回 script 文本`).toBeTypeOf('string');
+        const scriptText = bundle.script ?? '';
+        expect(scriptText, `${entry.id} script.mjs 必须导出 init`).toMatch(
+          /export\s+(?:async\s+)?function\s+init\b|export\s*\{[^}]*\binit\b[^}]*\}/,
+        );
+        for (const rule of SCRIPT_CSP_FORBIDDEN_PATTERNS) {
+          expect(
+            rule.pattern.test(scriptText),
+            `${entry.id} script.mjs 违规命中 ${rule.name}`,
+          ).toBe(false);
+        }
+      } else {
+        expect(
+          existsSync(scriptDiskPath),
+          `${entry.id} 未声明 files.script 不应残留 script.mjs`,
+        ).toBe(false);
+        expect(bundle.script, `${entry.id} 纯静态块不应返回 script`).toBeUndefined();
+      }
+
+      if (bundle.manifest.category === 'three-craft') {
+        expect(
+          bundle.variant.runtimeAssets,
+          `${entry.id} 必须声明 runtimeAssets: ['three']`,
+        ).toEqual(['three']);
+        expect(
+          bundle.variant.layoutBehavior?.viewportEffects,
+          `${entry.id} 必须声明 viewportEffects: true`,
+        ).toBe(true);
+        expect(scriptDecl, `${entry.id} three-craft 必须声明 files.script`).toBeDefined();
+      }
 
       // Params UI 元数据与数量 <= 6
       const schema = bundle.variant.paramsSchema;
@@ -583,6 +671,9 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       expect(cssText, `${entry.id} 缺少 @media (pointer: coarse)`).toContain('pointer: coarse');
       expect(cssText, `${entry.id} 缺少 100vh 禁用校验`).not.toMatch(/\b\d+s?vh\b/);
     }
+
+    const runtimeVendors: RuntimeVendorMap = await loadRuntimeVendors([RUNTIME_VENDORS_ROOT]);
+    expect(runtimeVendors.three?.bytes.byteLength).toBeGreaterThan(0);
 
     // 逐块执行完整 resolvePageBlocks -> createBlockPageView -> renderBlockPage（满图、0图、少图、缺EXIF）
     for (const bundle of loadedBundles) {
@@ -635,18 +726,46 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
         bundles: fullCtx.renderBundles,
         purpose: 'production',
         sha256Hex,
+        runtimeVendors,
       });
       expect(
         renderedFull.ok,
         `${blockId} full render 失败: ${renderedFull.ok ? '' : JSON.stringify(renderedFull.diagnostics)}`,
       ).toBe(true);
       if (renderedFull.ok) {
+        if (bundle.variant.files.script !== undefined) {
+          expect(fullCtx.renderBundles[0]?.enhancement?.admission).toBe('host-reviewed');
+        }
         const htmlOut = renderedFull.value.rendered.html;
         expect(htmlOut).not.toContain("'unsafe-inline'");
-        expect(htmlOut).not.toContain('<script');
+        expect(htmlOut).not.toMatch(/<script(?![^>]*\bsrc=)/i);
         expect(htmlOut).not.toContain('evil()');
         expect(htmlOut).not.toContain('psb-lab-');
         expect(htmlOut).not.toContain('IMG_SECRET_');
+
+        const scriptResources = renderedFull.value.resources.filter((r) => r.kind === 'script');
+        const mjsResources = scriptResources.filter((r) => r.path.endsWith('.mjs'));
+        const vendorJsResources = scriptResources.filter((r) => r.path.endsWith('.js'));
+        if (bundle.variant.files.script !== undefined) {
+          expect(mjsResources.length, `${blockId} 应输出外置 .mjs 资源`).toBeGreaterThanOrEqual(1);
+          expect(htmlOut, `${blockId} 应挂载外置 module script`).toMatch(
+            /<script type="module" src="assets\/[a-f0-9]+\.mjs"><\/script>/,
+          );
+        }
+        if (bundle.variant.runtimeAssets?.includes('three')) {
+          const threeVendor = runtimeVendors.three!;
+          const expectedVendorPath = `assets/${threeVendor.sha256}.js`;
+          expect(vendorJsResources.map((r) => r.path)).toEqual([expectedVendorPath]);
+          expect(vendorJsResources[0]!.bytes.byteLength).toBe(threeVendor.bytes.byteLength);
+          const deferTag = `<script defer src="${expectedVendorPath}"></script>`;
+          expect(htmlOut).toContain(deferTag);
+          expect(htmlOut.indexOf(deferTag)).toBeLessThan(
+            htmlOut.indexOf('<script type="module" src="assets/'),
+          );
+        } else {
+          expect(vendorJsResources, `${blockId} 非三维块不得输出 three.min.js`).toHaveLength(0);
+          expect(htmlOut).not.toContain('<script defer');
+        }
 
         if (bundle.variant.header?.suppressesPageHeading) {
           expect(htmlOut, `${blockId} 应抑制系统 .psb-page-heading`).not.toContain(
@@ -697,6 +816,7 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
           bundles: zeroCtx.renderBundles,
           purpose: 'review',
           sha256Hex,
+          runtimeVendors,
         });
         expect(zeroRendered.ok).toBe(true);
         if (zeroRendered.ok) {
@@ -779,6 +899,7 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
           bundles: ackCtx.renderBundles,
           purpose: 'production',
           sha256Hex,
+          runtimeVendors,
         });
         expect(ackRendered.ok).toBe(true);
       } else {
@@ -788,6 +909,7 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
           bundles: fewCtx.renderBundles,
           purpose: 'production',
           sha256Hex,
+          runtimeVendors,
         });
         expect(fewRendered.ok).toBe(true);
       }
@@ -820,6 +942,7 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
         bundles: noExifCtx.renderBundles,
         purpose: 'production',
         sha256Hex,
+        runtimeVendors,
       });
       expect(renderedNoExif.ok).toBe(true);
       if (renderedNoExif.ok) {
@@ -904,19 +1027,24 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
     ).toBe(true);
     expect(hasActiveScrollTransitions(resolvedActive.blocks)).toBe(true);
 
+    const runtimeVendors: RuntimeVendorMap = await loadRuntimeVendors([RUNTIME_VENDORS_ROOT]);
+    const scrollTransitionPath = `assets/${sha256Hex(
+      new TextEncoder().encode(BLOCK_SCROLL_TRANSITION_SOURCE),
+    )}.mjs`;
+
     const renderedActive = renderBlockPage({
       page: createBlockPageView(ctxActive.snapshot, resolvedActive),
       bundles: ctxActive.renderBundles,
       purpose: 'production',
       sha256Hex,
+      runtimeVendors,
     });
     expect(renderedActive.ok).toBe(true);
     if (renderedActive.ok) {
       const scripts = renderedActive.value.resources.filter((r) => r.kind === 'script');
-      expect(scripts).toHaveLength(1);
-      expect(scripts[0]!.path.endsWith('.mjs')).toBe(true);
+      expect(scripts.some((r) => r.path === scrollTransitionPath)).toBe(true);
       const html = renderedActive.value.rendered.html;
-      expect(html).toContain(`<script type="module" src="${scripts[0]!.path}">`);
+      expect(html).toContain(`<script type="module" src="${scrollTransitionPath}">`);
       expect(html).toContain('class="psb-lockup psb-lockup--lockup-editorial"');
       expect(html).toContain('瑞士编辑风画廊抬头');
       expect(html).toContain('data-seam="hairline"');
@@ -967,10 +1095,13 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       bundles: ctxCollapsed.renderBundles,
       purpose: 'production',
       sha256Hex,
+      runtimeVendors,
     });
     expect(renderedCollapsed.ok).toBe(true);
     if (renderedCollapsed.ok) {
-      expect(renderedCollapsed.value.resources.some((r) => r.kind === 'script')).toBe(false);
+      expect(renderedCollapsed.value.resources.some((r) => r.path === scrollTransitionPath)).toBe(
+        false,
+      );
       expect(renderedCollapsed.value.rendered.html).not.toContain('class="psb-lockup');
     }
   });
@@ -1045,17 +1176,20 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
       locale: 'zh-CN',
       sha256Hex,
     });
+    const runtimeVendors: RuntimeVendorMap = await loadRuntimeVendors([RUNTIME_VENDORS_ROOT]);
     const darkRendered = renderBlockPage({
       page: createBlockPageView(darkCtx.snapshot, darkResolved),
       bundles: darkCtx.renderBundles,
       purpose: 'production',
       sha256Hex,
+      runtimeVendors,
     });
     const paperRendered = renderBlockPage({
       page: createBlockPageView(paperCtx.snapshot, paperResolved),
       bundles: paperCtx.renderBundles,
       purpose: 'production',
       sha256Hex,
+      runtimeVendors,
     });
 
     expect(darkRendered.ok).toBe(true);
@@ -1085,4 +1219,92 @@ describe('Stage 4 瑞士编辑风正式风格族（swiss-editorial）完整校�
     expect(paperRendered.value.rendered.html).toContain('data-psb-light="true"');
     expect(paperRendered.value.rendered.html).toContain('data-button-kit="minimal-rail"');
   });
+
+  it('全部 270 个板块通过 preview-samples 装配 + host-reviewed enhancement + runtimeVendors 渲染（零 psb-neutral-state 降级）', async () => {
+    const source = createNodeResourceSource(FAMILY_ROOT);
+    const familyRes = await loadStyleFamily(source);
+    if (!familyRes.ok) throw new Error(JSON.stringify(familyRes.diagnostics));
+
+    const runtimeVendors: RuntimeVendorMap = await loadRuntimeVendors([RUNTIME_VENDORS_ROOT]);
+    const failures: string[] = [];
+    let total = 0;
+
+    for (const entry of familyRes.value.blocks) {
+      total += 1;
+      const loaded = await loadBlock(source, {
+        blockId: entry.id,
+        version: entry.version,
+        variantId: 'default',
+      });
+      if (!loaded.ok) {
+        failures.push(`${entry.id}: loadBlock failed ${JSON.stringify(loaded.diagnostics)}`);
+        continue;
+      }
+
+      const bundle = loaded.value;
+      const resource = blockResourceView(bundle, {
+        admission: 'production-approved',
+        familyDigest: familyRes.value.digest,
+        adapterVersion: bundle.manifest.provenance.adapted?.adapterVersion ?? 'native',
+      });
+
+      const assembled = assembleBlockPreviewSample(resource, {
+        locale: 'zh-CN',
+        tone: total % 2 === 0 ? 'light' : 'dark',
+      });
+      const snapshot = createBlockSourceSnapshot(assembled.snapshot);
+      const resolved = resolvePageBlocks(assembled.page, snapshot, {
+        locale: assembled.locale,
+        ...(assembled.currentWorkId === undefined
+          ? {}
+          : { currentWorkId: assembled.currentWorkId }),
+        purpose: 'review',
+        sha256Hex,
+      });
+
+      const block = resolved.blocks[0];
+      if (!resolved.contentReady || block === undefined || block.state !== 'ready') {
+        failures.push(`${entry.id}: state=${String(block?.state)}`);
+        continue;
+      }
+
+      const scriptFile = bundle.variant.files.script;
+      const enhancement =
+        bundle.script !== undefined && scriptFile !== undefined
+          ? {
+              source: bundle.script,
+              sha256: scriptFile.sha256,
+              admission: 'host-reviewed' as const,
+              motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
+            }
+          : undefined;
+
+      const renderBundle: BlockRenderBundle = {
+        bundle,
+        resource,
+        ...(enhancement === undefined ? {} : { enhancement }),
+      };
+
+      const rendered = renderBlockPage({
+        page: createBlockPageView(snapshot, resolved),
+        bundles: [renderBundle],
+        purpose: 'review',
+        sha256Hex,
+        runtimeVendors,
+      });
+
+      if (!rendered.ok) {
+        failures.push(
+          `${entry.id}: renderBlockPage failed ${JSON.stringify(rendered.diagnostics)}`,
+        );
+        continue;
+      }
+      if (rendered.value.rendered.html.includes('psb-neutral-state')) {
+        failures.push(`${entry.id}: rendered degraded neutral state`);
+      }
+    }
+
+    expect(total).toBe(270);
+    expect(failures).toEqual([]);
+  }, 60_000);
 });

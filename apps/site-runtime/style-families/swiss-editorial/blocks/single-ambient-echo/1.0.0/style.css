@@ -145,9 +145,10 @@
   margin-inline: auto;
   padding: clamp(2rem, 5vw, 4.25rem) clamp(1.25rem, 4vw, 3.5rem);
   border-radius: var(--psb-radius-card, 0px);
+  overflow: hidden;
   background: radial-gradient(
     ellipse 74% 72% at 50% 45%,
-    color-mix(in srgb, var(--psb-accent, currentColor) 16%, transparent),
+    color-mix(in srgb, var(--psb-accent, currentColor) 14%, transparent),
     transparent 88%
   );
   display: grid;
@@ -157,9 +158,45 @@
 .se-single-echo[data-psb-param-glowintensity='rich'] .se-sae-stage {
   background: radial-gradient(
     ellipse 78% 76% at 50% 45%,
-    color-mix(in srgb, var(--psb-accent, currentColor) 28%, transparent),
+    color-mix(in srgb, var(--psb-accent, currentColor) 24%, transparent),
     transparent 90%
   );
+}
+.se-sae-aura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(
+    ellipse 76% 74% at 50% 46%,
+    #000 22%,
+    rgba(0, 0, 0, 0.58) 54%,
+    transparent 92%
+  );
+  mask-image: radial-gradient(
+    ellipse 76% 74% at 50% 46%,
+    #000 22%,
+    rgba(0, 0, 0, 0.58) 54%,
+    transparent 92%
+  );
+}
+.se-sae-aura img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transform: scale(1.22);
+  filter: blur(42px) saturate(1.22);
+  opacity: 0.36;
+}
+.se-single-echo[data-psb-param-glowintensity='rich'] .se-sae-aura img {
+  filter: blur(34px) saturate(1.38);
+  opacity: 0.54;
+}
+.se-sae-fig,
+.se-sae-note {
+  position: relative;
+  z-index: 1;
 }
 .se-sae-fig {
   inline-size: min(100%, 48rem);
@@ -172,7 +209,7 @@
 .se-sae-core {
   padding: 4px;
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
-  background: var(--psb-bg, #0b0c0e);
+  background: var(--psb-bg, color-mix(in srgb, currentColor 4%, transparent));
 }
 .se-sae-core img {
   max-block-size: min(64dvh, 640px);

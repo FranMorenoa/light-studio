@@ -230,3 +230,151 @@
 .se-ol-note {
   max-inline-size: 64ch;
 }
+
+.se-root [hidden] {
+  display: none;
+}
+.se-ol-enh {
+  display: grid;
+  gap: 1rem;
+}
+.se-ol-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.se-ol-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-ol-group .psb-mini-btn.is-active,
+.se-ol-foot-acts .psb-mini-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #fff);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-ol-canvas {
+  position: relative;
+  inline-size: 100%;
+  max-block-size: min(74dvh, 720px);
+  overflow: hidden;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y;
+}
+.se-ol-canvas:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.se-ol-base {
+  display: block;
+  inline-size: 100%;
+  max-block-size: min(74dvh, 720px);
+  object-fit: contain;
+  pointer-events: none;
+}
+.se-ol-reveal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: circle(0px at 50% 50%);
+}
+.se-ol-canvas.is-active .se-ol-reveal {
+  opacity: 1;
+}
+.se-ol-reveal img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  will-change: transform;
+}
+.se-ol-ring {
+  position: absolute;
+  inline-size: 200px;
+  block-size: 200px;
+  transform: translate(-50%, -50%) scale(0.8);
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, #fff 88%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, #000 55%, transparent),
+    inset 0 0 22px color-mix(in srgb, #000 28%, transparent),
+    0 12px 36px color-mix(in srgb, #000 45%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.se-ol-canvas.is-active .se-ol-ring {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.se-ol-ring::before,
+.se-ol-ring::after {
+  content: '';
+  position: absolute;
+  background: color-mix(in srgb, #fff 68%, transparent);
+}
+.se-ol-ring::before {
+  inset-block-start: 50%;
+  inset-inline: 44%;
+  block-size: 1px;
+}
+.se-ol-ring::after {
+  inset-inline-start: 50%;
+  inset-block: 44%;
+  inline-size: 1px;
+}
+.se-ol-readout {
+  position: absolute;
+  inset-block-end: -1.75rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  padding: 0.16rem 0.5rem;
+  background: color-mix(in srgb, #0b0c0e 88%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 28%, transparent);
+  color: #f5f5f3;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.se-ol-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-ol-foot-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (pointer: coarse) {
+  .se-ol-group .psb-mini-btn,
+  .se-ol-foot-acts .psb-mini-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  .se-ol-ring {
+    inline-size: 164px;
+    block-size: 164px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-ol-ring {
+    transition: none;
+  }
+}

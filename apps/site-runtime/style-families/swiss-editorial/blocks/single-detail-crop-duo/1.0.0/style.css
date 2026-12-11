@@ -180,6 +180,38 @@
   padding-inline-start: 1.25rem;
   border-inline-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
 }
+.se-smd-echo {
+  display: grid;
+  gap: 0.45rem;
+}
+.se-smd-ref {
+  position: relative;
+  inline-size: min(100%, 15rem);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  overflow: hidden;
+}
+.se-smd-ref img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.se-smd-reticle {
+  position: absolute;
+  inset-inline-start: 28%;
+  inset-block-start: 24%;
+  inline-size: 44%;
+  block-size: 48%;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+.se-single-macroduo[data-psb-param-zoomdepth='deep'] .se-smd-reticle {
+  inset-inline-start: 34%;
+  inset-block-start: 30%;
+  inline-size: 32%;
+  block-size: 36%;
+}
 .se-smd-meta {
   display: grid;
   gap: 0.25rem;

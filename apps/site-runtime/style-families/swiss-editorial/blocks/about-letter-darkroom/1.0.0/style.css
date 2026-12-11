@@ -87,16 +87,6 @@
   block-size: auto;
   border-radius: var(--psb-radius-inner, 0px);
 }
-.se-tile-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-  min-inline-size: 0;
-}
-.se-tile-link:focus-visible {
-  outline: 2px solid var(--psb-accent, currentColor);
-  outline-offset: 3px;
-}
 .se-actions {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +110,7 @@
 }
 @media (pointer: coarse) {
   .se-actions a,
-  .se-tile-link,
-  summary {
+  .se-al-ctrl {
     min-block-size: 44px;
     min-inline-size: 44px;
   }
@@ -149,7 +138,8 @@
   display: grid;
   gap: clamp(1.5rem, 3.5vw, 2.75rem);
 }
-.se-about-letter[data-psb-param-papertint='warm-dim'] .se-al-sheet {
+.se-about-letter[data-psb-param-papertint='warm-dim'] .se-al-sheet,
+.se-al-sheet[data-lt-soft='true'] {
   background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
 }
 .se-al-top {
@@ -157,6 +147,31 @@
   gap: 0.65rem;
   padding-bottom: 1.35rem;
   border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-al-ctrls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.se-al-ctrl {
+  padding: 0.4rem 0.78rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+}
+.se-al-ctrl[data-pressed='true'] {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #111));
+  border-color: var(--psb-accent, currentColor);
+}
+.se-al-ctrl:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
 }
 .se-al-title {
   font-size: clamp(1.65rem, 1.15rem + 1.8vw, calc(2.6rem * var(--psb-scale-mul, 1)));
@@ -176,7 +191,8 @@
   line-height: 1.92;
   max-inline-size: 62ch;
 }
-.se-about-letter[data-psb-param-tracking='quiet'] .se-al-prose {
+.se-about-letter[data-psb-param-tracking='quiet'] .se-al-prose,
+.se-al-sheet[data-lt-quiet='true'] .se-al-prose {
   letter-spacing: 0.03em;
   line-height: 2.08;
 }

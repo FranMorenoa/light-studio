@@ -225,6 +225,99 @@
 .se-hero-prism-portal[data-psb-param-showcaptions='false'] .se-hpp-cap {
   display: none;
 }
+.se-hero-prism-portal.se-js-active {
+  display: block;
+  block-size: 225dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-poster {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.8vw, 3.25rem) clamp(1.25rem, 5vw, 5.5rem);
+  align-content: space-between;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-top,
+.se-hero-prism-portal.se-js-active .se-hpp-foot {
+  z-index: 4;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  grid-auto-flow: initial;
+  grid-auto-columns: initial;
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-prism-portal.se-js-active .se-hpp-plate {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-plate.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-portal {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: auto;
+  transition: none;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-cap {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.25rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background: rgba(10, 12, 16, 0.62);
+  color: #f4f2ec;
+}
+.se-hero-prism-portal.se-js-active .se-hpp-cap .se-caption,
+.se-hero-prism-portal.se-js-active .se-hpp-cap .se-exif {
+  color: inherit;
+}
+.se-hpp-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--psb-ink, #f4f2ec);
+}
+.se-hpp-pills {
+  position: absolute;
+  inset-block-start: 1.25rem;
+  inset-inline-end: 1.5rem;
+  z-index: 5;
+  display: flex;
+  gap: 0.4rem;
+}
+.se-hpp-pill {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 28%, transparent));
+  background: color-mix(in srgb, var(--psb-bg, #0d0f12) 78%, transparent);
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.se-hpp-pill[data-pressed='true'] {
+  border-color: var(--psb-accent, currentColor);
+}
+@media (pointer: coarse) {
+  .se-hpp-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 .se-hpp-foot {
   display: grid;
   justify-items: center;

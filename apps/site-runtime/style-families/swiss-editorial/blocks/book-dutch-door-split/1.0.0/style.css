@@ -200,3 +200,137 @@
     transition: none;
   }
 }
+
+.se-root[data-enhanced='true'] .se-bk-stage {
+  position: relative;
+  touch-action: pan-y;
+  outline: none;
+}
+.se-root[data-enhanced='true'] .se-bk-item-off {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.se-root[data-enhanced='true'] .se-bk-stage:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.se-root[data-enhanced='true'] .se-bk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  margin-block-start: 0.9rem;
+  padding-block-start: 0.7rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-root[data-enhanced='true'] .se-bk-meta-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+.se-root[data-enhanced='true'] .se-bk-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
+}
+.se-root[data-enhanced='true'] .se-bk-ctrls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-root[data-enhanced='true'] .se-bk-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.se-root[data-enhanced='true'] .se-bk-btn,
+.se-root[data-enhanced='true'] .se-bk-dot {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.se-root[data-enhanced='true'] .se-bk-dot[data-pressed='true'],
+.se-root[data-enhanced='true'] .se-bk-btn[data-pressed='true'] {
+  border-color: var(--psb-accent, currentColor);
+  background: color-mix(in srgb, var(--psb-accent, currentColor) 16%, transparent);
+}
+.se-root[data-enhanced='true'] .se-bk-btn:hover:not(:disabled),
+.se-root[data-enhanced='true'] .se-bk-btn:focus-visible:not(:disabled),
+.se-root[data-enhanced='true'] .se-bk-dot:hover:not(:disabled),
+.se-root[data-enhanced='true'] .se-bk-dot:focus-visible:not(:disabled) {
+  border-color: var(--psb-accent, currentColor);
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-root[data-enhanced='true'] .se-bk-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .se-root[data-enhanced='true'] .se-bk-btn,
+  .se-root[data-enhanced='true'] .se-bk-dot {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+.se-root[data-reduced-motion='true'] *,
+.se-root[data-reduced-motion='true'] *::before,
+.se-root[data-reduced-motion='true'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+
+.se-bdutch[data-enhanced='true'] .se-bd-book {
+  grid-template-columns: minmax(0, 1fr);
+  perspective: 1400px;
+}
+.se-bdutch[data-enhanced='true'] .se-bd-leaf {
+  border-inline-end: 0;
+  transition:
+    transform 260ms ease,
+    opacity 200ms ease;
+}
+.se-bdutch[data-enhanced='true'] .se-bd-leaf[data-tier='top'] {
+  border-block-end: 2px dashed var(--psb-accent, currentColor);
+}
+.se-bdutch[data-enhanced='true'][data-psb-param-splitstyle='hairline']
+  .se-bd-leaf[data-tier='top'] {
+  border-block-end: 1px solid var(--psb-line);
+}
+.se-bdutch[data-enhanced='true'] .se-bd-leaf[data-tier='bottom'] {
+  border-block-end: 0;
+}
+.se-bdutch[data-enhanced='true'] .se-bd-book[data-flip='next'] .se-bd-leaf[data-active='true'] {
+  transform: rotateX(-5deg);
+}
+.se-bdutch[data-enhanced='true'] .se-bd-book[data-flip='prev'] .se-bd-leaf[data-active='true'] {
+  transform: rotateX(5deg);
+}

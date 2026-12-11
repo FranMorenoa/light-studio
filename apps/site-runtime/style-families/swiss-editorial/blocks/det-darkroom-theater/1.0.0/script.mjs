@@ -1,0 +1,247 @@
+export function init({ root, signal }) {
+  const setAriaState = (n, k, v) => {
+    const s = String(v);
+    if (k === 'pressed') {
+      n.setAttribute('aria-pressed', s);
+      n.setAttribute('data-pressed', s);
+    } else if (k === 'selected') {
+      n.setAttribute('aria-selected', s);
+      n.setAttribute('data-selected', s);
+    } else if (k === 'expanded') {
+      n.setAttribute('aria-expanded', s);
+      n.setAttribute('data-expanded', s);
+    } else if (k === 'current') {
+      n.setAttribute('aria-current', s);
+      n.setAttribute('data-current', s);
+    }
+  };
+  const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
+  const makeTag = (tag) => {
+    switch (tag) {
+      case 'button':
+        return document.createElement('button');
+      case 'span':
+        return document.createElement('span');
+      case 'img':
+        return document.createElement('img');
+      case 'code':
+        return document.createElement('code');
+      case 'p':
+        return document.createElement('p');
+      case 'figure':
+        return document.createElement('figure');
+      case 'figcaption':
+        return document.createElement('figcaption');
+      case 'aside':
+        return document.createElement('aside');
+      case 'nav':
+        return document.createElement('nav');
+      case 'article':
+        return document.createElement('article');
+      case 'strong':
+        return document.createElement('strong');
+      case 'small':
+        return document.createElement('small');
+      case 'dl':
+        return document.createElement('dl');
+      case 'dt':
+        return document.createElement('dt');
+      case 'dd':
+        return document.createElement('dd');
+      default:
+        return document.createElement('div');
+    }
+  };
+  const el = (tag, cls, text) => {
+    const node = makeTag(tag);
+    if (inst) node.setAttribute('data-psb-instance', inst);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+
+  const shell = root.querySelector('.se-det-shell');
+  const framesWrap = root.querySelector('.se-det-frames');
+  const frameEls = Array.from(root.querySelectorAll('.se-det-frame'));
+  if (!shell || !framesWrap || frameEls.length === 0) return;
+
+  const bestSrc = (img) => {
+    const ss = img?.getAttribute('srcset') || '';
+    let url = img?.currentSrc || img?.getAttribute('src') || '';
+    let bestW = 0;
+    for (const part of ss.split(',')) {
+      const tokens = part.trim().split(/\s+/);
+      const u = tokens[0];
+      const w = parseInt(tokens[1] || '0', 10);
+      if (u && w > bestW) {
+        bestW = w;
+        url = u;
+      }
+    }
+    return url;
+  };
+
+  let activeIdx = 0;
+  let zoomed = false;
+
+  const controls = el('div', 'se-det-controls');
+  const nav = el('div', 'se-det-nav');
+  const zoomBtn = el('button', 'se-det-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  zoomBtn.type = 'button';
+  setAriaState(zoomBtn, 'pressed', 'false');
+  nav.append(zoomBtn);
+
+  const syncZoom = () => {
+    const media = frameEls[activeIdx]?.querySelector('.se-det-media');
+    const img = media?.querySelector('img');
+    if (media) media.setAttribute('data-zoom', String(zoomed));
+    setAriaState(zoomBtn, 'pressed', String(zoomed));
+    zoomBtn.textContent = zoomed
+      ? isZh
+        ? '退出放大'
+        : 'Exit Zoom'
+      : isZh
+        ? '2400px 放大检视'
+        : 'Inspect 2400px';
+    if (img && zoomed) {
+      const hi = bestSrc(img);
+      if (hi) img.src = hi;
+    }
+  };
+
+  frameEls.forEach((f, idx) => {
+    const media = f.querySelector('.se-det-media');
+    const img = media?.querySelector('img');
+    if (!media || !img) return;
+    media.addEventListener(
+      'click',
+      (e) => {
+        if (idx !== activeIdx) return;
+        const r = media.getBoundingClientRect();
+        if (r.width && r.height) {
+          img.style.transformOrigin = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
+        }
+        zoomed = !zoomed;
+        syncZoom();
+      },
+      { signal },
+    );
+    media.addEventListener(
+      'pointermove',
+      (e) => {
+        if (idx !== activeIdx || !zoomed || e.pointerType === 'touch') return;
+        const r = media.getBoundingClientRect();
+        if (r.width && r.height) {
+          img.style.transformOrigin = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
+        }
+      },
+      { signal },
+    );
+  });
+
+  zoomBtn.addEventListener(
+    'click',
+    () => {
+      zoomed = !zoomed;
+      const img = frameEls[activeIdx]?.querySelector('img');
+      if (img && zoomed) img.style.transformOrigin = '50% 50%';
+      syncZoom();
+    },
+    { signal },
+  );
+
+  if (frameEls.length > 1) {
+    const prevBtn = el('button', 'se-det-btn', isZh ? '← 上一帧' : '← Prev');
+    prevBtn.type = 'button';
+    const nextBtn = el('button', 'se-det-btn', isZh ? '下一帧 →' : 'Next →');
+    nextBtn.type = 'button';
+    const counter = el('span', 'se-meta', `01 / ${String(frameEls.length).padStart(2, '0')}`);
+    nav.prepend(prevBtn, counter, nextBtn);
+
+    const strip = el('div', 'se-det-strip');
+    strip.setAttribute('role', 'tablist');
+    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+
+    const thumbBtns = frameEls.map((f, i) => {
+      const img = f.querySelector('img');
+      const b = el('button', 'se-det-thumb');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      setAriaState(b, 'selected', i === 0 ? 'true' : 'false');
+      b.setAttribute('aria-label', `${String(i + 1).padStart(2, '0')} · ${img?.alt || ''}`);
+      const ti = el('img');
+      ti.loading = 'eager';
+      ti.src = img?.getAttribute('src') || '';
+      ti.alt = img?.alt || '';
+      b.append(ti);
+      strip.append(b);
+      return b;
+    });
+
+    const selectFrame = (nextIdx) => {
+      const len = frameEls.length;
+      activeIdx = ((nextIdx % len) + len) % len;
+      zoomed = false;
+      frameEls.forEach((f, i) => {
+        f.hidden = i !== activeIdx;
+      });
+      thumbBtns.forEach((b, i) => setAriaState(b, 'selected', String(i === activeIdx)));
+      counter.textContent = `${String(activeIdx + 1).padStart(2, '0')} / ${String(len).padStart(2, '0')}`;
+      syncZoom();
+    };
+
+    prevBtn.addEventListener('click', () => selectFrame(activeIdx - 1), { signal });
+    nextBtn.addEventListener('click', () => selectFrame(activeIdx + 1), { signal });
+    thumbBtns.forEach((b, i) => b.addEventListener('click', () => selectFrame(i), { signal }));
+
+    root.addEventListener(
+      'keydown',
+      (e) => {
+        if (!root.contains(document.activeElement)) return;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectFrame(activeIdx - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectFrame(activeIdx + 1);
+        }
+      },
+      { signal },
+    );
+
+    framesWrap.after(controls, strip);
+    selectFrame(0);
+  } else {
+    framesWrap.after(controls);
+  }
+
+  controls.append(nav);
+
+  // Convert <details> EXIF/notes drawer into aria-expanded toggle button
+  const details = root.querySelector('.se-det-drawer');
+  const summary = details?.querySelector('.se-det-summary');
+  const note = details?.querySelector('.se-det-note');
+  if (details && summary && note && note.textContent.trim().length > 0) {
+    const toggleBtn = el(
+      'button',
+      'se-det-drawer-btn',
+      summary.textContent?.trim() || (isZh ? '展开参数档案' : 'Notes & EXIF'),
+    );
+    toggleBtn.type = 'button';
+    let open = details.hasAttribute('open');
+    setAriaState(toggleBtn, 'expanded', String(open));
+    note.hidden = !open;
+    toggleBtn.addEventListener(
+      'click',
+      () => {
+        open = !open;
+        setAriaState(toggleBtn, 'expanded', String(open));
+        note.hidden = !open;
+      },
+      { signal },
+    );
+    controls.append(toggleBtn);
+    details.replaceWith(note);
+  }
+}

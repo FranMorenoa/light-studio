@@ -5,9 +5,9 @@
   </div>
   <div class="se-cl-stage" tabindex="0">
     {{#items}}
-    <figure class="se-plate se-cl-layer">
+    <figure class="se-plate se-cl-layer" data-title="{{item.title}}">
       <div class="se-cl-media">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
       </div>
       <figcaption class="se-cl-cap" data-psb-omit-empty>
         <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>

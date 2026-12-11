@@ -228,6 +228,74 @@
 .se-hero-louvers-gallery[data-psb-param-showcaptions='false'] .se-hlg-cap {
   display: none;
 }
+.se-hero-louvers-gallery.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-louvers-gallery.se-js-active .se-hlg-facade {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 5.5rem);
+  align-content: center;
+}
+.se-hero-louvers-gallery.se-js-active .se-hlg-head {
+  position: relative;
+  z-index: 4;
+  padding: 1.5rem 2rem;
+  background: color-mix(in srgb, var(--psb-bg, #0d0f12) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.se-hero-louvers-gallery.se-js-active .se-hlg-bays {
+  display: none;
+}
+.se-hlg-under {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.se-hlg-under img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hlg-uscrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 10, 14, 0.5) 0%, transparent 55%);
+  pointer-events: none;
+}
+.se-hlg-louvers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+.se-hlg-lbay {
+  flex: 1 1 0%;
+  position: relative;
+  overflow: hidden;
+}
+.se-hlg-lblade {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  transform-origin: left center;
+}
+.se-hlg-lblade img {
+  position: absolute;
+  max-inline-size: none;
+  object-fit: cover;
+  filter: brightness(0.68);
+}
 @media (max-width: 767px) {
   .se-hero-louvers-gallery {
     min-block-size: auto;

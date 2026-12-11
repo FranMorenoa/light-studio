@@ -1,14 +1,31 @@
 <div class="se-root se-sma">
-  <div class="se-sma-field">
+  <div class="se-sma-field" role="region" aria-label="Atelier constellation">
     {{#items}}
-    <figure class="se-plate se-sma-plate" tabindex="0">
-      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      <figcaption class="se-sma-cap" data-psb-omit-empty>
-        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
+    <button type="button" class="se-plate se-sma-plate" data-sma-plate aria-pressed="false">
+      <span class="se-sma-media">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </span>
+      <span class="se-sma-tag" data-psb-omit-empty>
+        <span class="se-counter se-sma-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-sma-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-sma-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </span>
+    </button>
     {{/items}}
+  </div>
+  <div class="se-sma-foot" data-sma-foot>
+    <div class="se-sma-copy">
+      <span class="se-counter se-sma-foot-meta" data-sma-meta hidden></span>
+      <p class="se-caption se-sma-foot-cap" data-sma-cap hidden></p>
+      <p class="se-exif se-sma-foot-exif" data-sma-exif hidden></p>
+    </div>
+    <div class="se-sma-acts" data-sma-acts hidden>
+      <button type="button" class="psb-btn se-sma-btn" data-sma-step="-1" aria-label="Previous">
+        &#8592;
+      </button>
+      <button type="button" class="psb-btn se-sma-btn" data-sma-step="1" aria-label="Next">
+        &#8594;
+      </button>
+    </div>
   </div>
 </div>

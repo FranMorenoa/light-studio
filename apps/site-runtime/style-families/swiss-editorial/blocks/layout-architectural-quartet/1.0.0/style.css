@@ -152,7 +152,10 @@
 }
 .se-qt-item {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.5rem;
+}
+.se-qt-item img {
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--psb-ink, #000) 10%, transparent);
 }
 .se-qt-item:nth-child(1) {
   grid-column: 1 / span 7;
@@ -179,6 +182,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem 0.65rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
 }
 .se-layout-quartet[data-psb-param-showcaptions='false'] .se-qt-cap {
   display: none;

@@ -204,3 +204,78 @@
 .se-int-table[data-psb-param-showcaptions='false'] .se-ict-cap {
   display: none;
 }
+
+.se-root [hidden] {
+  display: none;
+}
+.se-ict-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+.se-ict-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-ict-modes .psb-mini-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #fff);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-ict-board.is-scatter {
+  position: relative;
+  display: block;
+  min-block-size: clamp(28rem, 62dvh, 42rem);
+  padding: 0;
+  overflow: clip;
+  user-select: none;
+}
+.se-ict-board.is-scatter .se-ict-print {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: clamp(9.5rem, 18vw, 15.5rem);
+  margin: 0;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--psb-ink, #000) 24%, transparent);
+}
+.se-ict-board.is-scatter .se-ict-print.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.se-ict-board.is-scatter .se-ict-print[data-selected='true'],
+.se-ict-board .se-ict-print[data-selected='true'] {
+  border-color: var(--psb-accent, currentColor);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--psb-ink, #000) 28%, transparent);
+}
+.se-ict-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-int-table[data-psb-param-showcaptions='false'] .se-ict-status {
+  display: none;
+}
+@media (pointer: coarse) {
+  .se-ict-modes .psb-mini-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (max-width: 640px) {
+  .se-ict-board.is-scatter {
+    min-block-size: 26rem;
+  }
+  .se-ict-board.is-scatter .se-ict-print {
+    inline-size: clamp(8rem, 40vw, 11.5rem);
+  }
+}

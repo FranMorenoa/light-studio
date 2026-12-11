@@ -1,13 +1,19 @@
 <div class="se-root se-fan-cf">
   <div class="se-fcf-hall">
     {{#items}}
-    <figure class="se-plate se-fcf-wing" tabindex="0">
+    <figure
+      class="se-plate se-fcf-wing"
+      data-title="{{item.title}}"
+      data-href="{{item.href}}"
+      tabindex="0"
+    >
       <div class="se-fcf-matte">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
       </div>
       <figcaption class="se-fcf-note" data-psb-omit-empty>
         <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
         <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}

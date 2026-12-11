@@ -146,16 +146,50 @@
   gap: clamp(1rem, 2.5vw, 2rem);
 }
 .se-bm-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 54%,
+    rgba(0, 0, 0, 0.84) 64%,
+    rgba(0, 0, 0, 0.56) 74%,
+    rgba(0, 0, 0, 0.28) 84%,
+    rgba(0, 0, 0, 0.08) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 54%,
+    rgba(0, 0, 0, 0.84) 64%,
+    rgba(0, 0, 0, 0.56) 74%,
+    rgba(0, 0, 0, 0.28) 84%,
+    rgba(0, 0, 0, 0.08) 92%,
+    transparent 100%
+  );
 }
 .se-bleed-mist[data-psb-param-mistdepth='subtle'] .se-bm-mask {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.82) 79%,
+    rgba(0, 0, 0, 0.5) 86%,
+    rgba(0, 0, 0, 0.2) 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.82) 79%,
+    rgba(0, 0, 0, 0.5) 86%,
+    rgba(0, 0, 0, 0.2) 93%,
+    transparent 100%
+  );
 }
 .se-bm-fig {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 .se-bm-meta {
   padding-inline: clamp(1.25rem, 5vw, 5.5rem);
@@ -164,11 +198,18 @@
   gap: 0.3rem 0.9rem;
 }
 .se-bm-copy {
-  padding-inline: clamp(1.25rem, 5vw, 5.5rem);
+  margin-inline: clamp(1.25rem, 5vw, 5.5rem);
+  padding-top: clamp(1rem, 2.5vw, 1.75rem);
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
   display: grid;
   grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.52fr) auto;
   gap: 1rem clamp(1.25rem, 3.5vw, 3rem);
   align-items: end;
+}
+@media (max-width: 767px) {
+  .se-bm-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .se-bm-head {
   display: grid;

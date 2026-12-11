@@ -172,6 +172,12 @@
 }
 .se-col-stamp {
   text-align: end;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  letter-spacing: 0.08em;
+}
+.se-col-stamp:empty {
+  display: none;
 }
 @media (max-width: 767px) {
   .se-col-grid {
@@ -179,5 +185,6 @@
   }
   .se-col-stamp {
     text-align: start;
+    justify-self: start;
   }
 }

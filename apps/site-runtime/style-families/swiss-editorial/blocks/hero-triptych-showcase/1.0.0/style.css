@@ -229,6 +229,43 @@
 .se-hero-triptych-showcase[data-psb-param-showcaptions='false'] .se-hts-cap {
   display: none;
 }
+.se-hero-triptych-showcase.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-triptych-showcase.se-js-active .se-hts-wrap {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.75rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-hero-triptych-showcase.se-js-active .se-hts-head,
+.se-hero-triptych-showcase.se-js-active .se-hts-triptych {
+  position: relative;
+  z-index: 2;
+}
+.se-hts-centerfull {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.se-hts-centerfull img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hts-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 10, 14, 0.42) 0%, transparent 50%);
+  pointer-events: none;
+}
 @media (max-width: 767px) {
   .se-hero-triptych-showcase {
     min-block-size: auto;

@@ -162,7 +162,8 @@
   grid-row: 1;
   padding: clamp(1.15rem, 2.4vw, 1.75rem);
   border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
-  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  border-top: 2px solid var(--psb-accent, var(--psb-line, currentColor));
+  background: var(--psb-surface, color-mix(in srgb, currentColor 3%, transparent));
 }
 .se-ccc-item:nth-of-type(n + 2) {
   grid-column: span 3;
@@ -170,6 +171,9 @@
 .se-ccc-item {
   display: grid;
   gap: 0.45rem;
+}
+.se-ccc-item img {
+  box-shadow: 0 12px 32px color-mix(in srgb, var(--psb-ink, #000) 10%, transparent);
 }
 .se-ccc-cap {
   display: grid;

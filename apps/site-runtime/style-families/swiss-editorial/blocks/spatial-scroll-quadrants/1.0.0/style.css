@@ -211,6 +211,67 @@
 .se-sqd[data-psb-param-showcaptions='false'] .se-sqd-meta {
   display: none;
 }
+.se-sqd-hud {
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding: 0.6rem clamp(1.25rem, 5vw, 5.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+.se-sqd-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.se-sqd-pill {
+  appearance: none;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: var(--psb-ink, currentColor);
+  font: inherit;
+  line-height: 1;
+  padding: 0.36rem 0.56rem;
+  cursor: pointer;
+}
+.se-sqd-pill[data-pressed='true'] {
+  background: var(--psb-ink, currentColor);
+  color: var(--psb-bg, #0d0d0d);
+  border-color: var(--psb-ink, currentColor);
+}
+.se-sqd.se-js-active .se-sqd-grid::before,
+.se-sqd.se-js-active .se-sqd-grid::after {
+  display: none;
+}
+.se-sqd-reticle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px dashed color-mix(in srgb, #fff 42%, transparent);
+  margin: 0.75rem;
+  will-change: transform, opacity;
+}
+.se-sqd-cross-v,
+.se-sqd-cross-h {
+  position: absolute;
+  background: color-mix(in srgb, #fff 54%, transparent);
+}
+.se-sqd-cross-v {
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: 1px;
+}
+.se-sqd-cross-h {
+  inset-inline: 0;
+  inset-block-start: 50%;
+  block-size: 1px;
+}
 @media (hover: hover) and (pointer: fine) {
   .se-sqd-act:hover .se-sqd-grid::before,
   .se-sqd-act:hover .se-sqd-grid::after,
@@ -220,13 +281,20 @@
     transform: scale(1.06);
   }
 }
+@media (pointer: coarse) {
+  .se-sqd-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .se-sqd-act {
     position: static;
     min-block-size: auto;
   }
   .se-sqd-grid::before,
-  .se-sqd-grid::after {
+  .se-sqd-grid::after,
+  .se-sqd-reticle {
     display: none;
   }
 }
@@ -238,5 +306,8 @@
   .se-sqd-grid::before,
   .se-sqd-grid::after {
     opacity: 0.35;
+  }
+  .se-sqd-reticle {
+    display: none;
   }
 }

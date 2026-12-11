@@ -195,12 +195,16 @@
   .se-ces-aside {
     grid-column: 1 / -1;
   }
-  .se-ces-aside {
+  .se-ces-aside,
+  .se-cur-spread[data-psb-param-spreaddirection='essay-left'] .se-ces-aside {
     position: static;
     padding-inline: 0;
     padding-top: 1rem;
     border-inline: 0;
     border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  }
+  .se-cur-spread[data-psb-param-showrule='false'] .se-ces-aside {
+    border-top-color: transparent;
   }
   .se-cur-spread[data-psb-param-spreaddirection='essay-left'] .se-ces-main,
   .se-cur-spread[data-psb-param-spreaddirection='essay-left'] .se-ces-aside {

@@ -6,9 +6,17 @@
     </header>
     <div class="se-apk-grid">
       <div class="se-apk-bios">
-        <div class="se-apk-short" data-psb-omit-empty>{{paragraphs.short-bio}}</div>
-        <div class="se-prose se-apk-standard" data-psb-omit-empty>{{richtext.standard-bio}}</div>
-        <div class="se-meta se-apk-credit" data-psb-omit-empty>{{text.credits-line}}</div>
+        <div class="se-apk-bio-panels" data-psb-omit-empty>
+          <div class="se-apk-short" data-apk-tier="short" data-psb-omit-empty>
+            {{paragraphs.short-bio}}
+          </div>
+          <div class="se-prose se-apk-standard" data-apk-tier="standard" data-psb-omit-empty>
+            {{richtext.standard-bio}}
+          </div>
+          <div class="se-meta se-apk-credit" data-apk-tier="credit" data-psb-omit-empty>
+            {{text.credits-line}}
+          </div>
+        </div>
         <div class="se-actions" data-psb-omit-empty>
           {{#links.actions}}
           <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"

@@ -199,6 +199,59 @@
 .se-lb-sub {
   max-inline-size: 56ch;
 }
+.se-hero-letterbox.se-js-active {
+  display: block;
+  block-size: 215dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-lb-sticky {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.se-hero-letterbox.se-js-active .se-lb-top,
+.se-hero-letterbox.se-js-active .se-lb-bottom {
+  position: relative;
+  z-index: 4;
+  max-inline-size: none;
+  padding: clamp(1rem, 2.8vw, 2rem) clamp(1.25rem, 5vw, 5.5rem);
+  background: #060709;
+}
+.se-hero-letterbox.se-js-active .se-lb-screen {
+  position: absolute;
+  inset: 0;
+  max-inline-size: none;
+  z-index: 2;
+}
+.se-hero-letterbox.se-js-active .se-lb-plate {
+  position: absolute;
+  inset: 0;
+}
+.se-hero-letterbox.se-js-active .se-lb-frame,
+.se-hero-letterbox.se-js-active[data-psb-param-cinemaframe='scope-235'] .se-lb-frame {
+  inline-size: 100%;
+  block-size: 100%;
+  max-block-size: none;
+  aspect-ratio: auto;
+}
+.se-hero-letterbox.se-js-active .se-lb-frame img,
+.se-hero-letterbox.se-js-active[data-psb-param-cinemaframe='scope-235'] .se-lb-frame img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hero-letterbox.se-js-active .se-lb-cap {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.25rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background: rgba(6, 7, 9, 0.66);
+}
 @media (max-width: 767px) {
   .se-hero-letterbox {
     min-block-size: auto;

@@ -209,6 +209,40 @@
 .se-hero-depth-parallax[data-psb-param-showcaptions='false'] .se-hdp-tag {
   display: none;
 }
+.se-hero-depth-parallax.se-js-active .se-hdp-card {
+  cursor: pointer;
+}
+.se-hero-depth-parallax.se-js-active .se-hdp-card.is-main {
+  border-color: var(--psb-accent, currentColor);
+  z-index: 3;
+}
+.se-hero-depth-parallax.se-js-active .se-hdp-card:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-hdp-swap {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  background: transparent;
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, monospace);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.se-hdp-swap:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .se-hdp-swap {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .se-hdp-card:hover {
     transform: translateY(-4px);

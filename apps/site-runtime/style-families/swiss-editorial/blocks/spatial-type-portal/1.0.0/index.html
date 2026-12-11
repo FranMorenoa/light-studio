@@ -1,19 +1,61 @@
 <div class="se-root se-stp">
-  <div class="se-stp-grid">
+  <div class="se-stp-ssr" data-stp-ssr>
     {{#items}}
-    <details class="se-stp-item">
-      <summary class="se-stp-summary">
-        <span class="se-stp-glyph" aria-hidden="true">{{item.counter}}</span>
-        <figure class="se-plate se-stp-window">
-          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        </figure>
-      </summary>
-      <div class="se-stp-caption" data-psb-omit-empty>
-        <span class="se-counter" data-psb-omit-empty>PORTAL {{item.counter}}</span>
-        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </div>
-    </details>
+    <figure class="se-plate se-stp-ssr-item" data-stp-item>
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      <figcaption class="se-stp-ssr-cap" data-psb-omit-empty>
+        <span class="se-counter se-stp-item-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-title se-stp-item-title" data-psb-omit-empty>{{item.title}}</span>
+        <span class="se-caption se-stp-item-cap" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif se-stp-item-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
     {{/items}}
+  </div>
+
+  <div
+    class="se-stp-stage"
+    data-stp-stage
+    data-open="false"
+    data-tracking="false"
+    role="button"
+    tabindex="0"
+    aria-pressed="false"
+    hidden
+  >
+    <div class="se-stp-knockout" aria-hidden="true">
+      <span class="se-counter se-stp-kicker" data-stp-kicker></span>
+      <p class="se-stp-word" data-stp-w1></p>
+      <p class="se-stp-word se-stp-word-num" data-stp-w2></p>
+      <p class="se-counter se-stp-sub" data-stp-sub></p>
+    </div>
+
+    <div class="se-stp-reveal" data-stp-reveal>
+      <img data-stp-img alt="" />
+    </div>
+    <div class="se-stp-scrim" aria-hidden="true"></div>
+    <div class="se-stp-openbadge" data-stp-badge>
+      <strong class="se-title se-stp-btitle" data-stp-btitle hidden></strong>
+      <p class="se-caption se-stp-bcap" data-stp-bcap hidden></p>
+      <p class="se-counter se-stp-bexif" data-stp-bexif hidden></p>
+    </div>
+  </div>
+
+  <div class="se-stp-foot" data-stp-foot hidden>
+    <div class="se-stp-ticks" data-stp-ticks role="group"></div>
+    <div class="se-stp-acts">
+      <button type="button" class="psb-btn se-stp-btn" data-stp-step="-1" aria-label="Previous">
+        &#8592;
+      </button>
+      <button type="button" class="psb-btn se-stp-btn" data-stp-step="1" aria-label="Next">
+        &#8594;
+      </button>
+      <button
+        type="button"
+        class="psb-btn se-stp-expand"
+        data-stp-expand
+        aria-pressed="false"
+      ></button>
+    </div>
   </div>
 </div>

@@ -143,13 +143,15 @@
   max-inline-size: 1120px;
   margin-inline: auto;
   padding: clamp(1.75rem, 4.5vw, 3.25rem);
-  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  background: var(--psb-surface, color-mix(in srgb, currentColor 4%, transparent));
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
   border-radius: var(--psb-radius-card, 0px);
   display: grid;
   gap: 0.9rem;
 }
 .se-fn-atelier[data-psb-param-surfaceelevation='transparent'] .se-fa-card {
   background: transparent;
+  border-color: transparent;
   padding-inline: 0;
 }
 .se-fn-atelier[data-psb-param-textalign='center'] .se-fa-card {

@@ -215,6 +215,65 @@
 .se-hero-curtain[data-psb-param-showcaptions='false'] .se-cm-foot {
   display: none;
 }
+.se-hero-curtain.se-js-active {
+  display: block;
+  block-size: 215dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-curtain.se-js-active .se-cm-grid {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-hero-curtain.se-js-active .se-cm-copy,
+.se-hero-curtain.se-js-active .se-cm-stage {
+  position: relative;
+  z-index: 2;
+  background: var(--psb-bg, #0d0f12);
+}
+.se-cm-under {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.se-cm-under img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-cm-uscrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 10, 14, 0.72) 0%,
+    rgba(8, 10, 14, 0.12) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.se-cm-stagecopy {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 5.5rem);
+  inset-block-end: clamp(1.5rem, 4vw, 3.5rem);
+  z-index: 2;
+  display: grid;
+  gap: 0.45rem;
+  color: #f4f2ec;
+}
+.se-cm-stitle {
+  margin: 0;
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-size: clamp(1.4rem, 1rem + 1.8vw, 2.4rem);
+}
+.se-cm-stagecopy .se-exif {
+  color: rgba(244, 242, 236, 0.82);
+}
 @media (hover: hover) and (pointer: fine) {
   .se-cm-plate:hover img {
     transform: scale(1.016);

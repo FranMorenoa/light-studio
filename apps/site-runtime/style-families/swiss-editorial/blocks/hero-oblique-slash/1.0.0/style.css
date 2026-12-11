@@ -202,6 +202,70 @@
 .se-hero-oblique-slash[data-psb-param-showcaptions='false'] .se-hos-cap {
   display: none;
 }
+.se-hero-oblique-slash.se-js-active {
+  display: block;
+  block-size: 220dvh;
+  min-block-size: 0;
+  padding: 0;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-canvas {
+  position: sticky;
+  top: 0;
+  block-size: 100dvh;
+  max-inline-size: none;
+  overflow: hidden;
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-hero-oblique-slash.se-js-active .se-hos-poster {
+  position: relative;
+  z-index: 4;
+  max-inline-size: 36rem;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-blades {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-blade:not(:first-child) {
+  display: none;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-blade {
+  position: absolute;
+  inset: 0;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-cut {
+  inline-size: 100%;
+  block-size: 100%;
+  transition: none;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-cut img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-cap {
+  position: absolute;
+  inset-inline: clamp(1.25rem, 5vw, 4rem);
+  inset-block-end: 1.25rem;
+  z-index: 3;
+  padding: 0.4rem 0.8rem;
+  background: rgba(10, 12, 16, 0.62);
+  color: #f4f2ec;
+}
+.se-hero-oblique-slash.se-js-active .se-hos-cap .se-caption,
+.se-hero-oblique-slash.se-js-active .se-hos-cap .se-exif {
+  color: inherit;
+}
+.se-hos-svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 3;
+  pointer-events: none;
+  color: var(--psb-accent, currentColor);
+}
 @media (max-width: 767px) {
   .se-hero-oblique-slash {
     min-block-size: auto;

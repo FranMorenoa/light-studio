@@ -158,15 +158,21 @@
   -webkit-mask-image: radial-gradient(
     ellipse 64% 76% at 6% 96%,
     transparent 0%,
-    transparent 38%,
-    rgba(0, 0, 0, 0.45) 56%,
+    transparent 32%,
+    rgba(0, 0, 0, 0.08) 40%,
+    rgba(0, 0, 0, 0.28) 49%,
+    rgba(0, 0, 0, 0.56) 58%,
+    rgba(0, 0, 0, 0.84) 68%,
     #000 78%
   );
   mask-image: radial-gradient(
     ellipse 64% 76% at 6% 96%,
     transparent 0%,
-    transparent 38%,
-    rgba(0, 0, 0, 0.45) 56%,
+    transparent 32%,
+    rgba(0, 0, 0, 0.08) 40%,
+    rgba(0, 0, 0, 0.28) 49%,
+    rgba(0, 0, 0, 0.56) 58%,
+    rgba(0, 0, 0, 0.84) 68%,
     #000 78%
   );
 }
@@ -174,15 +180,21 @@
   -webkit-mask-image: radial-gradient(
     ellipse 46% 56% at 6% 96%,
     transparent 0%,
-    transparent 34%,
-    rgba(0, 0, 0, 0.5) 52%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.1) 36%,
+    rgba(0, 0, 0, 0.32) 45%,
+    rgba(0, 0, 0, 0.62) 55%,
+    rgba(0, 0, 0, 0.88) 65%,
     #000 74%
   );
   mask-image: radial-gradient(
     ellipse 46% 56% at 6% 96%,
     transparent 0%,
-    transparent 34%,
-    rgba(0, 0, 0, 0.5) 52%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.1) 36%,
+    rgba(0, 0, 0, 0.32) 45%,
+    rgba(0, 0, 0, 0.62) 55%,
+    rgba(0, 0, 0, 0.88) 65%,
     #000 74%
   );
 }
@@ -190,16 +202,44 @@
   -webkit-mask-image: radial-gradient(
     ellipse 64% 76% at 94% 96%,
     transparent 0%,
-    transparent 38%,
-    rgba(0, 0, 0, 0.45) 56%,
+    transparent 32%,
+    rgba(0, 0, 0, 0.08) 40%,
+    rgba(0, 0, 0, 0.28) 49%,
+    rgba(0, 0, 0, 0.56) 58%,
+    rgba(0, 0, 0, 0.84) 68%,
     #000 78%
   );
   mask-image: radial-gradient(
     ellipse 64% 76% at 94% 96%,
     transparent 0%,
-    transparent 38%,
-    rgba(0, 0, 0, 0.45) 56%,
+    transparent 32%,
+    rgba(0, 0, 0, 0.08) 40%,
+    rgba(0, 0, 0, 0.28) 49%,
+    rgba(0, 0, 0, 0.56) 58%,
+    rgba(0, 0, 0, 0.84) 68%,
     #000 78%
+  );
+}
+.se-bleed-corner[data-psb-param-corner='right'][data-psb-param-arcradius='compact'] .se-fbc-media {
+  -webkit-mask-image: radial-gradient(
+    ellipse 46% 56% at 94% 96%,
+    transparent 0%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.1) 36%,
+    rgba(0, 0, 0, 0.32) 45%,
+    rgba(0, 0, 0, 0.62) 55%,
+    rgba(0, 0, 0, 0.88) 65%,
+    #000 74%
+  );
+  mask-image: radial-gradient(
+    ellipse 46% 56% at 94% 96%,
+    transparent 0%,
+    transparent 28%,
+    rgba(0, 0, 0, 0.1) 36%,
+    rgba(0, 0, 0, 0.32) 45%,
+    rgba(0, 0, 0, 0.62) 55%,
+    rgba(0, 0, 0, 0.88) 65%,
+    #000 74%
   );
 }
 .se-fbc-media img {
@@ -233,11 +273,29 @@
     gap: 1.15rem;
     padding: 0;
   }
-  .se-fbc-media {
+  .se-fbc-media,
+  .se-bleed-corner[data-psb-param-arcradius='compact'] .se-fbc-media,
+  .se-bleed-corner[data-psb-param-corner='right'] .se-fbc-media,
+  .se-bleed-corner[data-psb-param-corner='right'][data-psb-param-arcradius='compact']
+    .se-fbc-media {
     position: relative;
     aspect-ratio: 16 / 10;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 56%,
+      rgba(0, 0, 0, 0.7) 70%,
+      rgba(0, 0, 0, 0.28) 85%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 56%,
+      rgba(0, 0, 0, 0.7) 70%,
+      rgba(0, 0, 0, 0.28) 85%,
+      transparent 100%
+    );
   }
   .se-fbc-copy {
     padding: 0 1.25rem 1.75rem;
