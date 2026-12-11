@@ -513,3 +513,15 @@ SSR 消费 S4 已核验的 items 有限标记和已解析内容；标记语法�
    - `renderBlockPage` 检查页面内所有 `state === 'ready'` 板块：若存在任一块声明 `runtimeAssets` 含 `'three'`，则在同页输出唯一一份 `assets/<sha256>.js`，并在 `<script type="module" src="...boot.mjs">` **之前** 输出 `<script defer src="..."></script>`；若页面无此类就绪板块，则输出 **0 字节** 厂商脚本且不追加任何 `<script>` 标签。
    - 厂商字节缺失或 SHA-256 不匹配时：`production` 模式按既有 `block.incompatible`（`reason: 'resource-missing'`）失败关闭，`review` 模式仅对该块降级为中性失效态。
 5. **全站按钮套件扩展**：`SITE_BUTTON_KIT_IDS` 由 8 套扩展至 40 套，统一覆盖深浅双主题与交互焦点反馈。
+
+### 17.6 增补：多变体说明、逐变体缩略图元数据与目录去重（ADR-0100 / D-301）
+
+本小节由 [ADR-0100](../adr/0100-block-variant-metadata-and-preview.md)（`D-301`）授权，保持对既有单变体清单及 62 条冻结诊断码完全向下兼容：
+
+1. **变体级说明与预览元数据（`VariantSchema` / `ProjectVariantSchema`）**：
+   - 变体对象新增可选 `description?: Localized`（`zNonEmptyLocalized.optional()`）与可选 `preview?: BlockPreview`（`{ thumbnail?, thumbnailDark?, thumbnailLight?, sourceViewport? }.strict().optional()`），不改变 `@psb/templates` 既有对外值导出快照。
+2. **预览路径安全与大小写碰撞校验**：
+   - `validateBlockManifestStructure` 将 `manifest.preview`、全部 `variants[].preview` 与 `variants[].files` 中的相对路径统一纳入大小写碰撞检查（违规报 `field: 'preview'`、`reason: 'case-collision'`），同时允许变体间或与根级 `files` 在字节与 SHA-256 一致时复用同一相对路径。
+   - `validatePreviewResources` 对 `manifest.preview` 与全部 `variants[].preview` 的缩略图路径执行相对路径校验（`invalid-path`），并对磁盘已存在文件核验普通文件与路径边界（`not-file` / `escape`）。
+3. **生产目录逐变体校验与按块去重（`loadProductionFamilyCatalog`）**：
+   - 先按 `${blockId}@${version}@${variantId}` 对官方组合引用的每个变体及参数模型逐一加载校验，再按 `${blockId}@${version}` 对目录列表 `blocks[]` 去重，确保同一板块多变体只在板块库呈现一张卡片并通过变体选择器切换。

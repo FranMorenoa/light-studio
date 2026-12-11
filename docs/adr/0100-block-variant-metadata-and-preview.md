@@ -54,6 +54,6 @@ sources:
 
 ## 4. 契约影响与回滚
 
-- 本轮仅新增本 ADR（`D-301`）并同步更新 [架构总览](../ARCHITECTURE.md) §2 决策表；[模板契约](../specs/template-contract.md)、[Studio HTTP 接口](../architecture/studio-http.md) 与 [路线图](../ROADMAP.md) 在 B3 工作树保持未改。
+- 本 ADR 新增 `D-301` 并同步更新 [架构总览](../ARCHITECTURE.md) §2 与 [路线图](../ROADMAP.md)；已于 B3 合流 `main` 时将对应字段、校验及 `?variant=` 接口说明增补至 [模板契约](../specs/template-contract.md) §17.6 与 [Studio HTTP 接口](../architecture/studio-http.md)。
 - 对既有单变体 `BlockManifest` / `ProjectBlockManifest`、`?variant=` 缺省请求及无 `variant.preview` 的板块保持 100% 向下兼容。
 - 回滚：移除 `VariantSchema` / `ProjectVariantSchema` 上的 `description` / `preview`、`loadProductionFamilyCatalog` 的 `${blockId}@${version}` 去重逻辑、`block-thumb.ts`/`block-preview.ts` 的 `?variant=` 与首变体兜底、以及 Studio UI 的 `variantId` 透传与缓存键扩展，即可恢复至仅板块级 `preview` 与单一卡片预览行为。
