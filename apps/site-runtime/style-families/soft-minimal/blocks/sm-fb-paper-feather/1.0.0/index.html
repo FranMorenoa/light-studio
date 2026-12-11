@@ -3,7 +3,14 @@
     {{#items}}
     <figure class="sm-fb1-fig">
       <div class="sm-fb1-bleed">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button
+          type="button"
+          class="sm-fb1-trigger"
+          data-sm-open="{{item.counter}}"
+          aria-label="Open {{item.title}} in lightbox"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="sm-fb1-cap" data-psb-omit-empty>
         <span class="sm-fb1-idx">{{item.counter}}</span>

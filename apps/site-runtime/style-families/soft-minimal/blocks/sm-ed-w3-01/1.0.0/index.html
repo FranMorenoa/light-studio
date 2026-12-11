@@ -2,7 +2,12 @@
   <div class="sm-ed31-spread" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-ed31-slot">
-      <a class="sm-ed31-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-ed31-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-ed31-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-ed31-cap" data-psb-omit-empty>
         <span class="sm-ed31-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-ed31-note" data-psb-omit-empty>{{item.caption}}</span>

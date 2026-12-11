@@ -3,7 +3,14 @@
     <div class="sm-ed4-items" data-psb-omit-empty>
       {{#items}}
       <figure class="sm-ed4-fig">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button
+          type="button"
+          class="sm-ed4-trigger"
+          data-sm-open="{{item.counter}}"
+          aria-label="Open {{item.title}} in lightbox"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
         <figcaption class="sm-ed4-cap" data-psb-omit-empty>
           <span class="sm-ed4-idx">{{item.counter}}</span>
           <span class="sm-ed4-title" data-psb-omit-empty>{{item.title}}</span>

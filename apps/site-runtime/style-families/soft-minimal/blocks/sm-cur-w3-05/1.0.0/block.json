@@ -23,8 +23,9 @@
       "note": "Original Render Contract v4 HTML and CSS engineered for this project. System fonts only. Zero external media or scripts."
     },
     "sourceSha256": {
-      "index.html": "d6489cdccd47e0b1a714391ab958c6d4e230a6586bf02d0d5b97f74981d9b57c",
-      "style.css": "5b8447e2d18578301ebe1fed1398c83be435bdcf77fed915e3f5e9258a125fb5"
+      "index.html": "b1be5775a664ce91753ff0690c1b76aff034b76a28d43ab24dba7b1d2025a8f5",
+      "style.css": "9c846f6a6416bcf5db5d32bebc8227c030734016e4302adf38bb5e992fcdea32",
+      "script.mjs": "0fce305670186fb9647f549bade5c8a4b1f4ae437479074665c2fb845993cabf"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -57,13 +58,18 @@
       "files": {
         "html": {
           "path": "index.html",
-          "sha256": "d6489cdccd47e0b1a714391ab958c6d4e230a6586bf02d0d5b97f74981d9b57c",
-          "bytes": 735
+          "sha256": "b1be5775a664ce91753ff0690c1b76aff034b76a28d43ab24dba7b1d2025a8f5",
+          "bytes": 779
         },
         "css": {
           "path": "style.css",
-          "sha256": "5b8447e2d18578301ebe1fed1398c83be435bdcf77fed915e3f5e9258a125fb5",
-          "bytes": 2171
+          "sha256": "9c846f6a6416bcf5db5d32bebc8227c030734016e4302adf38bb5e992fcdea32",
+          "bytes": 4892
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "0fce305670186fb9647f549bade5c8a4b1f4ae437479074665c2fb845993cabf",
+          "bytes": 6933
         }
       },
       "paramsSchema": {
@@ -165,5 +171,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a4d3ba5e80e2ad68b2a331b9f049d3baf5c9eaed0c81163374bbc32feed21a73"
+  "digest": "c9456b04b70fb10d727be30a0659890568879d89beeae1567ee12422bf2b75f4"
 }

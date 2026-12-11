@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "d8e1dd67e4cb4f645733a642765ac2e3831aa6ded31ac9264a96d2540bc12aa4",
-      "style.css": "0fd2e0df2084eb77cedd9bf1cbee99917d4dd6fd1a91dacf41071b41226b8627"
+      "style.css": "6bb506c9ccc825182b5bae8c8e8f43b47184c192d9c8b4bfe956d681c529eb54",
+      "script.mjs": "cd6bc725775213e10f3a9d5459c9f7e9be4d7d8749194a6e8fa47aced430c66a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -90,8 +91,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "0fd2e0df2084eb77cedd9bf1cbee99917d4dd6fd1a91dacf41071b41226b8627",
-          "bytes": 2553
+          "sha256": "6bb506c9ccc825182b5bae8c8e8f43b47184c192d9c8b4bfe956d681c529eb54",
+          "bytes": 6416
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "cd6bc725775213e10f3a9d5459c9f7e9be4d7d8749194a6e8fa47aced430c66a",
+          "bytes": 12716
         }
       },
       "paramsSchema": {
@@ -144,5 +150,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f86da5615149c5e4e0e414df1567b5430f7d4e1b5d689da3a60e8ca1a0ed5c06"
+  "digest": "8043938255f67a2df343d4b2483ec89718fd7cd3d279d2014dcd63420783ac2f"
 }

@@ -1,0 +1,30 @@
+<div class="sm-blk sm-kit-w3-02">
+  <div class="sm-kw32-stage" data-psb-omit-empty>
+    <div class="sm-kw32-island sm-kw32-tl">
+      <span class="sm-kw32-tag" data-kw32-path></span>
+    </div>
+    <div class="sm-kw32-island sm-kw32-tr">
+      <button type="button" class="sm-kw32-btn" data-kw32-star aria-pressed="false">收藏</button>
+      <button type="button" class="sm-kw32-btn" data-kw32-zoom>放大</button>
+    </div>
+    <div class="sm-kw32-stack">
+      {{#items}}
+      <figure class="sm-kw32-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw32-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-kw32-island sm-kw32-bl">
+      <button type="button" class="sm-kw32-btn sm-kw32-btn--primary" data-kw32-next>下一幅</button>
+      <span class="sm-kw32-tag" data-kw32-cap></span>
+    </div>
+    <div class="sm-kw32-island sm-kw32-br">
+      <button type="button" class="sm-kw32-btn" data-kw32-copy>复制图注</button>
+    </div>
+  </div>
+</div>

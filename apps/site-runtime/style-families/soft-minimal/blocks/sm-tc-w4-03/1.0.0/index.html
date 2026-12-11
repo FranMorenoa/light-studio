@@ -1,18 +1,31 @@
 <div class="sm-blk sm-tc-w4-03">
   <div class="sm-tcw43-stage" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tcw43-plate" tabindex="0">
+    <figure class="sm-tcw43-plate" data-sm-item>
       <div class="sm-tcw43-glass">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        <span class="sm-tcw43-frost" aria-hidden="true"></span>
+        <button type="button" class="sm-photo-trig sm-tcw43-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
+        <div class="sm-tcw43-frost" aria-hidden="true"></div>
+        <div class="sm-tcw43-reticle" aria-hidden="true"></div>
       </div>
       <figcaption class="sm-tcw43-foot" data-psb-omit-empty>
-        <span class="sm-tcw43-idx">{{item.counter}}</span>
-        <span class="sm-tcw43-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw43-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw43-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tcw43-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tcw43-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw43-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw43-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-tcw43-radius="-28">− Aperture</button>
+      <button type="button" class="sm-tc-seg-btn" data-tcw43-radius="28">+ Aperture</button>
+      <button type="button" class="sm-tc-seg-btn" data-tcw43-clear aria-pressed="false">
+        Clear Veil
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-tcw43-readout>Ø 170px</span>
   </div>
 </div>

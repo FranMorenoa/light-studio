@@ -1,5 +1,13 @@
 <div class="sm-blk sm-title-21">
-  <div class="sm-t21-band" aria-hidden="true"></div>
+  <div class="sm-t21-band">
+    <div class="sm-t21-bleed" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-t21-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </figure>
+      {{/items}}
+    </div>
+  </div>
   <div class="sm-t21-lower">
     <div class="sm-t21-plinth" data-psb-omit-empty>
       <span class="sm-t21-kicker" data-psb-omit-empty>{{text.meta}}</span>

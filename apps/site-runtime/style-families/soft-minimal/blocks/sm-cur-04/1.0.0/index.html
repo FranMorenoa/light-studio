@@ -3,7 +3,7 @@
   <div class="sm-cur04-diptych" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur04-bay">
-      <a class="sm-cur04-link" href="{{item.href}}">
+      <button type="button" class="sm-cur04-link" data-sm-open aria-label="{{item.title}}">
         <img
           class="sm-cur04-img"
           src="{{item.image}}"
@@ -11,7 +11,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-cur04-placard" data-psb-omit-empty>
         <span class="sm-cur04-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-cur04-cap" data-psb-omit-empty>{{item.caption}}</span>

@@ -166,3 +166,168 @@
     transition: none;
   }
 }
+/* --- Interactive controls & native dialog lightbox (b2b) --- */
+.sm-ui-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-ui-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sm-ui-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: var(--psb-radius-btn, 6px);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+.sm-ui-btn:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.sm-ui-btn.is-active {
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border-color: color-mix(in srgb, currentColor 65%, transparent);
+  font-weight: 600;
+}
+.sm-ui-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.sm-ui-readout {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, currentColor 65%, transparent);
+}
+.sm-book-page-hidden {
+  display: none !important;
+}
+.sm-book-active-page {
+  outline: 1.5px solid var(--psb-accent, currentColor);
+  outline-offset: -2px;
+}
+.sm-book-swipe-zone {
+  touch-action: pan-y;
+}
+.sm-book-pulled {
+  transform: translateX(var(--sm-pull, 24px));
+}
+.sm-book-vellum-lifted {
+  transform: rotateY(-140deg) !important;
+  opacity: 0.12 !important;
+}
+.sm-book-folded {
+  transform: perspective(900px) rotateY(var(--sm-fold, 18deg));
+}
+.sm-book-gatefold-open {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.sm-book-peel {
+  transform: perspective(1000px) rotateY(-4deg);
+}
+dialog.sm-lb-dialog {
+  margin: auto;
+  width: min(94vw, 1140px);
+  max-width: 94vw;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: var(--psb-radius-card, 12px);
+  background: var(--psb-bg, #0b0c0e);
+  color: var(--psb-ink, #f4f1ea);
+  overflow: hidden;
+}
+dialog.sm-lb-dialog::backdrop {
+  background: color-mix(in srgb, #000 78%, transparent);
+  backdrop-filter: blur(6px);
+}
+.sm-lb-wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 92dvh;
+}
+.sm-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-lb-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  min-height: 220px;
+  overflow: hidden;
+}
+.sm-lb-dialog .sm-lb-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70dvh;
+  height: auto;
+  object-fit: contain;
+}
+.sm-lb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.84rem;
+}
+@media (hover: hover) {
+  .sm-ui-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 11%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sm-ui-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 13px;
+  }
+}
+@media (max-width: 760px) {
+  .sm-book-gatefold-open {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-ui-btn,
+  .sm-book-pulled,
+  .sm-book-vellum-lifted,
+  .sm-book-folded,
+  .sm-book-peel {
+    transition: none !important;
+    transform: none !important;
+  }
+}

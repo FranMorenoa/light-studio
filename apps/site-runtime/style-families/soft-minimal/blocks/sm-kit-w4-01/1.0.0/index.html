@@ -1,0 +1,49 @@
+<div class="sm-blk sm-kit-w4-01">
+  <div class="sm-kw41-stage" data-psb-omit-empty>
+    <div class="sm-kw41-stack">
+      {{#items}}
+      <figure class="sm-kw41-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw41-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-kw41-edges">
+      <button
+        type="button"
+        class="sm-kw41-edge sm-kw41-edge--prev"
+        data-kw41-prev
+        aria-label="上一张"
+      >
+        <span class="sm-kw41-micro" data-kw41-prev-txt>01 / 03</span>
+      </button>
+      <button
+        type="button"
+        class="sm-kw41-edge sm-kw41-edge--zoom"
+        data-kw41-zoom
+        aria-label="查看原图"
+      >
+        <span class="sm-kw41-micro" data-kw41-zoom-txt>详情</span>
+      </button>
+      <button
+        type="button"
+        class="sm-kw41-edge sm-kw41-edge--next"
+        data-kw41-next
+        aria-label="下一张"
+      >
+        <span class="sm-kw41-micro" data-kw41-next-txt>下一张</span>
+      </button>
+    </div>
+    <div class="sm-kw41-bar">
+      <div class="sm-kw41-whisper is-open" data-kw41-whisper></div>
+      <button type="button" class="sm-kw41-info-btn is-on" data-kw41-toggle aria-pressed="true">
+        <span data-kw41-idx>01 / 03</span>
+        <span data-kw41-note-lbl>图注</span>
+      </button>
+    </div>
+  </div>
+</div>

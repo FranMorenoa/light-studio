@@ -3,7 +3,13 @@
   <div class="sm-cur32-bays" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur32-bay">
-      <a class="sm-cur32-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-cur32-link"
+        data-sm-bay
+        aria-pressed="false"
+        aria-label="{{item.title}}"
+      >
         <img
           class="sm-cur32-img"
           src="{{item.image}}"
@@ -11,10 +17,12 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-cur32-tag" data-psb-omit-empty>
         <span class="sm-cur32-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-cur32-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-cur32-cap" data-psb-omit-empty hidden>{{item.caption}}</span>
+        <span class="sm-cur32-exif" data-psb-omit-empty hidden>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}

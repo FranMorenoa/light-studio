@@ -1,0 +1,202 @@
+export function init({ root, signal }) {
+  const blockRoot = root.querySelector('[data-psb-root]');
+  const inst =
+    blockRoot?.getAttribute('data-psb-root') ||
+    root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
+    '';
+  const tag = (el) => {
+    if (inst && el && el.setAttribute) el.setAttribute('data-psb-instance', inst);
+    return el;
+  };
+  const grid = root.querySelector('.sm-cur4-grid');
+  const items = [...root.querySelectorAll('.sm-cur4-cell')].map((cell, index) => ({
+    index,
+    cell,
+    trigger: cell.querySelector('[data-sm-open]'),
+    img: cell.querySelector('img'),
+    title: cell.querySelector('.sm-cur4-title')?.textContent?.trim() || '',
+    counter:
+      cell.querySelector('.sm-cur4-idx')?.textContent?.trim() || String(index + 1).padStart(2, '0'),
+  }));
+  if (!grid || items.length === 0) return () => {};
+
+  const getBestSrc = (img) => {
+    if (!img) return '';
+    const srcset = img.getAttribute('srcset') || '';
+    if (srcset) {
+      let bestUrl = '';
+      let bestW = -1;
+      for (const part of srcset.split(',')) {
+        const seg = part.trim().split(/\s+/);
+        if (!seg[0]) continue;
+        const w = seg[1] && seg[1].endsWith('w') ? parseInt(seg[1], 10) : 0;
+        if (w >= bestW) {
+          bestW = w;
+          bestUrl = seg[0];
+        }
+      }
+      if (bestUrl) return bestUrl;
+    }
+    return img.currentSrc || img.getAttribute('src') || '';
+  };
+
+  let hoverTimer = 0;
+  const clearHover = () => {
+    if (hoverTimer) {
+      clearTimeout(hoverTimer);
+      hoverTimer = 0;
+    }
+  };
+
+  const applyMatch = (activeItem) => {
+    if (!activeItem) {
+      grid.classList.remove('has-active-series');
+      for (const it of items) {
+        it.cell.classList.remove('is-series-match', 'is-series-dim');
+      }
+      return;
+    }
+    grid.classList.add('has-active-series');
+    const key = activeItem.title;
+    for (const it of items) {
+      const match = key ? it.title === key : it.index === activeItem.index;
+      it.cell.classList.toggle('is-series-match', match);
+      it.cell.classList.toggle('is-series-dim', !match);
+    }
+  };
+
+  let dialog = null;
+  let lbImg = null;
+  let lbCount = null;
+  let lbTitle = null;
+  let lbIndex = 0;
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  const ensureDialog = () => {
+    if (dialog) return dialog;
+    const doc = root.ownerDocument;
+    dialog = tag(doc.createElement('dialog'));
+    dialog.className = 'sm-lb-dialog';
+    dialog.setAttribute('aria-label', 'Lightbox');
+    const wrap = tag(doc.createElement('div'));
+    wrap.className = 'sm-lb-wrap';
+    const lbTop = tag(doc.createElement('div'));
+    lbTop.className = 'sm-lb-top';
+    lbCount = tag(doc.createElement('span'));
+    lbCount.className = 'sm-lb-count';
+    const closeBtn = tag(doc.createElement('button'));
+    closeBtn.type = 'button';
+    closeBtn.className = 'sm-lb-btn';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+    lbTop.append(lbCount, closeBtn);
+
+    const stage = tag(doc.createElement('div'));
+    stage.className = 'sm-lb-stage';
+    const pBtn = tag(doc.createElement('button'));
+    pBtn.type = 'button';
+    pBtn.className = 'sm-lb-btn';
+    pBtn.setAttribute('aria-label', 'Previous');
+    pBtn.textContent = '←';
+    lbImg = tag(doc.createElement('img'));
+    lbImg.className = 'sm-lb-img';
+    const nBtn = tag(doc.createElement('button'));
+    nBtn.type = 'button';
+    nBtn.className = 'sm-lb-btn';
+    nBtn.setAttribute('aria-label', 'Next');
+    nBtn.textContent = '→';
+    stage.append(pBtn, lbImg, nBtn);
+
+    const foot = tag(doc.createElement('div'));
+    foot.className = 'sm-lb-foot';
+    lbTitle = tag(doc.createElement('span'));
+    lbTitle.className = 'sm-cur4-title';
+    foot.append(lbTitle);
+
+    wrap.append(lbTop, stage, foot);
+    dialog.append(wrap);
+    (blockRoot || root).append(dialog);
+
+    const showAt = (idx) => {
+      lbIndex = (idx + items.length) % items.length;
+      const it = items[lbIndex];
+      if (!it || !lbImg) return;
+      lbImg.src = getBestSrc(it.img);
+      lbImg.alt = it.img?.getAttribute('alt') || it.title || '';
+      if (lbCount) lbCount.textContent = `${pad2(lbIndex + 1)} / ${pad2(items.length)}`;
+      if (lbTitle) {
+        lbTitle.textContent = it.title;
+        lbTitle.hidden = !it.title;
+      }
+    };
+
+    closeBtn.addEventListener('click', () => dialog.close());
+    pBtn.addEventListener('click', () => showAt(lbIndex - 1));
+    nBtn.addEventListener('click', () => showAt(lbIndex + 1));
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        showAt(lbIndex - 1);
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        showAt(lbIndex + 1);
+      }
+    });
+    dialog._showAt = showAt;
+    return dialog;
+  };
+
+  const cleanups = [];
+  const on = (el, type, fn) => {
+    if (!el) return;
+    el.addEventListener(type, fn);
+    cleanups.push(() => el.removeEventListener(type, fn));
+  };
+
+  for (const it of items) {
+    on(it.cell, 'pointerenter', (ev) => {
+      if (ev.pointerType && ev.pointerType !== 'mouse') return;
+      clearHover();
+      hoverTimer = setTimeout(() => {
+        hoverTimer = 0;
+        applyMatch(it);
+      }, 90);
+    });
+    on(it.cell, 'pointerleave', clearHover);
+    on(it.cell, 'focusin', () => {
+      clearHover();
+      applyMatch(it);
+    });
+    on(it.trigger, 'click', () => {
+      const dlg = ensureDialog();
+      dlg._showAt(it.index);
+      if (!dlg.open) dlg.showModal();
+    });
+  }
+
+  on(grid, 'pointerleave', () => {
+    clearHover();
+    applyMatch(null);
+  });
+  on(grid, 'focusout', (ev) => {
+    clearHover();
+    if (ev.relatedTarget && grid.contains(ev.relatedTarget)) return;
+    applyMatch(null);
+  });
+
+  const cleanup = () => {
+    clearHover();
+    applyMatch(null);
+    for (const fn of cleanups) fn();
+    if (dialog) {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      dialog = null;
+    }
+  };
+  if (signal) signal.addEventListener('abort', cleanup, { once: true });
+  return cleanup;
+}

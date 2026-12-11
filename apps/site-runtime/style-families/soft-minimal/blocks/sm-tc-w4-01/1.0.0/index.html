@@ -1,18 +1,27 @@
 <div class="sm-blk sm-tc-w4-01">
   <div class="sm-tcw41-hall" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tcw41-work" tabindex="0">
+    <figure class="sm-tcw41-work" data-sm-item>
       <div class="sm-tcw41-stage">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        <span class="sm-tcw41-rake" aria-hidden="true"></span>
+        <button type="button" class="sm-photo-trig sm-tcw41-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
+        <div class="sm-tcw41-rake" aria-hidden="true"></div>
       </div>
       <figcaption class="sm-tcw41-foot" data-psb-omit-empty>
-        <span class="sm-tcw41-idx">{{item.counter}}</span>
-        <span class="sm-tcw41-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw41-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw41-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tcw41-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tcw41-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw41-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw41-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-tcw41-beam="-8">− Beam</button>
+      <button type="button" class="sm-tc-seg-btn" data-tcw41-beam="8">+ Beam</button>
+    </div>
+    <span class="sm-tc-readout" data-tcw41-readout>36%</span>
   </div>
 </div>

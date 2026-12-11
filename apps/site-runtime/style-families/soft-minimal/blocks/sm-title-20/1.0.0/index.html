@@ -3,9 +3,15 @@
     <div class="sm-t20-colophon" data-psb-omit-empty>
       <span class="sm-t20-stamp" data-psb-omit-empty>{{text.meta}}</span>
       <h2 class="sm-t20-display" data-psb-omit-empty>{{text.title}}</h2>
+      <div class="sm-t20-note" data-psb-omit-empty>{{paragraphs.subtitle}}</div>
     </div>
     <div class="sm-t20-aside" data-psb-omit-empty>
-      <div class="sm-t20-note" data-psb-omit-empty>{{paragraphs.subtitle}}</div>
+      {{#items}}
+      <figure class="sm-t20-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-t20-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
     </div>
   </div>
 </div>

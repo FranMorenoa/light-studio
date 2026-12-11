@@ -2,7 +2,12 @@
   <div class="sm-fb44-stack" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-fb44-window">
-      <a class="sm-fb44-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-fb44-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-fb44-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-fb44-bar" data-psb-omit-empty>
         <span class="sm-fb44-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-fb44-loc" data-psb-omit-empty>{{item.locationName}}</span>

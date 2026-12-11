@@ -1,15 +1,38 @@
 <div class="sm-blk sm-spa-03">
+  <div class="sm-tc-hud sm-sp03-bar">
+    <div class="sm-sp03-controls">
+      <button type="button" class="sm-tc-btn sm-sp03-step" data-sp03-dec>−</button>
+      <div
+        class="sm-sp03-scrub"
+        role="slider"
+        tabindex="0"
+        aria-valuemin="2"
+        aria-valuemax="6"
+        aria-valuenow="4"
+        aria-label="Grid density"
+      >
+        <div class="sm-sp03-rail">
+          <div class="sm-sp03-fill"></div>
+          <div class="sm-sp03-knob"></div>
+        </div>
+      </div>
+      <button type="button" class="sm-tc-btn sm-sp03-step" data-sp03-inc>+</button>
+    </div>
+    <span class="sm-tc-readout" data-sp03-readout>4 Cols · Wall</span>
+  </div>
   <div class="sm-sp03-matrix" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-sp03-slot" tabindex="0">
+    <figure class="sm-sp03-slot" data-sm-item>
       <div class="sm-sp03-imgbox">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button type="button" class="sm-photo-trig sm-sp03-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="sm-sp03-meta" data-psb-omit-empty>
-        <span class="sm-sp03-idx">{{item.counter}}</span>
-        <span class="sm-sp03-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-sp03-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-sp03-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-sp03-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-sp03-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-sp03-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-sp03-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}

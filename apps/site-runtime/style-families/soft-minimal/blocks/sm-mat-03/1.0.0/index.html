@@ -1,18 +1,42 @@
 <div class="sm-blk sm-mat-03">
   <div class="sm-tc03-table" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tc03-plinth" tabindex="0">
-      <div class="sm-tc03-glass">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        <span class="sm-tc03-sheen" aria-hidden="true"></span>
+    <figure class="sm-tc03-plinth" data-sm-item>
+      <div class="sm-tc03-track" aria-hidden="true"></div>
+      <div class="sm-tc03-layout">
+        <div class="sm-tc03-glass">
+          <button type="button" class="sm-photo-trig sm-tc03-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+          <span class="sm-tc03-sheen" aria-hidden="true"></span>
+        </div>
+        <figcaption class="sm-tc03-foot" data-psb-omit-empty>
+          <span class="sm-tc03-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-tc03-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tc03-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-tc03-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
       </div>
-      <figcaption class="sm-tc03-foot" data-psb-omit-empty>
-        <span class="sm-tc03-idx">{{item.counter}}</span>
-        <span class="sm-tc03-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tc03-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tc03-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-tc03-deg="124deg"
+        aria-pressed="true"
+      >
+        124°
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tc03-deg="90deg" aria-pressed="false">
+        90°
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tc03-deg="56deg" aria-pressed="false">
+        56°
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-tc03-readout>124°</span>
   </div>
 </div>

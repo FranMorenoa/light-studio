@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w3-05",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "10 · 暗房参数浮层工具栏",
+    "en-US": "10 · Darkroom HUD Overlay Kit"
+  },
+  "description": {
+    "zh-CN": "底边暗房 HUD 工具栏，支持三分线、对角构图线、灰阶影调预览、图注浮层开关与灯箱放大。",
+    "en-US": "Darkroom HUD overlay bar with thirds, diagonal guides, B&W tonal check, caption toggle, and lightbox."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w3-05/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "b455b04790f372a496bf063413f6267a9e8eb1a87fceacf50bd4201873a35886",
+      "style.css": "1a4ed64932285e260f2713fc08debebf2832cb4e71a3d5497223c5eee4730ac0",
+      "script.mjs": "0f1532dff180ecbc6b7b22d3e8c33b82cce6920a423e00a8c655aea8c38c02aa"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "b455b04790f372a496bf063413f6267a9e8eb1a87fceacf50bd4201873a35886",
+          "bytes": 2051
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "1a4ed64932285e260f2713fc08debebf2832cb4e71a3d5497223c5eee4730ac0",
+          "bytes": 6809
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "0f1532dff180ecbc6b7b22d3e8c33b82cce6920a423e00a8c655aea8c38c02aa",
+          "bytes": 9064
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "monochromePreview": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "默认灰阶预览",
+              "en-US": "Default B&W Preview"
+            },
+            "uiGroup": "optical",
+            "widget": "toggle"
+          },
+          "showThirds": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "默认显示三分线",
+              "en-US": "Show Thirds Grid"
+            },
+            "uiGroup": "optical",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "7214e5004eb7120078515663486cc3c98336a37aaaa1385bb8443aa067d51ecd"
+}

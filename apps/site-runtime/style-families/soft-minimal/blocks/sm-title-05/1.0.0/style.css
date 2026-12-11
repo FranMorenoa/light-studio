@@ -27,7 +27,7 @@
 .sm-t05-num {
   font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: clamp(2.125rem, 1.6rem + 1.6vw, 3rem);
-  font-weight: 500;
+  font-weight: var(--psb-heading-weight, 400);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -51,7 +51,7 @@
   margin: 0;
   font-family: var(--psb-font-display, inherit);
   font-size: clamp(2rem, 1.35rem + 2.3vw, 3.25rem);
-  font-weight: 500;
+  font-weight: var(--psb-heading-weight, 400);
   line-height: 1.15;
   letter-spacing: -0.015em;
   text-wrap: balance;

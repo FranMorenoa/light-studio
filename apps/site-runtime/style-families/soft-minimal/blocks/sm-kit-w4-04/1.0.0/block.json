@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w4-04",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "14 · 滚轮步进印版计数与复制胶囊",
+    "en-US": "14 · Wheel-Stepped Plate Counter & Copy Pill"
+  },
+  "description": {
+    "zh-CN": "滚轮与滑屏步进切换印版计数，底栏带参数图注一键复制胶囊与即时视觉反馈。",
+    "en-US": "Wheel and swipe stepped plate counter with one-click EXIF & caption copy pill and lightbox."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w4-04/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "60b1b10023ade3e2256a26a5e6da371d25eb761cb556a9ace6c197871d09cfa0",
+      "style.css": "e2285bd82999d7ea74aa54b0c5ec4ff55005471c6cc432c45878582df8d28e87",
+      "script.mjs": "460fccacd2318629da55f43718f62587edaa7ad5db536ca909f2541a3d7248fe"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "60b1b10023ade3e2256a26a5e6da371d25eb761cb556a9ace6c197871d09cfa0",
+          "bytes": 1241
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "e2285bd82999d7ea74aa54b0c5ec4ff55005471c6cc432c45878582df8d28e87",
+          "bytes": 5531
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "460fccacd2318629da55f43718f62587edaa7ad5db536ca909f2541a3d7248fe",
+          "bytes": 9373
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄参数",
+              "en-US": "Show EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showCopyPill": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示复制胶囊按钮",
+              "en-US": "Show Copy Pill"
+            },
+            "uiGroup": "interactive",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "57f454973baafdf2ca3176919b82b60325240c8c58267796032fc76c8733becc"
+}

@@ -1,0 +1,71 @@
+<div class="sm-blk sm-kit-w3-01">
+  <div class="sm-kw31-stage" data-psb-omit-empty>
+    <div class="sm-kw31-stack">
+      {{#items}}
+      <figure class="sm-kw31-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw31-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-kw31-thirds" data-kw31-thirds aria-hidden="true">
+      <span class="sm-kw31-lv1"></span>
+      <span class="sm-kw31-lv2"></span>
+      <span class="sm-kw31-lh1"></span>
+      <span class="sm-kw31-lh2"></span>
+    </div>
+    <div class="sm-kw31-coords" data-kw31-coords aria-hidden="true">
+      <span class="sm-kw31-tag sm-kw31-coord-tl" data-kw31-coord-l></span>
+      <span class="sm-kw31-tag sm-kw31-coord-tr" data-kw31-coord-r></span>
+    </div>
+    <div class="sm-kw31-cap-float is-visible" data-kw31-cap-box>
+      <div class="sm-kw31-tag"><span data-kw31-cap-txt></span></div>
+    </div>
+    <div class="sm-kw31-dock">
+      <div class="sm-kw31-bar">
+        <div class="sm-kw31-track" role="group" aria-label="Overlay mode">
+          <button type="button" class="sm-kw31-btn" data-kw31-preset="clean" aria-pressed="false">
+            纯净
+          </button>
+          <button
+            type="button"
+            class="sm-kw31-btn is-on"
+            data-kw31-preset="inspect"
+            aria-pressed="true"
+          >
+            检视
+          </button>
+        </div>
+        <button
+          type="button"
+          class="sm-kw31-btn sm-kw31-btn--alone"
+          data-kw31-toggle="thirds"
+          aria-pressed="false"
+        >
+          三分线
+        </button>
+        <button
+          type="button"
+          class="sm-kw31-btn sm-kw31-btn--alone"
+          data-kw31-toggle="coords"
+          aria-pressed="false"
+        >
+          坐标
+        </button>
+        <button
+          type="button"
+          class="sm-kw31-btn sm-kw31-btn--alone is-on"
+          data-kw31-toggle="cap"
+          aria-pressed="true"
+        >
+          图注
+        </button>
+        <button type="button" class="sm-kw31-btn sm-kw31-btn--primary" data-kw31-zoom>灯箱</button>
+      </div>
+    </div>
+  </div>
+</div>

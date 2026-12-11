@@ -2,9 +2,14 @@
   <div class="sm-cur4-grid" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-cur4-cell">
-      <div class="sm-cur4-stage">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
+      <button
+        type="button"
+        class="sm-cur4-stage sm-cur4-trigger"
+        data-sm-open
+        aria-label="{{item.title}}"
+      >
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" decoding="async" />
+      </button>
       <figcaption class="sm-cur4-foot" data-psb-omit-empty>
         <span class="sm-cur4-idx">{{item.counter}}</span>
         <span class="sm-cur4-title" data-psb-omit-empty>{{item.title}}</span>

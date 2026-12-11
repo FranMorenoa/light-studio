@@ -1,11 +1,23 @@
 <div class="sm-blk sm-cur-horizon-reel">
-  <div class="sm-cur2-intro" data-psb-omit-empty>{{richtext.intro}}</div>
-  <div class="sm-cur2-reel" data-psb-omit-empty>
+  <div class="sm-cur2-head" data-psb-omit-empty>
+    <div class="sm-cur2-intro" data-psb-omit-empty>{{richtext.intro}}</div>
+    <div class="sm-cur2-controls" aria-label="Reel navigation">
+      <button type="button" class="sm-cur2-step" data-sm-reel-prev aria-label="Previous">←</button>
+      <span class="sm-cur2-count" data-sm-reel-count>01</span>
+      <button type="button" class="sm-cur2-step" data-sm-reel-next aria-label="Next">→</button>
+    </div>
+  </div>
+  <div class="sm-cur2-reel" data-psb-omit-empty tabindex="0" aria-label="Curatorial horizon reel">
     {{#items}}
     <figure class="sm-cur2-item">
-      <div class="sm-cur2-media">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
+      <button
+        type="button"
+        class="sm-cur2-media sm-cur2-trigger"
+        data-sm-open
+        aria-label="{{item.title}}"
+      >
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" decoding="async" />
+      </button>
       <figcaption class="sm-cur2-cap" data-psb-omit-empty>
         <span class="sm-cur2-idx">{{item.counter}}</span>
         <span class="sm-cur2-title" data-psb-omit-empty>{{item.title}}</span>

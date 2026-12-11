@@ -1,17 +1,27 @@
 <div class="sm-blk sm-tc-w4-05">
-  <div class="sm-tcw45-field" data-psb-omit-empty>
-    {{#items}}
-    <figure class="sm-tcw45-layer" tabindex="0">
-      <div class="sm-tcw45-plate">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-tcw45-meta" data-psb-omit-empty>
-        <span class="sm-tcw45-idx">{{item.counter}}</span>
-        <span class="sm-tcw45-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw45-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw45-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+  <div class="sm-tcw45-stage" data-psb-omit-empty data-focus="front">
+    <div class="sm-tcw45-field">
+      {{#items}}
+      <figure class="sm-tcw45-layer" data-sm-item>
+        <div class="sm-tcw45-plate">
+          <button type="button" class="sm-photo-trig sm-tcw45-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+        </div>
+        <figcaption class="sm-tcw45-meta" data-psb-omit-empty>
+          <span class="sm-tcw45-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-tcw45-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tcw45-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-tcw45-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+  <div class="sm-tc-hud">
+    <button type="button" class="sm-tc-btn" data-tcw45-swap aria-pressed="false">
+      Switch Focal Plane
+    </button>
+    <span class="sm-tc-readout" data-tcw45-readout>Front Plane</span>
   </div>
 </div>

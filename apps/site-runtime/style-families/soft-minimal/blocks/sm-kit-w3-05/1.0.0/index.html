@@ -1,0 +1,49 @@
+<div class="sm-blk sm-kit-w3-05">
+  <div class="sm-kw35-stage" data-psb-omit-empty>
+    <div class="sm-kw35-stack">
+      {{#items}}
+      <figure class="sm-kw35-plate">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+        <figcaption class="sm-kw35-sr-meta">
+          <span data-title>{{item.title}}</span>
+          <span data-cap>{{item.caption}}</span>
+          <span data-exif>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+    <div class="sm-kw35-thirds" data-kw35-thirds aria-hidden="true">
+      <span class="sm-kw35-lv1"></span>
+      <span class="sm-kw35-lv2"></span>
+      <span class="sm-kw35-lh1"></span>
+      <span class="sm-kw35-lh2"></span>
+    </div>
+    <div class="sm-kw35-diags" data-kw35-diag aria-hidden="true">
+      <svg class="sm-kw35-diag-svg" viewBox="0 0 1000 500" preserveAspectRatio="none">
+        <line x1="0" y1="0" x2="1000" y2="500" stroke="rgba(244,243,240,0.48)" stroke-width="1" />
+        <line x1="1000" y1="0" x2="0" y2="500" stroke="rgba(244,243,240,0.48)" stroke-width="1" />
+      </svg>
+    </div>
+    <div class="sm-kw35-info is-visible" data-kw35-info>
+      <div class="sm-kw35-tag"><span data-kw35-cap></span></div>
+    </div>
+    <div class="sm-kw35-hud">
+      <span class="sm-kw35-readout" data-kw35-readout></span>
+      <div class="sm-kw35-actions">
+        <button type="button" class="sm-kw35-btn" data-kw35-act="thirds" aria-pressed="false">
+          三分线
+        </button>
+        <button type="button" class="sm-kw35-btn" data-kw35-act="diag" aria-pressed="false">
+          对角线
+        </button>
+        <button type="button" class="sm-kw35-btn" data-kw35-act="mono" aria-pressed="false">
+          灰阶预览
+        </button>
+        <button type="button" class="sm-kw35-btn is-on" data-kw35-act="info" aria-pressed="true">
+          图注
+        </button>
+        <button type="button" class="sm-kw35-btn sm-kw35-btn--primary" data-kw35-zoom>灯箱</button>
+      </div>
+    </div>
+  </div>
+</div>

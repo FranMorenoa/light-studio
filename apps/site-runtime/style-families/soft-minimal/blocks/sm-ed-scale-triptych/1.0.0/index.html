@@ -4,7 +4,14 @@
     {{#items}}
     <figure class="sm-ed1-plate">
       <div class="sm-ed1-media">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button
+          type="button"
+          class="sm-ed1-trigger"
+          data-sm-open="{{item.counter}}"
+          aria-label="Open {{item.title}} in lightbox"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="sm-ed1-caprow" data-psb-omit-empty>
         <span class="sm-ed1-idx">{{item.counter}}</span>

@@ -3,7 +3,12 @@
     <div class="sm-ed41-main" data-psb-omit-empty>
       {{#items}}
       <figure class="sm-ed41-plate">
-        <a class="sm-ed41-link" href="{{item.href}}">
+        <button
+          type="button"
+          class="sm-ed41-link"
+          data-sm-open="{{item.counter}}"
+          aria-label="Open {{item.title}} in lightbox"
+        >
           <img
             class="sm-ed41-img"
             src="{{item.image}}"
@@ -11,7 +16,7 @@
             loading="lazy"
             decoding="async"
           />
-        </a>
+        </button>
         <figcaption class="sm-ed41-cap" data-psb-omit-empty>
           <span class="sm-ed41-title" data-psb-omit-empty>{{item.title}}</span>
           <span class="sm-ed41-exif" data-psb-omit-empty>{{item.exifLine}}</span>

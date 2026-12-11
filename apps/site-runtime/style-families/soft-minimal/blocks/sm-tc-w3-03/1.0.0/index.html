@@ -1,18 +1,54 @@
 <div class="sm-blk sm-tc-w3-03">
   <div class="sm-tcw33-tray" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tcw33-plate" tabindex="0">
-      <div class="sm-tcw33-bath">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        <span class="sm-tcw33-meniscus" aria-hidden="true"></span>
+    <figure class="sm-tcw33-plate" data-sm-item>
+      <div class="sm-tcw33-frame">
+        <button type="button" class="sm-photo-trig sm-tcw33-bath" aria-label="{{item.alt}}">
+          <img class="sm-tcw33-base" src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <img class="sm-tcw33-top" src="{{item.image}}" alt="" aria-hidden="true" loading="lazy" />
+        </button>
+        <div class="sm-tcw33-meniscus" aria-hidden="true"></div>
       </div>
       <figcaption class="sm-tcw33-foot" data-psb-omit-empty>
-        <span class="sm-tcw33-idx">{{item.counter}}</span>
-        <span class="sm-tcw33-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw33-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw33-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tcw33-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tcw33-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw33-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw33-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tcw33-controls">
+      <div
+        class="sm-tcw33-rail"
+        role="slider"
+        tabindex="0"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="42"
+        aria-label="Developing progress"
+      >
+        <div class="sm-tcw33-rail-track">
+          <div class="sm-tcw33-rail-fill"></div>
+          <div class="sm-tcw33-rail-knob"></div>
+        </div>
+      </div>
+      <div class="sm-tc-seg" role="group">
+        <button type="button" class="sm-tc-seg-btn" data-tcw33-step="0.18" aria-pressed="false">
+          18%
+        </button>
+        <button type="button" class="sm-tc-seg-btn" data-tcw33-step="0.5" aria-pressed="false">
+          50%
+        </button>
+        <button type="button" class="sm-tc-seg-btn" data-tcw33-step="0.85" aria-pressed="false">
+          85%
+        </button>
+        <button type="button" class="sm-tc-seg-btn" data-tcw33-step="1" aria-pressed="false">
+          100%
+        </button>
+      </div>
+    </div>
+    <span class="sm-tc-readout" data-tcw33-readout>42%</span>
   </div>
 </div>

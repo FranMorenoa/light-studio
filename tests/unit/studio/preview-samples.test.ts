@@ -19,7 +19,10 @@ import {
   renderBlockPage,
   type BlockRenderBundle,
 } from '../../../packages/site-runtime/src/index.js';
-import { createNodeResourceSource } from '../../../packages/skill-cli/src/index.js';
+import {
+  createNodeResourceSource,
+  loadRuntimeVendors,
+} from '../../../packages/skill-cli/src/index.js';
 import {
   blockResourceView,
   loadBlock,
@@ -166,12 +169,15 @@ describe('apps/studio/src/server/preview-samples', () => {
     }
   });
 
-  it('resolves and renders ALL 587 real blocks across swiss-editorial (270) and soft-minimal (317) to ready with zero empty/missing/insufficient errors', async () => {
+  it('resolves and renders ALL 597 real blocks across swiss-editorial (270) and soft-minimal (327) to ready with zero empty/missing/insufficient errors', async () => {
     const families = [
       { id: 'swiss-editorial', expectedCount: 270 },
-      { id: 'soft-minimal', expectedCount: 317 },
+      { id: 'soft-minimal', expectedCount: 327 },
     ] as const;
 
+    const runtimeVendors = await loadRuntimeVendors([
+      join(REPO_ROOT, 'apps', 'site-runtime', 'runtime-vendors'),
+    ]);
     let totalBlocks = 0;
     const failures: string[] = [];
 
@@ -249,15 +255,27 @@ describe('apps/studio/src/server/preview-samples', () => {
         }
 
         const pageView = createBlockPageView(snapshot, resolved);
+        const scriptFile = bundle.variant.files.script;
+        const enhancement =
+          bundle.script !== undefined && scriptFile !== undefined
+            ? {
+                source: bundle.script,
+                sha256: scriptFile.sha256,
+                admission: 'host-reviewed' as const,
+                motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
+              }
+            : undefined;
         const renderBundle: BlockRenderBundle = {
           bundle,
           resource,
+          ...(enhancement === undefined ? {} : { enhancement }),
         };
         const rendered = renderBlockPage({
           page: pageView,
           bundles: [renderBundle],
           purpose: 'review',
           sha256Hex,
+          runtimeVendors,
         });
         if (!rendered.ok) {
           failures.push(
@@ -277,7 +295,7 @@ describe('apps/studio/src/server/preview-samples', () => {
       }
     }
 
-    expect(totalBlocks).toBe(587);
+    expect(totalBlocks).toBe(597);
     expect(failures).toEqual([]);
   }, 60_000);
 });

@@ -11,6 +11,41 @@
   line-height: 1.66;
   color: var(--psb-muted, color-mix(in srgb, currentColor 68%, transparent));
 }
+.sm-ed44-bar {
+  max-width: 1280px;
+  margin: 0 auto 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sm-ed44-pill {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  opacity: 0.72;
+  transition:
+    opacity 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.sm-ed44-pill.is-active {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-color: var(--psb-line-strong, color-mix(in srgb, currentColor 38%, transparent));
+}
+.sm-ed44-pill:focus-visible,
+.sm-ed44-titlelink:focus-visible,
+.sm-ed44-imglink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .sm-ed44-ledger {
   display: flex;
   flex-direction: column;
@@ -25,6 +60,9 @@
   padding: 18px 0;
   border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 12%, transparent));
   transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-ed44-entry.is-active {
+  background-color: color-mix(in srgb, currentColor 4%, transparent);
 }
 .sm-ed-w4-04[data-psb-param-indexstyle='tight'] .sm-ed44-entry {
   padding: 10px 0;
@@ -82,10 +120,17 @@
   .sm-ed44-entry:hover {
     background-color: color-mix(in srgb, currentColor 3%, transparent);
   }
+  .sm-ed44-pill:hover {
+    opacity: 1;
+    border-color: color-mix(in srgb, currentColor 36%, transparent);
+  }
 }
 @media (pointer: coarse) {
-  .sm-ed44-titlelink,
   .sm-ed44-imglink {
+    min-height: 44px;
+  }
+  .sm-ed44-titlelink,
+  .sm-ed44-pill {
     min-height: 44px;
     display: inline-flex;
     align-items: center;
@@ -97,7 +142,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-ed44-entry {
+  .sm-ed44-entry,
+  .sm-ed44-pill {
     transition: none;
   }
 }

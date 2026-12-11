@@ -1,17 +1,40 @@
 <div class="sm-blk sm-spa-w3-04">
-  <div class="sm-spw34-corner" data-psb-omit-empty>
-    {{#items}}
-    <figure class="sm-spw34-wing" tabindex="0">
-      <div class="sm-spw34-wall">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="sm-spw34-meta" data-psb-omit-empty>
-        <span class="sm-spw34-idx">{{item.counter}}</span>
-        <span class="sm-spw34-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-spw34-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-spw34-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
-    {{/items}}
+  <div class="sm-spw34-stage" data-psb-omit-empty data-focus-wing="center">
+    <div class="sm-spw34-corner">
+      {{#items}}
+      <figure class="sm-spw34-wing" data-sm-item>
+        <div class="sm-spw34-wall">
+          <button type="button" class="sm-photo-trig sm-spw34-btn" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+        </div>
+        <figcaption class="sm-spw34-meta" data-psb-omit-empty>
+          <span class="sm-spw34-idx" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-spw34-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-spw34-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-spw34-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-spw34-view="left" aria-pressed="false">
+        Left Wing
+      </button>
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-spw34-view="center"
+        aria-pressed="true"
+      >
+        Center Seam
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-spw34-view="right" aria-pressed="false">
+        Right Wing
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-spw34-readout>0°</span>
   </div>
 </div>

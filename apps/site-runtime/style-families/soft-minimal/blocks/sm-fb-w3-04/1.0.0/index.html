@@ -3,7 +3,12 @@
     <div class="sm-fb34-ribbon" data-psb-omit-empty>
       {{#items}}
       <figure class="sm-fb34-card">
-        <a class="sm-fb34-link" href="{{item.href}}">
+        <button
+          type="button"
+          class="sm-fb34-link"
+          data-sm-open="{{item.counter}}"
+          aria-label="Open {{item.title}} in lightbox"
+        >
           <img
             class="sm-fb34-img"
             src="{{item.image}}"
@@ -11,7 +16,7 @@
             loading="lazy"
             decoding="async"
           />
-        </a>
+        </button>
         <figcaption class="sm-fb34-label" data-psb-omit-empty>
           <span class="sm-fb34-title" data-psb-omit-empty>{{item.title}}</span>
           <span class="sm-fb34-loc" data-psb-omit-empty>{{item.locationName}}</span>

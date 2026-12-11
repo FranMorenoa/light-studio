@@ -1,18 +1,44 @@
 <div class="sm-blk sm-spa-w3-03">
   <div class="sm-spw33-list" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-spw33-item" tabindex="0">
+    <figure class="sm-spw33-item" data-sm-item>
       <div class="sm-spw33-stage">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-        <span class="sm-spw33-scanner" aria-hidden="true"></span>
+        <button type="button" class="sm-photo-trig sm-spw33-btn" aria-label="{{item.alt}}">
+          <img class="sm-spw33-base" src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <img class="sm-spw33-lit" src="{{item.image}}" alt="" aria-hidden="true" loading="lazy" />
+        </button>
+        <div class="sm-spw33-scanner" aria-hidden="true">
+          <span class="sm-spw33-badge">50mm</span>
+        </div>
       </div>
       <figcaption class="sm-spw33-foot" data-psb-omit-empty>
-        <span class="sm-spw33-idx">{{item.counter}}</span>
-        <span class="sm-spw33-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-spw33-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-spw33-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-spw33-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-spw33-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-spw33-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-spw33-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button type="button" class="sm-tc-seg-btn" data-spw33-focal="35" aria-pressed="false">
+        35mm
+      </button>
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-spw33-focal="50"
+        aria-pressed="true"
+      >
+        50mm
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-spw33-focal="85" aria-pressed="false">
+        85mm
+      </button>
+    </div>
+    <button type="button" class="sm-tc-btn" data-spw33-lock aria-pressed="false">
+      Lock Window
+    </button>
   </div>
 </div>

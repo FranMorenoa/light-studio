@@ -1,17 +1,35 @@
 <div class="sm-blk sm-mat-02">
   <div class="sm-tc02-stage" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tc02-plane" tabindex="0">
+    <figure class="sm-tc02-plane" data-sm-item>
       <div class="sm-tc02-leaf">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button type="button" class="sm-photo-trig sm-tc02-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="sm-tc02-meta" data-psb-omit-empty>
-        <span class="sm-tc02-idx">{{item.counter}}</span>
-        <span class="sm-tc02-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tc02-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tc02-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tc02-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tc02-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc02-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc02-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-tc02-depth="subtle"
+        aria-pressed="true"
+      >
+        Subtle Depth
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tc02-depth="dramatic" aria-pressed="false">
+        Deep Parallax
+      </button>
+    </div>
+    <button type="button" class="sm-tc-btn" data-tc02-reset>Center Planes</button>
   </div>
 </div>

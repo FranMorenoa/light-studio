@@ -1,17 +1,21 @@
 <div class="sm-blk sm-spa-02">
-  <div class="sm-sp02-ledger" data-psb-omit-empty>
-    {{#items}}
-    <article class="sm-sp02-row" tabindex="0">
-      <div class="sm-sp02-info">
-        <span class="sm-sp02-num">{{item.counter}}</span>
-        <span class="sm-sp02-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-sp02-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-sp02-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+  <div class="sm-sp02-wrap" data-psb-omit-empty>
+    <div class="sm-sp02-ledger">
+      {{#items}}
+      <div class="sm-sp02-row" data-sm-item>
+        <button type="button" class="sm-sp02-row-btn" aria-label="{{item.title}}">
+          <span class="sm-sp02-num" data-sm-idx>{{item.counter}}</span>
+          <span class="sm-sp02-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-sp02-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</span>
+          <span class="sm-sp02-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
+        </button>
+        <figure class="sm-sp02-plate">
+          <button type="button" class="sm-photo-trig sm-sp02-open" aria-label="{{item.alt}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          </button>
+        </figure>
       </div>
-      <figure class="sm-sp02-plate">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </figure>
-    </article>
-    {{/items}}
+      {{/items}}
+    </div>
   </div>
 </div>

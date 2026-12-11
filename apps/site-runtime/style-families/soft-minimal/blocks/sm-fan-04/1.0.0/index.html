@@ -1,17 +1,44 @@
 <section class="sm-blk sm-fan-04">
-  <div class="kf04-stage">
+  <div class="kf04-bar">
+    <span class="kf04-counter" data-fan-counter>01 / 01</span>
+    <div class="kf04-controls">
+      <button type="button" class="kf04-ctrl-btn" data-fan-prev aria-label="Previous">←</button>
+      <button type="button" class="kf04-ctrl-btn" data-fan-next aria-label="Next">→</button>
+      <button type="button" class="kf04-ctrl-btn" data-fan-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div
+    class="kf04-stage"
+    data-fan-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition fan stage"
+  >
     {{#items}}
-    <figure class="kf04-item" tabindex="0">
-      <div class="kf04-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
-      </div>
-      <figcaption class="kf04-cap" data-psb-omit-empty>
-        <span class="kf04-idx" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="kf04-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="kf04-cap-text" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="kf04-exif" data-psb-omit-empty>{{item.exifLine}}</span>
-      </figcaption>
-    </figure>
+    <button
+      type="button"
+      class="kf04-blade"
+      data-fan-blade
+      data-w="{{item.width}}"
+      data-h="{{item.height}}"
+      aria-pressed="false"
+      aria-label="{{item.counter}} {{item.title}}"
+    >
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" draggable="false" />
+      <span class="kf04-cap" data-psb-omit-empty>
+        <span class="kf04-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="kf04-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kf04-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </span>
+    </button>
     {{/items}}
+  </div>
+  <div class="kf04-ruler" data-fan-ruler role="group" aria-label="Select frame"></div>
+  <div class="kf04-foot-bar" data-fan-foot>
+    <div class="kf04-active-meta">
+      <span class="kf04-title" data-fan-active-title></span>
+      <span class="kf04-cap-text" data-fan-active-cap></span>
+      <span class="kf04-exif" data-fan-active-exif></span>
+    </div>
   </div>
 </section>

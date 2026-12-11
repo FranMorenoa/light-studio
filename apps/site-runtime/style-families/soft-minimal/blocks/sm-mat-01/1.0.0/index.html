@@ -1,17 +1,37 @@
 <div class="sm-blk sm-mat-01">
   <div class="sm-tc01-canvas" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tc01-sheet" tabindex="0">
+    <figure class="sm-tc01-sheet" data-sm-item>
       <div class="sm-tc01-rag">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <div class="sm-tc01-weave" aria-hidden="true"></div>
+        <div class="sm-tc01-glow" aria-hidden="true"></div>
+        <button type="button" class="sm-photo-trig sm-tc01-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="sm-tc01-foot" data-psb-omit-empty>
-        <span class="sm-tc01-idx">{{item.counter}}</span>
-        <span class="sm-tc01-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tc01-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tc01-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tc01-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tc01-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tc01-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tc01-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-tc01-tone="warm"
+        aria-pressed="true"
+      >
+        Warm Rag
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tc01-tone="neutral" aria-pressed="false">
+        Gallery Neutral
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-tc01-readout>50% · 46%</span>
   </div>
 </div>

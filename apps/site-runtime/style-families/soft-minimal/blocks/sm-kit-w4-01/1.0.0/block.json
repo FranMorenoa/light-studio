@@ -1,0 +1,168 @@
+{
+  "manifestVersion": 1,
+  "renderContractVersion": 4,
+  "id": "sm-kit-w4-01",
+  "version": "1.0.0",
+  "styleFamilyId": "soft-minimal",
+  "familyVersion": "1.0.0",
+  "name": {
+    "zh-CN": "11 · 照片边缘微触发套件",
+    "en-US": "11 · Photo-Edge Micro Triggers"
+  },
+  "description": {
+    "zh-CN": "边缘轻微触发区切帧与灯箱，支持滑屏手势与底部图注抽屉显隐切换。",
+    "en-US": "Edge micro-trigger plate switcher with whisper caption bar, pointer swipe, and lightbox inspect."
+  },
+  "category": "interactive",
+  "provenance": {
+    "status": "approved",
+    "archiveBatch": "stage4-soft-minimal-expansion-2026-12",
+    "archiveKey": "soft-minimal/blocks/sm-kit-w4-01/1.0.0",
+    "license": {
+      "status": "confirmed",
+      "note": "Original Render Contract v4 HTML, CSS, and enhancement script engineered for this project. System fonts only. Zero external media or network scripts."
+    },
+    "sourceSha256": {
+      "index.html": "6a1e4c759b40a5631e8fa0f88e69563aa71fb5f6d0ab281cccc68f0bb17b0da9",
+      "style.css": "2dbfc77adf59e9babc2ada4eec700ad8803a4b2e7e5e9aac6ab18c9188e89aed",
+      "script.mjs": "5e0bf8db9e2da62f8dec7b5c98e544587cd5ade04cafa98f3bbbdc199ab56e74"
+    },
+    "reviewedBy": "b2-kits-interactive-cmp",
+    "reviewedAt": "2026-12-11"
+  },
+  "preview": {
+    "sourceViewport": "desktop-1280",
+    "thumbnail": "thumb-dark.webp",
+    "thumbnailDark": "thumb-dark.webp",
+    "thumbnailLight": "thumb-light.webp"
+  },
+  "pageKinds": ["home", "gallery", "custom"],
+  "inputs": [
+    {
+      "name": "works",
+      "type": "works",
+      "required": false,
+      "role": "content",
+      "localizable": false,
+      "expand": "cover"
+    }
+  ],
+  "fonts": [],
+  "variants": [
+    {
+      "id": "default",
+      "name": {
+        "zh-CN": "默认",
+        "en-US": "Default"
+      },
+      "files": {
+        "html": {
+          "path": "index.html",
+          "sha256": "6a1e4c759b40a5631e8fa0f88e69563aa71fb5f6d0ab281cccc68f0bb17b0da9",
+          "bytes": 1573
+        },
+        "css": {
+          "path": "style.css",
+          "sha256": "2dbfc77adf59e9babc2ada4eec700ad8803a4b2e7e5e9aac6ab18c9188e89aed",
+          "bytes": 6048
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "5e0bf8db9e2da62f8dec7b5c98e544587cd5ade04cafa98f3bbbdc199ab56e74",
+          "bytes": 8784
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "string",
+            "default": "light-subtitle-clean",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "en-US": "Header Preset"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头主标题",
+              "en-US": "Header Title"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "en-US": "Optional section header title; collapses cleanly when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "title": {
+              "zh-CN": "章头副标题",
+              "en-US": "Header Subtitle"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "en-US": "Optional section header subtitle; collapses when empty"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "showWhisper": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "默认展开底部图注",
+              "en-US": "Show Whisper Caption"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "附带拍摄参数",
+              "en-US": "Include EXIF Line"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 10],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox"
+    }
+  ],
+  "digest": "c3e6237284c8a4bf86b0efa001c179cf5edf29ee57f763d79616d70dc1b9a8c9"
+}

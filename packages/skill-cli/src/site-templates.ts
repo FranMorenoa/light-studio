@@ -28,7 +28,7 @@ const swissEditorial: StyleFamilyReference = {
 const softMinimal: StyleFamilyReference = {
   id: 'soft-minimal',
   version: '1.0.0',
-  digest: 'f216c3695c689874047a198f684d57e85000c9b306d5106236c3945d97c830c9',
+  digest: 'b5dcf24b3bd021792e44b38d8c8adf5f818983468e4ba045b808ee24ed471710',
 };
 
 interface SiteSkeleton {

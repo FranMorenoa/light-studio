@@ -2,7 +2,12 @@
   <div class="sm-sp45-room" data-psb-omit-empty>
     {{#items}}
     <figure class="sm-sp45-plate">
-      <a class="sm-sp45-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-sp45-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-sp45-img"
           src="{{item.image}}"
@@ -10,7 +15,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
       <figcaption class="sm-sp45-colophon" data-psb-omit-empty>
         <span class="sm-sp45-title" data-psb-omit-empty>{{item.title}}</span>
         <span class="sm-sp45-cap" data-psb-omit-empty>{{item.caption}}</span>

@@ -24,7 +24,8 @@
     },
     "sourceSha256": {
       "index.html": "811158f5abbe76a9a2b2603bd596aa6a59ac9806015cf3fb281f79892a257b8d",
-      "style.css": "14e0955a1b401f73779e4798cb5bfcd48adf829acd4a7a1a5474be94d802e8e0"
+      "style.css": "ae1002d74dfadc42c37f740e9af1d7519ec7918db1bbd28275c5eeea98fe2a38",
+      "script.mjs": "20139780df3dade88b086f074c8ca657663b213fe975ca0a45c9418c94c632e8"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -70,8 +71,13 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "14e0955a1b401f73779e4798cb5bfcd48adf829acd4a7a1a5474be94d802e8e0",
-          "bytes": 3074
+          "sha256": "ae1002d74dfadc42c37f740e9af1d7519ec7918db1bbd28275c5eeea98fe2a38",
+          "bytes": 7612
+        },
+        "script": {
+          "path": "script.mjs",
+          "sha256": "20139780df3dade88b086f074c8ca657663b213fe975ca0a45c9418c94c632e8",
+          "bytes": 8924
         }
       },
       "paramsSchema": {
@@ -183,8 +189,7 @@
       },
       "layoutBehavior": {
         "minHeight": "82dvh",
-        "sticky": true,
-        "viewportEffects": true
+        "sticky": true
       },
       "header": {
         "suppressesPageHeading": false,
@@ -194,5 +199,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6ada86eb735eeaa890fac1253ea713d9d2cedd70d61e008adea46ff926ca70a2"
+  "digest": "ccdd6a3b027a46478ba24ba846d81f5cc8274be3b9aaabdd2ab5bb82e24d3f03"
 }

@@ -7,7 +7,12 @@
         <span class="sm-sp44-cap" data-psb-omit-empty>{{item.caption}}</span>
         <span class="sm-sp44-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
-      <a class="sm-sp44-link" href="{{item.href}}">
+      <button
+        type="button"
+        class="sm-sp44-link"
+        data-sm-open="{{item.counter}}"
+        aria-label="Open {{item.title}} in lightbox"
+      >
         <img
           class="sm-sp44-img"
           src="{{item.image}}"
@@ -15,7 +20,7 @@
           loading="lazy"
           decoding="async"
         />
-      </a>
+      </button>
     </figure>
     {{/items}}
   </div>

@@ -1,17 +1,42 @@
 <section class="sm-blk sm-acc-w3-01">
-  <div class="kaw31-stage">
+  <div class="kaw31-bar">
+    <span class="kaw31-counter" data-acc-counter>01 / 01</span>
+    <div class="kaw31-controls">
+      <button type="button" class="kaw31-ctrl-btn" data-acc-prev aria-label="Previous">←</button>
+      <button type="button" class="kaw31-ctrl-btn" data-acc-next aria-label="Next">→</button>
+      <button type="button" class="kaw31-ctrl-btn" data-acc-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div class="kaw31-stage" data-acc-stage tabindex="0" role="region" aria-label="Exhibition stage">
     {{#items}}
-    <figure class="kaw31-item" tabindex="0">
-      <div class="kaw31-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+    <figure class="kaw31-item" data-acc-item data-w="{{item.width}}" data-h="{{item.height}}">
+      <div class="kaw31-inner" data-acc-inner>
+        <button
+          type="button"
+          class="kaw31-img-btn"
+          data-acc-open
+          aria-expanded="false"
+          aria-pressed="false"
+          aria-label="{{item.counter}} {{item.title}}"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
+        <span class="kaw31-tag" data-acc-tag data-psb-omit-empty>{{item.counter}}</span>
       </div>
       <figcaption class="kaw31-cap" data-psb-omit-empty>
-        <span class="kaw31-idx" data-psb-omit-empty>{{item.counter}}</span>
-        <span class="kaw31-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="kaw31-cap-text" data-psb-omit-empty>{{item.caption}}</span>
-        <span class="kaw31-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="kaw31-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="kaw31-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
+        <span class="kaw31-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
   </div>
+  <div class="kaw31-foot-bar" data-acc-foot>
+    <div class="kaw31-active-meta">
+      <span class="kaw31-title" data-acc-active-title></span>
+      <span class="kaw31-cap-text" data-acc-active-cap></span>
+      <span class="kaw31-exif" data-acc-active-exif></span>
+    </div>
+  </div>
+  <div class="kaw31-mobile-pills" data-acc-pills role="group" aria-label="Select plate"></div>
 </section>

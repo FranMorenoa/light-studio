@@ -1,17 +1,60 @@
 <section class="sm-blk sm-acc-06">
-  <div class="ka06-stage">
+  <div class="ka06-bar">
+    <span class="ka06-counter" data-acc-counter>01 / 01</span>
+    <div class="ka06-controls">
+      <button type="button" class="ka06-ctrl-btn" data-acc-prev aria-label="Previous">←</button>
+      <button type="button" class="ka06-ctrl-btn" data-acc-next aria-label="Next">→</button>
+      <button type="button" class="ka06-ctrl-btn" data-acc-inspect aria-label="Inspect">⤢</button>
+    </div>
+  </div>
+  <div
+    class="ka06-stage"
+    data-acc-stage
+    tabindex="0"
+    role="region"
+    aria-label="Exhibition accordion"
+  >
     {{#items}}
-    <figure class="ka06-item" tabindex="0">
+    <figure class="ka06-item" data-acc-item data-w="{{item.width}}" data-h="{{item.height}}">
+      <button
+        type="button"
+        class="ka06-trig"
+        data-acc-trig
+        aria-expanded="false"
+        aria-pressed="false"
+        aria-label="{{item.counter}} {{item.title}}"
+      >
+        <span class="ka06-idx" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="ka06-trig-title" data-item-title data-psb-omit-empty>{{item.title}}</span>
+        <span class="ka06-trig-exif" data-item-exif data-psb-omit-empty>{{item.exifLine}}</span>
+      </button>
       <div class="ka06-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <span class="ka06-gate ka06-gate-l" aria-hidden="true"></span
+        ><span class="ka06-gate ka06-gate-r" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="ka06-img-btn"
+          data-acc-open
+          aria-label="Inspect {{item.title}}"
+        >
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
       </div>
       <figcaption class="ka06-cap" data-psb-omit-empty>
-        <span class="ka06-idx" data-psb-omit-empty>{{item.counter}}</span>
         <span class="ka06-title" data-psb-omit-empty>{{item.title}}</span>
-        <span class="ka06-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="ka06-cap-text" data-item-cap data-psb-omit-empty>{{item.caption}}</span>
         <span class="ka06-exif" data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
   </div>
+
+  <div class="ka06-foot-bar" data-acc-foot>
+    <div class="ka06-active-meta">
+      <span class="ka06-title" data-acc-active-title></span>
+      <span class="ka06-cap-text" data-acc-active-cap></span>
+      <span class="ka06-exif" data-acc-active-exif></span>
+    </div>
+  </div>
+  <div class="ka06-mobile-pills" data-acc-pills role="group" aria-label="Select plate"></div>
 </section>

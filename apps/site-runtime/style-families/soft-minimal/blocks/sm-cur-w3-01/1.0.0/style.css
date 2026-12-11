@@ -41,10 +41,49 @@
 .sm-cur-w3-01[data-psb-param-hallcolumns='three'] .sm-cur31-halls {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
+.sm-cur31-tabs {
+  max-width: 1320px;
+  margin: 0 auto 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sm-cur31-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  border-radius: var(--psb-radius-btn, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-cur31-tab.is-active {
+  background: var(--psb-accent, currentColor);
+  color: var(--psb-accent-ink, var(--psb-bg, #f7f5f0));
+  border-color: var(--psb-accent, currentColor);
+}
 .sm-cur31-room {
   margin: 0;
   padding-top: 12px;
   border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sm-cur31-halls.has-focus-room .sm-cur31-room:not(.is-active) {
+  opacity: 0.56;
+}
+.sm-cur31-room.is-active {
+  border-top-color: var(--psb-accent, currentColor);
 }
 .sm-cur31-head {
   display: flex;
@@ -97,10 +136,15 @@
   .sm-cur31-link:hover {
     opacity: 0.92;
   }
+  .sm-cur31-tab:not(.is-active):hover {
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    border-color: color-mix(in srgb, currentColor 34%, transparent);
+  }
 }
 @media (pointer: coarse) {
   .sm-cur31-link,
-  .sm-cur31-navlink {
+  .sm-cur31-navlink,
+  .sm-cur31-tab {
     min-height: 44px;
     display: inline-flex;
     align-items: center;

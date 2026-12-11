@@ -1,18 +1,39 @@
 <div class="sm-blk sm-tc-w3-01">
   <div class="sm-tcw31-wall" data-psb-omit-empty>
     {{#items}}
-    <figure class="sm-tcw31-stage" tabindex="0">
+    <figure class="sm-tcw31-stage" data-sm-item data-light-mode="diagonal">
       <div class="sm-tcw31-frame">
-        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <button type="button" class="sm-photo-trig sm-tcw31-btn" aria-label="{{item.alt}}">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </button>
         <span class="sm-tcw31-curtain" aria-hidden="true"></span>
       </div>
       <figcaption class="sm-tcw31-foot" data-psb-omit-empty>
-        <span class="sm-tcw31-idx">{{item.counter}}</span>
-        <span class="sm-tcw31-title" data-psb-omit-empty>{{item.title}}</span>
-        <p class="sm-tcw31-cap" data-psb-omit-empty>{{item.caption}}</p>
-        <span class="sm-tcw31-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        <span class="sm-tcw31-idx" data-sm-idx>{{item.counter}}</span>
+        <span class="sm-tcw31-title" data-sm-title data-psb-omit-empty>{{item.title}}</span>
+        <p class="sm-tcw31-cap" data-sm-cap data-psb-omit-empty>{{item.caption}}</p>
+        <span class="sm-tcw31-exif" data-sm-exif data-psb-omit-empty>{{item.exifLine}}</span>
       </figcaption>
     </figure>
     {{/items}}
+  </div>
+  <div class="sm-tc-hud">
+    <div class="sm-tc-seg" role="group">
+      <button
+        type="button"
+        class="sm-tc-seg-btn is-active"
+        data-tcw31-mode="diagonal"
+        aria-pressed="true"
+      >
+        Track
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tcw31-mode="spot" aria-pressed="false">
+        Spot
+      </button>
+      <button type="button" class="sm-tc-seg-btn" data-tcw31-mode="ambient" aria-pressed="false">
+        Daylight
+      </button>
+    </div>
+    <span class="sm-tc-readout" data-tcw31-readout>56% · 38%</span>
   </div>
 </div>

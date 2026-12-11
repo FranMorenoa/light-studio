@@ -1,5 +1,13 @@
 <div class="sm-blk sm-title-15">
   <div class="sm-t15-canvas">
+    <div class="sm-t15-frames" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-t15-frame">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        <figcaption class="sm-t15-cap" data-psb-omit-empty>{{item.caption}}</figcaption>
+      </figure>
+      {{/items}}
+    </div>
     <div class="sm-t15-top" data-psb-omit-empty>
       <span class="sm-t15-code" data-psb-omit-empty>{{text.meta}}</span>
     </div>

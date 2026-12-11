@@ -14,6 +14,11 @@
 }
 .sm-fb41-link {
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
   position: relative;
   border-radius: var(--psb-radius-inner, 6px);
   overflow: hidden;
@@ -33,14 +38,133 @@
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
-    circle at center,
+    circle at var(--fb41-x, 50%) var(--fb41-y, 50%),
     transparent 68%,
     color-mix(in srgb, var(--psb-bg, #f7f5f0) 76%, transparent) 100%
   );
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .sm-fb-w4-01[data-psb-param-featherdepth='deep'] .sm-fb41-edge {
-  background: radial-gradient(circle at center, transparent 52%, var(--psb-bg, #f7f5f0) 99%);
+  background: radial-gradient(
+    circle at var(--fb41-x, 50%) var(--fb41-y, 50%),
+    transparent 52%,
+    var(--psb-bg, #f7f5f0) 99%
+  );
+}
+.sm-fb-w4-01.is-clear-veil .sm-fb41-edge {
+  opacity: 0;
+}
+.sm-fb41-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+.sm-fb41-toggle {
+  appearance: none;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0.78;
+  transition:
+    opacity 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.sm-fb41-toggle.is-active {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-color: var(--psb-line-strong, color-mix(in srgb, currentColor 40%, transparent));
+}
+.sm-fb41-toggle:focus-visible,
+.sm-fb41-link:focus-visible,
+.sm-lb-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.sm-lb-dialog {
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--psb-radius-card, 12px);
+  background: var(--psb-bg, #f7f5f0);
+  color: var(--psb-ink, #1c1b19);
+  max-width: min(94vw, 1240px);
+  max-height: 92dvh;
+  width: min(94vw, 1120px);
+  margin: auto;
+  overflow: hidden;
+}
+.sm-lb-dialog::backdrop {
+  background: color-mix(in srgb, #0b0c0e 82%, transparent);
+}
+.sm-lb-wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 92dvh;
+}
+.sm-lb-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-lb-count {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+.sm-lb-actions {
+  display: flex;
+  gap: 8px;
+}
+.sm-lb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  border-radius: var(--psb-radius-btn, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sm-lb-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 14px;
+}
+.sm-lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 70dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.sm-lb-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 14px 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.85rem;
+}
+.sm-lb-title {
+  font-weight: 500;
+}
+.sm-lb-cap {
+  color: color-mix(in srgb, currentColor 68%, transparent);
 }
 .sm-fb41-foot {
   display: flex;
@@ -63,9 +187,16 @@
   .sm-fb41-link:hover .sm-fb41-edge {
     opacity: 0.55;
   }
+  .sm-fb41-toggle:hover,
+  .sm-lb-btn:hover {
+    opacity: 1;
+    border-color: color-mix(in srgb, currentColor 38%, transparent);
+  }
 }
 @media (pointer: coarse) {
-  .sm-fb41-link {
+  .sm-fb41-link,
+  .sm-fb41-toggle,
+  .sm-lb-btn {
     min-height: 44px;
   }
 }
