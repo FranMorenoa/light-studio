@@ -350,13 +350,13 @@ test('桌面启动页：搭配预览、目录三态即时校验与 .tar.gz 备�
     PSB_PRODUCTION_STYLE_FAMILIES: STYLE_FAMILIES,
   });
 
-  // 1. 搭配结构预览弹窗与切换
-  await page.locator('[data-preview-template="swiss-editorial-portfolio"]').click();
+  // 1. 搭配结构预览弹窗与切换（默认已选中 swiss-editorial-portfolio，预览并改用 soft-minimal-gallery）
+  await page.locator('[data-preview-template="soft-minimal-gallery"]').click();
   await expect(page.locator('#tpl-preview-dialog')).toBeVisible();
-  await expect(page.locator('#tpl-preview-pages')).toContainText('封面目录页');
+  await expect(page.locator('#tpl-preview-pages')).toContainText('画廊首页');
   await page.locator('#tpl-preview-apply').click();
   await expect(page.locator('#tpl-preview-dialog')).toBeHidden();
-  await expect(page.locator('#site-template')).toHaveValue('swiss-editorial-portfolio');
+  await expect(page.locator('#site-template')).toHaveValue('soft-minimal-gallery');
 
   // 2. 目录三态即时检查：非空红标拦截 → 已有站点黄标提醒 → 清除恢复
   const nonEmpty = freshDir('precheck-non-empty');
