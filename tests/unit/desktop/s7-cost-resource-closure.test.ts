@@ -83,14 +83,13 @@ function walkFiles(directory: string, output: string[] = []): string[] {
 describe('B-CFG 打包配置闭包', () => {
   it('B-CFG-01 extraResources 的源路径在场、to 唯一，且 files 与 kernel 的 filter 互相印证', () => {
     const targets = resourceTargets();
-    // `to` 是复制终点，重复会互相覆盖；八条各有唯一落点（含 runtime-vendors / git / bin）。
-    expect(targets).toHaveLength(8);
+    // `to` 是复制终点，重复会互相覆盖；七条各有唯一落点（含 runtime-vendors / git / bin）。
+    expect(targets).toHaveLength(7);
     expect(new Set(targets).size).toBe(targets.length);
     expect(targets).toEqual(
       expect.arrayContaining([
         '.',
         'ui',
-        'templates',
         'style-families',
         'runtime-vendors',
         'git',
@@ -99,10 +98,9 @@ describe('B-CFG 打包配置闭包', () => {
       ]),
     );
 
-    // 源路径在场性：`from` 相对 `apps/desktop/` 解析。templates / style-families / runtime-vendors 是
+    // 源路径在场性：`from` 相对 `apps/desktop/` 解析。style-families / runtime-vendors 是
     // 入库产物，必须真的在仓库里；studio/dist 与 build/icon.png 是构建产物（另行断言）。
     for (const from of [
-      '../../apps/site-runtime/templates',
       '../../apps/site-runtime/style-families',
       '../../apps/site-runtime/runtime-vendors',
     ]) {
@@ -110,7 +108,7 @@ describe('B-CFG 打包配置闭包', () => {
       expect(existsSync(resolved), `缺少 extraResources 源目录：${from}`).toBe(true);
       expect(statSync(resolved).isDirectory()).toBe(true);
     }
-    expect(extra('templates')?.from).toBe('../../apps/site-runtime/templates');
+    expect(extra('templates')).toBeUndefined();
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');
     expect(extra('runtime-vendors')?.from).toBe('../../apps/site-runtime/runtime-vendors');
 
@@ -156,7 +154,6 @@ describe('B-CFG 打包配置闭包', () => {
     const entries: readonly { readonly key: string; readonly path: string; readonly to: string }[] =
       [
         { key: 'uiDir', path: layout.uiDir, to: 'ui' },
-        { key: 'templatesDir', path: layout.templatesDir, to: 'templates' },
         { key: 'styleFamiliesDir', path: layout.styleFamiliesDir, to: 'style-families' },
         { key: 'runtimeVendorsDir', path: layout.runtimeVendorsDir, to: 'runtime-vendors' },
         { key: 'gitExecutable', path: layout.gitExecutable, to: 'git' },
@@ -197,7 +194,6 @@ describe('B-CFG 打包配置闭包', () => {
     // 空 resourcesPath 仍按相对拼接（打包外的误用要在路径形状上先露馅）。
     expect(empty.kernelEntry).toBe(join('kernel', 'server.mjs'));
     expect(empty.uiDir).toBe('ui');
-    expect(empty.templatesDir).toBe('templates');
     expect(empty.styleFamiliesDir).toBe('style-families');
     expect(empty.runtimeVendorsDir).toBe('runtime-vendors');
     expect(basename(empty.kernelEntry)).toBe('server.mjs');
@@ -205,7 +201,6 @@ describe('B-CFG 打包配置闭包', () => {
     const emptyPaths: readonly string[] = [
       empty.kernelEntry,
       empty.uiDir,
-      empty.templatesDir,
       empty.styleFamiliesDir,
       empty.runtimeVendorsDir,
     ];
@@ -226,7 +221,7 @@ describe('B-CFG 打包配置闭包', () => {
 });
 
 describe('B-BOOT 生产启动注入', () => {
-  it('B-BOOT-01 --ui-dir / PSB_BUILTIN_TEMPLATES / PSB_PRODUCTION_STYLE_FAMILIES / PSB_RUNTIME_VENDORS 与 packagedLayout 同源', async () => {
+  it('B-BOOT-01 --ui-dir / PSB_PRODUCTION_STYLE_FAMILIES / PSB_RUNTIME_VENDORS 与 packagedLayout 同源', async () => {
     // 既有 resource-closure.test.ts 的对应用例是**字面量**对账（join(resources,'ui') 等）；
     // 这条改成**常量**对账：壳注入的必须就是 packagedLayout 的返回值，改布局时两边一起动。
     const sandbox = await mkdtemp(join(tmpdir(), 'psb-s7b-boot-'));
@@ -235,7 +230,6 @@ describe('B-BOOT 生产启动注入', () => {
     const bootRecord = join(sandbox, 'boot.json');
     await mkdir(join(resources, 'kernel'), { recursive: true });
     await mkdir(join(resources, 'ui'), { recursive: true });
-    await mkdir(join(resources, 'templates'), { recursive: true });
     await mkdir(join(resources, 'style-families'), { recursive: true });
     await mkdir(join(resources, 'runtime-vendors'), { recursive: true });
     await mkdir(project, { recursive: true });
@@ -251,7 +245,6 @@ describe('B-BOOT 生产启动注入', () => {
         'writeFileSync(process.env.PSB_S7B_BOOT_RECORD, JSON.stringify({',
         '  argv: process.argv.slice(2),',
         '  env: {',
-        '    templates: process.env.PSB_BUILTIN_TEMPLATES,',
         '    families: process.env.PSB_PRODUCTION_STYLE_FAMILIES,',
         '    runtimeVendors: process.env.PSB_RUNTIME_VENDORS,',
         '  },',
@@ -282,7 +275,6 @@ describe('B-BOOT 生产启动注入', () => {
       };
       expect(record.argv).toEqual(['--project', project, '--ui-dir', layout.uiDir]);
       expect(record.argv[3]).toBe(layout.uiDir);
-      expect(record.env.templates).toBe(layout.templatesDir);
       expect(record.env.families).toBe(layout.styleFamiliesDir);
       expect(record.env.runtimeVendors).toBe(layout.runtimeVendorsDir);
     } finally {
@@ -301,7 +293,7 @@ describe('B-BOOT 生产启动注入', () => {
   it('B-BOOT-02 psb.cmd 透传 PSB_RUNTIME_VENDORS 且保持纯 ASCII', () => {
     const cmdText = readFileSync(join(DESKTOP_DIR, 'resources', 'bin', 'psb.cmd'), 'utf8');
     expect([...cmdText].every((char) => char.charCodeAt(0) < 128)).toBe(true);
-    expect(cmdText).toContain('set "PSB_BUILTIN_TEMPLATES=%PSB_RESOURCES%\\templates"');
+    expect(cmdText).not.toContain('PSB_BUILTIN_TEMPLATES');
     expect(cmdText).toContain(
       'set "PSB_PRODUCTION_STYLE_FAMILIES=%PSB_RESOURCES%\\style-families"',
     );

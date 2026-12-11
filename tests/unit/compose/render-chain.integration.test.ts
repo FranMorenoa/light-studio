@@ -35,9 +35,9 @@ import {
 
 const BUILTIN_TEMPLATE_DIR = join(
   process.cwd(),
-  'apps',
-  'site-runtime',
-  'templates',
+  'tests',
+  'fixtures',
+  'legacy-test-templates',
   'editorial-black',
 );
 const TOOL_VERSION = '0.1.0';

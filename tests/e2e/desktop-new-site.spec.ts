@@ -134,7 +134,7 @@ test.afterEach(async () => {
 
 test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', async () => {
   const root = freshDir('site-success');
-  // 阶段 3-1：启动页默认选中「摄影作品集」，使用仓库真实已准入风格库（含 folio-paper / folio-gallery）。
+  // 阶段 3-1：启动页默认选中「瑞士编排画册」，使用仓库真实已准入风格库。
   const { app, page, userData } = await launchLauncher('success');
   await setPick(app, root);
 
@@ -153,7 +153,7 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
     createBtn.click(),
   ]);
   await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
-  // 阶段 3-1：无框一体化主窗移除原生「文件/视图」菜单条，默认选中「摄影作品集」生成 5 个页面。
+  // 阶段 3-1：无框一体化主窗移除原生「文件/视图」菜单条，默认选中「瑞士编排画册」生成 5 个页面。
   const hasMenuBar = await app.evaluate(({ Menu }) => Menu.getApplicationMenu() !== null);
   expect(hasMenuBar).toBe(false);
   await expect(studio.locator('[data-psb="topbar"]')).toBeVisible({ timeout: 120_000 });
@@ -279,7 +279,7 @@ test('失败保护：取消 / 非空 / 已有站点 / 无风格族 / 无 Git 中
   await app.evaluate((_api, directory) => {
     process.env.PSB_PRODUCTION_STYLE_FAMILIES = directory;
   }, freshDir('empty-resource-catalog'));
-  await page.locator('[data-template="photography-portfolio"]').click();
+  await page.locator('[data-template="swiss-editorial-portfolio"]').click();
   await setPick(app, noStyle);
   await create.click();
   await expect(page.getByRole('alert')).toContainText('所选搭配的资源缺失或未通过检查', {

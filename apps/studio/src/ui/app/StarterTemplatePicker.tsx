@@ -1,5 +1,5 @@
 /**
- * 七套官方起步搭配选择器（与桌面端 launcher.html 保持完全一致的结构与编号）。
+ * 六套官方起步搭配选择器（与桌面端 launcher.html 保持完全一致的结构与编号）。
  * 纯 CSS 微缩示意图渲染，零外链、零内联脚本，严守严格 CSP。
  */
 import '../styles/onboarding.css';
@@ -20,17 +20,6 @@ export interface StarterTemplatePickerProps {
 
 function renderTemplateArt(id: StarterTemplateId): ReactElement {
   switch (id) {
-    case 'photography-portfolio':
-      return (
-        <div aria-hidden="true" className="psb-starter-art psb-starter-art--portfolio">
-          <div className="psb-art-bar" />
-          <div className="psb-art-hero" />
-          <div className="psb-art-cols">
-            <span className="psb-art-tile" />
-            <span className="psb-art-tile" />
-          </div>
-        </div>
-      );
     case 'swiss-editorial-portfolio':
       return (
         <div aria-hidden="true" className="psb-starter-art psb-starter-art--swiss">
@@ -130,7 +119,7 @@ export function StarterTemplatePicker(props: StarterTemplatePickerProps): ReactE
               <div className="psb-starter-meta">
                 <div className="psb-starter-meta__row">
                   <strong className="psb-starter-meta__name">{option.name}</strong>
-                  {id === 'photography-portfolio' ? (
+                  {id === 'swiss-editorial-portfolio' ? (
                     <span className="psb-starter-badge">{text.starterDefaultBadge}</span>
                   ) : null}
                 </div>

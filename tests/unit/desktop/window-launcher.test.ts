@@ -137,15 +137,14 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
     expect(preloadSource).not.toMatch(/invoke:\s*\(/u);
   });
 
-  it('launcher.html / launcher.css / launcher.js 为暗房双栏布局且默认选中摄影作品集', () => {
+  it('launcher.html / launcher.css / launcher.js 为暗房双栏布局且默认选中瑞士编排画册', () => {
     const html = readFileSync(join(DESKTOP_SRC, 'launcher.html'), 'utf8');
     const css = readFileSync(join(DESKTOP_SRC, 'launcher.css'), 'utf8');
     const js = readFileSync(join(DESKTOP_SRC, 'launcher.js'), 'utf8');
 
     expect(html).toContain("default-src 'none'; script-src 'self'; style-src 'self'");
-    expect(html).toContain('<option value="photography-portfolio" selected>');
+    expect(html).toContain('<option value="swiss-editorial-portfolio" selected>');
     for (const templateId of [
-      'photography-portfolio',
       'swiss-editorial-portfolio',
       'soft-minimal-gallery',
       'darkroom-narrative',

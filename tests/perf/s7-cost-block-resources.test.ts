@@ -43,7 +43,7 @@ const TIERS = [1, 3, 9] as const;
 const REPEAT_INSTANCES = 3;
 const REPEATS = 5;
 const SAMPLE_MS = 50;
-const TEMPLATES = join(process.cwd(), 'apps/site-runtime/templates');
+const TEMPLATES = join(process.cwd(), 'tests/fixtures/legacy-test-templates');
 const FONT_EXTENSIONS = new Set(['.woff', '.woff2', '.ttf', '.otf']);
 /** `S5_INSTANCES` 的合法 ULID 前 25 位；末位补序号即 26 位合法实例 id。 */
 const INSTANCE_PREFIX = '01JD8Q2W3X4Y5Z6A7B8C9D0F0';

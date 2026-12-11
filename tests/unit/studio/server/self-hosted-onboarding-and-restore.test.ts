@@ -446,7 +446,11 @@ describe('自托管第一批：空目录冷启动、网页向导建站与分片�
       },
       body: JSON.stringify({
         password: 'src-password',
-        siteInit: { name: '源站点光影录', author: '苏青', siteTemplate: 'photography-portfolio' },
+        siteInit: {
+          name: '源站点光影录',
+          author: '苏青',
+          siteTemplate: 'swiss-editorial-portfolio',
+        },
       }),
     });
     const srcCookie = extractSessionCookie(srcSetup.headers);

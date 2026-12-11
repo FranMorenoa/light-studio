@@ -134,6 +134,7 @@ status: living
 - [ADR-0098 苹果 HEIC 完整解码与相机 RAW 轻量快解导入](adr/0098-heic-and-raw-lightweight-import.md) —— 登记 D-294～D-296：准入 libheif-js@1.23.7 解决预编译 sharp 缺 HEVC 解码器的断口、纯 TS 轻量提取 8 种主流相机 RAW 内嵌高清预览与扩展 Asset.mime 枚举，以及 HEIC/RAW EXIF 补扫、GPS 严格脱敏与全入口放行契约
 - [ADR-0099 官方板块脚本通道、按需离线三维引擎、全套外观与工作台实时预览](adr/0099-official-block-scripts-and-workbench-preview.md) —— 登记 D-297～D-300：放行宿主受审官方板块 script.mjs 通道、引入按需离线 Three.js 宿主注入通道、扩展 40 套全站按钮与双色缩略图清单字段，并冻结 Studio 板块缩略图与单块实时预览只读接口
 - [ADR-0100 多变体板块元数据、目录去重与工作台逐变体缩略图/预览链路](adr/0100-block-variant-metadata-and-preview.md) —— 登记 D-301：为 VariantSchema/ProjectVariantSchema 补齐可选 description 与 preview 元数据及路径安全校验、在生产目录按板块去重、打通 Studio 逐变体缩略图/预览接口与界面缓存切换，并记明 B3 工作树不原地改冻结规格与 studio-http.md
+- [ADR-0101 退役 v1 旧模板、初代 folio 风格族与 v1→v2 迁移通道](adr/0101-retire-v1-templates-and-folio-families.md) —— 登记 D-302：正式退役 folio-paper / folio-gallery、9 套 v1 旧预设（apps/site-runtime/templates）、v1→v2 迁移及恢复通道、与 photography-portfolio 起步搭配，将默认起步搭配切换为 swiss-editorial-portfolio（5 套官方搭配 + 空白站），并取代 D-227 / D-275 / D-278 等历史保留条款
 
 ## 开发与发布（dev/）
 
@@ -451,6 +452,7 @@ status: living
 - [W16 F1-B M1 搭页实施手记（2026-11-21）](records/2026-11-21-w16-f1b-m1-搭页实施手记.md)
 - [2026-11-27 · W16 三项改进（工作树手记）](records/2026-11-27-w16-text-export-acceptance-工作树手记.md)
 - [现代圆角平面化设计参考底座与保险库索引（2026-12-06）](records/2026-12-06-design-reference-vault-index.md) —— 记录三层持久化设计参考底座的仓库外保险库落点（14 个开源标杆仓库、8 个标杆站双端实拍与样式参数）、本仓 DESIGN.md 视觉规范与 32 项全局前端设计技能映射
+- [2026-12-11 · A12 WP2 初代风格族、v1 旧模板与迁移通道退役（工作树手记）](records/2026-12-11-a12-工作树手记.md) —— Track A WP2 完成 ADR-0101（D-302）登记、folio-paper / folio-gallery 与 9 套 v1 旧预设及 v1→v2 迁移通道永久退役、默认起步搭配切换为 swiss-editorial-portfolio，以及全量检查、E2E 与硬边界核验结果
 - [2026-12-11 · B1 底座通道、全套按钮/章头、自动化工具与工作台挑积木重构（工作树手记）](records/2026-12-11-b1-工作树手记.md) —— B1 第一大阶段五切片完工总结、用户批准的 runtime-vendors 忽略例外、全量自验收实测结果与交接主对话复核清单
 - [2026-12-11 · B2-A 瑞士编辑风（swiss-editorial）270 板块全量还原与验收（工作树手记）](records/2026-12-11-b2a-工作树手记.md) —— swiss-editorial 风格族 270 板块视觉与原生交互全面还原（196 份 script.mjs + 74 块纯静态、6 块 Three.js 离线按需加载）、540 张缩略图重截与跨树接线说明
 - [2026-12-11 · B2-B 柔弧极简（soft-minimal）327 板块全量视觉与交互还原（工作树手记）](records/2026-12-11-b2b-工作树手记.md) —— soft-minimal 风格族 317 既有板块视觉与原生交互全面修复 + 10 个照片即界面新板块扩充（共计 327 块 / 313 份 script.mjs）、654 张缩略图重截与全门禁实测结果

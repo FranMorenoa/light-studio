@@ -6,7 +6,7 @@
  * （那是 `measure.test.ts` 的四个 G-12 预算结果）。
  *
  * 分开记录的四层口径（不互相相加）：
- * - 库体积：`apps/site-runtime/templates` 官方模板库原始总字节，按家族列 CSS 字节；
+ * - 库体积：`tests/fixtures/legacy-test-templates` 兼容性模板夹具原始总字节，按家族列 CSS 字节；
  *   四棵保护视觉源树只读列出文件数与原始字节（不是运行时资源）。
  * - 按页资源：真实 `main build` 产物 manifest v2 中 `pages[].resources` 与
  *   `resources[]` 的 sha256/bytes 闭包，按 kind（style/script/font/image）汇总。
@@ -34,7 +34,7 @@ import { prepareBrowserBuild } from '../support/block-review-build.js';
 
 const RUNS = 3;
 const SAMPLE_MS = 50;
-const TEMPLATES = join(process.cwd(), 'apps/site-runtime/templates');
+const TEMPLATES = join(process.cwd(), 'tests/fixtures/legacy-test-templates');
 const PROTECTED = ['design-exports', 'block-drafts', 'block-adapted', 'style-families'].map(
   (name) => join(process.cwd(), 'apps/site-runtime', name),
 );
@@ -458,7 +458,7 @@ describe('W16 §8 样式/字体资源边界计量', () => {
     console.log(
       'BLOCK_RESOURCES_LIBRARY ' +
         JSON.stringify({
-          library: { root: 'apps/site-runtime/templates', ...totals },
+          library: { root: 'tests/fixtures/legacy-test-templates', ...totals },
           families,
           protectedVisualSources: protectedTotals,
           notes: {

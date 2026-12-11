@@ -43,10 +43,6 @@ const zhCNExtraCopy: OnboardingExtraCopy = {
   previewToggleShow: '展开搭配详情',
   previewToggleHide: '收起搭配详情',
   starterDetails: {
-    'photography-portfolio': {
-      pages: ['首页', '精选作品集', '专题故事', '关于与联系'],
-      look: '暗房炭黑底色 · 极简底轨按钮 · 现代无衬线与衬线混排',
-    },
     'swiss-editorial-portfolio': {
       pages: ['封面目录页', '刊物专栏', '双拼对照集', '作者档案与联系'],
       look: '暖纸白画布 · 建筑细线分栏 · 编目档案排版',
@@ -93,10 +89,6 @@ const zhTWExtraCopy: OnboardingExtraCopy = {
   previewToggleShow: '展開搭配詳情',
   previewToggleHide: '收合搭配詳情',
   starterDetails: {
-    'photography-portfolio': {
-      pages: ['首頁', '精選作品集', '專題故事', '關於與聯絡'],
-      look: '暗房炭黑底色 · 極簡底軌按鈕 · 現代無襯線與襯線混排',
-    },
     'swiss-editorial-portfolio': {
       pages: ['封面目錄頁', '刊物專欄', '雙拼對照集', '作者檔案與聯絡'],
       look: '暖紙白畫布 · 建築細線分欄 · 編目檔案排版',
@@ -144,10 +136,6 @@ const enExtraCopy: OnboardingExtraCopy = {
   previewToggleShow: 'Show starter details',
   previewToggleHide: 'Hide starter details',
   starterDetails: {
-    'photography-portfolio': {
-      pages: ['Home', 'Selected Works', 'Photo Essay', 'About & Contact'],
-      look: 'Darkroom charcoal ground, crisp captions, balanced editorial pairing.',
-    },
     'swiss-editorial-portfolio': {
       pages: ['Index Cover', 'Editorial Columns', 'Diptych Pairs', 'Profile & Contact'],
       look: 'Warm paper ground, crisp Swiss hairlines, catalog typography.',
@@ -196,10 +184,6 @@ const jaExtraCopy: OnboardingExtraCopy = {
   previewToggleShow: '構成の詳細を開く',
   previewToggleHide: '構成の詳細を閉じる',
   starterDetails: {
-    'photography-portfolio': {
-      pages: ['ホーム', '厳選作品集', 'フォトエッセイ', 'プロフィール・連絡先'],
-      look: '暗室チャコール地 · ミニマルアンダーバー · サンセリフ＆セリフ調和',
-    },
     'swiss-editorial-portfolio': {
       pages: ['カバー目次', '編集コラム', '見開き対照集', '作者プロフィール・連絡先'],
       look: 'ウォームペーパー地 · スイス細罫線グリッド · カタログ書体',

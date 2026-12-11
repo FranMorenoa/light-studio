@@ -126,8 +126,6 @@ export interface RouterDeps {
 function isDesktopOnlyRoute(pathname: string): boolean {
   return (
     pathname === '/api/open' ||
-    pathname === '/api/migration' ||
-    pathname.startsWith('/api/migration/') ||
     pathname === '/api/import/scan' ||
     pathname === '/api/import/apply' ||
     /^\/api\/import\/thumb\/[^/]+$/u.test(pathname)
@@ -1203,68 +1201,6 @@ export async function handleRequest(
           return;
         }
         sendEnvelope(res, await deps.service.open(root));
-      });
-      return;
-    case '/api/migration/plan':
-      await respondWrite(res, req, method, pathname, async (body) => {
-        if (!isRecord(body) || Object.keys(body).length !== 0) {
-          sendEnvelope(res, usageFailure('body', '{}', describeType(body)));
-          return;
-        }
-        sendEnvelope(res, await deps.service.migrationPlan());
-      });
-      return;
-    case '/api/migration/apply':
-      await respondWrite(res, req, method, pathname, async (body) => {
-        if (
-          !isRecord(body) ||
-          typeof body['planId'] !== 'string' ||
-          body['confirm'] !== true ||
-          body['allowLegacyStyleFamily'] !== true ||
-          Object.keys(body).some(
-            (key) => !['planId', 'confirm', 'allowLegacyStyleFamily'].includes(key),
-          )
-        ) {
-          sendEnvelope(
-            res,
-            usageFailure(
-              'body',
-              '{ planId, confirm: true, allowLegacyStyleFamily: true }',
-              describeType(body),
-            ),
-          );
-          return;
-        }
-        sendEnvelope(res, await deps.service.applyMigration(body['planId']));
-      });
-      return;
-    case '/api/migration/inspect':
-      // 只读迁移检测（ADR-0079 / Q07 入口-A）：POST + 空 body，与 plan 同款形状。
-      await respondWrite(res, req, method, pathname, async (body) => {
-        if (!isRecord(body) || Object.keys(body).length !== 0) {
-          sendEnvelope(res, usageFailure('body', '{}', describeType(body)));
-          return;
-        }
-        sendEnvelope(res, await deps.service.migrationInspect());
-      });
-      return;
-    case '/api/migration/recover':
-      // 显式恢复 / 历史重试（ADR-0079 / Q07-A）：confirm 必须显式 true，服务端二次校验。
-      await respondWrite(res, req, method, pathname, async (body) => {
-        if (
-          !isRecord(body) ||
-          typeof body['migrationId'] !== 'string' ||
-          body['migrationId'] === '' ||
-          body['confirm'] !== true ||
-          Object.keys(body).some((key) => !['migrationId', 'confirm'].includes(key))
-        ) {
-          sendEnvelope(
-            res,
-            usageFailure('body', '{ migrationId, confirm: true }', describeType(body)),
-          );
-          return;
-        }
-        sendEnvelope(res, await deps.service.recoverMigration(body['migrationId'], true));
       });
       return;
     case '/api/state':

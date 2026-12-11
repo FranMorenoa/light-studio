@@ -11,9 +11,7 @@ sources:
   - docs/dev/w16-s7-p3-mixed-version-boundary-master-acceptance.md
   - docs/dev/w16-s7-p3-mixed-version-boundary-handoff.md
   - apps/studio/src/server/state.ts
-  - apps/studio/src/server/migration.ts
   - apps/studio/src/server/routes.ts
-  - packages/project-io/src/migration.ts
   - packages/project-io/src/project-file.ts
   - packages/project-io/src/page-layout.ts
   - packages/project-io/src/lock.ts

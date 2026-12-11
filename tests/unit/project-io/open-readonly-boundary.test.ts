@@ -40,18 +40,11 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 
-import {
-  planProjectMigration,
-  readPageDocument,
-  readProjectDocument,
-  writeFrontMatter,
-  writeProjectV2,
-} from '../../../packages/project-io/src/index.js';
+import { readProjectDocument, writeFrontMatter } from '../../../packages/project-io/src/index.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -59,7 +52,6 @@ import { makeTempDir, removeTempDir, writeSampleProject } from './helpers.js';
 
 /** 26 字符 Crockford ULID（`zId`：`^[0-9A-HJKMNP-TV-Z]{26}$`），与既有 G09 测试不重名。 */
 const V1_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DQ101';
-const V2_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DQ102';
 
 const CREATED: string[] = [];
 afterEach(async () => {
@@ -84,43 +76,6 @@ function v1Page(id: string): Record<string, unknown> {
   };
 }
 
-function v2Page(id: string): Record<string, unknown> {
-  return {
-    id,
-    kind: 'custom',
-    parentId: null,
-    title: `v2 页 ${id}`,
-    intro: { zh: '说明' },
-    inNavigation: true,
-    order: 0,
-    withdrawn: false,
-    layout: {
-      mode: 'blocks',
-      blocks: [],
-      chrome: { navigation: 'neutral', footer: 'neutral' },
-    },
-  };
-}
-
-function v2Project(name: string): Parameters<typeof writeProjectV2>[1] {
-  return {
-    schemaVersion: 2,
-    site: {
-      name,
-      author: 'test',
-      sourceLocale: 'zh',
-      locales: ['zh'],
-      styleFamily: { id: 'black-gold', version: '1.0.0', digest: 'b'.repeat(64) },
-      favicon: null,
-      footer: { zh: '' },
-      basePath: '',
-    },
-    settings: { params: { enabled: true } },
-    navigation: [],
-    addresses: { zh: {} },
-  };
-}
-
 async function writePage(
   root: string,
   id: string,
@@ -135,16 +90,6 @@ async function writePage(
 async function setupCleanV1(root: string): Promise<void> {
   await writeSampleProject(root);
   await writePage(root, V1_PAGE, v1Page(V1_PAGE));
-}
-
-/** 合法 v2 项目 + 一个合法 v2 页；两处都经真实 reader 复核，不只改 schemaVersion 伪装。 */
-async function setupV2Project(root: string, name: string): Promise<void> {
-  await writeProjectV2(root, v2Project(name));
-  const document = await readProjectDocument(root);
-  expect(document.ok).toBe(true);
-  if (document.ok) expect(document.value.kind).toBe('v2');
-  await writePage(root, V2_PAGE, v2Page(V2_PAGE));
-  expect((await readPageDocument(root, V2_PAGE)).kind).toBe('v2');
 }
 
 // —— 私有类型感知快照助手（业务例与自证分列） ——
@@ -302,8 +247,6 @@ async function freezeMtimes(root: string): Promise<void> {
   }
 }
 
-const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
-
 describe('G14 库层 A：干净 v1 的读取与计划只读', () => {
   it('L1 readProjectDocument=kind:v1、rawText=磁盘字节；source/artifact/Git/锁五轴零变化（含 mtime）', async () => {
     const root = await makeTempDir('open-readonly-boundary', CREATED);
@@ -330,68 +273,10 @@ describe('G14 库层 A：干净 v1 的读取与计划只读', () => {
     expect(existsSync(join(root, '.git'))).toBe(false);
     // traces 轴：库层无 HTTP / watcher / SSE 订阅，事件流未观察。
   }, 30_000);
-
-  it('L2 planProjectMigration=planned；from/to/planId/summary/pages 精确；source 五轴零变化；不调用 apply', async () => {
-    const root = await makeTempDir('open-readonly-boundary', CREATED);
-    await setupCleanV1(root);
-    await freezeMtimes(root);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-    const pageText = await readFile(join(root, 'content', 'pages', `${V1_PAGE}.md`), 'utf8');
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    if (!planned.ok || planned.value.status !== 'planned') throw new Error('unreachable');
-    const plan = planned.value.plan;
-    expect(plan.from).toBe(1);
-    expect(plan.to).toBe(2);
-    expect(typeof plan.migrationId).toBe('string');
-    expect(plan.migrationId.length).toBeGreaterThan(0);
-    expect(plan.summary.pageCount).toBe(1);
-    expect(plan.summary.moduleCount).toBe(0);
-    expect(plan.summary.legacyBodyCount).toBe(1);
-    expect(plan.summary.legacyLayoutCount).toBe(0);
-    expect(plan.requiresLegacyStyleFamilyReview).toBe(true);
-    expect(plan.sourceProjectSha256).toBe(
-      sha256(await readFile(join(root, 'project.json'), 'utf8')),
-    );
-    expect(plan.pages).toHaveLength(1);
-    const pagePlan = plan.pages[0];
-    if (pagePlan === undefined) throw new Error('unreachable');
-    expect(pagePlan.relativePath).toBe(`content/pages/${V1_PAGE}.md`);
-    expect(pagePlan.sourceSha256).toBe(sha256(pageText));
-    expect(pagePlan.sourceText).toBe(pageText);
-    // 计划只在内存里算：不产生 nextText 之外的落盘，也不调用 apply。
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // traces 轴：库层无 HTTP / watcher / SSE 订阅，事件流未观察。
-  }, 30_000);
 });
 
-describe('G14 库层 A：合法 v2 的 plan 早退与拒绝盘面', () => {
-  it('L3 合法 v2（真实 writer+reader 复核）→ already-v2、无 plan 字段；source 五轴零变化', async () => {
-    const root = await makeTempDir('open-readonly-boundary', CREATED);
-    await setupV2Project(root, 'g14-already-v2');
-    await freezeMtimes(root);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    expect(planned).toMatchObject({
-      value: { status: 'already-v2', project: { schemaVersion: 2 } },
-    });
-    if (planned.ok) expect(Object.keys(planned.value)).not.toContain('plan');
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactOrLock(root);
-    expect(existsSync(join(root, '.git'))).toBe(false);
-    // 早退发生在 readPageDocuments 之前：不是全页一致性审计，不批准混版、不构成自动修复许可。
-  }, 30_000);
-
-  it('L4 schemaVersion:3 → read 与 plan 各自「基线→调用→立即比较」；均返回 project.schema_too_new；源零变化', async () => {
+describe('G14 库层 A：拒绝盘面（schemaVersion: 3）', () => {
+  it('L4 schemaVersion:3 → read 返回 project.schema_too_new；源零变化', async () => {
     const root = await makeTempDir('open-readonly-boundary', CREATED);
     await setupCleanV1(root);
     const current = JSON.parse(await readFile(join(root, 'project.json'), 'utf8')) as Record<
@@ -403,7 +288,6 @@ describe('G14 库层 A：合法 v2 的 plan 早退与拒绝盘面', () => {
     await freezeMtimes(root);
     const projectPath = join(root, 'project.json');
 
-    // ① 读取入口：基线取在 readProjectDocument 之前，调用后立即比较。
     const beforeRead = await snapshotTree(root);
     const dirsRead = await snapshotDirs(root);
     const document = await readProjectDocument(root);
@@ -420,23 +304,13 @@ describe('G14 库层 A：合法 v2 的 plan 早退与拒绝盘面', () => {
     expect(diagnostic?.evidence?.path).toBe(projectPath);
     await expectSourceUnchanged(root, beforeRead, dirsRead);
 
-    // ② 计划入口：重新取自己的基线，不复用 ①。
-    const beforePlan = await snapshotTree(root);
-    const dirsPlan = await snapshotDirs(root);
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(false);
-    if (planned.ok) throw new Error('unreachable');
-    expect(planned.diagnostics.map((entry) => entry.code)).toEqual(['project.schema_too_new']);
-    await expectSourceUnchanged(root, beforePlan, dirsPlan);
-
     expectNoArtifactOrLock(root);
     expect(existsSync(join(root, '.git'))).toBe(false);
-    // 拒绝不等于修复：本片不新增降版 / 隐式升级入口。
   }, 30_000);
 });
 
 describe('G14 库层 E：存量事务 / 产物现场不被隐式 recover', () => {
-  it('L5 .txn 与 migrations 哨兵在 read / plan **各自**入口后 bytes/mtime/目录集合全等；.lock 不出现', async () => {
+  it('L5 .txn 与 migrations 哨兵在 read 入口后 bytes/mtime/目录集合全等；.lock 不出现', async () => {
     const root = await makeTempDir('open-readonly-boundary', CREATED);
     await setupCleanV1(root);
     // 哨兵：明示不是合法事务 / 合法会话，只用于证明「读与计划不主动清理存量现场」。
@@ -495,20 +369,11 @@ describe('G14 库层 E：存量事务 / 产物现场不被隐式 recover', () =>
     await readProjectDocument(root);
     await expectSourceUnchanged(root, beforeRead, dirsRead);
     await expectSentinelIntact('read 入口');
-
-    // ② 计划入口：重新取自己的基线，并再次重查存量现场。
-    const beforePlan = await snapshotTree(root);
-    const dirsPlan = await snapshotDirs(root);
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    await expectSourceUnchanged(root, beforePlan, dirsPlan);
-    await expectSentinelIntact('plan 入口');
-    // 不调用 recoverProjectMigration / applyProjectMigration：本片不证明合法事务的恢复语义。
   }, 30_000);
 });
 
 describe('G14 库层 F：真实 Git 基线', () => {
-  it('L6 init+config+add+commit 后 read / plan **各自**比较 HEAD、status 原字节、index 与源快照', async () => {
+  it('L6 init+config+add+commit 后 read 比较 HEAD、status 原字节、index 与源快照', async () => {
     const root = await makeTempDir('open-readonly-boundary', CREATED);
     await setupCleanV1(root);
     const git = (args: readonly string[]): Buffer =>
@@ -556,15 +421,7 @@ describe('G14 库层 F：真实 Git 基线', () => {
     assertGitUnchanged('read 入口');
     await expectSourceUnchanged(root, beforeReadTree, dirsReadTree, ['.git']);
 
-    // ② 计划入口：重新取源快照基线，再比一次 Git 三命令。
-    const beforePlanTree = await snapshotTree(root, ['.git']);
-    const dirsPlanTree = await snapshotDirs(root, ['.git']);
-    const planned = await planProjectMigration(root);
-    expect(planned.ok).toBe(true);
-    assertGitUnchanged('plan 入口');
-    await expectSourceUnchanged(root, beforePlanTree, dirsPlanTree, ['.git']);
-
-    // `.git` 内部不进全树 bytes / mtime 快照，由上面三条 Git 命令分别在两个入口后断言。
+    // `.git` 内部不进全树 bytes / mtime 快照，由上面三条 Git 命令断言。
     expect(existsSync(join(root, '.git'))).toBe(true);
     expect(existsSync(join(root, '.lock'))).toBe(false);
     // 临时夹具的提交不等于允许提交本工作树。

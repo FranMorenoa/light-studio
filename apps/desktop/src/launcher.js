@@ -25,7 +25,7 @@
       restoreFromBackup: '从备份包恢复 (.tar.gz)',
       step1Badge: '第 1 步',
       step1Heading: '选择网站起步搭配',
-      step1Hint: '7 套官方版式随时可在工作台切换，已有照片和文字不会丢失',
+      step1Hint: '6 套官方版式随时可在工作台切换，已有照片和文字不会丢失',
       starterSelectAria: '起步搭配',
       recommendedSuffix: '（默认推荐）',
       recommendedBadge: '推荐',
@@ -122,13 +122,6 @@
       restoreFailedFallback: '从备份包恢复失败。',
       listSep: '、',
       templates: {
-        'photography-portfolio': {
-          name: '摄影作品集',
-          cardDesc: '含首页、展列、关于与联系',
-          desc: '含首页、展列、关于与联系，适合绝大多数摄影站开篇。',
-          pages: ['首页', '精选作品集', '专题故事', '关于与联系'],
-          look: '暗房炭黑底色 · 极简底轨按钮 · 现代无衬线与衬线混排',
-        },
         'swiss-editorial-portfolio': {
           name: '瑞士编排画册',
           cardDesc: '纸白细线分栏 · 刊物目录与双拼对照',
@@ -187,7 +180,7 @@
       restoreFromBackup: '從備份包還原 (.tar.gz)',
       step1Badge: '第 1 步',
       step1Heading: '選擇網站起步搭配',
-      step1Hint: '7 套官方版式隨時可在工作台切換，已有照片與文字不會遺失',
+      step1Hint: '6 套官方版式隨時可在工作台切換，已有照片與文字不會遺失',
       starterSelectAria: '起步搭配',
       recommendedSuffix: '（預設推薦）',
       recommendedBadge: '推薦',
@@ -284,13 +277,6 @@
       restoreFailedFallback: '從備份包還原失敗。',
       listSep: '、',
       templates: {
-        'photography-portfolio': {
-          name: '攝影作品集',
-          cardDesc: '含首頁、展列、關於與聯絡',
-          desc: '含首頁、展列、關於與聯絡，適合絕大多數攝影站開篇。',
-          pages: ['首頁', '精選作品集', '專題故事', '關於與聯絡'],
-          look: '暗房炭黑底色 · 極簡底軌按鈕 · 現代無襯線與襯線混排',
-        },
         'swiss-editorial-portfolio': {
           name: '瑞士編排畫冊',
           cardDesc: '紙白細線分欄 · 刊物目錄與雙拼對照',
@@ -349,7 +335,7 @@
       restoreFromBackup: 'Restore from Backup (.tar.gz)',
       step1Badge: 'Step 1',
       step1Heading: 'Choose a Starter Kit',
-      step1Hint: 'Switch among all 7 official kits anytime in Studio without losing photos or copy',
+      step1Hint: 'Switch among all 6 official kits anytime in Studio without losing photos or copy',
       starterSelectAria: 'Starter kit',
       recommendedSuffix: ' (Recommended)',
       recommendedBadge: 'Recommended',
@@ -451,13 +437,6 @@
       restoreFailedFallback: 'Failed to restore from backup archive.',
       listSep: ', ',
       templates: {
-        'photography-portfolio': {
-          name: 'Photography Portfolio',
-          cardDesc: 'Home, gallery, about & contact pages',
-          desc: 'Includes home, gallery, about, and contact pages for most photography portfolios.',
-          pages: ['Home', 'Featured Works', 'Stories', 'About & Contact'],
-          look: 'Darkroom charcoal · Minimal rail buttons · Sans & editorial serif pairing',
-        },
         'swiss-editorial-portfolio': {
           name: 'Swiss Editorial Folio',
           cardDesc: 'Paper-white rules · Catalog & paired plates',
@@ -516,7 +495,7 @@
       restoreFromBackup: 'バックアップから復元 (.tar.gz)',
       step1Badge: 'ステップ 1',
       step1Heading: 'スターターテンプレートを選択',
-      step1Hint: '7 つの公式デザインは作業中でも写真や文章を保ったまま切り替えられます',
+      step1Hint: '6 つの公式デザインは作業中でも写真や文章を保ったまま切り替えられます',
       starterSelectAria: 'スターターテンプレート',
       recommendedSuffix: '（おすすめ）',
       recommendedBadge: 'おすすめ',
@@ -617,13 +596,6 @@
       restoreFailedFallback: 'バックアップからの復元に失敗しました。',
       listSep: '、',
       templates: {
-        'photography-portfolio': {
-          name: '写真ポートフォリオ',
-          cardDesc: 'ホーム・ギャラリー・プロフィール・連絡先',
-          desc: 'ホーム、ギャラリー、プロフィール、連絡先を備えた標準的な構成です。',
-          pages: ['ホーム', '厳選作品集', '特集ストーリー', 'プロフィールと連絡先'],
-          look: '暗室チャコール · ミニマルレイルボタン · モダンサンセリフとセリフ混植',
-        },
         'swiss-editorial-portfolio': {
           name: 'スイス編集写真集',
           cardDesc: '紙白の罫線レイアウト · 目録と見開き対照',
@@ -824,7 +796,7 @@
   var activeLocale = DEFAULT_LOCALE;
   var busy = false;
   var busyAction = '';
-  var selectedTemplate = (templateSelect && templateSelect.value) || 'photography-portfolio';
+  var selectedTemplate = (templateSelect && templateSelect.value) || 'swiss-editorial-portfolio';
   var selectedSourceLocale = DEFAULT_LOCALE;
   var bilingualEnglish = false;
   var siteLocaleTouched = false;
@@ -1442,7 +1414,7 @@
         var tpl = m.templates[opt.value];
         if (tpl) {
           opt.textContent =
-            opt.value === 'photography-portfolio' ? tpl.name + m.recommendedSuffix : tpl.name;
+            opt.value === 'swiss-editorial-portfolio' ? tpl.name + m.recommendedSuffix : tpl.name;
         }
       }
     }
@@ -1781,7 +1753,9 @@
       setBusy(true, 'create');
       try {
         var templateId =
-          (templateSelect && templateSelect.value) || selectedTemplate || 'photography-portfolio';
+          (templateSelect && templateSelect.value) ||
+          selectedTemplate ||
+          'swiss-editorial-portfolio';
         var sourceLocale = negotiateLocale(selectedSourceLocale) || DEFAULT_LOCALE;
         var locales =
           bilingualEnglish && sourceLocale !== 'en' ? [sourceLocale, 'en'] : [sourceLocale];

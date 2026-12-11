@@ -21,7 +21,7 @@ export interface KernelDeps {
   readonly version: string;
   /** 进锁记录的 `appVersion`（`project-layout.md` §7 G2-11）。 */
   readonly appVersion: string;
-  /** 内置模板根（`apps/site-runtime/templates`）；用户模板在项目里覆盖它。 */
+  /** 可选内置模板根（`PSB_BUILTIN_TEMPLATES` 或测试注入）；用户模板在项目里覆盖它。 */
   readonly builtinTemplatesDir?: string;
   readonly productionStyleFamilyRoots?: readonly string[];
   readonly runtimeVendorRoots?: readonly string[];

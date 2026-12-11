@@ -54,7 +54,7 @@ export function ServerOnboardingGate(props: ServerOnboardingGateProps): ReactEle
     }
   }
   const [siteAuthor, setSiteAuthor] = useState('');
-  const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('photography-portfolio');
+  const [siteTemplate, setSiteTemplate] = useState<StarterTemplateId>('swiss-editorial-portfolio');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);

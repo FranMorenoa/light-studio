@@ -5,7 +5,6 @@ import { errorKindLabels, interpolate, pickText } from './messages.js';
 import type { ApiFailure, BackupRestoreProgress } from '../data/types.js';
 
 export const STARTER_TEMPLATE_IDS = [
-  'photography-portfolio',
   'swiss-editorial-portfolio',
   'soft-minimal-gallery',
   'darkroom-narrative',

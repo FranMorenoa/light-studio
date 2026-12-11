@@ -255,21 +255,9 @@ describe('自托管模式 ①：双模切换、/admin/ 托管、认证限流、H
       precondition: { reason: 'origin' },
     });
 
-    // 6. 5 类桌面专属路由全部返回 403 desktop-only（鉴权后）
+    // 6. 桌面专属路由全部返回 403 desktop-only（鉴权后）
     const desktopRoutes: Array<{ method: 'GET' | 'POST'; path: string; body?: unknown }> = [
       { method: 'POST', path: '/api/open', body: { root } },
-      { method: 'POST', path: '/api/migration/plan', body: {} },
-      { method: 'POST', path: '/api/migration/inspect', body: {} },
-      {
-        method: 'POST',
-        path: '/api/migration/apply',
-        body: { planId: 'p1', confirm: true, allowLegacyStyleFamily: true },
-      },
-      {
-        method: 'POST',
-        path: '/api/migration/recover',
-        body: { migrationId: 'm1', confirm: true },
-      },
       { method: 'POST', path: '/api/import/scan', body: { directory: root } },
       {
         method: 'POST',

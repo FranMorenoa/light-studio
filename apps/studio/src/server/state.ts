@@ -260,13 +260,11 @@ export interface StudioServiceOptions {
   }) => Promise<{ readonly ok: true } | { readonly ok: false; readonly errorKind: string }>;
 }
 
-import { StudioMigration } from './migration.js';
 import { saveUserComposition, withUserCompositions } from './compositions.js';
 
 export class StudioService {
   private activeRoot: string | null = null;
   private revision = 0;
-  private readonly migration = new StudioMigration();
   private readonly deps: KernelDeps;
 
   constructor(private readonly options: StudioServiceOptions) {
@@ -340,42 +338,6 @@ export class StudioService {
     };
   }
 
-  migrationPlan(): Promise<ServiceResult<unknown>> {
-    return this.migration.plan(this.activeRoot);
-  }
-
-  async applyMigration(planId: string): Promise<ServiceResult<unknown>> {
-    const result = await this.migration.apply(this.activeRoot, planId, this.options.appVersion);
-    if (result.ok) {
-      this.revision += 1;
-      this.options.onFilesWritten(['project.json']);
-    }
-    return result;
-  }
-
-  /** 只读迁移检测（ADR-0079 / Q07-A）：零写入、零锁；未打开项目按 precondition 拒绝。 */
-  migrationInspect(): Promise<ServiceResult<unknown>> {
-    return this.migration.inspect(this.activeRoot);
-  }
-
-  /**
-   * 显式迁移恢复 / 历史重试（ADR-0079 / Q07-A）：产品锁内二次校验；成功后刷新
-   * 修订号与自写抑制（恢复可能改写盘面），失败保留现场原样返回。
-   */
-  async recoverMigration(migrationId: string, confirm: boolean): Promise<ServiceResult<unknown>> {
-    const result = await this.migration.recover(
-      this.activeRoot,
-      migrationId,
-      confirm,
-      this.options.appVersion,
-    );
-    if (result.ok) {
-      this.revision += 1;
-      this.options.onFilesWritten(['project.json']);
-    }
-    return result;
-  }
-
   saveComposition(input: {
     pageId: string;
     name: string;
@@ -425,7 +387,6 @@ export class StudioService {
     if (!loaded.ok) {
       return loaded;
     }
-    this.migration.clear();
     this.activeRoot = root;
     this.revision = 0;
     return { ok: true, value: layersPayload(loaded.value.layers, root) };
@@ -1621,13 +1582,13 @@ function isPublishValue(value: unknown): value is PublishValueLike {
   );
 }
 
-/** `PSB_BUILTIN_TEMPLATES` → 仓库相对默认值：与 `skill-cli/src/deps.ts` 同一口径。 */
+/** `PSB_BUILTIN_TEMPLATES` 显式环境变量；v1 模板已退役（ADR-0101 / D-302），未设置时为 undefined。 */
 export function defaultBuiltinTemplatesDir(): string | undefined {
   const fromEnv = process.env['PSB_BUILTIN_TEMPLATES'];
   if (typeof fromEnv === 'string' && fromEnv.length > 0) {
     return fromEnv;
   }
-  return join(process.cwd(), 'apps', 'site-runtime', 'templates');
+  return undefined;
 }
 
 /** 服务层的默认 appVersion：与 `psb` 同版本（锁记录要能对上工单）。 */

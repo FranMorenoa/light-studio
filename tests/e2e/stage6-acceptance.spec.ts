@@ -2,15 +2,16 @@
  * Stage 6 双视口（1440×900 & 1100×800）与自托管服务端（/admin/）全链路 E2E 验收测试。
  *
  * 隔离原则：
- * - 自备独立临时目录 `tests/.tmp/e2e-stage6-accept-<pid>`（afterAll 清理）；
+ * - 自备独立临时目录（`os.tmpdir()` 下 `psb-s6-*`，避免 Windows worktree 长路径触发 Sharp/libvips 260 字符上限，`afterAll` 清理）；
  * - 使用 Vite 构建两套临时静态产物（`/` 与 `/admin/`）进临时目录，绝不触碰 `apps/studio/dist`；
  * - 通过 Vite SSR 加载器起独立的 `createStudioServer({ port: 0 })`（桌面模式 + 自托管模式），
  *   绝不与 `studio-smoke.spec.ts` 的 `e2e-studio` 目录或共享端口冲突。
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -19,7 +20,7 @@ import { expect, test, type Page } from '@playwright/test';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const STUDIO_DIR = join(REPO_ROOT, 'apps', 'studio');
 const TYPICAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
-const BUILTIN_TEMPLATES = join(REPO_ROOT, 'apps', 'site-runtime', 'templates');
+const BUILTIN_TEMPLATES = join(REPO_ROOT, 'tests', 'fixtures', 'legacy-test-templates');
 const STYLE_FAMILIES_DIR = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
 
 const HOME_PAGE_ID = '01JD8Q2W3X4Y5Z6A7B8C9DP001';
@@ -116,16 +117,7 @@ interface StudioServerHandle {
 interface ServerRuntimeApi {
   createStudioServer(options: Record<string, unknown>): Promise<StudioServerHandle>;
   readStyleFamilyRoots(dir: string): Promise<string[]>;
-  planProjectMigration(root: string): Promise<{
-    ok: boolean;
-    value?: {
-      status: string;
-      plan: {
-        pages: ReadonlyArray<{ relativePath: string; nextText: string }>;
-        nextProjectText: string;
-      };
-    };
-  }>;
+  upgradeDirToV2(root: string): Promise<void>;
   readPageDocuments(root: string): Promise<
     ReadonlyArray<{
       kind: string;
@@ -156,15 +148,14 @@ async function loadRuntimeModules(): Promise<ServerRuntimeApi> {
     const serverIdx = await vite.ssrLoadModule('/apps/studio/src/server/index.ts');
     const rootsMod = await vite.ssrLoadModule('/apps/studio/src/server/style-family-roots.ts');
     const projectIo = await vite.ssrLoadModule('/packages/project-io/src/index.ts');
+    const fixtureMod = await vite.ssrLoadModule('/tests/support/block-build-fixture.ts');
     const deriveMod = await vite.ssrLoadModule('/tests/visual/prepare-site.entry.ts');
     return {
       createStudioServer: serverIdx['createStudioServer'] as ServerRuntimeApi['createStudioServer'],
       readStyleFamilyRoots: rootsMod[
         'readStyleFamilyRoots'
       ] as ServerRuntimeApi['readStyleFamilyRoots'],
-      planProjectMigration: projectIo[
-        'planProjectMigration'
-      ] as ServerRuntimeApi['planProjectMigration'],
+      upgradeDirToV2: fixtureMod['upgradeDirToV2'] as ServerRuntimeApi['upgradeDirToV2'],
       readPageDocuments: projectIo['readPageDocuments'] as ServerRuntimeApi['readPageDocuments'],
       writeFrontMatter: projectIo['writeFrontMatter'] as ServerRuntimeApi['writeFrontMatter'],
       writeTextAtomic: projectIo['writeTextAtomic'] as ServerRuntimeApi['writeTextAtomic'],
@@ -206,17 +197,7 @@ async function prepareMigratedV2Project(
   options: { readonly withInnerAndBrokenOrder?: boolean },
 ): Promise<void> {
   await cp(TYPICAL_FIXTURE, targetDir, { recursive: true });
-  const migration = await runtime.planProjectMigration(targetDir);
-  if (!migration.ok || migration.value?.status !== 'planned') {
-    throw new Error('迁移测试夹具失败');
-  }
-  for (const page of migration.value.plan.pages) {
-    await runtime.writeTextAtomic(join(targetDir, page.relativePath), page.nextText);
-  }
-  await runtime.writeTextAtomic(
-    join(targetDir, 'project.json'),
-    migration.value.plan.nextProjectText,
-  );
+  await runtime.upgradeDirToV2(targetDir);
   await runtime.deriveOriginals(targetDir);
 
   const swissFamily = JSON.parse(
@@ -364,9 +345,7 @@ let styleFamilyRoots: string[] = [];
 let desktopServer: StudioServerHandle;
 
 test.beforeAll(async () => {
-  tempRoot = join(REPO_ROOT, 'tests', '.tmp', `e2e-stage6-accept-${String(process.pid)}`);
-  await rm(tempRoot, { recursive: true, force: true });
-  await mkdir(tempRoot, { recursive: true });
+  tempRoot = mkdtempSync(join(tmpdir(), 'psb-s6-'));
 
   desktopUiDir = join(tempRoot, 'ui-desktop');
   serverUiDir = join(tempRoot, 'ui-server-admin');

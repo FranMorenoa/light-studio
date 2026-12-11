@@ -77,7 +77,6 @@ type UpdateView =
   | null;
 
 export interface SettingsPageProps {
-  readonly onMigrated?: () => void;
   readonly onRestored?: () => void;
   readonly site: SiteView;
   readonly schemaVersion?: number;
@@ -1500,14 +1499,11 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
 
               {props.client === undefined ? null : (
                 <BlocksStyleCard
-                  client={props.client}
                   flat
-                  readOnly={readOnly}
                   site={props.site}
                   {...(props.schemaVersion === undefined
                     ? {}
                     : { schemaVersion: props.schemaVersion })}
-                  {...(props.onMigrated === undefined ? {} : { onMigrated: props.onMigrated })}
                 />
               )}
             </section>

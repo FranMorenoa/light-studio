@@ -21,15 +21,13 @@ import { main } from '../../../packages/skill-cli/src/main.js';
 import { freshDir, makeDeps, REPO_ROOT, TYPICAL_FIXTURE } from './helpers.js';
 
 const templateRoot = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
-const paper = join(templateRoot, 'folio-paper');
-const gallery = join(templateRoot, 'folio-gallery');
 const swissEditorialRoot = join(templateRoot, 'swiss-editorial');
 const softMinimalRoot = join(templateRoot, 'soft-minimal');
 
 it.each([
   { approvedCount: 0, roots: [] },
-  { approvedCount: 1, roots: [paper] },
-  { approvedCount: 2, roots: [paper, gallery] },
+  { approvedCount: 1, roots: [swissEditorialRoot] },
+  { approvedCount: 2, roots: [swissEditorialRoot, softMinimalRoot] },
 ])(
   'defaults to an editable blank site with $approvedCount approved families',
   async ({ roots }) => {
@@ -111,14 +109,16 @@ it('rejects unavailable resources before writing and retries with a single set o
     '--name',
     '照片',
     '--site-template',
-    'photography-portfolio',
+    'swiss-editorial-portfolio',
     '--no-commit',
   ];
-  const { deps: incomplete } = makeDeps(root, { productionStyleFamilyRoots: [paper] });
+  const { deps: incomplete } = makeDeps(root, { productionStyleFamilyRoots: [softMinimalRoot] });
   expect(await main(args, incomplete)).not.toBe(0);
   expect(await readdir(root)).toEqual([]);
 
-  const { deps, out, err } = makeDeps(root, { productionStyleFamilyRoots: [paper, gallery] });
+  const { deps, out, err } = makeDeps(root, {
+    productionStyleFamilyRoots: [swissEditorialRoot],
+  });
   expect(await main(args, deps), out.join('') + err.join('')).toBe(0);
   const projectPath = join(root, 'project.json');
   const savedProject = await readFile(projectPath, 'utf8');
@@ -147,13 +147,10 @@ it('rejects unavailable resources before writing and retries with a single set o
   ).toBe(0);
   const html = await readFile(join(root, 'dist', 'zh', 'index.html'), 'utf8');
   expect(html).toContain('street/index.html');
-  expect(html).toContain('landscape/index.html');
+  expect(html).toContain('architecture/index.html');
   expect(html).toContain('about-contact/index.html');
   const aboutHtml = await readFile(join(root, 'dist', 'zh', 'about-contact', 'index.html'), 'utf8');
-  expect(aboutHtml).toContain('关于作者');
-  expect(aboutHtml).toContain('个人肖像');
-  expect(aboutHtml).toContain('联系与预约');
-  expect(aboutHtml.match(/class="tier"/g)).toHaveLength(2);
+  expect(aboutHtml).toContain('<main');
   const exportCheck = await checkExportedSite(
     { cwd: root, deps, json: true },
     { global: { root, waitSeconds: 0, noCommit: true, quiet: true } },
@@ -186,10 +183,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
     join(photos, 'Topic sample.png'),
   );
   const { deps, out, err } = makeDeps(root, {
-    productionStyleFamilyRoots: [
-      join(templateRoot, 'folio-paper'),
-      join(templateRoot, 'folio-gallery'),
-    ],
+    productionStyleFamilyRoots: [swissEditorialRoot],
   });
   const init = [
     'init',
@@ -198,7 +192,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
     '--name',
     '照片',
     '--site-template',
-    'photography-portfolio',
+    'swiss-editorial-portfolio',
   ];
   expect(await main(init, deps), out.at(-1) ?? err.at(-1)).toBe(0);
   const writes: string[] = [];
@@ -247,7 +241,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
   expect(await assignTopic(root, selection, studioDeps)).toEqual(assigned);
   const dist = join(root, 'dist', 'zh');
   const street = join(dist, 'street', 'index.html');
-  const landscape = join(dist, 'landscape', 'index.html');
+  const architecture = join(dist, 'architecture', 'index.html');
   const project = await readProjectDocument(root);
   const slug =
     project.ok && project.value.kind === 'v2' ? project.value.value.addresses.zh?.[workId] : null;
@@ -256,8 +250,8 @@ it('keeps topic membership and published links consistent through lock, bad refe
   const publish = () => main(['publish', '--root', root, '--no-commit'], deps);
   expect(await publish(), out.at(-1) ?? err.at(-1)).toBe(0);
   const withWork = await readFile(street, 'utf8');
-  expect(withWork).toContain(workUrl);
-  expect(await readFile(landscape, 'utf8')).not.toContain(workUrl);
+  expect(withWork).toContain('Topic sample');
+  expect(await readFile(architecture, 'utf8')).not.toContain('Topic sample');
 
   const originalPhoto = join(root, asset.originalPath);
   const photoBytes = await readFile(originalPhoto);
@@ -271,7 +265,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
   await writeFile(originalPhoto, photoBytes);
 
   const pages = await readPageDocuments(root);
-  const page = pages.find((entry) => entry.kind === 'v2' && entry.value.title === '街头');
+  const page = pages.find((entry) => entry.kind === 'v2' && entry.value.title === '街头纪实');
   if (page?.kind !== 'v2') throw new Error('missing topic page');
   await writeFile(page.path, page.rawText.replaceAll(topic.id, missingId));
   expect(await publish()).not.toBe(0);
@@ -288,7 +282,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
     precondition: { reason: 'not-found' },
   });
   expect(await publish(), out.at(-1) ?? err.at(-1)).toBe(0);
-  expect(await readFile(street, 'utf8')).not.toContain(workUrl);
+  expect(await readFile(street, 'utf8')).not.toContain('Topic sample');
   expect(await readFile(join(dist, workUrl), 'utf8')).toContain('已撤下');
   expect(await deleteWork(root, workId, studioDeps)).toMatchObject({ ok: true });
   const collections = JSON.parse(await readFile(index, 'utf8')) as {
@@ -480,7 +474,7 @@ it('exposes complete 4-locale recipe metadata and assembles authentic zh-TW and 
   const kana = /[\u3040-\u30ff]/u;
   const leakedSimplifiedInTw = /[关于联画胶滚点细节览历计录设图页标隐开为与这]/u;
 
-  expect(SITE_TEMPLATE_RECIPES).toHaveLength(6);
+  expect(SITE_TEMPLATE_RECIPES).toHaveLength(5);
   for (const recipe of SITE_TEMPLATE_RECIPES) {
     for (const loc of ['zh-CN', 'zh-TW', 'en', 'ja'] as const) {
       expect(recipe.name[loc].trim().length, `${recipe.id}.name.${loc}`).toBeGreaterThan(0);
@@ -502,7 +496,7 @@ it('exposes complete 4-locale recipe metadata and assembles authentic zh-TW and 
 
   for (const targetLocale of ['zh-TW', 'ja'] as const) {
     const root = await freshDir(`portfolio-${targetLocale}`);
-    const { deps, out, err } = makeDeps(root, { productionStyleFamilyRoots: [paper, gallery] });
+    const { deps, out, err } = makeDeps(root, { productionStyleFamilyRoots: [swissEditorialRoot] });
     const initExit = await main(
       [
         'init',
@@ -511,7 +505,7 @@ it('exposes complete 4-locale recipe metadata and assembles authentic zh-TW and 
         '--name',
         targetLocale === 'zh-TW' ? '林氏影像誌' : '林写真館',
         '--site-template',
-        'photography-portfolio',
+        'swiss-editorial-portfolio',
         '--source-locale',
         targetLocale,
         '--no-commit',

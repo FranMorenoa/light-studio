@@ -52,14 +52,7 @@ import {
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import {
-  api,
-  freshDir,
-  SseReader,
-  startServerOnTypical,
-  stopServer,
-  type StudioServer,
-} from './helpers.js';
+import { api, freshDir, startServerOnTypical, stopServer, type StudioServer } from './helpers.js';
 
 /** 26 字符 Crockford ULID（`zId`：`^[0-9A-HJKMNP-TV-Z]{26}$`），与 typical 夹具 001–004 不重名。 */
 const V2_PAGE = '01JD8Q2W3X4Y5Z6A7B8C9DP102';
@@ -159,11 +152,6 @@ async function expectSourceUnchanged(
 ): Promise<void> {
   expectTreesEqual(before, await snapshotTree(root));
   expect(await snapshotDirs(root)).toEqual([...dirsBefore]);
-}
-
-/** 有限窗口：请求返回后再等一小段看 SSE 缓冲，不声称无限序列。 */
-async function waitWindow(ms: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // —— 私有构造：真实 writer / reader 形状 ——
@@ -418,133 +406,6 @@ describe('S3/S4/S5（C）坏页控制：合法混版页与语法 / 形状坏页�
     // v2 分支的 expected 是 zod issue path join，与 v1 分支「path：期望描述」格式不同。
     expect(problems[0]?.expected).toContain('title');
     expect((stateEnv.value?.pages ?? []).map((page) => page.id)).toEqual([V2_IN_V2]);
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactLockOrGit(root);
-    // traces 轴：HTTP 响应本身即输出；本例未订阅 SSE，watcher 事件流未观察。
-  }, 30_000);
-});
-
-describe('S6（D）v1 混合盘面 POST /api/migration/plan：当前 catch 映射 env', () => {
-  it('精确 HTTP 200 失败信封 errorKind=env / reason=io-error / stderrTail=异常 message；无 value、无成功 planId；有限 SSE 窗口无任务流事件；五轴零现场', async () => {
-    const { server, root } = await start('mixed-s6-plan-reject');
-    // 与 S1 同盘面：干净 v1 项目 + 1 合法 v2 页，无坏页。
-    await writePage(root, V2_PAGE, v2Page(V2_PAGE));
-    expect((await readPageDocument(root, V2_PAGE)).kind).toBe('v2');
-
-    const opened = await api(server, 'POST', '/api/open', { body: { root } });
-    expect(opened.status).toBe(200);
-    expect((opened.json() as Envelope).ok).toBe(true);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-    const expectedPath = join(root, 'content', 'pages', `${V2_PAGE}.md`);
-
-    const sse = await SseReader.open(server.url, server.token);
-    try {
-      const response = await api(server, 'POST', '/api/migration/plan', { body: {} });
-      // 业务失败统一走 sendEnvelope 默认 200。
-      expect(response.status).toBe(200);
-      const env = response.json() as Envelope;
-      expect(env.ok).toBe(false);
-      expect(env.errorKind).toBe('env');
-      expect(env.params?.reason).toBe('io-error');
-      expect(env.params?.stderrTail).toBe(
-        `project migration mixed-version: ${expectedPath} (v1 project contains v2 page)`,
-      );
-      expect(env.value).toBeUndefined();
-      expect(Object.keys(env)).not.toContain('planId');
-      expect(Object.keys(env)).not.toContain('taskId');
-      expect(['schema', 'precondition']).not.toContain(env.errorKind);
-
-      // traces 轴（有限窗口）：请求返回后再等一小段，只说窗口内观察，不声称无限序列。
-      // 窗口内允许 watcher 对本实例 setup 写盘的去抖 file.changed（写先于订阅），
-      // 除此之外零事件；导出 / 迁移任务流事件（task.*、migration.*）不应出现。
-      await waitWindow(400);
-      const unexpected = sse.events().filter((event) => event.type !== 'file.changed');
-      expect(unexpected).toEqual([]);
-    } finally {
-      await sse.close();
-    }
-
-    // source 轴
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    // artifact / Git / runtime-lock 轴：不生成迁移、事务、产物、Git 仓或锁。
-    expectNoArtifactLockOrGit(root);
-    // 未调用 apply；Q08 修复策略与诊断归属保持未决，不把 env 映射说成已修复或已允许。
-  }, 30_000);
-});
-
-describe('S7（E）v2 项目 plan 早退（与 S6 分列）', () => {
-  it('v2 项目混 1 合法 v1 页 → 200 ok:true already-v2、无 planId；入口不读页，不是全页一致性审计', async () => {
-    const { server, root } = await start('mixed-s7-plan-early');
-    await writeV2Project(root, 'mixed-s7-v2');
-    await resetPages(root);
-    await writePage(root, V1_IN_V2, v1Page(V1_IN_V2));
-    expect((await readPageDocument(root, V1_IN_V2)).kind).toBe('v1');
-
-    const opened = await api(server, 'POST', '/api/open', { body: { root } });
-    expect(opened.status).toBe(200);
-    expect((opened.json() as Envelope).ok).toBe(true);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const response = await api(server, 'POST', '/api/migration/plan', { body: {} });
-    expect(response.status).toBe(200);
-    const env = response.json() as Envelope;
-    expect(env.ok).toBe(true);
-    expect(env.value?.status).toBe('already-v2');
-    expect(Object.keys(env.value ?? {})).not.toContain('planId');
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactLockOrGit(root);
-    // traces 轴：HTTP 响应本身即输出；本例未订阅 SSE，watcher 事件流未观察。
-    // 不批准混版、不构成自动修复许可，不调用 apply。
-  }, 30_000);
-});
-
-describe('S8/S9（F）干净 v1 planned 与干净 v2 already-v2 控制（规划只读）', () => {
-  it('S8 原样 typical v1 → 200 ok:true planned，有 uuid planId / summary / requiresLegacyStyleFamilyReview', async () => {
-    const { server, root } = await start('mixed-s8-clean-v1');
-    const opened = await api(server, 'POST', '/api/open', { body: { root } });
-    expect(opened.status).toBe(200);
-    expect((opened.json() as Envelope).ok).toBe(true);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const response = await api(server, 'POST', '/api/migration/plan', { body: {} });
-    expect(response.status).toBe(200);
-    const env = response.json() as Envelope;
-    expect(env.ok).toBe(true);
-    expect(env.value?.status).toBe('planned');
-    expect(typeof env.value?.planId).toBe('string');
-    expect((env.value?.planId ?? '').length).toBeGreaterThan(0);
-    expect(env.value?.summary).toBeDefined();
-    expect(env.value?.requiresLegacyStyleFamilyReview).toBe(true);
-
-    await expectSourceUnchanged(root, treeBefore, dirsBefore);
-    expectNoArtifactLockOrGit(root);
-    // traces 轴：HTTP 响应本身即输出；本例未订阅 SSE，watcher 事件流未观察。
-    // 规划只读：不调用 apply、不做真实发布 / 构建 / 导出任务。
-  }, 30_000);
-
-  it('S9 干净 v2 项目 → 200 ok:true already-v2、无 planId，全树零变化', async () => {
-    const { server, root } = await start('mixed-s9-clean-v2');
-    await writeV2Project(root, 'mixed-s9-v2');
-    await resetPages(root);
-    await writePage(root, V2_IN_V2, v2Page(V2_IN_V2));
-
-    const opened = await api(server, 'POST', '/api/open', { body: { root } });
-    expect(opened.status).toBe(200);
-    expect((opened.json() as Envelope).ok).toBe(true);
-    const treeBefore = await snapshotTree(root);
-    const dirsBefore = await snapshotDirs(root);
-
-    const response = await api(server, 'POST', '/api/migration/plan', { body: {} });
-    expect(response.status).toBe(200);
-    const env = response.json() as Envelope;
-    expect(env.ok).toBe(true);
-    expect(env.value?.status).toBe('already-v2');
-    expect(Object.keys(env.value ?? {})).not.toContain('planId');
 
     await expectSourceUnchanged(root, treeBefore, dirsBefore);
     expectNoArtifactLockOrGit(root);

@@ -14,11 +14,11 @@ import { loadLayers } from '../../../packages/skill-cli/src/project.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 import { loadBlockSource } from '../../../packages/skill-cli/src/block-source.js';
 import {
-  planProjectMigration,
   readPageDocuments,
   writeFrontMatter,
   writeTextAtomic,
 } from '../../../packages/project-io/src/index.js';
+import { upgradeDirToV2 } from '../../support/block-build-fixture.js';
 import { copyMinimalFixture, makeDeps, removeDir } from './helpers.js';
 
 const created: string[] = [];
@@ -105,12 +105,7 @@ describe('source snapshot promotion guard', () => {
   it('loads and checks a migrated v2 snapshot without invoking a renderer or modifying source files', async () => {
     const root = await copyMinimalFixture('s4-v2-readonly');
     created.push(root);
-    const migration = await planProjectMigration(root);
-    if (!migration.ok || migration.value.status !== 'planned')
-      throw new Error('migration fixture failed');
-    for (const file of migration.value.plan.pages)
-      await writeTextAtomic(join(root, file.relativePath), file.nextText);
-    await writeTextAtomic(join(root, 'project.json'), migration.value.plan.nextProjectText);
+    await upgradeDirToV2(root);
     const before = await readFile(join(root, 'project.json'), 'utf8');
     const loaded = await loadBlockSource(root, { toolVersion: '0.0.0-test', resources: [] });
     expect(loaded.ok).toBe(true);

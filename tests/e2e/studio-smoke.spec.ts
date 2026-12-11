@@ -107,18 +107,10 @@ async function upgradeFixtureToV2(): Promise<void> {
 
   try {
     const projectIo = await vite.ssrLoadModule('/packages/project-io/src/index.ts');
+    const fixtureMod = await vite.ssrLoadModule('/tests/support/block-build-fixture.ts');
     const deriveMod = await vite.ssrLoadModule('/tests/visual/prepare-site.entry.ts');
 
-    const planProjectMigration = projectIo['planProjectMigration'] as (root: string) => Promise<{
-      ok: boolean;
-      value?: {
-        status: string;
-        plan: {
-          pages: ReadonlyArray<{ relativePath: string; nextText: string }>;
-          nextProjectText: string;
-        };
-      };
-    }>;
+    const upgradeDirToV2 = fixtureMod['upgradeDirToV2'] as (root: string) => Promise<void>;
     const readPageDocuments = projectIo['readPageDocuments'] as (root: string) => Promise<
       ReadonlyArray<{
         kind: string;
@@ -135,14 +127,7 @@ async function upgradeFixtureToV2(): Promise<void> {
     ) => Promise<void>;
     const deriveOriginals = deriveMod['deriveOriginals'] as (root: string) => Promise<void>;
 
-    const migration = await planProjectMigration(PROJECT_DIR);
-    if (!migration.ok || migration.value?.status !== 'planned') {
-      throw new Error(`studio-smoke v2 迁移规划失败：${JSON.stringify(migration)}`);
-    }
-    for (const page of migration.value.plan.pages) {
-      await writeTextAtomic(join(PROJECT_DIR, page.relativePath), page.nextText);
-    }
-    await writeTextAtomic(join(PROJECT_DIR, 'project.json'), migration.value.plan.nextProjectText);
+    await upgradeDirToV2(PROJECT_DIR);
     await deriveOriginals(PROJECT_DIR);
 
     const swissFamily = JSON.parse(
@@ -272,7 +257,7 @@ test('v1 兼容保护：旧版项目进页面编辑展示只读兼容摘要与�
   await nav.getByRole('link', { name: '页面', exact: true }).click();
 
   await expect(
-    page.getByText('旧项目以兼容方式读取，请在板块与风格入口查看升级计划。'),
+    page.getByText('旧版本站点仅支持兼容只读与预览构建；如需使用新版板块编辑器，请新建 v2 站点。'),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: '板块与风格' })).toHaveAttribute(
     'href',

@@ -8,14 +8,11 @@ sources:
   - docs/dev/w16-s7-p3-compatibility-inventory-handoff.md
   - docs/dev/w16-s7-p3-migration-commit-consistency-master-acceptance.md
   - apps/studio/src/server/state.ts
-  - apps/studio/src/server/migration.ts
   - apps/studio/src/server/routes.ts
-  - packages/project-io/src/migration.ts
   - packages/project-io/src/page-layout.ts
   - packages/core-schema/src/page.ts
   - tests/unit/studio/server/export-template-version-boundary.test.ts
   - tests/unit/studio/server/v2-page.test.ts
-  - tests/unit/project-io/migration.test.ts
 ---
 
 # W16 S7 P3 G09 混合版本读取与迁移拒绝边界——实施计划

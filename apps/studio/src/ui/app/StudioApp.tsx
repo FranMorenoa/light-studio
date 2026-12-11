@@ -1369,7 +1369,6 @@ function MainArea(props: {
         <>
           {banner}
           <SettingsPage
-            onMigrated={props.onWorkSaved}
             onRestored={props.onRestored}
             site={data.project.site}
             schemaVersion={data.project.schemaVersion}

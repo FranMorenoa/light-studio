@@ -1,7 +1,7 @@
 /**
  * 工作台板块库 5 大类 + 细分品类智能筛选、全语种搜索与预览地址拼装（Slice B1-5）。
  *
- * 覆盖 swiss-editorial / soft-minimal / folio-paper / folio-gallery 全部 24 个细分品类
+ * 覆盖 swiss-editorial / soft-minimal / black-gold 官方板块品类
  * 及用户自定义项目板块：
  * - 顶排 5 大类快捷胶囊：全部 / 开场大幕 / 画廊与图文 / 特效与叙事 / 详情与关于；
  * - 下方细分品类下拉：随风格体系与当前大类动态收窄并实时计数，编辑详情预设/关于/首页时

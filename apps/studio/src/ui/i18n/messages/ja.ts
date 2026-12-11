@@ -108,10 +108,6 @@ export const jaMessages = {
     starterTemplateLabel: 'スターターテンプレート',
     starterDefaultBadge: 'おすすめ',
     starterOptions: {
-      'photography-portfolio': {
-        name: '写真ポートフォリオ',
-        desc: 'ホーム・ギャラリー・プロフィール・連絡先付き',
-      },
       'swiss-editorial-portfolio': {
         name: 'スイス編集写真集',
         desc: '紙白の罫線レイアウト · カタログと見開き比較',

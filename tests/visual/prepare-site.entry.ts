@@ -29,7 +29,7 @@ const FIXED_NOW = new Date('2026-10-18T00:00:00.000Z');
 function fixedDeps(repoRoot: string, projectRoot: string): KernelDeps {
   const counter = { value: 0 };
   return systemDeps({
-    builtinTemplatesDir: join(repoRoot, 'apps', 'site-runtime', 'templates'),
+    builtinTemplatesDir: join(repoRoot, 'tests', 'fixtures', 'legacy-test-templates'),
     now: () => FIXED_NOW,
     newId: () =>
       `01JD8Q2W3X4Y5Z6A7B8C9D0${String((counter.value += 1)).padStart(2, '0')}F`.slice(0, 26),

@@ -105,10 +105,6 @@ export const zhCNMessages = {
     starterTemplateLabel: '起步网站搭配',
     starterDefaultBadge: '默认推荐',
     starterOptions: {
-      'photography-portfolio': {
-        name: '摄影作品集',
-        desc: '含首页、展列、关于与联系',
-      },
       'swiss-editorial-portfolio': {
         name: '瑞士编排画册',
         desc: '纸白细线分栏 · 刊物目录与双拼对照',

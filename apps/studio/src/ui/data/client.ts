@@ -15,11 +15,6 @@ import type {
   BlockManifestView,
   CompositionView,
 } from '../features/page-editor/block-editor-model.js';
-import type {
-  MigrationHistoryStatus,
-  MigrationInspection,
-  MigrationRecoverResult,
-} from '@psb/project-io';
 
 export interface BlocksPayload {
   readonly families: readonly Readonly<{
@@ -104,31 +99,6 @@ import type {
 export type AssetImageWidth = 480 | 960 | 1440 | 2160;
 
 export interface StudioClient {
-  migrationPlan(): Promise<
-    ApiResult<
-      | { status: 'already-v2' }
-      | {
-          status: 'planned';
-          planId: string;
-          summary: {
-            pageCount: number;
-            moduleCount: number;
-            legacyBodyCount: number;
-            legacyLayoutCount: number;
-          };
-          requiresLegacyStyleFamilyReview: true;
-        }
-    >
-  >;
-  applyMigration(
-    planId: string,
-  ): Promise<
-    ApiResult<{ status: 'applied'; migrationId: string; history?: MigrationHistoryStatus }>
-  >;
-  /** 只读迁移检测（ADR-0079 / Q07-A）：不写盘、不解锁。 */
-  migrationInspect(): Promise<ApiResult<MigrationInspection>>;
-  /** 显式迁移恢复 / 历史重试（ADR-0079 / Q07-A）：服务端在项目锁内二次校验。 */
-  recoverMigration(migrationId: string): Promise<ApiResult<MigrationRecoverResult>>;
   saveComposition(input: {
     pageId: string;
     name: string;
@@ -448,12 +418,6 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
   }
 
   return {
-    migrationPlan: () => post('/api/migration/plan', {}),
-    applyMigration: (planId) =>
-      post('/api/migration/apply', { planId, confirm: true, allowLegacyStyleFamily: true }),
-    migrationInspect: () => post('/api/migration/inspect', {}),
-    recoverMigration: (migrationId) =>
-      post('/api/migration/recover', { migrationId, confirm: true }),
     saveComposition: (input) => post('/api/compositions', input),
     blocks: () => request<BlocksPayload>('/api/blocks'),
     compositions: () => request<CompositionsPayload>('/api/compositions'),

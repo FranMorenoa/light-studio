@@ -1,8 +1,7 @@
 /**
- * 内置预设的真实目录：apps/site-runtime/templates/<preset>/（docs/specs/template-contract.md §3.2）。
+ * v1 模板合约测试夹具目录：tests/fixtures/legacy-test-templates/<preset>/（v1 模板已于 ADR-0101 退役）。
  *
- * 这里**读盘**而不是造夹具：预设是随应用发布的真实数据，夹具只能证明「代码能过校验」，
- * 证明不了「发布出去的那两份数据能过校验」。本目录新增第三套预设时，这个文件会自动多一组用例。
+ * 这里读盘加载最小 legacy 夹具，验证 templates 包对 v1 manifest 与样式扫描的契约行为。
  */
 
 import { readdirSync } from 'node:fs';
@@ -36,8 +35,8 @@ async function loadPreset(preset: string) {
   return result.value;
 }
 
-describe('内置预设 / §3.2 至少两套', () => {
-  it('apps/site-runtime/templates/ 下至少有 2 个预设目录', () => {
+describe('v1 模板合约夹具 / §3.2 至少两套', () => {
+  it('tests/fixtures/legacy-test-templates/ 下至少有 2 个预设目录', () => {
     expect(PRESETS.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -22,7 +22,7 @@ import { setupFamily } from '../templates/block-helpers.js';
 export const REPO_ROOT = process.cwd();
 export const MINIMAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'minimal');
 export const TYPICAL_FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
-export const BUILTIN_TEMPLATES = join(REPO_ROOT, 'apps', 'site-runtime', 'templates');
+export const BUILTIN_TEMPLATES = join(REPO_ROOT, 'tests', 'fixtures', 'legacy-test-templates');
 
 /** 固定的时钟：契约里 `builtAt`/`checkedAt` 只作展示，测试不依赖真实时间。 */
 export const FIXED_NOW = new Date('2026-10-18T00:00:00.000Z');

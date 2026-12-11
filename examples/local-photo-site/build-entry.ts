@@ -36,7 +36,7 @@ function fixedDeps(repoRoot: string, projectRoot: string): KernelDeps {
     return out;
   };
   return systemDeps({
-    builtinTemplatesDir: join(repoRoot, 'apps', 'site-runtime', 'templates'),
+    builtinTemplatesDir: join(repoRoot, 'tests', 'fixtures', 'legacy-test-templates'),
     now: () => FIXED_NOW,
     newId: () => {
       counter.value += 1;

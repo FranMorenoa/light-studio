@@ -104,10 +104,6 @@ export const zhTWMessages = {
     starterTemplateLabel: '起步網站搭配',
     starterDefaultBadge: '預設推薦',
     starterOptions: {
-      'photography-portfolio': {
-        name: '攝影作品集',
-        desc: '含首頁、展列、關於與聯絡',
-      },
       'swiss-editorial-portfolio': {
         name: '瑞士編排畫冊',
         desc: '紙白細線分欄 · 刊物目錄與雙拼對照',

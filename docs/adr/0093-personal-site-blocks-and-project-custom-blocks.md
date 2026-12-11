@@ -29,7 +29,7 @@ updated: 2026-11-30
   1. 在 `packages/core-schema` 中扩展 `LinkTarget` 判别联合，新增 `{ type: 'external', url: SafeExternalUrlSchema }`。
   2. 提供单点纯校验函数 `isSafeExternalUrl(raw)`：大小写不敏感解析协议，仅放行 `https://`、`http://`、`mailto:`、`tel:` 四类外部链接，严格拒绝空串、超长串、控制字符/空白注入及 `javascript:`、`vbscript:`、`data:`、`file:`、`blob:` 等任何危险或未允许前缀。
   3. 贯通解析与渲染链：`compose` 跳过站内 `addresses` 查表与实体引用登记（二次复核协议合法）；`templates` 支持 `{{#links.<name>}}...{{/links.<name>}}` 多条链接迭代渲染、安全换行/分段（`{{text.*}}` 与 `{{paragraphs.*}}`）、空容器按 `data-psb-omit-empty` 省略；`site-runtime` 原样输出合法外链并自动为 `http://` / `https://` 链接补齐 `target="_blank"` 与 `rel="noopener noreferrer"`（`mailto:` / `tel:` 不加新窗口属性）；`skill-cli` 导出检查放行合法四类外链，遇到危险前缀时报告 `unsafe-external-url` finding。
-- **D-278 · 三个原创个人站基础板块与作品集默认「关于与联系」页**：
+- **D-278 · 三个原创个人站基础板块与作品集默认「关于与联系」页**（其中 `folio-paper` 三块及 `photography-portfolio` 默认页已于 2026-12-11 superseded by D-302 / [ADR-0101](0101-retire-v1-templates-and-folio-families.md)）：
   1. 在 `apps/site-runtime/style-families/folio-paper` 下新增 `folio-author`（作者介绍）、`folio-pricing`（报价与服务，3 档套餐、空档位不渲染）、`folio-contact`（联系方式，支持说明、可选二维码图与多条外链/邮箱/电话）3 个原创静态随包板块，仅使用系统字体与站内照片，零外网依赖，开放给 `pageKinds: ["home", "about", "custom"]`，并按 §16.4 登记各 `block.json` 与 `family.json` 的 SHA-256 摘要。
   2. `packages/skill-cli/src/site-templates.ts` 中，`photography-portfolio` 初始化时默认生成一张 `kind: 'about'` 的「关于与联系（About & Contact）」页面（挂载上述 3 个板块），为各声明语言分配合法地址 `about-contact`（避开 `RESERVED_ADDRESSES` 中的保留字 `about` / `contact`）并加入顶部导航末尾。
 - **D-279 · 设置页编辑修复、空白站误弹升级修复与外链编辑**：

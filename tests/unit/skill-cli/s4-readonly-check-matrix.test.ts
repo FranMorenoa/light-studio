@@ -7,11 +7,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { Diagnostic, PageV2 } from '../../../packages/core-schema/src/index.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 import {
-  planProjectMigration,
   readPageDocuments,
   writeFrontMatter,
   writeTextAtomic,
 } from '../../../packages/project-io/src/index.js';
+import { upgradeDirToV2 } from '../../support/block-build-fixture.js';
 import { copyMinimalFixture, makeDeps, removeDir } from './helpers.js';
 
 const created: string[] = [];
@@ -25,12 +25,7 @@ const OLD_TIME = new Date('2020-01-01T00:00:00.000Z');
 type Block = PageV2['layout']['blocks'][number];
 
 async function migrateToV2(root: string): Promise<void> {
-  const migration = await planProjectMigration(root);
-  if (!migration.ok || migration.value.status !== 'planned')
-    throw new Error('migration fixture failed');
-  for (const file of migration.value.plan.pages)
-    await writeTextAtomic(join(root, file.relativePath), file.nextText);
-  await writeTextAtomic(join(root, 'project.json'), migration.value.plan.nextProjectText);
+  await upgradeDirToV2(root);
 }
 
 /** 在迁移后的首个页面上追加一个系统块（迁移项目只有 system 块，不需要 style-family 资源）。 */
