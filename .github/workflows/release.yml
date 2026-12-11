@@ -1,0 +1,251 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional tag name (e.g. v0.1.0) to publish a GitHub Release'
+        required: false
+        type: string
+        default: ''
+      draft:
+        description: 'Publish as a draft GitHub Release'
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  package-windows:
+    name: Package Windows Desktop
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install chromium
+
+      - name: Check block digests
+        run: node scripts/refresh-block-digests.mjs --family all --check
+
+      - name: pnpm check
+        run: pnpm check
+
+      - name: Package desktop app
+        run: pnpm --filter @psb/desktop package
+
+      - name: Stage release artifacts and checksums
+        shell: pwsh
+        run: |
+          node -e '
+            const crypto = require("node:crypto");
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const releaseRoot = path.resolve("apps/desktop/release");
+            if (!fs.existsSync(releaseRoot)) {
+              throw new Error(`Missing release directory: ${releaseRoot}`);
+            }
+
+            const candidates = fs
+              .readdirSync(releaseRoot, { withFileTypes: true })
+              .filter((entry) => entry.isDirectory())
+              .map((entry) => path.join(releaseRoot, entry.name, "manifest.json"))
+              .filter((manifestPath) => fs.existsSync(manifestPath))
+              .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+
+            if (candidates.length === 0) {
+              throw new Error(`No manifest.json found under ${releaseRoot}/*/manifest.json`);
+            }
+
+            const manifestPath = candidates[0];
+            const releaseDir = path.dirname(manifestPath);
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            if (!Array.isArray(manifest.artifacts)) {
+              throw new Error(`Invalid manifest.artifacts in ${manifestPath}`);
+            }
+
+            const nsisArtifact = manifest.artifacts.find((item) => item && item.kind === "nsis");
+            const portableArtifact = manifest.artifacts.find((item) => item && item.kind === "portable");
+            if (!nsisArtifact || typeof nsisArtifact.file !== "string" || !nsisArtifact.file.toLowerCase().endsWith(".exe")) {
+              throw new Error("manifest.artifacts is missing a valid nsis .exe entry");
+            }
+            if (!portableArtifact || typeof portableArtifact.file !== "string" || !portableArtifact.file.toLowerCase().endsWith(".exe")) {
+              throw new Error("manifest.artifacts is missing a valid portable .exe entry");
+            }
+
+            const nsisSrc = path.join(releaseDir, nsisArtifact.file);
+            const portableSrc = path.join(releaseDir, portableArtifact.file);
+            if (!fs.existsSync(nsisSrc)) {
+              throw new Error(`NSIS installer not found: ${nsisSrc}`);
+            }
+            if (!fs.existsSync(portableSrc)) {
+              throw new Error(`Portable executable not found: ${portableSrc}`);
+            }
+
+            const stagingDir = path.resolve("release-staging");
+            fs.rmSync(stagingDir, { recursive: true, force: true });
+            fs.mkdirSync(stagingDir, { recursive: true });
+
+            const nsisName = path.basename(nsisSrc);
+            const portableName = path.basename(portableSrc);
+            const filesToStage = [
+              { src: nsisSrc, name: nsisName, kind: "nsis", artifact: nsisArtifact },
+              { src: portableSrc, name: portableName, kind: "portable", artifact: portableArtifact },
+              { src: manifestPath, name: "manifest.json", kind: "manifest", artifact: null },
+            ];
+
+            const shaLines = [];
+            const tableRows = [];
+
+            for (const entry of filesToStage) {
+              const dest = path.join(stagingDir, entry.name);
+              fs.copyFileSync(entry.src, dest);
+              const data = fs.readFileSync(dest);
+              const sha256 = crypto.createHash("sha256").update(data).digest("hex");
+              shaLines.push(`${sha256}  ${entry.name}`);
+
+              const sig = entry.artifact?.signatureStatus ?? "N/A";
+              const label =
+                entry.kind === "nsis"
+                  ? "NSIS Installer / 安装包"
+                  : entry.kind === "portable"
+                    ? "Portable / 便携版"
+                    : "Build Manifest / 构建清单";
+              tableRows.push(`| ${label} | \`${entry.name}\` | ${data.length} | \`${sha256}\` | ${sig} |`);
+            }
+
+            fs.writeFileSync(path.join(stagingDir, "SHA256SUMS.txt"), `${shaLines.join("\n")}\n`, "utf8");
+
+            const notes = [
+              "> [!WARNING]",
+              "> **Unsigned Windows Build / 未签名 Windows 构建说明**",
+              ">",
+              "> These Windows artifacts are currently **unsigned** (no Authenticode code-signing certificate). Windows Defender SmartScreen may display a \"Windows protected your PC\" prompt on first launch. Please verify the SHA-256 checksums below against `SHA256SUMS.txt` before clicking **More info -> Run anyway**.",
+              ">",
+              "> 当前 Windows 安装包与便携版**尚未进行代码签名**（暂无代码签名证书），首次运行时 Windows Defender SmartScreen 可能会弹出安全提示。运行前请先对照下表或 `SHA256SUMS.txt` 核验 SHA-256 校验值，确认一致后再点击“更多信息”→“仍要运行”。",
+              "",
+              "## Artifacts & SHA-256 Checksums / 产物与校验值",
+              "",
+              `- Release ID: \`${manifest.releaseId ?? "unknown"}\``,
+              `- Version: \`${manifest.version ?? "unknown"}\``,
+              `- Commit: \`${manifest.commit?.short ?? "unknown"}\``,
+              `- Built At: \`${manifest.builtAt ?? "unknown"}\``,
+              "",
+              "| Type / 类型 | File / 文件名 | Bytes / 大小 | SHA-256 | Signature / 签名状态 |",
+              "| --- | --- | ---: | --- | --- |",
+              ...tableRows,
+              "",
+            ].join("\n");
+
+            fs.writeFileSync(path.join(stagingDir, "release-notes.md"), notes, "utf8");
+            console.log(`Staged ${filesToStage.length} files, SHA256SUMS.txt, and release-notes.md into ${stagingDir}`);
+          '
+
+      - name: Upload release staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release-staging
+          path: release-staging/
+          if-no-files-found: error
+
+      - name: Publish Draft GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REF: ${{ github.ref }}
+          INPUT_DRAFT: ${{ inputs.draft }}
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const tag = (process.env.INPUT_RELEASE_TAG || "").trim() || (process.env.GITHUB_REF_NAME || "").trim();
+            if (!tag) {
+              throw new Error("Could not determine release tag");
+            }
+
+            const stagingDir = path.resolve("release-staging");
+            const manifest = JSON.parse(fs.readFileSync(path.join(stagingDir, "manifest.json"), "utf8"));
+            const nsisArtifact = manifest.artifacts.find((item) => item && item.kind === "nsis");
+            const portableArtifact = manifest.artifacts.find((item) => item && item.kind === "portable");
+            if (!nsisArtifact || !portableArtifact) {
+              throw new Error("Missing nsis or portable entry in staged manifest.json");
+            }
+
+            const assets = [
+              path.join(stagingDir, path.basename(nsisArtifact.file)),
+              path.join(stagingDir, path.basename(portableArtifact.file)),
+              path.join(stagingDir, "manifest.json"),
+              path.join(stagingDir, "SHA256SUMS.txt"),
+            ];
+            for (const asset of assets) {
+              if (!fs.existsSync(asset)) {
+                throw new Error(`Missing staged release asset: ${asset}`);
+              }
+            }
+
+            const notesFile = path.join(stagingDir, "release-notes.md");
+            const isTagPush = (process.env.GITHUB_REF || "").startsWith("refs/tags/v");
+            const isDraft = isTagPush || process.env.INPUT_DRAFT !== "false";
+
+            const runGh = (args, allowFail = false) => {
+              const res = spawnSync("gh", args, { stdio: allowFail ? "ignore" : "inherit" });
+              if (res.error) throw res.error;
+              if (!allowFail && res.status !== 0) {
+                throw new Error(`gh ${args.join(" ")} exited with status ${res.status}`);
+              }
+              return res.status === 0;
+            };
+
+            const exists = runGh(["release", "view", tag], true);
+            if (exists) {
+              runGh(["release", "upload", tag, ...assets, "--clobber"]);
+              const editArgs = ["release", "edit", tag, "--notes-file", notesFile];
+              if (isDraft) {
+                editArgs.push("--draft");
+              }
+              runGh(editArgs);
+            } else {
+              const createArgs = [
+                "release",
+                "create",
+                tag,
+                ...assets,
+                "--generate-notes",
+                "--notes-file",
+                notesFile,
+              ];
+              if (isDraft) {
+                createArgs.push("--draft");
+              }
+              runGh(createArgs);
+            }
+          '

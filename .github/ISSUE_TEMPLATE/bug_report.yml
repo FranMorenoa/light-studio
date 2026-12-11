@@ -1,0 +1,91 @@
+name: Bug Report / 缺陷反馈
+description: Report a reproducible bug / 报告可复现的异常行为
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before submitting, please search existing issues to avoid duplicates.
+        感谢反馈！提交前请先搜索已有 Issue，确认不是重复问题。
+
+        - **Security vulnerability / 安全漏洞**: Please do **not** open a public issue. Report privately via GitHub **Security Advisories** (see `SECURITY.md`).
+        - **0.x notice / 版本提示**: Diagnostic codes and build outputs evolve across `0.x` releases—accurate version info is essential to reproduce.
+
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Target Surface / 运行端别
+      description: Which entry point or surface did you encounter the bug on? / 问题出现在哪一端？
+      options:
+        - Windows Desktop (Electron)
+        - Self-hosted Web Studio
+        - CLI (psb)
+        - Exported Static Site
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: App Version & OS / 应用版本与系统环境
+      description: App version (installer name or About page), OS version, and Node.js version if applicable (`node -v`).
+      placeholder: '0.1.0 / Windows 11 24H2 / Node 24.11.1'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: style_family
+    attributes:
+      label: Affected Style Family / 涉及风格族
+      description: Optional. Select if the issue relates to rendering, theme, or blocks. / 可选，若与页面渲染、样式或板块相关请选择。
+      options:
+        - N/A / General
+        - swiss-editorial
+        - soft-minimal
+        - Project Custom Block (blocks/)
+    validations:
+      required: false
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: Minimal step-by-step instructions to trigger the issue. / 请按顺序列出触发问题的最小操作步骤。
+      placeholder: |
+        1. Open project / 运行命令 ...
+        2. Click / 编辑 ...
+        3. Observe error / 出现异常 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_expected
+    attributes:
+      label: Actual vs. Expected Behavior / 实际表现与期望结果
+      description: Clearly describe what happened and what you expected instead. / 说明实际发生了什么，以及你期望的正常表现。
+      placeholder: |
+        **Actual / 实际表现**:
+        **Expected / 期望结果**:
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, Diagnostic Codes, or Screenshots / 日志、诊断码或截图
+      description: |
+        Paste error messages, diagnostic `code` / `params`, CLI output, or drag screenshots here.
+        **Privacy reminder / 隐私提醒**: Please redact personal directory paths (e.g. `C:\Users\<name>\...`) and avoid uploading private photos containing personal EXIF location data or portraits.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Pre-flight Check / 提交前确认
+      options:
+        - label: I searched existing issues and confirmed this is not a duplicate. / 我已搜索已有 Issue，确认并非重复反馈。
+          required: true
+        - label: If testing on a real project directory, I have backed up the entire project folder beforehand. / 若涉及真实站点项目目录，我已提前完整备份。
+          required: false

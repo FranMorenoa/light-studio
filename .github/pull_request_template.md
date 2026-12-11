@@ -1,40 +1,49 @@
 <!--
-PR 标题会被 squash 成提交标题，格式：`<类型>: <中文摘要>`（例：`fix: 修复工作台刷新后丢草稿`），类型全表见 `docs/contributing/commits.md` §2。
-合并方式固定 squash，合并后删除分支。发版、tag 与回滚规则见 `docs/dev/release.md`。
-在 Why 段末尾写一行「改动范围：<路径列表>」，检查单第一条按它核对。
+PR 标题将作为 squash 合并后的提交标题，格式：`<type>[(scope)]: <summary>`
+示例：`fix: 修复工作台刷新后丢草稿` 或 `feat(studio): support batch upload`
+合并方式固定为 Squash and merge，合并后自动删除分支。
+请勿使用相对路径 Markdown 链接（在 `.github/` 下会失效），请用反引号书写仓库路径。
 -->
 
-## Before
+## Summary
 
-<!-- 改之前是什么样：用户看到的现象、旧行为、旧结论。行为无变化就写「行为无变化」，不要留空。 -->
+<!-- 一句话概括本 PR 解决的问题或新增的能力。 / Concise overview of what this PR changes. -->
 
-## After
+Closes #
 
-<!-- 改之后是什么样，与 Before 逐条对应。不复述代码 diff，也不写「详见代码」。 -->
+## Before & After
 
-## Why
+<!-- 改之前是什么样 vs 改之后是什么样（无行为变化可写"行为无变化 / No behavior change"）。 -->
 
-<!-- 为什么必须这样改：根因、取舍、被否决的替代方案。只写结论不写理由的 PR 会在 review 里被打回。 -->
+- **Before**:
+- **After**:
 
-改动范围：`<在这里列出本 PR 触碰的路径>`
+## Why & Scope
 
-## Release note
+<!-- 说明根因、取舍与被否决的替代方案，并列出本 PR 实际触碰的文件或目录范围。 -->
 
-<!-- 面向用户的一句话：他现在能多做什么、不用再怕什么。内部重构细节不要写在这里。不需要发版就写 NONE。 -->
+改动范围 / Scope: `<paths>`
+
+## Validation & Screenshots
+
+<!-- 附上实际运行过的检查命令及结果摘要；涉及界面或板块样式改动请同时附桌面端与移动端截图。 -->
+
+- Command(s):
+- Screenshots (desktop + mobile for UI/block changes):
+
+## Release Note
+
+<!-- 面向用户的一句话说明；无需发版说明则保持 NONE。 -->
 
 ```release-note
 NONE
 ```
 
-## 检查单
+## Checklist
 
-- [ ] 只动了本 PR 声明范围内的文件，没有顺手改无关文件
-- [ ] `pnpm check` 已通过（类型 + lint + 格式 + 文档门禁 + 单测）
-- [ ] 改了行为：有对应测试，或附了定向验证证据（命令、输出、截图）
-- [ ] 改了 `packages/*`：附了一条 changeset（`.changeset/*.md`）
-- [ ] 改了 `docs/specs/*` 冻结文件：附了 ADR 链接，并写明新增或取代的 D 编号
-- [ ] 文档已同步：`AGENTS.md` 路由表里指向的文件确实存在
-- [ ] 界面与提示文案已检查，渲染无乱码
-- [ ] 首次贡献者：我已阅读并同意 CLA，见 `GOVERNANCE.md` §3（合并时由 Owner 记入台账）
-
-关联 issue：`Closes #`
+- [ ] Changes stay strictly within the declared scope (no unrelated formatting or edits) / 改动严格限于声明范围，无无关顺手修改
+- [ ] `pnpm check` passed locally / 本地已通过 `pnpm check`
+- [ ] Official block/variant changes: ran `node scripts/refresh-block-digests.mjs --family all --check` (and updated thumbnails if visuals changed) / 若改动官方板块或变体，已通过摘要校验并在视觉变化时更新缩略图
+- [ ] `packages/*` behavior/API changes: added a changeset (`pnpm changeset`) / 若改动 `packages/*` 行为或接口，已附 changeset
+- [ ] `docs/specs/*` frozen spec changes: linked accepted ADR & `D-NNN` ID / 若改动冻结契约，已附 ADR 链接与 `D-NNN` 编号
+- [ ] First-time contributor: I confirm my contribution is licensed under `AGPL-3.0` and I have read and agree to the lightweight CLA in `GOVERNANCE.md` §3 / 首次贡献者：我确认本次贡献采用 `AGPL-3.0` 授权，并已阅读且同意 `GOVERNANCE.md` §3 中的轻量 CLA

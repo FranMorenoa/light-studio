@@ -1,9 +1,10 @@
 # 建仓后把两处 OWNER/REPO 替换成实际仓库地址，否则 contact_links 会 404。
+# Replace OWNER/REPO below with the actual GitHub repository slug after publishing.
 blank_issues_enabled: false
 contact_links:
-  - name: 安全漏洞（请勿公开）
+  - name: Security Vulnerability (Private) / 安全漏洞（私密上报）
     url: https://github.com/OWNER/REPO/security/advisories/new
-    about: 漏洞按 SECURITY.md §2 的私密渠道提交，不要开公开 issue。
-  - name: 讨论区
+    about: Please report security issues privately per SECURITY.md — do not open a public issue. / 请按 SECURITY.md 私密上报，勿开公开 Issue。
+  - name: Q&A & Discussions / 使用提问与讨论区
     url: https://github.com/OWNER/REPO/discussions
-    about: 用法提问、方案讨论、经验分享走讨论区；可复现的缺陷才开 issue。
+    about: Questions, usage tips, and open-ended ideas belong in Discussions. / 用法咨询、方案探讨与经验分享请走讨论区。

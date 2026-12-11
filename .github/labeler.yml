@@ -1,0 +1,62 @@
+desktop:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/desktop/**
+          - playwright.desktop.config.ts
+
+studio:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/studio/**
+
+templates:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/templates/**
+          - apps/site-runtime/templates/**
+
+blocks:
+  - changed-files:
+      - any-glob-to-any-file:
+          - apps/site-runtime/style-families/**
+          - apps/site-runtime/runtime-vendors/**
+
+cli:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/skill-cli/**
+          - .agents/skills/**
+
+core:
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/core-schema/**
+          - packages/compose/**
+          - packages/checks/**
+          - packages/validation/**
+          - packages/project-io/**
+          - packages/media/**
+          - packages/git-service/**
+          - packages/site-runtime/**
+          - packages/i18n/**
+          - packages/ui-kit/**
+          - packages/ui-tokens/**
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/**
+          - '*.md'
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - scripts/**
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - tests/**
+          - playwright*.config.ts
+          - vitest.config.ts

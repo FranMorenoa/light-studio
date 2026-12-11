@@ -1,0 +1,70 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - chore
+    commit-message:
+      prefix: chore
+    ignore:
+      - dependency-name: typescript
+        versions:
+          - '>=6.1.0'
+    groups:
+      lint-and-format:
+        patterns:
+          - eslint
+          - '@eslint/*'
+          - eslint-*
+          - typescript-eslint
+          - prettier
+          - husky
+          - lint-staged
+          - dependency-cruiser
+      testing:
+        patterns:
+          - vitest
+          - '@playwright/*'
+      react-and-ui:
+        patterns:
+          - react
+          - react-dom
+          - '@types/react'
+          - '@types/react-dom'
+          - '@base-ui/*'
+      electron-desktop:
+        patterns:
+          - electron
+          - electron-builder
+      build-tools:
+        patterns:
+          - vite
+          - '@vitejs/*'
+          - esbuild
+          - '@changesets/*'
+          - '@types/node'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '09:00'
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - ci
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - '*'

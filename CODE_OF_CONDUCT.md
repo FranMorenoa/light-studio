@@ -1,71 +1,116 @@
-# 行为准则（CODE_OF_CONDUCT）
+[English](#english) | [简体中文导读](#简体中文导读)
 
-本文件以 Contributor Covenant 2.1 的实质内容为基础，按本项目的实际形状重写：单人主导、中文语境、评审与回应都不承诺时限。参考原文：Contributor Covenant 2.1（CC BY 4.0）。
+---
 
-## 1. 我们的承诺
+<a id="english"></a>
 
-我们希望任何人参与本项目时，都不会因为身份而遭遇骚扰：不论年龄、体型、可见或不可见的残障、族裔、性别认同与表达、经验水平、教育背景、国籍、个人外貌、种族、宗教、性取向、或使用的工具与编辑器。
+# Contributor Covenant Code of Conduct
 
-承诺是具体的：**在 issue、PR、评审、讨论区里，人可以被反驳，作品可以被否定，身份不可以被攻击。**
+## Our Pledge
 
-## 2. 期望的行为
+We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, sexual identity and orientation, native language, or choice of editors and AI-assisted development tools.
 
-- 对事不对人：批评代码、结论、措辞，不评价作者的人格、能力或动机。
-- 给可复现的信息：说「这版在 Windows 11 上这样复现」，而不是「你这东西根本不能用」。
-- 接受评审：维护者可以为范围、风格、维护成本拒绝 PR；被拒的人可以要求理由，但不因此认定对方有恶意。
-- 尊重维护者的时间：不私信催更、不在多个渠道重复同一诉求；本项目明确不承诺响应时限（见 `GOVERNANCE.md` 第 10 节）。
-- 承认自己不知道：不确定就说不确定，不用猜测填补事实，也不把「我记得」当作依据。
-- 中文优先，允许错别字与非母语表达；不以语言水平取笑他人。
+We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
 
-## 3. 不可接受的行为
+## Our Standards
 
-- 人身攻击、羞辱、贬低、嘲讽，包括针对经验水平与身份的开玩笑。
-- 骚扰、跟踪、持续打扰、未经同意反复私信。
-- 歧视性言论，或把与问题无关的身份话题带进技术讨论。
-- 性化语言与性化图像，以及在任何项目空间里进行不受欢迎的性关注。
-- 公开他人的私人信息（真实姓名、住址、工作单位、联系方式、聊天截图）——除非本人明确同意。
-- 在公开渠道披露未修复漏洞的细节（这类内容一律走私密渠道，见 `SECURITY.md`）。
-- 恶意刷 issue 与 PR、故意提交无法合并的补丁、或把评审线程拖成消耗战。
-- 以项目名义对外发言、承诺、站台，而未经 Owner 同意。
-- 报复：因为别人举报或作证而针对他。
+Examples of behavior that contributes to a positive environment for our community include:
 
-## 4. 适用范围
+- Demonstrating empathy and kindness toward other people
+- Being respectful of differing opinions, viewpoints, and experiences
+- Giving and gracefully accepting constructive feedback
+- Focusing on reproducible facts, specs, and code rather than personal traits or tooling choices
+- Welcoming contributors across languages (both English and Simplified Chinese are welcome; typos and non-native phrasing are completely fine)
+- Respecting maintainer time and avoiding repetitive pings across multiple channels
 
-适用范围包括：本仓库的 issue、PR、评审意见、讨论区、提交信息与代码注释；项目的聊天群或任何以项目名义建立的沟通空间；以及在其他场合代表项目发言时。
+Examples of unacceptable behavior include:
 
-不适用范围：与本项目无关的个人言论与私人空间。但若当事人的行为已经影响到本项目的协作安全（例如公开威胁贡献者），Owner 可以按第 5 节处理。
+- The use of sexualized language or imagery, and sexual attention or advances of any kind
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information, such as a physical or email address, without their explicit permission
+- Disclosing unpatched security vulnerabilities in public issues, PRs, or discussions (report privately per [SECURITY.md](SECURITY.md))
+- Other conduct which could reasonably be considered inappropriate in a professional setting
 
-## 5. 执行责任
+## Enforcement Responsibilities
 
-- 执行人是 **Owner（站长）**。本项目目前没有 Maintainer，因此没有第二级复核——这也是本文件对证据要求更严格的原因。
-- 涉及 Owner 本人的举报：Owner 必须回避裁决，另请一名非当事贡献者裁定；找不到第三方时，公开说明这一限制，并把处理过程写进 `docs/records/`。
-- 执行人必须回避与自己有利益关系的案件（雇主、客户、合作方、私人关系）。
+Community leaders are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any behavior that they deem inappropriate, threatening, offensive, or harmful.
 
-## 6. 处理方式与后果分级
+Community leaders have the right and responsibility to remove, edit, or reject comments, commits, code, wiki edits, issues, and other contributions that are not aligned to this Code of Conduct, and will communicate reasons for moderation decisions when appropriate.
 
-| 级别 | 典型情形 | 动作 | 是否留档 |
-| --- | --- | --- | --- |
-| 提醒 | 一次性的语气问题、跑题、无意冒犯 | 私下或公开指出，说明期望行为，不要求对方认错表演 | 否 |
-| 警告 | 重复出现、或明确指向个人的贬损 | 书面警告，指明具体言论与不再发生的边界；可要求删除原内容 | 是，记入 `docs/records/` |
-| 临时封禁 | 警告后再犯、或一次性严重行为（公开隐私、持续骚扰） | 临时禁止参与（GitHub block、关闭其 PR、限制评论），期限由情节定，期满可申诉 | 是 |
-| 永久封禁 | 报复举报人、屡教不改、严重且不可挽回的伤害 | 永久禁止参与项目空间；对已贡献内容保留许可证效力，不因此抹除历史 | 是 |
+## Scope
 
-- 判定以「具体行为 + 影响」为准，不以动机自述为准；对方声称「只是开玩笑」不构成豁免。
-- 处理前会尽量听取双方陈述；证据不足时降一级处理，并说明原因。
-- 恶意举报同样按本表处理；举报本身不带来豁免权。
+This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing the community in public spaces. Examples of representing our community include using an official project email address, posting via an official social media account, or acting as an appointed representative at an online or offline event.
 
-## 7. 举报
+## Enforcement
 
-- 渠道：`security@<待填>`（与 `SECURITY.md` 同一邮箱；**正式邮箱在建仓时填入**）。
-- 也可以在 GitHub 上用私密渠道联系 Owner（Security 页或发起私密 discussion），但不要用公开 issue 指控具体个人。
-- 举报请写：发生了什么、在哪（链接或时间）、涉及谁、你希望的结果（停止 / 道歉 / 隔离）。可以不写全部细节，但请不要伪造。
-- 保密：举报人身份只在必要范围内告知当事双方；处理期间不公开讨论案件。
-- 时限：本项目不承诺处理时限（见 `GOVERNANCE.md` 第 10 节），但会在有结论时告知举报人；长期无结论时，举报人可以再催一次。
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported privately to the repository Owner via GitHub Security Advisories (`Security -> Report a vulnerability`, marked as Code of Conduct / private escalation) or by contacting the repository Owner listed in [GOVERNANCE.md](GOVERNANCE.md) and [.github/CODEOWNERS](.github/CODEOWNERS). Please do not use public issues to accuse specific individuals.
 
-## 8. 与平台机制的关系
+All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
-GitHub 自带的 Block、Report 由平台执行，效果覆盖仓库之外；本文件的处理只在项目空间内生效。两者是并行的：你可以同时使用平台机制，这不影响项目按本文件另行处理。
+## Enforcement Guidelines
 
-## 9. 修订
+Community leaders will follow these Community Impact Guidelines in determining the consequences for any action they deem in violation of this Code of Conduct:
 
-本文件属治理文件，按 `GOVERNANCE.md` 第 8 节修改：PR + Owner 同意 + 在 `docs/records/` 留 `YYYY-MM-DD-治理变更.md`。
+### 1. Correction
+
+**Community Impact**: Use of inappropriate language or other behavior deemed unprofessional or unwelcome in the community.
+
+**Consequence**: A private, written warning from community leaders, providing clarity around the nature of the violation and an explanation of why the behavior was inappropriate. A public apology may be requested.
+
+### 2. Warning
+
+**Community Impact**: A violation through a single incident or series of actions.
+
+**Consequence**: A warning with consequences for continued behavior. No interaction with the people involved, including unsolicited interaction with those enforcing the Code of Conduct, for a specified period of time. This includes avoiding interactions in community spaces as well as external channels like social media. Violating these terms may lead to a temporary or permanent ban.
+
+### 3. Temporary Ban
+
+**Community Impact**: A serious violation of community standards, including sustained inappropriate behavior.
+
+**Consequence**: A temporary ban from any sort of interaction or public communication with the community for a specified period of time. No public or private interaction with the people involved, including unsolicited interaction with those enforcing the Code of Conduct, is allowed during this period. Violating these terms may lead to a permanent ban.
+
+### 4. Permanent Ban
+
+**Community Impact**: Demonstrating a pattern of violation of community standards, including sustained inappropriate behavior, harassment of an individual, or aggression toward or disparagement of classes of individuals.
+
+**Consequence**: A permanent ban from any sort of public interaction within the community.
+
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at [https://www.contributor-covenant.org/version/2/1/code_of_conduct.html](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html).
+
+Community Impact Guidelines were inspired by [Mozilla's code of conduct enforcement hierarchy](https://github.com/mozilla/inclusion/blob/master/code_of_conduct_enforcement.md).
+
+---
+
+<a id="简体中文导读"></a>
+
+# 行为准则（简体中文导读）
+
+本行为准则基于 **Contributor Covenant 2.1（CC BY 4.0）**，旨在为所有参与本项目的贡献者提供友善、务实、免受骚扰的协作空间。英文完整正文见上方。
+
+## 1. 我们的立场
+
+- **欢迎多元参与**：无论母语（中文、英文均欢迎，允许错别字与非母语表达）、经验深浅、背景差异，还是使用的编辑器与 AI 辅助工具，任何贡献者都不应因身份或工具选择而遭受贬损或排斥。
+- **对事不对人**：在 Issue、PR 与代码评审中，可以针对代码、契约与事实展开直接讨论，但禁止攻击他人人格、能力或动机。
+
+## 2. 期望的行为与不可接受的行为
+
+- **倡导**：友善沟通、尊重不同意见、给出可复现的事实与环境信息、礼貌接受建设性评审、尊重维护者时间。
+- **禁止**：人身攻击、羞辱嘲讽、歧视性或性化言行、骚扰、未经同意公开他人隐私、在公开渠道披露未修复安全漏洞（请走 [SECURITY.md](SECURITY.md) 私密上报），以及恶意刷屏或纠缠消耗。
+
+## 3. 执行与分级处理
+
+执行人为仓库 Owner（见 [GOVERNANCE.md](GOVERNANCE.md) §4 及 [.github/CODEOWNERS](.github/CODEOWNERS)）；如涉 Owner 本人，应声明回避并由第三方或公开记录（`docs/records/`）处理。违规行为按影响程度分级处置：
+
+| 级别 | 典型情形 | 处理方式 |
+| --- | --- | --- |
+| 1. 提醒（Correction） | 一次性措辞不当或无意冒犯 | 私下书面提醒并说明期望行为 |
+| 2. 警告（Warning） | 单次明显违规或反复不当言行 | 正式书面警告，并限定期间避免与当事方接触 |
+| 3. 临时封禁（Temporary Ban） | 严重违规或持续骚扰 | 暂时禁止在仓库及社区空间互动（限期可申诉） |
+| 4. 永久封禁（Permanent Ban） | 屡教不改、恶意报复举报人或严重伤害他人 | 永久禁止参与项目公开空间 |
+
+## 4. 私密举报渠道
+
+请勿在公开 Issue 中点名指控个人。如需私密举报不当行为，请通过仓库 **Security -> Report a vulnerability** 提交私密报告（注明为行为准则事项），或按 [GOVERNANCE.md](GOVERNANCE.md) 与 [.github/CODEOWNERS](.github/CODEOWNERS) 私下联系仓库 Owner。所有举报人身份均在最小必要范围内保密处理。

@@ -6,8 +6,19 @@ name: ci
 
 on:
   push:
-    branches: [main, 'feat/**', 'fix/**', 'docs/**', 'refactor/**', 'test/**', 'chore/**']
+    branches:
+      - main
+      - 'feat/**'
+      - 'fix/**'
+      - 'docs/**'
+      - 'refactor/**'
+      - 'test/**'
+      - 'chore/**'
+      - 'ci/**'
+      - 'build/**'
+      - 'perf/**'
   pull_request:
+    types: [opened, edited, synchronize, reopened]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -17,8 +28,43 @@ permissions:
   contents: read
 
 jobs:
+  pr-title:
+    name: PR 标题检查
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 校验 PR 标题格式
+        shell: bash
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+            const title = (process.env.PR_TITLE ?? "").trim();
+            const pattern = /^(feat|fix|docs|refactor|test|chore|ci|build|perf|revert)(\([a-z0-9._/-]+\))?!?: \S/;
+            const hasTrailingPeriod = /[。.]$/.test(title);
+            if (!pattern.test(title) || hasTrailingPeriod) {
+              console.error(`Invalid PR title / PR 标题格式不符合规范: "${title}"`);
+              console.error("");
+              console.error("Expected format / 期望格式:");
+              console.error("  <type>(<optional-scope>): <subject>");
+              console.error("  Allowed types / 允许的类型: feat, fix, docs, refactor, test, chore, ci, build, perf, revert");
+              console.error("  Optional scope / 可选范围: lowercase [a-z0-9._/-]+, optional ! for breaking changes");
+              console.error("  Do not end with a period (`.` or `。`) / 末尾不能有句号（`.` 或 `。`）");
+              console.error("");
+              console.error("Examples / 示例:");
+              console.error("  feat(studio): add batch image export");
+              console.error("  fix(desktop): handle spaces in project path");
+              console.error("  docs: update release checklist");
+              process.exit(1);
+            }
+            console.log(`Valid PR title: "${title}"`);
+          '
+
   scope:
     name: 变更分类
+    if: github.event_name != 'pull_request' || github.event.action != 'edited'
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.filter.outputs.code }}
@@ -103,6 +149,17 @@ jobs:
 
       - name: pnpm install --frozen-lockfile
         run: pnpm install --frozen-lockfile
+
+      - name: 安装 Chromium (Linux)
+        if: runner.os == 'Linux'
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: 安装 Chromium (Windows)
+        if: runner.os == 'Windows'
+        run: pnpm exec playwright install chromium
+
+      - name: 检查板块校验码
+        run: node scripts/refresh-block-digests.mjs --family all --check
 
       - name: pnpm check
         run: pnpm check

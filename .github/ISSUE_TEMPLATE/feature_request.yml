@@ -1,0 +1,52 @@
+name: Feature Request / 功能建议
+description: Propose an improvement or describe a workflow gap / 提出功能建议或描述使用痛点
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues and `docs/ROADMAP.md` before submitting.
+        提交前请先搜索已有 Issue 与 `docs/ROADMAP.md`，避免重复提议。
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Module / Area / 归属模块
+      description: Which part of the project does this request belong to? / 该建议主要涉及哪个模块？
+      options:
+        - Desktop App (Electron)
+        - Web Studio UI
+        - Official Blocks & Style Families
+        - CLI & Agent Skills
+        - Static Export & Self-hosting
+        - Docs & Contributor Experience
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case & Problem / 使用场景与痛点
+      description: Describe the real scenario, friction, and frequency rather than just "add X button". / 请说明实际遇到的场景、卡点与出现频率，而不仅是"请加一个 XX 功能"。
+      placeholder: |
+        When organizing 80 photo series... / 例如：在整理 80 组组照时……
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 方案建议或参考版式
+      description: Optional. Ideas, expected UX, or reference layouts you have in mind. / 可选。你设想的交互方式、参考站点或版式。
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Current Workaround & Additional Context / 现有绕法或补充信息
+      description: Optional. How do you work around this today, and who else does it affect? / 可选。目前如何绕过该问题，或补充截图与背景信息。
+    validations:
+      required: false
