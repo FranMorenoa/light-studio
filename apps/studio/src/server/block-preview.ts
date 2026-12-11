@@ -36,6 +36,7 @@ import {
   type BlockRenderBundle,
 } from '@psb/skill-cli';
 
+import { resolveManifestVariantId } from './block-thumb.js';
 import type { BinaryResponse } from './http.js';
 import {
   PREVIEW_LOCALES,
@@ -227,12 +228,21 @@ async function loadTargetBlock(options: {
     }
     const officialBlockIds = await collectOfficialBlockIds(options.productionStyleFamilyRoots);
     const reader = createProjectBlocksReader(options.projectRoot);
+    const resolvedVariant = await resolveManifestVariantId(
+      () => reader.readFile(`${options.blockId}/${options.version}/block.json`),
+      options.variantId,
+    );
+    if (!resolvedVariant.ok) {
+      return null;
+    }
     const loaded = await loadProjectBlock(
       reader,
       {
         blockId: options.blockId,
         version: options.version,
-        ...(options.variantId === undefined ? {} : { variantId: options.variantId }),
+        ...(resolvedVariant.variantId === undefined
+          ? {}
+          : { variantId: resolvedVariant.variantId }),
       },
       { officialBlockIds },
     );
@@ -275,31 +285,18 @@ async function loadTargetBlock(options: {
       return null;
     }
 
-    let resolvedVariantId = options.variantId;
-    if (resolvedVariantId === undefined) {
-      // 多变体未指定时回落到清单声明的首变体（studio-http.md §3）
-      const rawManifestBytes = await source.readFile(
-        `blocks/${options.blockId}/${options.version}/block.json`,
-      );
-      if (rawManifestBytes !== null) {
-        try {
-          const parsed = JSON.parse(new TextDecoder().decode(rawManifestBytes)) as {
-            variants?: Array<{ id?: unknown }>;
-          };
-          const firstId = parsed.variants?.[0]?.id;
-          if (typeof firstId === 'string') {
-            resolvedVariantId = firstId;
-          }
-        } catch {
-          return null;
-        }
-      }
+    const resolvedVariant = await resolveManifestVariantId(
+      () => source.readFile(`blocks/${options.blockId}/${options.version}/block.json`),
+      options.variantId,
+    );
+    if (!resolvedVariant.ok) {
+      return null;
     }
 
     const loaded = await loadBlock(source, {
       blockId: options.blockId,
       version: options.version,
-      ...(resolvedVariantId === undefined ? {} : { variantId: resolvedVariantId }),
+      ...(resolvedVariant.variantId === undefined ? {} : { variantId: resolvedVariant.variantId }),
     });
     if (!loaded.ok) {
       return null;

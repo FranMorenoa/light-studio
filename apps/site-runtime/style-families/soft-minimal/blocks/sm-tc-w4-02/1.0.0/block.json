@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 棉纸斜切卡纸装裱",
-    "en-US": "12 · Cotton-Paper Matte Bevel"
+    "zh-TW": "12 · 棉紙斜切卡紙裝裱",
+    "en": "12 · Cotton-Paper Matte Bevel",
+    "en-US": "12 · Cotton-Paper Matte Bevel",
+    "ja": "12 · コットンマット斜め面取り額装"
   },
   "description": {
     "zh-CN": "博物馆级无酸纯棉斜切卡纸装裱台，内窗极细斜角边框勾勒画幅边缘，适合组照装裱预览。",
-    "en-US": "Archival museum cotton-rag bevel mat framing series prints with crisp 45-degree matte bevel hairlines."
+    "zh-TW": "博物館級無酸純棉斜切卡紙裝裱台，內窗極細斜角邊框勾勒畫幅邊緣，適合組照裝裱預覽。",
+    "en": "Archival museum cotton-rag bevel mat framing series prints with crisp 45-degree matte bevel hairlines.",
+    "en-US": "Archival museum cotton-rag bevel mat framing series prints with crisp 45-degree matte bevel hairlines.",
+    "ja": "無酸コットンマットの 45 度斜め面取り額縁を極細線で描き、組写真の額装展示プレビューに適した構成です。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0d0aab1d16a09aced6c3c6f75f4e1fcfc575f4c5dcf7a92c584b5d76f2597ef7",
       "style.css": "3912e81959b506a2de307cad8a5ed8f8e632cba8d4e7c6ce6037ed2addb8586c",
-      "script.mjs": "dacbb80abe97642656791e973f3c5ed827c70334f2a330539590d55a35f01689"
+      "script.mjs": "422a6bd256436e4c5113418fdfd20347421b9a818f37c4efc3afaf10989c02f2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dacbb80abe97642656791e973f3c5ed827c70334f2a330539590d55a35f01689",
-          "bytes": 8563
+          "sha256": "422a6bd256436e4c5113418fdfd20347421b9a818f37c4efc3afaf10989c02f2",
+          "bytes": 9165
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "卡纸留边宽窄",
-              "en-US": "Mat width"
+              "zh-TW": "卡紙留邊寬窄",
+              "en": "Mat width",
+              "en-US": "Mat width",
+              "ja": "マット余白幅"
             },
             "description": {
               "zh-CN": "切换宽边美术馆装裱或利落窄边卡纸",
-              "en-US": "Mat width"
+              "zh-TW": "切換寬邊美術館裝裱或俐落窄邊卡紙",
+              "en": "Mat width",
+              "en-US": "Mat width",
+              "ja": "美術館風の広めマットまたは端正な細めマットを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "cotton",
             "title": {
               "zh-CN": "卡纸纸基色调",
-              "en-US": "Mat tone"
+              "zh-TW": "卡紙紙基色調",
+              "en": "Mat tone",
+              "en-US": "Mat tone",
+              "ja": "マット紙のトーン"
             },
             "description": {
               "zh-CN": "切换暖棉纸白或沉稳深灰卡纸装裱",
-              "en-US": "Mat tone"
+              "zh-TW": "切換暖棉紙白或沉穩深灰卡紙裝裱",
+              "en": "Mat tone",
+              "en-US": "Mat tone",
+              "ja": "温かなコットン白または落ち着いたダークグレーのマット紙を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示编号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示編號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f8211790d6558089ebfd69ace81edb8f77c10b0ef9d8f056fa33049446bdae3e"
+  "digest": "545b0d2adab1de663aca272c82cfc2993c3ed64ed09fde72ab6082adc1d874c6"
 }

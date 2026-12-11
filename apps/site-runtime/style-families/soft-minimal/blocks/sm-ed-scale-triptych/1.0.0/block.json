@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 比例悬殊三联编排",
-    "en-US": "01 · Scale-Contrast Triptych Editorial"
+    "zh-TW": "01 · 比例懸殊三聯編排",
+    "en": "01 · Scale-Contrast Triptych Editorial",
+    "en-US": "01 · Scale-Contrast Triptych Editorial",
+    "ja": "01 · スケール対比トリプティク組版"
   },
   "description": {
     "zh-CN": "一大带两小非对称画幅组合，左侧或底部留白可配编辑短评，呈现出版物节奏。",
-    "en-US": "Asymmetric scale-contrast triptych paired with an optional editorial essay note."
+    "zh-TW": "一大帶兩小非對稱畫幅組合，左側或底部留白可配編輯短評，呈現出版物節奏。",
+    "en": "Asymmetric scale-contrast triptych paired with an optional editorial essay note.",
+    "en-US": "Asymmetric scale-contrast triptych paired with an optional editorial essay note.",
+    "ja": "大判 1 点と小判 2 点の非対称トリプティクに編集評を添え、出版物らしい緩急のあるリズムを生みます。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "cc652b303449e1d125d9203ee0ab80cde5f2bcbbac86a8b5477ac8074135a491",
       "style.css": "6b514c85d25a6096974b169ddf185e62ee19c780c768435f0b22fab0b38150c7",
-      "script.mjs": "0784085446f368eea1cf2a866e4249cf629ee1d27b3cc308cf8eff68088b00ab"
+      "script.mjs": "f03a234e1b406f29c5f32e958a55a1db9c65159eb1a224addb4e6bb3f5b258e6"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0784085446f368eea1cf2a866e4249cf629ee1d27b3cc308cf8eff68088b00ab",
-          "bytes": 6224
+          "sha256": "f03a234e1b406f29c5f32e958a55a1db9c65159eb1a224addb4e6bb3f5b258e6",
+          "bytes": 7083
         }
       },
       "paramsSchema": {
@@ -89,7 +98,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -98,11 +110,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -111,11 +129,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +148,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -160,5 +190,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d95afb61396c6bfa09c22af2f0b9676dbb90894d80c548334f3951fb670b2afb"
+  "digest": "9a87bf18dce9fbbbdebe6950866ad2e064a0652d968c1561fb3073c485109a9a"
 }

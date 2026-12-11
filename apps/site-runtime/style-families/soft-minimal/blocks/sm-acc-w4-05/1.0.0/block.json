@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "21 · 对向双轨风琴画廊",
-    "en-US": "21 · Twin Opposing-Motion Gallery Blades"
+    "zh-TW": "21 · 對向雙軌風琴畫廊",
+    "en": "21 · Twin Opposing-Motion Gallery Blades",
+    "en-US": "21 · Twin Opposing-Motion Gallery Blades",
+    "ja": "21 · 逆位相ツインブレードギャラリー"
   },
   "description": {
     "zh-CN": "奇偶画幅沿相反垂向轻移舒张，展翼式拉宽对比画面而不失展廊静谧尺度。",
-    "en-US": "Twin opposing-motion blades gliding slightly up and down on alternating indices while widening on hover."
+    "zh-TW": "奇偶畫幅沿相反垂向輕移舒張，展翼式拉寬對比畫面而不失展廊靜謐尺度。",
+    "en": "Twin opposing-motion blades gliding slightly up and down on alternating indices while widening on hover.",
+    "en-US": "Twin opposing-motion blades gliding slightly up and down on alternating indices while widening on hover.",
+    "ja": "交互に上下へわずかに動きながら幅を広げ、静謐なギャラリーの尺度を保ったまま対比を見せます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a5637706329c7167ab2c155fd1330b08f230d3d7eb7af37295a165df28162c0e",
       "style.css": "351f2b2295cc4ae313bd592faf0e56c36b6d2ff4718c3ab2055152042552cbaa",
-      "script.mjs": "2eaa06ec8907c74ab886d200d0fc3abbea2cfb53b410c93d07534bb94929c800"
+      "script.mjs": "5d6442f66fbc5a871836acfb814434801db900cd2114ede6e4260030c543510e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2eaa06ec8907c74ab886d200d0fc3abbea2cfb53b410c93d07534bb94929c800",
-          "bytes": 14588
+          "sha256": "5d6442f66fbc5a871836acfb814434801db900cd2114ede6e4260030c543510e",
+          "bytes": 15267
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "对向位移",
-              "en-US": "Opposing offset"
+              "zh-TW": "對向位移",
+              "en": "Opposing offset",
+              "en-US": "Opposing offset",
+              "ja": "逆方向シフト量"
             },
             "description": {
               "zh-CN": "切换悬浮对向推移幅度",
-              "en-US": "Choose subtle or pronounced opposing slide"
+              "zh-TW": "切換懸浮對向推移幅度",
+              "en": "Choose subtle or pronounced opposing slide",
+              "en-US": "Choose subtle or pronounced opposing slide",
+              "ja": "ホバー時の逆方向スライド幅を切り替え"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示叶片铭牌",
-              "en-US": "Show captions"
+              "zh-TW": "顯示葉片銘牌",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示编号与作品标题",
-              "en-US": "Display title and index"
+              "zh-TW": "展示編號與作品標題",
+              "en": "Display title and index",
+              "en-US": "Display title and index",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "03b7a3f352755452c38d284d1f403c62178e2ee55f2919551a4961f7adcc465b"
+  "digest": "615d7ab936c85fca5f4f9a98eeeabb2b9769888906ebca2da7d917990cb46687"
 }

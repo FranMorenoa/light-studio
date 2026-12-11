@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "精装画册跨页翻阅台",
-    "en-US": "Hardcover Photobook Spread"
+    "zh-TW": "精裝畫冊跨頁翻閱台",
+    "en": "Hardcover Photobook Spread",
+    "en-US": "Hardcover Photobook Spread",
+    "ja": "ハードカバー写真集見開き"
   },
   "description": {
     "zh-CN": "横向捕捉翻阅的精装摄影书跨页体验，带微妙中脊折影与编目页码，零裁剪原片展示",
-    "en-US": "Horizontal scroll-snap hardcover photobook spreads with spine crease & plate indices"
+    "zh-TW": "橫向捕捉翻閱的精裝攝影書跨頁體驗，帶微妙中脊折影與編目頁碼，零裁切原片展示",
+    "en": "Horizontal scroll-snap hardcover photobook spreads with spine crease & plate indices",
+    "en-US": "Horizontal scroll-snap hardcover photobook spreads with spine crease & plate indices",
+    "ja": "横スナップでめくるハードカバー写真集の見開き体験。綴じ目の淡い影と図版番号を備え、無トリミングで表示します"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "7bcaa00326dbcc2ad3e0af419a5f909714aa0930169a4006638dc8a37a76ba30",
       "style.css": "0ecfbba82d9b5c568225f87763b332e9d7642c405c8ba3f62cc6cd41c1c4247a",
-      "script.mjs": "613747878145bdf5522e3ee70db605ed00b468d1a445a469c0ff4f5ca7d0a113"
+      "script.mjs": "4e87a5fd70e258e0a6120190afa3697667adb7eba9c4823e0927968e4bd4c909",
+      "variants/folio-codex/index.html": "e0171d72a2e29258d34c977a75e4049e1332df3d0555ed851054244d0d24803d",
+      "variants/folio-codex/style.css": "0dbfdee63d19e6478c5e961e858f3509f366a54fbf6c2530cfad2ea79b86669a",
+      "variants/folio-codex/script.mjs": "ea9edbe3d7326ef93a6ed2d2f40a6b817b3bf43f1769ebb022d3c36207260962"
     }
   },
   "preview": {
@@ -51,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "613747878145bdf5522e3ee70db605ed00b468d1a445a469c0ff4f5ca7d0a113",
-          "bytes": 6188
+          "sha256": "4e87a5fd70e258e0a6120190afa3697667adb7eba9c4823e0927968e4bd4c909",
+          "bytes": 6865
         }
       },
       "paramsSchema": {
@@ -113,10 +125,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +146,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +167,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +188,17 @@
             "default": "snap-track",
             "title": {
               "zh-CN": "翻阅呈现模式",
-              "en-US": "Spread mode"
+              "zh-TW": "翻閱呈現模式",
+              "en": "Spread mode",
+              "en-US": "Spread mode",
+              "ja": "見開き表示モード"
             },
             "description": {
-              "zh-CN": "横向平铺翻阅轨道或纵向逐页展陈跨页"
+              "zh-CN": "横向平铺翻阅轨道或纵向逐页展陈跨页",
+              "zh-TW": "橫向平鋪翻閱軌道或縱向逐頁展陳跨頁",
+              "en": "Choose horizontal scroll track or vertical spread-by-spread layout",
+              "en-US": "Choose horizontal scroll track or vertical spread-by-spread layout",
+              "ja": "横スクロール閲覧トラックまたは縦積み見開き表示を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +208,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示画册页码",
-              "en-US": "Show plate numbers"
+              "zh-TW": "顯示畫冊頁碼",
+              "en": "Show plate numbers",
+              "en-US": "Show plate numbers",
+              "ja": "図版番号を表示"
             },
             "description": {
-              "zh-CN": "在每幅跨页外缘保留图版序号与拍摄信息"
+              "zh-CN": "在每幅跨页外缘保留图版序号与拍摄信息",
+              "zh-TW": "在每幅跨頁外緣保留圖版序號與拍攝資訊",
+              "en": "Keep plate numbers and capture specs at outer spread margins",
+              "en-US": "Keep plate numbers and capture specs at outer spread margins",
+              "ja": "見開きの外縁に図版番号と撮影記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -201,7 +248,234 @@
         "defaultPreset": "lockup-monograph-folio"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "folio-codex",
+      "name": {
+        "zh-CN": "书脊线装对开摊平册",
+        "zh-TW": "書脊線裝對開攤平冊",
+        "en": "Open-Spine Flat Codex",
+        "en-US": "Open-Spine Flat Codex",
+        "ja": "糸綴じフラット見開き冊子"
+      },
+      "description": {
+        "zh-CN": "中央垂直缝线装订脊与左右双页留白比例可调，支持一键切换「逐组对开」与「全卷目录缩略纵览」。",
+        "zh-TW": "中央垂直縫線裝訂脊與左右雙頁留白比例可調，支援一鍵切換「逐組對開」與「全卷目錄縮略縱覽」。",
+        "en": "True center-stitched book spine with asymmetrical folio margins, spread flip controls, and a one-click full-index overview grid.",
+        "en-US": "True center-stitched book spine with asymmetrical folio margins, spread flip controls, and a one-click full-index overview grid.",
+        "ja": "中央の糸綴じ背表紙と余白を備えた見開き冊子。見開き閲覧と全頁一覧インデックスをワンクリックで切替。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/folio-codex/index.html",
+          "sha256": "e0171d72a2e29258d34c977a75e4049e1332df3d0555ed851054244d0d24803d",
+          "bytes": 728
+        },
+        "css": {
+          "path": "variants/folio-codex/style.css",
+          "sha256": "0dbfdee63d19e6478c5e961e858f3509f366a54fbf6c2530cfad2ea79b86669a",
+          "bytes": 7867
+        },
+        "script": {
+          "path": "variants/folio-codex/script.mjs",
+          "sha256": "ea9edbe3d7326ef93a6ed2d2f40a6b817b3bf43f1769ebb022d3c36207260962",
+          "bytes": 10200
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-monograph-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "bindingDensity": {
+            "type": "enum",
+            "values": ["airy", "tight"],
+            "default": "airy",
+            "title": {
+              "zh-CN": "跨页版心疏密",
+              "zh-TW": "跨頁版心疏密",
+              "en": "Folio margins",
+              "en-US": "Folio margins",
+              "ja": "見開き余白"
+            },
+            "description": {
+              "zh-CN": "调节双页画册内缘与四周留白呼吸尺度",
+              "zh-TW": "調節雙頁畫冊內緣與四周留白呼吸尺度",
+              "en": "Adjust generous gallery margin vs tighter folio framing inside spreads",
+              "en-US": "Adjust generous gallery margin vs tighter folio framing inside spreads",
+              "ja": "見開きページ内の余白の広さを切り替えます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "initialView": {
+            "type": "enum",
+            "values": ["spread", "index"],
+            "default": "spread",
+            "title": {
+              "zh-CN": "默认打开视图",
+              "zh-TW": "預設開啟檢視",
+              "en": "Initial view",
+              "en-US": "Initial view",
+              "ja": "初期表示"
+            },
+            "description": {
+              "zh-CN": "选择首屏先呈献逐组对开跨页或全卷索引网格",
+              "zh-TW": "選擇首屏先呈獻逐組對開跨頁或全卷索引網格",
+              "en": "Open directly into paired book spreads or full multi-column plate index",
+              "en-US": "Open directly into paired book spreads or full multi-column plate index",
+              "ja": "最初から見開き閲覧を開くか一覧インデックスを開くか選択します"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showPlateNumbers": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示画册页码",
+              "zh-TW": "顯示畫冊頁碼",
+              "en": "Show plate numbers",
+              "en-US": "Show plate numbers",
+              "ja": "図版番号を表示"
+            },
+            "description": {
+              "zh-CN": "在每幅跨页外缘保留图版序号与拍摄信息",
+              "zh-TW": "在每幅跨頁外緣保留圖版序號與拍攝資訊",
+              "en": "Keep plate numbers and capture specs at outer spread margins",
+              "en-US": "Keep plate numbers and capture specs at outer spread margins",
+              "ja": "見開きの外縁に図版番号と撮影記録を表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 6,
+          "maxItems": 12,
+          "recommendedRange": [2, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": false
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-monograph-folio"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/folio-codex/thumb-dark.webp",
+        "thumbnailDark": "variants/folio-codex/thumb-dark.webp",
+        "thumbnailLight": "variants/folio-codex/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "530a09459a7cab56c48af3cb03eaef2a050e77b13036f58312d2d58298fabd7d"
+  "digest": "967c43ece688a327450051744e87daba112a2ee414be7a0ccd85e1f8ceaf3dbe"
 }

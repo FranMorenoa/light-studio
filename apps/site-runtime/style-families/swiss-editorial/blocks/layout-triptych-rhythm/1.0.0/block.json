@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "跨栏错落呼吸三联",
-    "en-US": "Staggered Breathing Triptych"
+    "zh-TW": "跨欄錯落呼吸三聯",
+    "en": "Staggered Breathing Triptych",
+    "en-US": "Staggered Breathing Triptych",
+    "ja": "段差呼吸トリプティク"
   },
   "description": {
     "zh-CN": "三幅不等宽无框作品按高低阶梯基线悬置，极细基准线串联视觉三拍对话",
-    "en-US": "Three frameless unequal-width plates stepped across an open gallery canvas"
+    "zh-TW": "三幅不等寬無框作品依高低階梯基線懸置，極細基準線串聯視覺三拍對話",
+    "en": "Three frameless unequal-width plates stepped across an open gallery canvas",
+    "en-US": "Three frameless unequal-width plates stepped across an open gallery canvas",
+    "ja": "幅の異なる枠なし3作品を高低段差で吊り下げ、極細基準線で視覚的な三拍子の対話を繋ぎます"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-stagger",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "valley",
             "title": {
               "zh-CN": "三联高低节拍",
-              "en-US": "Step rhythm"
+              "zh-TW": "三聯高低節拍",
+              "en": "Step rhythm",
+              "en-US": "Step rhythm",
+              "ja": "3連段差リズム"
             },
             "description": {
-              "zh-CN": "选择中间低谷下沉或由左至右阶梯抬升"
+              "zh-CN": "选择中间低谷下沉或由左至右阶梯抬升",
+              "zh-TW": "選擇中間低谷下沉或由左至右階梯抬升",
+              "en": "Choose dipped center valley or ascending left-to-right steps",
+              "en-US": "Choose dipped center valley or ascending left-to-right steps",
+              "ja": "中央が沈む谷型リズムまたは左から右へ昇る階段リズムを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "跨栏呼吸间距",
-              "en-US": "Column spacing"
+              "zh-TW": "跨欄呼吸間距",
+              "en": "Column spacing",
+              "en-US": "Column spacing",
+              "ja": "列間の呼吸間隔"
             },
             "description": {
-              "zh-CN": "调节三幅作品之间的水平呼吸缝隙"
+              "zh-CN": "调节三幅作品之间的水平呼吸缝隙",
+              "zh-TW": "調節三幅作品之間的水平呼吸縫隙",
+              "en": "Adjust horizontal breathing gap between the three plates",
+              "en-US": "Adjust horizontal breathing gap between the three plates",
+              "ja": "3点の作品間に設ける水平方向の余白幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底部註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部キャプションを表示"
             },
             "description": {
-              "zh-CN": "展示三联画幅下方序号与图注"
+              "zh-CN": "展示三联画幅下方序号与图注",
+              "zh-TW": "展示三聯畫幅下方序號與圖註",
+              "en": "Show sequence numbers and captions below the triptych",
+              "en-US": "Show sequence numbers and captions below the triptych",
+              "ja": "3連作の下部に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6b706228ad03db5cf902fa05036c98cb6c58301ae6c2d61853ca76e29dd2b89e"
+  "digest": "7b077cc7ab612f5458c9b08bad7b57a38cba0b1ff50f296bc4f9f3a03e92984e"
 }

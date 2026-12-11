@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 水平波浪错角丝带扇",
-    "en-US": "10 · Sine-Wave Ribbon Fan"
+    "zh-TW": "10 · 水平波浪錯角絲帶扇",
+    "en": "10 · Sine-Wave Ribbon Fan",
+    "en-US": "10 · Sine-Wave Ribbon Fan",
+    "ja": "10 · 正弦波リボンファン"
   },
   "description": {
     "zh-CN": "作品沿正弦波浪轨道交替高低摇曳，悬停任意画幅即平滑归平于观阅基线。",
-    "en-US": "Alternating sine-wave print ribbon along a subtle horizon guide, leveling flat when focused."
+    "zh-TW": "作品沿正弦波浪軌道交替高低搖曳，懸停任意畫幅即平滑歸平於觀閱基線。",
+    "en": "Alternating sine-wave print ribbon along a subtle horizon guide, leveling flat when focused.",
+    "en-US": "Alternating sine-wave print ribbon along a subtle horizon guide, leveling flat when focused.",
+    "ja": "地平線ガイドに沿った正弦波のリボン状に高低を描き、ホバーで鑑賞基準線へ水平に揃います。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a4671968f00cfc03dca07ce65ac9eb7b352ace44fd3d07a8a75d2fa3bf82b248",
       "style.css": "58988aff505269826c2044ea3c3afd84c556b1bf7ddfd16a8c3b1fbdf7d9be21",
-      "script.mjs": "dd809321f9844baf305256cfc1ee0cec7cdded9776bf2a68584e622d4f17215a"
+      "script.mjs": "8214bae39f00df376874ff511387de4aca7fb9f8d492fca681d3b7e2320c2949"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dd809321f9844baf305256cfc1ee0cec7cdded9776bf2a68584e622d4f17215a",
-          "bytes": 15670
+          "sha256": "8214bae39f00df376874ff511387de4aca7fb9f8d492fca681d3b7e2320c2949",
+          "bytes": 16349
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "波浪起伏",
-              "en-US": "Wave amplitude"
+              "zh-TW": "波浪起伏",
+              "en": "Wave amplitude",
+              "en-US": "Wave amplitude",
+              "ja": "波形の振幅"
             },
             "description": {
               "zh-CN": "控制正弦波形交替高低幅度",
-              "en-US": "Set vertical oscillation amplitude along wave"
+              "zh-TW": "控制正弦波形交替高低幅度",
+              "en": "Set vertical oscillation amplitude along wave",
+              "en-US": "Set vertical oscillation amplitude along wave",
+              "ja": "波形リボンに沿った上下振幅を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示波浪脚注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示波浪腳註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示作品编号与题签",
-              "en-US": "Display counter and title under print"
+              "zh-TW": "展示作品編號與題籤",
+              "en": "Display counter and title under print",
+              "en-US": "Display counter and title under print",
+              "ja": "プリント下に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "544858c9c1eef5f087b4c0084be874e8d08c840882220f57876d26924f9a5a77"
+  "digest": "c7ded475f02a97f7cc7f80ad3f8045940967ff0ec757b8131a7db750eb8ac0c2"
 }

@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const holdingsBox = root.querySelector('.sm-cur45-holdings');
   const holdings = Array.from(root.querySelectorAll('.sm-cur45-holding'));
@@ -15,7 +34,16 @@ export function init({ root, signal }) {
   const bar = tag(document.createElement('div'));
   bar.className = 'sm-cur45-bar';
   bar.setAttribute('role', 'tablist');
-  bar.setAttribute('aria-label', 'Archival folio filter');
+  bar.setAttribute(
+    'aria-label',
+    pickLoc4(
+      root.ownerDocument,
+      '馆藏画页筛选',
+      '館藏畫頁篩選',
+      'Archival folio filter',
+      'アーカイブ絞り込み',
+    ),
+  );
 
   const buttons = [];
   const makePill = (label, filterIndex) => {
@@ -32,13 +60,23 @@ export function init({ root, signal }) {
     return btn;
   };
 
-  makePill('All (' + String(holdings.length).padStart(2, '0') + ')', -1);
+  makePill(
+    pickLoc4(root.ownerDocument, '全部', '全部', 'All', 'すべて') +
+      ' (' +
+      String(holdings.length).padStart(2, '0') +
+      ')',
+    -1,
+  );
   holdings.forEach((h, i) => {
     const idxText = h.querySelector('.sm-cur45-idx')?.textContent?.trim();
     const titleText = h.querySelector('.sm-cur45-title')?.textContent?.trim();
     const label = idxText || String(i + 1).padStart(2, '0');
     const btn = makePill(titleText ? label + ' · ' + titleText.slice(0, 18) : label, i);
-    btn.setAttribute('aria-label', 'Show folio ' + (titleText || label));
+    btn.setAttribute(
+      'aria-label',
+      pickLoc4(root.ownerDocument, '查看画页 ', '檢視畫頁 ', 'Show folio ', '画葉を表示 ') +
+        (titleText || label),
+    );
   });
 
   holdingsBox.parentNode.insertBefore(bar, holdingsBox);

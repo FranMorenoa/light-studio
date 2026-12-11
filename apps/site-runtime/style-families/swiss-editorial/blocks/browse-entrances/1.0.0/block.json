@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简细线分栏导览",
-    "en-US": "Hairline Exhibition Entrances"
+    "zh-TW": "極簡細線分欄導覽",
+    "en": "Hairline Exhibition Entrances",
+    "en-US": "Hairline Exhibition Entrances",
+    "ja": "極細線エントリー案内"
   },
   "description": {
     "zh-CN": "无盒子细线结构导览入口，两栏或单栏快速分流展厅页面，并附可选预览缩略图",
-    "en-US": "Box-free hairline exhibition doors with optional uncropped preview strip"
+    "zh-TW": "無方框細線結構導覽入口，兩欄或單欄快速分流展廳頁面，並附選用預覽縮圖",
+    "en": "Box-free hairline exhibition doors with optional uncropped preview strip",
+    "en-US": "Box-free hairline exhibition doors with optional uncropped preview strip",
+    "ja": "枠箱を使わない極細罫線の案内導線。1〜2列で展示ページへ明快に振り分け、任意のプレビュー帯も添えます"
   },
   "category": "curatorial",
   "provenance": {
@@ -57,7 +63,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -114,10 +123,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -128,10 +144,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -142,10 +165,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -156,10 +186,17 @@
             "default": "2",
             "title": {
               "zh-CN": "入口分栏数",
-              "en-US": "Entrance columns"
+              "zh-TW": "入口分欄數",
+              "en": "Entrance columns",
+              "en-US": "Entrance columns",
+              "ja": "入口列数"
             },
             "description": {
-              "zh-CN": "切换双栏大字入口或单栏垂直列表"
+              "zh-CN": "切换双栏大字入口或单栏垂直列表",
+              "zh-TW": "切換雙欄大字入口或單欄垂直清單",
+              "en": "Switch between 2-column display entrances and 1-column vertical list",
+              "en-US": "Switch between 2-column display entrances and 1-column vertical list",
+              "ja": "2列の大文字ナビゲーションまたは1列の縦並びリストを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部伴随预览",
-              "en-US": "Show preview strip"
+              "zh-TW": "顯示底部伴隨預覽",
+              "en": "Show preview strip",
+              "en-US": "Show preview strip",
+              "ja": "下部にプレビュー帯を表示"
             },
             "description": {
-              "zh-CN": "在导览入口下方附带精选作品缩略条"
+              "zh-CN": "在导览入口下方附带精选作品缩略条",
+              "zh-TW": "在導覽入口下方附帶精選作品縮圖條",
+              "en": "Attach a featured thumbnail preview strip below entrances",
+              "en-US": "Attach a featured thumbnail preview strip below entrances",
+              "ja": "導線リストの下部に厳選作品のサムネイル帯を添えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示细线隔断",
-              "en-US": "Show hairline rules"
+              "zh-TW": "顯示細線隔斷",
+              "en": "Show hairline rules",
+              "en-US": "Show hairline rules",
+              "ja": "極細仕切り線を表示"
             },
             "description": {
-              "zh-CN": "在每枚入口下方显示 1px 瑞士分割线"
+              "zh-CN": "在每枚入口下方显示 1px 瑞士分割线",
+              "zh-TW": "在每枚入口下方顯示 1px 瑞士分割線",
+              "en": "Draw a 1px Swiss divider rule below each entrance link",
+              "en-US": "Draw a 1px Swiss divider rule below each entrance link",
+              "ja": "各エントリーリンクの下に 1px の区切り線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "4506f773cd7c1d6089fd4216bdd8d3671ec286b87e60812f2ffb5c6f8b353e2f"
+  "digest": "8f6cf46188d9b1fdea3b3d6be5cdf5f69aea496078fad0e56ba9128c3ae56689"
 }

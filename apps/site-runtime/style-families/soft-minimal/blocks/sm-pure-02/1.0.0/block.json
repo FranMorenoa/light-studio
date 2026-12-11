@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 极窄缝全幅建筑壁",
-    "en-US": "02 · Hairline-Seam Monumental Wall"
+    "zh-TW": "02 · 極窄縫全幅建築壁",
+    "en": "02 · Hairline-Seam Monumental Wall",
+    "en-US": "02 · Hairline-Seam Monumental Wall",
+    "ja": "02 · 極細目地モニュメンタルウォール"
   },
   "description": {
     "zh-CN": "无裁切高密度建筑摄影组合墙，首幅全宽展开后以极窄纸缝交错排布多幅作品，仅保留可选极细编号角标。",
-    "en-US": "Uncropped architectural image wall pairing a full-width opener with 9:4:9 and 4:9:4 hairline-seam rows."
+    "zh-TW": "無裁切高密度建築攝影組合牆，首幅全寬展開後以極窄紙縫交錯排布多幅作品，僅保留可選極細編號角標。",
+    "en": "Uncropped architectural image wall pairing a full-width opener with 9:4:9 and 4:9:4 hairline-seam rows.",
+    "en-US": "Uncropped architectural image wall pairing a full-width opener with 9:4:9 and 4:9:4 hairline-seam rows.",
+    "ja": "全幅オープナーに続き 9:4:9 と 4:9:4 の極細目地行で組む無トリミング建築写真ウォールです。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e06cca61b29998c133291c1b6c3b51c666c206da066e708836f56c9b113552bd",
       "style.css": "84bb6fb1a6d48eab4f176ae5a91c3bf693b5fdfabd22f5ac978dcc2bdde77f1e",
-      "script.mjs": "ea2932929d6b2e2fb95a51d43090d95d2929ffb02387afb4b58a1cf76a6b8678"
+      "script.mjs": "3c37acb3626fceb14208ba1de417734e229582f98470e35c1818419201f6c6b0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ea2932929d6b2e2fb95a51d43090d95d2929ffb02387afb4b58a1cf76a6b8678",
-          "bytes": 8565
+          "sha256": "3c37acb3626fceb14208ba1de417734e229582f98470e35c1818419201f6c6b0",
+          "bytes": 9368
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "纸缝间距",
-              "en-US": "Seam Width"
+              "zh-TW": "紙縫間距",
+              "en": "Seam Width",
+              "en-US": "Seam Width",
+              "ja": "目地幅"
             },
             "description": {
               "zh-CN": "纸缝间距",
-              "en-US": "Seam Width"
+              "zh-TW": "紙縫間距",
+              "en": "Seam Width",
+              "en-US": "Seam Width",
+              "ja": "目地幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9a3398e5cc203c30dd68b6434ba560f680a60e661b8d5c20c0962941467aaecb"
+  "digest": "f6194a00c529d3426e5db0d939c03fc415b3b3789ef75cb305c053d18c0decd4"
 }

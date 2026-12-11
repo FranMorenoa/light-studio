@@ -11,6 +11,9 @@ import {
   SITE_RADIUS_TIERS,
   SITE_SCALE_PRESETS,
   SURFACE_SEAMS,
+  SURFACE_SPACINGS,
+  SURFACE_TONES,
+  SURFACE_WIDTHS,
   assembleItemCaption,
   assembleItemExifLine,
   blockResourceView,
@@ -464,5 +467,46 @@ describe('Stage 4 templates v4 契约与渲染能力（ADR-0096）', () => {
     expect(css).toContain('overflow-x:clip');
     expect(css).toContain('100dvh');
     expect(css).toContain('prefers-reduced-motion:reduce');
+  });
+
+  it('theme-catalog 全部 12 组目录 100% 覆盖 zh-CN/zh-TW/en/ja 四语且无回落泄露', () => {
+    const cjkOrKana = /[\u3040-\u30ff\u4e00-\u9fff]/u;
+    const catalogs = [
+      { label: 'SITE_PALETTES', items: SITE_PALETTES },
+      { label: 'SITE_FONT_PAIRS', items: SITE_FONT_PAIRS },
+      { label: 'SITE_RADIUS_TIERS', items: SITE_RADIUS_TIERS },
+      { label: 'SITE_BUTTON_KITS', items: SITE_BUTTON_KITS },
+      { label: 'SITE_SCALE_PRESETS', items: SITE_SCALE_PRESETS },
+      { label: 'SURFACE_TONES', items: SURFACE_TONES },
+      { label: 'SURFACE_SPACINGS', items: SURFACE_SPACINGS },
+      { label: 'SURFACE_WIDTHS', items: SURFACE_WIDTHS },
+      { label: 'SURFACE_SEAMS', items: SURFACE_SEAMS },
+      { label: 'SCROLL_TRANSITIONS', items: SCROLL_TRANSITIONS },
+      { label: 'HEADING_GROUPS', items: HEADING_GROUPS },
+      { label: 'HEADING_PRESETS', items: HEADING_PRESETS },
+    ] as const;
+
+    for (const catalog of catalogs) {
+      expect(catalog.items.length, catalog.label).toBeGreaterThan(0);
+      for (const item of catalog.items) {
+        const tag = `${catalog.label}:${item.id}`;
+        const zhCn = item.names['zh-CN'];
+        const zhTw = item.names['zh-TW'];
+        const en = item.names.en;
+        const ja = item.names.ja;
+        expect(zhCn, tag).toBe(item.name);
+        expect(zhCn.trim().length, tag).toBeGreaterThan(0);
+        expect(zhTw.trim().length, tag).toBeGreaterThan(0);
+        expect(en.trim().length, tag).toBeGreaterThan(0);
+        expect(ja.trim().length, tag).toBeGreaterThan(0);
+        expect(zhCn, `${tag} zh-CN fallback`).not.toBe(en);
+        expect(zhTw, `${tag} zh-TW fallback`).not.toBe(en);
+        expect(ja, `${tag} ja fallback`).not.toBe(en);
+        expect(zhCn, `${tag} zh-CN CJK`).toMatch(cjkOrKana);
+        expect(zhTw, `${tag} zh-TW CJK`).toMatch(cjkOrKana);
+        expect(ja, `${tag} ja CJK/Kana`).toMatch(cjkOrKana);
+        expect(en, `${tag} en CJK leak`).not.toMatch(cjkOrKana);
+      }
+    }
   });
 });

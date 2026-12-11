@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "瑞士网格全参数清册页",
-    "en-US": "Swiss Grid Spec Dossier"
+    "zh-TW": "瑞士網格全參數清冊頁",
+    "en": "Swiss Grid Spec Dossier",
+    "en-US": "Swiss Grid Spec Dossier",
+    "ja": "スイスグリッド全仕様台帳詳細"
   },
   "description": {
     "zh-CN": "1px 精密正交网格将作品信息、图像清册与技术参数分区纳入理性卡片框架",
-    "en-US": "Strict 1px hairline Swiss ledger partitioning image plates and technical fields"
+    "zh-TW": "1px 精密正交網格將作品資訊、圖像清冊與技術參數分區納入理性卡片框架",
+    "en": "Strict 1px hairline Swiss ledger partitioning image plates and technical fields",
+    "en-US": "Strict 1px hairline Swiss ledger partitioning image plates and technical fields",
+    "ja": "1px の精密な直交罫線で作品情報・図版一覧・技術仕様を端正なスイス式台帳カードに整理します"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e989339ae6df2112dfe6e32bbd1da13fee10577c7da9630e033f09d5123b1e32",
       "style.css": "72acc37067681f515306a7c2ee7b7eede2896ef52e47a0c457380ad1372ee7d5",
-      "script.mjs": "d67d488f7d2539d941dc3b96f804cead3fb7e38baa588a6ecda964c0d65d6565"
+      "script.mjs": "f6afd5084f147809d53d8cbf2e942dfb55c45b5c8ddd606a92b38a50a421fc1d"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d67d488f7d2539d941dc3b96f804cead3fb7e38baa588a6ecda964c0d65d6565",
-          "bytes": 8378
+          "sha256": "f6afd5084f147809d53d8cbf2e942dfb55c45b5c8ddd606a92b38a50a421fc1d",
+          "bytes": 9185
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "ruled",
             "title": {
               "zh-CN": "正交格线显隐",
-              "en-US": "Ledger grid lines"
+              "zh-TW": "正交格線顯隱",
+              "en": "Ledger grid lines",
+              "en-US": "Ledger grid lines",
+              "ja": "直交罫線の表示"
             },
             "description": {
-              "zh-CN": "锐利 1px 全包围框线或仅保留内部分隔线"
+              "zh-CN": "锐利 1px 全包围框线或仅保留内部分隔线",
+              "zh-TW": "銳利 1px 全包圍框線或僅保留內部分隔線",
+              "en": "Choose full 1px perimeter border or inner hairline dividers only",
+              "en-US": "Choose full 1px perimeter border or inner hairline dividers only",
+              "ja": "全周1pxの実線外枠または内側区切り細線のみを切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "beside-plate",
             "title": {
               "zh-CN": "参数格分布位置",
-              "en-US": "Specs position"
+              "zh-TW": "參數格分佈位置",
+              "en": "Specs position",
+              "en-US": "Specs position",
+              "ja": "仕様欄の配置"
             },
             "description": {
-              "zh-CN": "参数清单位于画幅右侧列或下方整栏"
+              "zh-CN": "参数清单位于画幅右侧列或下方整栏",
+              "zh-TW": "參數清單位於畫幅右側列或下方整欄",
+              "en": "Place specification ledger beside the plate on the right or below full-width",
+              "en-US": "Place specification ledger beside the plate on the right or below full-width",
+              "ja": "撮影仕様リストを作品の右列または下部全幅に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示附注单元格",
-              "en-US": "Show curatorial cell"
+              "zh-TW": "顯示附註儲存格",
+              "en": "Show curatorial cell",
+              "en-US": "Show curatorial cell",
+              "ja": "キュレーション注記欄を表示"
             },
             "description": {
-              "zh-CN": "在表格底部保留策展手记栏"
+              "zh-CN": "在表格底部保留策展手记栏",
+              "zh-TW": "在表格底部保留策展手記欄",
+              "en": "Keep curatorial note cell at the bottom of the ledger grid",
+              "en-US": "Keep curatorial note cell at the bottom of the ledger grid",
+              "ja": "台帳グリッドの下部にキュレーション注記欄を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7ad83ad01d2275b7105663b981cdcdd8483a1ade873504c9ca298a710be8d365"
+  "digest": "bc40dd2c15d9a975f14edd5cead46b492f19b8e8920a5ac31cf71ede43873efc"
 }

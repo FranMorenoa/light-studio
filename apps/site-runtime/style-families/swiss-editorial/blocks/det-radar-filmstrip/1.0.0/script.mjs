@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const stage = root.querySelector('.se-drf-stage');
   const slots = Array.from(root.querySelectorAll('.se-drf-slot'));
@@ -87,7 +102,11 @@ export function init({ root, signal }) {
 
   const controls = el('div', 'se-drf-controls');
   const nav = el('div', 'se-drf-nav');
-  const zoomBtn = el('button', 'se-drf-btn', isZh ? '2400px 放大' : '2400px Zoom');
+  const zoomBtn = el(
+    'button',
+    'se-drf-btn',
+    tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -99,12 +118,8 @@ export function init({ root, signal }) {
     if (screen) screen.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大'
-        : '2400px Zoom';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -157,7 +172,10 @@ export function init({ root, signal }) {
     const readout = el('span', 'se-drf-readout', '');
     const track = el('div', 'se-drf-track');
     track.setAttribute('role', 'tablist');
-    track.setAttribute('aria-label', isZh ? '全卷缩略雷达轨' : 'Sequence radar track');
+    track.setAttribute(
+      'aria-label',
+      tr('全卷缩略雷达轨', '全捲縮略雷達軌', 'Sequence radar track', 'レーダートラック'),
+    );
 
     const slotMeta = slots.map((s, i) => {
       const num =
@@ -211,9 +229,9 @@ export function init({ root, signal }) {
       return b;
     });
 
-    const prevBtn = el('button', 'se-drf-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-drf-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-drf-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-drf-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(slots.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
@@ -258,7 +276,11 @@ export function init({ root, signal }) {
   if (colophon && colophon.textContent.trim().length > 0) {
     let open = false;
     colophon.hidden = true;
-    const toggleBtn = el('button', 'se-drf-btn', isZh ? '展开参数手记' : 'Full EXIF & Notes');
+    const toggleBtn = el(
+      'button',
+      'se-drf-btn',
+      tr('展开参数手记', '展開參數手記', 'Full EXIF & Notes', '詳細EXIF・メモ'),
+    );
     toggleBtn.type = 'button';
     setAriaState(toggleBtn, 'expanded', 'false');
     toggleBtn.addEventListener(
@@ -268,12 +290,8 @@ export function init({ root, signal }) {
         colophon.hidden = !open;
         setAriaState(toggleBtn, 'expanded', String(open));
         toggleBtn.textContent = open
-          ? isZh
-            ? '收起参数手记'
-            : 'Hide Notes'
-          : isZh
-            ? '展开参数手记'
-            : 'Full EXIF & Notes';
+          ? tr('收起参数手记', '收合參數手記', 'Hide Notes', 'メモを閉じる')
+          : tr('展开参数手记', '展開參數手記', 'Full EXIF & Notes', '詳細EXIF・メモ');
       },
       { signal },
     );

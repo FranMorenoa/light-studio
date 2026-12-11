@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "创作方法与出版构成编者注",
-    "en-US": "Method & Publication Colophon"
+    "zh-TW": "創作方法與出版構成編者註",
+    "en": "Method & Publication Colophon",
+    "en-US": "Method & Publication Colophon",
+    "ja": "制作手法・出版構成コロフォン"
   },
   "description": {
     "zh-CN": "画册版权页双栏开本，左侧阐明方法论、右侧列出画册构成规范与代表样片",
-    "en-US": "Two-column photobook colophon pairing working method notes with specification ledger"
+    "zh-TW": "畫冊版權頁雙欄開本，左側闡明方法論、右側列出畫冊構成規範與代表樣片",
+    "en": "Two-column photobook colophon pairing working method notes with specification ledger",
+    "en-US": "Two-column photobook colophon pairing working method notes with specification ledger",
+    "ja": "左列に制作手法、右列に写真集の構成仕様と代表図版を対置した2列レイアウトの奥付シート"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c8ea23f951037dc3c2ce1ad050a259509a72802e1d0e075ebbd3e5fc13ddf4a7",
       "style.css": "c30e7278589e5a9f5a7de4f42413e175af471da5187011035acb4126498f8dc9",
-      "script.mjs": "0d3ed6c7115e7ab291619198ef30f441a12ee6453cbb609abe4cbdcabe6116c5"
+      "script.mjs": "07c06d3a8cc7d2a9ab841fa6c8a5bb542e451b84faa2f5f8a0b1a546cd2d1bf1"
     }
   },
   "preview": {
@@ -87,7 +93,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,8 +111,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0d3ed6c7115e7ab291619198ef30f441a12ee6453cbb609abe4cbdcabe6116c5",
-          "bytes": 4322
+          "sha256": "07c06d3a8cc7d2a9ab841fa6c8a5bb542e451b84faa2f5f8a0b1a546cd2d1bf1",
+          "bytes": 4820
         }
       },
       "paramsSchema": {
@@ -116,10 +125,17 @@
             "default": "preface-left",
             "title": {
               "zh-CN": "双栏排列顺序",
-              "en-US": "Column order"
+              "zh-TW": "雙欄排列順序",
+              "en": "Column order",
+              "en-US": "Column order",
+              "ja": "2列の左右順"
             },
             "description": {
-              "zh-CN": "切换方法论自述与出版构成表的左右顺序"
+              "zh-CN": "切换方法论自述与出版构成表的左右顺序",
+              "zh-TW": "切換方法論自述與出版構成表的左右順序",
+              "en": "Swap left-right order of working method essay and spec ledger",
+              "en-US": "Swap left-right order of working method essay and spec ledger",
+              "ja": "制作手法エッセイと出版仕様台帳の左右配置を入れ替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示版权页分隔线",
-              "en-US": "Show colophon rules"
+              "zh-TW": "顯示版權頁分隔線",
+              "en": "Show colophon rules",
+              "en-US": "Show colophon rules",
+              "ja": "奥付の区切り線を表示"
             },
             "description": {
-              "zh-CN": "在规格清单条目间绘制 1px 瑞士细线"
+              "zh-CN": "在规格清单条目间绘制 1px 瑞士细线",
+              "zh-TW": "在規格清單條目間繪製 1px 瑞士細線",
+              "en": "Draw 1px Swiss hairlines between specification ledger rows",
+              "en-US": "Draw 1px Swiss hairlines between specification ledger rows",
+              "ja": "仕様リストの各行間に 1px のスイス細線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示抽样代表作",
-              "en-US": "Show sample plates"
+              "zh-TW": "顯示抽樣代表作",
+              "en": "Show sample plates",
+              "en-US": "Show sample plates",
+              "ja": "代表図版を表示"
             },
             "description": {
-              "zh-CN": "在版权页下方展示 3 幅原比例抽样图版"
+              "zh-CN": "在版权页下方展示 3 幅原比例抽样图版",
+              "zh-TW": "在版權頁下方展示 3 幅原比例抽樣圖版",
+              "en": "Display three uncropped representative plates below colophon",
+              "en-US": "Display three uncropped representative plates below colophon",
+              "ja": "奥付の下部に3点の無トリミング代表図版を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -175,5 +205,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "ead73fe027b082b8a03579fbebcf28aac1d312ea234d7ddb84f64b986de0e70c"
+  "digest": "56121a92d8afdb8a03ad031bee008698572986b9dd1aa07c7f4d27e9a8f352b1"
 }

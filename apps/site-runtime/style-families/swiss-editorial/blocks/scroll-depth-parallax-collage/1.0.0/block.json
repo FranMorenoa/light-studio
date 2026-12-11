@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "多速景深画册流瀑叙事",
-    "en-US": "Multi-Plane Parallax Editorial Stream"
+    "zh-TW": "多速景深畫冊流瀑敘事",
+    "en": "Multi-Plane Parallax Editorial Stream",
+    "en-US": "Multi-Plane Parallax Editorial Stream",
+    "ja": "多層視差パララックス写真集フロー"
   },
   "description": {
     "zh-CN": "零吸顶锁定自由流瀑画册：叙事序言统领远、中、近三层景深车道，原比例大作错落铺开绝不叠压",
-    "en-US": "Unanchored continuous editorial stream placing uncropped works across near, mid, and far depth planes without overlap"
+    "zh-TW": "零置頂鎖定自由流瀑畫冊：敘事序言統領遠、中、近三層景深車道，原比例大作錯落鋪開絕不疊壓",
+    "en": "Unanchored continuous editorial stream placing uncropped works across near, mid, and far depth planes without overlap",
+    "en-US": "Unanchored continuous editorial stream placing uncropped works across near, mid, and far depth planes without overlap",
+    "ja": "画面固定を使わず、序文に続いて遠・中・近の3層レーンに元比率大作を重なりなく流し込む自由配列"
   },
   "category": "scroll-story",
   "provenance": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "景深层次幅度",
-              "en-US": "Depth contrast"
+              "zh-TW": "景深層次幅度",
+              "en": "Depth contrast",
+              "en-US": "Depth contrast",
+              "ja": "奥行きコントラスト"
             },
             "description": {
-              "zh-CN": "调节近中远三层轨道的跨度落差"
+              "zh-CN": "调节近中远三层轨道的跨度落差",
+              "zh-TW": "調節近中遠三層軌道的跨度落差",
+              "en": "Adjust parallax depth contrast across near, mid, and far lanes",
+              "en-US": "Adjust parallax depth contrast across near, mid, and far lanes",
+              "ja": "近・中・遠3層レーン間の視差ストローク差を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "asymmetric",
             "title": {
               "zh-CN": "画幅错落节拍",
-              "en-US": "Lane rhythm"
+              "zh-TW": "畫幅錯落節拍",
+              "en": "Lane rhythm",
+              "en-US": "Lane rhythm",
+              "ja": "レーン配列リズム"
             },
             "description": {
-              "zh-CN": "切换三层错落画册流或紧凑双柱流"
+              "zh-CN": "切换三层错落画册流或紧凑双柱流",
+              "zh-TW": "切換三層錯落畫冊流或緊湊雙柱流",
+              "en": "Switch between 3-lane staggered stream and compact 2-column flow",
+              "en-US": "Switch between 3-lane staggered stream and compact 2-column flow",
+              "ja": "3列段差の誌面フローまたはコンパクトな2列フローを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示画幅注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示畫幅註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品キャプションを表示"
             },
             "description": {
-              "zh-CN": "展示序号、说明与相机记录"
+              "zh-CN": "展示序号、说明与相机记录",
+              "zh-TW": "展示序號、說明與相機記錄",
+              "en": "Show index number, caption, and camera record",
+              "en-US": "Show index number, caption, and camera record",
+              "ja": "番号・解説・カメラ記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -224,5 +275,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8e33750773d644021986a9361c0ea8f6e43bf042e0e2ab25f225ac058bb11148"
+  "digest": "c6e30d84dfc3ba24ac57104e490c06c3c8a8a61f4b94b273d0057cc3e98f7dc9"
 }

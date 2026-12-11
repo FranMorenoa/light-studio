@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 通栏影幕巨型刊头",
-    "en-US": "12 · Bleed Photo Masthead"
+    "zh-TW": "12 · 通欄影幕巨型刊頭",
+    "en": "12 · Bleed Photo Masthead",
+    "en-US": "12 · Bleed Photo Masthead",
+    "ja": "12 · ブリード写真マストヘッド"
   },
   "description": {
     "zh-CN": "全幅宽阔剧场刊头，支持轻雾/暗幕/素纸氛围切换，左上刊号印记呼应左下巨型主标题。",
-    "en-US": "Full-width editorial masthead with mist, curtain, and paper atmosphere presets."
+    "zh-TW": "全幅寬闊劇場刊頭，支援輕霧/暗幕/素紙氛圍切換，左上刊號印記呼應左下巨型主標題。",
+    "en": "Full-width editorial masthead with mist, curtain, and paper atmosphere presets.",
+    "en-US": "Full-width editorial masthead with mist, curtain, and paper atmosphere presets.",
+    "ja": "霧・暗幕・素紙のムード切替を備えた全幅マストヘッド。左上の刊号印と左下の巨大見出しが呼応します。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "11e3d3b1cdbe380273c3189d208871c6f91c08b8d435b959674df214924279ca",
       "style.css": "5e46393bc3ed046ad727c33dcf8ea0619525dbcc5a4cb5a8bd1562deaacef840",
-      "script.mjs": "0563b6a923490bdc78f778aa27eee7fa123762cd6cb45d0ba9be124c37ad0d8c"
+      "script.mjs": "3e201d7e0d71dc19fb0e76989d3387ad71e821af2a09595d06a2334ce2495fc2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0563b6a923490bdc78f778aa27eee7fa123762cd6cb45d0ba9be124c37ad0d8c",
-          "bytes": 6737
+          "sha256": "3e201d7e0d71dc19fb0e76989d3387ad71e821af2a09595d06a2334ce2495fc2",
+          "bytes": 7582
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "curtain",
             "title": {
               "zh-CN": "氛围基底",
-              "en-US": "Atmosphere"
+              "zh-TW": "氛圍基底",
+              "en": "Atmosphere",
+              "en-US": "Atmosphere",
+              "ja": "ムード背景"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -114,7 +126,10 @@
             "default": "start",
             "title": {
               "zh-CN": "对齐方式",
-              "en-US": "Alignment"
+              "zh-TW": "對齊方式",
+              "en": "Alignment",
+              "en-US": "Alignment",
+              "ja": "配置揃え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -144,5 +159,5 @@
       }
     }
   ],
-  "digest": "ddc98540dc8e1e30500e39df2c54d2ce4d2c411b66af07824c43cb0de2237f2d"
+  "digest": "2e403d78ce816bd80dfdd856f2a729d5325f9601ef40d81e6bf135923f2b653f"
 }

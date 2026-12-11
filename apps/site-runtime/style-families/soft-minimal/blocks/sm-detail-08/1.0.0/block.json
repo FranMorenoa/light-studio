@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 光桌放大镜细节检视页",
-    "en-US": "08 · Light-Table Loupe Inspection"
+    "zh-TW": "08 · 光桌放大鏡細節檢視頁",
+    "en": "08 · Light-Table Loupe Inspection",
+    "en-US": "08 · Light-Table Loupe Inspection",
+    "ja": "08 · ライトテーブル・ルーペ詳細検査"
   },
   "description": {
     "zh-CN": "58/42 暗房看片桌双栏检视，左展高清原片，右呈发丝线细表与无 EXIF 诚实折叠。",
-    "en-US": "58/42 light-table detail layout pairing crisp uncropped plate with structured hairline EXIF ledger."
+    "zh-TW": "58/42 暗房看片桌雙欄檢視，左展高清原片，右呈髮絲線細表與無 EXIF 誠實摺疊。",
+    "en": "58/42 light-table detail layout pairing crisp uncropped plate with structured hairline EXIF ledger.",
+    "en-US": "58/42 light-table detail layout pairing crisp uncropped plate with structured hairline EXIF ledger.",
+    "ja": "58/42 のライトテーブル詳細表示。左に元比率の高精細画像、右に極細線の EXIF 台帳（欠損時は自動折り畳み）を配します。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "5e7ef0526e5da8b3e84b409f674bd93fd0c4eabd6da3826292db20e4b4c1f534",
       "style.css": "4bf491a94d4075ea437f8eb40a887fef8f379d7b407242f1c703cfd67ecc9d4a",
-      "script.mjs": "731fc8da94d672a29a283dc2288a76255dda7bb364f3e9235db4324a36d7dd11"
+      "script.mjs": "e0b0c2d97a650f1837ed34ee9044564b32eb3b3d2c8284b29da58170941ccb85",
+      "variants/filmstrip-workbench/index.html": "a2870bfcfbe7270dfb35a00c538e9441d794491db50660e9311b13ee12851e5f",
+      "variants/filmstrip-workbench/style.css": "f3d7be0bc2ea2e642968afb092088f7a527e3c1a1c4c36096c1e3c48c2907aa8",
+      "variants/filmstrip-workbench/script.mjs": "244e8324c61c864d5666721e79dc725f7020eb0ef00b800b31ef55331358fdc3"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +63,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +81,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "731fc8da94d672a29a283dc2288a76255dda7bb364f3e9235db4324a36d7dd11",
-          "bytes": 22401
+          "sha256": "e0b0c2d97a650f1837ed34ee9044564b32eb3b3d2c8284b29da58170941ccb85",
+          "bytes": 24067
         }
       },
       "paramsSchema": {
@@ -82,7 +94,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数表",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數表",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -92,7 +107,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧序号",
-              "en-US": "Show Frame Index"
+              "zh-TW": "顯示幀序號",
+              "en": "Show Frame Index",
+              "en-US": "Show Frame Index",
+              "ja": "コマ番号を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -120,7 +138,121 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "filmstrip-workbench",
+      "name": {
+        "zh-CN": "08B · 上展台下胶片与底部细栏表",
+        "zh-TW": "08B · 上展台下膠片與底部細欄表",
+        "en": "08B · Center Stage & Spec Drawer Workbench",
+        "en-US": "08B · Center Stage & Spec Drawer Workbench",
+        "ja": "08B · 大画面ステージ＋フィルム選片＆底部仕様表"
+      },
+      "description": {
+        "zh-CN": "将作品所有成员照集中至单幅宽大主展台，下方设胶片缩略切换带与横向四栏精细参数账册，避免多图长页堆叠。",
+        "zh-TW": "將作品所有成員照集中至單幅寬大主展台，下方設膠片縮略切換帶與橫向四欄精細參數帳冊，避免多圖長頁堆疊。",
+        "en": "Consolidates multi-frame works into one spacious focal stage, horizontal thumbnail strip, and full-width horizontal hairline ledger below.",
+        "en-US": "Consolidates multi-frame works into one spacious focal stage, horizontal thumbnail strip, and full-width horizontal hairline ledger below.",
+        "ja": "組写真を1つの広々とした主ステージに集約し、下部にサムネイル選片帯と横型データ台帳を配置。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/filmstrip-workbench/index.html",
+          "sha256": "a2870bfcfbe7270dfb35a00c538e9441d794491db50660e9311b13ee12851e5f",
+          "bytes": 1059
+        },
+        "css": {
+          "path": "variants/filmstrip-workbench/style.css",
+          "sha256": "f3d7be0bc2ea2e642968afb092088f7a527e3c1a1c4c36096c1e3c48c2907aa8",
+          "bytes": 6610
+        },
+        "script": {
+          "path": "variants/filmstrip-workbench/script.mjs",
+          "sha256": "244e8324c61c864d5666721e79dc725f7020eb0ef00b800b31ef55331358fdc3",
+          "bytes": 9774
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stripPosition": {
+            "type": "enum",
+            "values": ["below", "above"],
+            "default": "below",
+            "title": {
+              "zh-CN": "选片带位置",
+              "zh-TW": "選片帶位置",
+              "en": "Filmstrip Position",
+              "en-US": "Filmstrip Position",
+              "ja": "選片帯の位置"
+            },
+            "description": {
+              "zh-CN": "选择胶片选片带置于主舞台下方或上方",
+              "zh-TW": "選擇膠片選片帶置於主舞台下方或上方",
+              "en": "Place thumbnail selector strip below or above main stage",
+              "en-US": "Place thumbnail selector strip below or above main stage",
+              "ja": "選片ストリップを主ステージの上下どちらに置くか選択"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数表",
+              "zh-TW": "顯示參數表",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "showIndex": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示帧序号",
+              "zh-TW": "顯示幀序號",
+              "en": "Show Frame Index",
+              "en-US": "Show Frame Index",
+              "ja": "コマ番号を表示"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 4,
+          "recommendedRange": [1, 12],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/filmstrip-workbench/thumb-dark.webp",
+        "thumbnailDark": "variants/filmstrip-workbench/thumb-dark.webp",
+        "thumbnailLight": "variants/filmstrip-workbench/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "220cfd1f9c45ac80ab5ea97a2b6799e98e183c35c72b6a75c5ed00b4885e0898"
+  "digest": "a02db81ff1d9cd636345728a9789dc5e2e6a0e41ea9fe9c518cb52d49b8ee889"
 }

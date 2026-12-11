@@ -12,6 +12,11 @@ import {
   withProjectLock,
   writeFrontMatter,
 } from '../../../packages/project-io/src/index.js';
+import {
+  SITE_TEMPLATE_RECIPES,
+  assembleSiteTemplate,
+} from '../../../packages/skill-cli/src/index.js';
+import { assembleSiteTemplateSkeleton } from '../../../packages/skill-cli/src/site-templates.js';
 import { main } from '../../../packages/skill-cli/src/main.js';
 import { freshDir, makeDeps, REPO_ROOT, TYPICAL_FIXTURE } from './helpers.js';
 
@@ -469,3 +474,143 @@ it.each([
     expect(exportCheck.value).toMatchObject({ status: 'ok', findings: [] });
   },
 );
+
+it('exposes complete 4-locale recipe metadata and assembles authentic zh-TW and ja skeletons', async () => {
+  const cjkOrKana = /[\u3040-\u30ff\u4e00-\u9fff]/u;
+  const kana = /[\u3040-\u30ff]/u;
+  const leakedSimplifiedInTw = /[关于联画胶滚点细节览历计录设图页标隐开为与这]/u;
+
+  expect(SITE_TEMPLATE_RECIPES).toHaveLength(6);
+  for (const recipe of SITE_TEMPLATE_RECIPES) {
+    for (const loc of ['zh-CN', 'zh-TW', 'en', 'ja'] as const) {
+      expect(recipe.name[loc].trim().length, `${recipe.id}.name.${loc}`).toBeGreaterThan(0);
+      expect(
+        recipe.description[loc].trim().length,
+        `${recipe.id}.description.${loc}`,
+      ).toBeGreaterThan(0);
+    }
+    expect(recipe.name['zh-CN']).toMatch(cjkOrKana);
+    expect(recipe.name['zh-TW']).toMatch(cjkOrKana);
+    expect(recipe.name['zh-TW']).not.toMatch(leakedSimplifiedInTw);
+    expect(recipe.description['zh-TW']).not.toMatch(leakedSimplifiedInTw);
+    expect(recipe.name.ja).toMatch(cjkOrKana);
+    expect(recipe.description.ja).toMatch(kana);
+    expect(recipe.name.en).not.toMatch(cjkOrKana);
+    expect(recipe.description.en).not.toMatch(cjkOrKana);
+    expect(recipe.name.ja).not.toBe(recipe.name.en);
+  }
+
+  for (const targetLocale of ['zh-TW', 'ja'] as const) {
+    const root = await freshDir(`portfolio-${targetLocale}`);
+    const { deps, out, err } = makeDeps(root, { productionStyleFamilyRoots: [paper, gallery] });
+    const initExit = await main(
+      [
+        'init',
+        '--root',
+        root,
+        '--name',
+        targetLocale === 'zh-TW' ? '林氏影像誌' : '林写真館',
+        '--site-template',
+        'photography-portfolio',
+        '--source-locale',
+        targetLocale,
+        '--no-commit',
+      ],
+      deps,
+    );
+    expect(initExit, out.join('') + err.join('')).toBe(0);
+    expect(await main(['check', '--root', root], deps), out.join('') + err.join('')).toBe(0);
+    expect(
+      await main(['build', '--root', root, '--no-commit'], deps),
+      out.join('') + err.join(''),
+    ).toBe(0);
+
+    const pages = await readPageDocuments(root);
+    const project = await readProjectDocument(root);
+    expect(project.ok && project.value.kind === 'v2').toBe(true);
+    if (!project.ok || project.value.kind !== 'v2') continue;
+    const homePage = pages.find((p) => p.value.kind === 'home');
+    if (homePage?.kind !== 'v2') throw new Error('missing v2 home page');
+
+    for (const recipe of SITE_TEMPLATE_RECIPES) {
+      let seq = 0;
+      const skeleton = assembleSiteTemplateSkeleton(
+        recipe.id,
+        {
+          ...project.value.value,
+          navigation: [],
+        },
+        homePage.value,
+        () => `${recipe.id}-${targetLocale}-${seq++}`,
+      );
+      expect(skeleton, `${recipe.id} (${targetLocale})`).not.toBeNull();
+      const serialized = JSON.stringify({
+        pages: skeleton?.pages ?? [],
+        collections: skeleton?.collections ?? [],
+      });
+      if (targetLocale === 'zh-TW') {
+        expect(serialized, `${recipe.id} zh-TW simplified leak`).not.toMatch(leakedSimplifiedInTw);
+      } else {
+        expect(serialized, `${recipe.id} ja missing Japanese kana`).toMatch(kana);
+      }
+    }
+
+    if (targetLocale === 'zh-TW') {
+      let multiSeq = 0;
+      for (const recipe of SITE_TEMPLATE_RECIPES) {
+        const multiSkeleton = assembleSiteTemplateSkeleton(
+          recipe.id,
+          {
+            ...project.value.value,
+            navigation: [],
+            site: {
+              ...project.value.value.site,
+              sourceLocale: 'zh-CN',
+              locales: ['zh-CN', 'zh-TW', 'en', 'ja'],
+            },
+          },
+          homePage.value,
+          () => `m-${recipe.id}-${multiSeq++}`,
+        );
+        expect(multiSkeleton).not.toBeNull();
+        const navEntries = multiSkeleton?.project.navigation ?? [];
+        expect(navEntries).toHaveLength(3);
+        for (const nav of navEntries) {
+          expect(Object.keys(nav.label).sort(), `${recipe.id} nav.label keys`).toEqual([
+            'en',
+            'ja',
+            'zh-CN',
+            'zh-TW',
+          ]);
+          for (const loc of ['zh-CN', 'zh-TW', 'en', 'ja'] as const) {
+            expect(nav.label[loc]?.trim().length, `${recipe.id} nav.label.${loc}`).toBeGreaterThan(
+              0,
+            );
+          }
+          expect(nav.label['zh-TW']).not.toMatch(leakedSimplifiedInTw);
+          expect(nav.label.ja).toMatch(cjkOrKana);
+          expect(nav.label.ja).not.toBe(nav.label.en);
+          expect(nav.label.en).not.toMatch(cjkOrKana);
+        }
+        const textBindings = (multiSkeleton?.pages ?? [])
+          .flatMap((page) => page.layout.blocks)
+          .flatMap((block) => Object.values(block.bindings))
+          .filter(
+            (binding): binding is { type: 'text'; value: Record<string, string> } =>
+              binding.type === 'text' && Object.values(binding.value).some((v) => v.length > 0),
+          );
+        expect(textBindings.length).toBeGreaterThan(0);
+        for (const binding of textBindings) {
+          const vals = Object.values(binding.value);
+          if (vals.every((v) => v === vals[0])) continue; // 站点名 / 作者名等专有名词保持原样
+          expect(Object.keys(binding.value).sort()).toEqual(['en', 'ja', 'zh-CN', 'zh-TW']);
+          expect(binding.value['zh-TW']).not.toMatch(leakedSimplifiedInTw);
+          expect(binding.value.ja).toMatch(cjkOrKana);
+          expect(binding.value.ja).not.toBe(binding.value.en);
+        }
+        expect(JSON.stringify(textBindings)).toMatch(kana);
+      }
+    }
+  }
+  expect(typeof assembleSiteTemplate).toBe('function');
+});

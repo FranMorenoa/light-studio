@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rowsWrap = root.querySelector('.se-aiw-rows');
   const side = root.querySelector('.se-aiw-side');
@@ -73,7 +88,10 @@ export function init({ root, signal }) {
 
   if (rowsWrap && lines.length > 0) {
     rowsWrap.setAttribute('role', 'tablist');
-    rowsWrap.setAttribute('aria-label', isZh ? '档案目录行' : 'Archive directory rows');
+    rowsWrap.setAttribute(
+      'aria-label',
+      tr('档案目录行', '檔案目錄列', 'Archive directory rows', 'アーカイブ一覧行'),
+    );
     rowsWrap.replaceChildren();
 
     const detailBox = el('div', 'se-aiw-detail');
@@ -140,7 +158,7 @@ export function init({ root, signal }) {
       ? rawHref.replace(/^(mailto:|tel:)/i, '').trim()
       : `${link.textContent?.trim() || ''} ${link.href}`.trim();
     if (copyVal) {
-      const idle = isZh ? '复制联络' : 'Copy Contact';
+      const idle = tr('复制联络', '複製聯絡', 'Copy Contact', '連絡先をコピー');
       const copyBtn = el('button', 'se-aiw-copy', idle);
       copyBtn.type = 'button';
       const status = el('code', 'se-aiw-copy-status');
@@ -165,13 +183,18 @@ export function init({ root, signal }) {
           }
           if (timer) clearTimeout(timer);
           if (copied) {
-            copyBtn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+            copyBtn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
             status.hidden = true;
             timer = setTimeout(() => {
               copyBtn.textContent = idle;
             }, 1800);
           } else {
-            status.textContent = isZh ? `请手动复制：${copyVal}` : `Copy manually: ${copyVal}`;
+            status.textContent = tr(
+              `请手动复制：${copyVal}`,
+              `請手動複製：${copyVal}`,
+              `Copy manually: ${copyVal}`,
+              `手動でコピー：${copyVal}`,
+            );
             status.hidden = false;
           }
         },

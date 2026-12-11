@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "三轨交错视差长瀑",
-    "en-US": "Three-Lane Parallax Stream"
+    "zh-TW": "三軌交錯視差長瀑",
+    "en": "Three-Lane Parallax Stream",
+    "en-US": "Three-Lane Parallax Stream",
+    "ja": "3レーン交差パララックス"
   },
   "description": {
     "zh-CN": "三列等宽纵向序列以梯级视差错落悬挂，干净无框呈现高密度视觉长流",
-    "en-US": "Three balanced vertical tracks stepped in parallax rhythm for pure image flow"
+    "zh-TW": "三列等寬縱向序列以梯級視差錯落懸掛，乾淨無框呈現高密度視覺長流",
+    "en": "Three balanced vertical tracks stepped in parallax rhythm for pure image flow",
+    "en-US": "Three balanced vertical tracks stepped in parallax rhythm for pure image flow",
+    "ja": "等幅の縦3列を階段状の視差リズムでずらし、枠なしで高密度なイメージの流れを心地よく見せます"
   },
   "category": "gallery",
   "provenance": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -113,10 +122,17 @@
             "default": "lockup-kinetic-cascade",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "轨道留白密度",
-              "en-US": "Lane spacing"
+              "zh-TW": "軌道留白密度",
+              "en": "Lane spacing",
+              "en-US": "Lane spacing",
+              "ja": "レーン間隔"
             },
             "description": {
-              "zh-CN": "三列之间保持透气留白或紧凑拼接"
+              "zh-CN": "三列之间保持透气留白或紧凑拼接",
+              "zh-TW": "三列之間保持透氣留白或緊湊拼接",
+              "en": "Keep airy breathing gutters or tight seams across the three lanes",
+              "en-US": "Keep airy breathing gutters or tight seams across the three lanes",
+              "ja": "3列の間にゆとりのある余白を置くか、タイトに並べます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "三轨交错阶差",
-              "en-US": "Track step"
+              "zh-TW": "三軌交錯階差",
+              "en": "Track step",
+              "en-US": "Track step",
+              "ja": "3レーン段差幅"
             },
             "description": {
-              "zh-CN": "中轨与右轨的阶梯下落偏移"
+              "zh-CN": "中轨与右轨的阶梯下落偏移",
+              "zh-TW": "中軌與右軌的階梯下落偏移",
+              "en": "Stepped vertical offset across center and right lanes",
+              "en-US": "Stepped vertical offset across center and right lanes",
+              "ja": "中央レーンと右レーンの段階的な下方向オフセット幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边角标",
-              "en-US": "Show indices"
+              "zh-TW": "顯示底邊角標",
+              "en": "Show indices",
+              "en-US": "Show indices",
+              "ja": "下端の番号タグを表示"
             },
             "description": {
-              "zh-CN": "每幅影像下方保留轻量编号与题名"
+              "zh-CN": "每幅影像下方保留轻量编号与题名",
+              "zh-TW": "每幅影像下方保留輕量編號與題名",
+              "en": "Keep lightweight index number and title below each image",
+              "en-US": "Keep lightweight index number and title below each image",
+              "ja": "各写真の下にシンプルな番号とタイトルを残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -218,5 +269,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2a36d4e42a23d7f12e483b2c6eb3c57f2ded30bd2776fd21dbfb82371971e589"
+  "digest": "476f452cc66e945a669532c007a83d3e5bd7af4dcdcaba9c59435f4d6117d7ca"
 }

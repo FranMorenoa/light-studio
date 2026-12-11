@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal, reducedMotion }) {
   const rowsBox = root.querySelector('.sm-ed35-rows');
   const rows = [...root.querySelectorAll('.sm-ed35-row')];
@@ -37,7 +56,10 @@ export function init({ root, signal, reducedMotion }) {
     bar = tag(doc.createElement('div'));
     bar.className = 'sm-ed35-bar';
     bar.setAttribute('role', 'tablist');
-    bar.setAttribute('aria-label', 'Track index');
+    bar.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '轨序目录', '軌序目錄', 'Track index', 'トラック目次'),
+    );
     rows.forEach((row, i) => {
       const title = row.querySelector('.sm-ed35-headlink')?.textContent?.trim() || '';
       const num = row.querySelector('.sm-ed35-num')?.textContent?.trim() || pad2(i + 1);

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "左右双帧对望策展台",
-    "en-US": "Asymmetric Split Diptych Table"
+    "zh-TW": "左右雙幀對望策展台",
+    "en": "Asymmetric Split Diptych Table",
+    "en-US": "Asymmetric Split Diptych Table",
+    "ja": "左右2枚対向キュレーション台"
   },
   "description": {
     "zh-CN": "55/45 策展桌台版式：主画幅与策展档案、伴随小幅及参数条并置对照",
-    "en-US": "55/45 exhibition table pairing lead plate with curatorial dossier & companion plate"
+    "zh-TW": "55/45 策展桌台版型：主畫幅與策展檔案、伴隨小幅及參數條並置對照",
+    "en": "55/45 exhibition table pairing lead plate with curatorial dossier & companion plate",
+    "en-US": "55/45 exhibition table pairing lead plate with curatorial dossier & companion plate",
+    "ja": "55/45 のキュレーションデスク配置。主役図版と資料ファイル・副図版・撮影データを並べて比較します"
   },
   "category": "curatorial",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-split",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "portrait-left",
             "title": {
               "zh-CN": "左右镜像布局",
-              "en-US": "Mirror layout"
+              "zh-TW": "左右鏡像配置",
+              "en": "Mirror layout",
+              "en-US": "Mirror layout",
+              "ja": "左右配置を反転"
             },
             "description": {
-              "zh-CN": "切换主画幅在左或档案手记在左"
+              "zh-CN": "切换主画幅在左或档案手记在左",
+              "zh-TW": "切換主畫幅在左或檔案手記在左",
+              "en": "Place the lead plate left or the archival dossier left",
+              "en-US": "Place the lead plate left or the archival dossier left",
+              "ja": "主作ステージを左にするか、アーカイブ資料を左にするか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -170,10 +207,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数对照条",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示參數對照條",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "撮影データ比較を表示"
             },
             "description": {
-              "zh-CN": "展示两幅作品的图注与拍摄参数记录"
+              "zh-CN": "展示两幅作品的图注与拍摄参数记录",
+              "zh-TW": "展示兩幅作品的圖註與拍攝參數記錄",
+              "en": "Show captions and EXIF comparison rows for both works",
+              "en-US": "Show captions and EXIF comparison rows for both works",
+              "ja": "2作品のキャプションと撮影パラメーター比較行を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -183,10 +227,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示伴随框线",
-              "en-US": "Show companion box"
+              "zh-TW": "顯示伴隨框線",
+              "en": "Show companion box",
+              "en-US": "Show companion box",
+              "ja": "副図版の枠線を表示"
             },
             "description": {
-              "zh-CN": "为右侧档案伴随副幅保留细边框底色"
+              "zh-CN": "为右侧档案伴随副幅保留细边框底色",
+              "zh-TW": "為右側檔案伴隨副幅保留細邊框底色",
+              "en": "Keep a subtle frame and surface tint on the companion plate",
+              "en-US": "Keep a subtle frame and surface tint on the companion plate",
+              "ja": "右側の補助図版に極細の枠線と背景トーンを保持します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -215,5 +266,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ab574314200153a8d5d015c5b3c1029ccb642ddb3218c5f3bf7b0f1fcf229a30"
+  "digest": "71ebc4adce38504a3911f09cecb5556eb0f54446b479c90b8be3b5f32727bf29"
 }

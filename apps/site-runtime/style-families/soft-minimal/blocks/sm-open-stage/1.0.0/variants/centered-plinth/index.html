@@ -1,0 +1,32 @@
+<div class="sm-blk sm-open-stage sm-open-stage-plinth">
+  <div class="sm-op1b-stage" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-op1b-frame">
+      <a class="sm-op1b-frame-link" href="{{item.href}}">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+      </a>
+      <div class="sm-op1b-frame-meta" data-psb-omit-empty>
+        <div class="sm-op1b-counter-row">
+          <span class="sm-op1b-idx">{{item.counter}}</span>
+          <span class="sm-op1b-work" data-psb-omit-empty>{{item.title}}</span>
+        </div>
+        <p class="sm-op1b-cap" data-psb-omit-empty>{{item.caption}}</p>
+        <p class="sm-op1b-exif" data-psb-omit-empty>{{item.exifLine}}</p>
+      </div>
+    </article>
+    {{/items}}
+  </div>
+  <footer class="sm-op1b-footer" data-psb-omit-empty>
+    <div class="sm-op1b-titlecol" data-psb-omit-empty>
+      <h1 class="sm-op1b-title" data-psb-omit-empty>{{text.heading}}</h1>
+      <p class="sm-op1b-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      <span class="sm-op1b-meta" data-psb-omit-empty>{{text.meta}}</span>
+    </div>
+    <div class="sm-op1b-switcher-slot" data-psb-omit-empty></div>
+    <div class="sm-op1b-actions" data-psb-omit-empty>
+      {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+        >{{link.label}}</a
+      >{{/links.cta}}
+    </div>
+  </footer>
+</div>

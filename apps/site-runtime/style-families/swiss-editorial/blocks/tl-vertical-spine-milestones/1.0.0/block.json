@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "左侧主线圆点编年长卷",
-    "en-US": "Vertical Spine Milestones"
+    "zh-TW": "左側主線圓點編年長卷",
+    "en": "Vertical Spine Milestones",
+    "en-US": "Vertical Spine Milestones",
+    "ja": "左軸マイルストーン縦型年表"
   },
   "description": {
     "zh-CN": "经典左线右图编年画册版式，双环里程碑锚点沿纵线连接大画幅作品",
-    "en-US": "Classic vertical spine with double-ring milestone markers branching right to large plates"
+    "zh-TW": "經典左線右圖編年畫冊版型，雙環里程碑錨點沿縱線連接大畫幅作品",
+    "en": "Classic vertical spine with double-ring milestone markers branching right to large plates",
+    "en-US": "Classic vertical spine with double-ring milestone markers branching right to large plates",
+    "ja": "左の縦軸に配した二重リングの節目マーカーから右の大判図版へと枝分かれする、王道の編年画集レイアウト"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "b5f0e3ee8545dfcbdfb72101f98df8be76ae59f78bb35d4589161644ad5e10ab",
       "style.css": "d27256e1474049301f6d0cabe62c5625013b177cd37807521110a5eb235c1c5b",
-      "script.mjs": "a35325e0c636cef6335268ed7cde50403560f0c560a00118844ff5578297d608"
+      "script.mjs": "75812d7b3531553c3dda91c4331c1a40766a6e7233163dafd93fb603c0c65a63",
+      "variants/horizontal-chronicle/index.html": "895cb76e0b0475f4ccc48f95107bc758ddf4916f087c5122e3c7cbe235a6b568",
+      "variants/horizontal-chronicle/style.css": "6496127b42493b7ca337e2aa8a60de4b2c52951e6787d87beb772ed2bd5f963a",
+      "variants/horizontal-chronicle/script.mjs": "beef493c310ec1fb1337539d52f8e6125573993cd2a929bea40365f9df489853"
     }
   },
   "preview": {
@@ -65,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a35325e0c636cef6335268ed7cde50403560f0c560a00118844ff5578297d608",
-          "bytes": 6923
+          "sha256": "75812d7b3531553c3dda91c4331c1a40766a6e7233163dafd93fb603c0c65a63",
+          "bytes": 7858
         }
       },
       "paramsSchema": {
@@ -127,10 +139,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +160,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +181,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +202,17 @@
             "default": "ringed",
             "title": {
               "zh-CN": "里程碑节点圈型",
-              "en-US": "Milestone ring"
+              "zh-TW": "里程碑節點圈型",
+              "en": "Milestone ring",
+              "en-US": "Milestone ring",
+              "ja": "節目マーカー形状"
             },
             "description": {
               "zh-CN": "选择双环靶心圆点或实心日期锚点风格",
-              "en-US": "Double-ring milestone target vs solid ink dot"
+              "zh-TW": "選擇雙環靶心圓點或實心日期錨點風格",
+              "en": "Double-ring milestone target vs solid ink dot",
+              "en-US": "Double-ring milestone target vs solid ink dot",
+              "ja": "二重リング状の節目マーカーまたは塗りつぶし円点を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +222,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编年明细",
-              "en-US": "Show entry details"
+              "zh-TW": "顯示編年明細",
+              "en": "Show entry details",
+              "en-US": "Show entry details",
+              "ja": "編年詳細を表示"
             },
             "description": {
               "zh-CN": "在每枚里程碑画幅旁显示拍摄日期与说明",
-              "en-US": "Display EXIF date and entry notes"
+              "zh-TW": "在每枚里程碑畫幅旁顯示拍攝日期與說明",
+              "en": "Display EXIF date and entry notes",
+              "en-US": "Display EXIF date and entry notes",
+              "ja": "マイルストーン作品の横に撮影日時と注記を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -214,7 +259,213 @@
         "defaultPreset": "lockup-monograph-folio"
       },
       "defaultClickAction": "work-detail"
+    },
+    {
+      "id": "horizontal-chronicle",
+      "name": {
+        "zh-CN": "横向纪年标尺长卷",
+        "zh-TW": "橫向紀年標尺長卷",
+        "en": "Horizontal Chronology Ruler",
+        "en-US": "Horizontal Chronology Ruler",
+        "ja": "水平年表ルーラー長巻"
+      },
+      "description": {
+        "zh-CN": "沿顶部连续水平时间标尺横向翻阅历年作品节点，支持键盘与按钮逐节点平滑定位。",
+        "zh-TW": "沿頂部連續水平時間標尺橫向翻閱歷年作品節點，支援鍵盤與按鈕逐節點平滑定位。",
+        "en": "Horizontal scroll-snap timeline beneath a continuous chronological ruler bar with node pill navigation and keyboard stepping.",
+        "en-US": "Horizontal scroll-snap timeline beneath a continuous chronological ruler bar with node pill navigation and keyboard stepping.",
+        "ja": "上部の連続タイムライン目盛りに沿って作品ノードを横スクロール閲覧でき、キーボードやピルで即座に定位可能。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/horizontal-chronicle/index.html",
+          "sha256": "895cb76e0b0475f4ccc48f95107bc758ddf4916f087c5122e3c7cbe235a6b568",
+          "bytes": 1067
+        },
+        "css": {
+          "path": "variants/horizontal-chronicle/style.css",
+          "sha256": "6496127b42493b7ca337e2aa8a60de4b2c52951e6787d87beb772ed2bd5f963a",
+          "bytes": 6520
+        },
+        "script": {
+          "path": "variants/horizontal-chronicle/script.mjs",
+          "sha256": "beef493c310ec1fb1337539d52f8e6125573993cd2a929bea40365f9df489853",
+          "bytes": 4744
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-monograph-folio",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "cardWidth": {
+            "type": "enum",
+            "values": ["compact", "wide"],
+            "default": "compact",
+            "title": {
+              "zh-CN": "节点卡片宽度",
+              "zh-TW": "節點卡片寬度",
+              "en": "Node card width",
+              "en-US": "Node card width",
+              "ja": "カード幅"
+            },
+            "description": {
+              "zh-CN": "选择紧凑编年节点卡片或宽幅横画展示卡片",
+              "zh-TW": "選擇緊湊編年節點卡片或寬幅橫畫展示卡片",
+              "en": "Choose compact horizontal chronology cards or wider exhibition frames",
+              "en-US": "Choose compact horizontal chronology cards or wider exhibition frames",
+              "ja": "コンパクトな年表カードまたは広めの展示フレーム幅を選びます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示编年明细",
+              "zh-TW": "顯示編年明細",
+              "en": "Show entry details",
+              "en-US": "Show entry details",
+              "ja": "編年詳細を表示"
+            },
+            "description": {
+              "zh-CN": "在每枚里程碑画幅旁显示拍摄日期与说明",
+              "zh-TW": "在每枚里程碑畫幅旁顯示拍攝日期與說明",
+              "en": "Display EXIF date and entry notes",
+              "en-US": "Display EXIF date and entry notes",
+              "ja": "マイルストーン作品の横に撮影日時と注記を表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "horizontalScroll": true
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-monograph-folio"
+      },
+      "defaultClickAction": "work-detail",
+      "preview": {
+        "thumbnail": "variants/horizontal-chronicle/thumb-dark.webp",
+        "thumbnailDark": "variants/horizontal-chronicle/thumb-dark.webp",
+        "thumbnailLight": "variants/horizontal-chronicle/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "7299611decd363a8d197798f7a7eaff906ae1acdcca08f0e4d6082771ae29a75"
+  "digest": "fb5a5df530a7bf654ef9c97990045d6656f7239466c6a839be89ca1ff155f19c"
 }

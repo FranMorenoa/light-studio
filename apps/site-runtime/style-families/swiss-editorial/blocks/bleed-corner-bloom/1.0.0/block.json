@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽一角弧形羽化",
-    "en-US": "Full-Bleed Corner-Arc Dissolve"
+    "zh-TW": "全寬一角弧形羽化",
+    "en": "Full-Bleed Corner-Arc Dissolve",
+    "en-US": "Full-Bleed Corner-Arc Dissolve",
+    "ja": "全幅コーナーアーク溶暗"
   },
   "description": {
     "zh-CN": "保留约四分之三通透全宽视野，以大弧形径向羽化融出左下或右下角承载导读",
-    "en-US": "Full-width print with a sculptural quarter-ellipse feathered bay carved out of one corner"
+    "zh-TW": "保留約四分之三通透全寬視野，以大弧形徑向羽化融出左下或右下角承載導讀",
+    "en": "Full-width print with a sculptural quarter-ellipse feathered bay carved out of one corner",
+    "en-US": "Full-width print with a sculptural quarter-ellipse feathered bay carved out of one corner",
+    "ja": "画面の約4分の3をクリアに保ちつつ、左下または右下の一角を大弧のフェザーで溶かし解説を収めます"
   },
   "category": "full-bleed",
   "provenance": {
@@ -64,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "left",
             "title": {
               "zh-CN": "弧湾留白角",
-              "en-US": "Corner bay"
+              "zh-TW": "弧灣留白角",
+              "en": "Corner bay",
+              "en-US": "Corner bay",
+              "ja": "弧余白の配置角"
             },
             "description": {
-              "zh-CN": "选择在左下或右下角羽化留白"
+              "zh-CN": "选择在左下或右下角羽化留白",
+              "zh-TW": "選擇在左下或右下角羽化留白",
+              "en": "Carve the feathered corner bay at bottom-left or bottom-right",
+              "en-US": "Carve the feathered corner bay at bottom-left or bottom-right",
+              "ja": "フェザーで抜く余白コーナーを左下または右下から選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "弧形羽化半径",
-              "en-US": "Arc radius"
+              "zh-TW": "弧形羽化半徑",
+              "en": "Arc radius",
+              "en-US": "Arc radius",
+              "ja": "円弧フェザー半径"
             },
             "description": {
-              "zh-CN": "控制弧形羽化湾的扩展半径"
+              "zh-CN": "控制弧形羽化湾的扩展半径",
+              "zh-TW": "控制弧形羽化灣的擴展半徑",
+              "en": "Control expansion radius of the corner-arc feathered bay",
+              "en-US": "Control expansion radius of the corner-arc feathered bay",
+              "ja": "コーナー弧状フェザーの広がり半径を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底角参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示底角參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "隅の撮影データを表示"
             },
             "description": {
-              "zh-CN": "展示作品图注与相机拍摄参数"
+              "zh-CN": "展示作品图注与相机拍摄参数",
+              "zh-TW": "展示作品圖註與相機拍攝參數",
+              "en": "Show work caption and camera EXIF metadata",
+              "en-US": "Show work caption and camera EXIF metadata",
+              "ja": "作品キャプションとカメラ撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "beba206fb6b19a4d1870669d4b5c850a1d2b01613ac5a8f84417fe50f98dca50"
+  "digest": "a785f0faa065b4a7069b6acd3b8edde588215cca3005d0880217751aed4d1bce"
 }

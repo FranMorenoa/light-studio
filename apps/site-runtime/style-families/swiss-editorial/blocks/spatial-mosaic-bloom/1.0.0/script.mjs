@@ -11,7 +11,22 @@ export function init({ root, params, signal, reducedMotion }) {
   const toggleBtn = root.querySelector('[data-smb-toggle]');
   if (!rootEl || !wrapEl || !stageEl || cellEls.length === 0) return;
 
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const mortarGap =
     params?.mortarGap || rootEl.getAttribute('data-psb-param-mortargap') || 'hairline';
   const bloomTension =
@@ -22,9 +37,23 @@ export function init({ root, params, signal, reducedMotion }) {
       : rootEl.getAttribute('data-psb-param-showcaptions') !== 'false';
 
   wrapEl.setAttribute('data-gap', mortarGap);
-  if (backBtn) backBtn.textContent = isZh ? '← 返回矩阵' : '← Return to Matrix';
-  if (stepBtns[0]) stepBtns[0].setAttribute('aria-label', isZh ? '上一幅作品' : 'Previous plate');
-  if (stepBtns[1]) stepBtns[1].setAttribute('aria-label', isZh ? '下一幅作品' : 'Next plate');
+  if (backBtn)
+    backBtn.textContent = tr(
+      '← 返回矩阵',
+      '← 返回矩陣',
+      '← Return to Matrix',
+      '← マトリクスへ戻る',
+    );
+  if (stepBtns[0])
+    stepBtns[0].setAttribute(
+      'aria-label',
+      tr('上一幅作品', '上一幅作品', 'Previous plate', '前の作品'),
+    );
+  if (stepBtns[1])
+    stepBtns[1].setAttribute(
+      'aria-label',
+      tr('下一幅作品', '下一幅作品', 'Next plate', '次の作品'),
+    );
 
   const n = cellEls.length;
   const pad2 = (v) => String(v).padStart(2, '0');
@@ -98,7 +127,9 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     if (toggleBtn) {
       toggleBtn.textContent =
-        soloIdx >= 0 ? (isZh ? '返回矩阵' : 'Show Matrix') : isZh ? '单幅全展开' : 'Solo Frame';
+        soloIdx >= 0
+          ? tr('返回矩阵', '返回矩陣', 'Show Matrix', 'マトリクスへ戻る')
+          : tr('单幅全展开', '單幅全展開', 'Solo Frame', '1枚を全展開');
       toggleBtn.setAttribute('aria-pressed', String(soloIdx >= 0));
     }
     stepBtns.forEach((b) => {

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "摄影师陈述与年表专著",
-    "en-US": "Artist Monograph & Chronicle"
+    "zh-TW": "攝影師陳述與年表專著",
+    "en": "Artist Monograph & Chronicle",
+    "en-US": "Artist Monograph & Chronicle",
+    "ja": "作家ステートメント＆年表モノグラフ"
   },
   "description": {
     "zh-CN": "现代编辑部专著排版，支持富文本自述、可选肖像照与分栏编年经历",
-    "en-US": "Editorial monograph bio with rich-text statement, optional portrait & chronicle"
+    "zh-TW": "現代編輯部專著排版，支援富文本自述、選用肖像照與分欄編年經歷",
+    "en": "Editorial monograph bio with rich-text statement, optional portrait & chronicle",
+    "en-US": "Editorial monograph bio with rich-text statement, optional portrait & chronicle",
+    "ja": "リッチテキストのステートメント・任意ポートレート・2段年表経歴を備えた現代エディトリアル版プロフィール"
   },
   "category": "about",
   "provenance": {
@@ -24,7 +30,9 @@
     },
     "sourceSha256": {
       "index.html": "b05884bd0f655b727183a0299967f309fcb8239f689e9a100c904d97e3c7e9fd",
-      "style.css": "2f6b3bc632af2b888ea01eb6b30ab122bc672594d445b4e598e327c180fef540"
+      "style.css": "2f6b3bc632af2b888ea01eb6b30ab122bc672594d445b4e598e327c180fef540",
+      "variants/broadsheet-columns/index.html": "67cb7589eea68d391d4c65ef08533bd90c7668a3d4dcab68f9bef4215162514e",
+      "variants/broadsheet-columns/style.css": "2e1435843b3e38b0f09831ea44b46db7af7b90e915c473aefd7dfdadea648389"
     }
   },
   "preview": {
@@ -92,7 +100,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -116,10 +127,17 @@
             "default": "left",
             "title": {
               "zh-CN": "肖像栏位方向",
-              "en-US": "Portrait placement"
+              "zh-TW": "肖像欄位方向",
+              "en": "Portrait placement",
+              "en-US": "Portrait placement",
+              "ja": "ポートレート配置側"
             },
             "description": {
-              "zh-CN": "切换肖像写真与文字陈述的左右位置（无图时自动单栏）"
+              "zh-CN": "切换肖像写真与文字陈述的左右位置（无图时自动单栏）",
+              "zh-TW": "切換肖像寫真與文字陳述的左右位置（無圖時自動單欄）",
+              "en": "Swap left-right order of portrait and statement (single column if empty)",
+              "en-US": "Swap left-right order of portrait and statement (single column if empty)",
+              "ja": "ポートレートとステートメントの左右を入れ替えます（画像なし時は自動1列）"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +147,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示年表分隔线",
-              "en-US": "Show chronicle divider"
+              "zh-TW": "顯示年表分隔線",
+              "en": "Show chronicle divider",
+              "en-US": "Show chronicle divider",
+              "ja": "年表区切り線を表示"
             },
             "description": {
-              "zh-CN": "在自述与履历年表之间显示 1px 瑞士分割线"
+              "zh-CN": "在自述与履历年表之间显示 1px 瑞士分割线",
+              "zh-TW": "在自述與履歷年表之間顯示 1px 瑞士分割線",
+              "en": "Show a 1px Swiss hairline between statement and chronicle",
+              "en-US": "Show a 1px Swiss hairline between statement and chronicle",
+              "ja": "ステートメントと年表の間に 1px の区切り細線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -160,7 +185,110 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "none"
+    },
+    {
+      "id": "broadsheet-columns",
+      "name": {
+        "zh-CN": "报纸对开多栏简史与履历表",
+        "zh-TW": "報紙對開多欄簡史與履歷表",
+        "en": "Editorial Broadsheet & Tabular CV",
+        "en-US": "Editorial Broadsheet & Tabular CV",
+        "ja": "大判多段組ステートメント＆年表"
+      },
+      "description": {
+        "zh-CN": "顶部跨栏大标题与并列肖像横带，下方创作自述与年表履历分列双栏对照，呈现代印刷画报秩序。",
+        "zh-TW": "頂部跨欄大標題與並列肖像橫帶，下方創作自述與年表履歷分列雙欄對照，呈現代印刷畫報秩序。",
+        "en": "Full-width masthead banner over balanced two-column statement and structured chronicle dossier for print-broadsheet reading.",
+        "en-US": "Full-width masthead banner over balanced two-column statement and structured chronicle dossier for print-broadsheet reading.",
+        "ja": "全幅マストヘッド直下にステートメントと履歴年表を左右二段組みで対照配置する大判印刷紙面レイアウト。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/broadsheet-columns/index.html",
+          "sha256": "67cb7589eea68d391d4c65ef08533bd90c7668a3d4dcab68f9bef4215162514e",
+          "bytes": 1296
+        },
+        "css": {
+          "path": "variants/broadsheet-columns/style.css",
+          "sha256": "2e1435843b3e38b0f09831ea44b46db7af7b90e915c473aefd7dfdadea648389",
+          "bytes": 5118
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columnSplit": {
+            "type": "enum",
+            "values": ["60-40", "50-50"],
+            "default": "60-40",
+            "title": {
+              "zh-CN": "双栏比例分配",
+              "zh-TW": "雙欄比例分配",
+              "en": "Column split",
+              "en-US": "Column split",
+              "ja": "二段組比率"
+            },
+            "description": {
+              "zh-CN": "选择自述主栏占 60% 或与履历等宽 50:50 对开",
+              "zh-TW": "選擇自述主欄佔 60% 或與履歷等寬 50:50 對開",
+              "en": "Choose 60/40 statement emphasis or symmetric 50/50 broadsheet columns",
+              "en-US": "Choose 60/40 statement emphasis or symmetric 50/50 broadsheet columns",
+              "ja": "ステートメント重視の60/40配分または均等50/50配分を選びます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showChronicleRule": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示年表分隔线",
+              "zh-TW": "顯示年表分隔線",
+              "en": "Show chronicle divider",
+              "en-US": "Show chronicle divider",
+              "ja": "年表区切り線を表示"
+            },
+            "description": {
+              "zh-CN": "在自述与履历年表之间显示 1px 瑞士分割线",
+              "zh-TW": "在自述與履歷年表之間顯示 1px 瑞士分割線",
+              "en": "Show a 1px Swiss hairline between statement and chronicle",
+              "en-US": "Show a 1px Swiss hairline between statement and chronicle",
+              "ja": "ステートメントと年表の間に 1px の区切り細線を表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "portrait": {
+          "capacityMode": "fixed",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [0, 1],
+          "preferredAspect": "portrait"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none",
+      "preview": {
+        "thumbnail": "variants/broadsheet-columns/thumb-dark.webp",
+        "thumbnailDark": "variants/broadsheet-columns/thumb-dark.webp",
+        "thumbnailLight": "variants/broadsheet-columns/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "d36d0c301eb67817c69fdfa907a401a95eab43163112105bb3c8e1cc80d622d3"
+  "digest": "cd3f705faad7558f102435537abe2c94b70a1914f846d0e07ba4e6151114a8d2"
 }

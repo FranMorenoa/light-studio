@@ -11,8 +11,23 @@ function makeEl(doc, tag, cls, inst, text) {
   return setInstAttr(el, inst);
 }
 
-function isEnDoc(root) {
-  return (root.ownerDocument?.documentElement?.lang || '').toLowerCase().startsWith('en');
+function pickLocale4(root, zh, tw, enVal, ja) {
+  const lang = (
+    root?.ownerDocument?.documentElement?.getAttribute?.('lang') ||
+    root?.ownerDocument?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return enVal;
+  return zh;
 }
 
 function collectMedia(root, sel) {
@@ -33,9 +48,12 @@ function collectMedia(root, sel) {
 
 function createLightbox(root, inst, signal) {
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const dlg = makeEl(doc, 'dialog', 'sm-psb-dlg', inst);
-  dlg.setAttribute('aria-label', en ? 'Frame inspection' : '图版灯箱检视');
+  dlg.setAttribute(
+    'aria-label',
+    loc4('图版灯箱检视', '圖版燈箱檢視', 'Frame inspection', '図版拡大表示'),
+  );
 
   const bar = makeEl(doc, 'div', 'sm-psb-dlg-bar', inst);
   const meta = makeEl(doc, 'div', 'sm-psb-dlg-meta', inst);
@@ -43,16 +61,34 @@ function createLightbox(root, inst, signal) {
   const titleEl = makeEl(doc, 'p', 'sm-psb-dlg-title', inst, '');
   meta.append(countEl, titleEl);
 
-  const closeBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Close' : '关闭');
+  const closeBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('关闭', '關閉', 'Close', '閉じる'),
+  );
   closeBtn.type = 'button';
   bar.append(meta, closeBtn);
 
   const stage = makeEl(doc, 'div', 'sm-psb-dlg-stage', inst);
-  const prevBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Prev' : '上一张');
+  const prevBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('上一张', '上一張', 'Prev', '前へ'),
+  );
   prevBtn.type = 'button';
   const pic = makeEl(doc, 'img', 'sm-psb-dlg-img', inst);
   pic.alt = '';
-  const nextBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Next' : '下一张');
+  const nextBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('下一张', '下一張', 'Next', '次へ'),
+  );
   nextBtn.type = 'button';
   stage.append(prevBtn, pic, nextBtn);
 
@@ -132,7 +168,7 @@ export function init({ root, signal, params }) {
   const rootEl = root.querySelector('[data-psb-root]');
   const inst = rootEl?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const lightbox = createLightbox(root, inst, localSig);
   cleanups.push(() => lightbox.destroy());
 
@@ -146,16 +182,19 @@ export function init({ root, signal, params }) {
     if (stage) {
       const track = makeEl(doc, 'div', 'sm-psb-ctrl-track', inst);
       track.setAttribute('role', 'group');
-      track.setAttribute('aria-label', en ? 'Scrim atmosphere' : '影幕氛围切换');
+      track.setAttribute(
+        'aria-label',
+        loc4('影幕氛围切换', '影幕氛圍切換', 'Scrim atmosphere', '幕の雰囲気切替'),
+      );
       const modes = [
-        { id: 'mist', zh: '轻雾', en: 'Mist' },
-        { id: 'curtain', zh: '暗幕', en: 'Curtain' },
-        { id: 'paper', zh: '纯净', en: 'Pure' },
+        { id: 'mist', zh: '轻雾', en: 'Mist', tw: '輕霧', ja: '淡霧' },
+        { id: 'curtain', zh: '暗幕', en: 'Curtain', tw: '暗幕', ja: '暗幕' },
+        { id: 'paper', zh: '纯净', en: 'Pure', tw: '純淨', ja: '無垢' },
       ];
       let cur = String(rootEl?.getAttribute('data-psb-param-atmo') || params?.atmo || 'curtain');
       if (!modes.some((m) => m.id === cur)) cur = 'curtain';
       const btns = modes.map((m) => {
-        const b = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? m.en : m.zh);
+        const b = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, loc4(m.zh, m.tw, m.en, m.ja));
         b.type = 'button';
         ((el, on) => {
           el.setAttribute('aria-pressed', String(on));
@@ -188,7 +227,7 @@ export function init({ root, signal, params }) {
           'button',
           'sm-psb-ctrl-btn sm-psb-ctrl-btn--on-dark',
           inst,
-          en ? 'Inspect' : '灯箱查看',
+          loc4('灯箱查看', '燈箱檢視', 'Inspect', '拡大表示'),
         );
         zoomBtn.type = 'button';
         zoomBtn.addEventListener('click', () => lightbox.open(frames, 0), { signal });

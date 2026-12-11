@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 四季全幅无缝年轮墙",
-    "en-US": "07 · Four-Season Seamless Wall"
+    "zh-TW": "07 · 四季全幅無縫年輪牆",
+    "en": "07 · Four-Season Seamless Wall",
+    "en-US": "07 · Four-Season Seamless Wall",
+    "ja": "07 · 四季シームレス年輪ウォール"
   },
   "description": {
     "zh-CN": "四列无缝年轮编年展墙，仅用极细竖向线条划分时序年轮区格，100% 保持每帧原生比例。",
-    "en-US": "Four-column seamless chronological wall divided solely by 1px hairlines while keeping uncropped aspect ratios."
+    "zh-TW": "四列無縫年輪編年展牆，僅用極細直向線條劃分時序年輪區格，100% 保持每幀原生比例。",
+    "en": "Four-column seamless chronological wall divided solely by 1px hairlines while keeping uncropped aspect ratios.",
+    "en-US": "Four-column seamless chronological wall divided solely by 1px hairlines while keeping uncropped aspect ratios.",
+    "ja": "1px の極細線だけで時系列の年輪区画を分かつ 4 列シームレス壁。全作品を 100% 元比率で保ちます。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "274568400773518cdb003f095900b888912bbe378d6e93d18220a6cc1481c232",
       "style.css": "d60a3d037aea480aeb6a077ecb84e3370a4382af338d4bc7f7861cb380db21e3",
-      "script.mjs": "ea289112e9461d4eb3d374460a658017de6595678a4804d45775ab1f2d92e747"
+      "script.mjs": "56d4da23c240c0dcd78cf3cbb0fb67f45100941d9acb0028b16c3549fc044b1c"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ea289112e9461d4eb3d374460a658017de6595678a4804d45775ab1f2d92e747",
-          "bytes": 7698
+          "sha256": "56d4da23c240c0dcd78cf3cbb0fb67f45100941d9acb0028b16c3549fc044b1c",
+          "bytes": 8112
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "4",
             "title": {
               "zh-CN": "年轮分栏列数",
-              "en-US": "Wall columns"
+              "zh-TW": "年輪分欄列數",
+              "en": "Wall columns",
+              "en-US": "Wall columns",
+              "ja": "ウォール列数"
             },
             "description": {
               "zh-CN": "切换四季四栏对照或三栏编年矩阵",
-              "en-US": "Wall columns"
+              "zh-TW": "切換四季四欄對照或三欄編年矩陣",
+              "en": "Wall columns",
+              "en-US": "Wall columns",
+              "ja": "四季 4 列比較または 3 列編年マトリックスを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示年轮分隔发丝线",
-              "en-US": "Show hairline seams"
+              "zh-TW": "顯示年輪分隔髮絲線",
+              "en": "Show hairline seams",
+              "en-US": "Show hairline seams",
+              "ja": "極細目地線を表示"
             },
             "description": {
               "zh-CN": "在相邻年份列间显示极细间隔细线",
-              "en-US": "Show hairline seams"
+              "zh-TW": "在相鄰年份列間顯示極細間隔細線",
+              "en": "Show hairline seams",
+              "en-US": "Show hairline seams",
+              "ja": "隣接する年次列間に極細目地線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时间参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示時間參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、日期与参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、日期與參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・撮影日・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c91e8578aad3162e41b535d59def2324e2cf5abe4570346ad5f28cced31d6fcb"
+  "digest": "4436dd207ad9a2b8a1b45ff502738954c4d828261fd97ccedab30b918604fb4b"
 }

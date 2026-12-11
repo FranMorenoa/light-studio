@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 异比例等高长卷",
-    "en-US": "13 · Mixed-Ratio Equal-Height Strip"
+    "zh-TW": "13 · 異比例等高長卷",
+    "en": "13 · Mixed-Ratio Equal-Height Strip",
+    "en-US": "13 · Mixed-Ratio Equal-Height Strip",
+    "ja": "13 · 混在比率・等高ロングストリップ"
   },
   "description": {
     "zh-CN": "横向等高画带将超宽景与窄竖幅自然并置，每幅依自身原始画幅宽度顺滑延展，零裁切横览。",
-    "en-US": "Equal-height panoramic strip letting contrasting wide and narrow aspect frames align to one crisp eye-line."
+    "zh-TW": "橫向等高畫帶將超寬景與窄直幅自然並置，每幅依自身原始畫幅寬度順滑延展，零裁切橫覽。",
+    "en": "Equal-height panoramic strip letting contrasting wide and narrow aspect frames align to one crisp eye-line.",
+    "en-US": "Equal-height panoramic strip letting contrasting wide and narrow aspect frames align to one crisp eye-line.",
+    "ja": "異なる横長・縦長の写真を同じ高さの視線軸に揃え、各自の元比率のまま幅を伸縮させて横に並べます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fe16468b701c9e01eb12330ce7d08848b52e4a3a7e51d4df724742b74d3cc4e4",
       "style.css": "d96f17fc5d9817a94df16ce1e4f631c2a5e1a07dcb7e66db77c5b9a4143a36ed",
-      "script.mjs": "e48f4a150f0109f5e37878630013642c694cc69ac8a205791019260a7416d760"
+      "script.mjs": "85d569a2aee98ce1947872dd1e7ce96cb75fedafb7facd09bc735e3bff57753b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e48f4a150f0109f5e37878630013642c694cc69ac8a205791019260a7416d760",
-          "bytes": 11057
+          "sha256": "85d569a2aee98ce1947872dd1e7ce96cb75fedafb7facd09bc735e3bff57753b",
+          "bytes": 11860
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "medium",
             "title": {
               "zh-CN": "长卷高度",
-              "en-US": "Strip Height"
+              "zh-TW": "長卷高度",
+              "en": "Strip Height",
+              "en-US": "Strip Height",
+              "ja": "ストリップ高さ"
             },
             "description": {
               "zh-CN": "长卷高度",
-              "en-US": "Strip Height"
+              "zh-TW": "長卷高度",
+              "en": "Strip Height",
+              "en-US": "Strip Height",
+              "ja": "ストリップ高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5817c5fe26cc7c7d8eefd6b70da960ac50330964833ff7796c323a33a2929a42"
+  "digest": "5f445d288256275011980c75d329b52d93eb3c2cd0d26e949b816f2a59a6d942"
 }

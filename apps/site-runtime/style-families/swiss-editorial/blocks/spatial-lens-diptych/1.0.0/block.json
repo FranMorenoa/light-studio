@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "指针分屏焦点推拉",
-    "en-US": "Interactive Elastic Split-Focus Stage"
+    "zh-TW": "指標分割畫面焦點推拉",
+    "en": "Interactive Elastic Split-Focus Stage",
+    "en-US": "Interactive Elastic Split-Focus Stage",
+    "ja": "ポインター伸縮分割ステージ"
   },
   "description": {
     "zh-CN": "横向流体分屏推拉：多幅作品同屏并排伫立，视线滑至哪一列即弹性扩宽至主力画幅",
-    "en-US": "Elastic horizontal split-focus panels that fluidly expand the hovered or focused column into center attention"
+    "zh-TW": "橫向流體分割推拉：多幅作品同螢幕並排佇立，視線滑至哪一欄即彈性擴寬至主力畫幅",
+    "en": "Elastic horizontal split-focus panels that fluidly expand the hovered or focused column into center attention",
+    "en-US": "Elastic horizontal split-focus panels that fluidly expand the hovered or focused column into center attention",
+    "ja": "複数作品が横一列に並び、視線やポインターを合わせた列だけが弾力的に広がって主役になります"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f88edcf04452a4496d9663e1f48b996ae685aa196073a4b81a09abe69662e064",
       "style.css": "fe67d8654c591d527ef524282b219c2384a3ae5559ede0d6004446bf7290a613",
-      "script.mjs": "abc6db9cce0b7d1139bfe3f07a4db9764ed3ae703946164d5a05353d8d07985d"
+      "script.mjs": "d0f2a17ddf6b3d0da1bdffe9bb9a7e583c9a656fa8b9600dca3f99ee10dcdab2"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "abc6db9cce0b7d1139bfe3f07a4db9764ed3ae703946164d5a05353d8d07985d",
-          "bytes": 10301
+          "sha256": "d0f2a17ddf6b3d0da1bdffe9bb9a7e583c9a656fa8b9600dca3f99ee10dcdab2",
+          "bytes": 11069
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "dramatic",
             "title": {
               "zh-CN": "推拉扩张强度",
-              "en-US": "Expansion bias"
+              "zh-TW": "推拉擴張強度",
+              "en": "Expansion bias",
+              "en-US": "Expansion bias",
+              "ja": "拡大時の伸長比"
             },
             "description": {
-              "zh-CN": "调整悬停单幕时扩宽的主次比例"
+              "zh-CN": "调整悬停单幕时扩宽的主次比例",
+              "zh-TW": "調整懸停單幕時擴寬的主次比例",
+              "en": "Adjust expansion weight of the focused split-focus panel",
+              "en-US": "Adjust expansion weight of the focused split-focus panel",
+              "ja": "ホバー中のパネルが拡大する占有比率を調整します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "银幕视窗高度",
-              "en-US": "Stage height"
+              "zh-TW": "銀幕視窗高度",
+              "en": "Stage height",
+              "en-US": "Stage height",
+              "ja": "ステージ枠高さ"
             },
             "description": {
-              "zh-CN": "切换宽银幕剧场高度或修长画廊高度"
+              "zh-CN": "切换宽银幕剧场高度或修长画廊高度",
+              "zh-TW": "切換寬銀幕劇場高度或修長藝廊高度",
+              "en": "Switch between widescreen theater height and tall gallery panels",
+              "en-US": "Switch between widescreen theater height and tall gallery panels",
+              "ja": "ワイドシネマ劇場高さまたは縦長ギャラリーパネル高さを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示幕次标注",
-              "en-US": "Show panel labels"
+              "zh-TW": "顯示幕次標註",
+              "en": "Show panel labels",
+              "en-US": "Show panel labels",
+              "ja": "パネルラベルを表示"
             },
             "description": {
-              "zh-CN": "在分屏底缘展示作品序号与说明"
+              "zh-CN": "在分屏底缘展示作品序号与说明",
+              "zh-TW": "在分割視窗底緣展示作品序號與說明",
+              "en": "Display work number and description along split footer",
+              "en-US": "Display work number and description along split footer",
+              "ja": "分割画面の下縁に作品番号と解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2ab2fdd45ec588cb20243f0528dfb421410196a4844d4e90ef3410b9eaf53ed4"
+  "digest": "968a4f8b820d0c63aff65d6f05bd0103e35c011e2c010e0f80f44f1749cb239d"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "纵深切片视差视界",
-    "en-US": "Multi-Slice Optical Parallax Stage"
+    "zh-TW": "縱深切片視差視界",
+    "en": "Multi-Slice Optical Parallax Stage",
+    "en-US": "Multi-Slice Optical Parallax Stage",
+    "ja": "多層スライス視差ステージ"
   },
   "description": {
     "zh-CN": "建筑光柱切片视界：多幅作品沿垂直光柱层叠错落，悬停或聚焦任意一列即令切片对齐舒展并显露细节",
-    "en-US": "Multi-column optical strata stage where staggered vertical bands align crisply into full focus on hover or focus"
+    "zh-TW": "建築光柱切片視界：多幅作品沿垂直光柱層疊錯落，懸停或聚焦任意一列即令切片對齊舒展並顯露細節",
+    "en": "Multi-column optical strata stage where staggered vertical bands align crisply into full focus on hover or focus",
+    "en-US": "Multi-column optical strata stage where staggered vertical bands align crisply into full focus on hover or focus",
+    "ja": "垂直の光の帯に沿って段違いに重なる作品を、ホバー・フォーカス時にぴったり揃えて細部まで表示します"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f7a0d0d133ba7b46dee78fcd7137e994ecd716459250189882fdc372d20bff24",
       "style.css": "5a8180643c41f8cc789b2dda4f8955f62a8c0d281248366663a5d6ffb79258b1",
-      "script.mjs": "699c2ff599fd2a3ea6a041af1e87f87a5b82a452e08b2022fbb27bcefb803785"
+      "script.mjs": "038693e8271b93be1b9ad31c94a15e056ac6371bf5fc5812fd4980d8e00f20db"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "699c2ff599fd2a3ea6a041af1e87f87a5b82a452e08b2022fbb27bcefb803785",
-          "bytes": 12912
+          "sha256": "038693e8271b93be1b9ad31c94a15e056ac6371bf5fc5812fd4980d8e00f20db",
+          "bytes": 13635
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "wave",
             "title": {
               "zh-CN": "光柱错层韵律",
-              "en-US": "Strata rhythm"
+              "zh-TW": "光柱錯層韻律",
+              "en": "Strata rhythm",
+              "en-US": "Strata rhythm",
+              "ja": "光柱段差リズム"
             },
             "description": {
-              "zh-CN": "选择波浪起伏或阶梯逐级落差"
+              "zh-CN": "选择波浪起伏或阶梯逐级落差",
+              "zh-TW": "選擇波浪起伏或階梯逐級落差",
+              "en": "Choose rhythmic wave stagger or stepped staircase elevation",
+              "en-US": "Choose rhythmic wave stagger or stepped staircase elevation",
+              "ja": "波型のリズム配置または階段状の段差配置を切り替えます"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "切片细缝间距",
-              "en-US": "Slice gap"
+              "zh-TW": "切片細縫間距",
+              "en": "Slice gap",
+              "en-US": "Slice gap",
+              "ja": "スライス隙間幅"
             },
             "description": {
-              "zh-CN": "控制相邻光柱列间的分隔宽窄"
+              "zh-CN": "控制相邻光柱列间的分隔宽窄",
+              "zh-TW": "控制相鄰光柱列間的分隔寬窄",
+              "en": "Control gap width between adjacent vertical optical columns",
+              "en-US": "Control gap width between adjacent vertical optical columns",
+              "ja": "隣接する光柱列間のギャップ幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "在光柱底部显示作品序号与图注"
+              "zh-CN": "在光柱底部显示作品序号与图注",
+              "zh-TW": "在光柱底部顯示作品序號與圖註",
+              "en": "Show work index and caption at the base of optical columns",
+              "en-US": "Show work index and caption at the base of optical columns",
+              "ja": "光柱の足元に作品番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "98129094e8acdbc09c838f66ffc1bedff00b743755371ce6bf21bbd944c70d17"
+  "digest": "6e7153d082af0e4f6a98ce6c502bd8e3df3563f0d85e70845e32ca8f6c4ed32b"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简巨留白偏置小框",
-    "en-US": "Void & Offset Micro-Plate"
+    "zh-TW": "極簡巨留白偏置小框",
+    "en": "Void & Offset Micro-Plate",
+    "en-US": "Void & Offset Micro-Plate",
+    "ja": "極大余白オフセット小額プレート"
   },
   "description": {
     "zh-CN": "大尺度负空间展墙配基准十字坐标线，单幅原比例小框精品偏置落位",
-    "en-US": "Expansive museum negative space crossed by fine datum lines framing a compact micro-plate"
+    "zh-TW": "大尺度負空間展牆配基準十字座標線，單幅原比例小框精品偏置落位",
+    "en": "Expansive museum negative space crossed by fine datum lines framing a compact micro-plate",
+    "en-US": "Expansive museum negative space crossed by fine datum lines framing a compact micro-plate",
+    "ja": "広大な美術館の余白に細かな基準十字線を渡し、小さな元比率作品をオフセット配置します"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "tl",
             "title": {
               "zh-CN": "偏置象限落位",
-              "en-US": "Quadrant position"
+              "zh-TW": "偏置象限落位",
+              "en": "Quadrant position",
+              "en-US": "Quadrant position",
+              "ja": "象限の配置位置"
             },
             "description": {
-              "zh-CN": "将小型精品画幅落位于左上、右上或右下象限"
+              "zh-CN": "将小型精品画幅落位于左上、右上或右下象限",
+              "zh-TW": "將小型精品畫幅落位於左上、右上或右下象限",
+              "en": "Place the compact plate in the top-left, top-right, or bottom-right quadrant",
+              "en-US": "Place the compact plate in the top-left, top-right, or bottom-right quadrant",
+              "ja": "小額プレートの配置を左上・右上・右下の象限から選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "petite",
             "title": {
               "zh-CN": "小框画幅尺寸",
-              "en-US": "Micro plate size"
+              "zh-TW": "小框畫幅尺寸",
+              "en": "Micro plate size",
+              "en-US": "Micro plate size",
+              "ja": "小額プレートサイズ"
             },
             "description": {
-              "zh-CN": "选择精致小画幅或中等舒展尺幅"
+              "zh-CN": "选择精致小画幅或中等舒展尺幅",
+              "zh-TW": "選擇精緻小畫幅或中等舒展尺幅",
+              "en": "Choose compact micro-plate size or moderate gallery scale",
+              "en-US": "Choose compact micro-plate size or moderate gallery scale",
+              "ja": "控えめな小額サイズまたは程よく広がりのあるサイズを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示坐标十字线",
-              "en-US": "Show datum crosshair"
+              "zh-TW": "顯示座標十字線",
+              "en": "Show datum crosshair",
+              "en-US": "Show datum crosshair",
+              "ja": "基準十字線を表示"
             },
             "description": {
-              "zh-CN": "在展墙背景绘制 1px 极细十字基准线"
+              "zh-CN": "在展墙背景绘制 1px 极细十字基准线",
+              "zh-TW": "在展牆背景繪製 1px 極細十字基準線",
+              "en": "Draw 1px datum crosshairs across the exhibition wall backdrop",
+              "en-US": "Draw 1px datum crosshairs across the exhibition wall backdrop",
+              "ja": "展示壁背景に 1px の極細基準十字線を描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "468937f03f329874b4f61d6b07c014ffa1890adac23e7d7f859484404714d3af"
+  "digest": "312bb627dbba7822da6a356ca8393208f3fa5590aa54c6a48440beb2e5d4528f"
 }

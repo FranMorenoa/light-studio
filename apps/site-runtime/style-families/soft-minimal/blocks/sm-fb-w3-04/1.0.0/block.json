@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 侧翼溶入全宽影廊",
-    "en-US": "09 · Side-Feather Horizontal Ribbon"
+    "zh-TW": "09 · 側翼溶入全寬影廊",
+    "en": "09 · Side-Feather Horizontal Ribbon",
+    "en-US": "09 · Side-Feather Horizontal Ribbon",
+    "ja": "09 · 左右フェザー水平リボン"
   },
   "description": {
     "zh-CN": "左右两侧视窗边缘覆以柔和纸色羽化渐隐遮罩，引导横向漫游连续影廊作品带。",
-    "en-US": "Horizontal panoramic ribbon veiled gently along outer left and right edges to invite unhurried sideways browsing."
+    "zh-TW": "左右兩側視窗邊緣覆以柔和紙色羽化漸隱遮罩，引導橫向漫遊連續影廊作品帶。",
+    "en": "Horizontal panoramic ribbon veiled gently along outer left and right edges to invite unhurried sideways browsing.",
+    "en-US": "Horizontal panoramic ribbon veiled gently along outer left and right edges to invite unhurried sideways browsing.",
+    "ja": "左右外縁に紙色の淡いフェザーマスクを施し、途切れない横長回廊の散策へと穏やかに誘います。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9718a9aef23e83f2dd04bb4905954294c5f0676465e956a69b62ea0e5ad3ff63",
       "style.css": "5da4e811c106df9f30b1330944d6cb30ff8aac3f77aa9cca1063d6f5428908ce",
-      "script.mjs": "5c4cec6150be38911f308f71b04565f24c4e003cd9d5e95b28e05443b3f47339"
+      "script.mjs": "82e081a5772ae164a92e7ad00cbd64ae8e23c7e695588b8ffb530b481eef07e0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5c4cec6150be38911f308f71b04565f24c4e003cd9d5e95b28e05443b3f47339",
-          "bytes": 7237
+          "sha256": "82e081a5772ae164a92e7ad00cbd64ae8e23c7e695588b8ffb530b481eef07e0",
+          "bytes": 8099
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +149,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "启用两侧羽化遮罩",
-              "en-US": "Enable Side Feathering"
+              "zh-TW": "啟用兩側羽化遮罩",
+              "en": "Enable Side Feathering",
+              "en-US": "Enable Side Feathering",
+              "ja": "左右フェザーを有効化"
             },
             "description": {
               "zh-CN": "启用两侧羽化遮罩",
-              "en-US": "Enable Side Feathering"
+              "zh-TW": "啟用兩側羽化遮罩",
+              "en": "Enable Side Feathering",
+              "en-US": "Enable Side Feathering",
+              "ja": "左右フェザーを有効化"
             },
             "default": true,
             "uiGroup": "style",
@@ -136,11 +169,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示帧序标题",
-              "en-US": "Show Frame Title"
+              "zh-TW": "顯示幀序標題",
+              "en": "Show Frame Title",
+              "en-US": "Show Frame Title",
+              "ja": "コマ見出しを表示"
             },
             "description": {
               "zh-CN": "显示帧序标题",
-              "en-US": "Show Frame Title"
+              "zh-TW": "顯示幀序標題",
+              "en": "Show Frame Title",
+              "en-US": "Show Frame Title",
+              "ja": "コマ見出しを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -170,5 +209,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4153c2d048214ad2d004310675e28343c507c33fa5dc552c104598cf68e6e1f3"
+  "digest": "e573ea157ddfd0a84fc454c0253d50fec326734f4dc7e019c24ceec19d74c38f"
 }

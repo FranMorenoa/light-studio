@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "瑞士双屏放大检片详情页",
-    "en-US": "Swiss Loupe Detail Preset"
+    "zh-TW": "瑞士雙視窗放大檢片詳情頁",
+    "en": "Swiss Loupe Detail Preset",
+    "en-US": "Swiss Loupe Detail Preset",
+    "ja": "スイス2画面ルーペ詳細"
   },
   "preview": "",
   "pageKinds": ["detail-preset"],
@@ -22,7 +25,10 @@
           "required": false,
           "label": {
             "zh-CN": "检片补充说明",
-            "en-US": "Inspection Note"
+            "zh-TW": "檢片補充說明",
+            "en": "Inspection Note",
+            "en-US": "Inspection Note",
+            "ja": "ルーペ確認補足メモ"
           }
         }
       }

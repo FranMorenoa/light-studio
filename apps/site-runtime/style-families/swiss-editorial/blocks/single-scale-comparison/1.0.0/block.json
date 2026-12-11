@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "实体装裱尺寸对照单作",
-    "en-US": "Print Scale Gallery Reference"
+    "zh-TW": "實體裝裱尺寸對照單作",
+    "en": "Print Scale Gallery Reference",
+    "en-US": "Print Scale Gallery Reference",
+    "ja": "実寸額装サイズ比較ビュー"
   },
   "description": {
     "zh-CN": "模拟画廊展墙挂墙尺度对照，支持切换 40×60 / 80×120 / 120×180 cm 印幅比例与卡纸装裱",
-    "en-US": "Gallery wall elevation preview comparing physical print scale tiers & mat framing"
+    "zh-TW": "模擬畫廊展牆掛牆尺度對照，支援切換 40×60 / 80×120 / 120×180 cm 印幅比例與卡紙裝裱",
+    "en": "Gallery wall elevation preview comparing physical print scale tiers & mat framing",
+    "en-US": "Gallery wall elevation preview comparing physical print scale tiers & mat framing",
+    "ja": "40×60 / 80×120 / 120×180 cm の実寸プリント比率とマット額装を切り替えながら壁面縮尺を比較できます"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9952647f19180071b177c5057d92074405e06acae8bf669575c94a2474f2c3a8",
       "style.css": "4fdc326f3f2da45e6ab02ffb73163ed1a3a945dd89bccb5322c5cfc1d30e57ee",
-      "script.mjs": "a13c450934b0e6689c9b7b3a85ccbffdb7e96ffe29c53ef017d5931d521b8750"
+      "script.mjs": "82cd45847d257e2a494fd076ff26ef5fddf77f4392bf497e1810769b4ae29153"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a13c450934b0e6689c9b7b3a85ccbffdb7e96ffe29c53ef017d5931d521b8750",
-          "bytes": 4752
+          "sha256": "82cd45847d257e2a494fd076ff26ef5fddf77f4392bf497e1810769b4ae29153",
+          "bytes": 5541
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "80x120",
             "title": {
               "zh-CN": "模拟装裱尺幅",
-              "en-US": "Print scale"
+              "zh-TW": "模擬裝裱尺幅",
+              "en": "Print scale",
+              "en-US": "Print scale",
+              "ja": "実寸プリントサイズ"
             },
             "description": {
-              "zh-CN": "对照不同实体收藏输出尺幅在展墙上的占比"
+              "zh-CN": "对照不同实体收藏输出尺幅在展墙上的占比",
+              "zh-TW": "對照不同實體收藏輸出尺幅在展牆上的佔比",
+              "en": "Compare physical print sizes scaled against the gallery wall",
+              "en-US": "Compare physical print sizes scaled against the gallery wall",
+              "ja": "展示壁に対する実寸プリント規格（40×60〜120×180 cm）を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "museum-mat",
             "title": {
               "zh-CN": "装裱卡纸样式",
-              "en-US": "Mount frame"
+              "zh-TW": "裝裱卡紙樣式",
+              "en": "Mount frame",
+              "en-US": "Mount frame",
+              "ja": "マット額装の様式"
             },
             "description": {
-              "zh-CN": "选择美术馆卡纸装裱框或极简无框挂墙"
+              "zh-CN": "选择美术馆卡纸装裱框或极简无框挂墙",
+              "zh-TW": "選擇美術館卡紙裝裱框或極簡無框掛牆",
+              "en": "Choose museum window-mat framing or minimal frameless hang",
+              "en-US": "Choose museum window-mat framing or minimal frameless hang",
+              "ja": "美術館マット額装またはミニマルな枠なし壁掛けを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示厘米参考标尺",
-              "en-US": "Show scale ruler"
+              "zh-TW": "顯示公分參考標尺",
+              "en": "Show scale ruler",
+              "en-US": "Show scale ruler",
+              "ja": "実寸スケール定規を表示"
             },
             "description": {
-              "zh-CN": "在展墙底部绘制厘米视觉参考尺度线"
+              "zh-CN": "在展墙底部绘制厘米视觉参考尺度线",
+              "zh-TW": "在展牆底部繪製公分視覺參考尺度線",
+              "en": "Draw a centimeter reference scale along wall base",
+              "en-US": "Draw a centimeter reference scale along wall base",
+              "ja": "展示壁の下端にセンチメートル実寸参照目盛りを描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7bc4ffa28ce5da181a02b1c46a43b8587500600c8839345ce3e3b15ab818635a"
+  "digest": "d13ba105ca4ec8e049d0aa0c322be9d8e6ae8f0f880406e34f50f0cda2ae14d3"
 }

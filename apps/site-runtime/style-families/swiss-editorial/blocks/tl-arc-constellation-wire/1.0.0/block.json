@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "拱形抛物线时间弦与浮展舞台",
-    "en-US": "Parabolic Arc Constellation"
+    "zh-TW": "拱形拋物線時間弦與浮展舞台",
+    "en": "Parabolic Arc Constellation",
+    "en-US": "Parabolic Arc Constellation",
+    "ja": "放物線アーチ時間弦＆浮遊ステージ"
   },
   "description": {
     "zh-CN": "顶部建筑抛物大弧弦垂落铅垂细线，牵引下方悬停浮展的时间画幅",
-    "en-US": "Overhead architectural parabola canopy dropping vertical plumb cords to floating plates"
+    "zh-TW": "頂部建築拋物大弧弦垂落鉛垂細線，牽引下方懸停浮展的時間畫幅",
+    "en": "Overhead architectural parabola canopy dropping vertical plumb cords to floating plates",
+    "en-US": "Overhead architectural parabola canopy dropping vertical plumb cords to floating plates",
+    "ja": "上部の大きな放物線アーチから細い下げ振り線が伸び、時刻ごとの浮遊プレートを優雅に支えます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "647a1329a142c8c4b56034e70fd52e6d298a642ab313f7be7e1ec14decd1004e",
       "style.css": "bb1d67c15d63f25047ca3984c08eea3b2a253089e5f87f1fa1c238b03d0be354",
-      "script.mjs": "3677c10252a5bdcb4fe5a92b63d8611607da76f94dae846013a772f3132d37c3"
+      "script.mjs": "aa8ddc2de9edcbd1c64debdc406a403163c6546cc9c9aca5ba612dac80a5c099"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3677c10252a5bdcb4fe5a92b63d8611607da76f94dae846013a772f3132d37c3",
-          "bytes": 5813
+          "sha256": "aa8ddc2de9edcbd1c64debdc406a403163c6546cc9c9aca5ba612dac80a5c099",
+          "bytes": 6576
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-stagger",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "solid",
             "title": {
               "zh-CN": "穹弧线型",
-              "en-US": "Arch line style"
+              "zh-TW": "穹弧線型",
+              "en": "Arch line style",
+              "en-US": "Arch line style",
+              "ja": "アーチ線の種類"
             },
             "description": {
               "zh-CN": "切换顶部抛物大弧弦的实线或精密虚线样式",
-              "en-US": "Solid architectural arch rule vs dashed constellation chord"
+              "zh-TW": "切換頂部拋物大弧弦的實線或精密虛線樣式",
+              "en": "Solid architectural arch rule vs dashed constellation chord",
+              "en-US": "Solid architectural arch rule vs dashed constellation chord",
+              "ja": "上部アーチ線を実線にするか、精密な破線にするか切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示浮展图签",
-              "en-US": "Show float captions"
+              "zh-TW": "顯示浮展圖籤",
+              "en": "Show float captions",
+              "en-US": "Show float captions",
+              "ja": "浮遊注釈を表示"
             },
             "description": {
               "zh-CN": "在铅垂挂框下方保留编号日期与题注",
-              "en-US": "Display number, EXIF date, and title"
+              "zh-TW": "在鉛垂掛框下方保留編號日期與題註",
+              "en": "Display number, EXIF date, and title",
+              "en-US": "Display number, EXIF date, and title",
+              "ja": "垂線下の作品枠下部に番号・撮影日・題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "8cd85216854c03b64ef197e0296621aca2c1706adfce6f87776f4960a225d46e"
+  "digest": "374ee0c962af30099374bda86a1dff7ca8c2f777262935a9d769bb9587fca30b"
 }

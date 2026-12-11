@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 跨缝建筑标牌刊头",
-    "en-US": "14 · Cross-Seam Architectural Placard"
+    "zh-TW": "14 · 跨縫建築標牌刊頭",
+    "en": "14 · Cross-Seam Architectural Placard",
+    "en-US": "14 · Cross-Seam Architectural Placard",
+    "ja": "14 · 目地跨ぎ建築銘板ヘッダー"
   },
   "description": {
     "zh-CN": "双色场域沿中轴垂直发丝缝对开，中央悬浮展厅铭牌式标题卡，适合专辑卷首过渡。",
-    "en-US": "Dual architectural surface panels divided by a vertical hairline and bridged by a centered placard."
+    "zh-TW": "雙色場域沿中軸垂直髮絲縫對開，中央懸浮展廳銘牌式標題卡，適合專輯卷首過渡。",
+    "en": "Dual architectural surface panels divided by a vertical hairline and bridged by a centered placard.",
+    "en-US": "Dual architectural surface panels divided by a vertical hairline and bridged by a centered placard.",
+    "ja": "垂直極細線で 2 つの面を分割し、中央に美術館の銘板プレート型タイトルを橋渡しした章のつなぎです。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c51a50b2a876c453bc7126a13860ad04bcf3850b91ab1b2fdf661daff45a928c",
       "style.css": "fedc86af8d9f74b374a4456ac047024344d1297e2c41ec051238170c7ba71586",
-      "script.mjs": "f35355c5f4e7d58c48055c69c83263640e55fcfb3565dbd59c42f968016adcdc"
+      "script.mjs": "edb2ae1547a5be2dc18dff76f6c2584ff4b450f001689ad8816b0b241e2d7f21"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f35355c5f4e7d58c48055c69c83263640e55fcfb3565dbd59c42f968016adcdc",
-          "bytes": 6237
+          "sha256": "edb2ae1547a5be2dc18dff76f6c2584ff4b450f001689ad8816b0b241e2d7f21",
+          "bytes": 6929
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "ink",
             "title": {
               "zh-CN": "标牌样式",
-              "en-US": "Placard Style"
+              "zh-TW": "標牌樣式",
+              "en": "Placard Style",
+              "en-US": "Placard Style",
+              "ja": "銘板スタイル"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -113,7 +125,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示中轴细缝",
-              "en-US": "Show Center Seam"
+              "zh-TW": "顯示中軸細縫",
+              "en": "Show Center Seam",
+              "en-US": "Show Center Seam",
+              "ja": "中央目地線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "9bf52b7266b6dd1e4a8f1730199e2122f2cd340e38c9fe5f67fd7f94a33151a4"
+  "digest": "7ce2bb453318dd2910cf85ee374aa994eab7cfa54284b195ecaf3cd5bd7ec042"
 }

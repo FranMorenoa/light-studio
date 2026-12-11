@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "三栏网格档案摘要块",
-    "en-US": "Swiss 3-Column Archive Dossier"
+    "zh-TW": "三欄網格檔案摘要塊",
+    "en": "Swiss 3-Column Archive Dossier",
+    "en-US": "Swiss 3-Column Archive Dossier",
+    "ja": "スイス3列アーカイブ概要"
   },
   "description": {
     "zh-CN": "瑞士 2px 顶梁配三栏竖线网格齐平序号参数、展示标题与档案手记说明",
-    "en-US": "Swiss 2px top beam with three-column hairline grid for archive dossiers"
+    "zh-TW": "瑞士 2px 頂樑配三欄豎線網格齊平序號參數、展示標題與檔案手記說明",
+    "en": "Swiss 2px top beam with three-column hairline grid for archive dossiers",
+    "en-US": "Swiss 2px top beam with three-column hairline grid for archive dossiers",
+    "ja": "上部 2px の水平ビームと3列極細縦線グリッドで、番号仕様・見出し・手記解説を水平に揃えます"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -85,7 +91,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示 2px 顶部横梁",
-              "en-US": "Show top 2px beam"
+              "zh-TW": "顯示 2px 頂部橫樑",
+              "en": "Show top 2px beam",
+              "en-US": "Show top 2px beam",
+              "ja": "上部 2px ラインを表示"
             },
             "description": {
-              "zh-CN": "在三栏网格顶部显示强调色 2px 瑞士建筑粗线"
+              "zh-CN": "在三栏网格顶部显示强调色 2px 瑞士建筑粗线",
+              "zh-TW": "在三欄網格頂部顯示強調色 2px 瑞士建築粗線",
+              "en": "Show a 2px accent-color Swiss top beam above the 3 columns",
+              "en-US": "Show a 2px accent-color Swiss top beam above the 3 columns",
+              "ja": "3列グリッドの上端にアクセント色の 2px ラインを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -121,10 +137,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示栏间竖线",
-              "en-US": "Show column hairlines"
+              "zh-TW": "顯示欄間豎線",
+              "en": "Show column hairlines",
+              "en-US": "Show column hairlines",
+              "ja": "列間の縦細線を表示"
             },
             "description": {
-              "zh-CN": "在三栏各自之间绘制 1px 垂直分隔线"
+              "zh-CN": "在三栏各自之间绘制 1px 垂直分隔线",
+              "zh-TW": "在三欄各自之間繪製 1px 垂直分隔線",
+              "en": "Draw 1px vertical hairlines separating the three columns",
+              "en-US": "Draw 1px vertical hairlines separating the three columns",
+              "ja": "3列のアーカイブ欄の間に 1px の縦区切り線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -141,5 +164,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "38c5c1ec85bf3cebd53d25a47c6c237581c769fec733b3e30fe759632fea0256"
+  "digest": "68ab02ee0507ef1681fd9dca97052d5563994a0fcb40a1bee3d18e1029efeb90"
 }

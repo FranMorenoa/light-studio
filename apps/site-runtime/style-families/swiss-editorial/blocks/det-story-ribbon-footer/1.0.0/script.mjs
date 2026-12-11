@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const gallery = root.querySelector('.se-dsrf-gallery');
   const items = Array.from(root.querySelectorAll('.se-dsrf-item'));
@@ -86,7 +101,11 @@ export function init({ root, signal }) {
 
   const controls = el('div', 'se-dsrf-controls');
   const nav = el('div', 'se-dsrf-nav');
-  const zoomBtn = el('button', 'se-dsrf-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dsrf-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -100,12 +119,8 @@ export function init({ root, signal }) {
       if (media) media.setAttribute('data-zoom', String(zoomed));
       setAriaState(zoomBtn, 'pressed', String(zoomed));
       zoomBtn.textContent = zoomed
-        ? isZh
-          ? '退出放大'
-          : 'Exit Zoom'
-        : isZh
-          ? '2400px 放大检视'
-          : 'Inspect 2400px';
+        ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+        : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
       if (img && zoomed) {
         const hi = bestSrc(img);
         if (hi) img.src = hi;
@@ -150,7 +165,10 @@ export function init({ root, signal }) {
 
   gallery.setAttribute('data-ribbon-active', 'true');
   gallery.setAttribute('role', 'tablist');
-  gallery.setAttribute('aria-label', isZh ? '同卷微缩画廊条' : 'Series Filmstrip Ribbon');
+  gallery.setAttribute(
+    'aria-label',
+    tr('同卷微缩画廊条', '同捲微縮畫廊條', 'Series Filmstrip Ribbon', 'フィルムストリップ'),
+  );
 
   const lead = el('figure', 'se-dsrf-lead');
   const leadMedia = el('div', 'se-dsrf-leadmedia');
@@ -164,9 +182,9 @@ export function init({ root, signal }) {
   lead.append(leadMedia, leadCap);
   gallery.before(lead);
 
-  const prevBtn = el('button', 'se-dsrf-btn', isZh ? '← 上一帧' : '← Prev');
+  const prevBtn = el('button', 'se-dsrf-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
   prevBtn.type = 'button';
-  const nextBtn = el('button', 'se-dsrf-btn', isZh ? '下一帧 →' : 'Next →');
+  const nextBtn = el('button', 'se-dsrf-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
   nextBtn.type = 'button';
   const counter = el('span', 'se-meta', `01 / ${String(items.length).padStart(2, '0')}`);
   nav.prepend(prevBtn, counter, nextBtn);
@@ -190,12 +208,8 @@ export function init({ root, signal }) {
     leadMedia.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (zoomed) {
       const hi = bestSrc(leadImg);
       if (hi) leadImg.src = hi;

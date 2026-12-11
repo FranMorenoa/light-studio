@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 纯图极简悬停信息抽屉详情页",
-    "en-US": "11 · Pure-Frame Hover Drawer Detail"
+    "zh-TW": "11 · 純圖極簡懸停資訊抽屜詳情頁",
+    "en": "11 · Pure-Frame Hover Drawer Detail",
+    "en-US": "11 · Pure-Frame Hover Drawer Detail",
+    "ja": "11 · 純写真ホバードロワー詳細"
   },
   "description": {
     "zh-CN": "平时以纯图全境直出，光标轻触画面时柔和升起底缘信息抽屉，展现图注与参数。",
-    "en-US": "Pure-frame presentation revealing bottom metadata drawer on fine-pointer hover or focus."
+    "zh-TW": "平時以純圖全境直出，游標輕觸畫面時柔和升起底緣資訊抽屜，展現圖注與參數。",
+    "en": "Pure-frame presentation revealing bottom metadata drawer on fine-pointer hover or focus.",
+    "en-US": "Pure-frame presentation revealing bottom metadata drawer on fine-pointer hover or focus.",
+    "ja": "通常は純粋な写真のみを表示し、ホバーやフォーカス時に下部からメタデータドロワーが静かに現れます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "348cdaa6dc29fab4d413ec8191c8bdfe8cca37b1f86048d6907c2d2a646b30e8",
       "style.css": "4e425613d01faeca4593cb5043600b9b8cb35fd491161367d85b4c47759a54ad",
-      "script.mjs": "853f5c9f5a0e71f2da4e4803b898b6e20510411c594b3f535371746530e40a8d"
+      "script.mjs": "6b55bef2146a299b63ed459b78f3c3dd94e97ccc7fd435abb862771586a1e323"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "853f5c9f5a0e71f2da4e4803b898b6e20510411c594b3f535371746530e40a8d",
-          "bytes": 22436
+          "sha256": "6b55bef2146a299b63ed459b78f3c3dd94e97ccc7fd435abb862771586a1e323",
+          "bytes": 24102
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": false,
             "title": {
               "zh-CN": "常驻底部抽屉",
-              "en-US": "Always Show Drawer"
+              "zh-TW": "常駐底部抽屜",
+              "en": "Always Show Drawer",
+              "en-US": "Always Show Drawer",
+              "ja": "ドロワーを常時表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -92,7 +104,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -122,5 +137,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c3eeb35ff66313bdd391595452d12c27675c6ace81845129c367ceba73c37eda"
+  "digest": "041cc1bb5f502e38b790f595e9bfc0925eeb677a09b8faca27d2ae6f5027560e"
 }

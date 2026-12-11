@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 摄影纪年时间轴",
-    "en-US": "01 · Chronological Spine Timeline"
+    "zh-TW": "01 · 攝影紀年時間軸",
+    "en": "01 · Chronological Spine Timeline",
+    "en-US": "01 · Chronological Spine Timeline",
+    "ja": "01 · 編年スパインタイムライン"
   },
   "description": {
     "zh-CN": "沿左端极细纪年发丝线逐帧展开拍摄轨迹与地点参数，无日期信息自动稳健折叠。",
-    "en-US": "Vertical hairline chronicle tracking photo dates, places, and captions cleanly."
+    "zh-TW": "沿左端極細紀年髮絲線逐幀展開拍攝軌跡與地點參數，無日期資訊自動穩健摺疊。",
+    "en": "Vertical hairline chronicle tracking photo dates, places, and captions cleanly.",
+    "en-US": "Vertical hairline chronicle tracking photo dates, places, and captions cleanly.",
+    "ja": "左端の極細タイムラインに沿って日付・場所・注釈を追い、日付未登録時も崩れず折り畳みます。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "219bfbdedf8540ad2a5141217c16b45978fb04aee0f51f0a39cc0972c7956937",
       "style.css": "0b667c9d534cf23c73a6eaa3d8042bc441199b6dfe6e742febf81429a7abc9e0",
-      "script.mjs": "261e764f24fe6a27bcea94ae94db73efec8f2dc7a8e483080be7f117239c2f6b"
+      "script.mjs": "003c9048a9653bca5e631aa8cad27d78855371a0fa2e2b11989ea312b797c7ad",
+      "variants/exhibition-grid/index.html": "da979cff17a4fe677fdfa858718c0af66ebf5273dad1ffab919e96e993adf1a9",
+      "variants/exhibition-grid/style.css": "a4c51b92ef52025d0b1b6feb3d29f4f61f236738596ec2461fec77901985dc3b",
+      "variants/exhibition-grid/script.mjs": "9c4b2530cb30c219e6e5c7490accd1946a734b9b0a524439b9fa242c4facf813"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +62,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +80,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "261e764f24fe6a27bcea94ae94db73efec8f2dc7a8e483080be7f117239c2f6b",
-          "bytes": 8648
+          "sha256": "003c9048a9653bca5e631aa8cad27d78855371a0fa2e2b11989ea312b797c7ad",
+          "bytes": 8802
         }
       },
       "paramsSchema": {
@@ -81,7 +93,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄地与日期信息",
-              "en-US": "Show Date & Location"
+              "zh-TW": "顯示拍攝地與日期資訊",
+              "en": "Show Date & Location",
+              "en-US": "Show Date & Location",
+              "ja": "日付と撮影地を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -90,11 +105,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +124,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -116,11 +143,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -150,7 +183,167 @@
         "defaultPreset": "light-subtitle-clean"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "exhibition-grid",
+      "name": {
+        "zh-CN": "01B · 编年双栏展陈矩阵",
+        "zh-TW": "01B · 編年雙欄展陳矩陣",
+        "en": "01B · Dual-Column Chronology Grid",
+        "en-US": "01B · Dual-Column Chronology Grid",
+        "ja": "01B · 年代順二列展示グリッド"
+      },
+      "description": {
+        "zh-CN": "保留年份筛选与灯箱检视，将单列纵轴改排为宽敞双栏纪年摄影卡片矩阵，适合多幅系列快速总览。",
+        "zh-TW": "保留年份篩選與燈箱檢視，將單列縱軸改排為寬敞雙欄紀年攝影卡片矩陣，適合多幅系列快速總覽。",
+        "en": "Transforms the vertical spine into an airy two-column chronological card matrix with year filtering and full-res lightbox inspection.",
+        "en-US": "Transforms the vertical spine into an airy two-column chronological card matrix with year filtering and full-res lightbox inspection.",
+        "ja": "縦一列の年表をゆったりした2列展示グリッドへ再構成。年別フィルタとライトボックス拡大はそのまま維持。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/exhibition-grid/index.html",
+          "sha256": "da979cff17a4fe677fdfa858718c0af66ebf5273dad1ffab919e96e993adf1a9",
+          "bytes": 905
+        },
+        "css": {
+          "path": "variants/exhibition-grid/style.css",
+          "sha256": "a4c51b92ef52025d0b1b6feb3d29f4f61f236738596ec2461fec77901985dc3b",
+          "bytes": 5794
+        },
+        "script": {
+          "path": "variants/exhibition-grid/script.mjs",
+          "sha256": "9c4b2530cb30c219e6e5c7490accd1946a734b9b0a524439b9fa242c4facf813",
+          "bytes": 7885
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "enum",
+            "values": ["2", "3"],
+            "default": "2",
+            "title": {
+              "zh-CN": "矩阵栏数",
+              "zh-TW": "矩陣欄數",
+              "en": "Grid Columns",
+              "en-US": "Grid Columns",
+              "ja": "列数"
+            },
+            "description": {
+              "zh-CN": "在宽敞双栏或紧凑三栏编年卡片间切换",
+              "zh-TW": "在寬敞雙欄或緊湊三欄編年卡片間切換",
+              "en": "Switch between airy 2-column and 3-column chronology cards",
+              "en-US": "Switch between airy 2-column and 3-column chronology cards",
+              "ja": "2列または3列の年表カード配置を切替"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showLocation": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示拍摄地与日期信息",
+              "zh-TW": "顯示拍攝地與日期資訊",
+              "en": "Show Date & Location",
+              "en-US": "Show Date & Location",
+              "ja": "日付と撮影地を表示"
+            },
+            "uiGroup": "metadata",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 8,
+          "recommendedRange": [2, 32],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any",
+          "requiresExifDate": true
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/exhibition-grid/thumb-dark.webp",
+        "thumbnailDark": "variants/exhibition-grid/thumb-dark.webp",
+        "thumbnailLight": "variants/exhibition-grid/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "47b350151ea818cea5af24430661e827763a3c4d63e04b09b07e66f994b9b87c"
+  "digest": "73a9439910aa3eaf677673a7096ccd89e1500f2997616f0c2d529024f23814f1"
 }

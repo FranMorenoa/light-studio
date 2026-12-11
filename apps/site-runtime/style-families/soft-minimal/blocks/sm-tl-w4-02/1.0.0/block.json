@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 随滚高亮纵深年份谱",
-    "en-US": "12 · Scroll-Highlighted Year Ledger"
+    "zh-TW": "12 · 隨滾高亮縱深年份譜",
+    "en": "12 · Scroll-Highlighted Year Ledger",
+    "en-US": "12 · Scroll-Highlighted Year Ledger",
+    "ja": "12 · スクロール強調年号台帳"
   },
   "description": {
     "zh-CN": "瑞士编年年谱账本表格：每行左侧呈献等宽时序与地点参数，右侧并置大幅影像并随聚焦高亮。",
-    "en-US": "Swiss chronological ledger pairing tabular date/location indices on the left with plates that brighten cleanly on focus."
+    "zh-TW": "瑞士編年年譜帳本表格：每行左側呈獻等寬時序與地點參數，右側並置大幅影像並隨聚焦高亮。",
+    "en": "Swiss chronological ledger pairing tabular date/location indices on the left with plates that brighten cleanly on focus.",
+    "en-US": "Swiss chronological ledger pairing tabular date/location indices on the left with plates that brighten cleanly on focus.",
+    "ja": "左列に等幅フォントの日付・場所索引、右列に大判プレートを並置し、フォーカス時に明晰に浮かび上がらせます。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "982384d7d05fb69f4cca55bb0ad4fbc4df402a389af8925a8ad412876398a569",
       "style.css": "428cc550410ca2b362099094b2e76a22deb3e2868bfbd248113f699ef1383d51",
-      "script.mjs": "5cad7f4c2829dffb41997be760f0f0e1504023fb25b97d79ab67ab0d0ed56328"
+      "script.mjs": "bb6a18315978398cd9498dab8cc1c758c1fef038fe4d52ced19f2a4b617951b5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5cad7f4c2829dffb41997be760f0f0e1504023fb25b97d79ab67ab0d0ed56328",
-          "bytes": 8648
+          "sha256": "bb6a18315978398cd9498dab8cc1c758c1fef038fe4d52ced19f2a4b617951b5",
+          "bytes": 8802
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "ruled",
             "title": {
               "zh-CN": "账本横线样式",
-              "en-US": "Ledger rule style"
+              "zh-TW": "帳本橫線樣式",
+              "en": "Ledger rule style",
+              "en-US": "Ledger rule style",
+              "ja": "台帳罫線スタイル"
             },
             "description": {
               "zh-CN": "切换发丝横线分隔或纯净留白年谱行",
-              "en-US": "Ledger rule style"
+              "zh-TW": "切換髮絲橫線分隔或純淨留白年譜行",
+              "en": "Ledger rule style",
+              "en-US": "Ledger rule style",
+              "ja": "極細横罫線区切りまたは無罫線余白の台帳行を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "行间垂直间距",
-              "en-US": "Row spacing"
+              "zh-TW": "行間垂直間距",
+              "en": "Row spacing",
+              "en-US": "Row spacing",
+              "ja": "行の間隔"
             },
             "description": {
               "zh-CN": "调整编年条目之间的垂直松紧度",
-              "en-US": "Row spacing"
+              "zh-TW": "調整編年條目之間的垂直鬆緊度",
+              "en": "Row spacing",
+              "en-US": "Row spacing",
+              "ja": "年表項目間の縦間隔を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、日期与相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、日期與相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・撮影日・カメラ EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -189,5 +234,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "86ce3cdf68d9ed96e97304954b3bc038c5acafeda4b771bb11c4b346a7231e1f"
+  "digest": "15811f64b27b9f13e26042e96516053b96aef0e122a46204a7e79708452b0fbe"
 }

@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "摄影师专论与联系页",
-    "en-US": "Artist Monograph & Contact"
+    "zh-TW": "攝影師專論與聯絡頁",
+    "en": "Artist Monograph & Contact",
+    "en-US": "Artist Monograph & Contact",
+    "ja": "写真家モノグラフ＆連絡先"
   },
   "preview": "",
   "pageKinds": ["about"],
@@ -20,32 +23,68 @@
         "heading": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "主标题", "en-US": "Heading" }
+          "label": {
+            "zh-CN": "主标题",
+            "zh-TW": "主標題",
+            "en": "Heading",
+            "en-US": "Heading",
+            "ja": "メイン見出し"
+          }
         },
         "subtitle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "身份副题", "en-US": "Subtitle" }
+          "label": {
+            "zh-CN": "身份副题",
+            "zh-TW": "身分副題",
+            "en": "Subtitle",
+            "en-US": "Subtitle",
+            "ja": "肩書・サブタイトル"
+          }
         },
         "statement": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "创作自述", "en-US": "Artist Statement" }
+          "label": {
+            "zh-CN": "创作自述",
+            "zh-TW": "創作自述",
+            "en": "Artist Statement",
+            "en-US": "Artist Statement",
+            "ja": "アーティストステートメント"
+          }
         },
         "chronicle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "展览与经历", "en-US": "Chronicle" }
+          "label": {
+            "zh-CN": "展览与经历",
+            "zh-TW": "展覽與經歷",
+            "en": "Chronicle",
+            "en-US": "Chronicle",
+            "ja": "展示・経歴"
+          }
         },
         "portrait": {
           "type": "assets",
           "required": false,
-          "label": { "zh-CN": "作者肖像", "en-US": "Portrait" }
+          "label": {
+            "zh-CN": "作者肖像",
+            "zh-TW": "作者肖像",
+            "en": "Portrait",
+            "en-US": "Portrait",
+            "ja": "作家ポートレート"
+          }
         },
         "actions": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "延伸链接", "en-US": "Links" }
+          "label": {
+            "zh-CN": "延伸链接",
+            "zh-TW": "延伸連結",
+            "en": "Links",
+            "en-US": "Links",
+            "ja": "関連リンク"
+          }
         }
       }
     },
@@ -59,22 +98,46 @@
         "heading": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "联系标题", "en-US": "Contact Heading" }
+          "label": {
+            "zh-CN": "联系标题",
+            "zh-TW": "聯絡標題",
+            "en": "Contact Heading",
+            "en-US": "Contact Heading",
+            "ja": "連絡先見出し"
+          }
         },
         "note": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "合作说明", "en-US": "Contact Note" }
+          "label": {
+            "zh-CN": "合作说明",
+            "zh-TW": "合作說明",
+            "en": "Contact Note",
+            "en-US": "Contact Note",
+            "ja": "連絡に関する注記"
+          }
         },
         "channels": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "联系渠道", "en-US": "Channels" }
+          "label": {
+            "zh-CN": "联系渠道",
+            "zh-TW": "聯絡管道",
+            "en": "Channels",
+            "en-US": "Channels",
+            "ja": "連絡チャネル"
+          }
         },
         "qrcodes": {
           "type": "assets",
           "required": false,
-          "label": { "zh-CN": "联系二维码", "en-US": "QR Codes" }
+          "label": {
+            "zh-CN": "联系二维码",
+            "zh-TW": "聯絡 QR Code",
+            "en": "QR Codes",
+            "en-US": "QR Codes",
+            "ja": "連絡先 QR コード"
+          }
         }
       }
     }

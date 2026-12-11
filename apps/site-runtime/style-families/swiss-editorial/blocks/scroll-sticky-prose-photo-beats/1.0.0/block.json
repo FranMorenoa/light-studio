@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "杂志特稿滚屏图文交响",
-    "en-US": "Sticky Prose & Photo Beats"
+    "zh-TW": "雜誌特稿捲動圖文交響",
+    "en": "Sticky Prose & Photo Beats",
+    "en-US": "Sticky Prose & Photo Beats",
+    "ja": "雑誌特集スクロール図文交響"
   },
   "description": {
     "zh-CN": "一侧吸顶固定深度策展长文手记，另一侧随页面自然滚动呈递系列摄影节奏节拍",
-    "en-US": "Sticky editorial narrative essay paired with scrolling photographic beats"
+    "zh-TW": "一側置頂固定深度策展長文手記，另一側隨頁面自然捲動呈遞系列攝影節奏節拍",
+    "en": "Sticky editorial narrative essay paired with scrolling photographic beats",
+    "en-US": "Sticky editorial narrative essay paired with scrolling photographic beats",
+    "ja": "片側に固定された長編キュレーションエッセイと、スクロールに伴って流れる写真群のリズムが響き合います"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8ef3b8a4923921ebb4aead42977e8fd2b76e01d3dbb6ec3d4daece5d69aefdf6",
       "style.css": "6e44bdf1404f01ff8032a48f845db561b2dffcf81e38733d0899cd409eb2bf5b",
-      "script.mjs": "1541e906499896cbe8683a5337b415c70c74249efce80d1ca5dab76759347ca3"
+      "script.mjs": "84f13d6c2a84cb19fee32b4dd0dacf478d006249e27b30a9d83b80c3d9a5b125"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1541e906499896cbe8683a5337b415c70c74249efce80d1ca5dab76759347ca3",
-          "bytes": 3883
+          "sha256": "84f13d6c2a84cb19fee32b4dd0dacf478d006249e27b30a9d83b80c3d9a5b125",
+          "bytes": 4525
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "left",
             "title": {
               "zh-CN": "吸顶文稿侧位",
-              "en-US": "Sticky prose side"
+              "zh-TW": "置頂文稿側位",
+              "en": "Sticky prose side",
+              "en-US": "Sticky prose side",
+              "ja": "固定本文の配置側"
             },
             "description": {
-              "zh-CN": "切换长文手记固定于左侧或右侧栏"
+              "zh-CN": "切换长文手记固定于左侧或右侧栏",
+              "zh-TW": "切換長文手記固定於左側或右側欄",
+              "en": "Pin the long-form curatorial essay in the left or right column",
+              "en-US": "Pin the long-form curatorial essay in the left or right column",
+              "ja": "固定表示する長編手記を左側列または右側列に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示节拍图注",
-              "en-US": "Show beat captions"
+              "zh-TW": "顯示節拍圖註",
+              "en": "Show beat captions",
+              "en-US": "Show beat captions",
+              "ja": "キャプションを表示"
             },
             "description": {
-              "zh-CN": "在右侧每帧照片下方显示序号、随图说明与 EXIF"
+              "zh-CN": "在右侧每帧照片下方显示序号、随图说明与 EXIF",
+              "zh-TW": "在右側每幀照片下方顯示序號、隨圖說明與 EXIF",
+              "en": "Show index, caption, and EXIF under each right-hand frame",
+              "en-US": "Show index, caption, and EXIF under each right-hand frame",
+              "ja": "右列の各写真下に番号・キャプション・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -212,5 +256,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1ebd8dda4747cf6420dbd61c7d958b18ba930a6ff767544d7e02b8342b776508"
+  "digest": "5cd41c056d223e2c30c6c89ffd2a749870c38728c64960fff666bc570b7b412a"
 }

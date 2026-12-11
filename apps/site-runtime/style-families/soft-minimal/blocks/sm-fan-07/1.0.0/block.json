@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 双翼蝶展对称扇",
-    "en-US": "07 · Twin-Wing Symmetry Fan"
+    "zh-TW": "07 · 雙翼蝶展對稱扇",
+    "en": "07 · Twin-Wing Symmetry Fan",
+    "en-US": "07 · Twin-Wing Symmetry Fan",
+    "ja": "07 · 対称ツインウィングファン"
   },
   "description": {
     "zh-CN": "以中央细脊线为界向左右分翼对称展开，呈展厅蝴蝶标本般的静谧平衡感。",
-    "en-US": "Butterfly twin-wing cluster fanning leftward and rightward from a delicate central hairline spine."
+    "zh-TW": "以中央細脊線為界向左右分翼對稱展開，呈展廳蝴蝶標本般的靜謐平衡感。",
+    "en": "Butterfly twin-wing cluster fanning leftward and rightward from a delicate central hairline spine.",
+    "en-US": "Butterfly twin-wing cluster fanning leftward and rightward from a delicate central hairline spine.",
+    "ja": "中央の極細背線を境に蝶の羽のように左右対称へ広がり、展示標本のような静かな均衡を生みます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b901c199a367982b841f9dfa38e62809f92fdba3dc4f4ac67506a1e46cd3901f",
       "style.css": "4d8b3ece5b856400a0e652c4561d795d35e21865a0b82b87aa4728a0e5c215bd",
-      "script.mjs": "baa2ccd2ca1db239947ab733d87a014dc0d4e1ef46e2be188e0ecb6a17aae6b6"
+      "script.mjs": "107b5a7ad6c27d4dce218d8a283337ac865ef900e0417d84c2bc7f4d7b6b74ec"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "baa2ccd2ca1db239947ab733d87a014dc0d4e1ef46e2be188e0ecb6a17aae6b6",
-          "bytes": 15795
+          "sha256": "107b5a7ad6c27d4dce218d8a283337ac865ef900e0417d84c2bc7f4d7b6b74ec",
+          "bytes": 16474
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "中轴间距",
-              "en-US": "Center split"
+              "zh-TW": "中軸間距",
+              "en": "Center split",
+              "en-US": "Center split",
+              "ja": "中央分割間隔"
             },
             "description": {
               "zh-CN": "设定左右两翼之间的轴心留白",
-              "en-US": "Adjust central axis spacing between twin wings"
+              "zh-TW": "設定左右兩翼之間的軸心留白",
+              "en": "Adjust central axis spacing between twin wings",
+              "en-US": "Adjust central axis spacing between twin wings",
+              "ja": "左右両翼間の中央軸余白を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双翼题签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示雙翼題籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底缘编号与名称",
-              "en-US": "Display index and title"
+              "zh-TW": "展示底緣編號與名稱",
+              "en": "Display index and title",
+              "en-US": "Display index and title",
+              "ja": "番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "30e77b2d2e32fe1b89d975591bc0f7294b07ea2b0a5a9266d840f9d16c282cea"
+  "digest": "7605ee7678bae724962b730bb102f7e0d09fe8225e274aa571befc23e1177000"
 }

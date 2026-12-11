@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "26 · 2400px 原片细节放大镜",
-    "en-US": "26 · 2400px Optical Loupe Stage"
+    "zh-TW": "26 · 2400px 原片細節放大鏡",
+    "en": "26 · 2400px Optical Loupe Stage",
+    "en-US": "26 · 2400px Optical Loupe Stage",
+    "ja": "26 · 2400px 光学ルーペステージ"
   },
   "description": {
     "zh-CN": "大尺寸光学检视台配悬停放大视窗与圆环标尺，不裁切原图即可近距离审视纸纹与颗粒细节。",
-    "en-US": "Optical inspection stage with a clean circular loupe ring and smooth hover magnification preserving native ratios."
+    "zh-TW": "大尺寸光學檢視台配懸停放大視窗與圓環標尺，不裁切原圖即可近距離審視紙紋與顆粒細節。",
+    "en": "Optical inspection stage with a clean circular loupe ring and smooth hover magnification preserving native ratios.",
+    "en-US": "Optical inspection stage with a clean circular loupe ring and smooth hover magnification preserving native ratios.",
+    "ja": "円形ルーペリングと滑らかなホバー拡大を備えた大型検査台。元比率のまま紙目や粒子感を間近に確認できます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "33c812dde137d34a9e1dfb1cfb6121146b3d3d34256a56aa0644960d5bcf0f1f",
       "style.css": "85e78b07f2649402ec40eb3d51ebe76c8ca785b9e084ee539fc8ca113604cc65",
-      "script.mjs": "1a92a13bdd41fa89c56f699e5845776f5ddf923178d8a8f8683c770d81f116b6"
+      "script.mjs": "bc987a7de958ef8ed40574c251e8cd9919490da1c64fc5943d0dca9940ba1d8e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1a92a13bdd41fa89c56f699e5845776f5ddf923178d8a8f8683c770d81f116b6",
-          "bytes": 7737
+          "sha256": "bc987a7de958ef8ed40574c251e8cd9919490da1c64fc5943d0dca9940ba1d8e",
+          "bytes": 7891
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "1.35x",
             "title": {
               "zh-CN": "放大倍率",
-              "en-US": "Magnification"
+              "zh-TW": "放大倍率",
+              "en": "Magnification",
+              "en-US": "Magnification",
+              "ja": "拡大倍率"
             },
             "description": {
               "zh-CN": "设置鼠标悬停或聚焦时的细部放大倍率",
-              "en-US": "Magnification"
+              "zh-TW": "設定滑鼠懸停或聚焦時的細部放大倍率",
+              "en": "Magnification",
+              "en-US": "Magnification",
+              "ja": "ホバーやフォーカス時のディテール拡大倍率を設定"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示光学放大环",
-              "en-US": "Show loupe reticle"
+              "zh-TW": "顯示光學放大環",
+              "en": "Show loupe reticle",
+              "en-US": "Show loupe reticle",
+              "ja": "ルーペ照準輪を表示"
             },
             "description": {
               "zh-CN": "在照片中心显示细线圆形放大镜标环",
-              "en-US": "Show loupe reticle"
+              "zh-TW": "在照片中心顯示細線圓形放大鏡標環",
+              "en": "Show loupe reticle",
+              "en-US": "Show loupe reticle",
+              "ja": "写真中央に極細の円形ルーペ照準輪を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示相机参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "EXIF 行を表示"
             },
             "description": {
               "zh-CN": "展示作品标题、图注与拍摄参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "展示作品標題、圖注與拍攝參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "作品タイトル・キャプション・EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bdde64c37ff7e125be4c9d207a43fddc92961bf797940fa5f1c2cbcb528662d7"
+  "digest": "1e7766473e674b2b63888f8189ecb062a750ec15c29b6aba1c64872c86465459"
 }

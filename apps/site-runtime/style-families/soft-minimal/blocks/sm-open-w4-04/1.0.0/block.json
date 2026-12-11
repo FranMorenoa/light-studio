@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 双列反向漂移幕",
-    "en-US": "15 · Dual-Column Opposing Drift"
+    "zh-TW": "15 · 雙列反向漂移幕",
+    "en": "15 · Dual-Column Opposing Drift",
+    "en-US": "15 · Dual-Column Opposing Drift",
+    "ja": "15 · 2 列逆方向ドリフトカーテン"
   },
   "description": {
     "zh-CN": "左侧静置导语边栏搭配右侧双列错落画幅流，横幅与立幅以原生高宽比交错排列。",
-    "en-US": "Fixed editorial sidebar paired with a staggered two-column gallery stream preserving native frame ratios."
+    "zh-TW": "左側靜置導語邊欄搭配右側雙列錯落畫幅流，橫幅與立幅以原生高寬比交錯排列。",
+    "en": "Fixed editorial sidebar paired with a staggered two-column gallery stream preserving native frame ratios.",
+    "en-US": "Fixed editorial sidebar paired with a staggered two-column gallery stream preserving native frame ratios.",
+    "ja": "左側の固定サイドバーに対し、右側に縦横元比率のまま互い違いに流れる 2 列ギャラリーを組みます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9eaedde41aca5d5bbfe4cc2c2d6fcbd2c7302a0bfc0133d91dae3e4fe7c07ac9",
       "style.css": "9a2066dabe6c8ee3037bce9257d00264e58682d27df59d8c4b774c7ed1f28f02",
-      "script.mjs": "0e3039d8698959c77418d9fa3beae57c310afcb71a32b2013745653ff6e10aff"
+      "script.mjs": "260a6ace71319dcba9accf3a0f0bb2b4beffef0cf1359089e288d57822a092e2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0e3039d8698959c77418d9fa3beae57c310afcb71a32b2013745653ff6e10aff",
-          "bytes": 7249
+          "sha256": "260a6ace71319dcba9accf3a0f0bb2b4beffef0cf1359089e288d57822a092e2",
+          "bytes": 7549
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "pronounced",
             "title": {
               "zh-CN": "错落幅度",
-              "en-US": "Stagger Offset"
+              "zh-TW": "錯落幅度",
+              "en": "Stagger Offset",
+              "en-US": "Stagger Offset",
+              "ja": "段差オフセット"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示浅底场域",
-              "en-US": "Surface Tint"
+              "zh-TW": "顯示淺底場域",
+              "en": "Surface Tint",
+              "en-US": "Surface Tint",
+              "ja": "淡色背景面を表示"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "8f3b8b18c99fce76109fc55d96b19aa11087f76d2d0ec96d24d3e16badaade5c"
+  "digest": "607cc4b4fc70b560f24c45a3d1bd76496256b26376e12dd4162711696fa8620b"
 }

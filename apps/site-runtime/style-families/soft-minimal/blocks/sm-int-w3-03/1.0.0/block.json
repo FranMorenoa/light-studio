@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 四分影区暗房调性台",
-    "en-US": "08 · Quad-Tone Darkroom Print Bench"
+    "zh-TW": "08 · 四分影區暗房調性台",
+    "en": "08 · Quad-Tone Darkroom Print Bench",
+    "en-US": "08 · Quad-Tone Darkroom Print Bench",
+    "ja": "08 · 4 ゾーン暗室プリント調性台"
   },
   "description": {
     "zh-CN": "暗房显影调性台，可在原片本色、银盐黑白、硒调冷灰与暖棉纤维四档暗房影调间切换，悬停对照原色。",
-    "en-US": "Darkroom print bench applying silver, selenium, or warm-fiber print renditions with hover A/B clarity."
+    "zh-TW": "暗房顯影調性台，可在原片本色、銀鹽黑白、硒調冷灰與暖棉纖維四檔暗房影調間切換，懸停對照原色。",
+    "en": "Darkroom print bench applying silver, selenium, or warm-fiber print renditions with hover A/B clarity.",
+    "en-US": "Darkroom print bench applying silver, selenium, or warm-fiber print renditions with hover A/B clarity.",
+    "ja": "原色・銀塩モノクロ・セレン調・温黒調の 4 つのプリント調性を切り替え、ホバーで原色と比較できる暗室台です。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ccca497c37c5f4cc470e417d1614024493a6b6b5826468f4f9cf3a3138953692",
       "style.css": "cfbccdace0340a18727d2cfb901bda2a305e0784f2363b665ced6eb9a2896192",
-      "script.mjs": "bc95341efa9bcd357f0f13a1590430e1b19d6175f36a5f11bb9486490a813217"
+      "script.mjs": "ee37c2979bcb53a338e48858d501095efa1ee9d4b1a7b6910b7453467656ed57"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bc95341efa9bcd357f0f13a1590430e1b19d6175f36a5f11bb9486490a813217",
-          "bytes": 6527
+          "sha256": "ee37c2979bcb53a338e48858d501095efa1ee9d4b1a7b6910b7453467656ed57",
+          "bytes": 6931
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "silver",
             "title": {
               "zh-CN": "暗房显影调性",
-              "en-US": "Print rendition"
+              "zh-TW": "暗房顯影調性",
+              "en": "Print rendition",
+              "en-US": "Print rendition",
+              "ja": "プリント調性"
             },
             "description": {
               "zh-CN": "切换原片本色、银盐黑白、冷硒或暖调纤维纸显影效果",
-              "en-US": "Print rendition"
+              "zh-TW": "切換原片本色、銀鹽黑白、冷硒或暖調纖維紙顯影效果",
+              "en": "Print rendition",
+              "en-US": "Print rendition",
+              "ja": "原色・銀塩白黒・冷セレン調・温黒バライタ風のプリント調性を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "悬停还原原片色彩",
-              "en-US": "Hover compares original"
+              "zh-TW": "懸停還原原片色彩",
+              "en": "Hover compares original",
+              "en-US": "Hover compares original",
+              "ja": "ホバーで元色と比較"
             },
             "description": {
               "zh-CN": "鼠标悬停时临时还原照片原始色彩方便对比",
-              "en-US": "Hover compares original"
+              "zh-TW": "滑鼠懸停時臨時還原照片原始色彩方便對比",
+              "en": "Hover compares original",
+              "en-US": "Hover compares original",
+              "ja": "ホバー時に一時的に元のカラー表示へ戻して調性を比較"
             },
             "uiGroup": "optical",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示底片參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "EXIF 行を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "番号・キャプション・EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3e58dfecff5decc94a714a8505e3e5642a203ec4c047a9f3b982f31e8fe07af4"
+  "digest": "5798cc4dadde653bdd7b7f31623ce5cadb042116390e100ea63e62b2e25ce343"
 }

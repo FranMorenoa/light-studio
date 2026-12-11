@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "策展前言长文导读块",
-    "en-US": "Curatorial Statement Spread"
+    "zh-TW": "策展前言長文導讀塊",
+    "en": "Curatorial Statement Spread",
+    "en-US": "Curatorial Statement Spread",
+    "ja": "キュレーション序文スプレッド"
   },
   "description": {
     "zh-CN": "38/62 双栏策展前言排版，左锚标题副题、右展轻富文本长文与署名注记",
-    "en-US": "38/62 editorial exhibition statement spread with hairline index & rich-text prose"
+    "zh-TW": "38/62 雙欄策展前言排版，左錨標題副題、右展輕富文本長文與署名註記",
+    "en": "38/62 editorial exhibition statement spread with hairline index & rich-text prose",
+    "en-US": "38/62 editorial exhibition statement spread with hairline index & rich-text prose",
+    "ja": "38/62 の2列ステートメント見開き。左に見出し、右にリッチテキスト本文と署名注記を配置します"
   },
   "category": "editorial-text",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,10 +111,17 @@
             "default": "38-62",
             "title": {
               "zh-CN": "双栏分割比例",
-              "en-US": "Split ratio"
+              "zh-TW": "雙欄分割比例",
+              "en": "Split ratio",
+              "en-US": "Split ratio",
+              "ja": "2分割の比率"
             },
             "description": {
-              "zh-CN": "选择瑞士 38:62 编辑比例或 50:50 对称分栏"
+              "zh-CN": "选择瑞士 38:62 编辑比例或 50:50 对称分栏",
+              "zh-TW": "選擇瑞士 38:62 編輯比例或 50:50 對稱分欄",
+              "en": "Choose 38:62 Swiss editorial ratio or 50:50 symmetric split",
+              "en-US": "Choose 38:62 Swiss editorial ratio or 50:50 symmetric split",
+              "ja": "スイス 38:62 編集比または 50:50 均等2分割を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -115,10 +131,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示建筑细线",
-              "en-US": "Show architectural hairlines"
+              "zh-TW": "顯示建築細線",
+              "en": "Show architectural hairlines",
+              "en-US": "Show architectural hairlines",
+              "ja": "建築極細線を表示"
             },
             "description": {
-              "zh-CN": "显示顶部索引细线与双栏中缝竖线"
+              "zh-CN": "显示顶部索引细线与双栏中缝竖线",
+              "zh-TW": "顯示頂部索引細線與雙欄中縫豎線",
+              "en": "Show top index hairline and vertical center divider",
+              "en-US": "Show top index hairline and vertical center divider",
+              "ja": "上部索引細線と2列中央の縦区切り線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -135,5 +158,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "305c9f7723e4b61e7ee64401154aba1b8fd01d7b4e56700b5123b3d51ed648bc"
+  "digest": "7e2fd00abc88b825d29bdd877a420266594a0928be41d18ed967493051b830da"
 }

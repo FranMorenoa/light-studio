@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽底雾沉降幕",
-    "en-US": "Horizon Mist Full Bleed"
+    "zh-TW": "全寬底霧沉降幕",
+    "en": "Horizon Mist Full Bleed",
+    "en-US": "Horizon Mist Full Bleed",
+    "ja": "全幅ボトムミストフェード幕"
   },
   "description": {
     "zh-CN": "上幅完整全景大作底部柔雾沉降融底，平稳承接下方叙事导读并支持整区直跳",
-    "en-US": "Bottom-feathered panoramic photograph dissolving into dual-column editorial copy"
+    "zh-TW": "上幅完整全景大作底部柔霧沉降融底，平穩承接下方敘事導讀並支援整區直跳",
+    "en": "Bottom-feathered panoramic photograph dissolving into dual-column editorial copy",
+    "en-US": "Bottom-feathered panoramic photograph dissolving into dual-column editorial copy",
+    "ja": "上部のパノラマ写真下端が霧のように背景へ溶け込み、下部の2段組導文へ滑らかに繋がる全体リンク対応幕"
   },
   "category": "full-bleed",
   "provenance": {
@@ -71,7 +77,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -95,10 +104,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "底雾溶边深度",
-              "en-US": "Mist feather depth"
+              "zh-TW": "底霧溶邊深度",
+              "en": "Mist feather depth",
+              "en-US": "Mist feather depth",
+              "ja": "ボトム霧ぼかし深さ"
             },
             "description": {
-              "zh-CN": "控制底缘羽化融入页面背景的渐变跨度"
+              "zh-CN": "控制底缘羽化融入页面背景的渐变跨度",
+              "zh-TW": "控制底緣羽化融入頁面背景的漸層跨度",
+              "en": "Control gradient depth where the bottom edge blends into canvas",
+              "en-US": "Control gradient depth where the bottom edge blends into canvas",
+              "ja": "写真下端がページ背景色へ溶け込むグラデーションの深さを調整します"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -108,10 +124,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示整区导览箭头",
-              "en-US": "Show navigation cue"
+              "zh-TW": "顯示整區導覽箭頭",
+              "en": "Show navigation cue",
+              "en-US": "Show navigation cue",
+              "ja": "遷移ガイド矢印を表示"
             },
             "description": {
-              "zh-CN": "开启整区跳转时在角标显示克制导引箭头"
+              "zh-CN": "开启整区跳转时在角标显示克制导引箭头",
+              "zh-TW": "開啟整區跳轉時在角標顯示克制導引箭頭",
+              "en": "Show a subtle navigation arrow badge when whole-block link is active",
+              "en-US": "Show a subtle navigation arrow badge when whole-block link is active",
+              "ja": "ブロック全体リンクが有効なとき、控えめな遷移矢印を角に表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -139,5 +162,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "2c8e0dbd4fc62c3687fc47f5abf3ac4ed4bffbf1a29e8f664755b2da06b80782"
+  "digest": "8356ae1b81f460a4250d969fb97808a6119fcc0aef96583dd197f47f768e64ef"
 }

@@ -22,6 +22,23 @@ export function init({ root, signal, reducedMotion }) {
   if (!beats.length) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const spine = make('div', 'se-sb-spine');
@@ -36,7 +53,10 @@ export function init({ root, signal, reducedMotion }) {
 
   const dotsWrap = make('div', 'se-sb-dots');
   dotsWrap.setAttribute('role', 'group');
-  dotsWrap.setAttribute('aria-label', 'Chapter plates');
+  dotsWrap.setAttribute(
+    'aria-label',
+    tr('章节画幅', '章節畫幅', 'Chapter plates', 'チャプター作品'),
+  );
 
   const dotButtons = beats.map((beat, i) => {
     const btn = make('button', 'se-sb-dot', pad2(i + 1));

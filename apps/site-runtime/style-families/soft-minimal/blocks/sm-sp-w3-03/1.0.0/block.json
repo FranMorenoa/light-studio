@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 影内隐藏展签独幅",
-    "en-US": "08 · Retractable Wall-Label Plate"
+    "zh-TW": "08 · 影內隱藏展籤獨幅",
+    "en": "08 · Retractable Wall-Label Plate",
+    "en-US": "08 · Retractable Wall-Label Plate",
+    "ja": "08 · 収納式キャプション付きプレート"
   },
   "description": {
     "zh-CN": "日常以无干扰单图静陈，点击轻巧展签按钮即可平顺展开作品注释、拍摄地与详细参数。",
-    "en-US": "Pure single-plate stage keeping wall labels tucked inside an optional expandable drawer beneath the frame."
+    "zh-TW": "日常以無干擾單圖靜陳，點擊輕巧展籤按鈕即可平順展開作品註釋、拍攝地與詳細參數。",
+    "en": "Pure single-plate stage keeping wall labels tucked inside an optional expandable drawer beneath the frame.",
+    "en-US": "Pure single-plate stage keeping wall labels tucked inside an optional expandable drawer beneath the frame.",
+    "ja": "普段は邪魔のない単写真として佇み、必要時だけ下部の開閉式ドロワーから解説や撮影地・仕様を広げられます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b61803104b0a5dfc8d4a43d712ece7097aea171dca81d1336ca04320f58f8d59",
       "style.css": "8cac10de4cd9ddcef8b576389d7bd598b5b8239902472425f44540f861beed7f",
-      "script.mjs": "db9bcd0a31fd50068689946a3c450a0a72ecd2f891f3951f0c35e4148ffb5e65"
+      "script.mjs": "eb9d73bbe5f163216fde94013c1909985cc7bdddc334d64e30fdd198c55bd56a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "db9bcd0a31fd50068689946a3c450a0a72ecd2f891f3951f0c35e4148ffb5e65",
-          "bytes": 5401
+          "sha256": "eb9d73bbe5f163216fde94013c1909985cc7bdddc334d64e30fdd198c55bd56a",
+          "bytes": 6563
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "minimal",
             "title": {
               "zh-CN": "展签形态",
-              "en-US": "Placard Style"
+              "zh-TW": "展籤形態",
+              "en": "Placard Style",
+              "en-US": "Placard Style",
+              "ja": "キャプション銘板形式"
             },
             "description": {
               "zh-CN": "展签形态",
-              "en-US": "Placard Style"
+              "zh-TW": "展籤形態",
+              "en": "Placard Style",
+              "en-US": "Placard Style",
+              "ja": "キャプション銘板形式"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息按钮",
-              "en-US": "Show Wall-Label Trigger"
+              "zh-TW": "顯示作品資訊按鈕",
+              "en": "Show Wall-Label Trigger",
+              "en-US": "Show Wall-Label Trigger",
+              "ja": "解説ドロワートリガーを表示"
             },
             "description": {
               "zh-CN": "显示作品信息按钮",
-              "en-US": "Show Wall-Label Trigger"
+              "zh-TW": "顯示作品資訊按鈕",
+              "en": "Show Wall-Label Trigger",
+              "en-US": "Show Wall-Label Trigger",
+              "ja": "解説ドロワートリガーを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d24d67a8d4505b7eeba8ebcd3c43af6d003304940e4f632170b89d7feac33d02"
+  "digest": "ceebc5973f216896f8793e3d032d69bd4e4cb66c38f16e0143a127cdb8a7ca6f"
 }

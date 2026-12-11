@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 五拍阶梯纯图韵律",
-    "en-US": "03 · Five-Beat Staggered Cadence"
+    "zh-TW": "03 · 五拍階梯純圖韻律",
+    "en": "03 · Five-Beat Staggered Cadence",
+    "en-US": "03 · Five-Beat Staggered Cadence",
+    "ja": "03 · 5 拍子スタッガードケイデンス"
   },
   "description": {
     "zh-CN": "五列轻盈错落节拍墙，借高低沉浮留白营造诗性视觉停顿，悬停安静弱化余帧。",
-    "en-US": "Five-column vertical cadence shaped by staggered top offsets and quiet hover focus."
+    "zh-TW": "五列輕盈錯落節拍牆，借高低沉浮留白營造詩性視覺停頓，懸停安靜弱化其餘影格。",
+    "en": "Five-column vertical cadence shaped by staggered top offsets and quiet hover focus.",
+    "en-US": "Five-column vertical cadence shaped by staggered top offsets and quiet hover focus.",
+    "ja": "上端オフセットをずらした 5 列構成で詩的な間合いをつくり、ホバー時のみ周囲を静かに落とします。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ef4837901c0b4b58e88e8f5408bb07127d65c3eb07e88b818e3e522d487611ce",
       "style.css": "83cd7fe93183017a0ca87206286630a194f353a3fe67c2f91da3b216f26d5807",
-      "script.mjs": "46bc06cd302a74f9f93e57a3294156c16a89243297ba910b151f6cf403c1c459"
+      "script.mjs": "799992e58ecfedce46456e56aa48bc105e357b183e0def29e15e5f753e9e0b4a"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "46bc06cd302a74f9f93e57a3294156c16a89243297ba910b151f6cf403c1c459",
-          "bytes": 8539
+          "sha256": "799992e58ecfedce46456e56aa48bc105e357b183e0def29e15e5f753e9e0b4a",
+          "bytes": 9342
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "45aca288b019a60b8db4c6c216c1975b047da0f67e5abdfdc4d58009f401a824"
+  "digest": "1c79cac81e39825d8997a780490f355b702654107056226931d3eae9607f1095"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 双轨索引直映版面",
-    "en-US": "10 · Dual-Track Index-to-Canvas"
+    "zh-TW": "10 · 雙軌索引直映版面",
+    "en": "10 · Dual-Track Index-to-Canvas",
+    "en-US": "10 · Dual-Track Index-to-Canvas",
+    "ja": "10 · デュアルトラック目次・画版対照"
   },
   "description": {
     "zh-CN": "左轨呈列等宽编号与篇章索引，右轨逐一映射展示完整无裁切大型图版，兼具编目秩序与观感。",
-    "en-US": "Two-track editorial ledger pairing tabular index chapters on the left with full uncropped visual plates on the right."
+    "zh-TW": "左軌呈列等寬編號與篇章索引，右軌逐一映射展示完整無裁切大型圖版，兼具編目秩序與觀感。",
+    "en": "Two-track editorial ledger pairing tabular index chapters on the left with full uncropped visual plates on the right.",
+    "en-US": "Two-track editorial ledger pairing tabular index chapters on the left with full uncropped visual plates on the right.",
+    "ja": "左トラックに等幅フォントの章立て目次、右トラックに原比率の大型図版を並べ、目録性と鑑賞性を両立します。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f65351d7545ac1ccd0ed0c19f83272cc762d408d9f991f96b892bc17c0c36828",
       "style.css": "9739488539ce5fbccbce94a7c7bda71b8a415bf03c178a566d6c57b775862c75",
-      "script.mjs": "cfaf09b175158507d23ca417d008f89b26f93b8a6e88d2323aaf2125d5dac3a1"
+      "script.mjs": "ede17d8ab987ab773a855f2c098f558912a26daddd40f0231ece75000ba73708"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cfaf09b175158507d23ca417d008f89b26f93b8a6e88d2323aaf2125d5dac3a1",
-          "bytes": 2471
+          "sha256": "ede17d8ab987ab773a855f2c098f558912a26daddd40f0231ece75000ba73708",
+          "bytes": 2984
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "slim",
             "title": {
               "zh-CN": "索引轨宽",
-              "en-US": "Index Track Width"
+              "zh-TW": "索引軌寬",
+              "en": "Index Track Width",
+              "en-US": "Index Track Width",
+              "ja": "目次トラック幅"
             },
             "description": {
               "zh-CN": "索引轨宽",
-              "en-US": "Index Track Width"
+              "zh-TW": "索引軌寬",
+              "en": "Index Track Width",
+              "en-US": "Index Track Width",
+              "ja": "目次トラック幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品副注",
-              "en-US": "Show Entry Notes"
+              "zh-TW": "顯示作品副註",
+              "en": "Show Entry Notes",
+              "en-US": "Show Entry Notes",
+              "ja": "項目ノートを表示"
             },
             "description": {
               "zh-CN": "显示作品副注",
-              "en-US": "Show Entry Notes"
+              "zh-TW": "顯示作品副註",
+              "en": "Show Entry Notes",
+              "en-US": "Show Entry Notes",
+              "ja": "項目ノートを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "c8fea867d393e89faab9c0fa8c264a87f12ce9cbb20d5277087091481def7c28"
+  "digest": "a1675d024e9bf9e0338a741f0c853bbfe37bd4eb2a120a17d614c1e02ad1334c"
 }

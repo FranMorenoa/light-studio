@@ -183,6 +183,7 @@ export interface BlockThumbRequest {
   readonly familyId: string;
   readonly blockId: string;
   readonly version: string;
+  readonly variantId?: string;
   readonly tone?: BlockPreviewTone;
   readonly origin?: 'official' | 'project';
 }

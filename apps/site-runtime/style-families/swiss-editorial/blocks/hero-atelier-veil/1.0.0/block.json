@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "幕帘切影分栏开场",
-    "en-US": "Atelier Veil Hero"
+    "zh-TW": "幕簾切影分欄開場",
+    "en": "Atelier Veil Hero",
+    "en-US": "Atelier Veil Hero",
+    "ja": "アトリエヴェール二分割開幕"
   },
   "description": {
     "zh-CN": "当代工作室留白大字编目搭配右侧竖向无边幕帘多幅作品展廊",
-    "en-US": "Atelier whitespace index paired with right vertical photographic veil strips"
+    "zh-TW": "當代工作室留白大字編目搭配右側直向無邊幕簾多幅作品展廊",
+    "en": "Atelier whitespace index paired with right vertical photographic veil strips",
+    "en-US": "Atelier whitespace index paired with right vertical photographic veil strips",
+    "ja": "余白を生かした大見出し目録と、右側の縦長フレームレス写真ヴェール群を組み合わせます"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "be90c24b4242c4ea7aaae919070c23118803096a332cd29ea68115af33d47615",
       "style.css": "027e5ef1a17410a1c23e57d4ac5fb9cbb8462388edf6fbfad8818518d6456dee",
-      "script.mjs": "0d7a42703c44dbbd467ca19f7d9b16e240e09def2439437ac98d889c61bf08c3"
+      "script.mjs": "99d15d0d5ff6e6cc04b19b1d32018f14fe5b3c31eb017973557e509ea1e49821",
+      "variants/diptych-plinth/index.html": "7af58f3ee354631886212fb9b07460e1f53549f45a567f15ba6795a9f560cd53",
+      "variants/diptych-plinth/style.css": "0ecf054699c40ccd8c52fd6206e8e726b038f3e660473330b98f00ada1ce3031",
+      "variants/diptych-plinth/script.mjs": "a84e3f2b03b0cafeab38e76d8fdc2d056f353c3042dd0612406cc79b36872148"
     }
   },
   "preview": {
@@ -79,7 +88,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +106,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0d7a42703c44dbbd467ca19f7d9b16e240e09def2439437ac98d889c61bf08c3",
-          "bytes": 3356
+          "sha256": "99d15d0d5ff6e6cc04b19b1d32018f14fe5b3c31eb017973557e509ea1e49821",
+          "bytes": 4062
         }
       },
       "paramsSchema": {
@@ -108,10 +120,17 @@
             "default": "relaxed",
             "title": {
               "zh-CN": "幕帘列距",
-              "en-US": "Veil spacing"
+              "zh-TW": "幕簾列距",
+              "en": "Veil spacing",
+              "en-US": "Veil spacing",
+              "ja": "ヴェール列の間隔"
             },
             "description": {
-              "zh-CN": "切换右侧垂直切片画廊的呼吸间距"
+              "zh-CN": "切换右侧垂直切片画廊的呼吸间距",
+              "zh-TW": "切換右側垂直切片藝廊的呼吸間距",
+              "en": "Adjust breathing spacing across right vertical slice strips",
+              "en-US": "Adjust breathing spacing across right vertical slice strips",
+              "ja": "右側の垂直写真帯スライス間の余白密度を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -121,10 +140,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘帧号",
-              "en-US": "Show index marks"
+              "zh-TW": "顯示底緣幀號",
+              "en": "Show index marks",
+              "en-US": "Show index marks",
+              "ja": "下縁の番号印を表示"
             },
             "description": {
-              "zh-CN": "显示每幅幕帘作品底部的等宽编号与标题"
+              "zh-CN": "显示每幅幕帘作品底部的等宽编号与标题",
+              "zh-TW": "顯示每幅幕簾作品底部的等寬編號與標題",
+              "en": "Show monospace index and title beneath each curtain plate",
+              "en-US": "Show monospace index and title beneath each curtain plate",
+              "ja": "各カーテン作品の下部に等幅番号とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -157,7 +183,120 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "none"
+    },
+    {
+      "id": "diptych-plinth",
+      "name": {
+        "zh-CN": "上方版头与对称双联展台",
+        "zh-TW": "上方版頭與對稱雙聯展台",
+        "en": "Top Plinth & Asymmetric Diptych",
+        "en-US": "Top Plinth & Asymmetric Diptych",
+        "ja": "上部マストヘッド＋非対称二連展示"
+      },
+      "description": {
+        "zh-CN": "顶部横向刊头与行动按钮横跨全幅，下方双框主次并置同时展现前两幅代表作（附快速切页）。",
+        "zh-TW": "頂部橫向刊頭與行動按鈕橫跨全幅，下方雙框主次並置同時展現前兩幅代表作（附快速切頁）。",
+        "en": "Full-width horizontal masthead band above a paired 2-frame diptych plinth showing primary and secondary works side by side.",
+        "en-US": "Full-width horizontal masthead band above a paired 2-frame diptych plinth showing primary and secondary works side by side.",
+        "ja": "全幅の横型マストヘッド下に、主副2枚の代表作を同時対比できる二連展示ステージを配置。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/diptych-plinth/index.html",
+          "sha256": "7af58f3ee354631886212fb9b07460e1f53549f45a567f15ba6795a9f560cd53",
+          "bytes": 1417
+        },
+        "css": {
+          "path": "variants/diptych-plinth/style.css",
+          "sha256": "0ecf054699c40ccd8c52fd6206e8e726b038f3e660473330b98f00ada1ce3031",
+          "bytes": 6030
+        },
+        "script": {
+          "path": "variants/diptych-plinth/script.mjs",
+          "sha256": "a84e3f2b03b0cafeab38e76d8fdc2d056f353c3042dd0612406cc79b36872148",
+          "bytes": 3809
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "plinthRatio": {
+            "type": "enum",
+            "values": ["weighted", "even"],
+            "default": "weighted",
+            "title": {
+              "zh-CN": "双联幅面比例",
+              "zh-TW": "雙聯幅面比例",
+              "en": "Diptych proportion",
+              "en-US": "Diptych proportion",
+              "ja": "二連比率"
+            },
+            "description": {
+              "zh-CN": "选择主次偏置或等宽并列双框构图",
+              "zh-TW": "選擇主次偏置或等寬並列雙框構圖",
+              "en": "Choose primary-weighted framing or balanced equal diptych columns",
+              "en-US": "Choose primary-weighted framing or balanced equal diptych columns",
+              "ja": "主副で重みをつけた比率か均等二連レイアウトを選びます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMarks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘帧号",
+              "zh-TW": "顯示底緣幀號",
+              "en": "Show index marks",
+              "en-US": "Show index marks",
+              "ja": "下縁の番号印を表示"
+            },
+            "description": {
+              "zh-CN": "显示每幅幕帘作品底部的等宽编号与标题",
+              "zh-TW": "顯示每幅幕簾作品底部的等寬編號與標題",
+              "en": "Show monospace index and title beneath each curtain plate",
+              "en-US": "Show monospace index and title beneath each curtain plate",
+              "ja": "各カーテン作品の下部に等幅番号とタイトルを表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "preferredAspect": "portrait",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "80dvh",
+        "viewportEffects": false
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none",
+      "preview": {
+        "thumbnail": "variants/diptych-plinth/thumb-dark.webp",
+        "thumbnailDark": "variants/diptych-plinth/thumb-dark.webp",
+        "thumbnailLight": "variants/diptych-plinth/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "462b32fa7e7a37349534c0723e61e05f9fc1a3eacc49b4d32f594f3010c31eba"
+  "digest": "566b207ca175f3d0ae0eb4b8418df15c82c59a4ad8a391e15e7882464895139c"
 }

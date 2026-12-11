@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "杂志专刊图文开本",
-    "en-US": "Magazine Folio Spread"
+    "zh-TW": "雜誌專刊圖文開本",
+    "en": "Magazine Folio Spread",
+    "en-US": "Magazine Folio Spread",
+    "ja": "雑誌特集見開きスプレッド"
   },
   "description": {
     "zh-CN": "纸质摄影杂志特稿排印与多尺幅原比例摄影作品交错编排，正文支持轻富文本",
-    "en-US": "Magazine feature prose spread interwoven with multi-scale uncropped plates"
+    "zh-TW": "紙本攝影雜誌特稿排印與多尺幅原比例攝影作品交錯編排，正文支援輕富文本",
+    "en": "Magazine feature prose spread interwoven with multi-scale uncropped plates",
+    "en-US": "Magazine feature prose spread interwoven with multi-scale uncropped plates",
+    "ja": "紙雑誌の特集記事のような組版に大小さまざまな元比率写真を織り交ぜた構成（リッチテキスト対応）"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial-mast",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -160,10 +190,17 @@
             "default": 2,
             "title": {
               "zh-CN": "正文分栏数",
-              "en-US": "Essay columns"
+              "zh-TW": "正文分欄數",
+              "en": "Essay columns",
+              "en-US": "Essay columns",
+              "ja": "本文の段組み数"
             },
             "description": {
-              "zh-CN": "杂志导读长文采用单栏阅读或报刊双栏排印"
+              "zh-CN": "杂志导读长文采用单栏阅读或报刊双栏排印",
+              "zh-TW": "雜誌導讀長文採用單欄閱讀或報刊雙欄排印",
+              "en": "Format essay prose as a single column or dual newspaper columns",
+              "en-US": "Format essay prose as a single column or dual newspaper columns",
+              "ja": "リード長文を1列組版または新聞風の2列組版に切り替えます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -173,10 +210,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と EXIF を表示"
             },
             "description": {
-              "zh-CN": "在专刊每幅照片底部显示图注与相机信息"
+              "zh-CN": "在专刊每幅照片底部显示图注与相机信息",
+              "zh-TW": "在專刊每幅照片底部顯示圖註與相機資訊",
+              "en": "Show caption and camera metadata beneath each zine plate",
+              "en-US": "Show caption and camera metadata beneath each zine plate",
+              "ja": "特集の各写真下にキャプションとカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -205,5 +249,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "559923c02e68361b2f56eb0d0bf775b984069236bbfc040194a4a6fd0913abdb"
+  "digest": "10f72934d501cb92bc8f5e229a0bf5a314ddc4785efee657674dceca36b9507e"
 }

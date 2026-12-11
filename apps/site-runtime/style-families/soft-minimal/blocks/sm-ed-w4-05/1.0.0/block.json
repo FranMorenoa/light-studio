@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 2.35:1 宽幅与竖构对位版",
-    "en-US": "15 · Cinema-Scope & Vertical Counterpoint"
+    "zh-TW": "15 · 2.35:1 寬幅與豎構對位版",
+    "en": "15 · Cinema-Scope & Vertical Counterpoint",
+    "en-US": "15 · Cinema-Scope & Vertical Counterpoint",
+    "ja": "15 · シネマスコープ＆縦位置対位組版"
   },
   "description": {
     "zh-CN": "超宽画幅与修长竖构图在跨页版面中形成张力对位，并以精致社论边注收尾全章。",
-    "en-US": "Wide cinema horizon plates balanced visually against slender vertical counterpoints across a 12-col spread."
+    "zh-TW": "超寬畫幅與修長直構圖在跨頁版面中形成張力對位，並以精緻社論邊註收尾全章。",
+    "en": "Wide cinema horizon plates balanced visually against slender vertical counterpoints across a 12-col spread.",
+    "en-US": "Wide cinema horizon plates balanced visually against slender vertical counterpoints across a 12-col spread.",
+    "ja": "12 列見開き上でパノラマ横位置と繊細な縦位置を対位させ、端正な編集サイドノートで章を締めくくります。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "92fb4fc396d052d3e158b170ea500198618350a2deaad7dfcf8a7818d5d841c5",
       "style.css": "97d9b299982b6ea0c351e8eb30d47b9498bcfa9251c7324d3a5ba352e0fbed03",
-      "script.mjs": "3bfb1f9cdb416560d4caeb1d2ec41447cb0460aac86b5b9edce3cdd7e9372a11"
+      "script.mjs": "a7275b793b160a8b00d214d833d9f5962745976d38d3d0b5f58001c34ad899cb"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3bfb1f9cdb416560d4caeb1d2ec41447cb0460aac86b5b9edce3cdd7e9372a11",
-          "bytes": 6399
+          "sha256": "a7275b793b160a8b00d214d833d9f5962745976d38d3d0b5f58001c34ad899cb",
+          "bytes": 7397
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "right",
             "title": {
               "zh-CN": "对位方位",
-              "en-US": "Vertical Placement"
+              "zh-TW": "對位方位",
+              "en": "Vertical Placement",
+              "en-US": "Vertical Placement",
+              "ja": "垂直配置の向き"
             },
             "description": {
               "zh-CN": "对位方位",
-              "en-US": "Vertical Placement"
+              "zh-TW": "對位方位",
+              "en": "Vertical Placement",
+              "en-US": "Vertical Placement",
+              "ja": "垂直配置の向き"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "description": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f34f18708a25243e71174a248feb88ac53bce103e81f7fa5a7c59f4d6a483cee"
+  "digest": "74596f5e6a10d925cc3a28a99bf997f561969dd8374b202e9979ba6db9d592dc"
 }

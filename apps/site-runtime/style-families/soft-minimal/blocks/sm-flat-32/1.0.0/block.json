@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "问答与访谈",
-    "en-US": "Studio Q&A"
+    "zh-TW": "問答與訪談",
+    "en": "Studio Q&A",
+    "en-US": "Studio Q&A",
+    "ja": "スタジオ Q&A"
   },
   "description": {
     "zh-CN": "左侧呈放创作问答与折叠展开条，右侧随附一帧静默样片对照，呈现工作室对话气质。",
-    "en-US": "Studio Q&A layout pairing structured interview answers with an uncropped proof plate."
+    "zh-TW": "左側呈放創作問答與摺疊展開條，右側隨附一幀靜默樣片對照，呈現工作室對話氣質。",
+    "en": "Studio Q&A layout pairing structured interview answers with an uncropped proof plate.",
+    "en-US": "Studio Q&A layout pairing structured interview answers with an uncropped proof plate.",
+    "ja": "左に開閉式の制作 Q&A・インタビューを、右に元比率のプルーフ写真を配したスタジオ対話構成です。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fda710800dc65c44aa29e5a295dae42422d4e244cde9b8e4509d387df1a235b2",
       "style.css": "086d6b18b657e738fc1509215ffffdd77583f0f1a93f9a3126b3282d800f8af3",
-      "script.mjs": "15e794b2cc27cbf990d8fdff147f8020ad3ca488094f1cff4684f227cc25f9da"
+      "script.mjs": "3cd7292a2b539ea1a8cf6429eebf72c025b17997623c94211f9f8122a0343bc6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "15e794b2cc27cbf990d8fdff147f8020ad3ca488094f1cff4684f227cc25f9da",
-          "bytes": 12709
+          "sha256": "3cd7292a2b539ea1a8cf6429eebf72c025b17997623c94211f9f8122a0343bc6",
+          "bytes": 13831
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "media-right",
             "title": {
               "zh-CN": "附图位置",
-              "en-US": "Proof Side"
+              "zh-TW": "附圖位置",
+              "en": "Proof Side",
+              "en-US": "Proof Side",
+              "ja": "プルーフ配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "0bf57ba144aac7d9d652f455e0bee33d3a09d98004224d2b5a8d962fc0af0c5f"
+  "digest": "dd2111a5026045400dc6daf5f8252b0e12a439d7f35e76806ccace111fd38432"
 }

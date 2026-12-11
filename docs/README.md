@@ -133,6 +133,7 @@ status: living
 - [ADR-0097 个人自托管单人服务器后台模式与部署契约](adr/0097-self-hosted-single-admin-mode.md) —— 登记 D-292～D-293：锁定「111」自托管单人服务器模式（同域 /admin/ + /api/*、首次网页引导设密、scryptSync 会话与四重 CSRF 分片上传、PSB_WEB_ROOT 原子发布与 K=3 回退、整站归档备份、5 类桌面专属路由禁用），以及 Studio Vite 双基路径构建与 sideEffects 样式保留验证契约
 - [ADR-0098 苹果 HEIC 完整解码与相机 RAW 轻量快解导入](adr/0098-heic-and-raw-lightweight-import.md) —— 登记 D-294～D-296：准入 libheif-js@1.23.7 解决预编译 sharp 缺 HEVC 解码器的断口、纯 TS 轻量提取 8 种主流相机 RAW 内嵌高清预览与扩展 Asset.mime 枚举，以及 HEIC/RAW EXIF 补扫、GPS 严格脱敏与全入口放行契约
 - [ADR-0099 官方板块脚本通道、按需离线三维引擎、全套外观与工作台实时预览](adr/0099-official-block-scripts-and-workbench-preview.md) —— 登记 D-297～D-300：放行宿主受审官方板块 script.mjs 通道、引入按需离线 Three.js 宿主注入通道、扩展 40 套全站按钮与双色缩略图清单字段，并冻结 Studio 板块缩略图与单块实时预览只读接口
+- [ADR-0100 多变体板块元数据、目录去重与工作台逐变体缩略图/预览链路](adr/0100-block-variant-metadata-and-preview.md) —— 登记 D-301：为 VariantSchema/ProjectVariantSchema 补齐可选 description 与 preview 元数据及路径安全校验、在生产目录按板块去重、打通 Studio 逐变体缩略图/预览接口与界面缓存切换，并记明 B3 工作树不原地改冻结规格与 studio-http.md
 
 ## 开发与发布（dev/）
 
@@ -453,4 +454,5 @@ status: living
 - [2026-12-11 · B1 底座通道、全套按钮/章头、自动化工具与工作台挑积木重构（工作树手记）](records/2026-12-11-b1-工作树手记.md) —— B1 第一大阶段五切片完工总结、用户批准的 runtime-vendors 忽略例外、全量自验收实测结果与交接主对话复核清单
 - [2026-12-11 · B2-A 瑞士编辑风（swiss-editorial）270 板块全量还原与验收（工作树手记）](records/2026-12-11-b2a-工作树手记.md) —— swiss-editorial 风格族 270 板块视觉与原生交互全面还原（196 份 script.mjs + 74 块纯静态、6 块 Three.js 离线按需加载）、540 张缩略图重截与跨树接线说明
 - [2026-12-11 · B2-B 柔弧极简（soft-minimal）327 板块全量视觉与交互还原（工作树手记）](records/2026-12-11-b2b-工作树手记.md) —— soft-minimal 风格族 317 既有板块视觉与原生交互全面修复 + 10 个照片即界面新板块扩充（共计 327 块 / 313 份 script.mjs）、654 张缩略图重截与全门禁实测结果
+- [2026-12-11 · B3 全端四语打通、代表性多变体、桌面打包闭包与真机总验收（工作树手记）](records/2026-12-11-b3-工作树手记.md) —— B3 四波交付（BCP-47 四语全仓与风格族脚本、19 套非默认变体与 ADR-0100、桌面端打包预览资源闭包与路径解耦、全门禁与双端 23 图实机验收）与已知待复核留痕
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

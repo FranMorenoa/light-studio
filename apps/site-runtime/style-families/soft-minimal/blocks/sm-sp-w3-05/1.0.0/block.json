@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 影内原寸局部放大窗",
-    "en-US": "10 · Integrated 2.2x Detail Loupe"
+    "zh-TW": "10 · 影內原寸局部放大窗",
+    "en": "10 · Integrated 2.2x Detail Loupe",
+    "en-US": "10 · Integrated 2.2x Detail Loupe",
+    "ja": "10 · 内蔵 2.2x ディテールルーペ"
   },
   "description": {
     "zh-CN": "大画幅单张配侧栏精致参数栏，悬停画幅温和显现微距细节视效，适宜人像、纹理与静物细读。",
-    "en-US": "Detail-oriented inspection bench pairing uncropped full view with fine side metadata and hover inspection glide."
+    "zh-TW": "大畫幅單張配側欄精緻參數欄，懸停畫幅溫和顯現微距細節視效，適宜人像、紋理與靜物細讀。",
+    "en": "Detail-oriented inspection bench pairing uncropped full view with fine side metadata and hover inspection glide.",
+    "en-US": "Detail-oriented inspection bench pairing uncropped full view with fine side metadata and hover inspection glide.",
+    "ja": "側面メタ情報列を備えた精密検査台。ホバー時の滑らかなディテール強調により、質感や静物の熟覧に適します。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8525ce81243fc5955419f76f965760ded1975e8232e1ba3b9c39800f97e6e14b",
       "style.css": "0dc74f8f272e32ac1b34c24f4e5f79807510981abf2e443eae5ec2abde2172bd",
-      "script.mjs": "fa2b9988f110884a06a19046cef1ed863c688b8f31a75807395f57cd003591fa"
+      "script.mjs": "08e198645c0834a13dd7f2bc6b09b5ab74e36e01a79880a99fd15e95e838b146"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "fa2b9988f110884a06a19046cef1ed863c688b8f31a75807395f57cd003591fa",
-          "bytes": 6716
+          "sha256": "08e198645c0834a13dd7f2bc6b09b5ab74e36e01a79880a99fd15e95e838b146",
+          "bytes": 7865
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "right",
             "title": {
               "zh-CN": "注解位置",
-              "en-US": "Sidebar Side"
+              "zh-TW": "註解位置",
+              "en": "Sidebar Side",
+              "en-US": "Sidebar Side",
+              "ja": "サイドバー位置"
             },
             "description": {
               "zh-CN": "注解位置",
-              "en-US": "Sidebar Side"
+              "zh-TW": "註解位置",
+              "en": "Sidebar Side",
+              "en-US": "Sidebar Side",
+              "ja": "サイドバー位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示详细参数栏",
-              "en-US": "Show Detail Sidebar"
+              "zh-TW": "顯示詳細參數欄",
+              "en": "Show Detail Sidebar",
+              "en-US": "Show Detail Sidebar",
+              "ja": "詳細サイドバーを表示"
             },
             "description": {
               "zh-CN": "显示详细参数栏",
-              "en-US": "Show Detail Sidebar"
+              "zh-TW": "顯示詳細參數欄",
+              "en": "Show Detail Sidebar",
+              "en-US": "Show Detail Sidebar",
+              "ja": "詳細サイドバーを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "64f977a0108fc0b77956df7186529af6d630b626db104248183fdf22d63479e3"
+  "digest": "0c085d982ef9cea9689a3eb19f4d251a1a042df0bb9ae918ce2ba08be878d182"
 }

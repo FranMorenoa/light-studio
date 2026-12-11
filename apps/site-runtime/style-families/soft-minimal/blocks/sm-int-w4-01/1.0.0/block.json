@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 暗房加减光光锥台",
-    "en-US": "11 · Darkroom Dodge & Burn Cone"
+    "zh-TW": "11 · 暗房加減光光錐台",
+    "en": "11 · Darkroom Dodge & Burn Cone",
+    "en-US": "11 · Darkroom Dodge & Burn Cone",
+    "ja": "11 · 暗室覆い焼き・焼き込みコーン"
   },
   "description": {
     "zh-CN": "模拟放大机暗房局部加减光光锥效果，可调压暗或提亮挡位与光锥半径，悬停均匀显露原图影调。",
-    "en-US": "Darkroom dodge-and-burn spotlight easel with selectable exposure bias and cone spread."
+    "zh-TW": "模擬放大機暗房局部加減光光錐效果，可調壓暗或提亮檔位與光錐半徑，懸停均勻顯露原圖影調。",
+    "en": "Darkroom dodge-and-burn spotlight easel with selectable exposure bias and cone spread.",
+    "en-US": "Darkroom dodge-and-burn spotlight easel with selectable exposure bias and cone spread.",
+    "ja": "引伸機の覆い焼き・焼き込みスポット光を再現。露光バイアスや照射径を選び、ホバーで均一な元画像に戻せます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "34f3255b438456cf781b4852631ad1a87054a5e8ad8d5f2166976011ea91b4eb",
       "style.css": "800b7e0968a057737e8abd5f10fd95162f02d216f41f0cde7dd8e9cdd923791e",
-      "script.mjs": "8b806ac0003ad7340362185f51feb1717b512e82eb925793435ee442a0f6ba9f"
+      "script.mjs": "75bf113d77ac1786b46c5ccbd410ddce8ffacc27b4f58529a567e734be2a4f59"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8b806ac0003ad7340362185f51feb1717b512e82eb925793435ee442a0f6ba9f",
-          "bytes": 6996
+          "sha256": "75bf113d77ac1786b46c5ccbd410ddce8ffacc27b4f58529a567e734be2a4f59",
+          "bytes": 7205
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "burn",
             "title": {
               "zh-CN": "暗房加减光倾向",
-              "en-US": "Dodge / burn bias"
+              "zh-TW": "暗房加減光傾向",
+              "en": "Dodge / burn bias",
+              "en-US": "Dodge / burn bias",
+              "ja": "覆い焼き・焼き込み傾向"
             },
             "description": {
               "zh-CN": "切换周边压暗、自然均衡或中央提亮光锥",
-              "en-US": "Dodge / burn bias"
+              "zh-TW": "切換周邊壓暗、自然均衡或中央提亮光錐",
+              "en": "Dodge / burn bias",
+              "en-US": "Dodge / burn bias",
+              "ja": "焼き込み強め・均衡・覆い焼き明るめの照射バイアスを切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "光锥孔径大小",
-              "en-US": "Cone radius"
+              "zh-TW": "光錐孔徑大小",
+              "en": "Cone radius",
+              "en-US": "Cone radius",
+              "ja": "照射コーン径"
             },
             "description": {
               "zh-CN": "调节放大机聚光光锥的照射范围",
-              "en-US": "Cone radius"
+              "zh-TW": "調節放大機聚光光錐的照射範圍",
+              "en": "Cone radius",
+              "en-US": "Cone radius",
+              "ja": "引伸機スポット光の照射径を調整"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示印样参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示印樣參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "EXIF 行を表示"
             },
             "description": {
               "zh-CN": "展示序号、说明与曝光信息",
-              "en-US": "Show EXIF line"
+              "zh-TW": "展示序號、說明與曝光資訊",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "番号・解説・露出 EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f8af71bf9268a93dff2de8476d5a1306284e732bd3ce2c54d8de86e3ef8f881c"
+  "digest": "1fddec26c0dfce020a4669eba72e391a46f1aaffed018cdeec5c72920c6581a7"
 }

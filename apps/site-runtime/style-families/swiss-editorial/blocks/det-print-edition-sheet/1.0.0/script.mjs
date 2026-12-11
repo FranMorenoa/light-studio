@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const section = root.querySelector('.se-det-print-edition-sheet');
   const layout = root.querySelector('.se-dpes-layout');
@@ -94,10 +109,13 @@ export function init({ root, signal }) {
 
   const modeSeg = el('div', 'se-dpes-seg');
   modeSeg.setAttribute('role', 'group');
-  modeSeg.setAttribute('aria-label', isZh ? '预览模式切换' : 'View Mode');
+  modeSeg.setAttribute(
+    'aria-label',
+    tr('预览模式切换', '預覽模式切換', 'View Mode', '表示モード切替'),
+  );
   const modeBtns = [
-    ['plate', isZh ? '原片精看' : 'Full Plate'],
-    ['wall', isZh ? '画廊挂墙比例' : 'Wall Reference'],
+    ['plate', tr('原片精看', '原片精看', 'Full Plate', '全画面表示')],
+    ['wall', tr('画廊挂墙比例', '畫廊掛牆比例', 'Wall Reference', '展示壁スケール')],
   ].map(([id, label]) => {
     const b = el('button', 'se-dpes-btn', label);
     b.type = 'button';
@@ -108,10 +126,13 @@ export function init({ root, signal }) {
 
   const wallSeg = el('div', 'se-dpes-seg');
   wallSeg.setAttribute('role', 'group');
-  wallSeg.setAttribute('aria-label', isZh ? '挂墙墙面色调' : 'Gallery Wall Surface');
+  wallSeg.setAttribute(
+    'aria-label',
+    tr('挂墙墙面色调', '掛牆牆面色調', 'Gallery Wall Surface', '展示壁の質感'),
+  );
   const wallBtns = [
-    ['charcoal', isZh ? '深炭哑光墙' : 'Matte Charcoal'],
-    ['gallery', isZh ? '亮白画廊墙' : 'Light Gallery'],
+    ['charcoal', tr('深炭哑光墙', '深炭啞光牆', 'Matte Charcoal', 'マットチャコール壁')],
+    ['gallery', tr('亮白画廊墙', '亮白畫廊牆', 'Light Gallery', 'ライトギャラリー壁')],
   ].map(([id, label]) => {
     const b = el('button', 'se-dpes-btn', label);
     b.type = 'button';
@@ -123,7 +144,11 @@ export function init({ root, signal }) {
   toggles.append(modeSeg, wallSeg);
 
   const nav = el('div', 'se-dpes-nav');
-  const zoomBtn = el('button', 'se-dpes-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dpes-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -141,7 +166,12 @@ export function init({ root, signal }) {
   const benchLbl = el(
     'span',
     '',
-    isZh ? '180 cm 画廊展凳比例参考' : '180 cm GALLERY BENCH SCALE REF',
+    tr(
+      '180 cm 画廊展凳比例参考',
+      '180 cm 畫廊展凳比例參考',
+      '180 cm GALLERY BENCH SCALE REF',
+      '180 cm ギャラリーベンチ縮尺基準',
+    ),
   );
   bench.append(benchTop, benchLegs, benchLbl);
   wallMeta.append(dimText, bench);
@@ -156,8 +186,12 @@ export function init({ root, signal }) {
     metrics.append(box);
     return dd;
   };
-  const ddPx = createMetric(isZh ? '原始像素尺幅' : 'PIXEL DIMENSIONS');
-  const ddCm = createMetric(isZh ? '300 DPI 无损微喷' : '300 DPI LOSSLESS PRINT');
+  const ddPx = createMetric(
+    tr('原始像素尺幅', '原始像素尺幅', 'PIXEL DIMENSIONS', '原版ピクセル寸法'),
+  );
+  const ddCm = createMetric(
+    tr('300 DPI 无损微喷', '300 DPI 無損微噴', '300 DPI LOSSLESS PRINT', '300 DPI ジークレー出力'),
+  );
   if (spec) spec.append(metrics);
 
   const syncMetrics = () => {
@@ -186,12 +220,8 @@ export function init({ root, signal }) {
     if (paper) paper.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -270,16 +300,19 @@ export function init({ root, signal }) {
   );
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-dpes-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-dpes-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dpes-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-dpes-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dpes-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const img = p.querySelector('img');

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "展期与主创公告文字牌",
-    "en-US": "Exhibition Notice & Schedule Card"
+    "zh-TW": "展期與主創公告文字牌",
+    "en": "Exhibition Notice & Schedule Card",
+    "en-US": "Exhibition Notice & Schedule Card",
+    "ja": "展覧会会期＆案内プレート"
   },
   "description": {
     "zh-CN": "醒目展讯公告与展期信息轨，配合预约或导览链接，适合毕业展与个展预告",
-    "en-US": "Bold exhibition announcement notice with schedule rail and optional RSVP button"
+    "zh-TW": "醒目展訊公告與展期資訊軌，配合預約或導覽連結，適合畢業展與個展預告",
+    "en": "Bold exhibition announcement notice with schedule rail and optional RSVP button",
+    "en-US": "Bold exhibition announcement notice with schedule rail and optional RSVP button",
+    "ja": "展覧会の会期情報レールと任意の予約導線を備えた明快な告知カード。卒展や個展の案内板に最適です"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -85,7 +91,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示反色顶带",
-              "en-US": "Show accent top bar"
+              "zh-TW": "顯示反色頂帶",
+              "en": "Show accent top bar",
+              "en-US": "Show accent top bar",
+              "ja": "反転アクセント帯を表示"
             },
             "description": {
-              "zh-CN": "在公告卡片顶部显示高对比反色展讯眉标带"
+              "zh-CN": "在公告卡片顶部显示高对比反色展讯眉标带",
+              "zh-TW": "在公告卡片頂部顯示高對比反色展訊眉標帶",
+              "en": "Show high-contrast inverted notice kicker bar at card top",
+              "en-US": "Show high-contrast inverted notice kicker bar at card top",
+              "ja": "告知カード上部に高コントラスト反転の見出し帯を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -122,10 +138,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "公告牌宽度",
-              "en-US": "Card width"
+              "zh-TW": "公告牌寬度",
+              "en": "Card width",
+              "en-US": "Card width",
+              "ja": "告知カード幅"
             },
             "description": {
-              "zh-CN": "调整展讯公告卡片的横向占用比例"
+              "zh-CN": "调整展讯公告卡片的横向占用比例",
+              "zh-TW": "調整展訊公告卡片的橫向佔用比例",
+              "en": "Adjust horizontal width ratio of the notice card",
+              "en-US": "Adjust horizontal width ratio of the notice card",
+              "ja": "展覧会告知カードの横幅割合を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -147,5 +170,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "9808c16ea2ff5fcfa9a8acbe99634895d1c002864cf1214bd6bec03923424929"
+  "digest": "7a7277c402ad5d311216ed8b4326e4cf65b50d089a28462ffa8f213f4fe608d8"
 }

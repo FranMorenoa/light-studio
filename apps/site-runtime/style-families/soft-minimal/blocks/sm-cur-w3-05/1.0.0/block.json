@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 暗房展签双层视窗",
-    "en-US": "10 · Frosted Placard Edge-Step Gallery"
+    "zh-TW": "10 · 暗房展籤雙層視窗",
+    "en": "10 · Frosted Placard Edge-Step Gallery",
+    "en-US": "10 · Frosted Placard Edge-Step Gallery",
+    "ja": "10 · フロストキャプション付き展示段差ギャラリー"
   },
   "description": {
     "zh-CN": "展框下方托举柔和半透明磨砂展签条，安静收纳标题、注释与参数而毫不抢夺画心视线。",
-    "en-US": "Exhibition frames paired with a calm frosted-paper placard tray below each artwork."
+    "zh-TW": "展框下方托舉柔和半透明磨砂展籤條，安靜收納標題、註釋與參數而不搶奪畫心視線。",
+    "en": "Exhibition frames paired with a calm frosted-paper placard tray below each artwork.",
+    "en-US": "Exhibition frames paired with a calm frosted-paper placard tray below each artwork.",
+    "ja": "作品下に淡いフロスト調のキャプション皿を添え、タイトルや解説を写真から視線を奪わずに収めます。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b1be5775a664ce91753ff0690c1b76aff034b76a28d43ab24dba7b1d2025a8f5",
       "style.css": "9c846f6a6416bcf5db5d32bebc8227c030734016e4302adf38bb5e992fcdea32",
-      "script.mjs": "0fce305670186fb9647f549bade5c8a4b1f4ae437479074665c2fb845993cabf"
+      "script.mjs": "ab4584ca2bf82a6429d58f0ed994a507f4bd05eb880b44e52f15e3fdcb5e19d5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0fce305670186fb9647f549bade5c8a4b1f4ae437479074665c2fb845993cabf",
-          "bytes": 6933
+          "sha256": "ab4584ca2bf82a6429d58f0ed994a507f4bd05eb880b44e52f15e3fdcb5e19d5",
+          "bytes": 7755
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "frosted",
             "title": {
               "zh-CN": "展签质感",
-              "en-US": "Placard Finish"
+              "zh-TW": "展籤質感",
+              "en": "Placard Finish",
+              "en-US": "Placard Finish",
+              "ja": "プレート仕上げ"
             },
             "description": {
               "zh-CN": "展签质感",
-              "en-US": "Placard Finish"
+              "zh-TW": "展籤質感",
+              "en": "Placard Finish",
+              "en-US": "Placard Finish",
+              "ja": "プレート仕上げ"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示展签面板",
-              "en-US": "Show Frosted Placard"
+              "zh-TW": "顯示展籤面板",
+              "en": "Show Frosted Placard",
+              "en-US": "Show Frosted Placard",
+              "ja": "フロストプレートを表示"
             },
             "description": {
               "zh-CN": "显示展签面板",
-              "en-US": "Show Frosted Placard"
+              "zh-TW": "顯示展籤面板",
+              "en": "Show Frosted Placard",
+              "en-US": "Show Frosted Placard",
+              "ja": "フロストプレートを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c9456b04b70fb10d727be30a0659890568879d89beeae1567ee12422bf2b75f4"
+  "digest": "f5f2d34f1b53e5e19d23d9b1b5602b2dabcaa4c82e83ea91d031cbdccea777b7"
 }

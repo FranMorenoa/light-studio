@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 滚动推近景深叙事",
-    "en-US": "08 · Scroll-Push Depth Dolly"
+    "zh-TW": "08 · 捲動推近景深敘事",
+    "en": "08 · Scroll-Push Depth Dolly",
+    "en-US": "08 · Scroll-Push Depth Dolly",
+    "ja": "08 · スクロール・ドリーズーム物語"
   },
   "description": {
     "zh-CN": "电影摄影机轨道推近构图：每幕静止呈柔和柔弧微缩，悬停或聚焦即顺滑推轨放大至饱满视野。",
-    "en-US": "Scroll-push depth dolly framing each sticky plate inside a 6px soft aperture that dollies forward on focus."
+    "zh-TW": "電影攝影機軌道推近構圖：每幕靜止呈柔和弧度微縮，懸停或聚焦即順滑推軌放大至飽滿視野。",
+    "en": "Scroll-push depth dolly framing each sticky plate inside a 6px soft aperture that dollies forward on focus.",
+    "en-US": "Scroll-push depth dolly framing each sticky plate inside a 6px soft aperture that dollies forward on focus.",
+    "ja": "6px 角丸の控えめな開口から、フォーカスに合わせてドリーズームのように滑らかに迫り出す構成です。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "157c325e48ea6be8284f06590beb651e178963bdbc73f8b69223ec9b013acb18",
       "style.css": "7a730edd7a44c5ab629437049d0ca14a75ce7aea1e56bc3efa26fa2f67453ebd",
-      "script.mjs": "690e1c537973d6acdbf9557cc36500fbba8c325f68bdd63eb2cbc83590eb6bbc"
+      "script.mjs": "4b8acc975782e28562bf410310eaccd7e90a10fd3103c0761dad407c39b6a2ba"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "690e1c537973d6acdbf9557cc36500fbba8c325f68bdd63eb2cbc83590eb6bbc",
-          "bytes": 8953
+          "sha256": "4b8acc975782e28562bf410310eaccd7e90a10fd3103c0761dad407c39b6a2ba",
+          "bytes": 9246
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "轨道推近幅度",
-              "en-US": "Dolly push ratio"
+              "zh-TW": "軌道推近幅度",
+              "en": "Dolly push ratio",
+              "en-US": "Dolly push ratio",
+              "ja": "ドリー前進倍率"
             },
             "description": {
               "zh-CN": "选择柔和推进或深景推近缩放比例",
-              "en-US": "Dolly push ratio"
+              "zh-TW": "選擇柔和推進或深景推近縮放比例",
+              "en": "Dolly push ratio",
+              "en-US": "Dolly push ratio",
+              "ja": "穏やかな前進または深めのドリー拡大比率を選択"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "轨道幕间吸顶",
-              "en-US": "Sticky dolly acts"
+              "zh-TW": "軌道幕間吸頂",
+              "en": "Sticky dolly acts",
+              "en-US": "Sticky dolly acts",
+              "ja": "ドリー幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕作品停靠推轨呈现",
-              "en-US": "Sticky dolly acts"
+              "zh-TW": "開啟後每一幕作品停靠推軌呈現",
+              "en": "Sticky dolly acts",
+              "en-US": "Sticky dolly acts",
+              "ja": "有効にすると各幕が固定位置でドリー演出を行います"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "468ef9fbebbafbee6e23d0b941e0ebf5002676b389b3c15d1af9d8d1050fb8f2"
+  "digest": "e015f84b8e12ef9de7f1760473990473b21dca9d750d2193ca92510b8464e718"
 }

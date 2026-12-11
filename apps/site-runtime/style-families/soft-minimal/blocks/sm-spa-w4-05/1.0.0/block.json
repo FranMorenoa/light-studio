@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 滚轮空间密度缩放墙",
-    "en-US": "15 · Spatial Density Zoom Grid"
+    "zh-TW": "15 · 滾輪空間密度縮放牆",
+    "en": "15 · Spatial Density Zoom Grid",
+    "en-US": "15 · Spatial Density Zoom Grid",
+    "ja": "15 · 空間密度ズームグリッド"
   },
   "description": {
     "zh-CN": "支持从全览 6 栏缩略墙、标准 4 栏至精细双栏大幅逐级切换的空间密度图墙。",
-    "en-US": "Scalable spatial wall switching cleanly across macro 2-column, standard 4-column, and 6-column index zoom levels."
+    "zh-TW": "支援從全覽 6 欄縮圖牆、標準 4 欄至精細雙欄大幅逐級切換的空間密度圖牆。",
+    "en": "Scalable spatial wall switching cleanly across macro 2-column, standard 4-column, and 6-column index zoom levels.",
+    "en-US": "Scalable spatial wall switching cleanly across macro 2-column, standard 4-column, and 6-column index zoom levels.",
+    "ja": "大判の 2 列・標準の 4 列・一覧用の 6 列へと空間密度を自在に切り替えられるスケーラブル展示壁です。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "db77f61b642216b087d7e1c27726301672413ea408c4f3df0da5e47fe79b2351",
       "style.css": "2a22fffb7505e7dcfc783da6e1e5a7bedf8e514662dabcc78fb3c6a45b886336",
-      "script.mjs": "714fae221866125d7b446d4e97abff270660c740b75e8aed7aae842ba4f1e568"
+      "script.mjs": "d2d64247c3bf29b1cd5d1a860d1c2be471700c076126dcbf41a142f17aaa0555"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "714fae221866125d7b446d4e97abff270660c740b75e8aed7aae842ba4f1e568",
-          "bytes": 7973
+          "sha256": "d2d64247c3bf29b1cd5d1a860d1c2be471700c076126dcbf41a142f17aaa0555",
+          "bytes": 8513
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "空间密度缩放档位",
-              "en-US": "Zoom density"
+              "zh-TW": "空間密度縮放檔位",
+              "en": "Zoom density",
+              "en-US": "Zoom density",
+              "ja": "ズーム密度段階"
             },
             "description": {
               "zh-CN": "切换宏观全览 6 栏、标准 4 栏或大画幅 2 栏",
-              "en-US": "Zoom density"
+              "zh-TW": "切換宏觀全覽 6 欄、標準 4 欄或大畫幅 2 欄",
+              "en": "Zoom density",
+              "en-US": "Zoom density",
+              "ja": "俯瞰 6 列・標準 4 列・大判 2 列のズーム密度を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "格间留白宽窄",
-              "en-US": "Gap rhythm"
+              "zh-TW": "格間留白寬窄",
+              "en": "Gap rhythm",
+              "en-US": "Gap rhythm",
+              "ja": "ギャップリズム"
             },
             "description": {
               "zh-CN": "切换紧凑密排或宽松呼吸间距",
-              "en-US": "Gap rhythm"
+              "zh-TW": "切換緊湊密排或寬鬆呼吸間距",
+              "en": "Gap rhythm",
+              "en-US": "Gap rhythm",
+              "ja": "高密度配置またはゆとりある余白間隔を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品序号参数",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品序號參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "66ca00412a32eb671ed04ff7f5ad2c8710e57bc32cdc1e8456158f5fb2645c73"
+  "digest": "172343924945eb9db9822630e0ea4681097e40e1bba2841c4d8e807415812b19"
 }

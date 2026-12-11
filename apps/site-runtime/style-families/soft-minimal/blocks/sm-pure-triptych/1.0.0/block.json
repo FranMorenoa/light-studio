@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 留白悬浮三联构图",
-    "en-US": "01 · Negative-Space Floating Triptych"
+    "zh-TW": "01 · 留白懸浮三聯構圖",
+    "en": "01 · Negative-Space Floating Triptych",
+    "en-US": "01 · Negative-Space Floating Triptych",
+    "ja": "01 · 余白フローティング三連作"
   },
   "description": {
     "zh-CN": "去文字极简留白三联画，仅凭幅面大小悬殊与对角负空间构成秩序。",
-    "en-US": "Near-wordless asymmetrical triptych shaped purely by scale contrast and negative space."
+    "zh-TW": "去文字極簡留白三聯畫，僅憑幅面大小懸殊與對角負空間構成秩序。",
+    "en": "Near-wordless asymmetrical triptych shaped purely by scale contrast and negative space.",
+    "en-US": "Near-wordless asymmetrical triptych shaped purely by scale contrast and negative space.",
+    "ja": "文字を極限まで削ぎ落とし、画面サイズの対比と対角のネガティブスペースだけで秩序を編む三連作です。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "5a10aff4796402895f94f002f9cb0eb7511dc75c2b875d4f696ec66fa371744f",
       "style.css": "11a626bd5b491aecf79a4c0f96412aae571a80431f262fa420743c968fc2eb38",
-      "script.mjs": "7e989e4fa16e4ac932bf547688a3bc22ca68b0332e769f68cd66afece7eea9b4"
+      "script.mjs": "329014c065bf66bf210004beb77d696a1b19dcf91f3e79bd8fc4ce18baaa9880",
+      "variants/horizon-row/index.html": "7fda117a4c08a095fa1847545b2b9555781a1271eccdbda1f840c1842c69541f",
+      "variants/horizon-row/style.css": "f908d3d0e20b7900c376241d6261e4127e401be7c521e72a95ec3ba3da8e15f5",
+      "variants/horizon-row/script.mjs": "1d076246fe3df8ef5127b23b6082751e1b2077f8739fd382a1bad22a1d2ada0f"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +62,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +80,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7e989e4fa16e4ac932bf547688a3bc22ca68b0332e769f68cd66afece7eea9b4",
-          "bytes": 8539
+          "sha256": "329014c065bf66bf210004beb77d696a1b19dcf91f3e79bd8fc4ce18baaa9880",
+          "bytes": 9342
         }
       },
       "paramsSchema": {
@@ -81,7 +93,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -110,7 +125,109 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "horizon-row",
+      "name": {
+        "zh-CN": "01B · 水平地平线并置三联",
+        "zh-TW": "01B · 水平地平線並置三聯",
+        "en": "01B · Balanced Horizon Triptych",
+        "en-US": "01B · Balanced Horizon Triptych",
+        "ja": "01B · 水平ライン均一三連構図"
+      },
+      "description": {
+        "zh-CN": "三幅同排沿水平基线静谧展开，支持等宽三栏或中幅加宽聚光比例，展现建筑与风光序列的对称秩序。",
+        "zh-TW": "三幅同排沿水平基線靜謐展開，支援等寬三欄或中幅加寬聚光比例，展現建築與風光序列的對稱秩序。",
+        "en": "Three-across horizontal baseline arrangement with even or center-weighted proportions for calm sequential triptychs.",
+        "en-US": "Three-across horizontal baseline arrangement with even or center-weighted proportions for calm sequential triptychs.",
+        "ja": "3点を同一水平線上に静かに並置する三連構成。均等3列または中央重視プロポーションを選択可能。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/horizon-row/index.html",
+          "sha256": "7fda117a4c08a095fa1847545b2b9555781a1271eccdbda1f840c1842c69541f",
+          "bytes": 374
+        },
+        "css": {
+          "path": "variants/horizon-row/style.css",
+          "sha256": "f908d3d0e20b7900c376241d6261e4127e401be7c521e72a95ec3ba3da8e15f5",
+          "bytes": 4785
+        },
+        "script": {
+          "path": "variants/horizon-row/script.mjs",
+          "sha256": "1d076246fe3df8ef5127b23b6082751e1b2077f8739fd382a1bad22a1d2ada0f",
+          "bytes": 7311
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "proportion": {
+            "type": "enum",
+            "values": ["even", "center-focus"],
+            "default": "center-focus",
+            "title": {
+              "zh-CN": "三联幅面比例",
+              "zh-TW": "三聯幅面比例",
+              "en": "Triptych Proportion",
+              "en-US": "Triptych Proportion",
+              "ja": "三連比率"
+            },
+            "description": {
+              "zh-CN": "等宽三列或中幅聚光（1 : 1.6 : 1）",
+              "zh-TW": "等寬三欄或中幅聚光（1 : 1.6 : 1）",
+              "en": "Equal three-column split or center-weighted 1 : 1.6 : 1 rhythm",
+              "en-US": "Equal three-column split or center-weighted 1 : 1.6 : 1 rhythm",
+              "ja": "均等3列または中央強調（1 : 1.6 : 1）"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showIndexMark": {
+            "type": "boolean",
+            "default": false,
+            "title": {
+              "zh-CN": "显示微小序号角标",
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 6,
+          "recommendedRange": [3, 6],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/horizon-row/thumb-dark.webp",
+        "thumbnailDark": "variants/horizon-row/thumb-dark.webp",
+        "thumbnailLight": "variants/horizon-row/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "9041175b2dbcea9ff31bd5909c9cbafb473b949a54f880a470f2c7d8516a46b5"
+  "digest": "0f32f8281ee9302175bfa7db425e408e1bc0bed6851c90e0ca9d96d80ced5db7"
 }

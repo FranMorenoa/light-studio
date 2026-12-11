@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽穹顶天光羽化幕",
-    "en-US": "Zenith Dome Feather Stage"
+    "zh-TW": "全寬穹頂天光羽化幕",
+    "en": "Zenith Dome Feather Stage",
+    "en-US": "Zenith Dome Feather Stage",
+    "ja": "全幅ドーム天窓フェザー幕"
   },
   "description": {
     "zh-CN": "上半部张开半椭圆穹顶天光景窗，下缘近四成平滑融入底色以承接居中或分栏排版",
-    "en-US": "Upper-hemisphere elliptical dome skylight melting cleanly into a calm lower typographic zone"
+    "zh-TW": "上半部張開半橢圓穹頂天光景窗，下緣近四成平滑融入底色以承接置中或分欄排版",
+    "en": "Upper-hemisphere elliptical dome skylight melting cleanly into a calm lower typographic zone",
+    "en-US": "Upper-hemisphere elliptical dome skylight melting cleanly into a calm lower typographic zone",
+    "ja": "上半分に半楕円ドーム状の天窓景観を開き、下部約4割を背景色へ溶かして見出しや組版を受け止めます"
   },
   "category": "full-bleed",
   "provenance": {
@@ -64,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "open",
             "title": {
               "zh-CN": "穹顶天窗收放",
-              "en-US": "Dome aperture"
+              "zh-TW": "穹頂天窗收放",
+              "en": "Dome aperture",
+              "en-US": "Dome aperture",
+              "ja": "ドーム天窓の開き"
             },
             "description": {
-              "zh-CN": "切换开阔穹顶或聚拢天窗直径"
+              "zh-CN": "切换开阔穹顶或聚拢天窗直径",
+              "zh-TW": "切換開闊穹頂或聚攏天窗直徑",
+              "en": "Switch between wide open dome skylight and focused oculus aperture",
+              "en-US": "Switch between wide open dome skylight and focused oculus aperture",
+              "ja": "大きく開いたドーム天窓または絞られた円形天窓径を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "center",
             "title": {
               "zh-CN": "下栏排版对齐",
-              "en-US": "Footer alignment"
+              "zh-TW": "下欄排版對齊",
+              "en": "Footer alignment",
+              "en-US": "Footer alignment",
+              "ja": "下部欄の揃え"
             },
             "description": {
-              "zh-CN": "切换居中停泊或左右分栏导读"
+              "zh-CN": "切换居中停泊或左右分栏导读",
+              "zh-TW": "切換置中停泊或左右分欄導讀",
+              "en": "Switch between centered footer copy and left-right split columns",
+              "en-US": "Switch between centered footer copy and left-right split columns",
+              "ja": "下部フッター文言の中央揃えまたは左右2列配置を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示下栏参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示下欄參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "下部 EXIF 行を表示"
             },
             "description": {
-              "zh-CN": "在下栏区域保留拍摄参数"
+              "zh-CN": "在下栏区域保留拍摄参数",
+              "zh-TW": "在下欄區域保留拍攝參數",
+              "en": "Keep photographic EXIF metadata in the lower bar",
+              "en-US": "Keep photographic EXIF metadata in the lower bar",
+              "ja": "下部バー領域に撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "565266128646890ae876c4202c494a62e3a365e83aff2d04e7db77f1096b2600"
+  "digest": "11cc8e1666e58b6b3828aec5203de19743129478e47c337d228759be07623222"
 }

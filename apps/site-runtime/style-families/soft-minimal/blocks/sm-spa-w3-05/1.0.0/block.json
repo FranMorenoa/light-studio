@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 无界磁吸分屏实验台",
-    "en-US": "10 · Magnetic Column-Ratio Tri-Wall"
+    "zh-TW": "10 · 無界磁吸分屏實驗台",
+    "en": "10 · Magnetic Column-Ratio Tri-Wall",
+    "en-US": "10 · Magnetic Column-Ratio Tri-Wall",
+    "ja": "10 · 吸着コラム比率 3 面ウォール"
   },
   "description": {
     "zh-CN": "无界多栏弹性分屏实验台，悬停或聚焦任意一栏时该栏顺滑磁吸拓宽，其余分栏自然收敛让位。",
-    "en-US": "Magnetic elastic multi-column wall expanding focused columns seamlessly while adjacent bays yield."
+    "zh-TW": "無界多欄彈性分屏實驗台，懸停或聚焦任意一欄時該欄順滑磁吸拓寬，其餘分欄自然收斂讓位。",
+    "en": "Magnetic elastic multi-column wall expanding focused columns seamlessly while adjacent bays yield.",
+    "en-US": "Magnetic elastic multi-column wall expanding focused columns seamlessly while adjacent bays yield.",
+    "ja": "ホバーやフォーカスした列が滑らかに吸着拡大し、隣接する列が自然に譲り合う伸縮マルチコラム壁です。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "38677f839353b79571e9ac9e35c573aa46552d0e03b1d3ef486bfea5a95a46ea",
       "style.css": "49690c75279be00a2b17a48592f1b30379a928520ba62a0a5c9660f174934a6e",
-      "script.mjs": "78be4549f617e42b1c0a78b3efa877f900caeb6484b12092b270b91e1a2578d3"
+      "script.mjs": "42ad3a0399ecc5af1f1544a7772614e2da90fc10527f5676b6bf24b01949caf6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "78be4549f617e42b1c0a78b3efa877f900caeb6484b12092b270b91e1a2578d3",
-          "bytes": 7901
+          "sha256": "42ad3a0399ecc5af1f1544a7772614e2da90fc10527f5676b6bf24b01949caf6",
+          "bytes": 8467
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "磁吸拓宽幅度",
-              "en-US": "Expansion ratio"
+              "zh-TW": "磁吸拓寬幅度",
+              "en": "Expansion ratio",
+              "en-US": "Expansion ratio",
+              "ja": "拡張比率"
             },
             "description": {
               "zh-CN": "设定悬停单栏时的展开拓宽比例",
-              "en-US": "Expansion ratio"
+              "zh-TW": "設定懸停單欄時的展開拓寬比例",
+              "en": "Expansion ratio",
+              "en-US": "Expansion ratio",
+              "ja": "ホバー中の列が磁力的に広がる拡張比率を設定"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "tall",
             "title": {
               "zh-CN": "分栏展示高度",
-              "en-US": "Bay height"
+              "zh-TW": "分欄展示高度",
+              "en": "Bay height",
+              "en-US": "Bay height",
+              "ja": "展示ベイ高さ"
             },
             "description": {
               "zh-CN": "调整桌面端多栏展墙的垂直视窗高度",
-              "en-US": "Bay height"
+              "zh-TW": "調整桌面版多欄展牆的垂直視窗高度",
+              "en": "Bay height",
+              "en-US": "Bay height",
+              "ja": "デスクトップ時の多列ウォール表示高さを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边标签",
-              "en-US": "Show bay labels"
+              "zh-TW": "顯示底邊標籤",
+              "en": "Show bay labels",
+              "en-US": "Show bay labels",
+              "ja": "ベイラベルを表示"
             },
             "description": {
               "zh-CN": "在每栏底部展示序号、标题与参数",
-              "en-US": "Show bay labels"
+              "zh-TW": "在每欄底部展示序號、標題與參數",
+              "en": "Show bay labels",
+              "en-US": "Show bay labels",
+              "ja": "各ベイの下部に番号・タイトル・EXIF を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5c5cd1b65491f9bb6f5e5cbdffd358ef5dcb6d36dbb98d9d5a3735a85f74f2c9"
+  "digest": "2ea85e25d3a0204a7760697801ccc5ebb684238366a30eb5de14de7c5d25b413"
 }

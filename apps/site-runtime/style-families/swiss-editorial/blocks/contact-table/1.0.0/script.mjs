@@ -14,7 +14,22 @@ export function init({ root, params, signal, reducedMotion }) {
     return el;
   };
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let mode = params?.tableMode === 'grid' ? 'grid' : 'scattered';
   let topZ = prints.length + 2;
   let selectedIdx = 0;
@@ -22,19 +37,22 @@ export function init({ root, params, signal, reducedMotion }) {
   const toolbar = mk('div', 'se-ict-toolbar');
   const modes = mk('div', 'se-ict-modes');
   modes.setAttribute('role', 'group');
-  modes.setAttribute('aria-label', isZh ? '样片排列方式' : 'Contact table layout');
+  modes.setAttribute(
+    'aria-label',
+    tr('样片排列方式', '樣片排列方式', 'Contact table layout', 'コンタクト台配置'),
+  );
 
   const scatterBtn = mk('button', 'psb-mini-btn');
   scatterBtn.type = 'button';
-  scatterBtn.textContent = isZh ? '散落看片台' : 'Scatter Table';
+  scatterBtn.textContent = tr('散落看片台', '散落看片台', 'Scatter Table', 'テーブル散布');
 
   const gridBtn = mk('button', 'psb-mini-btn');
   gridBtn.type = 'button';
-  gridBtn.textContent = isZh ? '网格对齐' : 'Align Grid';
+  gridBtn.textContent = tr('网格对齐', '網格對齊', 'Align Grid', 'グリッド整列');
 
   const reshuffleBtn = mk('button', 'psb-mini-btn');
   reshuffleBtn.type = 'button';
-  reshuffleBtn.textContent = isZh ? '重新摊开' : 'Reshuffle';
+  reshuffleBtn.textContent = tr('重新摊开', '重新攤開', 'Reshuffle', '並べ直す');
 
   modes.append(scatterBtn, gridBtn);
   toolbar.append(modes, reshuffleBtn);

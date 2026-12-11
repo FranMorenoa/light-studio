@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 三栏美术馆前言墙",
-    "en-US": "09 · Three-Column Gallery Foreword"
+    "zh-TW": "09 · 三欄美術館前言牆",
+    "en": "09 · Three-Column Gallery Foreword",
+    "en-US": "09 · Three-Column Gallery Foreword",
+    "ja": "09 · 3 列美術館まえがきウォール"
   },
   "description": {
     "zh-CN": "左题、中空、右前言三栏美术馆墙面结构，长文支持轻量加粗与外链。",
-    "en-US": "Three-column museum wall foreword with breathing center spacer and rich-text prose."
+    "zh-TW": "左題、中空、右前言三欄美術館牆面結構，長文支援輕量加粗與外鏈。",
+    "en": "Three-column museum wall foreword with breathing center spacer and rich-text prose.",
+    "en-US": "Three-column museum wall foreword with breathing center spacer and rich-text prose.",
+    "ja": "左見出し・中央余白・右まえがきの 3 列美術館ウォール構造で、リッチテキストの解説文に対応します。"
   },
   "category": "titles",
   "provenance": {
@@ -73,7 +79,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -97,7 +106,10 @@
             "default": "standard",
             "title": {
               "zh-CN": "中栏呼吸空隙",
-              "en-US": "Center Void Width"
+              "zh-TW": "中欄呼吸空隙",
+              "en": "Center Void Width",
+              "en-US": "Center Void Width",
+              "ja": "中央余白の幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -114,5 +126,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "1c468d08b66c7ae09b061ab7e88c3253ec426d28c42d53df15cd10950584bb6c"
+  "digest": "62d486c856f552db6b50f90b992d0f8aca3b9d9a1ac004e62d08674d539f2f38"
 }

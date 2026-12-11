@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨字穿插遮挡画幅",
-    "en-US": "Typography Interweave Frame"
+    "zh-TW": "巨字穿插遮擋畫幅",
+    "en": "Typography Interweave Frame",
+    "en-US": "Typography Interweave Frame",
+    "ja": "特大文字交差オーバーラップ"
   },
   "description": {
     "zh-CN": "实心背景巨字、无框原比例摄影与前景细描边字三层穿插的海报单作构图",
-    "en-US": "Three-layer poster frame threading solid backdrop type and wireframe outline text"
+    "zh-TW": "實心背景巨字、無框原比例攝影與前景細描邊字三層穿插的海報單作構圖",
+    "en": "Three-layer poster frame threading solid backdrop type and wireframe outline text",
+    "en-US": "Three-layer poster frame threading solid backdrop type and wireframe outline text",
+    "ja": "塗りの大文字背景・枠なし元比率写真・前景アウトライン文字の3層が交差するポスター単作構図"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "sandwich",
             "title": {
               "zh-CN": "字画穿插层次",
-              "en-US": "Weave layering"
+              "zh-TW": "字畫穿插層次",
+              "en": "Weave layering",
+              "en-US": "Weave layering",
+              "ja": "文字と写真の重なり順"
             },
             "description": {
-              "zh-CN": "切换底字+图+描边字三明治或交叉跨边叠印"
+              "zh-CN": "切换底字+图+描边字三明治或交叉跨边叠印",
+              "zh-TW": "切換底字+圖+描邊字三明治或交叉跨邊疊印",
+              "en": "Switch between 3-layer sandwich weave and edge-crossing overprint",
+              "en-US": "Switch between 3-layer sandwich weave and edge-crossing overprint",
+              "ja": "3層サンドイッチ織り込みまたは境界跨ぎオーバープリントを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "monumental",
             "title": {
               "zh-CN": "巨字尺幅比例",
-              "en-US": "Display scale"
+              "zh-TW": "巨字尺幅比例",
+              "en": "Display scale",
+              "en-US": "Display scale",
+              "ja": "見出し書体倍率"
             },
             "description": {
-              "zh-CN": "控制背景巨字跨越画面的视觉尺幅"
+              "zh-CN": "控制背景巨字跨越画面的视觉尺幅",
+              "zh-TW": "控制背景巨字跨越畫面的視覺尺幅",
+              "en": "Control visual scale of backdrop display typography across the frame",
+              "en-US": "Control visual scale of backdrop display typography across the frame",
+              "ja": "画面を跨ぐ背景特大文字の視覚スケールを制御します"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示底邊參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "下部の撮影情報を表示"
             },
             "description": {
-              "zh-CN": "在画幅下方展示作品笔记与相机参数"
+              "zh-CN": "在画幅下方展示作品笔记与相机参数",
+              "zh-TW": "在畫幅下方展示作品筆記與相機參數",
+              "en": "Display scene notes and camera metadata below the plate",
+              "en-US": "Display scene notes and camera metadata below the plate",
+              "ja": "作品の下に制作メモとカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b9147a9cfed4e60376be6b123f105c01a5eabc35fc64dc78b21e47538459aeed"
+  "digest": "7fa963903c632d9b7c243be037c8057f51e1584a94485e3c76cb9ae77ba20934"
 }

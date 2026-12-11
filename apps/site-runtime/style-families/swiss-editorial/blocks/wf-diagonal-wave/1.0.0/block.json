@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "波浪对角节奏斜列流",
-    "en-US": "Diagonal Wave Cadence"
+    "zh-TW": "波浪對角節奏斜列流",
+    "en": "Diagonal Wave Cadence",
+    "en-US": "Diagonal Wave Cadence",
+    "ja": "対角ウェーブ律動ストリーム"
   },
   "description": {
     "zh-CN": "四列呈连续波浪对角线逐柱起伏，营造音阶般的流动韵律感",
-    "en-US": "Four-column grid stepping cleanly across a sweeping vertical wave rhythm"
+    "zh-TW": "四列呈連續波浪對角線逐柱起伏，營造音階般的流動韻律感",
+    "en": "Four-column grid stepping cleanly across a sweeping vertical wave rhythm",
+    "en-US": "Four-column grid stepping cleanly across a sweeping vertical wave rhythm",
+    "ja": "4列のグリッドが連続する波型の対角線を描いて上下に揺れ、音階のようなリズムを生み出します"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-asymmetric-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "波浪起伏幅度",
-              "en-US": "Wave amplitude"
+              "zh-TW": "波浪起伏幅度",
+              "en": "Wave amplitude",
+              "en-US": "Wave amplitude",
+              "ja": "ウェーブ振幅"
             },
             "description": {
-              "zh-CN": "对角斜列波峰波谷的高低差幅度"
+              "zh-CN": "对角斜列波峰波谷的高低差幅度",
+              "zh-TW": "對角斜列波峰波谷的高低差幅度",
+              "en": "Vertical amplitude between wave peaks and troughs",
+              "en-US": "Vertical amplitude between wave peaks and troughs",
+              "ja": "対角ウェーブにおける波の山と谷の高低差を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -163,10 +200,17 @@
             "default": "four",
             "title": {
               "zh-CN": "波浪列数",
-              "en-US": "Wave columns"
+              "zh-TW": "波浪列數",
+              "en": "Wave columns",
+              "en-US": "Wave columns",
+              "ja": "ウェーブ列数"
             },
             "description": {
-              "zh-CN": "四列标准波浪或三列大画幅波浪"
+              "zh-CN": "四列标准波浪或三列大画幅波浪",
+              "zh-TW": "四列標準波浪或三列大畫幅波浪",
+              "en": "Choose 4-column standard wave or 3-column large-plate wave",
+              "en-US": "Choose 4-column standard wave or 3-column large-plate wave",
+              "ja": "標準の4列ウェーブまたは大判向けの3列ウェーブを選択できます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +220,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边角注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底邊角註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下端のキャプションを表示"
             },
             "description": {
-              "zh-CN": "在每幅波峰画作底部显示编号与题名"
+              "zh-CN": "在每幅波峰画作底部显示编号与题名",
+              "zh-TW": "在每幅波峰畫作底部顯示編號與題名",
+              "en": "Show number and title at the bottom of each wave column",
+              "en-US": "Show number and title at the bottom of each wave column",
+              "ja": "ウェーブ各列の下部に番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -211,5 +262,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "199e4e7269a5ae0890d080a65fb9f4d3145315e04cf99edef0f8a5ecc685e87b"
+  "digest": "4634543798d4af01a68564d2aa8e77cc6b95ffd0868879da6b60fe184bec7a65"
 }

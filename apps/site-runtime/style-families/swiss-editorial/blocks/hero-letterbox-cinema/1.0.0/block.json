@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "院线宽幕首映开场",
-    "en-US": "Letterbox Cinema Hero"
+    "zh-TW": "院線寬幕首映開場",
+    "en": "Letterbox Cinema Hero",
+    "en-US": "Letterbox Cinema Hero",
+    "ja": "シネマワイドプレミア開幕"
   },
   "description": {
     "zh-CN": "2.35:1 银幕上下纯黑哑光边带承载主标与按钮，零文字遮挡摄影画面",
-    "en-US": "Matte cinema letterbox bands holding masthead & CTA with zero text over photography"
+    "zh-TW": "2.35:1 銀幕上下純黑啞光邊帶承載主標與按鈕，零文字遮擋攝影畫面",
+    "en": "Matte cinema letterbox bands holding masthead & CTA with zero text over photography",
+    "en-US": "Matte cinema letterbox bands holding masthead & CTA with zero text over photography",
+    "ja": "2.35:1 画面上下のマットブラック帯に見出しとボタンを収め、写真を文字で一切遮りません"
   },
   "category": "hero",
   "provenance": {
@@ -24,7 +30,7 @@
     },
     "sourceSha256": {
       "index.html": "e86def3dc65b25496447d31588bb48e1fa6b73153198e05e620a65d61c4b9228",
-      "style.css": "45b7977106a9f5457d5dc6f2e855fc6a71c0ea951775e7acbdd23f062ff2f0fb",
+      "style.css": "983c3b6f0e5800154af7b46638bce7a98491801e63b7539f14df9dfd174918cd",
       "script.mjs": "19f326db0f72bee8cc82910620a522e467bc1368bf1823ae0b90348c370fad2f"
     }
   },
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "45b7977106a9f5457d5dc6f2e855fc6a71c0ea951775e7acbdd23f062ff2f0fb",
-          "bytes": 6107
+          "sha256": "983c3b6f0e5800154af7b46638bce7a98491801e63b7539f14df9dfd174918cd",
+          "bytes": 6226
         },
         "script": {
           "path": "script.mjs",
@@ -115,10 +124,17 @@
             "default": "scope-235",
             "title": {
               "zh-CN": "银幕比例框型",
-              "en-US": "Cinema frame ratio"
+              "zh-TW": "銀幕比例框型",
+              "en": "Cinema frame ratio",
+              "en-US": "Cinema frame ratio",
+              "ja": "シネマ画面比率"
             },
             "description": {
-              "zh-CN": "切换 2.35:1 宽幕片门或严格保持原片长宽比"
+              "zh-CN": "切换 2.35:1 宽幕片门或严格保持原片长宽比",
+              "zh-TW": "切換 2.35:1 寬幕片門或嚴格保持原片長寬比",
+              "en": "Switch between 2.35:1 cinema gate and strict native aspect ratio",
+              "en-US": "Switch between 2.35:1 cinema gate and strict native aspect ratio",
+              "ja": "2.35:1 ワイド門枠または元写真の自然な縦横比を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘银幕铭牌",
-              "en-US": "Show bottom bar"
+              "zh-TW": "顯示底緣銀幕銘牌",
+              "en": "Show bottom bar",
+              "en-US": "Show bottom bar",
+              "ja": "下部シネマバーを表示"
             },
             "description": {
-              "zh-CN": "在宽银幕下方哑光边带展示副题、拍摄参数与入口按钮"
+              "zh-CN": "在宽银幕下方哑光边带展示副题、拍摄参数与入口按钮",
+              "zh-TW": "在寬銀幕下方啞光邊帶展示副題、拍攝參數與入口按鈕",
+              "en": "Show subtitle, EXIF, and CTA in the lower cinema matte band",
+              "en-US": "Show subtitle, EXIF, and CTA in the lower cinema matte band",
+              "ja": "下部黒帯にサブタイトル・EXIF・リンクボタンを収めます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -166,5 +189,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "4a7d1b0816c427d8cdbb6a5a31e199d0c48a5c907e09c1d5b9ea5baae33ab0e5"
+  "digest": "65ec5a51f7f1040de93958eecb7f20e7288ac185ee7ec00bbb2d154d0a10071b"
 }

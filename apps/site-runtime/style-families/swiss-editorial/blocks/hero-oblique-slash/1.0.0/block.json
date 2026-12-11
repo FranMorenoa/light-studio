@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "斜刃光幕巨标开场",
-    "en-US": "Diagonal Slash Opening"
+    "zh-TW": "斜刃光幕巨標開場",
+    "en": "Diagonal Slash Opening",
+    "en-US": "Diagonal Slash Opening",
+    "ja": "斜刃光幕ビッグ見出し開幕"
   },
   "description": {
     "zh-CN": "建筑斜刃切分左上巨标展墙与右下实拍光幕，锐利斜角张力突出",
-    "en-US": "Architectural diagonal blade dividing typographic poster space from angled photography"
+    "zh-TW": "建築斜刃切分左上巨標展牆與右下實拍光幕，銳利斜角張力突出",
+    "en": "Architectural diagonal blade dividing typographic poster space from angled photography",
+    "en-US": "Architectural diagonal blade dividing typographic poster space from angled photography",
+    "ja": "鋭い対角ブレードで左上の特大タイポ空間と右下の写真ステージを切り分ける高緊張レイアウト"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "steep",
             "title": {
               "zh-CN": "斜刃倾角",
-              "en-US": "Slash angle"
+              "zh-TW": "斜刃傾角",
+              "en": "Slash angle",
+              "en-US": "Slash angle",
+              "ja": "スラッシュ傾斜角"
             },
             "description": {
-              "zh-CN": "调节建筑斜切光幕的横向切入跨度"
+              "zh-CN": "调节建筑斜切光幕的横向切入跨度",
+              "zh-TW": "調節建築斜切光幕的橫向切入跨度",
+              "en": "Adjust horizontal cut angle of the diagonal slash portal",
+              "en-US": "Adjust horizontal cut angle of the diagonal slash portal",
+              "ja": "建築斜めカットの水平方向の切り込み角度を調整します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -121,10 +137,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示斜刃装饰线",
-              "en-US": "Show diagonal rule"
+              "zh-TW": "顯示斜刃裝飾線",
+              "en": "Show diagonal rule",
+              "en-US": "Show diagonal rule",
+              "ja": "斜め罫線を表示"
             },
             "description": {
-              "zh-CN": "在排版与斜幕之间加注细线强调几何切割"
+              "zh-CN": "在排版与斜幕之间加注细线强调几何切割",
+              "zh-TW": "在排版與斜幕之間加註細線強調幾何切割",
+              "en": "Add a crisp hairline emphasizing the diagonal geometric cut",
+              "en-US": "Add a crisp hairline emphasizing the diagonal geometric cut",
+              "ja": "タイポと斜幕の境界に幾何カットを際立たせる細線を加えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,10 +157,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品注釈を表示"
             },
             "description": {
-              "zh-CN": "在底缘展示图注与相机参数"
+              "zh-CN": "在底缘展示图注与相机参数",
+              "zh-TW": "在底緣展示圖註與相機參數",
+              "en": "Display caption and camera metadata along the bottom edge",
+              "en-US": "Display caption and camera metadata along the bottom edge",
+              "ja": "下縁にキャプションとカメラ撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -172,5 +202,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "0d721f12a2016d0d4d2098405507226c2d313ac6bc52fe21802089dfd13e5903"
+  "digest": "a6fccc6fb9e9c0596516df8929ae15b20f835fda13990beabd8bf2c5efe91b3a"
 }

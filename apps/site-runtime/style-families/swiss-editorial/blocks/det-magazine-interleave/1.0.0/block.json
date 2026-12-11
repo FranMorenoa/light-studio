@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简杂志跨页图文交错叙事",
-    "en-US": "Editorial Cross-Spread Narrative"
+    "zh-TW": "極簡雜誌跨頁圖文交錯敘事",
+    "en": "Editorial Cross-Spread Narrative",
+    "en-US": "Editorial Cross-Spread Narrative",
+    "ja": "ミニマル雑誌見開き図文交差"
   },
   "description": {
     "zh-CN": "十二列杂志跨页网格中，奇数宽幅跨栏、偶数右偏错落，导语直贯首屏",
-    "en-US": "12-column editorial spread alternating wide and offset image placements"
+    "zh-TW": "十二列雜誌跨頁網格中，奇數寬幅跨欄、偶數右偏錯落，導語直貫首幕",
+    "en": "12-column editorial spread alternating wide and offset image placements",
+    "en-US": "12-column editorial spread alternating wide and offset image placements",
+    "ja": "12列見開きグリッドの中で、奇数作は幅広に、偶数作は右寄せにずらし、導入文が冒頭を貫きます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "df2430d3a691b40409eb5519ba6073ae7b63e9e91dfa73fe29cd117f1917948a",
       "style.css": "adb73dbf8ccd49ef102b915a8170f6b5f11b10191112751230da0eaaf9082925",
-      "script.mjs": "6b0ac8e82dbcd0290c355240cdfdfa3b0ea28f250c407778828a7b4efbec05cf"
+      "script.mjs": "6d3075cb7188964427c97674aeaa89d751640e618c3be5b02460aeedd7b9ee66"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6b0ac8e82dbcd0290c355240cdfdfa3b0ea28f250c407778828a7b4efbec05cf",
-          "bytes": 8140
+          "sha256": "6d3075cb7188964427c97674aeaa89d751640e618c3be5b02460aeedd7b9ee66",
+          "bytes": 8938
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "alternating",
             "title": {
               "zh-CN": "跨页错落节奏",
-              "en-US": "Spread cadence"
+              "zh-TW": "跨頁錯落節奏",
+              "en": "Spread cadence",
+              "en-US": "Spread cadence",
+              "ja": "見開き配列リズム"
             },
             "description": {
-              "zh-CN": "左右交错偏移或统一居中栏宽阅读"
+              "zh-CN": "左右交错偏移或统一居中栏宽阅读",
+              "zh-TW": "左右交錯偏移或統一置中欄寬閱讀",
+              "en": "Choose alternating left-right stagger or uniform centered width",
+              "en-US": "Choose alternating left-right stagger or uniform centered width",
+              "ja": "左右交互のオフセット配置または統一された中央幅を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示侧栏手记",
-              "en-US": "Show editorial note"
+              "zh-TW": "顯示側欄手記",
+              "en": "Show editorial note",
+              "en-US": "Show editorial note",
+              "ja": "編集ノートを表示"
             },
             "description": {
-              "zh-CN": "在首跨页旁保留导语与展陈注记"
+              "zh-CN": "在首跨页旁保留导语与展陈注记",
+              "zh-TW": "在首跨頁旁保留導語與展陳註記",
+              "en": "Keep introductory text and curatorial notes beside lead spread",
+              "en-US": "Keep introductory text and curatorial notes beside lead spread",
+              "ja": "冒頭見開きの横に導入文と展示解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -135,5 +158,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "00e3b071f217e197942c3dc33cdadf887bd818967c65dba64b0c693464d4eed3"
+  "digest": "a58c51918969b84f3c4677cb9ed9eef3b79b9046f8b7b41e5948179a33f52b3e"
 }

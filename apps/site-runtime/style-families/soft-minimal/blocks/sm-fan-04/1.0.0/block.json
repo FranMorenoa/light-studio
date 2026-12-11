@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 水平展翼画廊",
-    "en-US": "04 · Horizontal Winged Gallery"
+    "zh-TW": "04 · 水平展翼畫廊",
+    "en": "04 · Horizontal Winged Gallery",
+    "en-US": "04 · Horizontal Winged Gallery",
+    "ja": "04 · 水平ウィングギャラリー"
   },
   "description": {
     "zh-CN": "中心主卡稳定平正，两侧展翼水平延展并随悬停均匀舒张空间。",
-    "en-US": "Centered anchor print flanked by horizontally swept outer wings that spread gently on stage hover."
+    "zh-TW": "中心主卡穩定平正，兩側展翼水平延展並隨懸停均勻舒張空間。",
+    "en": "Centered anchor print flanked by horizontally swept outer wings that spread gently on stage hover.",
+    "en-US": "Centered anchor print flanked by horizontally swept outer wings that spread gently on stage hover.",
+    "ja": "中央の主カードを軸に左右の翼が水平に広がり、ホバーに合わせて穏やかに間隔が開きます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "663046d5b40571b289b52b488421a3dd30205e1f35847b8b7e7a9901af895329",
       "style.css": "e2671b31671fca7c56d8784ea5d33488c40a48f53e6efd951ad58fc8136465f1",
-      "script.mjs": "5993ab2924fb6941b82e9602789a46d07f251058d9f6767d70ad10fa85607060"
+      "script.mjs": "a83211d479fdc48f2e5498ee56387f078e7d2b0efcd0c6632ced2eff0e479709"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5993ab2924fb6941b82e9602789a46d07f251058d9f6767d70ad10fa85607060",
-          "bytes": 16349
+          "sha256": "a83211d479fdc48f2e5498ee56387f078e7d2b0efcd0c6632ced2eff0e479709",
+          "bytes": 17028
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "翼缘倾角",
-              "en-US": "Wing sweep"
+              "zh-TW": "翼緣傾角",
+              "en": "Wing sweep",
+              "en-US": "Wing sweep",
+              "ja": "両翼のスウィープ角"
             },
             "description": {
               "zh-CN": "切换平稳舒张或略斜展翼倾角",
-              "en-US": "Choose calm or swept wing angle"
+              "zh-TW": "切換平穩舒張或略斜展翼傾角",
+              "en": "Choose calm or swept wing angle",
+              "en-US": "Choose calm or swept wing angle",
+              "ja": "穏やかな展開角または大きな翼スウィープ角を選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展翼说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展翼說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底部标题与序号",
-              "en-US": "Display index and title below wing"
+              "zh-TW": "展示底部標題與序號",
+              "en": "Display index and title below wing",
+              "en-US": "Display index and title below wing",
+              "ja": "翼下部に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "314bb846e4926cedae7fce24bdef325dea702f297f655157c8e9b369d076c470"
+  "digest": "733e2d529ebfcb0ba1e73107cec7e6bbdb38701cc71e5a9f073e64f59252f490"
 }

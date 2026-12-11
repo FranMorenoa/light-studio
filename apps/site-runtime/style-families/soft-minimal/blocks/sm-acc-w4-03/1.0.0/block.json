@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "19 · 四象限弹性画格",
-    "en-US": "19 · Quad-Pane Elastic Grid"
+    "zh-TW": "19 · 四象限彈性畫格",
+    "en": "19 · Quad-Pane Elastic Grid",
+    "en-US": "19 · Quad-Pane Elastic Grid",
+    "ja": "19 · 4 分割伸縮クアッドグリッド"
   },
   "description": {
     "zh-CN": "2×2 四象限弹性矩阵，悬停任意画格即同步扩张其所在行与列轨宽，其余三格保持在场。",
-    "en-US": "2x2 elastic quad-pane CSS grid expanding the hovered quadrant row and column tracks simultaneously."
+    "zh-TW": "2×2 四象限彈性矩陣，懸停任意畫格即同步擴張其所在行與列軌寬，其餘三格保持在場。",
+    "en": "2x2 elastic quad-pane CSS grid expanding the hovered quadrant row and column tracks simultaneously.",
+    "en-US": "2x2 elastic quad-pane CSS grid expanding the hovered quadrant row and column tracks simultaneously.",
+    "ja": "2×2 の伸縮グリッド。ホバーした象限の行と列が同時に広がり、他の 3 枚も視界に残ります。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "46f02c59573fd3a8d678c321b34298f5aad25641dfba21a26167a63928f9a45e",
       "style.css": "169d4142b688465e07d12d2e7b1b830c0997abbaaaf2e035a42ee57d1ccbbaf2",
-      "script.mjs": "a36c5696910cd28446617af7bc031b285ae522af47b0f302a98e5cd060a2836f"
+      "script.mjs": "d466fa1372643618faeec89f6221a09b126eb262ca82b4cbe9f4e2850bff16b4"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a36c5696910cd28446617af7bc031b285ae522af47b0f302a98e5cd060a2836f",
-          "bytes": 14483
+          "sha256": "d466fa1372643618faeec89f6221a09b126eb262ca82b4cbe9f4e2850bff16b4",
+          "bytes": 15162
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "dramatic",
             "title": {
               "zh-CN": "象限张力",
-              "en-US": "Elastic ratio"
+              "zh-TW": "象限張力",
+              "en": "Elastic ratio",
+              "en-US": "Elastic ratio",
+              "ja": "伸縮比率"
             },
             "description": {
               "zh-CN": "调节悬停象限扩张时的行列比例",
-              "en-US": "Control row/column expansion ratio on hover"
+              "zh-TW": "調節懸停象限擴張時的行列比例",
+              "en": "Control row/column expansion ratio on hover",
+              "en-US": "Control row/column expansion ratio on hover",
+              "ja": "ホバー時の象限行・列の拡大比率を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示象限编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示象限編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示每格作品编号与标题",
-              "en-US": "Display caption inside each quadrant"
+              "zh-TW": "展示每格作品編號與標題",
+              "en": "Display caption inside each quadrant",
+              "en-US": "Display caption inside each quadrant",
+              "ja": "各象限の中にキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a79b1132631f7517b798842d904a25c02a07e74f003b9ecdd8e63d389d6546b4"
+  "digest": "d37482c9a45639076e9eaf39c7172987762b295a3daa6812d4e82985e59bc0ba"
 }

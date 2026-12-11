@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "蛇形折返线点全景画廊",
-    "en-US": "Serpentine Ribbon Timeline"
+    "zh-TW": "蛇形折返線點全景藝廊",
+    "en": "Serpentine Ribbon Timeline",
+    "en-US": "Serpentine Ribbon Timeline",
+    "ja": "蛇行リボン線タイムライン"
   },
   "description": {
     "zh-CN": "三列蜿蜒蛇形连续轨道串联编年节点，窄屏与触屏自动舒平为单列纵轴",
-    "en-US": "Winding three-column S-curve serpentine track connecting chronological nodes seamlessly"
+    "zh-TW": "三列蜿蜒蛇形連續軌道串聯編年節點，窄螢幕與觸控螢幕自動舒平為單列縱軸",
+    "en": "Winding three-column S-curve serpentine track connecting chronological nodes seamlessly",
+    "en-US": "Winding three-column S-curve serpentine track connecting chronological nodes seamlessly",
+    "ja": "蛇行する3列 S 字連続レールが編年ノードを繋ぎ、狭幅画面やタッチ端末では自動で1列縦軸に整列します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bc2b2b54201d0a02fb8e9c80643277295639145c928178f33133d880d656d46f",
       "style.css": "2667d8341895070f40dd2e1172097a0e0f01d7393969a8bf52bf5bb4197b11d7",
-      "script.mjs": "a66fee6fc59059689049961d7df8ac50353c5767007da337e4cae085e7ac140f"
+      "script.mjs": "bc1b70582c37a76589ac24cf9660399f079af949fb8b34eb8545d3b2738c19ce"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a66fee6fc59059689049961d7df8ac50353c5767007da337e4cae085e7ac140f",
-          "bytes": 5774
+          "sha256": "bc1b70582c37a76589ac24cf9660399f079af949fb8b34eb8545d3b2738c19ce",
+          "bytes": 6537
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-kinetic-cascade",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "curved",
             "title": {
               "zh-CN": "折返弯角",
-              "en-US": "Turn corner style"
+              "zh-TW": "折返彎角",
+              "en": "Turn corner style",
+              "en-US": "Turn corner style",
+              "ja": "折り返し角の形状"
             },
             "description": {
               "zh-CN": "选择蛇形折返连线的圆弧弯道或方正直角连线",
-              "en-US": "Curved S-bend corner radius vs crisp square rails"
+              "zh-TW": "選擇蛇形折返連線的圓弧彎道或方正直角連線",
+              "en": "Curved S-bend corner radius vs crisp square rails",
+              "en-US": "Curved S-bend corner radius vs crisp square rails",
+              "ja": "蛇行ルートの折り返しを円弧カーブにするか直角にするか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示节点说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示節點說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "ノード解説を表示"
             },
             "description": {
               "zh-CN": "在蛇形轨道每枚画格下方显示日期与题注",
-              "en-US": "Display node timestamp and caption"
+              "zh-TW": "在蛇形軌道每枚畫格下方顯示日期與題註",
+              "en": "Display node timestamp and caption",
+              "en-US": "Display node timestamp and caption",
+              "ja": "蛇行レールの各マス下部に撮影日時と注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "6f3fd372cec1a334b4ba59dbb21a680596eb269c32f1a6d30a3107f4fcf296ed"
+  "digest": "04931f2e09870c1072b228ef8070d310b30306cad9ef7dd3484eb21f7bd03d5a"
 }

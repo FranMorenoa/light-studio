@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 书脊拉抽式作品展架",
-    "en-US": "08 · Pull-Out Spine Shelf"
+    "zh-TW": "08 · 書脊拉抽式作品展架",
+    "en": "08 · Pull-Out Spine Shelf",
+    "en-US": "08 · Pull-Out Spine Shelf",
+    "ja": "08 · 背表紙引き出しシェルフ"
   },
   "description": {
     "zh-CN": "直立书架式书脊索引排开，悬停任意一册即向上抽出书脊并横向展露完整画面。",
-    "en-US": "Vertical library spine shelf where hovering lifts the selected volume upward and opens its framed photograph."
+    "zh-TW": "直立書架式書脊索引排開，懸停任意一冊即向上抽出書脊並橫向展露完整畫面。",
+    "en": "Vertical library spine shelf where hovering lifts the selected volume upward and opens its framed photograph.",
+    "en-US": "Vertical library spine shelf where hovering lifts the selected volume upward and opens its framed photograph.",
+    "ja": "書架の背表紙のように並んだ索引から、ホバーした一冊が上に引き出され横方向に写真が広がります。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a2f80551d808819a1241d0f509199b691088e8daaa0c30229485072d63ee63c1",
       "style.css": "fa71a9f91f674c456763b40fc9070918efb0fcbe1864e0be2ef303a498802761",
-      "script.mjs": "ab322c7ad0b9bd8717b51b883d65ecb59d0bc8c6797f889decda65388ae17606"
+      "script.mjs": "71b267f80e58df4235488053a0b794a9bf44abf1f8b451fc274252c72f93c498"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ab322c7ad0b9bd8717b51b883d65ecb59d0bc8c6797f889decda65388ae17606",
-          "bytes": 13787
+          "sha256": "71b267f80e58df4235488053a0b794a9bf44abf1f8b451fc274252c72f93c498",
+          "bytes": 14466
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "raised",
             "title": {
               "zh-CN": "书脊抽出幅度",
-              "en-US": "Pull elevation"
+              "zh-TW": "書脊抽出幅度",
+              "en": "Pull elevation",
+              "en-US": "Pull elevation",
+              "ja": "引き出し高さ"
             },
             "description": {
               "zh-CN": "悬停抽出时书脊上浮的高度",
-              "en-US": "Vertical lift offset on active spine"
+              "zh-TW": "懸停抽出時書脊上浮的高度",
+              "en": "Vertical lift offset on active spine",
+              "en-US": "Vertical lift offset on active spine",
+              "ja": "選択中の背表紙が上に引き出される高さを設定"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书脊参数",
-              "en-US": "Show spine EXIF"
+              "zh-TW": "顯示書脊參數",
+              "en": "Show spine EXIF",
+              "en-US": "Show spine EXIF",
+              "ja": "背表紙 EXIF を表示"
             },
             "description": {
               "zh-CN": "展开时显示作品参数注脚",
-              "en-US": "Display EXIF detail inside active shelf volume"
+              "zh-TW": "展開時顯示作品參數註腳",
+              "en": "Display EXIF detail inside active shelf volume",
+              "en-US": "Display EXIF detail inside active shelf volume",
+              "ja": "展開中の冊子に EXIF 仕様の脚注を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7ea3cef4f863871471b7ae96ad3702e0bba96977c26b6239760843fc16d461d0"
+  "digest": "a4a3a68dd8b817bf1a03cceef58c74b0eff3c76fa283fa3b2cb05267405482d5"
 }

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isSupportedLocale,
   listSeparator,
+  pickLocalizedText,
   resolveLocale,
   t,
 } from '../../../packages/i18n/src/index.js';
@@ -118,5 +119,67 @@ describe('resolveLocale / isSupportedLocale BCP-47 协商', () => {
     expect(resolveLocale(['fr', 'es'], 'en')).toBe('en');
     expect(resolveLocale(undefined, 'ja')).toBe('ja');
     expect(resolveLocale('', 'zh-TW')).toBe('zh-TW');
+  });
+});
+
+describe('pickLocalizedText BCP-47 同源回退', () => {
+  it('按标准 BCP-47 优先级命中 en/ja/zh-TW/zh-CN 同源键并支持反向映射', () => {
+    expect(pickLocalizedText({ 'en-US': 'Gallery US', 'en-GB': 'Gallery UK' }, 'en')).toBe(
+      'Gallery US',
+    );
+    expect(pickLocalizedText({ 'en-GB': 'Gallery UK' }, 'en')).toBe('Gallery UK');
+    expect(pickLocalizedText({ en: 'Gallery Generic', 'en-GB': 'UK' }, 'en-US')).toBe(
+      'Gallery Generic',
+    );
+
+    expect(pickLocalizedText({ 'ja-JP': '写真展', 'ja-Kana': 'シャシン' }, 'ja')).toBe('写真展');
+    expect(pickLocalizedText({ ja: '写真集' }, 'ja-JP')).toBe('写真集');
+
+    expect(pickLocalizedText({ 'zh-Hant': '攝影作品', 'zh-HK': '香港版' }, 'zh-TW')).toBe(
+      '攝影作品',
+    );
+    expect(pickLocalizedText({ 'zh-HK': '香港繁體', 'zh-MO': '澳門繁體' }, 'zh-TW')).toBe(
+      '香港繁體',
+    );
+    expect(pickLocalizedText({ 'zh-MO': '澳門繁體' }, 'zh-TW')).toBe('澳門繁體');
+    expect(pickLocalizedText({ 'zh-TW': '台灣正體' }, 'zh-Hant')).toBe('台灣正體');
+
+    expect(pickLocalizedText({ 'zh-Hans': '摄影作品', zh: '中文' }, 'zh-CN')).toBe('摄影作品');
+    expect(pickLocalizedText({ zh: '简体中文' }, 'zh-CN')).toBe('简体中文');
+    expect(pickLocalizedText({ 'zh-CN': '大陆简体' }, 'zh')).toBe('大陆简体');
+    expect(pickLocalizedText({ en_us: 'Underscore EN' }, 'EN-US')).toBe('Underscore EN');
+  });
+
+  it('繁简互不越级抢占 sourceLocale，按目标语言 → sourceLocale → 首个非空回退', () => {
+    const onlySimplifiedAndEn = { 'zh-CN': '简体标题', en: 'English Title' };
+    expect(pickLocalizedText(onlySimplifiedAndEn, 'zh-TW', { sourceLocale: 'en' })).toBe(
+      'English Title',
+    );
+    expect(pickLocalizedText(onlySimplifiedAndEn, 'zh-TW', { sourceLocale: 'zh-CN' })).toBe(
+      '简体标题',
+    );
+
+    const onlyTraditionalAndEn = { 'zh-TW': '繁體標題', en: 'English Title' };
+    expect(pickLocalizedText(onlyTraditionalAndEn, 'zh-CN', { sourceLocale: 'en' })).toBe(
+      'English Title',
+    );
+
+    expect(pickLocalizedText({ en: '  ', 'zh-CN': '回退文本' }, 'en')).toBe('回退文本');
+    expect(pickLocalizedText({ ja: '第一条' }, 'fr', { sourceLocale: 'de' })).toBe('第一条');
+    expect(
+      pickLocalizedText({ ja: '第一条' }, 'fr', { sourceLocale: 'de', fallbackToFirst: false }),
+    ).toBe('');
+  });
+
+  it('支持 allowEmpty 显式留空语义与 trim 选项，非对象返回空串', () => {
+    expect(
+      pickLocalizedText({ en: '', 'zh-CN': '源文案' }, 'en', {
+        sourceLocale: 'zh-CN',
+        allowEmpty: true,
+      }),
+    ).toBe('');
+    expect(pickLocalizedText({ en: '  Spaced  ' }, 'en', { trim: true })).toBe('Spaced');
+    expect(pickLocalizedText(undefined, 'en')).toBe('');
+    expect(pickLocalizedText(['en'], 'en')).toBe('');
   });
 });

@@ -19,7 +19,9 @@ import {
   launchSupervisedInit,
   packagedLayout,
   parseSupervisorReport,
+  previewTokenFilterUrls,
   resolvePowershellPath,
+  shouldAttachPreviewToken,
   supervisorInvocation,
 } from '../../../apps/desktop/src/services.js';
 
@@ -161,10 +163,67 @@ describe('packagedLayout', () => {
     expect(packagedLayout('resources').styleFamiliesDir).toBe(join('resources', 'style-families'));
   });
 
-  it('解析随包 Git 与正式命令入口目录', () => {
+  it('解析随包 Git、离线运行时厂商脚本与正式命令入口目录', () => {
     const layout = packagedLayout('resources');
+    expect(layout.runtimeVendorsDir).toBe(join('resources', 'runtime-vendors'));
     expect(layout.gitExecutable).toBe(join('resources', 'git', 'cmd', 'git.exe'));
     expect(layout.binDir).toBe(join('resources', 'bin'));
+  });
+});
+
+describe('previewTokenFilterUrls 与 shouldAttachPreviewToken（预览令牌覆盖）', () => {
+  it('覆盖整站预览、单板块实时预览与子资源、互动路由及缩略图（含查询串）', () => {
+    const port = 4318;
+    expect(previewTokenFilterUrls(port)).toEqual([
+      'http://127.0.0.1:4318/api/preview/*',
+      'http://127.0.0.1:4318/api/blocks/preview*',
+      'http://127.0.0.1:4318/api/blocks/thumb*',
+    ]);
+
+    const allowedUrls = [
+      'http://127.0.0.1:4318/api/preview/zh-CN/',
+      'http://127.0.0.1:4318/api/preview/zh-CN/works/1/?v=2',
+      'http://127.0.0.1:4318/api/blocks/preview/swiss-editorial/hero-scroll-aperture/1.0.0?variant=compact&tone=dark&locale=zh-CN&buttonKit=liquid-glass&origin=official',
+      'http://127.0.0.1:4318/api/blocks/preview?tone=light',
+      'http://127.0.0.1:4318/api/blocks/preview/play/demo?tone=dark',
+      'http://127.0.0.1:4318/api/blocks/preview-play/demo',
+      'http://127.0.0.1:4318/api/blocks/preview-asset/abcdef0123.css',
+      'http://127.0.0.1:4318/api/blocks/preview-asset/abcdef0123.mjs',
+      'http://127.0.0.1:4318/api/blocks/preview-asset/abcdef0123.js',
+      'http://127.0.0.1:4318/api/blocks/preview-asset/abcdef0123.webp',
+      'http://127.0.0.1:4318/api/blocks/preview-asset/abcdef0123.woff2',
+      'http://127.0.0.1:4318/api/blocks/thumb/swiss-editorial/hero-scroll-aperture/1.0.0?tone=dark&origin=official',
+      'http://127.0.0.1:4318/api/blocks/thumb/project/my-card/1.0.0?origin=project&tone=light',
+    ];
+    for (const url of allowedUrls) {
+      expect(shouldAttachPreviewToken(url, port), url).toBe(true);
+    }
+
+    const rejectedUrls = [
+      'http://127.0.0.1:4318/api/blocks',
+      'http://127.0.0.1:4318/api/open',
+      'http://127.0.0.1:4318/api/save',
+      'http://127.0.0.1:4318/api/state?next=/api/blocks/preview/',
+      'http://127.0.0.1:4318/api/blocks/preview/../../save',
+      'http://127.0.0.1:4318/api/blocks/preview/%2e%2e/save',
+      'http://127.0.0.1:4318/api/blocks/thumbnail-admin',
+      'http://127.0.0.1:9999/api/blocks/preview/swiss-editorial/hero/1.0.0',
+      'http://localhost:4318/api/blocks/preview/swiss-editorial/hero/1.0.0',
+      'https://example.com/api/blocks/preview/swiss-editorial/hero/1.0.0',
+      'not-a-valid-url',
+    ];
+    for (const url of rejectedUrls) {
+      expect(shouldAttachPreviewToken(url, port), url).toBe(false);
+    }
+  });
+
+  it('main.ts 的 installPreviewToken 复用 previewTokenFilterUrls 与 shouldAttachPreviewToken', () => {
+    const mainSource = readFileSync(
+      join(process.cwd(), 'apps', 'desktop', 'src', 'main.ts'),
+      'utf8',
+    );
+    expect(mainSource).toContain('previewTokenFilterUrls(apiPort)');
+    expect(mainSource).toContain('shouldAttachPreviewToken(details.url, apiPort)');
   });
 });
 

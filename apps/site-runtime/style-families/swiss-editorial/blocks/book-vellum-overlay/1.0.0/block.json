@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "半透明硫酸纸覆页翻阅册",
-    "en-US": "Translucent Vellum Glassine Folio"
+    "zh-TW": "半透明描圖紙覆頁翻閱冊",
+    "en": "Translucent Vellum Glassine Folio",
+    "en-US": "Translucent Vellum Glassine Folio",
+    "ja": "半透明グラシン紙カバーめくり画集"
   },
   "description": {
     "zh-CN": "半透明磨砂硫酸纸护页柔雾叠加于照片之上，悬停揭页显露锐利原片",
-    "en-US": "Frosted glassine vellum overlays peeling back on focus to uncover crisp photographs"
+    "zh-TW": "半透明磨砂描圖紙護頁柔霧疊加於照片之上，懸停揭頁顯露銳利原片",
+    "en": "Frosted glassine vellum overlays peeling back on focus to uncover crisp photographs",
+    "en-US": "Frosted glassine vellum overlays peeling back on focus to uncover crisp photographs",
+    "ja": "半透明のすりガラス調グラシン紙が写真に重なり、フォーカス時にめくれて鮮明な原板が現れます"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1532951c5a618aa43b9960d82c2c254beddf8e4b4fa52d5029e52f728b84910d",
       "style.css": "9c0f612a8225ec71a378d7bd484a2ae26312712181bb2932d49a30fd204ee3fc",
-      "script.mjs": "06548a9152195bc289ff545eb6dd76d18c2496521bd3c0387c49def987a738e7"
+      "script.mjs": "7e5972ee8019722a18bcfac68a924f51c8690a4a5dc9533c5d2ddd78c64aedd5"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "06548a9152195bc289ff545eb6dd76d18c2496521bd3c0387c49def987a738e7",
-          "bytes": 5519
+          "sha256": "7e5972ee8019722a18bcfac68a924f51c8690a4a5dc9533c5d2ddd78c64aedd5",
+          "bytes": 6328
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial-mast",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "frosted",
             "title": {
               "zh-CN": "硫酸纸雾度",
-              "en-US": "Vellum frost"
+              "zh-TW": "描圖紙霧度",
+              "en": "Vellum frost",
+              "en-US": "Vellum frost",
+              "ja": "グラシン紙の曇り度"
             },
             "description": {
               "zh-CN": "设定护页半透明磨砂遮盖强度",
-              "en-US": "Frost opacity of the translucent glassine veil"
+              "zh-TW": "設定護頁半透明磨砂遮蓋強度",
+              "en": "Frost opacity of the translucent glassine veil",
+              "en-US": "Frost opacity of the translucent glassine veil",
+              "ja": "半透明グラシン紙カバーの曇り・透過度合いを設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示护页印签",
-              "en-US": "Show printed overlay"
+              "zh-TW": "顯示護頁印籤",
+              "en": "Show printed overlay",
+              "en-US": "Show printed overlay",
+              "ja": "保護紙の印刷注記を表示"
             },
             "description": {
               "zh-CN": "在硫酸纸覆页上印制作品标题与编号",
-              "en-US": "Print plate index and title on the vellum layer"
+              "zh-TW": "在描圖紙覆頁上印製作品標題與編號",
+              "en": "Print plate index and title on the vellum layer",
+              "en-US": "Print plate index and title on the vellum layer",
+              "ja": "グラシン紙カバーの上に図版番号とタイトルを印字します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3b28314ceda8a7481dca8de6fa75a0d5057a224538e6b18831962ab1ab1b8b58"
+  "digest": "816cd96a86caed55ea607a8c7a13cc774a0da699c1cb931c78588cae606b672d"
 }

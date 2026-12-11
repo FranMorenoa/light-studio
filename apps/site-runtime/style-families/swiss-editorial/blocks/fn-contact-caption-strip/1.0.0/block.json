@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "底片边码编目注脚条",
-    "en-US": "Archival Film-Margin Strip"
+    "zh-TW": "底片邊碼編目註腳條",
+    "en": "Archival Film-Margin Strip",
+    "en-US": "Archival Film-Margin Strip",
+    "ja": "フィルム縁コード風アーカイブ注記帯"
   },
   "description": {
     "zh-CN": "上下精密微刻度细轨配边角定位刻线与反色帧号方章，适合组照题头与印样注解",
-    "en-US": "Calibrated darkroom proof-sheet caption strip with tabular frame stamp"
+    "zh-TW": "上下精密微刻度細軌配邊角定位刻線與反色幀號方章，適合組照題頭與印樣註解",
+    "en": "Calibrated darkroom proof-sheet caption strip with tabular frame stamp",
+    "en-US": "Calibrated darkroom proof-sheet caption strip with tabular frame stamp",
+    "ja": "上下の精密微目盛り・コーナー合わせ線・反転コマ番号スタンプを備えた、組写真見出しや印画注釈に最適な帯"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -77,7 +83,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -100,10 +109,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片轨道线",
-              "en-US": "Show margin rails"
+              "zh-TW": "顯示底片軌道線",
+              "en": "Show margin rails",
+              "en-US": "Show margin rails",
+              "ja": "フィルム軌道線を表示"
             },
             "description": {
-              "zh-CN": "在注脚条上下显示精密微刻度边框细线"
+              "zh-CN": "在注脚条上下显示精密微刻度边框细线",
+              "zh-TW": "在註腳條上下顯示精密微刻度邊框細線",
+              "en": "Show calibrated micro-tick rules above and below caption strip",
+              "en-US": "Show calibrated micro-tick rules above and below caption strip",
+              "ja": "注記帯の上下に精密な微目盛り付き細線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -113,10 +129,17 @@
             "default": false,
             "title": {
               "zh-CN": "紧凑型条带高度",
-              "en-US": "Compact strip height"
+              "zh-TW": "緊湊型條帶高度",
+              "en": "Compact strip height",
+              "en-US": "Compact strip height",
+              "ja": "コンパクト帯高さ"
             },
             "description": {
-              "zh-CN": "缩减上下内边距以适应高密度页面穿插"
+              "zh-CN": "缩减上下内边距以适应高密度页面穿插",
+              "zh-TW": "縮減上下內距以適應高密度頁面穿插",
+              "en": "Reduce top and bottom padding for dense page interleaving",
+              "en-US": "Reduce top and bottom padding for dense page interleaving",
+              "ja": "上下余白を詰めて他ブロックとの高密度な連続配置に適応させます"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -133,5 +156,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "edd8a4e889e05294dd18b141d045d21fc486177a3811cfdac965425c99b53bbf"
+  "digest": "2c73e1511f581093781fc2eeac68d7e3d318d9c1ea3ee39169ee86063e513cb6"
 }

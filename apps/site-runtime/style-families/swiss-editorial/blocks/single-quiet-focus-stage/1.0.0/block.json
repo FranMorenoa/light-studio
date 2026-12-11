@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗场静观单作展台",
-    "en-US": "Quiet Immersion Single Stage"
+    "zh-TW": "暗場靜觀單作展台",
+    "en": "Quiet Immersion Single Stage",
+    "en-US": "Quiet Immersion Single Stage",
+    "ja": "暗場静観シングルステージ"
   },
   "description": {
     "zh-CN": "极致纯净的单图静观展台，支持展厅漫观与暗房聚光两种氛围沉浸观片",
-    "en-US": "Ultra-pure single-plate stage switching between gallery ambient and darkroom spotlight"
+    "zh-TW": "極致純淨的單圖靜觀展台，支援展廳漫觀與暗房聚光兩種氛圍沉浸觀片",
+    "en": "Ultra-pure single-plate stage switching between gallery ambient and darkroom spotlight",
+    "en-US": "Ultra-pure single-plate stage switching between gallery ambient and darkroom spotlight",
+    "ja": "余計な要素を排した単一作品鑑賞ステージ。展示室の環境光と暗室のスポット光を切り替えて鑑賞できます"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7ed815982a687656130e15ff0b7b8818a072f1f0474c39ac7fc914b7061ff1e3",
       "style.css": "efe38cf53ecff9bbb11d686c31c3d541c87fcb3538226b7af1ca4dc1003ddf90",
-      "script.mjs": "e04f357c353750ab09f272950393f04228fa9664a82d7efa752314eac1ee7daa"
+      "script.mjs": "5739bc7621ce58cb849c9335e3af20b91380596d95748c3572eda1c204020f89"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e04f357c353750ab09f272950393f04228fa9664a82d7efa752314eac1ee7daa",
-          "bytes": 2902
+          "sha256": "5739bc7621ce58cb849c9335e3af20b91380596d95748c3572eda1c204020f89",
+          "bytes": 3523
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "gallery",
             "title": {
               "zh-CN": "观片环境氛围",
-              "en-US": "Viewing atmosphere"
+              "zh-TW": "觀片環境氛圍",
+              "en": "Viewing atmosphere",
+              "en-US": "Viewing atmosphere",
+              "ja": "鑑賞雰囲気モード"
             },
             "description": {
-              "zh-CN": "切换展厅自然光或暗房柔暗聚光环境"
+              "zh-CN": "切换展厅自然光或暗房柔暗聚光环境",
+              "zh-TW": "切換展廳自然光或暗房柔暗聚光環境",
+              "en": "Switch between natural gallery ambient and darkroom spotlight",
+              "en-US": "Switch between natural gallery ambient and darkroom spotlight",
+              "ja": "展示室の自然光トーンまたは暗室のスポットライト環境を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "画幅尺度比例",
-              "en-US": "Stage width"
+              "zh-TW": "畫幅尺度比例",
+              "en": "Stage width",
+              "en-US": "Stage width",
+              "ja": "ステージ幅比率"
             },
             "description": {
-              "zh-CN": "调整静观主画幅的展示宽度"
+              "zh-CN": "调整静观主画幅的展示宽度",
+              "zh-TW": "調整靜觀主畫幅的展示寬度",
+              "en": "Adjust display width of the primary quiet stage",
+              "en-US": "Adjust display width of the primary quiet stage",
+              "ja": "静観メインステージの表示幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示安静注脚",
-              "en-US": "Show footnote EXIF"
+              "zh-TW": "顯示安靜註腳",
+              "en": "Show footnote EXIF",
+              "en-US": "Show footnote EXIF",
+              "ja": "控えめな脚注を表示"
             },
             "description": {
-              "zh-CN": "在静观展台底角保留克制的图注与参数"
+              "zh-CN": "在静观展台底角保留克制的图注与参数",
+              "zh-TW": "在靜觀展台底角保留克制的圖註與參數",
+              "en": "Keep subtle caption and EXIF at the bottom corner of stage",
+              "en-US": "Keep subtle caption and EXIF at the bottom corner of stage",
+              "ja": "静観ステージの下隅に控えめな注釈と EXIF を残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4b423f957de2b1b68e104d7de37f24421858715a588cfc582a7df85ac2b5481c"
+  "digest": "c2190faaf089653dca282af582d8e587af97e82aea20f33a9c02a3eedf854596"
 }

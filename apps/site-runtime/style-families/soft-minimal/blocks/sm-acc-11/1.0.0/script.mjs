@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 function clamp(v, min, max) {
   const n = Number(v);
   if (!Number.isFinite(n)) return min;
@@ -109,20 +128,23 @@ function createLightbox(env, items, ac) {
   function ensureDialog() {
     if (dlg) return dlg;
     dlg = makeEl('dialog', 'sm-lb-dialog');
-    dlg.setAttribute('aria-label', 'Image viewer');
+    dlg.setAttribute(
+      'aria-label',
+      pickLoc4(env.doc, '图片检视', '圖片檢視', 'Image viewer', '画像ビューア'),
+    );
 
     const head = makeEl('div', 'sm-lb-head');
     lbCount = makeEl('span', 'sm-lb-count', '01 / 01');
     const actions = makeEl('div', 'sm-lb-actions');
     const prevBtn = makeEl('button', 'sm-lb-btn', '←');
     prevBtn.type = 'button';
-    prevBtn.setAttribute('aria-label', 'Previous');
+    prevBtn.setAttribute('aria-label', pickLoc4(env.doc, '上一张', '上一張', 'Previous', '前へ'));
     const nextBtn = makeEl('button', 'sm-lb-btn', '→');
     nextBtn.type = 'button';
-    nextBtn.setAttribute('aria-label', 'Next');
+    nextBtn.setAttribute('aria-label', pickLoc4(env.doc, '下一张', '下一張', 'Next', '次へ'));
     const closeBtn = makeEl('button', 'sm-lb-btn sm-lb-close', '×');
     closeBtn.type = 'button';
-    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.setAttribute('aria-label', pickLoc4(env.doc, '关闭', '關閉', 'Close', '閉じる'));
 
     actions.append(prevBtn, nextBtn, closeBtn);
     head.append(lbCount, actions);
@@ -260,12 +282,18 @@ export function init({ root, signal, reducedMotion }) {
       const trig = makeEl('button', 'ka11-twin-hit');
       trig.type = 'button';
       trig.setAttribute('aria-pressed', idx === activeIdx ? 'true' : 'false');
-      trig.setAttribute('aria-label', pad2(idx + 1) + ' companion');
+      trig.setAttribute(
+        'aria-label',
+        pad2(idx + 1) + pickLoc4(root.ownerDocument, ' 副图', ' 副圖', ' companion', ' 補助図'),
+      );
       const code = makeEl('span', 'ka11-idx', pad2(idx + 1));
       trig.append(code);
       const imgBtn = makeEl('button', 'ka11-img-btn');
       imgBtn.type = 'button';
-      imgBtn.setAttribute('aria-label', comp.alt || 'Inspect');
+      imgBtn.setAttribute(
+        'aria-label',
+        comp.alt || pickLoc4(root.ownerDocument, '查看原图', '檢視原圖', 'Inspect', '拡大表示'),
+      );
       const img = makeEl('img', 'ka11-twin-img');
       img.src = comp.src;
       img.alt = comp.alt;

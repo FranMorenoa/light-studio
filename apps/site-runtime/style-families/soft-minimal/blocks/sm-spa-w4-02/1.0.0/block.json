@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 平面透视看片光桌",
-    "en-US": "12 · Planar Perspective Contact Table"
+    "zh-TW": "12 · 平面透視看片光桌",
+    "en": "12 · Planar Perspective Contact Table",
+    "en-US": "12 · Planar Perspective Contact Table",
+    "ja": "12 · 平面パース・コンタクトテーブル"
   },
   "description": {
     "zh-CN": "建筑工作台平面透视看片阵：整面光桌以低俯角斜置呈现在眼前，悬停任意作品即从桌面抬升直面。",
-    "en-US": "Tilted planar perspective contact-sheet table where prints sit along an angled plane and lift upright on hover."
+    "zh-TW": "建築工作台平面透視看片陣：整面光桌以低俯角斜置呈現在眼前，懸停任意作品即從桌面抬升直面。",
+    "en": "Tilted planar perspective contact-sheet table where prints sit along an angled plane and lift upright on hover.",
+    "en-US": "Tilted planar perspective contact-sheet table where prints sit along an angled plane and lift upright on hover.",
+    "ja": "斜めに傾いたコンタクトシート作業台の上に写真が並び、ホバーした作品だけが卓上から水平に起き上がります。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "122bc4a4a3feb9ac95045042fcdaf32a376b95d2962e87d6ebde092a04fc64a2",
       "style.css": "9f17d6c860da8918c36e024d934fb696b2f7db3b564ec07fb910036701056d9b",
-      "script.mjs": "c403d11c4cedeeb6bf77c2dcc516c4768158b17ff15f33c1360e74ab11e7782f"
+      "script.mjs": "e5d75bb55e5ead358b7727c3732eebc5075a4d60efdf32a4d7dc5fed9d033391"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c403d11c4cedeeb6bf77c2dcc516c4768158b17ff15f33c1360e74ab11e7782f",
-          "bytes": 7599
+          "sha256": "e5d75bb55e5ead358b7727c3732eebc5075a4d60efdf32a4d7dc5fed9d033391",
+          "bytes": 8139
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "angled",
             "title": {
               "zh-CN": "光桌倾角模式",
-              "en-US": "Table perspective"
+              "zh-TW": "光桌傾角模式",
+              "en": "Table perspective",
+              "en-US": "Table perspective",
+              "ja": "テーブル遠近傾き"
             },
             "description": {
               "zh-CN": "切换立体透视斜桌面或水平正交平面",
-              "en-US": "Table perspective"
+              "zh-TW": "切換立體透視斜桌面或水平正交平面",
+              "en": "Table perspective",
+              "en-US": "Table perspective",
+              "ja": "遠近傾斜コンタクトテーブルまたは水平正射平面を切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "3",
             "title": {
               "zh-CN": "光桌每行格数",
-              "en-US": "Table columns"
+              "zh-TW": "光桌每行格數",
+              "en": "Table columns",
+              "en-US": "Table columns",
+              "ja": "テーブル列数"
             },
             "description": {
               "zh-CN": "设置桌面端每行印样列数",
-              "en-US": "Table columns"
+              "zh-TW": "設定桌面版每行印樣列數",
+              "en": "Table columns",
+              "en-US": "Table columns",
+              "ja": "デスクトップ時の 1 行あたりのテーブル列数を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示印样参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示印樣參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e490baa5805a7cf46c7c09af2cd811aa39ef6aac98036f022999d13b52a6a220"
+  "digest": "e62371359dfa4e85770ad4156f6e1cdc15cadd27df70b6630ae98c6e35343df7"
 }

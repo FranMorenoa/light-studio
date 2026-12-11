@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 自由拖拽拼版桌面",
-    "en-US": "05 · Freeform Drag Light-Table"
+    "zh-TW": "05 · 自由拖曳拼版桌面",
+    "en": "05 · Freeform Drag Light-Table",
+    "en-US": "05 · Freeform Drag Light-Table",
+    "ja": "05 · フリードラッグ・ライトテーブル"
   },
   "description": {
     "zh-CN": "四向柔羽化自由漫游看片桌面，支持横向滚动吸附与错落排版，悬停聚焦任意一幅作品。",
-    "en-US": "Feathered-edge pannable light-table canvas allowing free spatial browsing across staggered uncropped prints."
+    "zh-TW": "四向柔羽化自由漫遊看片桌面，支援橫向捲動吸附與錯落排版，懸停聚焦任意一幅作品。",
+    "en": "Feathered-edge pannable light-table canvas allowing free spatial browsing across staggered uncropped prints.",
+    "en-US": "Feathered-edge pannable light-table canvas allowing free spatial browsing across staggered uncropped prints.",
+    "ja": "外縁を柔らかくフェードさせた自由閲覧ライトテーブル。ずらした元比率プリントをホバーで自在に確認できます。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "273e940e217c74f1de4b3f72fcbf36d4d21d350492861707a1d00df63495365a",
       "style.css": "6f117b2cd75652e92442be456c05b1757c3dc625ad1db9786d2ff8ec9150d64e",
-      "script.mjs": "668973b817d0656ce4ee93e193dea6a222f881e1a4eafa5b554c589241c1537f"
+      "script.mjs": "5ae04668dfec8a2d48ad7e0a6636da1bc6556d91c12fc364bf41e1ad546e3f29"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "668973b817d0656ce4ee93e193dea6a222f881e1a4eafa5b554c589241c1537f",
-          "bytes": 10623
+          "sha256": "5ae04668dfec8a2d48ad7e0a6636da1bc6556d91c12fc364bf41e1ad546e3f29",
+          "bytes": 11370
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "staggered",
             "title": {
               "zh-CN": "桌面错落韵律",
-              "en-US": "Canvas rhythm"
+              "zh-TW": "桌面錯落韻律",
+              "en": "Canvas rhythm",
+              "en-US": "Canvas rhythm",
+              "ja": "キャンバスリズム"
             },
             "description": {
               "zh-CN": "切换高低错落自然散布或齐平基线陈列",
-              "en-US": "Canvas rhythm"
+              "zh-TW": "切換高低錯落自然散佈或齊平基線陳列",
+              "en": "Canvas rhythm",
+              "en-US": "Canvas rhythm",
+              "ja": "高低差のある自由散布または水平ベースライン揃えを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "桌面边缘柔雾羽化",
-              "en-US": "Feather canvas edges"
+              "zh-TW": "桌面邊緣柔霧羽化",
+              "en": "Feather canvas edges",
+              "en-US": "Feather canvas edges",
+              "ja": "外縁フェザーを適用"
             },
             "description": {
               "zh-CN": "在看片桌面左右边缘开启柔雾融入底色效果",
-              "en-US": "Feather canvas edges"
+              "zh-TW": "在看片桌面左右邊緣開啟柔霧融入底色效果",
+              "en": "Feather canvas edges",
+              "en-US": "Feather canvas edges",
+              "ja": "ライトテーブル左右端を背景色へ溶け込ませるフェザーを有効化"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片标号",
-              "en-US": "Show plate captions"
+              "zh-TW": "顯示底片標號",
+              "en": "Show plate captions",
+              "en-US": "Show plate captions",
+              "ja": "プレート番号を表示"
             },
             "description": {
               "zh-CN": "在每幅照片下方展示编号与图注",
-              "en-US": "Show plate captions"
+              "zh-TW": "在每幅照片下方展示編號與圖注",
+              "en": "Show plate captions",
+              "en-US": "Show plate captions",
+              "ja": "各写真の下に番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -190,5 +235,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "cf81e5c395251f41b950b6352aba9a663101e34bc7c476427820599d9a131e44"
+  "digest": "67af3523aca5333c6d94a49b58fca8ba8789bf4197e1616735ee7102a22a41fb"
 }

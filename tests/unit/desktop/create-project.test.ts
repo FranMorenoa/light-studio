@@ -174,6 +174,7 @@ describe('buildInitInvocation', () => {
     expect(invocation.cwd).toBe(dirname(root));
     expect(invocation.env['PSB_BUILTIN_TEMPLATES']).toBe(join(resources, 'templates'));
     expect(invocation.env['PSB_PRODUCTION_STYLE_FAMILIES']).toBe(join(resources, 'style-families'));
+    expect(invocation.env['PSB_RUNTIME_VENDORS']).toBe(join(resources, 'runtime-vendors'));
     expect(invocation.env['PSB_GIT_EXECUTABLE']).toBe(join(resources, 'git', 'cmd', 'git.exe'));
     expect(invocation.env['INIT_CWD']).toBe(root);
     expect(invocation.args.join(' ')).not.toContain(join('E:', 'repo'));

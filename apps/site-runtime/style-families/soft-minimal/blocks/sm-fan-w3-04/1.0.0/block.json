@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 透明叠片暗房检视扇",
-    "en-US": "15 · Diagonal Darkroom Deck Fan"
+    "zh-TW": "15 · 透明疊片暗房檢視扇",
+    "en": "15 · Diagonal Darkroom Deck Fan",
+    "en-US": "15 · Diagonal Darkroom Deck Fan",
+    "ja": "15 · 斜め暗室デッキファン"
   },
   "description": {
     "zh-CN": "斜向叠加的轻雾硫酸片暗房叠卡，悬停即脱去透薄遮层显露全彩锐利影像。",
-    "en-US": "Translucent diagonal darkroom proof deck clearing its veil and leveling flat upon focus or hover."
+    "zh-TW": "斜向疊加的輕霧硫酸片暗房疊卡，懸停即脫去透薄遮層顯露全彩銳利影像。",
+    "en": "Translucent diagonal darkroom proof deck clearing its veil and leveling flat upon focus or hover.",
+    "en-US": "Translucent diagonal darkroom proof deck clearing its veil and leveling flat upon focus or hover.",
+    "ja": "淡いベールをまとった斜め重ねの暗室プルーフ束。ホバーで薄霧が晴れ、鮮鋭な本画像が水平に立ち上がります。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c1f0980a5a4554ce510e682fe8124bbe016af471dcfaad53baa95c26832b9385",
       "style.css": "01971aa5467f4060371b4f88ab6738bfd76f2353cdff545aa31f6e023c772ca3",
-      "script.mjs": "32d6057a4c5e0d7de3c069e9333bd00485062273c55db7c0f5df9ab2787e212a"
+      "script.mjs": "70a534d480cab71b01b844d6a739f65ff39e4cb0441226e9d32a0a17069c1b0b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "32d6057a4c5e0d7de3c069e9333bd00485062273c55db7c0f5df9ab2787e212a",
-          "bytes": 15890
+          "sha256": "70a534d480cab71b01b844d6a739f65ff39e4cb0441226e9d32a0a17069c1b0b",
+          "bytes": 16569
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "frosted",
             "title": {
               "zh-CN": "硫酸片透度",
-              "en-US": "Veil opacity"
+              "zh-TW": "硫酸片透度",
+              "en": "Veil opacity",
+              "en-US": "Veil opacity",
+              "ja": "ベール不透明度"
             },
             "description": {
               "zh-CN": "切换非焦点卡面的轻雾遮罩浓度",
-              "en-US": "Choose subtle or frosted resting opacity on stacked proofs"
+              "zh-TW": "切換非焦點卡面的輕霧遮罩濃度",
+              "en": "Choose subtle or frosted resting opacity on stacked proofs",
+              "en-US": "Choose subtle or frosted resting opacity on stacked proofs",
+              "ja": "重なった静止プルーフ上の薄霧濃さを選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示检视注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示檢視註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示编号与作品标题",
-              "en-US": "Display title and counter"
+              "zh-TW": "展示編號與作品標題",
+              "en": "Display title and counter",
+              "en-US": "Display title and counter",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0df765e9efb68339b05cf8d4aa973ece2227fe054db16986c1da16ecd1705f6d"
+  "digest": "0b7eac4072637be3063d09e59b58c2ea9060691ab546157481976bccf0fe6c9e"
 }

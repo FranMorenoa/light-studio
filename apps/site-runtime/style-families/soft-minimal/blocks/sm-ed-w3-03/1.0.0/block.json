@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 三联无缝叙事长壁",
-    "en-US": "08 · Triptych Narrative Wall Scrim"
+    "zh-TW": "08 · 三聯無縫敘事長壁",
+    "en": "08 · Triptych Narrative Wall Scrim",
+    "en-US": "08 · Triptych Narrative Wall Scrim",
+    "ja": "08 · 三連シームレス物語ウォール"
   },
   "description": {
     "zh-CN": "三列齐平细缝构成连续视觉长壁，底部安放清晰社论导读双栏文字带。",
-    "en-US": "Three-column hairline-seam photographic wall grounded above a calm two-column editorial reading band."
+    "zh-TW": "三列齊平細縫構成連續視覺長壁，底部安放清晰社論導讀雙欄文字帶。",
+    "en": "Three-column hairline-seam photographic wall grounded above a calm two-column editorial reading band.",
+    "en-US": "Three-column hairline-seam photographic wall grounded above a calm two-column editorial reading band.",
+    "ja": "3 列の極細目地ウォールで画像を連続させ、その下部に落ち着いた 2 列のエッセイ帯を配します。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0b49643d041f951a421efd7ba8722a2e668fb62acf089318c86338fdece3d8dd",
       "style.css": "f3dbe0c1d25020638201d166fe47a3a99f70e3f35ab10fda1a81809f99167cfe",
-      "script.mjs": "31b4b5015d8a07b1e10c0277dbc9abcb8042400b3720768c8648055abc168a58"
+      "script.mjs": "e2f5d9a318802555155235046a66cdef3e42522abc031a7b98f47d182a4d6436"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "31b4b5015d8a07b1e10c0277dbc9abcb8042400b3720768c8648055abc168a58",
-          "bytes": 5413
+          "sha256": "e2f5d9a318802555155235046a66cdef3e42522abc031a7b98f47d182a4d6436",
+          "bytes": 6399
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "壁缝疏密",
-              "en-US": "Wall Seam"
+              "zh-TW": "壁縫疏密",
+              "en": "Wall Seam",
+              "en-US": "Wall Seam",
+              "ja": "ウォール目地幅"
             },
             "description": {
               "zh-CN": "壁缝疏密",
-              "en-US": "Wall Seam"
+              "zh-TW": "壁縫疏密",
+              "en": "Wall Seam",
+              "en-US": "Wall Seam",
+              "ja": "ウォール目地幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品角标",
-              "en-US": "Show Plate Numbers"
+              "zh-TW": "顯示作品角標",
+              "en": "Show Plate Numbers",
+              "en-US": "Show Plate Numbers",
+              "ja": "作品番号を表示"
             },
             "description": {
               "zh-CN": "显示作品角标",
-              "en-US": "Show Plate Numbers"
+              "zh-TW": "顯示作品角標",
+              "en": "Show Plate Numbers",
+              "en-US": "Show Plate Numbers",
+              "ja": "作品番号を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "972dc715fd2ad2d4bda6b1919c53ebd24187b28f9376a0271106338e4292aa1e"
+  "digest": "8beb637debc4809a3aaa698bbb9bd5652dc7e9762342630aa7c0ff44d4f82554"
 }

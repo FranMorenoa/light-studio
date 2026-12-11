@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 四象限光域入口",
-    "en-US": "08 · Four-Quadrant Photo Portal"
+    "zh-TW": "08 · 四象限光域入口",
+    "en": "08 · Four-Quadrant Photo Portal",
+    "en-US": "08 · Four-Quadrant Photo Portal",
+    "ja": "08 · 4 象限フォトポータル"
   },
   "description": {
     "zh-CN": "四象限 2px 细缝无边框画廊入口墙，悬停任一象限其余柔暗退让，直接点入作品详情。",
-    "en-US": "Four-quadrant 2px-seam portal wall where hovering one plate dims neighbors and opens work details."
+    "zh-TW": "四象限 2px 細縫無邊框畫廊入口牆，懸停任一象限其餘柔暗退讓，直接點入作品詳情。",
+    "en": "Four-quadrant 2px-seam portal wall where hovering one plate dims neighbors and opens work details.",
+    "en-US": "Four-quadrant 2px-seam portal wall where hovering one plate dims neighbors and opens work details.",
+    "ja": "2px 目地の 4 象限ポータルウォール。ホバーした領域以外が穏やかに減光し、クリックで作品詳細へ進みます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a488dbbbb5e3d0abfcba30a0229e74393b01d8c6cce49ce0e9a71713e0b08117",
       "style.css": "b96f3114dcfd94448c5de5919e041c533d1dee345464cbb1729687f4e4fdff26",
-      "script.mjs": "93385c4b999b728fa1d4406e35e70a0eb4d7750a6089d94410e6b1119a4c146d"
+      "script.mjs": "dbd34aef96833e77375d8d15f45c728093ac59840be5161b268647ac091f55d5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "93385c4b999b728fa1d4406e35e70a0eb4d7750a6089d94410e6b1119a4c146d",
-          "bytes": 7226
+          "sha256": "dbd34aef96833e77375d8d15f45c728093ac59840be5161b268647ac091f55d5",
+          "bytes": 7531
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "2",
             "title": {
               "zh-CN": "象限列数",
-              "en-US": "Quadrant Columns"
+              "zh-TW": "象限列數",
+              "en": "Quadrant Columns",
+              "en-US": "Quadrant Columns",
+              "ja": "象限グリッド列数"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示暗幕说明",
-              "en-US": "Show Overlay Caption"
+              "zh-TW": "顯示暗幕說明",
+              "en": "Show Overlay Caption",
+              "en-US": "Show Overlay Caption",
+              "ja": "オーバーレイ表記を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停暗退邻片",
-              "en-US": "Dim Inactive Quads"
+              "zh-TW": "懸停暗退鄰片",
+              "en": "Dim Inactive Quads",
+              "en-US": "Dim Inactive Quads",
+              "ja": "非フォーカス象限を減光"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "b7a192183dd365ce56222c318bb664063218af121ae3d5299aca3e9c90dd4f5e"
+  "digest": "41085eff6b32b26cc2f90a0364335150e833a89de052b83f560e85a745e9a458"
 }

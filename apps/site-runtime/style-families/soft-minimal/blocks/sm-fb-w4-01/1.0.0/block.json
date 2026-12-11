@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 柔角羽化全宽画布",
-    "en-US": "11 · Edge-Feathered 6px Canvas"
+    "zh-TW": "11 · 柔角羽化全寬畫布",
+    "en": "11 · Edge-Feathered 6px Canvas",
+    "en-US": "11 · Edge-Feathered 6px Canvas",
+    "ja": "11 · 角丸フェザー 6px キャンバス"
   },
   "description": {
     "zh-CN": "保留温润 6px 微圆角的准全宽纸面展幅，外缘施以轻度雾化过渡，营造柔和纸本装帧感。",
-    "en-US": "Full-span gallery canvas finished with concentric 6px corners and gentle perimeter feathering."
+    "zh-TW": "保留溫潤 6px 微圓角的準全寬紙面展幅，外緣施以輕度霧化過渡，營造柔和紙本裝幀感。",
+    "en": "Full-span gallery canvas finished with concentric 6px corners and gentle perimeter feathering.",
+    "en-US": "Full-span gallery canvas finished with concentric 6px corners and gentle perimeter feathering.",
+    "ja": "同心の 6px 角丸と穏やかな外縁フェザー仕上げを施し、柔らかな紙本装丁の質感を宿す準全幅キャンバスです。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d7d12551a241a0bee1bd56c8a6ff81265f382b20da44ad9c1a227e4967d391bc",
       "style.css": "04f5abfce9d3f282304494f004378f100c62be807a12e59cc28d8bbfc9fc4531",
-      "script.mjs": "11c551edf6bed32caf0356a62dadc98b6f6901762f528caa3fb9e0942ea72e4c"
+      "script.mjs": "f6bc89b9cbbb66a43f63ca5d3ac9e1d0e6133bf036d49f6a8c7fd15c7954e47b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "11c551edf6bed32caf0356a62dadc98b6f6901762f528caa3fb9e0942ea72e4c",
-          "bytes": 6598
+          "sha256": "f6bc89b9cbbb66a43f63ca5d3ac9e1d0e6133bf036d49f6a8c7fd15c7954e47b",
+          "bytes": 7580
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "light",
             "title": {
               "zh-CN": "边缘羽化",
-              "en-US": "Edge Feather"
+              "zh-TW": "邊緣羽化",
+              "en": "Edge Feather",
+              "en-US": "Edge Feather",
+              "ja": "エッジフェザー"
             },
             "description": {
               "zh-CN": "边缘羽化",
-              "en-US": "Edge Feather"
+              "zh-TW": "邊緣羽化",
+              "en": "Edge Feather",
+              "en-US": "Edge Feather",
+              "ja": "エッジフェザー"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示画幅注记",
-              "en-US": "Show Canvas Footer"
+              "zh-TW": "顯示畫幅註記",
+              "en": "Show Canvas Footer",
+              "en-US": "Show Canvas Footer",
+              "ja": "下部フッターを表示"
             },
             "description": {
               "zh-CN": "显示画幅注记",
-              "en-US": "Show Canvas Footer"
+              "zh-TW": "顯示畫幅註記",
+              "en": "Show Canvas Footer",
+              "en-US": "Show Canvas Footer",
+              "ja": "下部フッターを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fc9a86536605db1b6708ae3938b7cf38ef1d0aa0a261762df6f3e450c96b0aa7"
+  "digest": "d196b0c29dcba637feb6497ab33af13606d913ad7447a40d07a390881fbe84a7"
 }

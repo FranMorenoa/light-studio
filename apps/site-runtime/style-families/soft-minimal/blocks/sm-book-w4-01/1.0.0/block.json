@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 精装硬壳立体翻页对开画册",
-    "en-US": "11 · Hardbound 3D Page-Peel Spread"
+    "zh-TW": "11 · 精裝硬殼立體翻頁對開畫冊",
+    "en": "11 · Hardbound 3D Page-Peel Spread",
+    "en-US": "11 · Hardbound 3D Page-Peel Spread",
+    "ja": "11 · ハードカバー立体ページめくり画集"
   },
   "description": {
     "zh-CN": "硬壳精装护封包裹对开内页，悬停书口即平展纸页翘角呈现平顺的立体翻阅张力。",
-    "en-US": "Hardbound cloth-bordered dual spread subtly angled along the spine gutter and flattening on hover."
+    "zh-TW": "硬殼精裝護封包裹對開內頁，懸停書口即平展紙頁翹角呈現平順的立體翻閱張力。",
+    "en": "Hardbound cloth-bordered dual spread subtly angled along the spine gutter and flattening on hover.",
+    "en-US": "Hardbound cloth-bordered dual spread subtly angled along the spine gutter and flattening on hover.",
+    "ja": "布張りハードカバーに包まれた見開きが背に沿ってわずかに傾斜し、ホバーで平らに開きます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9efdb4f13143bb859326183e3be38ad3a50544aa90e7ce4a6f7ae60b40feb0fa",
       "style.css": "ac3b2cd86efd48c4c5415e1b92e6b6cfb379d505281f9555a18bcef3c2b18987",
-      "script.mjs": "f611ce691de8508432242dd07ae986a4657bcf66a8b1967f59ed1e3d106fa444"
+      "script.mjs": "d2c87c3e0ee5217a3edac30426c205bba29167c3b985ec58b11345778ea906c4"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f611ce691de8508432242dd07ae986a4657bcf66a8b1967f59ed1e3d106fa444",
-          "bytes": 14693
+          "sha256": "d2c87c3e0ee5217a3edac30426c205bba29167c3b985ec58b11345778ea906c4",
+          "bytes": 15893
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "cloth",
             "title": {
               "zh-CN": "硬壳书封边",
-              "en-US": "Cover finish"
+              "zh-TW": "硬殼書封邊",
+              "en": "Cover finish",
+              "en-US": "Cover finish",
+              "ja": "表紙の仕上げ"
             },
             "description": {
               "zh-CN": "选择加宽硬壳布面装订框边或极简细线",
-              "en-US": "Choose wide cloth hardbound border or minimal rim"
+              "zh-TW": "選擇加寬硬殼布面裝訂框邊或極簡細線",
+              "en": "Choose wide cloth hardbound border or minimal rim",
+              "en-US": "Choose wide cloth hardbound border or minimal rim",
+              "ja": "布張りハードカバーの太め枠縁または極細リムを選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书页题签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示書頁題籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示页底序号与图注",
-              "en-US": "Display index and caption"
+              "zh-TW": "展示頁底序號與圖注",
+              "en": "Display index and caption",
+              "en-US": "Display index and caption",
+              "ja": "ページ下部に番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ff1796942d8ee7b9e84ccce75a146d931e9abe4b43714a14c21899ed06d84fd1"
+  "digest": "efcb3054b341173146722d4d7cf0b84b4812edff33ab35bd052f6a5158c94d03"
 }

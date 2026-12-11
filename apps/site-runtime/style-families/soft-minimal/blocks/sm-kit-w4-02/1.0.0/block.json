@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 同心触感分段开关套件",
-    "en-US": "12 · Concentric Tactile Segmented Switches"
+    "zh-TW": "12 · 同心觸感分段開關套件",
+    "en": "12 · Concentric Tactile Segmented Switches",
+    "en-US": "12 · Concentric Tactile Segmented Switches",
+    "ja": "12 · 同心タクトセグメントスイッチ"
   },
   "description": {
     "zh-CN": "顶部同心圆角分段开关组，同时控制印版序号与原色/银盐灰影调切换。",
-    "en-US": "Concentric segmented tactile tracks for plate selection and color/silver-monochrome switching."
+    "zh-TW": "頂部同心圓角分段開關組，同時控制印版序號與原色/銀鹽灰影調切換。",
+    "en": "Concentric segmented tactile tracks for plate selection and color/silver-monochrome switching.",
+    "en-US": "Concentric segmented tactile tracks for plate selection and color/silver-monochrome switching.",
+    "ja": "上部の同心角丸セグメントスイッチで、プリント番号の切替と原色・銀塩モノクロ表示を同時に制御します。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0e9689cb08c5b2e575ad08edb9c14b8e44a3afc359c69e6d96a6bbc1ec7e82ac",
       "style.css": "4e188f4479f9a2854c4d80802699fbf78c3e7ef795167b11227d37b4b25e7d18",
-      "script.mjs": "077a616241568692d1109ed122209ae176bcf8cff577d37e39e2172b90e517e2"
+      "script.mjs": "a723b0a274925cbe1f962092da32f632a332f477e9ccceeb21e59bebc02d535c"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "077a616241568692d1109ed122209ae176bcf8cff577d37e39e2172b90e517e2",
-          "bytes": 8281
+          "sha256": "a723b0a274925cbe1f962092da32f632a332f477e9ccceeb21e59bebc02d535c",
+          "bytes": 8435
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "color",
             "title": {
               "zh-CN": "默认影调模式",
-              "en-US": "Default Tonal Mode"
+              "zh-TW": "預設影調模式",
+              "en": "Default Tonal Mode",
+              "en-US": "Default Tonal Mode",
+              "ja": "既定の調性モード"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示底欄參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b1dded5e36a1bb9cef04e7dc9b634416bc630377fd3cc7ebb60fb82c8abee568"
+  "digest": "9293f93a21cdda8d6e1914770d5d2108b658804366782451ba9fe4cf0811ca98"
 }

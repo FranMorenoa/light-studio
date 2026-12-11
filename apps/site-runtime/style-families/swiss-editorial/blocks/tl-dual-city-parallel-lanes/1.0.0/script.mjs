@@ -7,6 +7,22 @@ export function init({ root, signal, reducedMotion }) {
     '';
   const nodes = Array.from(seRoot.querySelectorAll('.se-tldl-node'));
   if (nodes.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const pickTr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -58,15 +74,18 @@ export function init({ root, signal, reducedMotion }) {
   const bar = makeEl('div', 'se-tl-bar');
   const pillsWrap = makeEl('div', 'se-tl-pills');
   pillsWrap.setAttribute('role', 'group');
-  pillsWrap.setAttribute('aria-label', 'Timeline nodes');
+  pillsWrap.setAttribute(
+    'aria-label',
+    pickTr('时间轴节点', '時間軸節點', 'Timeline nodes', 'タイムラインノード'),
+  );
   const ctrlsWrap = makeEl('div', 'se-tl-ctrls');
   const counterEl = makeEl('span', 'se-counter', '01 / ' + pad2(nodes.length));
   const prevBtn = makeEl('button', 'se-tl-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous node');
+  prevBtn.setAttribute('aria-label', pickTr('上一节点', '上一節點', 'Previous node', '前のノード'));
   const nextBtn = makeEl('button', 'se-tl-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next node');
+  nextBtn.setAttribute('aria-label', pickTr('下一节点', '下一節點', 'Next node', '次のノード'));
   if (nodes.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;
@@ -88,9 +107,9 @@ export function init({ root, signal, reducedMotion }) {
   if (tr) tr.before(bar);
   else seRoot.prepend(bar);
 
-  const fAll = makeEl('button', 'se-tl-pill', 'ALL');
-  const fL1 = makeEl('button', 'se-tl-pill', 'TRACK A');
-  const fL2 = makeEl('button', 'se-tl-pill', 'TRACK B');
+  const fAll = makeEl('button', 'se-tl-pill', pickTr('全部', '全部', 'ALL', 'すべて'));
+  const fL1 = makeEl('button', 'se-tl-pill', pickTr('轨道 A', '軌道 A', 'TRACK A', 'トラック A'));
+  const fL2 = makeEl('button', 'se-tl-pill', pickTr('轨道 B', '軌道 B', 'TRACK B', 'トラック B'));
   [fAll, fL1, fL2].forEach((b) => {
     b.type = 'button';
   });

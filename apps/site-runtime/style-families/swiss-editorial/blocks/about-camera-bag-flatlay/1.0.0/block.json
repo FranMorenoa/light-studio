@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "器材工作台与实拍焦段对照",
-    "en-US": "Equipment Bench & Lens Proof"
+    "zh-TW": "器材工作台與實拍焦段對照",
+    "en": "Equipment Bench & Lens Proof",
+    "en-US": "Equipment Bench & Lens Proof",
+    "ja": "機材ベンチ＆実写焦点距離照合"
   },
   "description": {
     "zh-CN": "以焦段刻度尺串联常用机身、镜头清册与实际成片，清晰展示拍摄器材组合",
-    "en-US": "Focal-scale ruler connecting camera bodies, optics inventory & real proof frames"
+    "zh-TW": "以焦段刻度尺串聯常用機身、鏡頭清冊與實際成片，清晰展示拍攝器材組合",
+    "en": "Focal-scale ruler connecting camera bodies, optics inventory & real proof frames",
+    "en-US": "Focal-scale ruler connecting camera bodies, optics inventory & real proof frames",
+    "ja": "焦点距離スケールを軸に常用カメラ・レンズ一覧と実写サンプルを結び、使用機材の構成を明快に示します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c0309c03a93957026346691441c137acf5c1dab1bcc7ef1d7ecf6c4e807c75b2",
       "style.css": "fe16305b9654f81b2c43397bda6862d05c14a6ff0cc57fbf0b079d526d7a1ad7",
-      "script.mjs": "0055a7e731b35424c9a06c53d6e47e31847b7d0336921a516fcc299a99d7087d"
+      "script.mjs": "b18c19b33612f5e1a79564ba207a56f517c0306b970d6518a4d628318da4ba13"
     }
   },
   "preview": {
@@ -94,7 +100,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -109,8 +118,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0055a7e731b35424c9a06c53d6e47e31847b7d0336921a516fcc299a99d7087d",
-          "bytes": 6462
+          "sha256": "b18c19b33612f5e1a79564ba207a56f517c0306b970d6518a4d628318da4ba13",
+          "bytes": 7214
         }
       },
       "paramsSchema": {
@@ -123,10 +132,17 @@
             "default": "grid",
             "title": {
               "zh-CN": "工作台陈列方式",
-              "en-US": "Bench layout"
+              "zh-TW": "工作台陳列方式",
+              "en": "Bench layout",
+              "en-US": "Bench layout",
+              "ja": "ベンチ配置モード"
             },
             "description": {
-              "zh-CN": "切换网格样片对比或清单主导排布"
+              "zh-CN": "切换网格样片对比或清单主导排布",
+              "zh-TW": "切換網格樣片對比或清單主導排列",
+              "en": "Switch between grid proof comparison and structured gear ledger",
+              "en-US": "Switch between grid proof comparison and structured gear ledger",
+              "ja": "作例グリッド比較重視または機材リスト重視の配置を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -136,10 +152,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示焦段标尺条",
-              "en-US": "Show focal ruler"
+              "zh-TW": "顯示焦段標尺條",
+              "en": "Show focal ruler",
+              "en-US": "Show focal ruler",
+              "ja": "焦点距離目盛りを表示"
             },
             "description": {
-              "zh-CN": "在清单顶部显示光学焦段视觉刻度尺"
+              "zh-CN": "在清单顶部显示光学焦段视觉刻度尺",
+              "zh-TW": "在清單頂部顯示光學焦段視覺刻度尺",
+              "en": "Show an optical focal-length scale bar above gear ledger",
+              "en-US": "Show an optical focal-length scale bar above gear ledger",
+              "ja": "機材リスト上部に光学焦点距離スケールバーを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,10 +172,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示成片参数",
-              "en-US": "Show EXIF lines"
+              "zh-TW": "顯示成片參數",
+              "en": "Show EXIF lines",
+              "en-US": "Show EXIF lines",
+              "ja": "作例の撮影データを表示"
             },
             "description": {
-              "zh-CN": "在下方成片底部显示拍摄参数摘要"
+              "zh-CN": "在下方成片底部显示拍摄参数摘要",
+              "zh-TW": "在下方成片底部顯示拍攝參數摘要",
+              "en": "Show EXIF metadata summary beneath proof photographs",
+              "en-US": "Show EXIF metadata summary beneath proof photographs",
+              "ja": "下部の実写サンプル下に撮影データ要約を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +212,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "7b6fc155fbfbfa9e2cc747edffff66eb0a1e85f6df535e1554f2c444afea361f"
+  "digest": "230d2ecd57550845f9c379b6081a3ecabe3ef1abe5188c26dba5bd8dd7333b08"
 }

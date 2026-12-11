@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 照片墙内嵌履历抽屉",
-    "en-US": "08 · Gallery Wall Inline Bio Drawer"
+    "zh-TW": "08 · 照片牆內嵌履歷抽屜",
+    "en": "08 · Gallery Wall Inline Bio Drawer",
+    "en-US": "08 · Gallery Wall Inline Bio Drawer",
+    "ja": "08 · ウォール連動・略歴ドロワー"
   },
   "description": {
     "zh-CN": "三列 2px 细缝肖像与工作照墙下方紧贴深色履历抽屉面板，展陈参展、出版与简介。",
-    "en-US": "Three-column seamless portrait wall anchored above an inline biographical resume drawer."
+    "zh-TW": "三列 2px 細縫肖像與工作照牆下方緊貼深色履歷抽屜面板，展陳參展、出版與簡介。",
+    "en": "Three-column seamless portrait wall anchored above an inline biographical resume drawer.",
+    "en-US": "Three-column seamless portrait wall anchored above an inline biographical resume drawer.",
+    "ja": "3 列 2px 目地の肖像・制作風景ウォール直下に、展示・出版履歴と略歴を収めた暗色ドロワーを配します。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ac4d8448fb4e76822996118eb31962716f7d6e626370c5d37eea9e65d41c353f",
       "style.css": "0fd595538b441d3e87c387441f5e86cd6f24d6b3eaf28b095a211bd438f56add",
-      "script.mjs": "ce582f09b4e641b25b073e32ebc8d1968df5f361934def6ae2c6ff21b8020139"
+      "script.mjs": "fc201cded45cf5fa5a1fda54c68655cd896108987d53d99185b7be88ebffbdc6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ce582f09b4e641b25b073e32ebc8d1968df5f361934def6ae2c6ff21b8020139",
-          "bytes": 12742
+          "sha256": "fc201cded45cf5fa5a1fda54c68655cd896108987d53d99185b7be88ebffbdc6",
+          "bytes": 13864
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "3",
             "title": {
               "zh-CN": "照片墙列数",
-              "en-US": "Wall Columns"
+              "zh-TW": "照片牆列數",
+              "en": "Wall Columns",
+              "en-US": "Wall Columns",
+              "ja": "ウォール列数"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示角标图注",
-              "en-US": "Show Tile Labels"
+              "zh-TW": "顯示角標圖注",
+              "en": "Show Tile Labels",
+              "en-US": "Show Tile Labels",
+              "ja": "タイルラベルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "3e6e0156d0b9f514dfbde790215889787e09cea0553a08c66b551427b569081f"
+  "digest": "9354ab15f469ebd2213ae99a4c20278e2779edfb97aa12ee3259ab3f5acaebae"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 跨缝通图精装折页",
-    "en-US": "07 · Gutter-Span Panorama Spread"
+    "zh-TW": "07 · 跨縫通圖精裝折頁",
+    "en": "07 · Gutter-Span Panorama Spread",
+    "en-US": "07 · Gutter-Span Panorama Spread",
+    "ja": "07 · ノド跨ぎパノラマスプレッド"
   },
   "description": {
     "zh-CN": "首幅全景跨页铺满双面展台，中央叠加装订沟槽渐变与连续双页页码。",
-    "en-US": "Full-spread panoramic monograph folio where the lead photograph spans cleanly across a subtle center binding crease."
+    "zh-TW": "首幅全景跨頁鋪滿雙面展台，中央疊加裝訂溝槽漸層與連續雙頁頁碼。",
+    "en": "Full-spread panoramic monograph folio where the lead photograph spans cleanly across a subtle center binding crease.",
+    "en-US": "Full-spread panoramic monograph folio where the lead photograph spans cleanly across a subtle center binding crease.",
+    "ja": "見開き全面にパノラマ写真を渡し、中央のノド陰影と連続ページ番号で本物の見開き感を表現します。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a4782a8b5fa68f105b0db2fdd4a29a618c7100620f921b059c1380ea975830b0",
       "style.css": "e604de134e1cc45d0e7101a5d1adb918a374876e1142d1697bdaa8e140494765",
-      "script.mjs": "13606e025703853ebb20d58540aa7a73855d7521b15ea091b664cd2ffb10e903"
+      "script.mjs": "fbbe3c39f08a0ee2d65f25a285f366e755e143694c352f56ad894f34ac1415f4"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "13606e025703853ebb20d58540aa7a73855d7521b15ea091b664cd2ffb10e903",
-          "bytes": 14695
+          "sha256": "fbbe3c39f08a0ee2d65f25a285f366e755e143694c352f56ad894f34ac1415f4",
+          "bytes": 15895
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "creased",
             "title": {
               "zh-CN": "沟槽折痕",
-              "en-US": "Gutter crease"
+              "zh-TW": "溝槽折痕",
+              "en": "Gutter crease",
+              "en-US": "Gutter crease",
+              "ja": "ノド折り目深さ"
             },
             "description": {
               "zh-CN": "调节跨缝通图中央装订折痕明暗",
-              "en-US": "Choose subtle or pronounced center crease hairline"
+              "zh-TW": "調節跨縫通圖中央裝訂折痕明暗",
+              "en": "Choose subtle or pronounced center crease hairline",
+              "en-US": "Choose subtle or pronounced center crease hairline",
+              "ja": "見開き中央の綴じ溝線の濃淡を調整"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示跨页注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示跨頁註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示跨页作品标题与图注",
-              "en-US": "Show caption bar below spread"
+              "zh-TW": "展示跨頁作品標題與圖注",
+              "en": "Show caption bar below spread",
+              "en-US": "Show caption bar below spread",
+              "ja": "見開き下部にキャプションバーを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6d0994ccdd23269b15ccf1c28dd8a47a553dd46ad11e878a388e6a6157e7d4f4"
+  "digest": "b9b07bd3327783b17ebb0b726704542b15e261d6fdd6046fea5118c2df552b5c"
 }

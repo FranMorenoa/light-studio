@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 九帧策展板静态预览",
-    "en-US": "13 · Nine-Plate Curatorial Board"
+    "zh-TW": "13 · 九幀策展板靜態預覽",
+    "en": "13 · Nine-Plate Curatorial Board",
+    "en-US": "13 · Nine-Plate Curatorial Board",
+    "ja": "13 · 9 面キュレーションボード静観版"
   },
   "description": {
     "zh-CN": "3x3 九宫策展小样板配合一侧策展宣言栏，完整检视一组系列作品的构图与色彩统一性。",
-    "en-US": "3x3 contact-board matrix arranged cleanly next to curatorial introduction notes and room links."
+    "zh-TW": "3x3 九宮策展小樣板配合一側策展宣言欄，完整檢視一組系列作品的構圖與色彩統一性。",
+    "en": "3x3 contact-board matrix arranged cleanly next to curatorial introduction notes and room links.",
+    "en-US": "3x3 contact-board matrix arranged cleanly next to curatorial introduction notes and room links.",
+    "ja": "3×3 のコンタクトボードの傍らにキュレーション文と各室リンクを添え、構成と色調の統一感を伝えます。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ce1e9fa602de6e5b004888e22e9e60409ea286055e4e8ffd66066fe3c640b6e7",
       "style.css": "2ed62b941948b88e9a2f6e33c9a9dac42e7adbf302b295121d26c5c1a452a0f0",
-      "script.mjs": "55603f2146dc633844be3f282a306c580fb9c21829851766ef4bf34b2365e849"
+      "script.mjs": "6e17ce94d59e31a65c0301b6af65bf9954cac83c9c4551a44048464b011515e8"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "55603f2146dc633844be3f282a306c580fb9c21829851766ef4bf34b2365e849",
-          "bytes": 6693
+          "sha256": "6e17ce94d59e31a65c0301b6af65bf9954cac83c9c4551a44048464b011515e8",
+          "bytes": 7426
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "sheet",
             "title": {
               "zh-CN": "小样框线",
-              "en-US": "Board Frame"
+              "zh-TW": "小樣框線",
+              "en": "Board Frame",
+              "en-US": "Board Frame",
+              "ja": "ボード枠線"
             },
             "description": {
               "zh-CN": "小样框线",
-              "en-US": "Board Frame"
+              "zh-TW": "小樣框線",
+              "en": "Board Frame",
+              "en-US": "Board Frame",
+              "ja": "ボード枠線"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品序号与题名",
-              "en-US": "Show Plate Captions"
+              "zh-TW": "顯示作品序號與題名",
+              "en": "Show Plate Captions",
+              "en-US": "Show Plate Captions",
+              "ja": "作品キャプションを表示"
             },
             "description": {
               "zh-CN": "显示作品序号与题名",
-              "en-US": "Show Plate Captions"
+              "zh-TW": "顯示作品序號與題名",
+              "en": "Show Plate Captions",
+              "en-US": "Show Plate Captions",
+              "ja": "作品キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "35406df5f0ab5ac7ef0e60b6f55b7a08f3069b0efc90021a171d52cebf21cd4f"
+  "digest": "d554838a5b562a52dd713fed4b900c93455a042e87d582db8016185f9b3c8cb5"
 }

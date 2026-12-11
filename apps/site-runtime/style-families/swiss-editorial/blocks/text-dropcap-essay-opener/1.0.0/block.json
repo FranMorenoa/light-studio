@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "首字下沉文学开篇块",
-    "en-US": "Drop-Cap Essay Opener"
+    "zh-TW": "首字放大文學開篇板塊",
+    "en": "Drop-Cap Essay Opener",
+    "en-US": "Drop-Cap Essay Opener",
+    "ja": "ドロップキャップ文学エッセイ開巻"
   },
   "description": {
     "zh-CN": "影像散文与暗房日记专用，优雅衬线标题配首字下沉文学段落与低调页脚注记",
-    "en-US": "Literary photo-essay opener with serif title, CSS drop-cap prose & quiet footer"
+    "zh-TW": "影像散文與暗房日記專用，優雅襯線標題配首字放大文學段落與低調頁尾註記",
+    "en": "Literary photo-essay opener with serif title, CSS drop-cap prose & quiet footer",
+    "en-US": "Literary photo-essay opener with serif title, CSS drop-cap prose & quiet footer",
+    "ja": "写真エッセイや暗室日記に最適な、セリフ見出し・ドロップキャップ本文・控えめな脚注による文学的導入部"
   },
   "category": "editorial-text",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,10 +110,17 @@
             "default": true,
             "title": {
               "zh-CN": "首字下沉排版",
-              "en-US": "Enable drop cap"
+              "zh-TW": "首字放大排版",
+              "en": "Enable drop cap",
+              "en-US": "Enable drop cap",
+              "ja": "ドロップキャップを有効化"
             },
             "description": {
-              "zh-CN": "为散文第一段首字开启两行下沉排印效果"
+              "zh-CN": "为散文第一段首字开启两行下沉排印效果",
+              "zh-TW": "為散文第一段首字開啟兩行首字放大排印效果",
+              "en": "Enable a two-line drop cap on the opening paragraph",
+              "en-US": "Enable a two-line drop cap on the opening paragraph",
+              "ja": "エッセイ冒頭段落の頭文字を2行分のドロップキャップにします"
             },
             "uiGroup": "typography",
             "widget": "toggle"
@@ -115,10 +131,17 @@
             "default": "narrow",
             "title": {
               "zh-CN": "阅读行宽",
-              "en-US": "Reading measure"
+              "zh-TW": "閱讀行寬",
+              "en": "Reading measure",
+              "en-US": "Reading measure",
+              "ja": "本文の1行文字幅"
             },
             "description": {
-              "zh-CN": "选择适合精读的窄行宽或标准编辑行宽"
+              "zh-CN": "选择适合精读的窄行宽或标准编辑行宽",
+              "zh-TW": "選擇適合精讀的窄行寬或標準編輯行寬",
+              "en": "Choose narrow intimate reading measure or standard column width",
+              "en-US": "Choose narrow intimate reading measure or standard column width",
+              "ja": "熟読向けの狭幅コラムまたは標準的な編集組版幅を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,5 +158,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "3455c48f9c6c75e638eacdd64e20ca33133e074ca729cf78e8fcc82863a438d9"
+  "digest": "8206c1649fb92513855d64b5389f936b36b8cdf3a054b53c8f58f2f1453b3523"
 }

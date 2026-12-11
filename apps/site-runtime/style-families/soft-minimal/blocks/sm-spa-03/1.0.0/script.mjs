@@ -2,8 +2,23 @@ export function init({ root, params }) {
   const rootEl = root.querySelector('[data-psb-root]') || root;
   const inst = rootEl.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const isZh = (doc.documentElement?.lang || '').toLowerCase().startsWith('zh');
-  const t = (zh, en) => (isZh ? zh : en);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const t = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
   const cleanups = [];
   const rafs = new Set();
   const timers = new Set();
@@ -63,16 +78,31 @@ export function init({ root, params }) {
     }
     let cur = clamp(startIdx, 0, items.length - 1);
     const dlg = tag(doc.createElement('dialog'), 'sm-lb-dlg');
-    dlg.setAttribute('aria-label', t('作品灯箱预览', 'Lightbox preview'));
+    dlg.setAttribute(
+      'aria-label',
+      t('作品灯箱预览', '作品燈箱預覽', 'Lightbox preview', '作品ライトボックス'),
+    );
 
     const head = tag(doc.createElement('div'), 'sm-lb-head');
     const countEl = tag(doc.createElement('span'), 'sm-lb-count');
     const actions = tag(doc.createElement('div'), 'sm-lb-actions');
-    const prevBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('上一张', 'Prev'));
+    const prevBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('上一张', '上一張', 'Prev', '前へ'),
+    );
     prevBtn.type = 'button';
-    const nextBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('下一张', 'Next'));
+    const nextBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('下一张', '下一張', 'Next', '次へ'),
+    );
     nextBtn.type = 'button';
-    const closeBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('关闭', 'Close'));
+    const closeBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('关闭', '關閉', 'Close', '閉じる'),
+    );
     closeBtn.type = 'button';
     if (items.length > 1) actions.append(prevBtn, nextBtn);
     actions.append(closeBtn);
@@ -162,11 +192,35 @@ export function init({ root, params }) {
   let dragging = false;
 
   if (decBtn)
-    decBtn.setAttribute('aria-label', t('放大画幅（减少列数）', 'Larger frames (fewer columns)'));
+    decBtn.setAttribute(
+      'aria-label',
+      t(
+        '放大画幅（减少列数）',
+        '放大畫幅（減少欄數）',
+        'Larger frames (fewer columns)',
+        '写真を拡大（列数を減らす）',
+      ),
+    );
   if (incBtn)
-    incBtn.setAttribute('aria-label', t('收紧列数（增加密度）', 'More columns (denser index)'));
+    incBtn.setAttribute(
+      'aria-label',
+      t(
+        '收紧列数（增加密度）',
+        '收緊欄數（增加密度）',
+        'More columns (denser index)',
+        '列数を増やす（高密度表示）',
+      ),
+    );
   if (scrub)
-    scrub.setAttribute('aria-label', t('拖动调整矩阵列数密度', 'Drag to adjust grid density'));
+    scrub.setAttribute(
+      'aria-label',
+      t(
+        '拖动调整矩阵列数密度',
+        '拖曳調整矩陣欄數密度',
+        'Drag to adjust grid density',
+        'ドラッグで列密度を調整',
+      ),
+    );
 
   const applyCols = (next) => {
     cols = clamp(Math.round(next), 2, 6);
@@ -188,12 +242,12 @@ export function init({ root, params }) {
     if (readout) {
       readout.textContent =
         cols <= 2
-          ? t('2 列 · 大画幅', '2 Cols · Large')
+          ? t('2 列 · 大画幅', '2 欄 · 大畫幅', '2 Cols · Large', '2列 · 大判表示')
           : cols >= 6
-            ? t('6 列 · 索引', '6 Cols · Index')
+            ? t('6 列 · 索引', '6 欄 · 索引', '6 Cols · Index', '6列 · インデックス')
             : cols === 4
-              ? t('4 列 · 展墙', '4 Cols · Wall')
-              : `${cols} ${t('列', 'Cols')}`;
+              ? t('4 列 · 展墙', '4 欄 · 展牆', '4 Cols · Wall', '4列 · 展示壁')
+              : `${cols} ${t('列', '欄', 'Cols', '列')}`;
     }
   };
   applyCols(cols);

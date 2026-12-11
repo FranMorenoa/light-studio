@@ -7,7 +7,22 @@ export function init({ root, params, signal }) {
   if (!nodes.length) return;
 
   const doc = root.ownerDocument;
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -36,15 +51,15 @@ export function init({ root, params, signal }) {
   host.dataset.nebulaMode = mode;
 
   const bar = mk('div', 'se-wns-bar');
-  const label = mk('span', 'se-wns-bar-lbl', isZh ? '视野松紧' : 'Spacing');
+  const label = mk('span', 'se-wns-bar-lbl', tr('视野松紧', '視野鬆緊', 'Spacing', '間隔'));
   const group = mk('div', 'se-wns-switch');
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', isZh ? '视野松紧' : 'Spacing');
+  group.setAttribute('aria-label', tr('视野松紧', '視野鬆緊', 'Spacing', '間隔'));
 
   const btnAiry = mk(
     'button',
     `se-wns-btn${mode === 'airy' ? ' is-active' : ''}`,
-    isZh ? '疏朗呼吸' : 'Airy Nebula',
+    tr('疏朗呼吸', '疏朗呼吸', 'Airy Nebula', '余白広め'),
   );
   btnAiry.type = 'button';
   btnAiry.dataset.wnsMode = 'airy';
@@ -53,7 +68,7 @@ export function init({ root, params, signal }) {
   const btnCompact = mk(
     'button',
     `se-wns-btn${mode === 'compact' ? ' is-active' : ''}`,
-    isZh ? '紧凑星图' : 'Compact Map',
+    tr('紧凑星图', '緊湊星圖', 'Compact Map', 'コンパクト配置'),
   );
   btnCompact.type = 'button';
   btnCompact.dataset.wnsMode = 'compact';

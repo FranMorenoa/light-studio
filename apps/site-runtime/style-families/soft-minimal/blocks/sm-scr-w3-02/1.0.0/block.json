@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 滚动拉开双幕视界",
-    "en-US": "07 · Scroll-Wipe Curtain Reveal"
+    "zh-TW": "07 · 捲動拉開雙幕視界",
+    "en": "07 · Scroll-Wipe Curtain Reveal",
+    "en-US": "07 · Scroll-Wipe Curtain Reveal",
+    "ja": "07 · スクロールワイプ幕開き"
   },
   "description": {
     "zh-CN": "左右对称光帘切开画幕，悬停或聚焦即向两侧滑开显露完整双幕全宽景致。",
-    "en-US": "Sticky split-curtain wipe reveal parting horizontal clip curtains cleanly open on hover or focus."
+    "zh-TW": "左右對稱光簾切開畫幕，懸停或聚焦即向兩側滑開顯露完整雙幕全寬景致。",
+    "en": "Sticky split-curtain wipe reveal parting horizontal clip curtains cleanly open on hover or focus.",
+    "en-US": "Sticky split-curtain wipe reveal parting horizontal clip curtains cleanly open on hover or focus.",
+    "ja": "固定位置で左右に割れた光幕クリップが、ホバーやフォーカスに合わせて外へ開ききります。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a3a9e835e292f2e89e263d4954297b806c1283ae7aca07bb5dc373a4c352d067",
       "style.css": "8fdc0a3710e167b74118afc4d991316f38fadb999942c1173c9b228042a9c12a",
-      "script.mjs": "f38d32d872f1215ec531cb65e5ac6e69b081c3693c55024a0881471943d60439"
+      "script.mjs": "ad8f4d6bc0cb6991542c0527ec11d15e814e18114fe8ad05a3fcd29f18333ede"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f38d32d872f1215ec531cb65e5ac6e69b081c3693c55024a0881471943d60439",
-          "bytes": 8963
+          "sha256": "ad8f4d6bc0cb6991542c0527ec11d15e814e18114fe8ad05a3fcd29f18333ede",
+          "bytes": 9262
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "center",
             "title": {
               "zh-CN": "幕帘拉合方式",
-              "en-US": "Wipe direction"
+              "zh-TW": "幕簾拉合方式",
+              "en": "Wipe direction",
+              "en-US": "Wipe direction",
+              "ja": "ワイプ方向"
             },
             "description": {
               "zh-CN": "选择双侧中央拉开或单向斜角幕帘开启",
-              "en-US": "Wipe direction"
+              "zh-TW": "選擇雙側中央拉開或單向斜角幕簾開啟",
+              "en": "Wipe direction",
+              "en-US": "Wipe direction",
+              "ja": "中央両開きまたは斜め一方向のワイプ開きを選択"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "双幕吸顶切换",
-              "en-US": "Sticky wipe acts"
+              "zh-TW": "雙幕吸頂切換",
+              "en": "Sticky wipe acts",
+              "en-US": "Sticky wipe acts",
+              "ja": "ワイプ幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕画面停靠视口拉开",
-              "en-US": "Sticky wipe acts"
+              "zh-TW": "開啟後每一幕畫面停靠視口拉開",
+              "en": "Sticky wipe acts",
+              "en-US": "Sticky wipe acts",
+              "ja": "有効にすると各幕がビューポートに固定されながら開きます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fbf1249462384586e00e6df89964305f0f863fa9781db3f825e61d26d4b74e8c"
+  "digest": "bc0240f6f0163eac0ddcd6f85ba94655ebd6e434a7065912ea8605a754b82658"
 }

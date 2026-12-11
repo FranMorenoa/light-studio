@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "20 · 横向双翼展屏折扇",
-    "en-US": "20 · Horizontal Wing Coverflow"
+    "zh-TW": "20 · 橫向雙翼展螢幕折扇",
+    "en": "20 · Horizontal Wing Coverflow",
+    "en-US": "20 · Horizontal Wing Coverflow",
+    "ja": "20 · 水平ウィングカバーフロー"
   },
   "description": {
     "zh-CN": "依托底轴基准线的横向缩放阶梯展扇，两侧逐级递减，聚焦帧流畅升至正中全尺寸。",
-    "en-US": "Bottom-aligned horizontal coverflow progressively scaling side wings down along a clean baseline."
+    "zh-TW": "依托底軸基準線的橫向縮放階梯展扇，兩側逐級遞減，聚焦幀流暢升至正中全尺寸。",
+    "en": "Bottom-aligned horizontal coverflow progressively scaling side wings down along a clean baseline.",
+    "en-US": "Bottom-aligned horizontal coverflow progressively scaling side wings down along a clean baseline.",
+    "ja": "下端ベースライン基準で両翼を段階的に縮小配置し、注目コマを中央のフルサイズへ滑らかに導きます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1bacef9eed1c0e36215c84fb8b3a3842f948f430da3969dc5e2dcb2d4c422d3a",
       "style.css": "69c9e401da0ab18d97182e7e8ebb99b5e445f8d7e0de7cfc44f1f013360d634f",
-      "script.mjs": "7a568e7df457396a95195620123f6757294085c9c59e8f0ccb84133e16cebd44"
+      "script.mjs": "6ef5729ae92a9765d975a86a02788e15f54671e9b3c1d35db91a6ca355a90793"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7a568e7df457396a95195620123f6757294085c9c59e8f0ccb84133e16cebd44",
-          "bytes": 15868
+          "sha256": "6ef5729ae92a9765d975a86a02788e15f54671e9b3c1d35db91a6ca355a90793",
+          "bytes": 16547
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "stepped",
             "title": {
               "zh-CN": "两侧缩放梯度",
-              "en-US": "Wing scale step"
+              "zh-TW": "兩側縮放梯度",
+              "en": "Wing scale step",
+              "en-US": "Wing scale step",
+              "ja": "両翼の縮小段階"
             },
             "description": {
               "zh-CN": "设置边缘侧翼相较中轴的逐级缩放度",
-              "en-US": "Control progressive scale down on outer wings"
+              "zh-TW": "設定邊緣側翼相較中軸的逐級縮放度",
+              "en": "Control progressive scale down on outer wings",
+              "en-US": "Control progressive scale down on outer wings",
+              "ja": "外側の翼を段階的に縮小させる度合いを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底轴铭牌",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底軸銘牌",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示编号与作品标题",
-              "en-US": "Display title and counter"
+              "zh-TW": "展示編號與作品標題",
+              "en": "Display title and counter",
+              "en-US": "Display title and counter",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "36c296395bd9cd9461b7da8278c3b37f7b16dbc605f79904be45e4b19ecbac7d"
+  "digest": "da5b42b156a7c8e7b12c535bf6c34fec2d8fde6f1b6dc1cd426b3fe7713b7cad"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 四季光影策展四幕",
-    "en-US": "12 · Four-Season Curatorial Acts"
+    "zh-TW": "12 · 四季光影策展四幕",
+    "en": "12 · Four-Season Curatorial Acts",
+    "en-US": "12 · Four-Season Curatorial Acts",
+    "ja": "12 · 四季キュレーション 4 幕構成"
   },
   "description": {
     "zh-CN": "首幅宽幕启篇后转入四列流转展幕，适合按四季、四时或四幕章节陈列整组摄影专题。",
-    "en-US": "Four-act seasonal exhibition layout opening with a wide lead plate followed by four rhythmic companion bays."
+    "zh-TW": "首幅寬幕啟篇後轉入四列流轉展幕，適合按四季、四時或四幕章節陳列整組攝影專題。",
+    "en": "Four-act seasonal exhibition layout opening with a wide lead plate followed by four rhythmic companion bays.",
+    "en-US": "Four-act seasonal exhibition layout opening with a wide lead plate followed by four rhythmic companion bays.",
+    "ja": "広角の導入力プレートで幕を開け、4 つのリズミカルな展示ベイへと展開する四幕構成のレイアウトです。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "cbf161f2e071f9407275b2d1b1381f25df69adaaec8b0a0730d5a89f3ff457e4",
       "style.css": "4f92c51da98b850cb82f86aa636854ac34da8894606d44b96ee6b6478b0bf469",
-      "script.mjs": "9ae910c79740deced19ae8b1a834b4797554e25814a94da0120d77d860584e9a"
+      "script.mjs": "9a6f86038e3dc4245a3ae0e3cdc733b0498ac3fff0f47f76e361217bd1e9e259"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9ae910c79740deced19ae8b1a834b4797554e25814a94da0120d77d860584e9a",
-          "bytes": 6634
+          "sha256": "9a6f86038e3dc4245a3ae0e3cdc733b0498ac3fff0f47f76e361217bd1e9e259",
+          "bytes": 7373
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "lead-plus-4",
             "title": {
               "zh-CN": "四幕编排",
-              "en-US": "Act Arrangement"
+              "zh-TW": "四幕編排",
+              "en": "Act Arrangement",
+              "en-US": "Act Arrangement",
+              "ja": "4 幕レイアウト"
             },
             "description": {
               "zh-CN": "四幕编排",
-              "en-US": "Act Arrangement"
+              "zh-TW": "四幕編排",
+              "en": "Act Arrangement",
+              "en-US": "Act Arrangement",
+              "ja": "4 幕レイアウト"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示幕次签名",
-              "en-US": "Show Act Placards"
+              "zh-TW": "顯示幕次籤名",
+              "en": "Show Act Placards",
+              "en-US": "Show Act Placards",
+              "ja": "幕キャプションを表示"
             },
             "description": {
               "zh-CN": "显示幕次签名",
-              "en-US": "Show Act Placards"
+              "zh-TW": "顯示幕次籤名",
+              "en": "Show Act Placards",
+              "en-US": "Show Act Placards",
+              "ja": "幕キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1b75fe2d3dc845669c1d5eacbf51daa844f8325c3aec9960d664abef11669126"
+  "digest": "1717283a57e20b69f12b5948027a34530572b4096cd3eb72cce55976c8822480"
 }

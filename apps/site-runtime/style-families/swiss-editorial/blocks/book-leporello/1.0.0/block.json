@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "风琴折页长册",
-    "en-US": "Concertina Leporello Book"
+    "zh-TW": "風琴摺頁長冊",
+    "en": "Concertina Leporello Book",
+    "en-US": "Concertina Leporello Book",
+    "ja": "蛇腹折りレポレロ長冊"
   },
   "description": {
     "zh-CN": "连续经折长卷交替呈山峰折与山谷折立体视角，适合连贯全景叙事",
-    "en-US": "Accordion concertina fold book alternating 3D Z-folds along a horizontal scroll strip"
+    "zh-TW": "連續經摺長卷交替呈山峰摺與山谷摺立體視角，適合連貫全景敘事",
+    "en": "Accordion concertina fold book alternating 3D Z-folds along a horizontal scroll strip",
+    "en-US": "Accordion concertina fold book alternating 3D Z-folds along a horizontal scroll strip",
+    "ja": "山折りと谷折りが交互に立体表現される連続蛇腹折り画集。途切れないパノラマ叙事に最適です"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a36cc66cb4e07c79d9578ab763369b0dfaadef5b91b9653cdf60489100740df1",
       "style.css": "39d8909535cb098e02e0599efb989099d36e4943ffc1fc4611287d9201b21d8a",
-      "script.mjs": "0912eb9790d7f53b8cb4ebeaf4c1bda2f3a77fc9bdbad8a37217a2214ec2937d"
+      "script.mjs": "e04b429b8f96548245bdbf18c5b77e9f77ab97b7b473d5dbcd11045589f3759b"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0912eb9790d7f53b8cb4ebeaf4c1bda2f3a77fc9bdbad8a37217a2214ec2937d",
-          "bytes": 5669
+          "sha256": "e04b429b8f96548245bdbf18c5b77e9f77ab97b7b473d5dbcd11045589f3759b",
+          "bytes": 6432
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-baseline",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "folded",
             "title": {
               "zh-CN": "折页立体感",
-              "en-US": "Z-fold relief"
+              "zh-TW": "摺頁立體感",
+              "en": "Z-fold relief",
+              "en-US": "Z-fold relief",
+              "ja": "蛇腹の立体感"
             },
             "description": {
               "zh-CN": "切换立体经折透视角度或完全摊平长卷阅读",
-              "en-US": "Alternating mountain-valley perspective folds vs flat scroll"
+              "zh-TW": "切換立體經摺透視角度或完全攤平長卷閱讀",
+              "en": "Alternating mountain-valley perspective folds vs flat scroll",
+              "en-US": "Alternating mountain-valley perspective folds vs flat scroll",
+              "ja": "立体的な山折り・谷折りパースと完全に平らなスクロール表示を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示折扇题名",
-              "en-US": "Show fold captions"
+              "zh-TW": "顯示摺扇題名",
+              "en": "Show fold captions",
+              "en-US": "Show fold captions",
+              "ja": "パネル題名を表示"
             },
             "description": {
               "zh-CN": "在每扇折页底部显示序号与标题",
-              "en-US": "Display panel number and title"
+              "zh-TW": "在每扇摺頁底部顯示序號與標題",
+              "en": "Display panel number and title",
+              "en-US": "Display panel number and title",
+              "ja": "各折りたたみパネルの下に番号とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -213,5 +255,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "23d819d1eec2c2295f6abc469eb5f34236227254bb850198b3125917dd58fc79"
+  "digest": "e0142ade680a6e6c315e8dbabc7ea34d10f74e5b96f850af226daf87ca2d4eba"
 }

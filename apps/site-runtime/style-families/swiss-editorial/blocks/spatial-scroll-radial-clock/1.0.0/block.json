@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动日晷扇扫换幕",
-    "en-US": "Scroll-Driven Sundial Radar Sweep"
+    "zh-TW": "捲動日晷扇掃換幕",
+    "en": "Scroll-Driven Sundial Radar Sweep",
+    "en-US": "Scroll-Driven Sundial Radar Sweep",
+    "ja": "スクロール連動・日時計スイープ"
   },
   "description": {
     "zh-CN": "瑞士表盘径向日晷：圆形表盘刻度环与扇形光束覆盖幕面，聚焦即刻退隐显影完整原片",
-    "en-US": "Swiss sundial conic radar sweep framing each sticky act with delicate radial bezel marks that clear cleanly on hover or focus"
+    "zh-TW": "瑞士錶盤徑向日晷：圓形錶盤刻度環與扇形光束覆蓋幕面，聚焦即刻退隱顯影完整原片",
+    "en": "Swiss sundial conic radar sweep framing each sticky act with delicate radial bezel marks that clear cleanly on hover or focus",
+    "en-US": "Swiss sundial conic radar sweep framing each sticky act with delicate radial bezel marks that clear cleanly on hover or focus",
+    "ja": "文字盤の目盛り環と扇形ビームが各幕を彩り、ホバーやフォーカス時にすっと消えて完全な原板が現れます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b044ceb546c2a1a33faa9baa2368df18ec1c661977d8110f0c61bccd1292aaf4",
       "style.css": "f412a8e6014a95662ac7a24ab32d9c824e5f2020688ef1a1842f58d1070da4be",
-      "script.mjs": "f9d6661a598a63acdbb8a1f669bf8601effc3d7e8321960bfffed6a32a3bc045"
+      "script.mjs": "a85c65f2fa753c8f97b3e254a0cc624f5e946f7b04daa9ca0d759654ce0adf6f"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f9d6661a598a63acdbb8a1f669bf8601effc3d7e8321960bfffed6a32a3bc045",
-          "bytes": 4997
+          "sha256": "a85c65f2fa753c8f97b3e254a0cc624f5e946f7b04daa9ca0d759654ce0adf6f",
+          "bytes": 5623
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "twin",
             "title": {
               "zh-CN": "日晷扇扫方式",
-              "en-US": "Sundial sweep"
+              "zh-TW": "日晷扇掃方式",
+              "en": "Sundial sweep",
+              "en-US": "Sundial sweep",
+              "ja": "日時計スイープ方式"
             },
             "description": {
-              "zh-CN": "选择 180° 双扇对称或 360° 单针环扫"
+              "zh-CN": "选择 180° 双扇对称或 360° 单针环扫",
+              "zh-TW": "選擇 180° 雙扇對稱或 360° 單針環掃",
+              "en": "Choose symmetric 180-degree twin fans or full 360-degree sweep",
+              "en-US": "Choose symmetric 180-degree twin fans or full 360-degree sweep",
+              "ja": "180° の対称ツイン扇または 360° の単針スイープを選びます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "表盘幕间吸顶",
-              "en-US": "Sticky sundial"
+              "zh-TW": "錶盤幕間置頂",
+              "en": "Sticky sundial",
+              "en-US": "Sticky sundial",
+              "ja": "日時計の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕日晷画幅短暂停靠"
+              "zh-CN": "开启后每一幕日晷画幅短暂停靠",
+              "zh-TW": "開啟後每一幕日晷畫幅短暫停靠",
+              "en": "Pause each sundial radar frame briefly inside the viewport",
+              "en-US": "Pause each sundial radar frame briefly inside the viewport",
+              "ja": "オンにすると各日時計フレームが画面内で一拍静止します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示方位与图注",
-              "en-US": "Show azimuth readout"
+              "zh-TW": "顯示方位與圖註",
+              "en": "Show azimuth readout",
+              "en-US": "Show azimuth readout",
+              "ja": "方位とキャプションを表示"
             },
             "description": {
-              "zh-CN": "显示序号与作品参数信息"
+              "zh-CN": "显示序号与作品参数信息",
+              "zh-TW": "顯示序號與作品參數資訊",
+              "en": "Show index number and work metadata",
+              "en-US": "Show index number and work metadata",
+              "ja": "番号と作品スペック情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b78cd91ec6ac0420c253552324a4000d54e85e8ec5182629cef7c3a97f8ebfe1"
+  "digest": "c131488c09665bc6ae3440eef00fcfafbc6b33b885224a8bffa955ade8ea0c1e"
 }

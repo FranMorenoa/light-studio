@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "访谈对话与快问快答",
-    "en-US": "Interview Q&A About"
+    "zh-TW": "訪談對話與快問快答",
+    "en": "Interview Q&A About",
+    "en-US": "Interview Q&A About",
+    "ja": "インタビュー対話＆一問一答"
   },
   "description": {
     "zh-CN": "以真实摄影对话取代传统干瘪履历，左栏吸顶前言与右栏问答富文本及随文图证",
-    "en-US": "Sticky interview preface paired with rich-text Q&A dialogue and proof plates"
+    "zh-TW": "以真實攝影對話取代傳統制式履歷，左欄置頂前言與右欄問答富文本及隨文圖證",
+    "en": "Sticky interview preface paired with rich-text Q&A dialogue and proof plates",
+    "en-US": "Sticky interview preface paired with rich-text Q&A dialogue and proof plates",
+    "ja": "型通りの略歴に代え、左の固定序文と右の対話 Q&A・作例写真で写真家の思想を伝えるインタビュー構成"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "00d46445aaf0e40ba40f958d68551007f7914e82d300ebebff4e84a03214fdf1",
       "style.css": "c7aee9644cd7824371581150480c8912b3984f7e8e5ba4b96f42cd07592f8160",
-      "script.mjs": "5d0f92cd2b3ecc0dcdf2ddc22ebb9f57f9a7256c7dd7fdc4d774b4ceee06633c"
+      "script.mjs": "3041c2af5abaf7e04bf764b58a9b2dfe3205d4662abb2c60e66e1b94024805c8"
     }
   },
   "preview": {
@@ -80,7 +86,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -95,8 +104,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5d0f92cd2b3ecc0dcdf2ddc22ebb9f57f9a7256c7dd7fdc4d774b4ceee06633c",
-          "bytes": 6678
+          "sha256": "3041c2af5abaf7e04bf764b58a9b2dfe3205d4662abb2c60e66e1b94024805c8",
+          "bytes": 7298
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": true,
             "title": {
               "zh-CN": "左侧导语吸顶",
-              "en-US": "Sticky preface column"
+              "zh-TW": "左側導語置頂",
+              "en": "Sticky preface column",
+              "en-US": "Sticky preface column",
+              "ja": "左の導入欄を固定追従"
             },
             "description": {
-              "zh-CN": "滚动阅读长篇问答时保持左侧标题栏固定在视口内"
+              "zh-CN": "滚动阅读长篇问答时保持左侧标题栏固定在视口内",
+              "zh-TW": "捲動閱讀長篇問答時保持左側標題欄固定在視窗內",
+              "en": "Keep the left interview preface fixed while scrolling through Q&A",
+              "en-US": "Keep the left interview preface fixed while scrolling through Q&A",
+              "ja": "Q&A をスクロール中も左側の導入見出し欄を画面内に固定します"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -121,10 +137,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示随文图证编号",
-              "en-US": "Show proof index"
+              "zh-TW": "顯示隨文圖證編號",
+              "en": "Show proof index",
+              "en-US": "Show proof index",
+              "ja": "図版参照番号を表示"
             },
             "description": {
-              "zh-CN": "在随文附带的照片下方保留编号与图注"
+              "zh-CN": "在随文附带的照片下方保留编号与图注",
+              "zh-TW": "在隨文附帶的照片下方保留編號與圖註",
+              "en": "Keep index number and caption beneath inline essay plates",
+              "en-US": "Keep index number and caption beneath inline essay plates",
+              "ja": "本文中の添付写真の下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -154,5 +177,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "355a8e1620fc0a8955550e054a3416bdbd7cc4891ffc1dbd246428396792fe27"
+  "digest": "4632bad5cb3ed4d5fc20a838ef36f9789dbb06d666d09a70e62991f68c08cfb0"
 }

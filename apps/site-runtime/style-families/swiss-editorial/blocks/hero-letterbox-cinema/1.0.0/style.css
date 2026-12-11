@@ -210,16 +210,21 @@
   top: 0;
   block-size: 100dvh;
   overflow: hidden;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 .se-hero-letterbox.se-js-active .se-lb-top,
 .se-hero-letterbox.se-js-active .se-lb-bottom {
   position: relative;
   z-index: 4;
+  flex-shrink: 0;
   max-inline-size: none;
   padding: clamp(1rem, 2.8vw, 2rem) clamp(1.25rem, 5vw, 5.5rem);
   background: #060709;
+}
+.se-hero-letterbox.se-js-active .se-lb-bottom {
+  margin-block-start: auto;
 }
 .se-hero-letterbox.se-js-active .se-lb-screen {
   position: absolute;

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 四角停靠功能岛组件",
-    "en-US": "07 · Corner-Docked Action Islands"
+    "zh-TW": "07 · 四角停靠功能島元件",
+    "en": "07 · Corner-Docked Action Islands",
+    "en-US": "07 · Corner-Docked Action Islands",
+    "ja": "07 · 四隅ドック操作アイランド"
   },
   "description": {
     "zh-CN": "四角悬浮功能岛控件，支持轮换印版、收藏标记、复制图注参数与灯箱放大。",
-    "en-US": "Four corner-docked glass action islands for plate cycling, starring, clipboard caption copy, and lightbox."
+    "zh-TW": "四角懸浮功能島元件，支援輪換印版、收藏標記、複製圖注參數與燈箱放大。",
+    "en": "Four corner-docked glass action islands for plate cycling, starring, clipboard caption copy, and lightbox.",
+    "en-US": "Four corner-docked glass action islands for plate cycling, starring, clipboard caption copy, and lightbox.",
+    "ja": "四隅のフロート島コントロールで、プリント切替、お気に入り登録、キャプション複製、ライトボックス起動を行います。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4e89575c835e10dd2851d990b72e8b640485227fc98c58f9689dea1835934080",
       "style.css": "bf3b55b02d1580ebf0efab45ff7a266236510a7f6c322c9e784eb000ad4ef3fd",
-      "script.mjs": "b8ff4e4a679146ae5a61fef77c55a86976d5cf0a40e0d0e184d3f361fe6a9852"
+      "script.mjs": "63166de5581bb02dc40585e04972fab69fc15f4b9737f3c62a9b7af0260ecfcc"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b8ff4e4a679146ae5a61fef77c55a86976d5cf0a40e0d0e184d3f361fe6a9852",
-          "bytes": 8792
+          "sha256": "63166de5581bb02dc40585e04972fab69fc15f4b9737f3c62a9b7af0260ecfcc",
+          "bytes": 9005
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,7 +150,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示四角功能岛",
-              "en-US": "Show Corner Islands"
+              "zh-TW": "顯示四角功能島",
+              "en": "Show Corner Islands",
+              "en-US": "Show Corner Islands",
+              "ja": "四隅アイランドを表示"
             },
             "uiGroup": "interactive",
             "widget": "toggle"
@@ -133,7 +163,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示路径与图注",
-              "en-US": "Show Path & Caption"
+              "zh-TW": "顯示路徑與圖注",
+              "en": "Show Path & Caption",
+              "en-US": "Show Path & Caption",
+              "ja": "パスとキャプションを表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -164,5 +197,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8261fbcf44d1df9c21b5fa6beb418df659e49c6e7c476961fb43951dd978c872"
+  "digest": "ae57a82ee69608f9339e057716f3c2dcc006b33beec6688273a65820af67b5fe"
 }

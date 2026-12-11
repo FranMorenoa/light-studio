@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 双栏细线导读",
-    "en-US": "02 · Wall-Label Split Header"
+    "zh-TW": "02 · 雙欄細線導讀",
+    "en": "02 · Wall-Label Split Header",
+    "en-US": "02 · Wall-Label Split Header",
+    "ja": "02 · 壁キャプション分割ヘッダー"
   },
   "description": {
     "zh-CN": "左右双栏由 1px 垂直细线分割，左置标题与卷次，右置导语与拍摄参数摘要。",
-    "en-US": "Asymmetric split header divided by a crisp 1px vertical hairline."
+    "zh-TW": "左右雙欄由 1px 垂直細線分割，左置標題與卷次，右置導語與拍攝參數摘要。",
+    "en": "Asymmetric split header divided by a crisp 1px vertical hairline.",
+    "en-US": "Asymmetric split header divided by a crisp 1px vertical hairline.",
+    "ja": "1px の垂直極細線で左右を分け、左に見出しと号数、右に導入文や撮影メタ情報を組む非対称ヘッダーです。"
   },
   "category": "titles",
   "provenance": {
@@ -72,7 +78,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -95,7 +104,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示中缝细线",
-              "en-US": "Show Center Hairline"
+              "zh-TW": "顯示中縫細線",
+              "en": "Show Center Hairline",
+              "en-US": "Show Center Hairline",
+              "ja": "中央極細線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -106,7 +118,10 @@
             "default": "balanced",
             "title": {
               "zh-CN": "左右栏比例",
-              "en-US": "Column Ratio"
+              "zh-TW": "左右欄比例",
+              "en": "Column Ratio",
+              "en-US": "Column Ratio",
+              "ja": "列幅比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -123,5 +138,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "547cc542014853fceb9954230321c565065a26117e33635ba19c7c9773b22f57"
+  "digest": "8d0608aee9988734dc4d6b5b49ef869e435d06f4c6fe504fd20ece7181df9f21"
 }

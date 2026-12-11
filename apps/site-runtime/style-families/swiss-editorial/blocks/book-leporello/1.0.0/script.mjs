@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const ribbonEl = seRoot.querySelector('.se-blp-ribbon');
   const panels = Array.from(seRoot.querySelectorAll('.se-blp-panel'));
   if (!ribbonEl || panels.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -98,16 +114,19 @@ export function init({ root, signal, reducedMotion }) {
   rangeEl.min = '0';
   rangeEl.max = '48';
   rangeEl.value = String(foldDeg);
-  rangeEl.setAttribute('aria-label', 'Concertina fold angle');
+  rangeEl.setAttribute(
+    'aria-label',
+    tr('风琴折展开角度', '風琴摺展開角度', 'Concertina fold angle', '蛇腹折りの開き角度'),
+  );
   const flatBtn = makeEl('button', 'se-bk-btn', '0° FLAT');
   flatBtn.type = 'button';
   setPressed(flatBtn, String(foldDeg === 0));
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous panel');
+  prevBtn.setAttribute('aria-label', tr('上一折', '上一摺', 'Previous panel', '前のパネル'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next panel');
+  nextBtn.setAttribute('aria-label', tr('下一折', '下一摺', 'Next panel', '次のパネル'));
   if (panels.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

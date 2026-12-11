@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !stageEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -64,7 +78,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-cmp-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '双时刻拉幕对比舞台' : 'Split curtain comparison stage',
+    'aria-label': tr(
+      '双时刻拉幕对比舞台',
+      '雙時刻拉幕對比舞台',
+      'Split curtain comparison stage',
+      '分割カーテン比較ステージ',
+    ),
   });
 
   const makeImg = (item) => {
@@ -95,7 +114,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const divider = mk('div', 'se-cmp-divider', { 'aria-hidden': 'true' });
   const grip = mk('button', 'se-cmp-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖动调整对比分割线位置' : 'Drag to adjust split position',
+    'aria-label': tr(
+      '拖动调整对比分割线位置',
+      '拖動調整對比分割線位置',
+      'Drag to adjust split position',
+      'ドラッグして分割線位置を調整',
+    ),
   });
   grip.textContent = '↔';
 
@@ -104,39 +128,49 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cmp-bar');
   const actions = mk('div', 'se-cmp-actions', {
     role: 'group',
-    'aria-label': isZh ? '对比控制按钮' : 'Compare controls',
+    'aria-label': tr('对比控制按钮', '對比控制按鈕', 'Compare controls', '比較操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '减少 10%' : 'Decrease 10%',
+    'aria-label': tr('减少 10%', '減少 10%', 'Decrease 10%', '10% 減らす'),
   });
   btnMinus.textContent = '-10%';
   const btnMid = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMid.textContent = '50%';
   const btnPlus = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '增加 10%' : 'Increase 10%',
+    'aria-label': tr('增加 10%', '增加 10%', 'Increase 10%', '10% 増やす'),
   });
   btnPlus.textContent = '+10%';
   const btnSwap = mk('button', 'psb-mini-btn', {
     type: 'button',
     'aria-pressed': 'false',
     'data-pressed': 'false',
-    'aria-label': isZh ? '对调前后两幅照片' : 'Swap before and after plates',
+    'aria-label': tr(
+      '对调前后两幅照片',
+      '對調前後兩幅照片',
+      'Swap before and after plates',
+      '前後の写真を入れ替え',
+    ),
   });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnMode = mk('button', 'psb-mini-btn', {
     type: 'button',
     'aria-pressed': String(mode === 'side-by-side'),
     'data-pressed': String(mode === 'side-by-side'),
-    'aria-label': isZh ? '切换拉幕或并置模式' : 'Toggle split or side-by-side mode',
+    'aria-label': tr(
+      '切换拉幕或并置模式',
+      '切換拉幕或並列模式',
+      'Toggle split or side-by-side mode',
+      '分割・並置モード切替',
+    ),
   });
-  btnMode.textContent = isZh ? '并置' : 'Side';
+  btnMode.textContent = tr('并置', '並列', 'Side', '並置');
   const btnReset = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '重置对比状态' : 'Reset comparison',
+    'aria-label': tr('重置对比状态', '重設對比狀態', 'Reset comparison', '比較をリセット'),
   });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnMid, btnPlus, btnSwap, btnMode, btnReset);
 
   const scrub = mk('label', 'se-cmp-scrub');
@@ -150,7 +184,7 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': '50',
-    'aria-label': isZh ? '对比分割比例' : 'Comparison split ratio',
+    'aria-label': tr('对比分割比例', '對比分割比例', 'Comparison split ratio', '比較分割比率'),
   });
   scrub.append(range);
 

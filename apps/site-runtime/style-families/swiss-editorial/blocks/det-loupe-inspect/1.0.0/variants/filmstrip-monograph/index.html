@@ -1,0 +1,35 @@
+<article class="se-root se-det-filmstrip" data-psb-lockup="self">
+  <div class="se-dfm-shell">
+    <aside class="se-dfm-monograph">
+      <header class="se-dfm-head" data-psb-omit-empty>
+        <h1 class="se-title se-dfm-title" data-psb-omit-empty>{{text.work.title}}</h1>
+        <p class="se-prose se-dfm-sub" data-psb-omit-empty>{{text.work.text}}</p>
+      </header>
+      <div class="se-dfm-telemetry" data-psb-omit-empty>
+        <span class="se-counter se-dfm-active-counter"></span>
+        <span class="se-caption se-dfm-active-cap"></span>
+        <span class="se-exif se-dfm-active-exif"></span>
+      </div>
+      <div class="se-prose se-dfm-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </aside>
+    <div class="se-dfm-stagecol">
+      <div class="se-dfm-deck">
+        {{#items}}
+        <figure class="se-plate se-dfm-plate" data-counter="{{item.counter}}">
+          <button type="button" class="se-dfm-zoombtn">
+            <div class="se-dfm-frame">
+              <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+            </div>
+          </button>
+          <figcaption class="se-dfm-cap" data-psb-omit-empty>
+            <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+            <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+            <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+      <div class="se-dfm-stripwrap"></div>
+    </div>
+  </div>
+</article>

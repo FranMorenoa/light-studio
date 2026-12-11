@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 非对称巨字与立幅",
-    "en-US": "14 · Asymmetric Macro-Type & Portrait"
+    "zh-TW": "14 · 非對稱巨字與立幅",
+    "en": "14 · Asymmetric Macro-Type & Portrait",
+    "en-US": "14 · Asymmetric Macro-Type & Portrait",
+    "ja": "14 · 非対称大見出し＆縦位置ポートレート"
   },
   "description": {
     "zh-CN": "左侧巨型展示字体与短导语，右侧双立幅原比例并置，让大字阶与竖构图形成干净对撞。",
-    "en-US": "Monumental macro-type left column balanced against a two-column uncropped vertical diptych."
+    "zh-TW": "左側巨型展示字體與短導語，右側雙立幅原比例並置，讓大字階與直構圖形成乾淨對撞。",
+    "en": "Monumental macro-type left column balanced against a two-column uncropped vertical diptych.",
+    "en-US": "Monumental macro-type left column balanced against a two-column uncropped vertical diptych.",
+    "ja": "左列の巨大な展示タイポグラフィと短文に対し、右列に縦位置 2 枚を無トリミングで配して鮮烈に対比させます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1112bf7b2cbff5442a965266851b2fd0c331a01aa940b63bae0b506e572b315d",
       "style.css": "4a11480324c2c04bcfa10550d479520324789174a067839dc42df3952ae095bc",
-      "script.mjs": "56e76c779eda88290fbf15364e863fbab3825553562c44ac880305efa11e40eb"
+      "script.mjs": "e21adec2502ccf0e47177a786932a6a3bd760424b66dbd89d5961c6b31df6bef"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "56e76c779eda88290fbf15364e863fbab3825553562c44ac880305efa11e40eb",
-          "bytes": 7825
+          "sha256": "e21adec2502ccf0e47177a786932a6a3bd760424b66dbd89d5961c6b31df6bef",
+          "bytes": 8124
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "macro",
             "title": {
               "zh-CN": "大字尺度",
-              "en-US": "Type Scale"
+              "zh-TW": "大字尺度",
+              "en": "Type Scale",
+              "en-US": "Type Scale",
+              "ja": "書体スケール"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "柔淡次幅",
-              "en-US": "Subtle Companion"
+              "zh-TW": "柔淡次幅",
+              "en": "Subtle Companion",
+              "en-US": "Subtle Companion",
+              "ja": "副写真を控えめに"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "87b3b9293a841be8222aad969f969c7f6021afd43936a0431c9f3bae196df160"
+  "digest": "dc46b1e80af47a935f28356786620ee0361c2d42d404b45f5ffdfe4ada67b7cf"
 }

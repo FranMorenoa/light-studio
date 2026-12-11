@@ -36,7 +36,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !canvas) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(canvas.querySelectorAll('.se-skt-card'))
     .map((fig, idx) => {
@@ -72,9 +87,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const headlineText =
     typeof params?.headerTitle === 'string' && params.headerTitle.trim()
       ? params.headerTitle.trim()
-      : isZh
-        ? '光影在移动中显影'
-        : 'LIGHT IN MOTION';
+      : tr('光影在移动中显影', '光影在移動中顯影', 'LIGHT IN MOTION', '光と影の動きの中で現像');
 
   const stage = el('div', 'se-skt-stage', inst, {
     'data-frozen': 'false',
@@ -82,18 +95,24 @@ export function init({ root, params, signal, reducedMotion }) {
     'data-density': compact ? 'compact' : 'expansive',
     tabindex: '0',
     role: 'region',
-    'aria-label': isZh
-      ? '留白手势轨迹舞台，移动指针涌现作品，点击任意画面定格精读'
-      : 'Kinetic trail stage; move pointer to reveal plates, click any plate to freeze',
+    'aria-label': tr(
+      '留白手势轨迹舞台，移动指针涌现作品，点击任意画面定格精读',
+      '留白手勢軌跡舞台，移動指標湧現作品，點擊任意畫面定格精讀',
+      'Kinetic trail stage; move pointer to reveal plates, click any plate to freeze',
+      '軌跡トレイルステージ・ポインタ移動で出現、クリックで固定',
+    ),
   });
 
   const centerEl = el('div', 'se-skt-center', inst, { 'aria-hidden': 'true' });
   const hlEl = el('h3', 'se-skt-headline', inst);
   hlEl.textContent = headlineText;
   const subEl = el('p', 'se-skt-sub', inst);
-  subEl.textContent = isZh
-    ? '移动指针挥洒画面 · 点击任意帧定格'
-    : 'MOVE POINTER TO REVEAL · CLICK ANY PLATE TO FREEZE';
+  subEl.textContent = tr(
+    '移动指针挥洒画面 · 点击任意帧定格',
+    '移動指標揮灑畫面 · 點擊任意幀定格',
+    'MOVE POINTER TO REVEAL · CLICK ANY PLATE TO FREEZE',
+    'ポインタ移動で展開 · クリックでフレーム固定',
+  );
   centerEl.append(hlEl, subEl);
 
   const layerEl = el('div', 'se-skt-layer', inst);
@@ -110,23 +129,23 @@ export function init({ root, params, signal, reducedMotion }) {
   const acts = el('div', 'se-skt-acts', inst);
   const prevBtn = el('button', 'se-skt-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一帧' : 'Previous frame',
+    'aria-label': tr('上一帧', '上一幀', 'Previous frame', '前のフレーム'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-skt-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一帧' : 'Next frame',
+    'aria-label': tr('下一帧', '下一幀', 'Next frame', '次のフレーム'),
   });
   nextBtn.textContent = '→';
   const toggleBtn = el('button', 'se-skt-pill', inst, {
     type: 'button',
     'aria-pressed': 'false',
   });
-  toggleBtn.textContent = isZh ? '定格当前帧' : 'Freeze Frame';
+  toggleBtn.textContent = tr('定格当前帧', '定格目前幀', 'Freeze Frame', '現在フレームを固定');
   const reseedBtn = el('button', 'se-skt-pill', inst, { type: 'button' });
-  reseedBtn.textContent = isZh ? '重排初景 ↺' : 'Reset Tableau ↺';
+  reseedBtn.textContent = tr('重排初景 ↺', '重排初景 ↺', 'Reset Tableau ↺', '配置をリセット ↺');
   const detailLink = el('a', 'se-skt-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   if (rawItems.length > 1) acts.append(prevBtn, nextBtn);
   acts.append(toggleBtn, reseedBtn, detailLink);
@@ -164,12 +183,8 @@ export function init({ root, params, signal, reducedMotion }) {
     toggleBtn.setAttribute('aria-pressed', String(Boolean(frozenPlate)));
     toggleBtn.classList.toggle('is-active', Boolean(frozenPlate));
     toggleBtn.textContent = frozenPlate
-      ? isZh
-        ? '继续挥洒 ↺'
-        : 'Resume Trail ↺'
-      : isZh
-        ? '定格当前帧'
-        : 'Freeze Frame';
+      ? tr('继续挥洒 ↺', '繼續揮灑 ↺', 'Resume Trail ↺', '軌跡を再開 ↺')
+      : tr('定格当前帧', '定格目前幀', 'Freeze Frame', '現在フレームを固定');
   }
 
   function computePlateDims(item) {

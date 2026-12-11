@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 建筑对开视窗开场",
-    "en-US": "10 · Dual-Aperture Architectural Opening"
+    "zh-TW": "10 · 建築對開視窗開場",
+    "en": "10 · Dual-Aperture Architectural Opening",
+    "en-US": "10 · Dual-Aperture Architectural Opening",
+    "ja": "10 · 両開き建築開口オープニング"
   },
   "description": {
     "zh-CN": "9:4 非对称建筑双视窗开场，左侧阔景与右侧立幅由中央标题桥接，保留原比例与 2px 暗缝。",
-    "en-US": "9:4 asymmetric dual-aperture opening bridging wide and vertical frames with an architectural center placard."
+    "zh-TW": "9:4 非對稱建築雙視窗開場，左側闊景與右側立幅由中央標題橋接，保留原比例與 2px 暗縫。",
+    "en": "9:4 asymmetric dual-aperture opening bridging wide and vertical frames with an architectural center placard.",
+    "en-US": "9:4 asymmetric dual-aperture opening bridging wide and vertical frames with an architectural center placard.",
+    "ja": "9:4 の非対称二窓開口で横長と縦長を 2px 目地で並べ、中央の建築的銘板でつなぐオープニングです。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2094ea3b67b35c2e640e009690bba5b3733dc2b482ffc5ace2d5cba4a684be7a",
       "style.css": "6a14f6366a89b4c5a40aa8404e57b98593f9f625add6a66d89c633fb67230270",
-      "script.mjs": "63770689e143b75f5593a1faaf11075e5ad58c32741012d0b696f159071996ca"
+      "script.mjs": "497d0175493df266359a0691d4b397a8bb9ea4167632531c09202cf7e2d68a3c"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "63770689e143b75f5593a1faaf11075e5ad58c32741012d0b696f159071996ca",
-          "bytes": 7510
+          "sha256": "497d0175493df266359a0691d4b397a8bb9ea4167632531c09202cf7e2d68a3c",
+          "bytes": 7846
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "9-4",
             "title": {
               "zh-CN": "左右窗比例",
-              "en-US": "Aperture Ratio"
+              "zh-TW": "左右窗比例",
+              "en": "Aperture Ratio",
+              "en-US": "Aperture Ratio",
+              "ja": "左右開口比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示窗内图注",
-              "en-US": "Show Pane Captions"
+              "zh-TW": "顯示窗內圖注",
+              "en": "Show Pane Captions",
+              "en-US": "Show Pane Captions",
+              "ja": "枠内キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -131,7 +146,10 @@
             "default": "inset",
             "title": {
               "zh-CN": "标题桥位",
-              "en-US": "Placard Placement"
+              "zh-TW": "標題橋位",
+              "en": "Placard Placement",
+              "en-US": "Placard Placement",
+              "ja": "銘板の配置"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -162,5 +180,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "de59ceb5fe955a09292d456919b527710d79d7de3eec11f792791f2211df83db"
+  "digest": "7a77863d958ffaf88498522e538ca4c796914fffcbf6c674181df3bb02e6f857"
 }

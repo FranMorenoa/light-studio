@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal, reducedMotion }) {
   const host = root.querySelector('.sm-scr-w4-05') || root;
   const doc = root.ownerDocument;
@@ -40,19 +59,22 @@ export function init({ root, signal, reducedMotion }) {
   const controls = tagInst(doc.createElement('div'));
   controls.className = 'sm-ssw45-hud-controls';
   controls.setAttribute('role', 'navigation');
-  controls.setAttribute('aria-label', 'Unveil sequence');
+  controls.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '揭幕序列', '揭幕序列', 'Unveil sequence', '展開シークエンス'),
+  );
 
   const prevBtn = tagInst(doc.createElement('button'));
   prevBtn.type = 'button';
   prevBtn.className = 'sm-ssw45-btn';
-  prevBtn.setAttribute('aria-label', 'Previous act');
-  prevBtn.textContent = 'Prev';
+  prevBtn.setAttribute('aria-label', pickLoc4(doc, '上一幕', '上一幕', 'Previous act', '前の幕'));
+  prevBtn.textContent = pickLoc4(doc, '上一张', '上一張', 'Prev', '前へ');
 
   const nextBtn = tagInst(doc.createElement('button'));
   nextBtn.type = 'button';
   nextBtn.className = 'sm-ssw45-btn';
-  nextBtn.setAttribute('aria-label', 'Next act');
-  nextBtn.textContent = 'Next';
+  nextBtn.setAttribute('aria-label', pickLoc4(doc, '下一幕', '下一幕', 'Next act', '次の幕'));
+  nextBtn.textContent = pickLoc4(doc, '下一张', '下一張', 'Next', '次へ');
 
   const stepBtns = acts.map((act, idx) => {
     const btn = tagInst(doc.createElement('button'));
@@ -60,7 +82,24 @@ export function init({ root, signal, reducedMotion }) {
     btn.className = 'sm-ssw45-btn';
     btn.textContent = pad2(idx);
     const label = act.querySelector('.sm-ssw45-title')?.textContent?.trim();
-    btn.setAttribute('aria-label', label ? `Act ${idx + 1}: ${label}` : `Act ${idx + 1}`);
+    btn.setAttribute(
+      'aria-label',
+      label
+        ? pickLoc4(
+            doc,
+            `第 ${idx + 1} 幕: ${label}`,
+            `第 ${idx + 1} 幕: ${label}`,
+            `Act ${idx + 1}: ${label}`,
+            `第 ${idx + 1} 幕: ${label}`,
+          )
+        : pickLoc4(
+            doc,
+            `第 ${idx + 1} 幕`,
+            `第 ${idx + 1} 幕`,
+            `Act ${idx + 1}`,
+            `第 ${idx + 1} 幕`,
+          ),
+    );
     return btn;
   });
 
@@ -78,7 +117,10 @@ export function init({ root, signal, reducedMotion }) {
   // Lightbox dialog
   const dialog = tagInst(doc.createElement('dialog'));
   dialog.className = 'sm-ssw45-lightbox';
-  dialog.setAttribute('aria-label', 'Enlarged frame view');
+  dialog.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '大图检视', '大圖檢視', 'Enlarged frame view', '拡大プレビュー'),
+  );
 
   const lbShell = tagInst(doc.createElement('div'));
   lbShell.className = 'sm-ssw45-lb-shell';
@@ -91,18 +133,24 @@ export function init({ root, signal, reducedMotion }) {
   const lbPrev = tagInst(doc.createElement('button'));
   lbPrev.type = 'button';
   lbPrev.className = 'sm-ssw45-btn';
-  lbPrev.setAttribute('aria-label', 'Previous image');
-  lbPrev.textContent = 'Prev';
+  lbPrev.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+  );
+  lbPrev.textContent = pickLoc4(doc, '上一张', '上一張', 'Prev', '前へ');
   const lbNext = tagInst(doc.createElement('button'));
   lbNext.type = 'button';
   lbNext.className = 'sm-ssw45-btn';
-  lbNext.setAttribute('aria-label', 'Next image');
-  lbNext.textContent = 'Next';
+  lbNext.setAttribute('aria-label', pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'));
+  lbNext.textContent = pickLoc4(doc, '下一张', '下一張', 'Next', '次へ');
   const lbClose = tagInst(doc.createElement('button'));
   lbClose.type = 'button';
   lbClose.className = 'sm-ssw45-btn';
-  lbClose.setAttribute('aria-label', 'Close lightbox');
-  lbClose.textContent = 'Close';
+  lbClose.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+  );
+  lbClose.textContent = pickLoc4(doc, '关闭', '關閉', 'Close', '閉じる');
   lbNav.append(lbPrev, lbNext, lbClose);
   lbBar.append(lbCount, lbNav);
 
@@ -153,7 +201,15 @@ export function init({ root, signal, reducedMotion }) {
     nextBtn.disabled = next === acts.length - 1;
     const { title } = getActData(next);
     countEl.textContent = `${pad2(next)} / ${totalStr}`;
-    titleEl.textContent = title || `Act ${next + 1}`;
+    titleEl.textContent =
+      title ||
+      pickLoc4(
+        doc,
+        `第 ${next + 1} 幕`,
+        `第 ${next + 1} 幕`,
+        `Act ${next + 1}`,
+        `第 ${next + 1} 幕`,
+      );
     if (syncProg) {
       const ratio = acts.length > 1 ? (next + 1) / acts.length : 1;
       setVar(host, 'prog', ratio.toFixed(4));

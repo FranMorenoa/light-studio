@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 经折装风琴连续展开长卷",
-    "en-US": "13 · Concertina Accordion-Fold Book"
+    "zh-TW": "13 · 經折裝風琴連續展開長卷",
+    "en": "13 · Concertina Accordion-Fold Book",
+    "en-US": "13 · Concertina Accordion-Fold Book",
+    "ja": "13 · 蛇腹アコーディオン折り長巻画集"
   },
   "description": {
     "zh-CN": "六幅竖图沿山谷折痕立体连缀，悬停长卷即从褶皱风琴态平滑展平为连贯长卷。",
-    "en-US": "Concertina Z-fold accordion strip alternating mountain and valley angles before unfolding completely flat on hover."
+    "zh-TW": "六幅直圖沿山谷折痕立體連綴，懸停長卷即從褶皺風琴態平滑展平為連貫長卷。",
+    "en": "Concertina Z-fold accordion strip alternating mountain and valley angles before unfolding completely flat on hover.",
+    "en-US": "Concertina Z-fold accordion strip alternating mountain and valley angles before unfolding completely flat on hover.",
+    "ja": "山折り・谷折りを交互に立体配置した 6 面パネルが、ホバーで平らな一枚の連続長巻へと伸びます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a451d4e7afd5e0d14a5730ce9cf7872c566421cfdd46db2c5aee4207bbace01d",
       "style.css": "a273a47219a3ee26e4c6ebab3b9cbdb5129817052efb4471f82c02b0cec002f1",
-      "script.mjs": "81c653cc5a3420136d483415d87a76b14a3b12aa0a746aaa43c155ba1b8b6720"
+      "script.mjs": "edb765a8e42d07def3306a80bc349c2135f59f7b45bba17671d8413e9b31eac9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "81c653cc5a3420136d483415d87a76b14a3b12aa0a746aaa43c155ba1b8b6720",
-          "bytes": 14698
+          "sha256": "edb765a8e42d07def3306a80bc349c2135f59f7b45bba17671d8413e9b31eac9",
+          "bytes": 15898
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "pleated",
             "title": {
               "zh-CN": "风琴褶皱度",
-              "en-US": "Concertina pleat"
+              "zh-TW": "風琴褶皺度",
+              "en": "Concertina pleat",
+              "en-US": "Concertina pleat",
+              "ja": "蛇腹折り深さ"
             },
             "description": {
               "zh-CN": "设置静息风琴折角的折叠深度",
-              "en-US": "Adjust resting Z-fold angle tightness"
+              "zh-TW": "設定靜息風琴折角的摺疊深度",
+              "en": "Adjust resting Z-fold angle tightness",
+              "en-US": "Adjust resting Z-fold angle tightness",
+              "ja": "静止時の蛇腹 Z 折り角度の深さを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示经折页签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示經折頁籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示页脚编号与题签",
-              "en-US": "Show title and counter per accordion leaf"
+              "zh-TW": "展示頁腳編號與題籤",
+              "en": "Show title and counter per accordion leaf",
+              "en-US": "Show title and counter per accordion leaf",
+              "ja": "蛇腹の各葉ごとにタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ee37fcc3c86912cd6d4176e9aa9c4bea3719b3f74f798f33bac1a1eaaebeaef3"
+  "digest": "217bebf16d30208c011d73b91dbfca6667880e6222a4c2c4fa2ef1b1705aa12d"
 }

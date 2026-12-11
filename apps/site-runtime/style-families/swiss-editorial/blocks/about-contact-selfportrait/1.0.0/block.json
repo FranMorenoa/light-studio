@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "视觉接触印样自画像",
-    "en-US": "Contact Self-Portrait"
+    "zh-TW": "視覺接觸印樣自畫像",
+    "en": "Contact Self-Portrait",
+    "en-US": "Contact Self-Portrait",
+    "ja": "コンタクトシート自画像"
   },
   "description": {
     "zh-CN": "少字多图，以多种横竖画幅原比例接触印样拼出摄影师的个人观看气质",
-    "en-US": "Image-led contact sheet self-portrait with concise bio and action links"
+    "zh-TW": "少字多圖，以多種橫豎畫幅原比例接觸印樣拼出攝影師的個人觀看氣質",
+    "en": "Image-led contact sheet self-portrait with concise bio and action links",
+    "en-US": "Image-led contact sheet self-portrait with concise bio and action links",
+    "ja": "文字を最小限に抑え、縦横多彩な元比率コンタクトシートで写真家自身の眼差しを語る自画像プロフィール"
   },
   "category": "about",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -103,10 +112,17 @@
             "default": "relaxed",
             "title": {
               "zh-CN": "印样错落留白",
-              "en-US": "Sheet spacing"
+              "zh-TW": "印樣錯落留白",
+              "en": "Sheet spacing",
+              "en-US": "Sheet spacing",
+              "ja": "印画紙間の余白"
             },
             "description": {
-              "zh-CN": "控制多幅原比例印样之间的负空间松紧"
+              "zh-CN": "控制多幅原比例印样之间的负空间松紧",
+              "zh-TW": "控制多幅原比例印樣之間的負空間鬆緊",
+              "en": "Control negative-space density across uncropped proof frames",
+              "en-US": "Control negative-space density across uncropped proof frames",
+              "ja": "無トリミング印画コマ同士の余白のゆとりを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +132,17 @@
             "default": true,
             "title": {
               "zh-CN": "简介置于顶部",
-              "en-US": "Bio above plates"
+              "zh-TW": "簡介置於頂部",
+              "en": "Bio above plates",
+              "en-US": "Bio above plates",
+              "ja": "略歴を画像の上に配置"
             },
             "description": {
-              "zh-CN": "开启时简短自述置于印样上方，关闭则收于下方"
+              "zh-CN": "开启时简短自述置于印样上方，关闭则收于下方",
+              "zh-TW": "開啟時簡短自述置於印樣上方，關閉則收於下方",
+              "en": "Place brief bio above the contact sheet when on, or below when off",
+              "en-US": "Place brief bio above the contact sheet when on, or below when off",
+              "ja": "オンにすると略歴をコンタクトシートの上に、オフでは下に配置します"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -149,5 +172,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "337f0af19114088833dd479cc2191807846165d592e0a8af6308a871d6381f60"
+  "digest": "d95531951e61b170bd6215198de94a5113ae0489e168f60036c64e49da62ff60"
 }

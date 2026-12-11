@@ -24,6 +24,23 @@ export function init({ root, signal, reducedMotion }) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const isCoarse = window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-ssa-hud');
@@ -42,7 +59,7 @@ export function init({ root, signal, reducedMotion }) {
   const readout = make('span', 'se-counter', `ACT 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-ssa-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Aperture acts');
+  nav.setAttribute('aria-label', tr('光圈幕次', '光圈幕次', 'Aperture acts', 'アパーチャー場面'));
   nav.style.display = 'flex';
   nav.style.flexWrap = 'wrap';
   nav.style.gap = '0.35rem';

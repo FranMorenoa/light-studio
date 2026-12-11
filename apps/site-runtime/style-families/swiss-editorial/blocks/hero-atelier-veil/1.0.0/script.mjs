@@ -14,6 +14,22 @@ export function init({ root, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
@@ -21,12 +37,14 @@ export function init({ root, signal, reducedMotion }) {
   const nav = document.createElement('div');
   nav.className = 'se-av-chapters';
   nav.setAttribute('role', 'tablist');
-  nav.setAttribute('aria-label', '切换画幅');
+  nav.setAttribute('aria-label', tr('切换画幅', '切換畫幅', 'Switch plate', '作品を切り替え'));
 
   const buttons = plates.map((plate, idx) => {
     const counter =
       plate.querySelector('.se-counter')?.textContent?.trim() || String(idx + 1).padStart(2, '0');
-    const caption = plate.querySelector('.se-caption')?.textContent?.trim() || `作品 ${idx + 1}`;
+    const caption =
+      plate.querySelector('.se-caption')?.textContent?.trim() ||
+      tr(`作品 ${idx + 1}`, `作品 ${idx + 1}`, `Plate ${idx + 1}`, `作品 ${idx + 1}`);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'se-av-ch';

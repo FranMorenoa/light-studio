@@ -18,7 +18,7 @@ import type { PageSummaryView, WorkSummaryView } from '../../data/types.js';
 import type { BindingOptions } from './BlockInspector.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText } from './block-editor-messages.js';
-import { mountPreviewTextBridge } from './preview-edit-bridge.js';
+import { InlineStyleSession, mountPreviewTextBridge } from './preview-edit-bridge.js';
 import type { PreviewEditTarget } from './preview-edit-bridge.js';
 import type { PagePreviewState } from './PageEditorView.js';
 
@@ -253,6 +253,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
 
     let bodyObserver: ResizeObserver | null = null;
     let bodyRafId = 0;
+    let stageStyleCleanup: () => void = () => undefined;
     let bridgeCleanup: () => void = () => undefined;
     let blockClickCleanup: () => void = () => undefined;
 
@@ -266,6 +267,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
     const syncFrame = (): void => {
       bridgeCleanup();
       blockClickCleanup();
+      stageStyleCleanup();
       clearBodyRaf();
       bodyObserver?.disconnect();
       bodyObserver = null;
@@ -278,107 +280,135 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
       }
       if (doc === null || doc.documentElement === null) return;
 
+      if (previewMode) {
+        for (const section of doc.querySelectorAll('[data-block-instance]')) {
+          section.removeAttribute('data-psb-stage-selected');
+          section.removeAttribute('data-psb-stage-hidden');
+        }
+        return;
+      }
+
       // 1) 编辑态同步高度 + 转场 + 选中态 + 临时显隐
-      if (!previewMode) {
-        const measureDocHeight = (): void => {
-          if (doc === null) return;
-          const h = Math.max(
-            680,
-            doc.body ? doc.body.scrollHeight : 720,
-            doc.documentElement ? doc.documentElement.scrollHeight : 720,
-          );
-          setContentHeightPx((prev) => (Math.abs(prev - h) < 2 ? prev : h));
-        };
-        const scheduleDocHeight = (): void => {
-          if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
-            measureDocHeight();
-            return;
-          }
-          if (bodyRafId !== 0) {
-            window.cancelAnimationFrame(bodyRafId);
-          }
-          bodyRafId = window.requestAnimationFrame(() => {
-            bodyRafId = 0;
-            measureDocHeight();
+      const measureDocHeight = (): void => {
+        if (doc === null) return;
+        const h = Math.max(
+          680,
+          doc.body ? doc.body.scrollHeight : 720,
+          doc.documentElement ? doc.documentElement.scrollHeight : 720,
+        );
+        setContentHeightPx((prev) => (Math.abs(prev - h) < 2 ? prev : h));
+      };
+      const scheduleDocHeight = (): void => {
+        if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+          measureDocHeight();
+          return;
+        }
+        if (bodyRafId !== 0) {
+          window.cancelAnimationFrame(bodyRafId);
+        }
+        bodyRafId = window.requestAnimationFrame(() => {
+          bodyRafId = 0;
+          measureDocHeight();
+        });
+      };
+      measureDocHeight();
+      if (typeof ResizeObserver !== 'undefined' && doc.body !== null) {
+        bodyObserver = new ResizeObserver(scheduleDocHeight);
+        bodyObserver.observe(doc.body);
+      }
+
+      const blocks = pageBlocks ?? [];
+      for (const block of blocks) {
+        const section = doc.querySelector<HTMLElement>(
+          `section[data-block-instance="${block.instanceId}"]`,
+        );
+        if (section === null) continue;
+        const trans = block.source !== 'system' ? block.surface?.scrollTransition : undefined;
+        if (trans && trans !== 'none') {
+          section.setAttribute('data-scroll-transition', trans);
+        } else {
+          section.removeAttribute('data-scroll-transition');
+        }
+        if (selectedInstanceId === block.instanceId) {
+          section.setAttribute('data-psb-stage-selected', 'true');
+        } else {
+          section.removeAttribute('data-psb-stage-selected');
+        }
+        if (hiddenInstanceIds?.has(block.instanceId)) {
+          section.setAttribute('data-psb-stage-hidden', 'true');
+        } else {
+          section.removeAttribute('data-psb-stage-hidden');
+        }
+      }
+
+      // 编辑态选中/悬停/隐藏高亮改用 CSSOM 属性与事件，不注入 `<style>` 触发预览文档 CSP
+      const stageStyleSession = new InlineStyleSession();
+      for (const section of doc.querySelectorAll('[data-block-instance]')) {
+        const computedPos = doc.defaultView?.getComputedStyle(section).position;
+        stageStyleSession.set(section, {
+          ...(computedPos === 'static' ? { position: 'relative' } : {}),
+          transition: 'outline-color 120ms ease, opacity 140ms ease',
+        });
+        let hovered = false;
+        const syncSectionStyle = (): void => {
+          const selected = section.getAttribute('data-psb-stage-selected') === 'true';
+          const hidden = section.getAttribute('data-psb-stage-hidden') === 'true';
+          stageStyleSession.set(section, {
+            opacity: hidden ? '0.22' : null,
+            filter: hidden ? 'grayscale(0.75)' : null,
+            outline: selected
+              ? '2px solid #5c9cff'
+              : hidden
+                ? '1px dashed rgba(148,163,184,0.45)'
+                : hovered
+                  ? '1px dashed rgba(92,156,255,0.55)'
+                  : null,
+            'outline-offset': selected || hidden || hovered ? '-2px' : null,
           });
         };
-        measureDocHeight();
-        if (typeof ResizeObserver !== 'undefined' && doc.body !== null) {
-          bodyObserver = new ResizeObserver(scheduleDocHeight);
-          bodyObserver.observe(doc.body);
-        }
+        syncSectionStyle();
+        stageStyleSession.on(section, 'mouseenter', () => {
+          hovered = true;
+          syncSectionStyle();
+        });
+        stageStyleSession.on(section, 'mouseleave', () => {
+          hovered = false;
+          syncSectionStyle();
+        });
+      }
+      stageStyleCleanup = () => stageStyleSession.restore();
 
-        // 注入编辑态选中板块高亮样式（现代工具蓝）
-        if (doc.head !== null) {
-          let selStyle = doc.getElementById('psb-studio-stage-highlight');
-          if (selStyle === null) {
-            selStyle = doc.createElement('style');
-            selStyle.id = 'psb-studio-stage-highlight';
-            doc.head.appendChild(selStyle);
-          }
-          selStyle.textContent =
-            '[data-block-instance]{position:relative;transition:outline-color 120ms ease,opacity 140ms ease}' +
-            '[data-block-instance]:hover{outline:1px dashed rgba(92,156,255,0.55);outline-offset:-2px}' +
-            '[data-block-instance][data-psb-stage-selected="true"]{outline:2px solid #5c9cff;outline-offset:-2px}' +
-            '[data-block-instance][data-psb-stage-hidden="true"]{opacity:0.22;filter:grayscale(0.75);outline:1px dashed rgba(148,163,184,0.45)}';
+      // 选中板块点击定位（不拦截链接或已被 bridge 接管的文字）
+      const onDocClick = (event: MouseEvent): void => {
+        const target = event.target as Element | null;
+        if (target === null || typeof target.closest !== 'function') return;
+        if (target.closest('[data-psb-edit-input]') !== null) return;
+        const section = target.closest('[data-block-instance]');
+        const instanceId = section?.getAttribute('data-block-instance');
+        if (instanceId) {
+          event.preventDefault();
+          onSelectBlock?.(instanceId);
         }
+      };
+      doc.addEventListener('click', onDocClick);
+      blockClickCleanup = () => doc?.removeEventListener('click', onDocClick);
 
-        const blocks = pageBlocks ?? [];
-        for (const block of blocks) {
-          const section = doc.querySelector<HTMLElement>(
-            `section[data-block-instance="${block.instanceId}"]`,
-          );
-          if (section === null) continue;
-          const trans = block.source !== 'system' ? block.surface?.scrollTransition : undefined;
-          if (trans && trans !== 'none') {
-            section.setAttribute('data-scroll-transition', trans);
-          } else {
-            section.removeAttribute('data-scroll-transition');
-          }
-          if (selectedInstanceId === block.instanceId) {
-            section.setAttribute('data-psb-stage-selected', 'true');
-          } else {
-            section.removeAttribute('data-psb-stage-selected');
-          }
-          if (hiddenInstanceIds?.has(block.instanceId)) {
-            section.setAttribute('data-psb-stage-hidden', 'true');
-          } else {
-            section.removeAttribute('data-psb-stage-hidden');
-          }
-        }
-
-        // 选中板块点击定位（不拦截链接或已被 bridge 接管的文字）
-        const onDocClick = (event: MouseEvent): void => {
-          const target = event.target as Element | null;
-          if (target === null || typeof target.closest !== 'function') return;
-          if (target.closest('[data-psb-edit-input]') !== null) return;
-          const section = target.closest('[data-block-instance]');
-          const instanceId = section?.getAttribute('data-block-instance');
-          if (instanceId) {
-            event.preventDefault();
-            onSelectBlock?.(instanceId);
-          }
-        };
-        doc.addEventListener('click', onDocClick);
-        blockClickCleanup = () => doc?.removeEventListener('click', onDocClick);
-
-        if (
-          readOnly !== true &&
-          pageBlocks !== undefined &&
-          manifests !== undefined &&
-          previewOptions !== undefined &&
-          onPickText !== undefined
-        ) {
-          bridgeCleanup = mountPreviewTextBridge(frame, {
-            blocks: pageBlocks,
-            manifests,
-            locale: previewLocale,
-            sourceLocale,
-            options: previewOptions,
-            labels,
-            onPick: onPickText,
-          });
-        }
+      if (
+        readOnly !== true &&
+        pageBlocks !== undefined &&
+        manifests !== undefined &&
+        previewOptions !== undefined &&
+        onPickText !== undefined
+      ) {
+        bridgeCleanup = mountPreviewTextBridge(frame, {
+          blocks: pageBlocks,
+          manifests,
+          locale: previewLocale,
+          sourceLocale,
+          options: previewOptions,
+          labels,
+          onPick: onPickText,
+        });
       }
     };
 
@@ -389,6 +419,7 @@ export function DevicePreviewCanvas(props: DevicePreviewCanvasProps): ReactEleme
       clearBodyRaf();
       bridgeCleanup();
       blockClickCleanup();
+      stageStyleCleanup();
       bodyObserver?.disconnect();
     };
   }, [

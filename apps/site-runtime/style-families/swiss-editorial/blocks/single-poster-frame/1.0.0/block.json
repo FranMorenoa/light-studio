@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨字背景叠印画幅",
-    "en-US": "Oversized Type Backdrop & Plate"
+    "zh-TW": "巨字背景疊印畫幅",
+    "en": "Oversized Type Backdrop & Plate",
+    "en-US": "Oversized Type Backdrop & Plate",
+    "ja": "特大タイポ背景オーバーレイ"
   },
   "description": {
     "zh-CN": "通栏巨型低对比背景字压于底面，前景局部或完整画幅底缘羽化悬置其上",
-    "en-US": "Monumental muted display typography occluded behind a foreground feathered plate"
+    "zh-TW": "通欄巨型低對比背景字壓於底面，前景局部或完整畫幅底緣羽化懸置其上",
+    "en": "Monumental muted display typography occluded behind a foreground feathered plate",
+    "en-US": "Monumental muted display typography occluded behind a foreground feathered plate",
+    "ja": "低コントラストの特大背景タイポを背後に敷き、下縁がフェザーで溶ける前景写真をその上に重ねます"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "solid",
             "title": {
               "zh-CN": "背景巨字样式",
-              "en-US": "Backdrop type"
+              "zh-TW": "背景巨字樣式",
+              "en": "Backdrop type",
+              "en-US": "Backdrop type",
+              "ja": "背景大文字スタイル"
             },
             "description": {
-              "zh-CN": "切换低饱和实心巨字或线框描边字"
+              "zh-CN": "切换低饱和实心巨字或线框描边字",
+              "zh-TW": "切換低飽和實心巨字或線框描邊字",
+              "en": "Switch between muted solid display type and hairline outline text",
+              "en-US": "Switch between muted solid display type and hairline outline text",
+              "ja": "控えめな塗りの大文字背景または極細線アウトライン文字を切り替えます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "center",
             "title": {
               "zh-CN": "前景画幅对齐",
-              "en-US": "Plate alignment"
+              "zh-TW": "前景畫幅對齊",
+              "en": "Plate alignment",
+              "en-US": "Plate alignment",
+              "ja": "前景写真の揃え"
             },
             "description": {
-              "zh-CN": "将前景大作居中悬置或向右偏置叠印"
+              "zh-CN": "将前景大作居中悬置或向右偏置叠印",
+              "zh-TW": "將前景大作置中懸置或向右偏置疊印",
+              "en": "Center the foreground plate or offset it rightward over backdrop type",
+              "en-US": "Center the foreground plate or offset it rightward over backdrop type",
+              "ja": "前景写真を中央配置するか、右へずらして背景文字と重ねます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示底欄參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "下部欄の撮影詳細を表示"
             },
             "description": {
-              "zh-CN": "在前景画幅下方显示图注与相机信息"
+              "zh-CN": "在前景画幅下方显示图注与相机信息",
+              "zh-TW": "在前景畫幅下方顯示圖註與相機資訊",
+              "en": "Show caption and camera metadata beneath foreground plate",
+              "en-US": "Show caption and camera metadata beneath foreground plate",
+              "ja": "前景写真の下にキャプションとカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "048b918b8d1993c901d5a8f8d8cc50adcb10a1bc6f9bec75177bafcbb36bbd5f"
+  "digest": "6a7479584a978c0e192ff90b3c768345078cb3b87b0f3c60ab3240821da59ba2"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 骑马钉折痕素面手翻册",
-    "en-US": "12 · Saddle-Stitched Folio"
+    "zh-TW": "12 · 騎馬釘折痕素面手翻冊",
+    "en": "12 · Saddle-Stitched Folio",
+    "en-US": "12 · Saddle-Stitched Folio",
+    "ja": "12 · 中綴じ折り目ジンフォリオ"
   },
   "description": {
     "zh-CN": "中央骑马钉双枚金属书钉装订折痕贯穿素面双页，还原轻量摄影独立画册手感。",
-    "en-US": "Minimalist saddle-stitched zine spread displaying twin wire staples along its crisp center fold."
+    "zh-TW": "中央騎馬釘雙枚金屬書釘裝訂折痕貫穿素面雙頁，還原輕量攝影獨立畫冊手感。",
+    "en": "Minimalist saddle-stitched zine spread displaying twin wire staples along its crisp center fold.",
+    "en-US": "Minimalist saddle-stitched zine spread displaying twin wire staples along its crisp center fold.",
+    "ja": "中央折り目に 2 本の針金ステープルを備えたミニマルな中綴じジン見開きを再現します。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "454add40b076c4ce74dba661046bbf9a864e4697856e399f76cb416f6853038c",
       "style.css": "1034ad7676dfccb192273e241652070a92168de1e71d91df4df54c8bebdfeaa7",
-      "script.mjs": "73f4887e69f98f5a8a8590e3addeb875a2d122e18a3b66d1d0c56f8c4078cc6e"
+      "script.mjs": "fd797e3063f01be40717b5117ed8c98d53b9b447a5b21f6f6ed4dd401741f76a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "73f4887e69f98f5a8a8590e3addeb875a2d122e18a3b66d1d0c56f8c4078cc6e",
-          "bytes": 14695
+          "sha256": "fd797e3063f01be40717b5117ed8c98d53b9b447a5b21f6f6ed4dd401741f76a",
+          "bytes": 15895
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "shown",
             "title": {
               "zh-CN": "骑马钉标示",
-              "en-US": "Wire staples"
+              "zh-TW": "騎馬釘標示",
+              "en": "Wire staples",
+              "en-US": "Wire staples",
+              "ja": "中綴じステープル"
             },
             "description": {
               "zh-CN": "在中央中缝显示或隐藏两枚金属骑马钉线迹",
-              "en-US": "Show or hide twin wire staples along spine fold"
+              "zh-TW": "在中央中縫顯示或隱藏兩枚金屬騎馬釘線跡",
+              "en": "Show or hide twin wire staples along spine fold",
+              "en-US": "Show or hide twin wire staples along spine fold",
+              "ja": "背折り目の中央に 2 本の針金ステープルを表示・非表示"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示素面注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示素面註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示页脚编号与图注",
-              "en-US": "Display folio counter and caption"
+              "zh-TW": "展示頁腳編號與圖注",
+              "en": "Display folio counter and caption",
+              "en-US": "Display folio counter and caption",
+              "ja": "ノンブル番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8b0f3a9276521ad1ce571763dc244615e16135bda027b54d45d1c69116884689"
+  "digest": "8d0b51c91237d3c537d98db2af20b5c66d01ab4c3fb8b8c962146d44b4439945"
 }

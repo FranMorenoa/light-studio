@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极纯看图与按需悬浮展签",
-    "en-US": "Pure Canvas + On-Demand Card"
+    "zh-TW": "極純看圖與視需要展開的懸浮展籤",
+    "en": "Pure Canvas + On-Demand Card",
+    "en-US": "Pure Canvas + On-Demand Card",
+    "ja": "純粋キャンバス＋必要時表示ラベル"
   },
   "description": {
     "zh-CN": "95% 视口留给纯粹原图展示，仅底部悬浮可折叠展签卡按需展开阅读",
-    "en-US": "Minimal unencumbered image canvas anchored by a collapsible floating wall card"
+    "zh-TW": "95% 視窗空間留給純粹原圖展示，僅底部懸浮可摺疊展籤卡視需要展開閱讀",
+    "en": "Minimal unencumbered image canvas anchored by a collapsible floating wall card",
+    "en-US": "Minimal unencumbered image canvas anchored by a collapsible floating wall card",
+    "ja": "画面の95%を純粋な写真鑑賞に委ね、下端の折りたたみ式浮遊ラベルで必要なときだけ解説を開けます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0e10ad31866b06cb20911af9665847ab730a8b281eff00fe034be22f856a87eb",
       "style.css": "2a5cc4bdba450194e649c1fab1d3edcf846fdfe5ffdad893e220d58d2c3fc1e1",
-      "script.mjs": "ba1a1c6d7821bcb58d4a82d53b80f3fd49f745649bdf436fd460f1e7e32554e5"
+      "script.mjs": "a0cb6ab8165cd5c8166fd29433ad918024e5949ca97eb7063a861824c3d52c23"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ba1a1c6d7821bcb58d4a82d53b80f3fd49f745649bdf436fd460f1e7e32554e5",
-          "bytes": 8074
+          "sha256": "a0cb6ab8165cd5c8166fd29433ad918024e5949ca97eb7063a861824c3d52c23",
+          "bytes": 8903
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "right-corner",
             "title": {
               "zh-CN": "悬浮展签停靠位",
-              "en-US": "Card dock corner"
+              "zh-TW": "懸浮展籤停靠位",
+              "en": "Card dock corner",
+              "en-US": "Card dock corner",
+              "ja": "浮遊カードの配置角"
             },
             "description": {
-              "zh-CN": "停靠在页面右下角或左下角视野余白处"
+              "zh-CN": "停靠在页面右下角或左下角视野余白处",
+              "zh-TW": "停靠在頁面右下角或左下角視野餘白處",
+              "en": "Dock the floating card in the bottom-right or bottom-left corner",
+              "en-US": "Dock the floating card in the bottom-right or bottom-left corner",
+              "ja": "ページ右下の余白または左下の余白位置に停泊させます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "paper",
             "title": {
               "zh-CN": "观片背景画布",
-              "en-US": "Canvas backdrop"
+              "zh-TW": "觀片背景畫布",
+              "en": "Canvas backdrop",
+              "en-US": "Canvas backdrop",
+              "ja": "鑑賞キャンバス背景"
             },
             "description": {
-              "zh-CN": "素白展纸背景或暗房黑曜石护眼底色"
+              "zh-CN": "素白展纸背景或暗房黑曜石护眼底色",
+              "zh-TW": "素白展紙背景或暗房黑曜石護眼底色",
+              "en": "Choose crisp gallery paper white or obsidian darkroom backdrop",
+              "en-US": "Choose crisp gallery paper white or obsidian darkroom backdrop",
+              "ja": "白地の展示紙背景または目に優しい暗室オブシディアン背景を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示角标编号",
-              "en-US": "Show counter badge"
+              "zh-TW": "顯示角標編號",
+              "en": "Show counter badge",
+              "en-US": "Show counter badge",
+              "ja": "コーナー番号を表示"
             },
             "description": {
-              "zh-CN": "在画面外角轻轻标记帧号"
+              "zh-CN": "在画面外角轻轻标记帧号",
+              "zh-TW": "在畫面外角輕輕標記幀號",
+              "en": "Show a quiet frame counter at the outer frame corner",
+              "en-US": "Show a quiet frame counter at the outer frame corner",
+              "ja": "フレーム外側の隅に控えめなコマ番号を添えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4d476590f4ff9f26141d6a460a8c8c4cc16cda3933731f3749caea796bcd351b"
+  "digest": "54331765fd9ad0add13ae6e13ae9e3c20774925cf29171509575064897cdee03"
 }

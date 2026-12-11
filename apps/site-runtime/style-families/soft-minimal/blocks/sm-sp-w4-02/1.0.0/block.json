@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 滚轮直推原寸精赏",
-    "en-US": "12 · Wheel-Zoom 2400px Plate"
+    "zh-TW": "12 · 滾輪直推原寸精賞",
+    "en": "12 · Wheel-Zoom 2400px Plate",
+    "en-US": "12 · Wheel-Zoom 2400px Plate",
+    "ja": "12 · ホイール拡大 2400px プレート"
   },
   "description": {
     "zh-CN": "宽阔高解析展台支持在舒适观赏与近全宽原幅尺度间切换，细致呈现胶片或高像素细节。",
-    "en-US": "High-resolution plate viewer scaling smoothly between comfort width and near-full archival inspection."
+    "zh-TW": "寬闊高解析展台支援在舒適觀賞與近全寬原幅尺度間切換，細緻呈現底片或高像素細節。",
+    "en": "High-resolution plate viewer scaling smoothly between comfort width and near-full archival inspection.",
+    "en-US": "High-resolution plate viewer scaling smoothly between comfort width and near-full archival inspection.",
+    "ja": "快適な鑑賞幅とほぼ全幅の原寸アーカイブ表示を切り替えられ、フィルム粒子や高画素の細部まで堪能できます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ecf7f900e673dfddf62d486749e4681465b65c7a84dcf7fb5934a4d54bcbc328",
       "style.css": "0ad3cf35f0545eb597d39c93e4e5fb8c9b77fd539a09b562aeb4c0940b9a8b15",
-      "script.mjs": "3582483a0ee168e32060951551a8a1453d20d45be45e26068fe5593928012095"
+      "script.mjs": "eb2eb969a307003ce0231622e5ad3b9dd6e42cc419de760dcc24d08e98925d6a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3582483a0ee168e32060951551a8a1453d20d45be45e26068fe5593928012095",
-          "bytes": 6894
+          "sha256": "eb2eb969a307003ce0231622e5ad3b9dd6e42cc419de760dcc24d08e98925d6a",
+          "bytes": 7753
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "comfort",
             "title": {
               "zh-CN": "画幅宽度",
-              "en-US": "Plate Width"
+              "zh-TW": "畫幅寬度",
+              "en": "Plate Width",
+              "en-US": "Plate Width",
+              "ja": "プレート幅"
             },
             "description": {
               "zh-CN": "画幅宽度",
-              "en-US": "Plate Width"
+              "zh-TW": "畫幅寬度",
+              "en": "Plate Width",
+              "en-US": "Plate Width",
+              "ja": "プレート幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示参数台账",
-              "en-US": "Show Inspection Footer"
+              "zh-TW": "顯示參數台帳",
+              "en": "Show Inspection Footer",
+              "en-US": "Show Inspection Footer",
+              "ja": "検査フッターを表示"
             },
             "description": {
               "zh-CN": "显示参数台账",
-              "en-US": "Show Inspection Footer"
+              "zh-TW": "顯示參數台帳",
+              "en": "Show Inspection Footer",
+              "en-US": "Show Inspection Footer",
+              "ja": "検査フッターを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5084f62a5152984a985da430d2f0679525ca8ed5abcad3f1c99f471f7d753be3"
+  "digest": "1bfa1ff833ffce45452c0ad70f42de04189613274f1cddc1e0b26a5b4f0eccb9"
 }

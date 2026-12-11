@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 杂志节拍大小错落瀑布",
-    "en-US": "07 · Editorial Cadence Waterfall"
+    "zh-TW": "07 · 雜誌節拍大小錯落瀑布",
+    "en": "07 · Editorial Cadence Waterfall",
+    "en-US": "07 · Editorial Cadence Waterfall",
+    "ja": "07 · エディトリアルリズム・滝配置"
   },
   "description": {
     "zh-CN": "以全跨独幅、7:3 非对称双联与错落组排五拍循环前行，构建杂志画册式的视觉停顿。",
-    "en-US": "Five-beat editorial magazine rhythm alternating full-span leads and asymmetric 7:3 / 3:7 spreads."
+    "zh-TW": "以全跨獨幅、7:3 非對稱雙聯與錯落組排五拍循環前行，構成雜誌畫冊式的視覺停頓。",
+    "en": "Five-beat editorial magazine rhythm alternating full-span leads and asymmetric 7:3 / 3:7 spreads.",
+    "en-US": "Five-beat editorial magazine rhythm alternating full-span leads and asymmetric 7:3 / 3:7 spreads.",
+    "ja": "全幅単作と 7:3 / 3:7 非対称見開きを 5 拍子で循環させ、雑誌写真集のような豊かな緩急を生みます。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f47a0febf9f7801b32309b78ae422d530d4ed2b26816bce262de465434f585b0",
       "style.css": "407d5bbb75eb2455da116f4978bd1f5442da3c9ccd3d154ff77006c23816af93",
-      "script.mjs": "11e58bd351d89868c5f82bf5fcf830ec5b0ec93911060006734951f8eac5bc77"
+      "script.mjs": "e4baf1aacc5cc8643446563307362a982ef3ebda0029349d14ced84376ec5788"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "11e58bd351d89868c5f82bf5fcf830ec5b0ec93911060006734951f8eac5bc77",
-          "bytes": 6700
+          "sha256": "e4baf1aacc5cc8643446563307362a982ef3ebda0029349d14ced84376ec5788",
+          "bytes": 7406
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "airy",
             "title": {
               "zh-CN": "节拍留白",
-              "en-US": "Beat Spacing"
+              "zh-TW": "節拍留白",
+              "en": "Beat Spacing",
+              "en-US": "Beat Spacing",
+              "ja": "リズム間隔"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注与序号",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注與序號",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "736dd2bc38d661a576241a4c1503a04e8c415fc1dbf232f8c82c1735f408ab91"
+  "digest": "a8e9dc079cb7869e6d7b37bb4e7efc4e1685af9bb8c9d8b93ecd78e79daaf70b"
 }

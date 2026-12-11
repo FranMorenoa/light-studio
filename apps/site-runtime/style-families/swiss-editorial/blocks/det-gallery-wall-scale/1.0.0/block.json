@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "画廊实体观距与明暗墙面切换",
-    "en-US": "Virtual Gallery Wall & Viewing Scale"
+    "zh-TW": "畫廊實體觀距與明暗牆面切換",
+    "en": "Virtual Gallery Wall & Viewing Scale",
+    "en-US": "Virtual Gallery Wall & Viewing Scale",
+    "ja": "展示壁実寸ビュー＆壁色切替"
   },
   "description": {
     "zh-CN": "模拟实体展厅墙面透视、挂画投射阴影与明暗墙面切换，预览装裱实景尺度",
-    "en-US": "Architectural gallery wall simulation with wall finish toggle and viewing scale"
+    "zh-TW": "模擬實體展廳牆面透視、掛畫投射陰影與明暗牆面切換，預覽裝裱實景尺度",
+    "en": "Architectural gallery wall simulation with wall finish toggle and viewing scale",
+    "en-US": "Architectural gallery wall simulation with wall finish toggle and viewing scale",
+    "ja": "実際の展示壁の質感・額縁の落ち影・壁面明暗の切り替えを通じて、設置時の実寸スケールをプレビューできます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d90f22f877bc46f10815b6fc7d33cf29e787321341a3ef0f28a156598f0bde8b",
       "style.css": "605f84684d51efd370c05ffb7add76ddf1d92c72b2e3ea4f3ebd53f0fc4415ba",
-      "script.mjs": "0041f47efd400f779669161dc0b6c52126b0001af70c26aedcc59a75596f67fb"
+      "script.mjs": "e25a7615a88131f1633875af2643ddbfedbc8bf372bcbb2273153ea9f5355893"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0041f47efd400f779669161dc0b6c52126b0001af70c26aedcc59a75596f67fb",
-          "bytes": 10854
+          "sha256": "e25a7615a88131f1633875af2643ddbfedbc8bf372bcbb2273153ea9f5355893",
+          "bytes": 12127
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "warm-plaster",
             "title": {
               "zh-CN": "实体展墙色调",
-              "en-US": "Wall finish"
+              "zh-TW": "實體展牆色調",
+              "en": "Wall finish",
+              "en-US": "Wall finish",
+              "ja": "展示壁面の仕上げ"
             },
             "description": {
-              "zh-CN": "美术馆暖灰泥、暗调展厅或纯净白墙"
+              "zh-CN": "美术馆暖灰泥、暗调展厅或纯净白墙",
+              "zh-TW": "美術館暖灰泥、暗調展廳或純淨白牆",
+              "en": "Choose warm museum plaster, darkroom gallery, or pure white wall",
+              "en-US": "Choose warm museum plaster, darkroom gallery, or pure white wall",
+              "ja": "美術館ウォーム漆喰・暗調ギャラリー・純白壁面から選べます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "gallery-step",
             "title": {
               "zh-CN": "模拟观画距离",
-              "en-US": "Viewing scale"
+              "zh-TW": "模擬觀畫距離",
+              "en": "Viewing scale",
+              "en-US": "Viewing scale",
+              "ja": "想定鑑賞距離"
             },
             "description": {
-              "zh-CN": "退后两步全墙视角或近距离凝视挂框"
+              "zh-CN": "退后两步全墙视角或近距离凝视挂框",
+              "zh-TW": "退後兩步全牆視角或近距離凝視掛框",
+              "en": "Step back for a full-wall view or move in for close-up inspection",
+              "en-US": "Step back for a full-wall view or move in for close-up inspection",
+              "ja": "壁全体を引いて見る視点と、額装近くで凝視する視点を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示右下展签牌",
-              "en-US": "Show wall placard"
+              "zh-TW": "顯示右下展籤牌",
+              "en": "Show wall placard",
+              "en-US": "Show wall placard",
+              "ja": "右下の展示ラベルを表示"
             },
             "description": {
-              "zh-CN": "在实体挂画旁侧放置博物馆说明签"
+              "zh-CN": "在实体挂画旁侧放置博物馆说明签",
+              "zh-TW": "在實體掛畫旁側放置博物館說明籤",
+              "en": "Place an exhibition didactic label beside the hung work",
+              "en-US": "Place an exhibition didactic label beside the hung work",
+              "ja": "掛けられた作品額の横に美術館解説ラベルを添えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fd1835774cfc1fd8eb7f0805519a9005f34a59b8a6e750f6a2071a80dd74ae6b"
+  "digest": "8222120552c550b3f4262f476a3ddcf95ce3295b7608eba5e2ad7054ec0de739"
 }

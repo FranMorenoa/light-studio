@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 非对称开场舞台",
-    "en-US": "01 · Cardless Opening Stage"
+    "zh-TW": "01 · 非對稱開場舞台",
+    "en": "01 · Cardless Opening Stage",
+    "en-US": "01 · Cardless Opening Stage",
+    "ja": "01 · 非対称オープニングステージ"
   },
   "description": {
     "zh-CN": "72/28 非对称无卡片开场舞台，原比例大图搭配右侧留白导语与克制入口。",
-    "en-US": "72/28 cardless opening stage pairing uncropped lead frames with quiet editorial notes."
+    "zh-TW": "72/28 非對稱無卡片開場舞台，原比例大圖搭配右側留白導語與克制入口。",
+    "en": "72/28 cardless opening stage pairing uncropped lead frames with quiet editorial notes.",
+    "en-US": "72/28 cardless opening stage pairing uncropped lead frames with quiet editorial notes.",
+    "ja": "72/28 の枠なし導入ステージ。元比率の大型作品に右側の落ち着いた解説と導線を添えます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "5b24ba182158ef7cc9359f1b818bf2a9b3d142e7dd46559e5f3e6305b25d94d5",
       "style.css": "9464a8319d74485797f0ed72cab3637827726eafce71a12aa842f4f20c8068d8",
-      "script.mjs": "1d823e74dca245270a8c7059c9746a793e377850e3b77a394cbf7178ba1267fb"
+      "script.mjs": "e5799afecb06134f9b65452657dc0b90ab236e75b16a1beabfd0a985512ad648",
+      "variants/centered-plinth/index.html": "2085f599965ecc045f461e104a155031ee956a089694f5d88e373dd8c37dc97b",
+      "variants/centered-plinth/style.css": "06188f9b164ba0ed37b23f79163fd2aea85bf05abb954629e7fd666d3553a2f3",
+      "variants/centered-plinth/script.mjs": "a8b6670ced5a90d979fc2d09485db4fc18e4b461b43872a2982813faaa77cb5f"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +90,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +108,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1d823e74dca245270a8c7059c9746a793e377850e3b77a394cbf7178ba1267fb",
-          "bytes": 7832
+          "sha256": "e5799afecb06134f9b65452657dc0b90ab236e75b16a1beabfd0a985512ad648",
+          "bytes": 8131
         }
       },
       "paramsSchema": {
@@ -110,7 +122,10 @@
             "default": "72-28",
             "title": {
               "zh-CN": "图文比例",
-              "en-US": "Split Ratio"
+              "zh-TW": "圖文比例",
+              "en": "Split Ratio",
+              "en-US": "Split Ratio",
+              "ja": "分割比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +135,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +148,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示相机参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -159,7 +180,122 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "work-detail"
+    },
+    {
+      "id": "centered-plinth",
+      "name": {
+        "zh-CN": "01B · 居中主幕与下方胶片选片栏",
+        "zh-TW": "01B · 置中主幕與下方膠片選片欄",
+        "en": "01B · Centered Stage & Lower Filmstrip",
+        "en-US": "01B · Centered Stage & Lower Filmstrip",
+        "ja": "01B · 中央ステージ＋下部フィルムストリップ"
+      },
+      "description": {
+        "zh-CN": "取消右侧边栏，将大画幅摄影居中呈献于开场核心，标题、动作按钮与作品选片钮沉底排成一行静谧横带。",
+        "zh-TW": "取消右側邊欄，將大畫幅攝影置中呈獻於開場核心，標題、動作按鈕與作品選片鈕沉底排成一行靜謐橫帶。",
+        "en": "Removes the side rail to center the hero frame above a quiet bottom ledger uniting heading, frame switcher pills, and CTA links.",
+        "en-US": "Removes the side rail to center the hero frame above a quiet bottom ledger uniting heading, frame switcher pills, and CTA links.",
+        "ja": "サイドバーを廃して代表作を中央に据え、タイトル・切替ボタン・CTAを下部の静かな横帯に集約した構成。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/centered-plinth/index.html",
+          "sha256": "2085f599965ecc045f461e104a155031ee956a089694f5d88e373dd8c37dc97b",
+          "bytes": 1382
+        },
+        "css": {
+          "path": "variants/centered-plinth/style.css",
+          "sha256": "06188f9b164ba0ed37b23f79163fd2aea85bf05abb954629e7fd666d3553a2f3",
+          "bytes": 6729
+        },
+        "script": {
+          "path": "variants/centered-plinth/script.mjs",
+          "sha256": "a8b6670ced5a90d979fc2d09485db4fc18e4b461b43872a2982813faaa77cb5f",
+          "bytes": 7637
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageOrder": {
+            "type": "enum",
+            "values": ["frame-first", "title-first"],
+            "default": "frame-first",
+            "title": {
+              "zh-CN": "舞台排布顺序",
+              "zh-TW": "舞台排布順序",
+              "en": "Stage Sequence",
+              "en-US": "Stage Sequence",
+              "ja": "ステージ順序"
+            },
+            "description": {
+              "zh-CN": "选择大图居上沉底题录，或刊头居上接大画幅",
+              "zh-TW": "選擇大圖居上沉底題錄，或刊頭居上接大畫幅",
+              "en": "Choose hero frame above footer or title banner first",
+              "en-US": "Choose hero frame above footer or title banner first",
+              "ja": "画像優先または見出し優先の順序を切替"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示相机参数",
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 4,
+          "maxItems": 4,
+          "recommendedRange": [1, 4],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail",
+      "preview": {
+        "thumbnail": "variants/centered-plinth/thumb-dark.webp",
+        "thumbnailDark": "variants/centered-plinth/thumb-dark.webp",
+        "thumbnailLight": "variants/centered-plinth/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "70e6706bb9685fa7c4bc7b3d747b24de2b2f9ccd445d5715ad1f59ea4989a87f"
+  "digest": "0da7d76d637f7d9a815677716ea3e9fb9bbcb37549f50692c56b30f4c4c2e7d3"
 }

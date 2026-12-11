@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 双幕羽化无缝过渡墙",
-    "en-US": "08 · Twin-Curtain Atmospheric Seam"
+    "zh-TW": "08 · 雙幕羽化無縫過渡牆",
+    "en": "08 · Twin-Curtain Atmospheric Seam",
+    "en-US": "08 · Twin-Curtain Atmospheric Seam",
+    "ja": "08 · ツインカーテン空気感シーム"
   },
   "description": {
     "zh-CN": "左右并列全宽展幕在中缝处以透明柔雾相互溶合，打造连绵不断的双景大气幕墙。",
-    "en-US": "Side-by-side full-bleed exhibition curtains linked across a feathered center atmospheric seam."
+    "zh-TW": "左右並列全寬展幕在中縫處以透明柔霧相互溶合，打造連綿不斷的雙景大氣幕牆。",
+    "en": "Side-by-side full-bleed exhibition curtains linked across a feathered center atmospheric seam.",
+    "en-US": "Side-by-side full-bleed exhibition curtains linked across a feathered center atmospheric seam.",
+    "ja": "左右に並ぶ全幅展示幕が中央のフェザー境界で空気のように溶け合い、途切れのない二景の壁を作ります。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b2a7cd850c88438ad969e843bfb749c35531235776be9806a80b4cd34822c4b4",
       "style.css": "8b98f1ad3bb5b1fd14c61c15a710953ba0853136b1bbb10e286d9f5a88c8b3a0",
-      "script.mjs": "0d6a3d293da08c671a129c0d161acc7994e464b6158c5b83675ad90457a34024"
+      "script.mjs": "0c9a3cfcf55495a8b62577c7be92164210d15589c063f12a3695d1d47de36815"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0d6a3d293da08c671a129c0d161acc7994e464b6158c5b83675ad90457a34024",
-          "bytes": 6554
+          "sha256": "0c9a3cfcf55495a8b62577c7be92164210d15589c063f12a3695d1d47de36815",
+          "bytes": 7509
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "mist",
             "title": {
               "zh-CN": "中缝过渡",
-              "en-US": "Center Seam"
+              "zh-TW": "中縫過渡",
+              "en": "Center Seam",
+              "en-US": "Center Seam",
+              "ja": "中央シームの柔らかさ"
             },
             "description": {
               "zh-CN": "中缝过渡",
-              "en-US": "Center Seam"
+              "zh-TW": "中縫過渡",
+              "en": "Center Seam",
+              "en-US": "Center Seam",
+              "ja": "中央シームの柔らかさ"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示双幕题注",
-              "en-US": "Show Curtain Captions"
+              "zh-TW": "顯示雙幕題注",
+              "en": "Show Curtain Captions",
+              "en-US": "Show Curtain Captions",
+              "ja": "幕キャプションを表示"
             },
             "description": {
               "zh-CN": "显示双幕题注",
-              "en-US": "Show Curtain Captions"
+              "zh-TW": "顯示雙幕題注",
+              "en": "Show Curtain Captions",
+              "en-US": "Show Curtain Captions",
+              "ja": "幕キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "357e31353f50ca3bc8986b0cf15afe8e1a952d199d1ca8aa0ccdfc626de6610d"
+  "digest": "a10b539c7ad8aefd5739b31b24312149259e331be4f483a3ad04167c220179dd"
 }

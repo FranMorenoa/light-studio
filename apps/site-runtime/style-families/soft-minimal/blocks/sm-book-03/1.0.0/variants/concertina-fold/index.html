@@ -1,0 +1,20 @@
+<section class="sm-blk sm-book-03 sm-book-concertina">
+  <div class="sm-bk03b-preface sm-prose" data-psb-omit-empty>{{richtext.preface}}</div>
+  <div class="sm-bk03b-scroll" data-psb-omit-empty>
+    <div class="sm-bk03b-concertina" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-bk03b-leaf" tabindex="0">
+        <div class="sm-bk03b-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-bk03b-cap" data-psb-omit-empty>
+          <span class="sm-bk03b-idx">{{item.counter}}</span>
+          <span class="sm-bk03b-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-bk03b-cap-text" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="sm-bk03b-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</section>

@@ -7,7 +7,22 @@ export function init({ root, signal }) {
   if (!host || !stage || !fig) return;
 
   const doc = root.ownerDocument;
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -43,11 +58,11 @@ export function init({ root, signal }) {
       .toUpperCase()}`;
 
   const FALLBACK_SWATCHES = [
-    { nameZh: '深影基底', nameEn: 'Deep Shadow', hex: '#26292E' },
-    { nameZh: '暗调过渡', nameEn: 'Low Midtone', hex: '#4B525C' },
-    { nameZh: '中性灰域', nameEn: 'Midtone Field', hex: '#7C7A72' },
-    { nameZh: '暖调亮部', nameEn: 'High Midtone', hex: '#B3A28B' },
-    { nameZh: '高光微芒', nameEn: 'Highlight', hex: '#DFD8CC' },
+    { label: tr('深影基底', '深影基底', 'Deep Shadow', '最暗部'), hex: '#26292E' },
+    { label: tr('暗调过渡', '暗調過渡', 'Low Midtone', '暗部階調'), hex: '#4B525C' },
+    { label: tr('中性灰域', '中性灰域', 'Midtone Field', '中間グレー'), hex: '#7C7A72' },
+    { label: tr('暖调亮部', '暖調亮部', 'High Midtone', '明部暖色調'), hex: '#B3A28B' },
+    { label: tr('高光微芒', '高光微芒', 'Highlight', 'ハイライト'), hex: '#DFD8CC' },
   ];
 
   const extractSwatches = () => {
@@ -76,11 +91,11 @@ export function init({ root, signal }) {
       if (pixels.length < 5) return null;
       pixels.sort((a, b) => a.lum - b.lum);
       const names = [
-        { nameZh: 'Zone I · 极暗', nameEn: 'Zone I · Deep' },
-        { nameZh: 'Zone II · 暗部', nameEn: 'Zone II · Shadow' },
-        { nameZh: 'Zone III · 中灰', nameEn: 'Zone III · Mid' },
-        { nameZh: 'Zone IV · 亮部', nameEn: 'Zone IV · Light' },
-        { nameZh: 'Zone V · 高光', nameEn: 'Zone V · Peak' },
+        { label: tr('Zone I · 极暗', 'Zone I · 極暗', 'Zone I · Deep', 'Zone I · 最暗部') },
+        { label: tr('Zone II · 暗部', 'Zone II · 暗部', 'Zone II · Shadow', 'Zone II · シャドウ') },
+        { label: tr('Zone III · 中灰', 'Zone III · 中灰', 'Zone III · Mid', 'Zone III · 中間調') },
+        { label: tr('Zone IV · 亮部', 'Zone IV · 亮部', 'Zone IV · Light', 'Zone IV · 明部') },
+        { label: tr('Zone V · 高光', 'Zone V · 高光', 'Zone V · Peak', 'Zone V · ハイライト') },
       ];
       const out = [];
       for (let k = 0; k < 5; k += 1) {
@@ -119,16 +134,28 @@ export function init({ root, signal }) {
   const deckKicker = mk(
     'span',
     'se-ssw-deck-kicker',
-    isZh ? '五阶影调色票（点选浸染舞台微光）' : '5 TONAL SWATCHES (CLICK TO TINT STAGE)',
+    tr(
+      '五阶影调色票（点选浸染舞台微光）',
+      '五階影調色票（點選浸染舞台微光）',
+      '5 TONAL SWATCHES (CLICK TO TINT STAGE)',
+      '5階調スウォッチ（クリックでステージ光調整）',
+    ),
   );
-  const resetBtn = mk('button', 'se-ssw-reset is-active', isZh ? '恢复中性' : 'Neutral');
+  const resetBtn = mk(
+    'button',
+    'se-ssw-reset is-active',
+    tr('恢复中性', '恢復中性', 'Neutral', 'ニュートラル'),
+  );
   resetBtn.type = 'button';
   resetBtn.setAttribute('aria-pressed', 'true');
   deckHead.append(deckKicker, resetBtn);
 
   const row = mk('div', 'se-ssw-row');
   row.setAttribute('role', 'group');
-  row.setAttribute('aria-label', isZh ? '影调色票选择器' : 'Tonal color swatches');
+  row.setAttribute(
+    'aria-label',
+    tr('影调色票选择器', '影調色票選擇器', 'Tonal color swatches', '階調スウォッチ選択'),
+  );
 
   const cardEls = swatches.map((sw, idx) => {
     const btn = mk('button', 'se-ssw-card');
@@ -141,7 +168,7 @@ export function init({ root, signal }) {
     chip.style.backgroundColor = sw.hex;
 
     const meta = mk('span', 'se-ssw-meta');
-    const title = mk('strong', 'se-ssw-name', isZh ? sw.nameZh : sw.nameEn);
+    const title = mk('strong', 'se-ssw-name', sw.label);
     const code = mk('code', 'se-ssw-hex', sw.hex);
     meta.append(title, code);
 
@@ -200,7 +227,7 @@ export function init({ root, signal }) {
       for (let i = 0; i < cardEls.length; i += 1) {
         const sw = swatches[i];
         cardEls[i].chip.style.backgroundColor = sw.hex;
-        cardEls[i].title.textContent = isZh ? sw.nameZh : sw.nameEn;
+        cardEls[i].title.textContent = sw.label;
         cardEls[i].code.textContent = sw.hex;
       }
       if (activeIdx >= 0) applyTint(activeIdx);

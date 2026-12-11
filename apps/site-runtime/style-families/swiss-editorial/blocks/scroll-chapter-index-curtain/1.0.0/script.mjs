@@ -24,6 +24,23 @@ export function init({ root, signal, reducedMotion }) {
   if (!bar || !rule || !vols.length) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const fill = make('span', 'se-sci-rule-fill');
@@ -32,7 +49,10 @@ export function init({ root, signal, reducedMotion }) {
   const countEl = make('span', 'se-counter', `VOL 01 / ${pad2(vols.length)}`);
   const nav = make('div', 'se-sci-vols-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Retrospective volumes');
+  nav.setAttribute(
+    'aria-label',
+    tr('回顾卷册导航', '回顧卷冊導覽', 'Retrospective volumes', '回顧巻一覧'),
+  );
 
   const buttons = vols.map((vol, i) => {
     const btn = make('button', 'se-sci-vol-btn', pad2(i + 1));

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 双地坐标实景档案",
-    "en-US": "09 · Twin-City Spatial Profile"
+    "zh-TW": "09 · 雙地座標實景檔案",
+    "en": "09 · Twin-City Spatial Profile",
+    "en-US": "09 · Twin-City Spatial Profile",
+    "ja": "09 · 二拠点フィールドプロフィール"
   },
   "description": {
     "zh-CN": "双列并排实景图框配驻地轨迹档案条，适合记录双城工作基地与长期田野拍摄足迹。",
-    "en-US": "Side-by-side spatial field plates paired with dual-location studio trajectory notes."
+    "zh-TW": "雙列並排實景圖框搭配駐地軌跡檔案條，適合記錄雙城工作基地與長期田野拍攝足跡。",
+    "en": "Side-by-side spatial field plates paired with dual-location studio trajectory notes.",
+    "en-US": "Side-by-side spatial field plates paired with dual-location studio trajectory notes.",
+    "ja": "2 列のフィールド写真を並べ、二拠点の活動軌跡や長期取材の記録を添える構成です。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "789f1e93dcd695034db2361dc65c633e2a746135f2edd0583b4bf60195e93588",
       "style.css": "5bd1d651df61ff2fb1a9ed1a3c4bf1915f939c66cd46dfe25e7f5e84c08e05a0",
-      "script.mjs": "88fa6455df37966009d464865f10186dc22414e84e1adc84783bb09d4d85ba58"
+      "script.mjs": "1c01b559e7aca4582c2d3b8d0cddfb303e50416ee05f8d5a315ad5dd90fee50e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "88fa6455df37966009d464865f10186dc22414e84e1adc84783bb09d4d85ba58",
-          "bytes": 12720
+          "sha256": "1c01b559e7aca4582c2d3b8d0cddfb303e50416ee05f8d5a315ad5dd90fee50e",
+          "bytes": 13842
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "side-by-side",
             "title": {
               "zh-CN": "实景排列",
-              "en-US": "Field Layout"
+              "zh-TW": "實景排列",
+              "en": "Field Layout",
+              "en-US": "Field Layout",
+              "ja": "フィールド配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示地点注记",
-              "en-US": "Show Location Tag"
+              "zh-TW": "顯示地點註記",
+              "en": "Show Location Tag",
+              "en-US": "Show Location Tag",
+              "ja": "撮影地タグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "b4ec0d953384367694738e721872d90bf72f0fc6c57592c1e3b8126cfd37f074"
+  "digest": "801baf4846c6f561a35a83bfc7387ea8e4620af5497b40daea88d9221a6f10f7"
 }

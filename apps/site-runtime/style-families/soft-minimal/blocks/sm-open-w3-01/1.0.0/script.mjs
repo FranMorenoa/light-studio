@@ -11,15 +11,25 @@ export function init({ root, signal }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    lb: isZh ? '灯箱大图' : isJa ? 'ライトボックス' : 'Lightbox',
-    prev: isZh ? '上一幕' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一幕' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    zones: isZh ? '横移切片导览' : isJa ? 'カーテン導覧' : 'Curtain scene zones',
+    lb: pick4('灯箱大图', '燈箱大圖', 'Lightbox', 'ライトボックス'),
+    prev: pick4('上一幕', '上一幕', 'Prev', '前へ'),
+    next: pick4('下一幕', '下一幕', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    zones: pick4('横移切片导览', '橫移切片導覽', 'Curtain scene zones', 'カーテン導覧'),
   };
 
   const curtain = blk.querySelector('.sm-op07-curtain');

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 目录影带悬停刊头",
-    "en-US": "15 · Hover-Index Masthead Curtain"
+    "zh-TW": "15 · 目錄影帶懸停刊頭",
+    "en": "15 · Hover-Index Masthead Curtain",
+    "en-US": "15 · Hover-Index Masthead Curtain",
+    "ja": "15 · ホバー索引マストヘッドカーテン"
   },
   "description": {
     "zh-CN": "顶部卷号与下方 2px 粗眉线索引栏上下对望，适合多章展厅与系列总目导引。",
-    "en-US": "Masthead curtain pairing top archival code with a 2px-accented lower index title band."
+    "zh-TW": "頂部卷號與下方 2px 粗眉線索引欄上下對望，適合多章展廳與系列總目導引。",
+    "en": "Masthead curtain pairing top archival code with a 2px-accented lower index title band.",
+    "en-US": "Masthead curtain pairing top archival code with a 2px-accented lower index title band.",
+    "ja": "上部のアーカイブ記号と下部の 2px 太罫線付き索引見出し帯が呼応し、複数章や総目次の案内に適します。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "87e6744a931c913ff65e9c8e14b00f2636f72cbec358e48402c7ca837bad2d7f",
       "style.css": "db57fe990e6f8d1b3daf9c24933829bf74ca822912d9111c3d28fed0522d5b8c",
-      "script.mjs": "0f7851518818bac9c6bd0b714a5c49cb408731f366a4a185e7763d4a2373da88"
+      "script.mjs": "e7a0c0bdc8fcda3ba3c96ab685b7bf9beb0d31490afa88e21c2153977d31901d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0f7851518818bac9c6bd0b714a5c49cb408731f366a4a185e7763d4a2373da88",
-          "bytes": 7157
+          "sha256": "e7a0c0bdc8fcda3ba3c96ab685b7bf9beb0d31490afa88e21c2153977d31901d",
+          "bytes": 8030
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "well",
             "title": {
               "zh-CN": "底面衬色",
-              "en-US": "Band Surface"
+              "zh-TW": "底面襯色",
+              "en": "Band Surface",
+              "en-US": "Band Surface",
+              "ja": "帯のサーフェス色"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -113,7 +125,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示顶线强调",
-              "en-US": "Show Top Accent"
+              "zh-TW": "顯示頂線強調",
+              "en": "Show Top Accent",
+              "en-US": "Show Top Accent",
+              "ja": "上端アクセント線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "54930ded3c166bd1cd15c0fe9c8c368bdbe7d521e9108caf85a14a87b1985e22"
+  "digest": "77e3f170ed788c7f6c80a3b20ee26fd83f00c718b74b46b14ae21131c4b29f91"
 }

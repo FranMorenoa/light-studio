@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "指针显影暗房幕",
-    "en-US": "Darkroom Optical Reveal Hero"
+    "zh-TW": "指標顯影暗房幕",
+    "en": "Darkroom Optical Reveal Hero",
+    "en-US": "Darkroom Optical Reveal Hero",
+    "ja": "ポインター現像暗室マスク開幕"
   },
   "description": {
     "zh-CN": "暗房安全灯底幕配居中柔光刊头，桌面端悬停时暗影散去全幅显影点亮",
-    "en-US": "Darkroom safelight opening with centered veil masthead illuminating on hover"
+    "zh-TW": "暗房安全燈底幕配置中柔光刊頭，桌面版懸停時暗影散去全幅顯影點亮",
+    "en": "Darkroom safelight opening with centered veil masthead illuminating on hover",
+    "en-US": "Darkroom safelight opening with centered veil masthead illuminating on hover",
+    "ja": "暗室セーフライト調の幕に柔光見出しを中央配置。ホバーで暗影が晴れ全面が現像点灯します"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5109981c18ad3b8f4c8a23b7f301e86ad88587951e6c239737ca7a2b4fe6f5a5",
       "style.css": "ff2d195261fdf53c6cb34491418b88ac650e8507b83b82ce4187452ebdb27baa",
-      "script.mjs": "911eac59b910ebc983f086898c33d77df98f9f7696e6e907de5507fc7d15db65"
+      "script.mjs": "a22e598b78a73a3ac86c8605b6df16543d5bd8382912221624a4cb1b9c595a45"
     }
   },
   "preview": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +103,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "911eac59b910ebc983f086898c33d77df98f9f7696e6e907de5507fc7d15db65",
-          "bytes": 5438
+          "sha256": "a22e598b78a73a3ac86c8605b6df16543d5bd8382912221624a4cb1b9c595a45",
+          "bytes": 6439
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": "safelight",
             "title": {
               "zh-CN": "暗房显影亮度",
-              "en-US": "Darkroom exposure"
+              "zh-TW": "暗房顯影亮度",
+              "en": "Darkroom exposure",
+              "en-US": "Darkroom exposure",
+              "ja": "暗室現像輝度"
             },
             "description": {
-              "zh-CN": "切换低照度安全灯显影（悬停全亮）或直接高光全亮"
+              "zh-CN": "切换低照度安全灯显影（悬停全亮）或直接高光全亮",
+              "zh-TW": "切換低照度安全燈顯影（懸停全亮）或直接高光全亮",
+              "en": "Switch between dim safelight reveal on hover and bright presentation",
+              "en-US": "Switch between dim safelight reveal on hover and bright presentation",
+              "ja": "ホバー時に全開現像する低照度セーフライト調か常時明瞭表示を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "中心柔光衬底",
-              "en-US": "Center veil"
+              "zh-TW": "中心柔光襯底",
+              "en": "Center veil",
+              "en-US": "Center veil",
+              "ja": "中央ヴェールの濃淡"
             },
             "description": {
-              "zh-CN": "调整主标题背后的暗调径向保护衬层深浅"
+              "zh-CN": "调整主标题背后的暗调径向保护衬层深浅",
+              "zh-TW": "調整主標題背後的暗調徑向保護襯層深淺",
+              "en": "Adjust contrast of the subtle backdrop veil behind the title",
+              "en-US": "Adjust contrast of the subtle backdrop veil behind the title",
+              "ja": "見出し背後の保護グラデーションの濃さを調整します"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏铭文",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄銘文",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部キャプションを表示"
             },
             "description": {
-              "zh-CN": "在暗房底栏保留编号、图注与拍摄参数"
+              "zh-CN": "在暗房底栏保留编号、图注与拍摄参数",
+              "zh-TW": "在暗房底欄保留編號、圖註與拍攝參數",
+              "en": "Keep index number, caption, and EXIF in the darkroom footer",
+              "en-US": "Keep index number, caption, and EXIF in the darkroom footer",
+              "ja": "暗室フッターに番号・キャプション・撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "916a46ba1b6081aeaea201b367ad30f37452cbaf4ba033c0106de289d3311d15"
+  "digest": "a0f096325028f0191597457d24cb803bda47e7c6c70764b8bcbb5a90d496b372"
 }

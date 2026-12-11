@@ -10,7 +10,22 @@ export function init({ root, signal, reducedMotion }) {
   const win = doc?.defaultView;
   if (!win) return;
 
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -79,13 +94,13 @@ export function init({ root, signal, reducedMotion }) {
 
   const bar = mk('div', 'se-whtl-bar');
   const controls = mk('div', 'se-whtl-controls');
-  const resetBtn = mk('button', 'se-whtl-btn', isZh ? '归首 ↺' : 'Reset ↺');
+  const resetBtn = mk('button', 'se-whtl-btn', tr('归首 ↺', '歸首 ↺', 'Reset ↺', '先頭へ ↺'));
   resetBtn.type = 'button';
 
   const jumpGroup = mk('span', 'se-whtl-jump-group');
   jumpGroup.setAttribute('role', 'group');
-  jumpGroup.setAttribute('aria-label', isZh ? '帧位' : 'Frame');
-  const jumpLabel = mk('span', 'se-whtl-jump-lbl', isZh ? '帧位' : 'Frame');
+  jumpGroup.setAttribute('aria-label', tr('帧位', '幀位', 'Frame', 'フレーム'));
+  const jumpLabel = mk('span', 'se-whtl-jump-lbl', tr('帧位', '幀位', 'Frame', 'フレーム'));
   jumpGroup.append(jumpLabel);
 
   const jumpBtns = jumpIndices.map((idx, pos) => {
@@ -106,7 +121,12 @@ export function init({ root, signal, reducedMotion }) {
   rangeEl.value = '0';
   rangeEl.setAttribute(
     'aria-label',
-    isZh ? '三行长卷横向控制条' : 'Triple-lane horizontal scroll control',
+    tr(
+      '三行长卷横向控制条',
+      '三行長捲橫向控制列',
+      'Triple-lane horizontal scroll control',
+      '3段横スクロール操作',
+    ),
   );
   const statusEl = mk('span', 'se-whtl-status', '0.86× · 1.00× · 1.14× · 0%');
   scrubWrap.append(rangeEl, statusEl);
@@ -116,7 +136,12 @@ export function init({ root, signal, reducedMotion }) {
   scroller.setAttribute('tabindex', '0');
   scroller.setAttribute(
     'aria-label',
-    isZh ? '三行异速横向全景画廊' : 'Triple-lane differential horizontal panorama',
+    tr(
+      '三行异速横向全景画廊',
+      '三行異速橫向全景畫廊',
+      'Triple-lane differential horizontal panorama',
+      '3段異速横パノラマギャラリー',
+    ),
   );
   const scrollBody = mk('div', 'se-whtl-scroll-body');
   const sticky = mk('div', 'se-whtl-sticky');
@@ -188,7 +213,9 @@ export function init({ root, signal, reducedMotion }) {
     }
 
     const pct = Math.round(prog * 100);
-    const modeText = synced ? (isZh ? '1:1 同步' : '1:1 Sync') : '0.86× · 1.00× · 1.14×';
+    const modeText = synced
+      ? tr('1:1 同步', '1:1 同步', '1:1 Sync', '1:1 同期')
+      : '0.86× · 1.00× · 1.14×';
     statusEl.textContent = `${modeText} · ${pct}%`;
 
     const denom = Math.max(1, total - 1);

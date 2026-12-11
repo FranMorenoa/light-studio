@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 砖拱与方幅尺度",
-    "en-US": "04 · Architectural Scale Study"
+    "zh-TW": "04 · 磚拱與方幅尺度",
+    "en": "04 · Architectural Scale Study",
+    "en-US": "04 · Architectural Scale Study",
+    "ja": "04 · 建築スケールスタディ"
   },
   "description": {
     "zh-CN": "12 栏建筑社论尺度排版，主图跨越七栏、高错层竖幅居中右错落、方幅底座压阵并与长文呼应。",
-    "en-US": "12-column architectural scale spread offsetting 7-col lead, 4-col raised portrait, and 5-col lower anchor."
+    "zh-TW": "12 欄建築社論尺度排版，主圖跨越七欄、高錯層豎幅置中偏右錯落、方幅底座壓陣並與長文呼應。",
+    "en": "12-column architectural scale spread offsetting 7-col lead, 4-col raised portrait, and 5-col lower anchor.",
+    "en-US": "12-column architectural scale spread offsetting 7-col lead, 4-col raised portrait, and 5-col lower anchor.",
+    "ja": "12 列の建築組版で 7 列の主図、段違いの 4 列縦長図、5 列のアンカー図を長文エッセイと響かせます。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0bf382c9cc8331b375bd98b563072724b2428e4572682509d6273d064902763e",
       "style.css": "8355d537f4cd62add38493da62b56001c486e6c4591141468733bf4b40d15c28",
-      "script.mjs": "06e0ac1c1b275152f83995cd0cf37d99886906164d2ac3edf29e05624777c76c"
+      "script.mjs": "6e930a8bd06d572c433c8a92573b6ad7fade1908e022bff4cf4f6eed0c23b77c"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "06e0ac1c1b275152f83995cd0cf37d99886906164d2ac3edf29e05624777c76c",
-          "bytes": 6276
+          "sha256": "6e930a8bd06d572c433c8a92573b6ad7fade1908e022bff4cf4f6eed0c23b77c",
+          "bytes": 7123
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "architectural",
             "title": {
               "zh-CN": "栏位节奏",
-              "en-US": "Spread Balance"
+              "zh-TW": "欄位節奏",
+              "en": "Spread Balance",
+              "en-US": "Spread Balance",
+              "ja": "見開きバランス"
             },
             "description": {
               "zh-CN": "栏位节奏",
-              "en-US": "Spread Balance"
+              "zh-TW": "欄位節奏",
+              "en": "Spread Balance",
+              "en-US": "Spread Balance",
+              "ja": "見開きバランス"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示版面图注",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示版面圖注",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "description": {
               "zh-CN": "显示版面图注",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示版面圖注",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "557ef2ddde6d7b2fb708c07da7920ebc0b46f980e7c92aedeed13a54ff1a7c56"
+  "digest": "f70b4ad75e4427d06c77c869e545d4ef979879871f3387e072fff715f31c6d07"
 }

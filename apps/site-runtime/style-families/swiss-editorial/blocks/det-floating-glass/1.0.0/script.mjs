@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-dg-wrap');
   const placard = root.querySelector('.se-dg-placard');
@@ -90,7 +105,11 @@ export function init({ root, signal }) {
 
   const ctrls = el('div', 'se-dg-ctrls');
   const nav = el('div', 'se-dg-nav');
-  const zoomBtn = el('button', 'se-dg-btn', isZh ? '2400px 放大' : '2400px Zoom');
+  const zoomBtn = el(
+    'button',
+    'se-dg-btn',
+    tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -102,12 +121,8 @@ export function init({ root, signal }) {
     if (media) media.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大'
-        : '2400px Zoom';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -156,16 +171,19 @@ export function init({ root, signal }) {
   );
 
   if (figs.length > 1) {
-    const prevBtn = el('button', 'se-dg-btn', isZh ? '← 上一幅' : '← Prev');
+    const prevBtn = el('button', 'se-dg-btn', tr('← 上一幅', '← 上一幅', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dg-btn', isZh ? '下一幅 →' : 'Next →');
+    const nextBtn = el('button', 'se-dg-btn', tr('下一幅 →', '下一幅 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(figs.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dg-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同组缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同组缩略图', '同組縮圖', 'Series thumbnails', 'グループサムネイル'),
+    );
     const thumbs = figs.map((f, i) => {
       const img = f.querySelector('img');
       const b = el('button', 'se-dg-thumb');
@@ -226,7 +244,7 @@ export function init({ root, signal }) {
     const toggleBtn = el(
       'button',
       'se-dg-btn',
-      summary.textContent?.trim() || (isZh ? '展签详注' : 'Placard'),
+      summary.textContent?.trim() || tr('展签详注', '展籤詳註', 'Placard', '作品解説'),
     );
     toggleBtn.type = 'button';
     let open = details.hasAttribute('open');

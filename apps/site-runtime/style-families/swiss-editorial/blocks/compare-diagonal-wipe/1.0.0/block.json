@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "斜线光幕切镜对比",
-    "en-US": "Diagonal Shear Comparison Wipe"
+    "zh-TW": "斜線光幕切鏡對比",
+    "en": "Diagonal Shear Comparison Wipe",
+    "en-US": "Diagonal Shear Comparison Wipe",
+    "ja": "斜線ワイプ切替比較"
   },
   "description": {
     "zh-CN": "斜向光幕切缝横贯画面营造凌厉视觉张力，触屏与窄屏退化为双片并列",
-    "en-US": "Angled diagonal clip-path wipe expanding smoothly across paired landscape frames"
+    "zh-TW": "斜向光幕切縫橫貫畫面營造凌厲視覺張力，觸控螢幕與窄螢幕退化為雙片並列",
+    "en": "Angled diagonal clip-path wipe expanding smoothly across paired landscape frames",
+    "en-US": "Angled diagonal clip-path wipe expanding smoothly across paired landscape frames",
+    "ja": "斜めに走る光の切り口が2枚の写真に鋭い緊張感を与え、タッチ端末や狭幅画面では並列比較へ切り替わります"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6b344da28cf6a363f5ec3e2a8e677ceadea051cf8b985636c7057541c051430e",
       "style.css": "3c3ef0e49c3a326a76271187e2f8453e5a60e6719dd8f7c237951c5898553fa7",
-      "script.mjs": "d0b42f11dcf8f82a3fd32755841081c0ef840ae6ceda133b48a30ccef6a49b2c"
+      "script.mjs": "691798fc9e24d33a7208e7ff76a2e8c322d087b5b7d7eedca3de9253d48a8f96"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d0b42f11dcf8f82a3fd32755841081c0ef840ae6ceda133b48a30ccef6a49b2c",
-          "bytes": 15745
+          "sha256": "691798fc9e24d33a7208e7ff76a2e8c322d087b5b7d7eedca3de9253d48a8f96",
+          "bytes": 16556
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-diagonal-balance",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "classic",
             "title": {
               "zh-CN": "斜切角度",
-              "en-US": "Diagonal slope"
+              "zh-TW": "斜切角度",
+              "en": "Diagonal slope",
+              "en-US": "Diagonal slope",
+              "ja": "斜線カット角度"
             },
             "description": {
               "zh-CN": "设置对比斜线切镜的斜率与初始分界位置",
-              "en-US": "Steepness of the diagonal comparison split"
+              "zh-TW": "設定對比斜線切鏡的斜率與初始分界位置",
+              "en": "Steepness of the diagonal comparison split",
+              "en-US": "Steepness of the diagonal comparison split",
+              "ja": "比較用斜めワイプ境界線の傾きと初期位置を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示画幅题注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示畫幅題註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品タイトルを表示"
             },
             "description": {
               "zh-CN": "展示对比前后标签及拍摄参数记录",
-              "en-US": "Show comparison labels and EXIF captions"
+              "zh-TW": "展示對比前後標籤及拍攝參數記錄",
+              "en": "Show comparison labels and EXIF captions",
+              "en-US": "Show comparison labels and EXIF captions",
+              "ja": "比較前後のラベルと EXIF 撮影記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "68d5c7ad24a781149e56c00c89e2e57e1f7a5a862e12a57ccc5070ecbcfc06b6"
+  "digest": "0838c1d2d1f0d674b72a584dad5b5135bd21a8924f055822c1783c7715c906d2"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 边栏竖排印记刊头",
-    "en-US": "16 · Marginalia Perimeter Title"
+    "zh-TW": "16 · 邊欄豎排印記刊頭",
+    "en": "16 · Marginalia Perimeter Title",
+    "en-US": "16 · Marginalia Perimeter Title",
+    "ja": "16 · 周縁マルジナリア見出し"
   },
   "description": {
     "zh-CN": "无外边框的四隅边注刊头，利用四角留白与极简等宽印记在静场中定位章节主角。",
-    "en-US": "Borderless four-corner perimeter title separating monospace marginalia from display scale."
+    "zh-TW": "無外邊框的四隅邊註刊頭，利用四角留白與極簡等寬印記在靜場中定位章節主角。",
+    "en": "Borderless four-corner perimeter title separating monospace marginalia from display scale.",
+    "en-US": "Borderless four-corner perimeter title separating monospace marginalia from display scale.",
+    "ja": "外枠のない四隅の余白に極小の等幅マージナル注記を散らし、静かな場の中に章の主役を浮かべます。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "29531c2750c504ceaf492c292a3181e36ec21d0b988b415703e4c65d634880db",
       "style.css": "d3338a76530fe710d89d2aa82f8a9165d0378e6fb5d96790698b64d3a22aba41",
-      "script.mjs": "76ef1fb386c40d1a3d356ac5edb4eb4da4d8727c1ca84c885b5ea65bf7f6a121"
+      "script.mjs": "f4bf9c5c6cb9ac152acc9034a2fa9d5f7169a72844976b7409bc5fbd6d33c3f7"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "76ef1fb386c40d1a3d356ac5edb4eb4da4d8727c1ca84c885b5ea65bf7f6a121",
-          "bytes": 5611
+          "sha256": "f4bf9c5c6cb9ac152acc9034a2fa9d5f7169a72844976b7409bc5fbd6d33c3f7",
+          "bytes": 6306
         }
       },
       "paramsSchema": {
@@ -102,7 +111,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示四角定位线",
-              "en-US": "Show Corner Marks"
+              "zh-TW": "顯示四角定位線",
+              "en": "Show Corner Marks",
+              "en-US": "Show Corner Marks",
+              "ja": "四隅マークを表示"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -113,7 +125,10 @@
             "default": "spacious",
             "title": {
               "zh-CN": "留白尺度",
-              "en-US": "Margin Scale"
+              "zh-TW": "留白尺度",
+              "en": "Margin Scale",
+              "en-US": "Margin Scale",
+              "ja": "余白スケール"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "4e48abcf4d86ad617ab60150d65925c88a2db8b32f5d4905929552bd9a52aa28"
+  "digest": "26d70e6c504f8ab7aeae5737a9e04045cb6843009e30dc7090b2b21f21cdd519"
 }

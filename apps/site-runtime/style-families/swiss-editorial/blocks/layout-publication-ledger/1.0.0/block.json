@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "出版物图录索引版",
-    "en-US": "Publication Plate Ledger"
+    "zh-TW": "出版物圖錄索引版",
+    "en": "Publication Plate Ledger",
+    "en-US": "Publication Plate Ledger",
+    "ja": "出版図録プレート台帳"
   },
   "description": {
     "zh-CN": "瑞士网格图录版排布，首幅跨栏大图配后续双联图版与精密清册注脚",
-    "en-US": "Swiss exhibition catalogue pairing lead spread with modular grid & tabular plate notes"
+    "zh-TW": "瑞士網格圖錄版排列，首幅跨欄大圖配後續雙聯圖版與精密清冊註腳",
+    "en": "Swiss exhibition catalogue pairing lead spread with modular grid & tabular plate notes",
+    "en-US": "Swiss exhibition catalogue pairing lead spread with modular grid & tabular plate notes",
+    "ja": "全列を跨ぐ冒頭見開き大作に、2枚組グリッドと精密な台帳注記が続くスイス式展覧会図録構成"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -156,10 +186,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图录分割线",
-              "en-US": "Show ledger rules"
+              "zh-TW": "顯示圖錄分割線",
+              "en": "Show ledger rules",
+              "en-US": "Show ledger rules",
+              "ja": "台帳の区切り線を表示"
             },
             "description": {
-              "zh-CN": "在每张图版的清册注脚顶部绘制 1px 细线"
+              "zh-CN": "在每张图版的清册注脚顶部绘制 1px 细线",
+              "zh-TW": "在每張圖版的清冊註腳頂部繪製 1px 細線",
+              "en": "Draw a 1px rule above each plate's ledger footnote",
+              "en-US": "Draw a 1px rule above each plate's ledger footnote",
+              "ja": "各図版の台帳注釈の上端に 1px 細線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -170,10 +207,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "清册编排间距",
-              "en-US": "Grid spacing"
+              "zh-TW": "清冊編排間距",
+              "en": "Grid spacing",
+              "en-US": "Grid spacing",
+              "ja": "台帳グリッド間隔"
             },
             "description": {
-              "zh-CN": "切换宽裕或紧凑编目网格间距"
+              "zh-CN": "切换宽裕或紧凑编目网格间距",
+              "zh-TW": "切換寬裕或緊湊編目網格間距",
+              "en": "Switch between generous and compact catalog grid spacing",
+              "en-US": "Switch between generous and compact catalog grid spacing",
+              "ja": "ゆとりある間隔またはコンパクトな図録グリッド間隔を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,10 +227,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图录清单",
-              "en-US": "Show plate index"
+              "zh-TW": "顯示圖錄清單",
+              "en": "Show plate index",
+              "en-US": "Show plate index",
+              "ja": "図版一覧を表示"
             },
             "description": {
-              "zh-CN": "展示图版编号、图注与相机拍摄参数"
+              "zh-CN": "展示图版编号、图注与相机拍摄参数",
+              "zh-TW": "展示圖版編號、圖註與相機拍攝參數",
+              "en": "Show plate number, caption, and camera EXIF metadata",
+              "en-US": "Show plate number, caption, and camera EXIF metadata",
+              "ja": "図版番号・キャプション・カメラ撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -215,5 +266,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f73ba19c608ea730fc27fd9de260484889432af9619034272ce4d6bf254122b3"
+  "digest": "998abf5c3778bb5d209c62fa4c70a5d819b8c97256b725a8792fc0fc6fd1ef55"
 }

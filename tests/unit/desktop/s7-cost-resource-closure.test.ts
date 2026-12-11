@@ -20,7 +20,13 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
 
-import { killTree, packagedLayout, startPackagedApi } from '../../../apps/desktop/src/services.js';
+import {
+  killTree,
+  packagedLayout,
+  previewTokenFilterUrls,
+  shouldAttachPreviewToken,
+  startPackagedApi,
+} from '../../../apps/desktop/src/services.js';
 import { resolvePreviewPath } from '../../../apps/studio/src/server/preview.js';
 import { readStyleFamilyRoots } from '../../../apps/studio/src/server/style-family-roots.js';
 import { DIST_DIR, PREVIEW_DIR } from '../../../packages/skill-cli/src/commands/build-shared.js';
@@ -77,18 +83,28 @@ function walkFiles(directory: string, output: string[] = []): string[] {
 describe('B-CFG 打包配置闭包', () => {
   it('B-CFG-01 extraResources 的源路径在场、to 唯一，且 files 与 kernel 的 filter 互相印证', () => {
     const targets = resourceTargets();
-    // `to` 是复制终点，重复会互相覆盖；七条各有唯一落点（本轮新增 git / bin）。
-    expect(targets).toHaveLength(7);
+    // `to` 是复制终点，重复会互相覆盖；八条各有唯一落点（含 runtime-vendors / git / bin）。
+    expect(targets).toHaveLength(8);
     expect(new Set(targets).size).toBe(targets.length);
     expect(targets).toEqual(
-      expect.arrayContaining(['.', 'ui', 'templates', 'style-families', 'git', 'bin', 'icon.png']),
+      expect.arrayContaining([
+        '.',
+        'ui',
+        'templates',
+        'style-families',
+        'runtime-vendors',
+        'git',
+        'bin',
+        'icon.png',
+      ]),
     );
 
-    // 源路径在场性：`from` 相对 `apps/desktop/` 解析。templates / style-families 是
+    // 源路径在场性：`from` 相对 `apps/desktop/` 解析。templates / style-families / runtime-vendors 是
     // 入库产物，必须真的在仓库里；studio/dist 与 build/icon.png 是构建产物（另行断言）。
     for (const from of [
       '../../apps/site-runtime/templates',
       '../../apps/site-runtime/style-families',
+      '../../apps/site-runtime/runtime-vendors',
     ]) {
       const resolved = join(DESKTOP_DIR, from);
       expect(existsSync(resolved), `缺少 extraResources 源目录：${from}`).toBe(true);
@@ -96,6 +112,7 @@ describe('B-CFG 打包配置闭包', () => {
     }
     expect(extra('templates')?.from).toBe('../../apps/site-runtime/templates');
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');
+    expect(extra('runtime-vendors')?.from).toBe('../../apps/site-runtime/runtime-vendors');
 
     const uninstallScript = join(DESKTOP_DIR, 'scripts', 'nsis-uninstall.nsh');
     expect(existsSync(uninstallScript)).toBe(true);
@@ -130,7 +147,7 @@ describe('B-CFG 打包配置闭包', () => {
     expect(targets).not.toContain('kernel');
   });
 
-  it('B-CFG-02 packagedLayout 的六个入口全部落在 extraResources 的 to 集合里', () => {
+  it('B-CFG-02 packagedLayout 的七个入口全部落在 extraResources 的 to 集合里', () => {
     const resources = join('C:', 'fake', 'resources');
     const layout = packagedLayout(resources);
     const targets = resourceTargets();
@@ -141,6 +158,7 @@ describe('B-CFG 打包配置闭包', () => {
         { key: 'uiDir', path: layout.uiDir, to: 'ui' },
         { key: 'templatesDir', path: layout.templatesDir, to: 'templates' },
         { key: 'styleFamiliesDir', path: layout.styleFamiliesDir, to: 'style-families' },
+        { key: 'runtimeVendorsDir', path: layout.runtimeVendorsDir, to: 'runtime-vendors' },
         { key: 'gitExecutable', path: layout.gitExecutable, to: 'git' },
         { key: 'binDir', path: layout.binDir, to: 'bin' },
         { key: 'kernelEntry', path: layout.kernelEntry, to: '.' },
@@ -181,6 +199,7 @@ describe('B-CFG 打包配置闭包', () => {
     expect(empty.uiDir).toBe('ui');
     expect(empty.templatesDir).toBe('templates');
     expect(empty.styleFamiliesDir).toBe('style-families');
+    expect(empty.runtimeVendorsDir).toBe('runtime-vendors');
     expect(basename(empty.kernelEntry)).toBe('server.mjs');
 
     const emptyPaths: readonly string[] = [
@@ -188,6 +207,7 @@ describe('B-CFG 打包配置闭包', () => {
       empty.uiDir,
       empty.templatesDir,
       empty.styleFamiliesDir,
+      empty.runtimeVendorsDir,
     ];
     for (const value of emptyPaths) {
       expect(isAbsolute(value)).toBe(false);
@@ -206,7 +226,7 @@ describe('B-CFG 打包配置闭包', () => {
 });
 
 describe('B-BOOT 生产启动注入', () => {
-  it('B-BOOT-01 --ui-dir / PSB_BUILTIN_TEMPLATES / PSB_PRODUCTION_STYLE_FAMILIES 与 packagedLayout 同源', async () => {
+  it('B-BOOT-01 --ui-dir / PSB_BUILTIN_TEMPLATES / PSB_PRODUCTION_STYLE_FAMILIES / PSB_RUNTIME_VENDORS 与 packagedLayout 同源', async () => {
     // 既有 resource-closure.test.ts 的对应用例是**字面量**对账（join(resources,'ui') 等）；
     // 这条改成**常量**对账：壳注入的必须就是 packagedLayout 的返回值，改布局时两边一起动。
     const sandbox = await mkdtemp(join(tmpdir(), 'psb-s7b-boot-'));
@@ -217,6 +237,7 @@ describe('B-BOOT 生产启动注入', () => {
     await mkdir(join(resources, 'ui'), { recursive: true });
     await mkdir(join(resources, 'templates'), { recursive: true });
     await mkdir(join(resources, 'style-families'), { recursive: true });
+    await mkdir(join(resources, 'runtime-vendors'), { recursive: true });
     await mkdir(project, { recursive: true });
     // 假内核沿用既有握手契约：写会话 + 留证 argv/env，然后挂住不退。
     await writeFile(
@@ -232,6 +253,7 @@ describe('B-BOOT 生产启动注入', () => {
         '  env: {',
         '    templates: process.env.PSB_BUILTIN_TEMPLATES,',
         '    families: process.env.PSB_PRODUCTION_STYLE_FAMILIES,',
+        '    runtimeVendors: process.env.PSB_RUNTIME_VENDORS,',
         '  },',
         '}));',
         "writeFileSync(join(project, '.studio', 'session.json'), JSON.stringify({",
@@ -262,6 +284,7 @@ describe('B-BOOT 生产启动注入', () => {
       expect(record.argv[3]).toBe(layout.uiDir);
       expect(record.env.templates).toBe(layout.templatesDir);
       expect(record.env.families).toBe(layout.styleFamiliesDir);
+      expect(record.env.runtimeVendors).toBe(layout.runtimeVendorsDir);
     } finally {
       if (child?.pid !== undefined) {
         killTree(child.pid);
@@ -273,6 +296,44 @@ describe('B-BOOT 生产启动注入', () => {
       else process.env.PSB_S7B_BOOT_RECORD = previous;
       await rm(sandbox, { recursive: true, force: true });
     }
+  });
+
+  it('B-BOOT-02 psb.cmd 透传 PSB_RUNTIME_VENDORS 且保持纯 ASCII', () => {
+    const cmdText = readFileSync(join(DESKTOP_DIR, 'resources', 'bin', 'psb.cmd'), 'utf8');
+    expect([...cmdText].every((char) => char.charCodeAt(0) < 128)).toBe(true);
+    expect(cmdText).toContain('set "PSB_BUILTIN_TEMPLATES=%PSB_RESOURCES%\\templates"');
+    expect(cmdText).toContain(
+      'set "PSB_PRODUCTION_STYLE_FAMILIES=%PSB_RESOURCES%\\style-families"',
+    );
+    expect(cmdText).toContain('set "PSB_RUNTIME_VENDORS=%PSB_RESOURCES%\\runtime-vendors"');
+  });
+
+  it('B-BOOT-03 installPreviewToken 覆盖整站预览、板块预览弹窗（含查询串与子资源）与缩略图', () => {
+    const port = 4317;
+    const patterns = previewTokenFilterUrls(port);
+    expect(patterns).toContain(`http://127.0.0.1:${String(port)}/api/preview/*`);
+    expect(patterns).toContain(`http://127.0.0.1:${String(port)}/api/blocks/preview*`);
+    expect(patterns).toContain(`http://127.0.0.1:${String(port)}/api/blocks/thumb*`);
+
+    expect(
+      shouldAttachPreviewToken(
+        'http://127.0.0.1:4317/api/blocks/preview/swiss-editorial/three-darkroom-bath/1.0.0?variant=default&tone=dark&locale=zh-CN&origin=official',
+        port,
+      ),
+    ).toBe(true);
+    expect(
+      shouldAttachPreviewToken(
+        'http://127.0.0.1:4317/api/blocks/preview-asset/three-123456.js',
+        port,
+      ),
+    ).toBe(true);
+    expect(
+      shouldAttachPreviewToken(
+        'http://127.0.0.1:4317/api/blocks/thumb/swiss-editorial/three-darkroom-bath/1.0.0?tone=light&origin=official',
+        port,
+      ),
+    ).toBe(true);
+    expect(shouldAttachPreviewToken('http://127.0.0.1:4317/api/save', port)).toBe(false);
   });
 });
 

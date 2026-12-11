@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 跨页满幅摄影书展台",
-    "en-US": "06 · Open Monograph Dual-Page Stage"
+    "zh-TW": "06 · 跨頁滿幅攝影書展台",
+    "en": "06 · Open Monograph Dual-Page Stage",
+    "en-US": "06 · Open Monograph Dual-Page Stage",
+    "ja": "06 · 見開きモノグラフ 2 ページ展示台"
   },
   "description": {
     "zh-CN": "真实对开画册中缝暗线与三层书口纸页厚度，呈现画册跨页对望的静态秩序。",
-    "en-US": "Dual-page open monograph stage featuring a subtle central spine crease and triple hairline fore-edge leaves."
+    "zh-TW": "真實對開畫冊中縫暗線與三層書口紙頁厚度，呈現畫冊跨頁對望的靜態秩序。",
+    "en": "Dual-page open monograph stage featuring a subtle central spine crease and triple hairline fore-edge leaves.",
+    "en-US": "Dual-page open monograph stage featuring a subtle central spine crease and triple hairline fore-edge leaves.",
+    "ja": "中央の背割れ線と三重の小口層を備えた見開きステージで、静的な写真集の対話秩序を演出します。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fc83cb5903f5818d213290ebf4a6e05c5656b213d4343c864cb21d462b7daf53",
       "style.css": "432232a98518f3d356f6ddf87be0d57d8c8fa55f307de01024186b1604c6a9a4",
-      "script.mjs": "d1386b272ed30729729cb211b182f32432548664ff47b947848fa81ee799857b"
+      "script.mjs": "f0460d5caee55634c1e8d9f54099efbe71af59a35b419fc81cccf9d6a3f0664e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d1386b272ed30729729cb211b182f32432548664ff47b947848fa81ee799857b",
-          "bytes": 14695
+          "sha256": "f0460d5caee55634c1e8d9f54099efbe71af59a35b419fc81cccf9d6a3f0664e",
+          "bytes": 15895
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "bound",
             "title": {
               "zh-CN": "中缝留白",
-              "en-US": "Gutter space"
+              "zh-TW": "中縫留白",
+              "en": "Gutter space",
+              "en-US": "Gutter space",
+              "ja": "ノドの余白"
             },
             "description": {
               "zh-CN": "选择紧贴装订线或展台适度留白",
-              "en-US": "Choose tight spine abutment or open center gutter space"
+              "zh-TW": "選擇緊貼裝訂線或展台適度留白",
+              "en": "Choose tight spine abutment or open center gutter space",
+              "en-US": "Choose tight spine abutment or open center gutter space",
+              "ja": "背線に密着させるか中央ノド余白を空けるかを選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示左右页脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示左右頁腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示对应页面的编号与说明",
-              "en-US": "Show page counter and caption"
+              "zh-TW": "顯示對應頁面的編號與說明",
+              "en": "Show page counter and caption",
+              "en-US": "Show page counter and caption",
+              "ja": "ページ番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7a2a09e8a0f4df3a9ddcb9cabf28aed19179d2c9cff135ad4aa255e446cd0fa4"
+  "digest": "f7060004091fa17c2656aa7075b132fdda5a14611cdc81c68b3d109a15e437f8"
 }

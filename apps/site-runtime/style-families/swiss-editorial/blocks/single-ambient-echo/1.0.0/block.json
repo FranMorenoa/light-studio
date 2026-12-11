@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "柔焦氛围衬底与聚焦画中画",
-    "en-US": "Ambient Blur Echo & Sharp Core"
+    "zh-TW": "柔焦氛圍襯底與聚焦畫中畫",
+    "en": "Ambient Blur Echo & Sharp Core",
+    "en-US": "Ambient Blur Echo & Sharp Core",
+    "ja": "柔焦点背景エコー＆鮮明中枠"
   },
   "description": {
     "zh-CN": "柔光氛围晕染衬底托起中央锐利焦点画幅，呈现柔和色调呼应的沉浸层次",
-    "en-US": "Soft ambient glow framing a razor-sharp inner focal photograph"
+    "zh-TW": "柔光氛圍暈染襯底托起中央銳利焦點畫幅，呈現柔和色調呼應的沉浸層次",
+    "en": "Soft ambient glow framing a razor-sharp inner focal photograph",
+    "en-US": "Soft ambient glow framing a razor-sharp inner focal photograph",
+    "ja": "柔らかな環境光のにじみが中央のシャープな主役写真を包み込み、色調が呼応する没入レイヤーを作ります"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "光晕氛围强度",
-              "en-US": "Aura intensity"
+              "zh-TW": "光暈氛圍強度",
+              "en": "Aura intensity",
+              "en-US": "Aura intensity",
+              "ja": "オーラ発光強度"
             },
             "description": {
-              "zh-CN": "调节衬底柔光呼应的强弱"
+              "zh-CN": "调节衬底柔光呼应的强弱",
+              "zh-TW": "調節襯底柔光呼應的強弱",
+              "en": "Adjust intensity of the ambient backdrop glow",
+              "en-US": "Adjust intensity of the ambient backdrop glow",
+              "ja": "背景に滲む柔らかなオーラ光の強さを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "native",
             "title": {
               "zh-CN": "聚焦框尺度",
-              "en-US": "Core scale"
+              "zh-TW": "聚焦框尺度",
+              "en": "Core scale",
+              "en-US": "Core scale",
+              "ja": "フォーカス枠サイズ"
             },
             "description": {
-              "zh-CN": "选择完整舒展尺度或精巧居中画中画"
+              "zh-CN": "选择完整舒展尺度或精巧居中画中画",
+              "zh-TW": "選擇完整舒展尺度或精巧置中畫中畫",
+              "en": "Choose generous full scale or compact centered inset frame",
+              "en-US": "Choose generous full scale or compact centered inset frame",
+              "ja": "ゆとりのあるフルサイズまたは引き締まった中央枠サイズを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示底部參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "下部に撮影データを表示"
             },
             "description": {
-              "zh-CN": "在画框下方显示图注与拍摄参数"
+              "zh-CN": "在画框下方显示图注与拍摄参数",
+              "zh-TW": "在畫框下方顯示圖註與拍攝參數",
+              "en": "Show caption and EXIF metadata beneath the framed work",
+              "en-US": "Show caption and EXIF metadata beneath the framed work",
+              "ja": "フレーム下部にキャプションと撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c8ab01365a84875afe1fcd8ec3627a17b00b43818402b0599c4abcebc561d24b"
+  "digest": "4c5a8cf9b42bf42775c40fb25bb02ada082ecc28921d4b2b560ce5906f42b09a"
 }

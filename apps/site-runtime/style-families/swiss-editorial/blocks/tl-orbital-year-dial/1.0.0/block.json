@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简时间表盘与同期展台",
-    "en-US": "Orbital Chronology Dial"
+    "zh-TW": "極簡時間表盤與同期展台",
+    "en": "Orbital Chronology Dial",
+    "en-US": "Orbital Chronology Dial",
+    "ja": "軌道ダイヤル編年ステージ"
   },
   "description": {
     "zh-CN": "左栏纯平面环形表盘刻度吸顶定位，右栏展开编年大画幅作品展台",
-    "en-US": "Sticky circular conic-tick orbital dial flanking a right-hand chronological gallery stage"
+    "zh-TW": "左欄純平面環形錶盤刻度置頂定位，右欄展開編年大畫幅作品展台",
+    "en": "Sticky circular conic-tick orbital dial flanking a right-hand chronological gallery stage",
+    "en-US": "Sticky circular conic-tick orbital dial flanking a right-hand chronological gallery stage",
+    "ja": "左列の固定軌道ダイヤル目盛りに沿って、右列に編年大判写真の展示ステージが広がります"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e8e5f445d499dfcc244966e87efdf36c0ff0b5cd8e2d6b1c3d67b4c57b98aa38",
       "style.css": "4ac94f8dfe59e448e385e583bca3ea81e83a6c3c04da21688efa85ec7f271eac",
-      "script.mjs": "198106a091de731f0edefcef52c860a9c298dfb5c6c4d275b66e39f75aaaaab4"
+      "script.mjs": "36ea15b1b4c4b709872d025ac647d58c050d552451e03eb10d51e71234b5d758"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "198106a091de731f0edefcef52c860a9c298dfb5c6c4d275b66e39f75aaaaab4",
-          "bytes": 6506
+          "sha256": "36ea15b1b4c4b709872d025ac647d58c050d552451e03eb10d51e71234b5d758",
+          "bytes": 7269
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-crosshair-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "instrument",
             "title": {
               "zh-CN": "表盘刻度精度",
-              "en-US": "Dial ticks"
+              "zh-TW": "錶盤刻度精度",
+              "en": "Dial ticks",
+              "en-US": "Dial ticks",
+              "ja": "文字盤目盛り精度"
             },
             "description": {
               "zh-CN": "切换精细秒针圆环刻度或极简双环圈表盘",
-              "en-US": "Dense radial instrument ticks vs minimal concentric rings"
+              "zh-TW": "切換精細秒針圓環刻度或極簡雙環圈錶盤",
+              "en": "Dense radial instrument ticks vs minimal concentric rings",
+              "en-US": "Dense radial instrument ticks vs minimal concentric rings",
+              "ja": "精密な秒針風の放射目盛りと最小限の同心円リングを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示表盘编年注脚",
-              "en-US": "Show plate captions"
+              "zh-TW": "顯示錶盤編年註腳",
+              "en": "Show plate captions",
+              "en-US": "Show plate captions",
+              "ja": "図版キャプションを表示"
             },
             "description": {
               "zh-CN": "在右栏展台显示日期参数与作品标题",
-              "en-US": "Display EXIF date and title beneath each plate"
+              "zh-TW": "在右欄展台顯示日期參數與作品標題",
+              "en": "Display EXIF date and title beneath each plate",
+              "en-US": "Display EXIF date and title beneath each plate",
+              "ja": "右列ステージ各作品の下に撮影日とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "54c473f0b7024330e8947caf3e6b91b15d952dda39e6ca88c510f9117945dda4"
+  "digest": "1142a1c860b83b9f059c839681c8c653b096f5f1356bfe7138e4c4ef45b2ba13"
 }

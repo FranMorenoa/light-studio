@@ -1356,6 +1356,27 @@
   min-width: 0;
 }
 
+.psb-tpl-sub-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.psb-tpl-variant-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  border: 1px solid var(--line, var(--psb-line));
+  color: var(--text-muted, var(--psb-text-muted));
+  font-size: 10.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .psb-tpl-more-wrap {
   display: flex;
   justify-content: center;
@@ -1366,6 +1387,23 @@
   height: 28px;
   max-width: 180px;
   font-size: 12px;
+}
+
+.tpl-prev-variant-desc {
+  margin: 0;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line, var(--psb-line));
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted, var(--psb-text-muted));
+  background: var(--surface-low, var(--psb-surface));
+}
+
+.psb-block-preview-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--psb-text-muted);
 }
 
 .tpl-prev-toggle-group {

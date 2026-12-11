@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "竖构图呼吸廊与注脚索引",
-    "en-US": "Portrait Gallery Row & Index"
+    "zh-TW": "直式構圖呼吸廊與註腳索引",
+    "en": "Portrait Gallery Row & Index",
+    "en-US": "Portrait Gallery Row & Index",
+    "ja": "縦構図余白ギャラリー＆索引"
   },
   "description": {
     "zh-CN": "专为竖构图作品定制的三联展壁，配底部贯穿全幅的横排编目注脚带",
-    "en-US": "Dedicated portrait-ratio gallery wall paired with full-span catalog index footer"
+    "zh-TW": "專為直式構圖作品訂製的三聯展壁，配底部貫穿全幅的橫排編目註腳帶",
+    "en": "Dedicated portrait-ratio gallery wall paired with full-span catalog index footer",
+    "en-US": "Dedicated portrait-ratio gallery wall paired with full-span catalog index footer",
+    "ja": "縦構図の作品に特化した3連展示壁に、全幅を貫く横一列のカタログ注記フッターを組み合わせています"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-gallery-plinth",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "mat",
             "title": {
               "zh-CN": "展墙装裱样式",
-              "en-US": "Frame mode"
+              "zh-TW": "展牆裝裱樣式",
+              "en": "Frame mode",
+              "en-US": "Frame mode",
+              "ja": "額装スタイル"
             },
             "description": {
-              "zh-CN": "选择深浅自适应卡纸装裱或纯粹无框陈列"
+              "zh-CN": "选择深浅自适应卡纸装裱或纯粹无框陈列",
+              "zh-TW": "選擇深淺自適應卡紙裝裱或純粹無框陳列",
+              "en": "Choose adaptive mat board framing or pure borderless display",
+              "en-US": "Choose adaptive mat board framing or pure borderless display",
+              "ja": "背景適応型マット額装または純粋な枠なし展示を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "展壁留白尺度",
-              "en-US": "Wall padding"
+              "zh-TW": "展壁留白尺度",
+              "en": "Wall padding",
+              "en-US": "Wall padding",
+              "ja": "展示壁の余白幅"
             },
             "description": {
-              "zh-CN": "调整展壁内部竖片之间的呼吸距离"
+              "zh-CN": "调整展壁内部竖片之间的呼吸距离",
+              "zh-TW": "調整展壁內部直片之間的呼吸距離",
+              "en": "Adjust breathing spacing between inner wall plates",
+              "en-US": "Adjust breathing spacing between inner wall plates",
+              "ja": "展示壁内部の各作品間の余白距離を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编目注脚",
-              "en-US": "Show index strip"
+              "zh-TW": "顯示編目註腳",
+              "en": "Show index strip",
+              "en-US": "Show index strip",
+              "ja": "目録フッターを表示"
             },
             "description": {
-              "zh-CN": "在展壁下方展示作品编号、图注与 EXIF"
+              "zh-CN": "在展壁下方展示作品编号、图注与 EXIF",
+              "zh-TW": "在展壁下方展示作品編號、圖註與 EXIF",
+              "en": "Show work index, caption, and EXIF beneath the wall",
+              "en-US": "Show work index, caption, and EXIF beneath the wall",
+              "ja": "展示壁の下に作品番号・キャプション・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "356b94c427c6bbdafa1950c07977a37f334911ef8d04d5b15c50e87307c07308"
+  "digest": "4ad34f73329f14efcc14c77e643da88cc30e4ee4932ed51a61768261f9f4da00"
 }

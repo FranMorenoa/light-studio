@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const foldersWrap = root.querySelector('.se-at-folders');
   const folders = Array.from(root.querySelectorAll('.se-at-folder')).filter((f) => {
@@ -72,7 +87,10 @@ export function init({ root, signal }) {
     const bar = el('div', 'se-at-tabs-bar');
     const tablist = el('div', 'se-at-tablist');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', isZh ? '档案页签' : 'Dossier tabs');
+    tablist.setAttribute(
+      'aria-label',
+      tr('档案页签', '檔案頁籤', 'Dossier tabs', 'アーカイブタブ'),
+    );
 
     const tabs = folders.map((folder, idx) => {
       const idxText =
@@ -134,10 +152,10 @@ export function init({ root, signal }) {
       const stepper = el('div', 'se-at-stepper');
       const prevBtn = el('button', 'se-at-step-btn', '←');
       prevBtn.type = 'button';
-      prevBtn.setAttribute('aria-label', isZh ? '上一页签' : 'Previous tab');
+      prevBtn.setAttribute('aria-label', tr('上一页签', '上一頁籤', 'Previous tab', '前のタブ'));
       const nextBtn = el('button', 'se-at-step-btn', '→');
       nextBtn.type = 'button';
-      nextBtn.setAttribute('aria-label', isZh ? '下一页签' : 'Next tab');
+      nextBtn.setAttribute('aria-label', tr('下一页签', '下一頁籤', 'Next tab', '次のタブ'));
       prevBtn.addEventListener('click', () => selectTab(activeIdx - 1), { signal });
       nextBtn.addEventListener('click', () => selectTab(activeIdx + 1), { signal });
       stepper.append(prevBtn, nextBtn);
@@ -160,7 +178,11 @@ export function init({ root, signal }) {
       ? rawHref.replace(/^(mailto:|tel:)/i, '').trim()
       : `${copyTarget.textContent?.trim() || ''} ${copyTarget.href}`.trim();
     if (copyVal) {
-      const copyBtn = el('button', 'se-at-copy-btn', isZh ? '复制联络方式' : 'Copy Contact');
+      const copyBtn = el(
+        'button',
+        'se-at-copy-btn',
+        tr('复制联络方式', '複製聯絡方式', 'Copy Contact', '連絡先をコピー'),
+      );
       copyBtn.type = 'button';
       const status = el('code', 'se-at-copy-status');
       status.setAttribute('role', 'status');
@@ -184,13 +206,23 @@ export function init({ root, signal }) {
           }
           if (timer) clearTimeout(timer);
           if (copied) {
-            copyBtn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+            copyBtn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
             status.hidden = true;
             timer = setTimeout(() => {
-              copyBtn.textContent = isZh ? '复制联络方式' : 'Copy Contact';
+              copyBtn.textContent = tr(
+                '复制联络方式',
+                '複製聯絡方式',
+                'Copy Contact',
+                '連絡先をコピー',
+              );
             }, 1800);
           } else {
-            status.textContent = isZh ? `请手动复制：${copyVal}` : `Copy manually: ${copyVal}`;
+            status.textContent = tr(
+              `请手动复制：${copyVal}`,
+              `請手動複製：${copyVal}`,
+              `Copy manually: ${copyVal}`,
+              `手動でコピー：${copyVal}`,
+            );
             status.hidden = false;
           }
         },

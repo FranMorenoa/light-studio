@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "镜头之后 × 画面之中双屏",
-    "en-US": "Behind the Lens × Inside the Frame"
+    "zh-TW": "鏡頭之後 × 畫面之中雙分割視窗",
+    "en": "Behind the Lens × Inside the Frame",
+    "en-US": "Behind the Lens × Inside the Frame",
+    "ja": "レンズの裏側 × フレームの内部"
   },
   "description": {
     "zh-CN": "50:50 高对比建筑双屏对照，左屏呈现创作原则与联络，右屏展示代表作舞台",
-    "en-US": "50:50 architectural split pairing principles behind the lens with an uncropped frame stage"
+    "zh-TW": "50:50 高對比建築雙分割畫面對照，左畫面呈現創作原則與聯絡，右畫面展示代表作舞台",
+    "en": "50:50 architectural split pairing principles behind the lens with an uncropped frame stage",
+    "en-US": "50:50 architectural split pairing principles behind the lens with an uncropped frame stage",
+    "ja": "50:50 の高コントラスト建築的2分割。左に制作理念と連絡先、右に代表作ステージを対置します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "cecf978bde7d7a9daf8cbebbe85d2d31662219c345903cba600a5761ddcc89f8",
       "style.css": "afcbb5f25e375564b34bac9aca34468b6268b12662858618e721d368d4295744",
-      "script.mjs": "2f9f7a029506679cc69d44bf587a59d159657f2ff88341c1d87a91da4004d82b"
+      "script.mjs": "df30f61c5bc8e9d1e73f5e53bd2a544e55c0b8ff25d5c363984ee5c1b681bc92"
     }
   },
   "preview": {
@@ -87,7 +93,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,8 +111,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2f9f7a029506679cc69d44bf587a59d159657f2ff88341c1d87a91da4004d82b",
-          "bytes": 6060
+          "sha256": "df30f61c5bc8e9d1e73f5e53bd2a544e55c0b8ff25d5c363984ee5c1b681bc92",
+          "bytes": 6840
         }
       },
       "paramsSchema": {
@@ -116,10 +125,17 @@
             "default": "text-left",
             "title": {
               "zh-CN": "双屏左右比例",
-              "en-US": "Split proportion"
+              "zh-TW": "雙視窗左右比例",
+              "en": "Split proportion",
+              "en-US": "Split proportion",
+              "ja": "2画面の分割比率"
             },
             "description": {
-              "zh-CN": "切换文字左屏、图像左屏或 40:60 宽屏比例"
+              "zh-CN": "切换文字左屏、图像左屏或 40:60 宽屏比例",
+              "zh-TW": "切換文字左視窗、圖像左視窗或 40:60 寬畫面比例",
+              "en": "Switch text-left, image-left, or 40:60 widescreen split",
+              "en-US": "Switch text-left, image-left, or 40:60 widescreen split",
+              "ja": "左テキスト・左画像・40:60 ワイド分割比率を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示中轴分割线",
-              "en-US": "Show center seam"
+              "zh-TW": "顯示中軸分割線",
+              "en": "Show center seam",
+              "en-US": "Show center seam",
+              "ja": "中央の境界線を表示"
             },
             "description": {
-              "zh-CN": "在双屏正中绘制 1px 瑞士建筑分割线"
+              "zh-CN": "在双屏正中绘制 1px 瑞士建筑分割线",
+              "zh-TW": "在雙視窗正中繪製 1px 瑞士建築分割線",
+              "en": "Draw a 1px Swiss architectural seam down the center split",
+              "en-US": "Draw a 1px Swiss architectural seam down the center split",
+              "ja": "2画面の中央境界に 1px の極細区切り線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示右屏图注",
-              "en-US": "Show frame captions"
+              "zh-TW": "顯示右視窗圖註",
+              "en": "Show frame captions",
+              "en-US": "Show frame captions",
+              "ja": "右画面の注釈を表示"
             },
             "description": {
-              "zh-CN": "在代表作画面下方保留图注与 EXIF"
+              "zh-CN": "在代表作画面下方保留图注与 EXIF",
+              "zh-TW": "在代表作畫面下方保留圖註與 EXIF",
+              "en": "Keep caption and EXIF below each featured plate",
+              "en-US": "Keep caption and EXIF below each featured plate",
+              "ja": "代表作の画面下部にキャプションと EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -175,5 +205,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f989a16c5453b6e93f466bf17e022160d98fd3cb4d056a94587eb10e7dce9203"
+  "digest": "5b039af32834f99aaf34e1b0ad238debba6b4e6d244ef4c521c7e38f2d278741"
 }

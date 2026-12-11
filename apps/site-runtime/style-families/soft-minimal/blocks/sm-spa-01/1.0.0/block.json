@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 透视退让矩阵",
-    "en-US": "01 · Perspective Recede Matrix"
+    "zh-TW": "01 · 透視退讓矩陣",
+    "en": "01 · Perspective Recede Matrix",
+    "en-US": "01 · Perspective Recede Matrix",
+    "ja": "01 · パース後退マトリックス"
   },
   "description": {
     "zh-CN": "三维纵深退让阵列，静止时每帧作品呈微倾退景陈列，悬停或聚焦即平直推进至眼前。",
-    "en-US": "3D perspective-receded gallery matrix that pulls focused frames forward cleanly to z=0."
+    "zh-TW": "立體縱深退讓陣列，靜止時每幀作品呈微傾退景陳列，懸停或聚焦即平直推進至眼前。",
+    "en": "3D perspective-receded gallery matrix that pulls focused frames forward cleanly to z=0.",
+    "en-US": "3D perspective-receded gallery matrix that pulls focused frames forward cleanly to z=0.",
+    "ja": "3D パースでわずかに奥へ傾けて配置したギャラリーマトリックスが、ホバーで z=0 の正面へ滑らかに前進します。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c724d4bf3518faf681e62c664a14c594bdbb122e033b1119c9cf1f3dc627998f",
       "style.css": "dad7fe4b87448a30e6acf4cf265ea91e4977b2b90ec44687fab09ec9748389ea",
-      "script.mjs": "d54d7aadedbafe7b0589ef5f1ce0ca3d05c53fa7c46f407ee0eff27ce7c83199"
+      "script.mjs": "49e4183bebae7632356773c426185ea881302f61e5b7f8d8ae8c70acffd0c0d8"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d54d7aadedbafe7b0589ef5f1ce0ca3d05c53fa7c46f407ee0eff27ce7c83199",
-          "bytes": 7380
+          "sha256": "49e4183bebae7632356773c426185ea881302f61e5b7f8d8ae8c70acffd0c0d8",
+          "bytes": 8101
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "3",
             "title": {
               "zh-CN": "矩阵列数",
-              "en-US": "Matrix columns"
+              "zh-TW": "矩陣列數",
+              "en": "Matrix columns",
+              "en-US": "Matrix columns",
+              "ja": "マトリックス列数"
             },
             "description": {
               "zh-CN": "切换桌面端三列或双列透视矩阵",
-              "en-US": "Matrix columns"
+              "zh-TW": "切換桌面版三列或雙列透視矩陣",
+              "en": "Matrix columns",
+              "en-US": "Matrix columns",
+              "ja": "デスクトップ時のマトリックス列数を 3 列または 2 列から選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "纵深退景倾角",
-              "en-US": "Tilt angle"
+              "zh-TW": "縱深退景傾角",
+              "en": "Tilt angle",
+              "en-US": "Tilt angle",
+              "ja": "奥行き傾斜角"
             },
             "description": {
               "zh-CN": "调节静止画格的空间俯仰透视深度",
-              "en-US": "Tilt angle"
+              "zh-TW": "調節靜止畫格的空間俯仰透視深度",
+              "en": "Tilt angle",
+              "en-US": "Tilt angle",
+              "ja": "静止フレームの立体パース傾斜角を調整"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示矩阵参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示矩陣參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d13946dee6cdc7f45546668a79a67501a727dd244fba70798a8f1e68ab8d633b"
+  "digest": "487777baa8d1c42bbde7d744cdf6e4f8800224a9ab7109bdec7094511093c384"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 静默索引背景幕",
-    "en-US": "16 · Quiet Index-over-Photo Manifesto"
+    "zh-TW": "16 · 靜默索引背景幕",
+    "en": "16 · Quiet Index-over-Photo Manifesto",
+    "en-US": "16 · Quiet Index-over-Photo Manifesto",
+    "ja": "16 · 静謐インデックス背景マニフェスト"
   },
   "description": {
     "zh-CN": "通栏深场底图上方浮置编号宣言索引栏，令拍摄理念与代表视野同幕交映。",
-    "en-US": "Full-width darkroom backdrop pairing numbered manifesto lines with quiet visual context."
+    "zh-TW": "通欄深場底圖上方浮置編號宣言索引欄，令拍攝理念與代表視野同幕交映。",
+    "en": "Full-width darkroom backdrop pairing numbered manifesto lines with quiet visual context.",
+    "en-US": "Full-width darkroom backdrop pairing numbered manifesto lines with quiet visual context.",
+    "ja": "全幅の暗色写真背景の上に番号付きマニフェスト行を重ね、制作理念と視覚世界を同一画面で響かせます。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d8e1dd67e4cb4f645733a642765ac2e3831aa6ded31ac9264a96d2540bc12aa4",
       "style.css": "6bb506c9ccc825182b5bae8c8e8f43b47184c192d9c8b4bfe956d681c529eb54",
-      "script.mjs": "cd6bc725775213e10f3a9d5459c9f7e9be4d7d8749194a6e8fa47aced430c66a"
+      "script.mjs": "4897a90f4334f2ad7d1b0b1049cd43165511a7f832db38e02e3671815373788e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cd6bc725775213e10f3a9d5459c9f7e9be4d7d8749194a6e8fa47aced430c66a",
-          "bytes": 12716
+          "sha256": "4897a90f4334f2ad7d1b0b1049cd43165511a7f832db38e02e3671815373788e",
+          "bytes": 13838
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "left",
             "title": {
               "zh-CN": "宣言栏位",
-              "en-US": "Manifesto Side"
+              "zh-TW": "宣言欄位",
+              "en": "Manifesto Side",
+              "en-US": "Manifesto Side",
+              "ja": "マニフェスト配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底图图注",
-              "en-US": "Show Image Caption"
+              "zh-TW": "顯示底圖圖注",
+              "en": "Show Image Caption",
+              "en-US": "Show Image Caption",
+              "ja": "背景画像の注釈を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "8043938255f67a2df343d4b2483ec89718fd7cd3d279d2014dcd63420783ac2f"
+  "digest": "7cf774c01360c4eceaa8089c36d8d896a595a04a168a0d3df89172563f5c4b2c"
 }

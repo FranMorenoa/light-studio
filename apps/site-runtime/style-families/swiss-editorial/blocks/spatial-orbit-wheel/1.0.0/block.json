@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨弧表盘画幅转轮",
-    "en-US": "Architectural Radial Dial Gallery"
+    "zh-TW": "巨弧表盤畫幅轉輪",
+    "en": "Architectural Radial Dial Gallery",
+    "en-US": "Architectural Radial Dial Gallery",
+    "ja": "放射ダイヤル軌道ギャラリー"
   },
   "description": {
     "zh-CN": "瑞士建筑表盘弧轨：左侧表盘刻度索引呼应右侧沿隐形圆弧错落悬置的画幅序列，横向或纵向滚动检片",
-    "en-US": "Swiss radial dial gallery pairing a hairline orbital arc index with plates staggered along a sweeping curve"
+    "zh-TW": "瑞士建築錶盤弧軌：左側錶盤刻度索引呼應右側沿隱形圓弧錯落懸置的畫幅序列，橫向或縱向捲動檢片",
+    "en": "Swiss radial dial gallery pairing a hairline orbital arc index with plates staggered along a sweeping curve",
+    "en-US": "Swiss radial dial gallery pairing a hairline orbital arc index with plates staggered along a sweeping curve",
+    "ja": "左の文字盤目盛り索引と右の円弧軌道に沿って浮かぶ作品群が呼応し、縦横スクロールで鑑賞できます"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6e54eab2f2356925cbfe393f2cb0ce13977768a7d96cc1d4030329b63d71e971",
       "style.css": "86d9787b53233639760dea96755312efa83124dcdf8ff6b3fdb3aba49140d8d5",
-      "script.mjs": "b6e744c59ec4705ca40392f1b0c8ef58683c6a40bb4603f92c63705970258c88"
+      "script.mjs": "54f7b5851f276398305b3b04b2214a3334dfdaf174ca3c308089b1101da69539"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b6e744c59ec4705ca40392f1b0c8ef58683c6a40bb4603f92c63705970258c88",
-          "bytes": 10869
+          "sha256": "54f7b5851f276398305b3b04b2214a3334dfdaf174ca3c308089b1101da69539",
+          "bytes": 11435
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "vertical",
             "title": {
               "zh-CN": "弧轨排列方向",
-              "en-US": "Dial axis"
+              "zh-TW": "弧軌排列方向",
+              "en": "Dial axis",
+              "en-US": "Dial axis",
+              "ja": "弧軌道の方角"
             },
             "description": {
-              "zh-CN": "切换纵向垂直弧轨或横向弧线巡览"
+              "zh-CN": "切换纵向垂直弧轨或横向弧线巡览",
+              "zh-TW": "切換縱向垂直弧軌或橫向弧線巡覽",
+              "en": "Switch between vertical radial orbit and horizontal arc track",
+              "en-US": "Switch between vertical radial orbit and horizontal arc track",
+              "ja": "縦方向の円弧軌道または横方向の円弧レールを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "弧线曲率幅度",
-              "en-US": "Arc sweep"
+              "zh-TW": "弧線曲率幅度",
+              "en": "Arc sweep",
+              "en-US": "Arc sweep",
+              "ja": "円弧の曲率"
             },
             "description": {
-              "zh-CN": "调整相邻作品沿圆弧横向或纵向错位的弧度"
+              "zh-CN": "调整相邻作品沿圆弧横向或纵向错位的弧度",
+              "zh-TW": "調整相鄰作品沿圓弧橫向或縱向錯位的弧度",
+              "en": "Adjust arc sweep offsetting adjacent plates along the curve",
+              "en-US": "Adjust arc sweep offsetting adjacent plates along the curve",
+              "ja": "円弧軌道に沿った隣接作品のずれ幅を調整します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示表盘刻度注脚",
-              "en-US": "Show dial captions"
+              "zh-TW": "顯示錶盤刻度註腳",
+              "en": "Show dial captions",
+              "en-US": "Show dial captions",
+              "ja": "ダイヤル注釈を表示"
             },
             "description": {
-              "zh-CN": "显示序号与作品参数信息"
+              "zh-CN": "显示序号与作品参数信息",
+              "zh-TW": "顯示序號與作品參數資訊",
+              "en": "Show index number and work metadata",
+              "en-US": "Show index number and work metadata",
+              "ja": "番号と作品スペック情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8b36efd65756764eb7debbabeee80e8c45692084679851aa9d974c83a2cc6b98"
+  "digest": "8c0649452416b38c6625d0e43e35b9e7a8a318e3f88c446c09a8f0dc9a371bbe"
 }

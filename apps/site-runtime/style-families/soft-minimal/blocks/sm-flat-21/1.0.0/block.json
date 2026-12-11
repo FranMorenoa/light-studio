@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 全屏扩张电影视界",
-    "en-US": "01 · Aperture Expansion"
+    "zh-TW": "01 · 全螢幕擴張電影視界",
+    "en": "01 · Aperture Expansion",
+    "en-US": "01 · Aperture Expansion",
+    "ja": "01 · アパーチャー拡張ビュー"
   },
   "description": {
     "zh-CN": "吸顶电影画框扩张叙事：每一幕自克制内缩视窗启程，随悬停或聚焦顺畅扩张至全宽视界。",
-    "en-US": "Sticky cinema aperture expansion where inset sequential acts widen edge-to-edge on focus alongside an optional essay."
+    "zh-TW": "吸頂電影畫框擴張敘事：每一幕自克制內縮視窗啟程，隨懸停或聚焦順暢擴張至全寬視界。",
+    "en": "Sticky cinema aperture expansion where inset sequential acts widen edge-to-edge on focus alongside an optional essay.",
+    "en-US": "Sticky cinema aperture expansion where inset sequential acts widen edge-to-edge on focus alongside an optional essay.",
+    "ja": "スティッキー固定された内縮シネマ枠が、ホバーやフォーカスに合わせて画面全幅へ広がるストーリー構成です。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6c5e4d294121bc72b2d159a3ed64c1b1f16e3e02355714572676a3c6bc454f9c",
       "style.css": "b9a14f3c888f75a46ed51cfc5f79724640e97d4aeb155be2225253500db2a999",
-      "script.mjs": "42ee8d801e3c622faeb3f04c8d45c4eb399cf2738059d9eb435094df18f311f3"
+      "script.mjs": "1f6176dc6b2e94fa73602bac862b042744fee3a48be6b52f4004c4c48bca5065"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "42ee8d801e3c622faeb3f04c8d45c4eb399cf2738059d9eb435094df18f311f3",
-          "bytes": 8953
+          "sha256": "1f6176dc6b2e94fa73602bac862b042744fee3a48be6b52f4004c4c48bca5065",
+          "bytes": 9246
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -131,11 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏幕间吸顶",
-              "en-US": "Sticky story acts"
+              "zh-TW": "全螢幕幕間吸頂",
+              "en": "Sticky story acts",
+              "en-US": "Sticky story acts",
+              "ja": "幕間スティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕电影画面顺次停靠视口交接",
-              "en-US": "Sticky story acts"
+              "zh-TW": "開啟後每一幕電影畫面順次停靠視區交接",
+              "en": "Sticky story acts",
+              "en-US": "Sticky story acts",
+              "ja": "有効にすると各シネマ幕がビューポートに順次固定されながら展開します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -146,11 +179,17 @@
             "default": "inset",
             "title": {
               "zh-CN": "初始内缩边距",
-              "en-US": "Resting aperture"
+              "zh-TW": "初始內縮邊距",
+              "en": "Resting aperture",
+              "en-US": "Resting aperture",
+              "ja": "静止時の余白インセット"
             },
             "description": {
               "zh-CN": "控制未展开时电影视窗的留白内缩比例",
-              "en-US": "Resting aperture"
+              "zh-TW": "控制未展開時電影視窗的留白內縮比例",
+              "en": "Resting aperture",
+              "en-US": "Resting aperture",
+              "ja": "未展開時のシネマ窓における余白インセット比率を設定"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧号与参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示幀號與參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示每幕序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示每幕序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "各幕の番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c2cd585fa70aa6d9775ead0ade6df2f596451262324371979a6f4f4241454499"
+  "digest": "9477e92cad7bff1f9bb563fa40b5aab01328a73fd5a4be13239ade2e24072790"
 }

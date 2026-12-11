@@ -1,0 +1,23 @@
+<div class="se-root se-split-horizon">
+  <div class="se-cmp-labels" data-psb-omit-empty>
+    <span class="se-kicker se-cmp-before" data-psb-omit-empty>{{text.label-before}}</span>
+    <span class="se-kicker se-cmp-after" data-psb-omit-empty>{{text.label-after}}</span>
+  </div>
+  <div class="se-cmp-stage" tabindex="0">
+    {{#items}}
+    <figure
+      class="se-plate se-cmp-layer"
+      data-title="{{item.title}}"
+      data-w="{{item.width}}"
+      data-h="{{item.height}}"
+    >
+      <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
+      <figcaption class="se-cmp-cap" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

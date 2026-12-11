@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 非对称大留白双联",
-    "en-US": "04 · Asymmetric Negative-Space Diptych"
+    "zh-TW": "04 · 非對稱大留白雙聯",
+    "en": "04 · Asymmetric Negative-Space Diptych",
+    "en-US": "04 · Asymmetric Negative-Space Diptych",
+    "ja": "04 · 非対称ネガティブスペース二連作"
   },
   "description": {
     "zh-CN": "1.18:0.82 非对称展陈双联并伴左侧深沉下行留白，适合构筑展厅首尾双作对话。",
-    "en-US": "Asymmetric 1.18:0.82 curatorial pairing staggering the left exhibition bay downward across quiet museum paper."
+    "zh-TW": "1.18:0.82 非對稱展陳雙聯並伴左側深沉下行留白，適合構築展廳首尾雙作對話。",
+    "en": "Asymmetric 1.18:0.82 curatorial pairing staggering the left exhibition bay downward across quiet museum paper.",
+    "en-US": "Asymmetric 1.18:0.82 curatorial pairing staggering the left exhibition bay downward across quiet museum paper.",
+    "ja": "1.18:0.82 の非対称二連構成で左側の作品を余白方向へ下げ、展示空間の対話的なリズムを築きます。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "348b66ee8e0e7b584ae0bb6e8ab00ea6cc2b8c869c122a15d3023ddbe1f8fa64",
       "style.css": "f9cf2590d653e79e0186becc3e6a4e03d1df1a0495375b7dcccf74370792b345",
-      "script.mjs": "2bb8575638553e41c1031a191d210ea74328af4347f8206dd9d8a99e4dc761df"
+      "script.mjs": "3e933354163c843c67489657fab0c84a100a54043952571635bed5fb165f2d38"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2bb8575638553e41c1031a191d210ea74328af4347f8206dd9d8a99e4dc761df",
-          "bytes": 5122
+          "sha256": "3e933354163c843c67489657fab0c84a100a54043952571635bed5fb165f2d38",
+          "bytes": 5779
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "错层留白",
-              "en-US": "Vertical Stagger"
+              "zh-TW": "錯層留白",
+              "en": "Vertical Stagger",
+              "en-US": "Vertical Stagger",
+              "ja": "縦方向の段差余白"
             },
             "description": {
               "zh-CN": "错层留白",
-              "en-US": "Vertical Stagger"
+              "zh-TW": "錯層留白",
+              "en": "Vertical Stagger",
+              "en-US": "Vertical Stagger",
+              "ja": "縦方向の段差余白"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示展签信息",
-              "en-US": "Show Placard Details"
+              "zh-TW": "顯示展籤資訊",
+              "en": "Show Placard Details",
+              "en-US": "Show Placard Details",
+              "ja": "キャプション詳細を表示"
             },
             "description": {
               "zh-CN": "显示展签信息",
-              "en-US": "Show Placard Details"
+              "zh-TW": "顯示展籤資訊",
+              "en": "Show Placard Details",
+              "en-US": "Show Placard Details",
+              "ja": "キャプション詳細を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "da76066ec11e8673548051ce9443f9d8e5e3e755f796d8454ee17d597f618648"
+  "digest": "19e3db692090c74dde38c5136f959a6fa444e2c2535e8e2b2f6bb11472c55065"
 }

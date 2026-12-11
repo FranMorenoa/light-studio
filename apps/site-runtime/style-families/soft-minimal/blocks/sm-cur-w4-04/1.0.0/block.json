@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 滚轮横向策展长廊",
-    "en-US": "14 · Horizontal Wheel Corridor"
+    "zh-TW": "14 · 滾輪橫向策展長廊",
+    "en": "14 · Horizontal Wheel Corridor",
+    "en-US": "14 · Horizontal Wheel Corridor",
+    "ja": "14 · 横ホイール展示回廊"
   },
   "description": {
     "zh-CN": "上下极细导览线夹裹起的横向展览长廊，依序浏览每幅悬挂原作及地点展签。",
-    "en-US": "Horizontal museum corridor bounded top and bottom by fine datum rails across scrolling gallery works."
+    "zh-TW": "上下極細導覽線夾裹起的橫向展覽長廊，依序瀏覽每幅懸掛原作及地點展籤。",
+    "en": "Horizontal museum corridor bounded top and bottom by fine datum rails across scrolling gallery works.",
+    "en-US": "Horizontal museum corridor bounded top and bottom by fine datum rails across scrolling gallery works.",
+    "ja": "上下の極細基準線に挟まれた横スクロール展示回廊で、各作品と場所キャプションを順に巡れます。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3924e2c33d1db5b2244f83bc82730faa2bc49f3042fe9f206b07b7554378689f",
       "style.css": "31518f0dabbe0a282a90516ad14937649b71fa1d5021b6964804127e5d50966d",
-      "script.mjs": "9d42f35288882527cabf3935f13d5f4ffeaa0f88ed75b7a0e69f7c8966fba364"
+      "script.mjs": "a2da220874cf3d80d003d4beb3ee1b2e4e7cdb67c8ad96469fa8fcdac188caf5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9d42f35288882527cabf3935f13d5f4ffeaa0f88ed75b7a0e69f7c8966fba364",
-          "bytes": 8897
+          "sha256": "a2da220874cf3d80d003d4beb3ee1b2e4e7cdb67c8ad96469fa8fcdac188caf5",
+          "bytes": 9656
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "gallery",
             "title": {
               "zh-CN": "长廊展高",
-              "en-US": "Corridor Height"
+              "zh-TW": "長廊展高",
+              "en": "Corridor Height",
+              "en-US": "Corridor Height",
+              "ja": "回廊の高さ"
             },
             "description": {
               "zh-CN": "长廊展高",
-              "en-US": "Corridor Height"
+              "zh-TW": "長廊展高",
+              "en": "Corridor Height",
+              "en-US": "Corridor Height",
+              "ja": "回廊の高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示下沿展签",
-              "en-US": "Show Corridor Placards"
+              "zh-TW": "顯示下沿展籤",
+              "en": "Show Corridor Placards",
+              "en-US": "Show Corridor Placards",
+              "ja": "回廊キャプションを表示"
             },
             "description": {
               "zh-CN": "显示下沿展签",
-              "en-US": "Show Corridor Placards"
+              "zh-TW": "顯示下沿展籤",
+              "en": "Show Corridor Placards",
+              "en-US": "Show Corridor Placards",
+              "ja": "回廊キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "83d1a3f007449eaa99d50dacf0fb5f7b4006de00d146c697af1cff2b210d5925"
+  "digest": "8d7867ee042a894bd8fdfd4d3c6b7eb5a9b6be1fb5dbffd701c7fb662de2510c"
 }

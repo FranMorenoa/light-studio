@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "星云呼吸自由错落流",
-    "en-US": "Breathing Nebula Scatter"
+    "zh-TW": "星雲呼吸自由錯落流",
+    "en": "Breathing Nebula Scatter",
+    "en-US": "Breathing Nebula Scatter",
+    "ja": "星雲呼吸ランダム配置フロー"
   },
   "description": {
     "zh-CN": "十二列瑞士自由排布，作品大小幅与错落留白交替出现，像摊在桌面上的散页底片",
-    "en-US": "Nonlinear 12-column editorial scatter suspending frames in open space"
+    "zh-TW": "十二列瑞士自由排列，作品大小幅與錯落留白交替出現，像攤在桌面上的散頁底片",
+    "en": "Nonlinear 12-column editorial scatter suspending frames in open space",
+    "en-US": "Nonlinear 12-column editorial scatter suspending frames in open space",
+    "ja": "12列スイスグリッド上の自由配置。大小さまざまな画角と余白が交差し、机上に広げたフィルムのように並びます"
   },
   "category": "gallery",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "17f9b8e2608dcbb67b249ba8a0268878b63798a5b2f6679b581804b526fc44a0",
       "style.css": "461127b0646c7c83ff72517fa2bdd820313d2635cad564a18d9ab6825eb36966",
-      "script.mjs": "bef8dec462755ed7b68c4748a2e9690a492ef7caa85ac42eeaa6907d024c274f"
+      "script.mjs": "f1885ac0d76c67da50740c7600a3cf88dc97051771fac03ab21cd095877df340"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bef8dec462755ed7b68c4748a2e9690a492ef7caa85ac42eeaa6907d024c274f",
-          "bytes": 2988
+          "sha256": "f1885ac0d76c67da50740c7600a3cf88dc97051771fac03ab21cd095877df340",
+          "bytes": 3551
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-diagonal-balance",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "spacious",
             "title": {
               "zh-CN": "星云留白跨度",
-              "en-US": "Negative space"
+              "zh-TW": "星雲留白跨度",
+              "en": "Negative space",
+              "en-US": "Negative space",
+              "ja": "星雲余白の広がり"
             },
             "description": {
-              "zh-CN": "大幅空隙或收敛紧凑错落排列"
+              "zh-CN": "大幅空隙或收敛紧凑错落排列",
+              "zh-TW": "大幅空隙或收斂緊湊錯落排列",
+              "en": "Choose expansive breathing gaps or a tighter staggered scatter",
+              "en-US": "Choose expansive breathing gaps or a tighter staggered scatter",
+              "ja": "大きな余白を取るか、引き締まった段違い散らし配置にします"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "inset",
             "title": {
               "zh-CN": "侧缘边距",
-              "en-US": "Lateral inset"
+              "zh-TW": "側緣邊距",
+              "en": "Lateral inset",
+              "en-US": "Lateral inset",
+              "ja": "左右インセット余白"
             },
             "description": {
-              "zh-CN": "保留两侧呼吸边距或贴近容器边缘"
+              "zh-CN": "保留两侧呼吸边距或贴近容器边缘",
+              "zh-TW": "保留兩側呼吸邊距或貼近容器邊緣",
+              "en": "Keep breathing side margins or align flush to container edges",
+              "en-US": "Keep breathing side margins or align flush to container edges",
+              "ja": "左右に呼吸の余白を残すか、コンテナ端いっぱいまで広げます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示角注编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示角註編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "角注番号を表示"
             },
             "description": {
-              "zh-CN": "每幅影像下角显示索引与作品名"
+              "zh-CN": "每幅影像下角显示索引与作品名",
+              "zh-TW": "每幅影像下角顯示索引與作品名",
+              "en": "Show index number and work title at the bottom corner",
+              "en-US": "Show index number and work title at the bottom corner",
+              "ja": "各画像の下隅に索引番号と作品名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "08b3c7c1d285c71fb0945f58b856a3be6fff9bbc9966b228bb20e21abaa2bd02"
+  "digest": "5d5260dea5034b1f1838d18ee99e09b4229af2a870f84a99ab8d74850db9a101"
 }

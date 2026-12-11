@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 跨城航迹双景编年台",
-    "en-US": "10 · Cross-City Transit Dual Chronicle"
+    "zh-TW": "10 · 跨城航跡雙景編年台",
+    "en": "10 · Cross-City Transit Dual Chronicle",
+    "en-US": "10 · Cross-City Transit Dual Chronicle",
+    "ja": "10 · 都市間移動・二視点クロニクル"
   },
   "description": {
     "zh-CN": "沿着中央垂直航迹发丝线交替展开不同拍摄地的行旅时间切片，清晰对照跨地点的光影演变。",
-    "en-US": "Alternating cross-location transit chronicle connected along a central hairline spine displaying locations and dates."
+    "zh-TW": "沿著中央垂直航跡髮絲線交替展開不同拍攝地的行旅時間切片，清晰對照跨地點的光影演變。",
+    "en": "Alternating cross-location transit chronicle connected along a central hairline spine displaying locations and dates.",
+    "en-US": "Alternating cross-location transit chronicle connected along a central hairline spine displaying locations and dates.",
+    "ja": "中央の極細背線に沿って撮影地ごとの時間断片を左右交互に展開し、旅や場所を跨ぐ光の変化を対比します。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2adcb90e826a82c7cf0a6aafc73a316867275b019021d7997fdb70adf58007ad",
       "style.css": "2578aca52989975a2cbaa423018e8efcbcd2be8887648194351a1dc19e84595d",
-      "script.mjs": "ca81348e2709618df39b26c742738fec90f970a2189a4d40a212fd0daeb0f9ef"
+      "script.mjs": "727645831fc7d89e548ed7df9bf219a92c786f96bf2729ef31e56dfca5724c3a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ca81348e2709618df39b26c742738fec90f970a2189a4d40a212fd0daeb0f9ef",
-          "bytes": 7764
+          "sha256": "727645831fc7d89e548ed7df9bf219a92c786f96bf2729ef31e56dfca5724c3a",
+          "bytes": 8120
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,11 +150,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示中央航迹发丝线",
-              "en-US": "Show transit spine"
+              "zh-TW": "顯示中央航跡髮絲線",
+              "en": "Show transit spine",
+              "en-US": "Show transit spine",
+              "ja": "中央移動ラインを表示"
             },
             "description": {
               "zh-CN": "在左右双轨之间绘制中央连接中轴线",
-              "en-US": "Show transit spine"
+              "zh-TW": "在左右雙軌之間繪製中央連接中軸線",
+              "en": "Show transit spine",
+              "en-US": "Show transit spine",
+              "ja": "左右の移動トラック間に中央背線を描画"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -138,11 +171,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "航迹双轨间距",
-              "en-US": "Track spacing"
+              "zh-TW": "航跡雙軌間距",
+              "en": "Track spacing",
+              "en-US": "Track spacing",
+              "ja": "トラック間隔"
             },
             "description": {
               "zh-CN": "调节左右行旅节点之间的横纵疏密间距",
-              "en-US": "Track spacing"
+              "zh-TW": "調節左右行旅節點之間的橫縱疏密間距",
+              "en": "Track spacing",
+              "en-US": "Track spacing",
+              "ja": "左右の移動ノード間の縦横間隔を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示地点与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示地點與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、日期与相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、日期與相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・撮影日・カメラ EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8a153332107c61e2dda9c8125c119b9cccea63511b123cd32f911c055cce1ec6"
+  "digest": "38e59fa946f4bfda8cec07e03a488e2242dbbb4eae639a6d4b1fcb9033aca2cb"
 }

@@ -64,7 +64,9 @@ import {
   isProjectRootDir,
   killTree,
   pickFreePort,
+  previewTokenFilterUrls,
   resolveImportPaths,
+  shouldAttachPreviewToken,
   startApi,
   startPackagedApi,
   startUi,
@@ -502,16 +504,16 @@ async function startPackagedSession(projectRoot: string): Promise<StartedSession
 }
 
 /**
- * 安装包里预览是同源 iframe（`/api/preview/:locale/`），浏览器不给 iframe 加
- * 自定义头；开发期由 Vite 反代补 `x-psb-token`（vite.config.mjs），生产由壳在
- * 会话层补。filter 只命中本会话 API 的预览路径，不碰别的请求。
+ * 安装包里预览与板块实时预览弹窗是同源请求（`/api/preview/:locale/`、
+ * `/api/blocks/preview*` 及其静态子资源与缩略图 `/api/blocks/thumb*`），浏览器不给
+ * iframe / script / link / img 加自定义头；开发期由 Vite 反代补 `x-psb-token`
+ * （vite.config.mjs），生产由壳在会话层补。filter 只命中本会话 API 的预览路径。
  */
 function installPreviewToken(apiPort: number, token: string): void {
-  const origin = `http://127.0.0.1:${String(apiPort)}`;
   electronSession.defaultSession.webRequest.onBeforeSendHeaders(
-    { urls: [`${origin}/api/preview/*`] },
+    { urls: previewTokenFilterUrls(apiPort) },
     (details, callback) => {
-      if (details.url.startsWith(`${origin}/api/preview/`)) {
+      if (shouldAttachPreviewToken(details.url, apiPort)) {
         details.requestHeaders['x-psb-token'] = token;
       }
       callback({ requestHeaders: details.requestHeaders });

@@ -6,6 +6,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { pickLocalizedText } from '@psb/i18n';
+
 import {
   interpolate,
   pickText,
@@ -90,16 +92,7 @@ function readCustomFields(frontMatter: Readonly<Record<string, unknown>>): Custo
 }
 
 function pickSourceText(map: Readonly<Record<string, string>>, locale: string): string {
-  const direct = map[locale];
-  if (typeof direct === 'string') {
-    return direct;
-  }
-  for (const val of Object.values(map)) {
-    if (typeof val === 'string') {
-      return val;
-    }
-  }
-  return '';
+  return pickLocalizedText(map, locale, { allowEmpty: true });
 }
 
 function customFieldsEqual(a: readonly CustomFieldItem[], b: readonly CustomFieldItem[]): boolean {
@@ -239,8 +232,11 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         if (current.status !== 'ready') {
           return current;
         }
-        const resolved = textMapRef.current[locale];
-        if (typeof resolved === 'string' && current.textValue === current.savedTextValue) {
+        const resolved = pickLocalizedText(textMapRef.current, locale, {
+          allowEmpty: true,
+          fallbackToFirst: false,
+        });
+        if (resolved !== '' && current.textValue === current.savedTextValue) {
           return {
             ...current,
             textValue: resolved,

@@ -1,0 +1,22 @@
+<div class="sm-blk sm-tl-chronicle sm-tl-exhibition-grid">
+  <div class="sm-tl1b-grid" data-psb-omit-empty>
+    {{#items}}
+    <article class="sm-tl1b-card">
+      <div class="sm-tl1b-meta" data-psb-omit-empty>
+        <span class="sm-tl1b-idx">{{item.counter}}</span>
+        <span class="sm-tl1b-loc" data-psb-omit-empty>{{item.locationName}}</span>
+        <span class="sm-tl1b-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+      <figure class="sm-tl1b-body">
+        <div class="sm-tl1b-stage">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+        <figcaption class="sm-tl1b-cap" data-psb-omit-empty>
+          <span class="sm-tl1b-title" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-tl1b-text" data-psb-omit-empty>{{item.caption}}</p>
+        </figcaption>
+      </figure>
+    </article>
+    {{/items}}
+  </div>
+</div>

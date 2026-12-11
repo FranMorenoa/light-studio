@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "桌面可抛掷洗牌相片叠",
-    "en-US": "Tactile Toss & Shuffle Print Stack"
+    "zh-TW": "桌面可拋擲洗牌相片疊",
+    "en": "Tactile Toss & Shuffle Print Stack",
+    "en-US": "Tactile Toss & Shuffle Print Stack",
+    "ja": "卓上散らしプリント束デッキ"
   },
   "description": {
     "zh-CN": "书桌实拍相片叠：相片以随性散叠倾角交错放置（或一键平铺摊开），悬停任意相片即轻盈抬起端正检阅",
-    "en-US": "Tactile tabletop scatter stack of prints with organic alternating toss angles that lift level on hover or spread flat on toggle"
+    "zh-TW": "書桌實拍相片疊：相片以隨性散疊傾角交錯放置（或一鍵平鋪攤開），懸停任意相片即輕盈抬起端正檢閱",
+    "en": "Tactile tabletop scatter stack of prints with organic alternating toss angles that lift level on hover or spread flat on toggle",
+    "en-US": "Tactile tabletop scatter stack of prints with organic alternating toss angles that lift level on hover or spread flat on toggle",
+    "ja": "机上に無造作に重ねたプリント群を再現（一覧整列も可）。ホバーした1枚が軽く持ち上がって水平に整います"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ca6fcc073424215821381afe432d8292a24cf483c3a0f90e4edb61234dcf84b2",
       "style.css": "be327936e39f95fffb92597fc01a6e0a5307fd68ed219f014e44ce61b717086e",
-      "script.mjs": "810221e62ebdb9a45a6de9d6f19728412c5163df77583fa86e6783a3803fba8a"
+      "script.mjs": "7eda6da9e7e081bf81662695e62de4ed930626dc7074d351b96204fc805df325"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "810221e62ebdb9a45a6de9d6f19728412c5163df77583fa86e6783a3803fba8a",
-          "bytes": 25482
+          "sha256": "7eda6da9e7e081bf81662695e62de4ed930626dc7074d351b96204fc805df325",
+          "bytes": 26204
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "stacked",
             "title": {
               "zh-CN": "相片摆放状态",
-              "en-US": "Deck layout"
+              "zh-TW": "相片擺放狀態",
+              "en": "Deck layout",
+              "en-US": "Deck layout",
+              "ja": "プリント配置モード"
             },
             "description": {
-              "zh-CN": "切换桌案散叠交错或平铺展开网格"
+              "zh-CN": "切换桌案散叠交错或平铺展开网格",
+              "zh-TW": "切換桌案散疊交錯或平鋪展開網格",
+              "en": "Switch between organic tabletop print stack and flat spread grid",
+              "en-US": "Switch between organic tabletop print stack and flat spread grid",
+              "ja": "無造作に重ねた散らし表示または平らな一覧グリッドを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "mat",
             "title": {
               "zh-CN": "相纸白边卡纸",
-              "en-US": "Print border"
+              "zh-TW": "相紙白邊卡紙",
+              "en": "Print border",
+              "en-US": "Print border",
+              "ja": "印画紙の白縁枠"
             },
             "description": {
-              "zh-CN": "选择带装裱白边相纸或无边框直出原片"
+              "zh-CN": "选择带装裱白边相纸或无边框直出原片",
+              "zh-TW": "選擇帶裝裱白邊相紙或無邊框直出原片",
+              "en": "Choose matted white-border print or borderless full-bleed plate",
+              "en-US": "Choose matted white-border print or borderless full-bleed plate",
+              "ja": "白縁マット付きの印画紙またはフチなし原板表示を選びます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示相片注脚",
-              "en-US": "Show print captions"
+              "zh-TW": "顯示相片註腳",
+              "en": "Show print captions",
+              "en-US": "Show print captions",
+              "ja": "プリント注釈を表示"
             },
             "description": {
-              "zh-CN": "在相纸底缘展示序号与图注"
+              "zh-CN": "在相纸底缘展示序号与图注",
+              "zh-TW": "在相紙底緣展示序號與圖註",
+              "en": "Display sequence index and caption along print bottom",
+              "en-US": "Display sequence index and caption along print bottom",
+              "ja": "印画紙の下縁に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "runtimeAssets": ["three"]
     }
   ],
-  "digest": "9496df47b9f0a64b974cc2aebec08a8210a388341fc54c6675c4d81e06c251bd"
+  "digest": "20174942907fc1aa1dc71c97824ec56ed289dd1fb7219bc4fce6a8c8c07c1eb6"
 }

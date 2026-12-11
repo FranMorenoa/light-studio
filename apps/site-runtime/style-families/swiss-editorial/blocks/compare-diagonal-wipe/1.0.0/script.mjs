@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !stageEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
 
   const mk = (tag, className, attrs) => {
@@ -168,7 +182,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-cdw-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '斜线光幕切镜对比舞台' : 'Diagonal shear comparison stage',
+    'aria-label': tr(
+      '斜线光幕切镜对比舞台',
+      '斜線光幕切鏡對比舞台',
+      'Diagonal shear comparison stage',
+      '斜めワイプ比較ステージ',
+    ),
   });
 
   const basePane = mk('div', 'se-cdw-pane is-base');
@@ -199,7 +218,12 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const grip = mk('button', 'se-cdw-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖动调整斜线切镜位置' : 'Drag to adjust diagonal wipe',
+    'aria-label': tr(
+      '拖动调整斜线切镜位置',
+      '拖動調整斜線切鏡位置',
+      'Drag to adjust diagonal wipe',
+      'ドラッグして斜めワイプ位置を調整',
+    ),
   });
   grip.textContent = '↔';
 
@@ -210,7 +234,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cdw-bar');
   const actions = mk('div', 'se-cdw-actions', {
     role: 'group',
-    'aria-label': isZh ? '斜切控制按钮' : 'Diagonal wipe controls',
+    'aria-label': tr('斜切控制按钮', '斜切控制按鈕', 'Diagonal wipe controls', '斜めワイプ操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -220,9 +244,9 @@ export function init({ root, params, signal, reducedMotion }) {
   btnPlus.textContent = '+10%';
   const btnSlope = mk('button', 'psb-mini-btn', { type: 'button' });
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnMid, btnPlus, btnSlope, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-cdw-scrub');
@@ -236,7 +260,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': '50',
-    'aria-label': isZh ? '斜线光幕切镜比例' : 'Diagonal wipe position',
+    'aria-label': tr(
+      '斜线光幕切镜比例',
+      '斜線光幕切鏡比例',
+      'Diagonal wipe position',
+      '斜めワイプ位置',
+    ),
   });
   scrub.append(range);
 

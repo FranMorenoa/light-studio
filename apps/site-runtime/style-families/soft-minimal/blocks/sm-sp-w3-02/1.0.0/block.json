@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 四角标尺博物馆巨幅",
-    "en-US": "07 · Corner-Calibrated Museum Plate"
+    "zh-TW": "07 · 四角標尺博物館巨幅",
+    "en": "07 · Corner-Calibrated Museum Plate",
+    "en-US": "07 · Corner-Calibrated Museum Plate",
+    "ja": "07 · 四隅目盛付き美術館大判"
   },
   "description": {
     "zh-CN": "围绕单幅原作排布极细四角校准线与档案馆坐标注记，复刻美术馆印样校准台质感。",
-    "en-US": "Precision exhibition frame anchored with four hairline registration corner brackets and archival corner coordinates."
+    "zh-TW": "圍繞單幅原作排布極細四角校準線與檔案館座標註記，複刻美術館印樣校準台質感。",
+    "en": "Precision exhibition frame anchored with four hairline registration corner brackets and archival corner coordinates.",
+    "en-US": "Precision exhibition frame anchored with four hairline registration corner brackets and archival corner coordinates.",
+    "ja": "四隅の極細位置合わせマークとアーカイブ座標で単作を縁取り、美術館の検品台のような精確さを宿します。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c8cc4bc662c704f92d05a4ae8aee584003218d048e181c1c52d3cfbeb3cde9c4",
       "style.css": "93395d96b197db28d87fb8a2b2862a3a55fa5b8e665379fd767b70581f71dc7b",
-      "script.mjs": "29769612e3d95b8d121e32df2e5020e1fe12359b164ccd8c7172f368c81a090c"
+      "script.mjs": "4baa41bf28c91aa353cb3c322e788e9c81b30689a3f999452723d091bcf1c52e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "29769612e3d95b8d121e32df2e5020e1fe12359b164ccd8c7172f368c81a090c",
-          "bytes": 5620
+          "sha256": "4baa41bf28c91aa353cb3c322e788e9c81b30689a3f999452723d091bcf1c52e",
+          "bytes": 6739
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +149,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示四角校准标尺",
-              "en-US": "Show Corner Brackets"
+              "zh-TW": "顯示四角校準標尺",
+              "en": "Show Corner Brackets",
+              "en-US": "Show Corner Brackets",
+              "ja": "四隅マークを表示"
             },
             "description": {
               "zh-CN": "显示四角校准标尺",
-              "en-US": "Show Corner Brackets"
+              "zh-TW": "顯示四角校準標尺",
+              "en": "Show Corner Brackets",
+              "en-US": "Show Corner Brackets",
+              "ja": "四隅マークを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -136,11 +169,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示四角坐标信息",
-              "en-US": "Show Coordinate Metadata"
+              "zh-TW": "顯示四角座標資訊",
+              "en": "Show Coordinate Metadata",
+              "en-US": "Show Coordinate Metadata",
+              "ja": "座標メタ情報を表示"
             },
             "description": {
               "zh-CN": "显示四角坐标信息",
-              "en-US": "Show Coordinate Metadata"
+              "zh-TW": "顯示四角座標資訊",
+              "en": "Show Coordinate Metadata",
+              "en-US": "Show Coordinate Metadata",
+              "ja": "座標メタ情報を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -170,5 +209,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "94226b8fc83533ce58026758cf4ffbc9375e57c3df22809e0c6588245bcc2908"
+  "digest": "d4786f3904f9471972899fe8cb9169091b94710c6754b2b07046861cbde99ae8"
 }

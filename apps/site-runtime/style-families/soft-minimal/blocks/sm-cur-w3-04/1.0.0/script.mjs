@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal, reducedMotion }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -16,7 +35,10 @@ export function init({ root, signal, reducedMotion }) {
   const nav = tag(doc.createElement('div'));
   nav.className = 'sm-cur34-nav';
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Ledger chapters');
+  nav.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '编目章节目录', '編目章節目錄', 'Ledger chapters', '目録チャプター'),
+  );
 
   const pills = stops.map((stop, index) => {
     const num =

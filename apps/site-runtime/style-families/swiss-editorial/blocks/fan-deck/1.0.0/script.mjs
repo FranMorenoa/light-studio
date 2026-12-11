@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !tableEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -65,7 +79,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const pile = mk('div', 'se-fd-pile', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '暗房片叠舞台，拖拽顶片或点击切图' : 'Tactile print stack',
+    'aria-label': tr(
+      '暗房片叠舞台，拖拽顶片或点击切图',
+      '暗房片疊舞台，拖曳頂片或點擊切圖',
+      'Tactile print stack',
+      'プリントスタックステージ',
+    ),
   });
 
   const cards = items.map((item, idx) => {
@@ -73,7 +92,8 @@ export function init({ root, params, signal, reducedMotion }) {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': item.caption || item.title || `${isZh ? '样片' : 'Print'} ${pad2(idx + 1)}`,
+      'aria-label':
+        item.caption || item.title || `${tr('样片', '樣片', 'Print', 'プリント')} ${pad2(idx + 1)}`,
     });
     setProp(btn, '--ar', item.ar.toFixed(3));
     const no = mk('span', 'se-fd-card-no');
@@ -109,14 +129,19 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const dotsWrap = mk('div', 'se-fd-dots', {
     role: 'group',
-    'aria-label': isZh ? '片叠序号' : 'Print index',
+    'aria-label': tr('片叠序号', '片疊序號', 'Print index', 'プリント索引'),
   });
   const dotBtns = items.map((_, idx) => {
     const d = mk('button', 'se-fd-dot', {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': isZh ? `第 ${idx + 1} 张` : `Print ${idx + 1}`,
+      'aria-label': tr(
+        `第 ${idx + 1} 张`,
+        `第 ${idx + 1} 張`,
+        `Print ${idx + 1}`,
+        `プリント ${idx + 1}`,
+      ),
     });
     d.textContent = pad2(idx + 1);
     dotsWrap.append(d);
@@ -125,17 +150,17 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const ctrlRow = mk('div', 'se-fd-ctrl');
   const detailLink = mk('a', 'psb-mini-btn', {});
-  detailLink.textContent = isZh ? '详情 ↗' : 'Detail ↗';
+  detailLink.textContent = tr('详情 ↗', '詳情 ↗', 'Detail ↗', '詳細 ↗');
   const prevBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '抽回上一张' : 'Previous print',
+    'aria-label': tr('抽回上一张', '抽回上一張', 'Previous print', '前のプリント'),
   });
-  prevBtn.textContent = isZh ? '← 抽回' : '← Back';
+  prevBtn.textContent = tr('← 抽回', '← 抽回', '← Back', '← 戻る');
   const nextBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '抽下一张' : 'Next print',
+    'aria-label': tr('抽下一张', '抽下一張', 'Next print', '次のプリント'),
   });
-  nextBtn.textContent = isZh ? '下一张 →' : 'Next →';
+  nextBtn.textContent = tr('下一张 →', '下一張 →', 'Next →', '次へ →');
   ctrlRow.append(detailLink, prevBtn, nextBtn);
 
   aside.append(counterRow, infoBox, dotsWrap, ctrlRow);

@@ -28,17 +28,29 @@ const inflight = new Map<string, Promise<string | null>>();
 export function blockThumbCacheKey(request: BlockThumbRequest): string {
   const origin = request.origin === 'project' ? 'project' : 'official';
   const tone = request.tone ?? 'dark';
-  return `${origin}:${request.familyId}:${request.blockId}:${request.version}:${tone}`;
+  const variant =
+    request.variantId !== undefined && request.variantId !== '' ? request.variantId : '';
+  return `${origin}:${request.familyId}:${request.blockId}:${request.version}:${variant}:${tone}`;
 }
 
 export function blockThumbRequestFor(
   block: BlockManifestView,
   tone: BlockPreviewTone,
+  variantId?: string,
 ): BlockThumbRequest {
+  const resolvedVariantId =
+    variantId !== undefined && variantId !== ''
+      ? variantId
+      : block.manifest.variants.length > 1
+        ? block.manifest.variants[0]?.id
+        : undefined;
   return {
     familyId: resolveBlockFamilyId(block),
     blockId: block.blockId,
     version: block.version,
+    ...(resolvedVariantId !== undefined && resolvedVariantId !== ''
+      ? { variantId: resolvedVariantId }
+      : {}),
     tone,
     origin: block.origin === 'project' ? 'project' : 'official',
   };
@@ -46,6 +58,9 @@ export function blockThumbRequestFor(
 
 export function buildBlockThumbPath(request: BlockThumbRequest): string {
   const query = new URLSearchParams();
+  if (request.variantId !== undefined && request.variantId !== '') {
+    query.set('variant', request.variantId);
+  }
   if (request.tone !== undefined) query.set('tone', request.tone);
   if (request.origin !== undefined) query.set('origin', request.origin);
   const qs = query.toString();

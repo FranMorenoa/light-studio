@@ -23,13 +23,30 @@ export function init({ root, signal, reducedMotion }) {
   if (!cols || panes.length < 2 || reducedMotion) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-ssp-hud');
   const countEl = make('span', '', `SPLIT 01 / ${pad2(panes.length)}`);
   const pillsWrap = make('div', 'se-ssp-hud-pills');
   pillsWrap.setAttribute('role', 'group');
-  pillsWrap.setAttribute('aria-label', 'Split panes');
+  pillsWrap.setAttribute('aria-label', tr('分栏展窗', '分欄展窗', 'Split panes', '分割ペイン'));
 
   const pills = panes.map((pane, i) => {
     const btn = make('button', 'se-ssp-pill', pad2(i + 1));

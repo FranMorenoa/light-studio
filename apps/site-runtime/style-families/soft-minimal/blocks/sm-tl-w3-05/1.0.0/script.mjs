@@ -1,10 +1,18 @@
 function createTlTools(root, inputs, signal, reducedMotion) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -171,7 +179,12 @@ export function init({ root, inputs, signal, reducedMotion }) {
   const locs = [...new Set(entries.map((e) => e.loc).filter(Boolean))];
   const tracks = [
     'all',
-    ...(locs.length >= 2 ? locs : [tl.t('主轨', 'Track A'), tl.t('副轨', 'Track B')]),
+    ...(locs.length >= 2
+      ? locs
+      : [
+          tl.t('主轨', 'Track A', '主軌', 'トラック A'),
+          tl.t('副轨', 'Track B', '副軌', 'トラック B'),
+        ]),
   ];
   let curTrack = 'all';
   let active = 0;
@@ -180,7 +193,11 @@ export function init({ root, inputs, signal, reducedMotion }) {
   const readout = tl.mk('span', 'sm-tl-readout');
   const grp = tl.mk('div', 'sm-tl-grp');
   const btns = tracks.map((tr) => {
-    const b = tl.mk('button', 'sm-tl-pill', tr === 'all' ? tl.t('全部城际', 'All Cities') : tr);
+    const b = tl.mk(
+      'button',
+      'sm-tl-pill',
+      tr === 'all' ? tl.t('全部城际', 'All Cities', '全部城際', '全都市') : tr,
+    );
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -219,11 +236,11 @@ export function init({ root, inputs, signal, reducedMotion }) {
       })(b, String(tracks[i] === curTrack)),
     );
     readout.textContent =
-      (curTrack === 'all' ? tl.t('全线轨迹', 'All Tracks') : curTrack) +
+      (curTrack === 'all' ? tl.t('全线轨迹', 'All Tracks', '全線軌跡', '全トラック') : curTrack) +
       ' · ' +
       visCount +
       ' ' +
-      tl.t('幅', 'plates');
+      tl.t('幅', 'plates', '幅', '点');
   }
 
   entries.forEach((e, i) => {

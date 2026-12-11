@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏电影分镜手稿叙事",
-    "en-US": "Cinematic Storyboard & Field-Notes Scroll"
+    "zh-TW": "捲動電影分鏡手稿敘事",
+    "en": "Cinematic Storyboard & Field-Notes Scroll",
+    "en-US": "Cinematic Storyboard & Field-Notes Scroll",
+    "ja": "シネマ絵コンテ＆撮影ノートスクロール"
   },
   "description": {
     "zh-CN": "导演分镜手稿叙事：吸顶片场时间码标尺领衔多场原比例分镜镜头，逐场配场景注记与相机记录",
-    "en-US": "Annotated director storyboard pairing a sticky slate bar and field essay with numbered uncropped cinema scenes"
+    "zh-TW": "導演分鏡手稿敘事：置頂片場時間碼標尺領銜多場原比例分鏡鏡頭，逐場配場景註記與相機記錄",
+    "en": "Annotated director storyboard pairing a sticky slate bar and field essay with numbered uncropped cinema scenes",
+    "en-US": "Annotated director storyboard pairing a sticky slate bar and field essay with numbered uncropped cinema scenes",
+    "ja": "固定タイムコードバーと手記が先導し、番号付きシーンとカメラ記録を添えたシネマ絵コンテ連載"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e5d6e5f3b5dabc655db19fda329110a2321c41b76f9dbff2a2483e5b0977e10a",
       "style.css": "12a3059283f9c0338bceadea764108163e3d0bbcaf34d5f315c33d49688bfa3a",
-      "script.mjs": "c6129fd6bb8f7fd556b1d524ada065d579bf62de243afba4b43fefc651346325"
+      "script.mjs": "196c6a69a1e7a080f821a5fdb68e368c25dd0edebeb0df6bde16e7d43830ea25"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c6129fd6bb8f7fd556b1d524ada065d579bf62de243afba4b43fefc651346325",
-          "bytes": 3916
+          "sha256": "196c6a69a1e7a080f821a5fdb68e368c25dd0edebeb0df6bde16e7d43830ea25",
+          "bytes": 4573
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "full",
             "title": {
               "zh-CN": "分镜手记密度",
-              "en-US": "Slate density"
+              "zh-TW": "分鏡手記密度",
+              "en": "Slate density",
+              "en-US": "Slate density",
+              "ja": "スレート注記密度"
             },
             "description": {
-              "zh-CN": "选择完整分镜注解边框或极简无框场号"
+              "zh-CN": "选择完整分镜注解边框或极简无框场号",
+              "zh-TW": "選擇完整分鏡註解邊框或極簡無框場號",
+              "en": "Choose full storyboard slate borders or minimal scene numbers",
+              "en-US": "Choose full storyboard slate borders or minimal scene numbers",
+              "ja": "詳細な絵コンテ注記枠または最小限のシーン番号のみを選びます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "natural",
             "title": {
               "zh-CN": "分镜画框比例",
-              "en-US": "Scene frame"
+              "zh-TW": "分鏡畫框比例",
+              "en": "Scene frame",
+              "en-US": "Scene frame",
+              "ja": "絵コンテ枠比率"
             },
             "description": {
-              "zh-CN": "切换原始自然画幅或统一宽银幕分镜窗"
+              "zh-CN": "切换原始自然画幅或统一宽银幕分镜窗",
+              "zh-TW": "切換原始自然畫幅或統一寬銀幕分鏡窗",
+              "en": "Switch between natural aspect ratio and uniform widescreen slate",
+              "en-US": "Switch between natural aspect ratio and uniform widescreen slate",
+              "ja": "元写真の自然比率または統一ワイドシネマ絵コンテ枠を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示场号与参数",
-              "en-US": "Show scene notes"
+              "zh-TW": "顯示場號與參數",
+              "en": "Show scene notes",
+              "en-US": "Show scene notes",
+              "ja": "シーン注記を表示"
             },
             "description": {
-              "zh-CN": "在分镜底栏显示场次、图注与 EXIF"
+              "zh-CN": "在分镜底栏显示场次、图注与 EXIF",
+              "zh-TW": "在分鏡底欄顯示場次、圖註與 EXIF",
+              "en": "Show scene index, caption, and EXIF in storyboard footer",
+              "en-US": "Show scene index, caption, and EXIF in storyboard footer",
+              "ja": "絵コンテ下部にシーン番号・注釈・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5d8d3025a562faef2312683e1e12cfccbdedb6f43eb8dbc0ac188e4d99b9ae9f"
+  "digest": "95751d92089261b7e96885cb2c24f3e2e4afb29c7e716319363e34a4fa88dfb7"
 }

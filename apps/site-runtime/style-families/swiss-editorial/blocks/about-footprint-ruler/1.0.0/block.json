@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "足迹地标与年代档案标尺",
-    "en-US": "Geographic & Chronological Ruler"
+    "zh-TW": "足跡地標與年代檔案標尺",
+    "en": "Geographic & Chronological Ruler",
+    "en-US": "Geographic & Chronological Ruler",
+    "ja": "撮影地＆年代アーカイブ定規"
   },
   "description": {
     "zh-CN": "以走过的城市地标与年份刻度介绍摄影轨迹，自动读取作品自带地点与 EXIF 标尺展示",
-    "en-US": "Calibrated place and era ruler reading real location and EXIF metadata from works"
+    "zh-TW": "以走過的城市地標與年份刻度介紹攝影軌跡，自動讀取作品自帶地點與 EXIF 標尺展示",
+    "en": "Calibrated place and era ruler reading real location and EXIF metadata from works",
+    "en-US": "Calibrated place and era ruler reading real location and EXIF metadata from works",
+    "ja": "訪れた都市名と年号目盛りで歩みを辿り、作品自身の撮影地と EXIF データを自動で読み込んで表示します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "629aea1d067ae782d092610ae0e1208166ad320273971dc9a931a12d1d9c6f98",
       "style.css": "280ab75e0299e69631ac6e2dcf90abaf37d32459156f4c63b2615048debb86bb",
-      "script.mjs": "294ad57d71d34841ff071e388d31d46058a6a7241b72e6bb518d6954d0c6cc4a"
+      "script.mjs": "41845f26f81f6d3a547de50068e81bd42dcf8208a25042ef231c52831e734ab5"
     }
   },
   "preview": {
@@ -87,7 +93,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,8 +111,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "294ad57d71d34841ff071e388d31d46058a6a7241b72e6bb518d6954d0c6cc4a",
-          "bytes": 6254
+          "sha256": "41845f26f81f6d3a547de50068e81bd42dcf8208a25042ef231c52831e734ab5",
+          "bytes": 6855
         }
       },
       "paramsSchema": {
@@ -116,10 +125,17 @@
             "default": "split",
             "title": {
               "zh-CN": "标尺版式结构",
-              "en-US": "Ruler layout"
+              "zh-TW": "標尺版式結構",
+              "en": "Ruler layout",
+              "en-US": "Ruler layout",
+              "ja": "定規レイアウト構造"
             },
             "description": {
-              "zh-CN": "切换左右分栏或上下堆叠阅读"
+              "zh-CN": "切换左右分栏或上下堆叠阅读",
+              "zh-TW": "切換左右分欄或上下堆疊閱讀",
+              "en": "Switch between side-by-side columns and stacked vertical reading",
+              "en-US": "Switch between side-by-side columns and stacked vertical reading",
+              "ja": "左右2列配置または上下縦積みレイアウトを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示标尺刻度带",
-              "en-US": "Show calibrated ticks"
+              "zh-TW": "顯示標尺刻度帶",
+              "en": "Show calibrated ticks",
+              "en-US": "Show calibrated ticks",
+              "ja": "目盛り帯を表示"
             },
             "description": {
-              "zh-CN": "在头部下方展示等宽几何标尺刻度线"
+              "zh-CN": "在头部下方展示等宽几何标尺刻度线",
+              "zh-TW": "在頭部下方展示等寬幾何標尺刻度線",
+              "en": "Display monospace geometric ruler ticks below header",
+              "en-US": "Display monospace geometric ruler ticks below header",
+              "ja": "ヘッダー下部に等幅の幾何定規目盛りを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄地点标签",
-              "en-US": "Show location tags"
+              "zh-TW": "顯示拍攝地點標籤",
+              "en": "Show location tags",
+              "en-US": "Show location tags",
+              "ja": "撮影地タグを表示"
             },
             "description": {
-              "zh-CN": "展示每张作品关联的地点名称与 EXIF 信息"
+              "zh-CN": "展示每张作品关联的地点名称与 EXIF 信息",
+              "zh-TW": "展示每張作品關聯的地點名稱與 EXIF 資訊",
+              "en": "Show associated location name and EXIF for each work",
+              "en-US": "Show associated location name and EXIF for each work",
+              "ja": "各作品に紐づく撮影地名と EXIF 情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -175,5 +205,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "7822543b33cfc224cd11c3b952ef414b12653f482e4f487f4565427965bf1553"
+  "digest": "a787c100daa6c5bf90a57079bab52f460971ebfaf0d02712546035baaf5e169a"
 }

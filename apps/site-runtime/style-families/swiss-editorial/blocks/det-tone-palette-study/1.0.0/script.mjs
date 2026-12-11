@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const stage = root.querySelector('.se-dtps-stage');
   const plates = Array.from(root.querySelectorAll('.se-dtps-plate'));
@@ -112,9 +127,12 @@ export function init({ root, signal }) {
     return `${(intVal >> 16) & 255}, ${(intVal >> 8) & 255}, ${intVal & 255}`;
   };
 
-  const roles = isZh
-    ? ['极暗主锚', '暗部基调', '中性灰调', '柔和过渡', '高光余韵']
-    : ['DEEP SHADOW', 'LOW TONE', 'MIDTONE', 'UPPER MID', 'HIGHLIGHT'];
+  const roles = tr(
+    ['极暗主锚', '暗部基调', '中性灰调', '柔和过渡', '高光余韵'],
+    ['極暗主錨', '暗部基調', '中性灰調', '柔和過渡', '高光餘韻'],
+    ['DEEP SHADOW', 'LOW TONE', 'MIDTONE', 'UPPER MID', 'HIGHLIGHT'],
+    ['最暗部アンカー', 'シャドウ基調', '中間調', '明部中間調', 'ハイライト'],
+  );
   const zoneLabels = ['I', 'II', 'III', 'IV', 'V'];
 
   const buildFallbackProfile = (seedKey) => {
@@ -199,13 +217,26 @@ export function init({ root, signal }) {
   const statusEl = el(
     'span',
     'se-meta',
-    isZh ? '中性底台 · 点击色票柔和点亮衬托' : 'Neutral Stage · Click a swatch to tint backlight',
+    tr(
+      '中性底台 · 点击色票柔和点亮衬托',
+      '中性底台 · 點擊色票柔和點亮襯托',
+      'Neutral Stage · Click a swatch to tint backlight',
+      'ニュートラル台座 · 色見本で背景光を調整',
+    ),
   );
   const nav = el('div', 'se-dtps-nav');
-  const resetBtn = el('button', 'se-dtps-btn', isZh ? '恢复中性底' : 'Neutral');
+  const resetBtn = el(
+    'button',
+    'se-dtps-btn',
+    tr('恢复中性底', '恢復中性底', 'Neutral', 'ニュートラルに戻す'),
+  );
   resetBtn.type = 'button';
   resetBtn.hidden = true;
-  const zoomBtn = el('button', 'se-dtps-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dtps-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(resetBtn, zoomBtn);
@@ -216,12 +247,22 @@ export function init({ root, signal }) {
   const sourceBadge = el(
     'span',
     '',
-    isZh ? '影调色票（点击衬托底台）' : 'PALETTE SWATCHES (CLICK TO TINT)',
+    tr(
+      '影调色票（点击衬托底台）',
+      '影調色票（點擊襯托底台）',
+      'PALETTE SWATCHES (CLICK TO TINT)',
+      '階調スウォッチ（クリックで背景調整）',
+    ),
   );
   const zoneTitle = el(
     'span',
     '',
-    isZh ? '五阶影调分布（暗部 → 高光）' : '5-ZONE LUMINANCE DISTRIBUTION',
+    tr(
+      '五阶影调分布（暗部 → 高光）',
+      '五階影調分布（暗部 → 高光）',
+      '5-ZONE LUMINANCE DISTRIBUTION',
+      '5段階輝度分布（シャドウ → ハイライト）',
+    ),
   );
   studyHead.append(sourceBadge, zoneTitle);
 
@@ -261,14 +302,22 @@ export function init({ root, signal }) {
     if (activeHex) {
       setStageVar('--tone-glow-rgb', hexToRgbTuple(activeHex));
       setStageVar('--tone-glow-alpha', '0.32');
-      statusEl.textContent = isZh ? `背景衬光 · ${activeHex}` : `STAGE TINT · ${activeHex}`;
+      statusEl.textContent = tr(
+        `背景衬光 · ${activeHex}`,
+        `背景襯光 · ${activeHex}`,
+        `STAGE TINT · ${activeHex}`,
+        `背景ライト · ${activeHex}`,
+      );
       resetBtn.hidden = false;
     } else {
       setStageVar('--tone-glow-rgb', '128, 128, 128');
       setStageVar('--tone-glow-alpha', '0');
-      statusEl.textContent = isZh
-        ? '中性底台 · 点击色票柔和点亮衬托'
-        : 'Neutral Stage · Click a swatch to tint backlight';
+      statusEl.textContent = tr(
+        '中性底台 · 点击色票柔和点亮衬托',
+        '中性底台 · 點擊色票柔和點亮襯托',
+        'Neutral Stage · Click a swatch to tint backlight',
+        'ニュートラル台座 · 色見本で背景光を調整',
+      );
       resetBtn.hidden = true;
     }
     swatchRefs.forEach(({ btn }) => {
@@ -292,12 +341,18 @@ export function init({ root, signal }) {
       ref.pct.textContent = `${pct}%`;
     });
     sourceBadge.textContent = profile.sampled
-      ? isZh
-        ? '实片像素采样 · 点击色票衬托底台'
-        : 'LIVE PIXEL SAMPLE · CLICK TO TINT'
-      : isZh
-        ? '档案影调 · 点击色票衬托底台'
-        : 'TONE PROFILE · CLICK TO TINT';
+      ? tr(
+          '实片像素采样 · 点击色票衬托底台',
+          '實片像素取樣 · 點擊色票襯托底台',
+          'LIVE PIXEL SAMPLE · CLICK TO TINT',
+          'ピクセル抽出 · クリックで背景調整',
+        )
+      : tr(
+          '档案影调 · 点击色票衬托底台',
+          '檔案影調 · 點擊色票襯托底台',
+          'TONE PROFILE · CLICK TO TINT',
+          '階調プロファイル · クリックで背景調整',
+        );
   };
 
   const refreshActiveProfile = () => {
@@ -330,12 +385,8 @@ export function init({ root, signal }) {
     if (box) box.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -394,16 +445,19 @@ export function init({ root, signal }) {
   stage.after(study);
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-dtps-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-dtps-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dtps-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-dtps-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dtps-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const img = p.querySelector('img');

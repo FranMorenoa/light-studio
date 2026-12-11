@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "瑞士网格展列页",
-    "en-US": "Swiss Justified Gallery"
+    "zh-TW": "瑞士網格展列頁",
+    "en": "Swiss Justified Gallery",
+    "en-US": "Swiss Justified Gallery",
+    "ja": "スイスグリッドギャラリー"
   },
   "preview": "",
   "pageKinds": ["gallery"],
@@ -20,17 +23,35 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "展列标题", "en-US": "Gallery Title" }
+          "label": {
+            "zh-CN": "展列标题",
+            "zh-TW": "展列標題",
+            "en": "Gallery Title",
+            "en-US": "Gallery Title",
+            "ja": "ギャラリー見出し"
+          }
         },
         "subtitle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+          "label": {
+            "zh-CN": "副标题",
+            "zh-TW": "副標題",
+            "en": "Subtitle",
+            "en-US": "Subtitle",
+            "ja": "サブタイトル"
+          }
         },
         "body": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "专题导语", "en-US": "Gallery Introduction" }
+          "label": {
+            "zh-CN": "专题导语",
+            "zh-TW": "專題導語",
+            "en": "Gallery Introduction",
+            "en-US": "Gallery Introduction",
+            "ja": "ギャラリー導入文"
+          }
         }
       }
     },
@@ -44,7 +65,13 @@
         "works": {
           "type": "collection",
           "required": true,
-          "label": { "zh-CN": "展列作品合集", "en-US": "Gallery Collection" }
+          "label": {
+            "zh-CN": "展列作品合集",
+            "zh-TW": "展列作品合集",
+            "en": "Gallery Collection",
+            "en-US": "Gallery Collection",
+            "ja": "ギャラリーコレクション"
+          }
         }
       }
     },
@@ -58,12 +85,24 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "说明标题", "en-US": "Note Title" }
+          "label": {
+            "zh-CN": "说明标题",
+            "zh-TW": "說明標題",
+            "en": "Note Title",
+            "en-US": "Note Title",
+            "ja": "注記見出し"
+          }
         },
         "body": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "页尾编注", "en-US": "Footer Note" }
+          "label": {
+            "zh-CN": "页尾编注",
+            "zh-TW": "頁尾編註",
+            "en": "Footer Note",
+            "en-US": "Footer Note",
+            "ja": "フッター注記"
+          }
         }
       }
     }

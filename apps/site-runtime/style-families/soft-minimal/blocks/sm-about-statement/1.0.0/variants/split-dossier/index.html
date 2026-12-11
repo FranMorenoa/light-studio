@@ -1,0 +1,21 @@
+<div class="sm-blk sm-about-statement sm-about-split-dossier">
+  <div class="sm-ab2b-grid">
+    <aside class="sm-ab2b-rail" data-psb-omit-empty>
+      <header class="sm-ab2b-head" data-psb-omit-empty>
+        <h2 class="sm-ab2b-title" data-psb-omit-empty>{{text.title}}</h2>
+        <p class="sm-ab2b-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </header>
+      <div class="sm-ab2b-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </aside>
+    <div class="sm-ab2b-main" data-psb-omit-empty>
+      <div class="sm-ab2b-body" data-psb-omit-empty>
+        <div class="sm-ab2b-prose" data-psb-omit-empty>{{richtext.statement}}</div>
+        <div class="sm-ab2b-notes" data-psb-omit-empty>{{paragraphs.notes}}</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "20 · 横竖双幅同框检视",
-    "en-US": "20 · Dual-Orientation Frame Inspector"
+    "zh-TW": "20 · 橫豎雙幅同框檢視",
+    "en": "20 · Dual-Orientation Frame Inspector",
+    "en-US": "20 · Dual-Orientation Frame Inspector",
+    "ja": "20 · 横縦二方位フレームインスペクター"
   },
   "description": {
     "zh-CN": "9:4 横竖双翼并置同框检视台，展现同一场景下横幅广角与立幅切面的空间呼应。",
-    "en-US": "9:4 dual-orientation frame inspector pairing landscape and vertical perspectives side by side."
+    "zh-TW": "9:4 橫豎雙翼並置同框檢視台，展現同一場景下橫幅廣角與立幅切面的空間呼應。",
+    "en": "9:4 dual-orientation frame inspector pairing landscape and vertical perspectives side by side.",
+    "en-US": "9:4 dual-orientation frame inspector pairing landscape and vertical perspectives side by side.",
+    "ja": "9:4 比率で横長と縦長の視点を左右同枠に並べ、同一空間の広がりと切り取りの対比を見せます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9813b77a5763ca12001f7bc4fef3db0939f04259a26ae29183a9e0e25595a764",
       "style.css": "b472ba4cfb16f16089edde42a835459dd6cbfb50793c9c8fb9b37a6c77a90f4d",
-      "script.mjs": "ed9b21d984d5e5539ad54fcb868e59b1cac3bbc88489876630dfe0e4ec9e1843"
+      "script.mjs": "7af587ad1648d7063bc98092a705ab3a730f5182e1f657ef05a411ebbd83be3a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ed9b21d984d5e5539ad54fcb868e59b1cac3bbc88489876630dfe0e4ec9e1843",
-          "bytes": 22383
+          "sha256": "7af587ad1648d7063bc98092a705ab3a730f5182e1f657ef05a411ebbd83be3a",
+          "bytes": 24049
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "9-4",
             "title": {
               "zh-CN": "双翼比例",
-              "en-US": "Wing Balance"
+              "zh-TW": "雙翼比例",
+              "en": "Wing Balance",
+              "en-US": "Wing Balance",
+              "ja": "左右比率バランス"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "51303e4a0867b9c3ced44ddbb8db21e124ee35e4a5ff9575a11d04b15588acd9"
+  "digest": "d857e77733c695b48c25efd26f617d3f8689eda283895ba3655c233594c735fa"
 }

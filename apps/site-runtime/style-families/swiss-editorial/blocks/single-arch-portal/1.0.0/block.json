@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "现代建筑拱窗景框",
-    "en-US": "Architectural Portal Aperture"
+    "zh-TW": "現代建築拱窗景框",
+    "en": "Architectural Portal Aperture",
+    "en-US": "Architectural Portal Aperture",
+    "ja": "近代建築アーチ窓フレーミング"
   },
   "description": {
     "zh-CN": "极简拱门窗、跑道窗与圆形光窗几何景框配细线外环，旁列策展导读",
-    "en-US": "Modernist geometric portal window with concentric hairline ring beside curatorial note"
+    "zh-TW": "極簡拱門窗、跑道窗與圓形光窗幾何景框配細線外環，旁列策展導讀",
+    "en": "Modernist geometric portal window with concentric hairline ring beside curatorial note",
+    "en-US": "Modernist geometric portal window with concentric hairline ring beside curatorial note",
+    "ja": "アーチ・ピル・円形の幾何窓枠に極細の外輪を重ね、横にキュレーション解説を配する端正な構成"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "arch",
             "title": {
               "zh-CN": "景框几何造型",
-              "en-US": "Portal shape"
+              "zh-TW": "景框幾何造型",
+              "en": "Portal shape",
+              "en-US": "Portal shape",
+              "ja": "ファインダー窓形状"
             },
             "description": {
-              "zh-CN": "在拱门窗、竖直跑道窗与圆形光窗之间切换"
+              "zh-CN": "在拱门窗、竖直跑道窗与圆形光窗之间切换",
+              "zh-TW": "在拱門窗、直立跑道窗與圓形光窗之間切換",
+              "en": "Switch among arch portal, vertical pill, and circular aperture",
+              "en-US": "Switch among arch portal, vertical pill, and circular aperture",
+              "ja": "アーチ窓・縦長ピル窓・円形開口窓から形状を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "left",
             "title": {
               "zh-CN": "景框左右方位",
-              "en-US": "Portal placement"
+              "zh-TW": "景框左右方位",
+              "en": "Portal placement",
+              "en-US": "Portal placement",
+              "ja": "窓の左右配置"
             },
             "description": {
-              "zh-CN": "切换建筑景窗与右侧导读文字的左右位置"
+              "zh-CN": "切换建筑景窗与右侧导读文字的左右位置",
+              "zh-TW": "切換建築景窗與右側導讀文字的左右位置",
+              "en": "Swap left-right placement of portal aperture and editorial prose",
+              "en-US": "Swap left-right placement of portal aperture and editorial prose",
+              "ja": "建築光窓と解説テキストの左右位置を入れ替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示细线外环",
-              "en-US": "Show outer ring"
+              "zh-TW": "顯示細線外環",
+              "en": "Show outer ring",
+              "en-US": "Show outer ring",
+              "ja": "外周細線リングを表示"
             },
             "description": {
-              "zh-CN": "在几何景框外圈绘制 1px 同心细线环"
+              "zh-CN": "在几何景框外圈绘制 1px 同心细线环",
+              "zh-TW": "在幾何景框外圈繪製 1px 同心細線環",
+              "en": "Draw a 1px concentric hairline ring around the portal",
+              "en-US": "Draw a 1px concentric hairline ring around the portal",
+              "ja": "幾何窓枠の外周に 1px の同心円細線リングを描きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a563ac6e276215ca09a4f3ad2cb5fee446196c28f9d1ae407046ebb3740864ca"
+  "digest": "40d61b2fdf33dbe0c665bf31162346f20406a8e91ff2121d40b9f014c357a4fa"
 }

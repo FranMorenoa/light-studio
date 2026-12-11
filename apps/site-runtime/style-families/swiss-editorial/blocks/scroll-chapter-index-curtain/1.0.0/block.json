@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏吸顶章节目录书签轴",
-    "en-US": "Sticky Chapter-Bookmark Retrospective Dossier"
+    "zh-TW": "捲動置頂章節目錄書籤軸",
+    "en": "Sticky Chapter-Bookmark Retrospective Dossier",
+    "en-US": "Sticky Chapter-Bookmark Retrospective Dossier",
+    "ja": "固定章しおり付き回顧展アーカイブ"
   },
   "description": {
     "zh-CN": "美术馆回顾展画册编排：顶部吸顶书签轴统领序言，下方每卷按单幅、宽幕与偏置等五种开本接力呈展",
-    "en-US": "Museum retrospective catalog pairing a sticky bookmark rail and preface with alternating uncropped spread geometries"
+    "zh-TW": "美術館回顧展畫冊編排：頂部置頂書籤軸統領序言，下方每卷依單幅、寬幕與偏置等五種開本接力呈展",
+    "en": "Museum retrospective catalog pairing a sticky bookmark rail and preface with alternating uncropped spread geometries",
+    "en-US": "Museum retrospective catalog pairing a sticky bookmark rail and preface with alternating uncropped spread geometries",
+    "ja": "固定しおり軸と序文に続き、各章を単図・ワイド・オフセットなど5種の無トリミング判型でリレー展開します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "045bc22d547c78205fd9ff5b7db8e099882c4ccfc0d8113e7402d5b4aa89a403",
       "style.css": "fbc8bcffa1ff96c4c15cabef2652357f1ea718bf97917a74429503c91420da87",
-      "script.mjs": "2ff08d4d02f2d9fd5103bae8f9aef83e308bea80fec9b99b0019f78c3008e459"
+      "script.mjs": "226ab73687b264107cba9fce69624d3bdf10d9d9e1d1ab5aa5e91c7d02bb22b2"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2ff08d4d02f2d9fd5103bae8f9aef83e308bea80fec9b99b0019f78c3008e459",
-          "bytes": 3471
+          "sha256": "226ab73687b264107cba9fce69624d3bdf10d9d9e1d1ab5aa5e91c7d02bb22b2",
+          "bytes": 4119
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "progress",
             "title": {
               "zh-CN": "书签进度条风格",
-              "en-US": "Bookmark bar style"
+              "zh-TW": "書籤進度列風格",
+              "en": "Bookmark bar style",
+              "en-US": "Bookmark bar style",
+              "ja": "しおりバーの様式"
             },
             "description": {
-              "zh-CN": "切换完整回顾展书签栏或极简细线标尺"
+              "zh-CN": "切换完整回顾展书签栏或极简细线标尺",
+              "zh-TW": "切換完整回顧展書籤欄或極簡細線標尺",
+              "en": "Switch between full retrospective bookmark bar and hairline ruler",
+              "en-US": "Switch between full retrospective bookmark bar and hairline ruler",
+              "ja": "フル仕様の回顧展しおりバーまたは極細線スケールを切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "varied",
             "title": {
               "zh-CN": "画册开本节奏",
-              "en-US": "Spread variety"
+              "zh-TW": "畫冊開本節奏",
+              "en": "Spread variety",
+              "en-US": "Spread variety",
+              "ja": "見開き判型変化"
             },
             "description": {
-              "zh-CN": "切换五种变化画册开本或统一居中开本"
+              "zh-CN": "切换五种变化画册开本或统一居中开本",
+              "zh-TW": "切換五種變化畫冊開本或統一置中開本",
+              "en": "Alternate across five photobook spreads or keep uniform centered",
+              "en-US": "Alternate across five photobook spreads or keep uniform centered",
+              "ja": "5種類の変化ある判型を巡るか、統一された中央配置に保ちます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示卷目图注",
-              "en-US": "Show volume captions"
+              "zh-TW": "顯示卷目圖註",
+              "en": "Show volume captions",
+              "en-US": "Show volume captions",
+              "ja": "巻目キャプションを表示"
             },
             "description": {
-              "zh-CN": "在每卷画幅下方展示序号与说明"
+              "zh-CN": "在每卷画幅下方展示序号与说明",
+              "zh-TW": "在每卷畫幅下方展示序號與說明",
+              "en": "Show index number and note beneath each roll plate",
+              "en-US": "Show index number and note beneath each roll plate",
+              "ja": "各ロール作品の下に番号と解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d40f89c1fa385089e3ebee8bdf9eca82b569c0148053ce25c21f94a6642397a4"
+  "digest": "2303b6540655e6547d6499055ee4b52a5c8e62c52a0496d938a72c6e936e6eed"
 }

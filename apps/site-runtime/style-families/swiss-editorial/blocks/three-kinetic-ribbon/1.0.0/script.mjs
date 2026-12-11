@@ -83,7 +83,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let flexMode = params?.ribbonFlex === 'curved' ? 'curved' : 'subtle';
   let activeIdx = items.length > 2 ? Math.min(items.length - 1, 1) : 0;
 
@@ -92,9 +107,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.tabIndex = 0;
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '惯性弯曲照片长卷，按住左右拖拽看画面随速度物理弓弯'
-      : 'Kinetic curved photo ribbon; drag horizontally to bow frames under momentum',
+    tr(
+      '惯性弯曲照片长卷，按住左右拖拽看画面随速度物理弓弯',
+      '慣性彎曲照片長捲，按住左右拖曳看畫面隨速度物理弓彎',
+      'Kinetic curved photo ribbon; drag horizontally to bow frames under momentum',
+      '慣性湾曲フォトリボン・左右ドラッグの速度に応じて物理的にしなる',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -133,7 +151,10 @@ export function init({ root, params, signal, reducedMotion }) {
   const ctrls = mk('div', 'se-3d-ctrls');
   const tabsWrap = mk('div', 'se-3d-tabs');
   tabsWrap.setAttribute('role', 'group');
-  tabsWrap.setAttribute('aria-label', isZh ? '定位长卷印片' : 'Jump to print');
+  tabsWrap.setAttribute(
+    'aria-label',
+    tr('定位长卷印片', '定位長捲印片', 'Jump to print', 'プリントへ移動'),
+  );
 
   const tabBtns = items.map((it, idx) => {
     const btn = mk('button', 'psb-mini-btn');
@@ -141,7 +162,7 @@ export function init({ root, params, signal, reducedMotion }) {
     btn.textContent = String(idx + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(idx === activeIdx));
     btn.classList.toggle('is-active', idx === activeIdx);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '第' : 'Plate '}${idx + 1}`);
+    btn.setAttribute('aria-label', it.caption || `${tr('第', '第', 'Plate ', '作品 ')}${idx + 1}`);
     tabsWrap.append(btn);
     return btn;
   });
@@ -151,17 +172,17 @@ export function init({ root, params, signal, reducedMotion }) {
   flexBtn.type = 'button';
   flexBtn.setAttribute('aria-pressed', String(flexMode === 'curved'));
   flexBtn.classList.toggle('is-active', flexMode === 'curved');
-  flexBtn.textContent = isZh ? '强弹性弓弯' : 'Elastic Bow';
+  flexBtn.textContent = tr('强弹性弓弯', '強彈性弓彎', 'Elastic Bow', '強い弾性湾曲');
 
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一张' : 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一张', '上一張', 'Previous', '前へ'));
 
   const nextBtn = mk('button', 'psb-mini-btn');
   nextBtn.type = 'button';
   nextBtn.textContent = '→';
-  nextBtn.setAttribute('aria-label', isZh ? '下一张' : 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一张', '下一張', 'Next', '次へ'));
 
   actsWrap.append(flexBtn);
   if (items.length > 1) {

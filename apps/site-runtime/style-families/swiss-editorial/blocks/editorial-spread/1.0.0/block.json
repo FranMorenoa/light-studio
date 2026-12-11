@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "8:4 大开本与策展手记",
-    "en-US": "8:4 Feature Spread & Notes"
+    "zh-TW": "8:4 大開本與策展手記",
+    "en": "8:4 Feature Spread & Notes",
+    "en-US": "8:4 Feature Spread & Notes",
+    "ja": "8:4 大判見開き＆キュレーション手記"
   },
   "description": {
     "zh-CN": "左 8 列原比例大开本实拍搭配右 4 列横排策展手记与拍摄参数摘要",
-    "en-US": "12-column 8:4 editorial spread pairing lead photograph with curatorial essay & EXIF"
+    "zh-TW": "左 8 欄原比例大開本實拍搭配右 4 欄橫排策展手記與拍攝參數摘要",
+    "en": "12-column 8:4 editorial spread pairing lead photograph with curatorial essay & EXIF",
+    "en-US": "12-column 8:4 editorial spread pairing lead photograph with curatorial essay & EXIF",
+    "ja": "左8列の元比率大判写真に、右4列のキュレーション手記と EXIF 要約を組み合わせた見開き構成"
   },
   "category": "curatorial",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "image-left",
             "title": {
               "zh-CN": "开本左右方向",
-              "en-US": "Spread direction"
+              "zh-TW": "開本左右方向",
+              "en": "Spread direction",
+              "en-US": "Spread direction",
+              "ja": "見開きの左右向き"
             },
             "description": {
-              "zh-CN": "切换 8 栏大图在左或 4 栏手记在左"
+              "zh-CN": "切换 8 栏大图在左或 4 栏手记在左",
+              "zh-TW": "切換 8 欄大圖在左或 4 欄手記在左",
+              "en": "Place the 8-column lead plate left or the 4-column essay left",
+              "en-US": "Place the 8-column lead plate left or the 4-column essay left",
+              "ja": "8列の大判図版を左にするか、4列の手記欄を左にするか切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -170,10 +207,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示手记边线",
-              "en-US": "Show essay border"
+              "zh-TW": "顯示手記邊線",
+              "en": "Show essay border",
+              "en-US": "Show essay border",
+              "ja": "手記の境界線を表示"
             },
             "description": {
-              "zh-CN": "在策展手记栏侧缘绘制 1px 瑞士细线"
+              "zh-CN": "在策展手记栏侧缘绘制 1px 瑞士细线",
+              "zh-TW": "在策展手記欄側緣繪製 1px 瑞士細線",
+              "en": "Draw a 1px Swiss hairline along the curatorial margin edge",
+              "en-US": "Draw a 1px Swiss hairline along the curatorial margin edge",
+              "ja": "キュレーション手記欄の側縁に 1px のスイス細線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -183,10 +227,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示作品參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "作品の EXIF を表示"
             },
             "description": {
-              "zh-CN": "在作品下方保留图注与 EXIF 参数"
+              "zh-CN": "在作品下方保留图注与 EXIF 参数",
+              "zh-TW": "在作品下方保留圖註與 EXIF 參數",
+              "en": "Keep caption and EXIF metadata beneath the work",
+              "en-US": "Keep caption and EXIF metadata beneath the work",
+              "ja": "作品の下にキャプションと EXIF 撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -215,5 +266,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "07600755b63a10ad52a3986340ef3fe11c9a9508d1f3adfccc34c26a9f637eb6"
+  "digest": "e196699f8f3a9f7a9d5e6f300251029846a562ed447fe3389dc19f2ac2b0b725"
 }

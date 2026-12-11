@@ -24,13 +24,33 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const isHoriz = (params?.turnAxis || section.dataset.psbParamTurnaxis) === 'horizontal';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-spc-hud');
   const readout = make('span', 'se-counter', `MONOLITH 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-spc-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Cube monolith acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('立方体展柱幕次', '立方體展柱幕次', 'Cube monolith acts', 'キューブ展示場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-spc-pill', pad2(i + 1));

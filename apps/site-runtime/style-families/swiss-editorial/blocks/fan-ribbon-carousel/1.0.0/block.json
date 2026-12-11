@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "丝带弧轨景深展台",
-    "en-US": "Ribbon Parabolic Fan Stage"
+    "zh-TW": "絲帶弧軌景深展台",
+    "en": "Ribbon Parabolic Fan Stage",
+    "en-US": "Ribbon Parabolic Fan Stage",
+    "ja": "リボン放物線奥行きファン台"
   },
   "description": {
     "zh-CN": "抛物线地平参考弧线上方轻盈错落排布画幅，流动如展览丝带长弧",
-    "en-US": "Parabolic horizon arc staging stepped exhibition plates along a flowing horizontal ribbon"
+    "zh-TW": "拋物線地平參考弧線上方輕盈錯落排列畫幅，流動如展覽絲帶長弧",
+    "en": "Parabolic horizon arc staging stepped exhibition plates along a flowing horizontal ribbon",
+    "en-US": "Parabolic horizon arc staging stepped exhibition plates along a flowing horizontal ribbon",
+    "ja": "放物線を描く水平基準線の周囲に作品プレートを軽やかに散らし、リボンの流れのように展示します"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e53585e0de6e2c26d6332ca33a89afed0866aa331a4b1cda9603e761a61277f2",
       "style.css": "fd2170ef49de80bb981e05b976f8ebd04571b721085d0e428eb6a69ec02983ea",
-      "script.mjs": "62ee51ff76de493ab5cb5a1d067eacf62e7dfec17312822346b766f5028852ec"
+      "script.mjs": "fe1aac145ffc0c8132f603232d552d75681f599581983d9cb5cc167244ab6cb8"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "62ee51ff76de493ab5cb5a1d067eacf62e7dfec17312822346b766f5028852ec",
-          "bytes": 12221
+          "sha256": "fe1aac145ffc0c8132f603232d552d75681f599581983d9cb5cc167244ab6cb8",
+          "bytes": 13068
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-capsule-horizon",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "arched",
             "title": {
               "zh-CN": "弧轨起伏度",
-              "en-US": "Ribbon arc"
+              "zh-TW": "弧軌起伏度",
+              "en": "Ribbon arc",
+              "en-US": "Ribbon arc",
+              "ja": "リボンの弧振幅"
             },
             "description": {
               "zh-CN": "控制画面沿水平抛物线轨道上下起伏的跨度",
-              "en-US": "Vertical wave displacement along the parabolic ribbon"
+              "zh-TW": "控制畫面沿水平拋物線軌道上下起伏的跨度",
+              "en": "Vertical wave displacement along the parabolic ribbon",
+              "en-US": "Vertical wave displacement along the parabolic ribbon",
+              "ja": "放物線リボン軌道に沿った写真の上下振れ幅を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示弧轨标牌",
-              "en-US": "Show ribbon tag"
+              "zh-TW": "顯示弧軌標牌",
+              "en": "Show ribbon tag",
+              "en-US": "Show ribbon tag",
+              "ja": "リボンラベルを表示"
             },
             "description": {
               "zh-CN": "在丝带卡片底栏展示序号与作品名称",
-              "en-US": "Display index and caption strip"
+              "zh-TW": "在絲帶卡片底欄展示序號與作品名稱",
+              "en": "Display index and caption strip",
+              "en-US": "Display index and caption strip",
+              "ja": "リボンカード下部に番号と作品名帯を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -205,5 +247,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4d59f1432ad44262ac008b537a0cfbfce11ce6fbb93700197259a64cec495043"
+  "digest": "6c952bcf8944913b2913d0c54f65b16a4eb6f423e80132acb4799635416fbb3d"
 }

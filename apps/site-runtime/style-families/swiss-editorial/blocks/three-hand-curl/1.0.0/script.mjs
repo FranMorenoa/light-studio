@@ -87,7 +87,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const curlAxis = params?.curlStyle === 'edge' ? 'edge' : 'corner';
   let activeIdx = 0;
 
@@ -96,9 +111,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.tabIndex = 0;
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '跟手拖拽翻页舞台，按住画幅右侧向左拖拽即可实时卷折翻页'
-      : 'Hand-tracked paper curl stage; drag right edge leftward to peel page',
+    tr(
+      '跟手拖拽翻页舞台，按住画幅右侧向左拖拽即可实时卷折翻页',
+      '跟手拖曳翻頁舞台，按住畫幅右側向左拖曳即可即時捲折翻頁',
+      'Hand-tracked paper curl stage; drag right edge leftward to peel page',
+      '手追従ページめくりステージ・右端を左へドラッグしてめくる',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -134,9 +152,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const captionEl = mk('p', 'se-caption');
   const exifEl = mk('span', 'se-exif');
   const noteEl = mk('p', 'se-subtitle');
-  noteEl.textContent = isZh
-    ? '按住画幅右侧向左拖拉即可跟手卷起哑光纸背并投射实时阴影，未过中线松手即弹性回平。'
-    : 'Drag the right side leftward to peel and reveal the matte reverse backing and cast shadow.';
+  noteEl.textContent = tr(
+    '按住画幅右侧向左拖拉即可跟手卷起哑光纸背并投射实时阴影，未过中线松手即弹性回平。',
+    '按住畫幅右側向左拖拉即可跟手捲起啞光紙背並投射即時陰影，未過中線放手即彈性回平。',
+    'Drag the right side leftward to peel and reveal the matte reverse backing and cast shadow.',
+    '右端を左へドラッグすると紙背と影が連動してめくれ、中央手前で離すと元に戻ります。',
+  );
   copyEl.append(counterEl, captionEl, exifEl, noteEl);
 
   const navEl = mk('div', 'se-3d-folio-nav');
@@ -144,25 +165,28 @@ export function init({ root, params, signal, reducedMotion }) {
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一页' : 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一页', '上一頁', 'Previous', '前へ'));
 
   const pageCountEl = mk('span', 'se-counter');
   const nextBtn = mk('button', 'psb-mini-btn');
   nextBtn.type = 'button';
   nextBtn.textContent = '→';
-  nextBtn.setAttribute('aria-label', isZh ? '下一页' : 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一页', '下一頁', 'Next', '次へ'));
   arrowsEl.append(prevBtn, pageCountEl, nextBtn);
 
   const pillsEl = mk('div', 'se-3d-folio-pills');
   pillsEl.setAttribute('role', 'group');
-  pillsEl.setAttribute('aria-label', isZh ? '切换画册页码' : 'Select folio sheet');
+  pillsEl.setAttribute(
+    'aria-label',
+    tr('切换画册页码', '切換畫冊頁碼', 'Select folio sheet', 'ページ番号を切替'),
+  );
   const tabBtns = items.map((it, idx) => {
     const btn = mk('button', 'psb-mini-btn');
     btn.type = 'button';
     btn.textContent = String(idx + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(idx === 0));
     btn.classList.toggle('is-active', idx === 0);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '第' : 'Plate '}${idx + 1}`);
+    btn.setAttribute('aria-label', it.caption || `${tr('第', '第', 'Plate ', '作品 ')}${idx + 1}`);
     pillsEl.append(btn);
     return btn;
   });

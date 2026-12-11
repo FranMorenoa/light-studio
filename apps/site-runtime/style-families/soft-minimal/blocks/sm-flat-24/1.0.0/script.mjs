@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -171,8 +179,8 @@ export function init({ root, signal }) {
       __e.classList.toggle('is-on', __v === 'true');
     })(starBtn, String(isStar));
     starBtn.textContent = isStar
-      ? t.t('已选入 (', 'Picked (') + starred.size + ')'
-      : t.t('标记选片 (', 'Mark Pick (') + starred.size + ')';
+      ? t.t('已选入 (', 'Picked (', '已選入 (', '選択済 (') + starred.size + ')'
+      : t.t('标记选片 (', 'Mark Pick (', '標記選片 (', 'マーク (') + starred.size + ')';
     readout.textContent =
       t.pad2(active + 1) + ' / ' + t.pad2(items.length) + (cur.caption ? ' · ' + cur.caption : '');
   };

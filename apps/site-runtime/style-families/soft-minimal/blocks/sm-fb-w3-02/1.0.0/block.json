@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 四周暗房羽化深境",
-    "en-US": "07 · All-Edge Vignette Stage"
+    "zh-TW": "07 · 四周暗房羽化深境",
+    "en": "07 · All-Edge Vignette Stage",
+    "en-US": "07 · All-Edge Vignette Stage",
+    "ja": "07 · 全周ビネット暗室ステージ"
   },
   "description": {
     "zh-CN": "四周环绕柔和椭圆暗角羽化，将视线牢牢凝聚于中央影像本体，底缘仅设微弱坐标线。",
-    "en-US": "Full-width frame softened on all four perimeters via an atmospheric vignette scrim focusing the central plane."
+    "zh-TW": "四周環繞柔和橢圓暗角羽化，將視線牢牢凝聚於中央影像本體，底緣僅設微弱座標線。",
+    "en": "Full-width frame softened on all four perimeters via an atmospheric vignette scrim focusing the central plane.",
+    "en-US": "Full-width frame softened on all four perimeters via an atmospheric vignette scrim focusing the central plane.",
+    "ja": "四辺を柔らかなビネットフェードで包み込み、視線を中央の写真平面へ自然に集約する全幅ステージです。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "df4a6f687ce782ebb6ac900be3fb7fe2f58cd096d95088ad16d8dd149d0183a4",
       "style.css": "6d99de9ffa1bb5fc8dd563ed278a2f95088a10620476dfa2df185c9c2e740c91",
-      "script.mjs": "95c30fff2ae639952c23a19ca8074c5006531a6df82219c1d611fa6b1621ae43"
+      "script.mjs": "1c8f91e827dbb8cf2f30822b3e9ddc7e8cc1495d0594222595bc239c4d729a45"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "95c30fff2ae639952c23a19ca8074c5006531a6df82219c1d611fa6b1621ae43",
-          "bytes": 5285
+          "sha256": "1c8f91e827dbb8cf2f30822b3e9ddc7e8cc1495d0594222595bc239c4d729a45",
+          "bytes": 6267
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "darkroom",
             "title": {
               "zh-CN": "羽化暗角",
-              "en-US": "Vignette Atmosphere"
+              "zh-TW": "羽化暗角",
+              "en": "Vignette Atmosphere",
+              "en-US": "Vignette Atmosphere",
+              "ja": "ビネットの雰囲気"
             },
             "description": {
               "zh-CN": "羽化暗角",
-              "en-US": "Vignette Atmosphere"
+              "zh-TW": "羽化暗角",
+              "en": "Vignette Atmosphere",
+              "en-US": "Vignette Atmosphere",
+              "ja": "ビネットの雰囲気"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品坐标",
-              "en-US": "Show Coordinate Line"
+              "zh-TW": "顯示作品座標",
+              "en": "Show Coordinate Line",
+              "en-US": "Show Coordinate Line",
+              "ja": "座標ラインを表示"
             },
             "description": {
               "zh-CN": "显示作品坐标",
-              "en-US": "Show Coordinate Line"
+              "zh-TW": "顯示作品座標",
+              "en": "Show Coordinate Line",
+              "en-US": "Show Coordinate Line",
+              "ja": "座標ラインを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "25a2628c73f708ac6e1d49d9c5080a2ea2f70a1e17944711473c51a5894fac3d"
+  "digest": "53f4b3d347fcb146034e9973318f9896328bdf0313abc20de4327eee84b29f5f"
 }

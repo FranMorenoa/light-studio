@@ -11,6 +11,7 @@ import type {
 } from '@psb/core-schema';
 import { SiteManifestV2Schema, pageArtifactPath } from '@psb/core-schema';
 import { computeSourceFingerprints } from './fingerprints.js';
+import { localized as resolveLocalizedValue } from './block-inputs.js';
 import { blockPageArtifactInputs } from './page-artifact.js';
 
 export interface BlockPageView {
@@ -50,7 +51,7 @@ export function createBlockPageView(
   const page = snapshot.pages.find((candidate) => candidate.id === pageId);
   const work = snapshot.works.find((candidate) => candidate.id === pageId);
   const localized = (value: Readonly<Record<string, string | undefined>>): string =>
-    value[locale] ?? value[project.site.sourceLocale] ?? '';
+    resolveLocalizedValue(value, locale, project.site.sourceLocale);
   const address = project.addresses[locale]?.[pageId];
   if (address === undefined) throw new Error('Unpublished block page');
   const withdrawn = page?.withdrawn ?? work?.withdrawn ?? false;

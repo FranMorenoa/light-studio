@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "20 · 阶梯脊柱折叠手风琴",
-    "en-US": "20 · Stepped Spine Accordion"
+    "zh-TW": "20 · 階梯脊柱折疊手風琴",
+    "en": "20 · Stepped Spine Accordion",
+    "en-US": "20 · Stepped Spine Accordion",
+    "ja": "20 · 階段スパイン・アコーディオン"
   },
   "description": {
     "zh-CN": "切片沿递升阶梯脊线错落悬停，聚焦叶片向上齐平顶缘并展开横幅全景。",
-    "en-US": "Ascending stair-stepped spine deck aligning active slices cleanly to the upper gallery datum on hover."
+    "zh-TW": "切片沿遞升階梯脊線錯落懸停，聚焦葉片向上齊平頂緣並展開橫幅全景。",
+    "en": "Ascending stair-stepped spine deck aligning active slices cleanly to the upper gallery datum on hover.",
+    "en-US": "Ascending stair-stepped spine deck aligning active slices cleanly to the upper gallery datum on hover.",
+    "ja": "階段状にせり上がるスパイン配列。ホバーした切片が上部基準線に揃い、横一面に展開します。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "37f4de90db762bd47f890adaa5db3a2f9d2925eef37992a4b4cc4cce5fa15b8f",
       "style.css": "c57a0248410cb826cef6fa0ea6fc07439dd86ad6a5f6f69aa2c660fca4f66a38",
-      "script.mjs": "a566ae4d659f4364f6ffc174c56100e46b6c35db496b853aac8fadf208407b01"
+      "script.mjs": "3f79342fa1bd01e46aa129588c1a2a41275120f38b5eac9f88b7df56a98e057e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a566ae4d659f4364f6ffc174c56100e46b6c35db496b853aac8fadf208407b01",
-          "bytes": 15025
+          "sha256": "3f79342fa1bd01e46aa129588c1a2a41275120f38b5eac9f88b7df56a98e057e",
+          "bytes": 15704
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "ascending",
             "title": {
               "zh-CN": "阶梯节奏",
-              "en-US": "Step cadence"
+              "zh-TW": "階梯節奏",
+              "en": "Step cadence",
+              "en-US": "Step cadence",
+              "ja": "段差リズム"
             },
             "description": {
               "zh-CN": "选择渐升阶梯或双韵交替阶梯",
-              "en-US": "Choose continuous ascent or alternating step rhythm"
+              "zh-TW": "選擇漸升階梯或雙韻交替階梯",
+              "en": "Choose continuous ascent or alternating step rhythm",
+              "en-US": "Choose continuous ascent or alternating step rhythm",
+              "ja": "連続上昇または交互段差のリズムを選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示脊顶标签",
-              "en-US": "Show spine captions"
+              "zh-TW": "顯示脊頂標籤",
+              "en": "Show spine captions",
+              "en-US": "Show spine captions",
+              "ja": "背見出しを表示"
             },
             "description": {
               "zh-CN": "展示顶部序号与名称",
-              "en-US": "Display title and index along top spine"
+              "zh-TW": "展示頂部序號與名稱",
+              "en": "Display title and index along top spine",
+              "en-US": "Display title and index along top spine",
+              "ja": "上部背線に沿ってタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "18e9eb18472a7e4b8de0f41c957647f14b896a2a7135af9973c6bcc642a0717d"
+  "digest": "b5939a4425e933c08f8bc64b6e449f7ffa63c8646488efa59355eebe04d00e96"
 }

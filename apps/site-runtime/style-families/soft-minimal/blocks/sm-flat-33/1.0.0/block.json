@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "作品索引",
-    "en-US": "Archive Index"
+    "zh-TW": "作品索引",
+    "en": "Archive Index",
+    "en-US": "Archive Index",
+    "ja": "アーカイブ索引"
   },
   "description": {
     "zh-CN": "发丝线行列表式作品目录档案，左侧缩略微图对照行内摘要与直达跳转。",
-    "en-US": "Hairline-divided archive index table pairing crisp 64px thumbnails with studio index entries."
+    "zh-TW": "髮絲線行列表式作品目錄檔案，左側縮圖微圖對照行內摘要與直達跳轉。",
+    "en": "Hairline-divided archive index table pairing crisp 64px thumbnails with studio index entries.",
+    "en-US": "Hairline-divided archive index table pairing crisp 64px thumbnails with studio index entries.",
+    "ja": "極細線で区切ったアーカイブ索引テーブル。64px の鮮明なサムネイルと要約、直通リンクを一覧表示します。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d465e2f5e32062a5c2400c1fb6d7ced3cc0e10627c85b745136eafbe31ea9f21",
       "style.css": "069d19cced1a484ff1d551194f475872db9740d91be17c485128812c70caf057",
-      "script.mjs": "dab87dc149b56cf6ef91d1877dc80139cf7920a643dc66b1231901bc99f47573"
+      "script.mjs": "bda5ed502233aa6bbcdb6e31cad9a2dc1cfcb5a87b8718091ec2a40a4b5bcb3b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dab87dc149b56cf6ef91d1877dc80139cf7920a643dc66b1231901bc99f47573",
-          "bytes": 12716
+          "sha256": "bda5ed502233aa6bbcdb6e31cad9a2dc1cfcb5a87b8718091ec2a40a4b5bcb3b",
+          "bytes": 13838
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "comfortable",
             "title": {
               "zh-CN": "行间密度",
-              "en-US": "Row Density"
+              "zh-TW": "行間密度",
+              "en": "Row Density",
+              "en-US": "Row Density",
+              "ja": "行の密度"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示缩略微图",
-              "en-US": "Show Thumbnails"
+              "zh-TW": "顯示縮圖微圖",
+              "en": "Show Thumbnails",
+              "en-US": "Show Thumbnails",
+              "ja": "サムネイルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "8977bedc0d429174c6315254380410291f423367c509a1074cfe99b1dfe082d0"
+  "digest": "068f8b3c30428b67083449954389609236c350ae450c2596661f3cfa95377c6e"
 }

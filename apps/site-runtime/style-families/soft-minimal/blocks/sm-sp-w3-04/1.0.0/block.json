@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 影面影调分级精赏台",
-    "en-US": "09 · Luminance Inspection Single Plate"
+    "zh-TW": "09 · 影面影調分級精賞台",
+    "en": "09 · Luminance Inspection Single Plate",
+    "en-US": "09 · Luminance Inspection Single Plate",
+    "ja": "09 · 輝度トーン検査単板"
   },
   "description": {
     "zh-CN": "支持在温润宣纸、中性灰板与沉静暗室三档影调基准间切换画框衬底，忠实校准明暗层次。",
-    "en-US": "Calibrated luminance stage offering three neutral surround tones so shadow detail and highlight rolloff read cleanly."
+    "zh-TW": "支援在溫潤宣紙、中性灰板與沉靜暗室三檔影調基準間切換畫框襯底，忠實校準明暗層次。",
+    "en": "Calibrated luminance stage offering three neutral surround tones so shadow detail and highlight rolloff read cleanly.",
+    "en-US": "Calibrated luminance stage offering three neutral surround tones so shadow detail and highlight rolloff read cleanly.",
+    "ja": "和紙・中性グレー・暗室の 3 種の周辺基準トーンを切り替え、シャドウやハイライトの階調を忠実に読み取れます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a87023e155f7816f303532a29411993ffba3147ec71baaa24e26ff21f9d2434c",
       "style.css": "d878e9a958b6e30ac16f2331d7a64f17fd8d1ebbff3f467f4c3aad73c19626ff",
-      "script.mjs": "820d547e1ec5e029081a0aa5f31b894539f037ea1a6c6e877cd516c7a258db45"
+      "script.mjs": "aa14622e6f56137782e7275aeeac7eb53febb668f864c20e2c0d98f48d0c31a8"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "820d547e1ec5e029081a0aa5f31b894539f037ea1a6c6e877cd516c7a258db45",
-          "bytes": 5627
+          "sha256": "aa14622e6f56137782e7275aeeac7eb53febb668f864c20e2c0d98f48d0c31a8",
+          "bytes": 6774
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "slate",
             "title": {
               "zh-CN": "衬底明度",
-              "en-US": "Surround Luminance"
+              "zh-TW": "襯底明度",
+              "en": "Surround Luminance",
+              "en-US": "Surround Luminance",
+              "ja": "周囲の明度"
             },
             "description": {
               "zh-CN": "衬底明度",
-              "en-US": "Surround Luminance"
+              "zh-TW": "襯底明度",
+              "en": "Surround Luminance",
+              "en-US": "Surround Luminance",
+              "ja": "周囲の明度"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示参数台账",
-              "en-US": "Show Luminance Ledger"
+              "zh-TW": "顯示參數台帳",
+              "en": "Show Luminance Ledger",
+              "en-US": "Show Luminance Ledger",
+              "ja": "輝度仕様台帳を表示"
             },
             "description": {
               "zh-CN": "显示参数台账",
-              "en-US": "Show Luminance Ledger"
+              "zh-TW": "顯示參數台帳",
+              "en": "Show Luminance Ledger",
+              "en-US": "Show Luminance Ledger",
+              "ja": "輝度仕様台帳を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "91c8950a3002441b7073af3f630e9767a01dfad666668c1780378d83d8709b10"
+  "digest": "c8005b1667c088e4bb480e4082982d1185c80e235871d987fda1c80dd270d669"
 }

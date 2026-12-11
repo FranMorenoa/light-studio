@@ -40,7 +40,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !ssrStage) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(ssrStage.querySelectorAll('.se-shs-col'))
     .map((fig, idx) => {
@@ -76,9 +91,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'data-gap': strataGap,
     tabindex: '0',
     role: 'button',
-    'aria-label': isZh
-      ? '纵深切片视差画面，移动指针触发光柱涟漪，点击切换作品'
-      : 'Optical slice stage; move pointer to ripple columns, click to cascade next work',
+    'aria-label': tr(
+      '纵深切片视差画面，移动指针触发光柱涟漪，点击切换作品',
+      '縱深切片視差畫面，移動指標觸發光柱漣漪，點擊切換作品',
+      'Optical slice stage; move pointer to ripple columns, click to cascade next work',
+      '光学スリット視差ステージ・ポインタで揺らぎ、クリックで次作へ',
+    ),
   });
 
   const foot = el('div', 'se-shs-foot', inst);
@@ -106,16 +124,16 @@ export function init({ root, params, signal, reducedMotion }) {
   const actionRow = el('div', 'se-shs-acts', inst);
   const prevBtn = el('button', 'se-shs-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一幅' : 'Previous',
+    'aria-label': tr('上一幅', '上一幅', 'Previous', '前へ'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-shs-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一幅' : 'Next',
+    'aria-label': tr('下一幅', '下一幅', 'Next', '次へ'),
   });
   nextBtn.textContent = '→';
   const detailLink = el('a', 'se-shs-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   if (rawItems.length > 1) actionRow.append(prevBtn, nextBtn);
   actionRow.append(detailLink);

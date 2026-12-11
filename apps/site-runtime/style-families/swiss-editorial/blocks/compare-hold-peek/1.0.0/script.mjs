@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !deckEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -75,9 +89,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const stage = mk('div', 'se-cp-stage', {
     tabindex: '0',
     role: 'region',
-    'aria-label': isZh
-      ? '按住透视瞬切暗房台，按住画幅或空格键透视另一幅作品'
-      : 'Press and hold blink proofing stage',
+    'aria-label': tr(
+      '按住透视瞬切暗房台，按住画幅或空格键透视另一幅作品',
+      '按住透視瞬切暗房台，按住畫幅或空白鍵透視另一幅作品',
+      'Press and hold blink proofing stage',
+      '長押し・スペースキー切替暗室比較ステージ',
+    ),
   });
 
   const basePane = mk('div', 'se-cp-pane is-base');
@@ -99,12 +116,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cp-bar');
   const actions = mk('div', 'se-cp-actions', {
     role: 'group',
-    'aria-label': isZh ? '瞬切控制按钮' : 'Blink proofing controls',
+    'aria-label': tr('瞬切控制按钮', '瞬切控制按鈕', 'Blink proofing controls', '瞬時切替操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
   const btnHold = mk('button', 'psb-mini-btn', { type: 'button', 'aria-pressed': 'false' });
-  btnHold.textContent = isZh ? '按住透视' : 'Hold Peek';
+  btnHold.textContent = tr('按住透视', '按住透視', 'Hold Peek', '長押し比較');
   const btnPlus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnPlus.textContent = '+10%';
   const btnAuto = mk('button', 'psb-mini-btn', {
@@ -114,11 +131,11 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-disabled': String(Boolean(reducedMotion)),
     'data-disabled': String(Boolean(reducedMotion)),
   });
-  btnAuto.textContent = isZh ? '节拍对照' : 'Auto Blink';
+  btnAuto.textContent = tr('节拍对照', '節拍對照', 'Auto Blink', '自動点滅');
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnHold, btnPlus, btnAuto, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-cp-scrub');
@@ -132,7 +149,7 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': '0',
-    'aria-label': isZh ? '显影混合比例' : 'Blink blend mix',
+    'aria-label': tr('显影混合比例', '顯影混合比例', 'Blink blend mix', 'ブレンド比率'),
   });
   scrub.append(range);
 
@@ -204,12 +221,8 @@ export function init({ root, params, signal, reducedMotion }) {
     badge.hidden = !showMeta || !badgeStr;
 
     hint.textContent = peeking
-      ? isZh
-        ? '松开返回'
-        : 'Release'
-      : isZh
-        ? '按住透视'
-        : 'Hold to peek';
+      ? tr('松开返回', '放開返回', 'Release', '離して戻る')
+      : tr('按住透视', '按住透視', 'Hold to peek', '長押しで比較');
     hint.hidden = !showMeta;
 
     const hasMeta =

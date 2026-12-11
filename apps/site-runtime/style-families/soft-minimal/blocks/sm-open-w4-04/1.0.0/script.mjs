@@ -11,16 +11,26 @@ export function init({ root, signal, reducedMotion }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看原图' : isJa ? '拡大表示' : 'Inspect',
-    stepBack: isZh ? '反向推流' : isJa ? '戻す' : 'Drift −',
-    stepFwd: isZh ? '正向推流' : isJa ? '進める' : 'Drift +',
-    prev: isZh ? '上一张' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一张' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
+    inspect: pick4('查看原图', '檢視原圖', 'Inspect', '拡大表示'),
+    stepBack: pick4('反向推流', '反向推流', 'Drift −', '戻す'),
+    stepFwd: pick4('正向推流', '正向推流', 'Drift +', '進める'),
+    prev: pick4('上一张', '上一張', 'Prev', '前へ'),
+    next: pick4('下一张', '下一張', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
   };
 
   const foot = blk.querySelector('.sm-op15-foot');

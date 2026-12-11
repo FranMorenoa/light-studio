@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "宽幅上下对照银幕详情",
-    "en-US": "Widescreen Band Detail"
+    "zh-TW": "寬幅上下對照銀幕詳情",
+    "en": "Widescreen Band Detail",
+    "en-US": "Widescreen Band Detail",
+    "ja": "ワイドシネマ上下帯詳細"
   },
   "description": {
     "zh-CN": "横贯银幕比例舞台配顶部片头信息轨与下方双栏图注参数条，专为宽幅电影画面打造",
-    "en-US": "Cinema widescreen band with top ledger bar and two-column bottom metadata strip"
+    "zh-TW": "橫貫銀幕比例舞台配頂部片頭資訊軌與下方雙欄圖註參數條，專為寬幅電影畫面打造",
+    "en": "Cinema widescreen band with top ledger bar and two-column bottom metadata strip",
+    "en-US": "Cinema widescreen band with top ledger bar and two-column bottom metadata strip",
+    "ja": "映画比率の横断ステージに上部ヘッダー帯と下部2列データ帯を組み合わせたワイドシネマ専用構成"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "746e1e601062f9ec50598902d3de71fd0492c86755e9c4d9c3898adae86eed4f",
       "style.css": "cd577b114b1b888caef0b0ef7fb88c7f9f5099fa8ad1c25a9574dbec41e121b0",
-      "script.mjs": "3c49b08224490e6daa4729ef3ad8c25607beb342af520fa1678dbf65e208a27b"
+      "script.mjs": "95537b50f28f690046bf627a91cd6f1c7c8ceaeda67ab95edad436fd7ebbcba8"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3c49b08224490e6daa4729ef3ad8c25607beb342af520fa1678dbf65e208a27b",
-          "bytes": 8333
+          "sha256": "95537b50f28f690046bf627a91cd6f1c7c8ceaeda67ab95edad436fd7ebbcba8",
+          "bytes": 9185
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "银幕横向宽度",
-              "en-US": "Screen width"
+              "zh-TW": "銀幕橫向寬度",
+              "en": "Screen width",
+              "en-US": "Screen width",
+              "ja": "スクリーン横幅"
             },
             "description": {
-              "zh-CN": "切换宽版居中或通栏满幅展现电影比例摄影作品"
+              "zh-CN": "切换宽版居中或通栏满幅展现电影比例摄影作品",
+              "zh-TW": "切換寬版置中或通欄滿幅展現電影比例攝影作品",
+              "en": "Switch between centered wide measure and full-bleed cinema span",
+              "en-US": "Switch between centered wide measure and full-bleed cinema span",
+              "ja": "ワイド中央配置または画面端までの全幅シネマ表示を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏参数条",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示底欄參數條",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "下部の撮影データ帯を表示"
             },
             "description": {
-              "zh-CN": "在银幕下方显示拍摄手记与相机参数摘要"
+              "zh-CN": "在银幕下方显示拍摄手记与相机参数摘要",
+              "zh-TW": "在銀幕下方顯示拍攝手記與相機參數摘要",
+              "en": "Show field notes and EXIF summary beneath cinema frame",
+              "en-US": "Show field notes and EXIF summary beneath cinema frame",
+              "ja": "画面の下部に撮影ノートとカメラ情報要約を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -132,5 +155,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e9f039cecdda563b3ef68e17a244723cca04a3bc211ddfbc438c640d2d38c155"
+  "digest": "fb8957b655388bbb33b7966fd6c7bebc6791ae34886c955cd83b73cce072d1c1"
 }

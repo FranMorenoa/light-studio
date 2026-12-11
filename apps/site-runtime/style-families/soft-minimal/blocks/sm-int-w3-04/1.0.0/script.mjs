@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -148,7 +156,11 @@ export function init({ root, params, signal }) {
   const readout = t.mk('span', 'sm-int-readout');
   const grp = t.mk('div', 'sm-int-group');
   const btns = RATIOS.map((r) => {
-    const b = t.mk('button', 'sm-int-pill', r === 'native' ? t.t('原幅', 'Native') : r);
+    const b = t.mk(
+      'button',
+      'sm-int-pill',
+      r === 'native' ? t.t('原幅', 'Native', '原幅', 'オリジナル') : r,
+    );
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -175,7 +187,8 @@ export function init({ root, params, signal }) {
         __e.classList.toggle('is-on', __v === 'true');
       })(b, String(RATIOS[i] === ratio)),
     );
-    readout.textContent = t.t('遮幅画幅 · ', 'Matte Ratio · ') + ratio;
+    readout.textContent =
+      t.t('遮幅画幅 · ', 'Matte Ratio · ', '遮幅畫幅 · ', 'マット比率 · ') + ratio;
   };
   items.forEach((it, i) => {
     it.el.addEventListener('click', () => t.openLightbox(items, i), { signal });

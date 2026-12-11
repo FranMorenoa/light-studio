@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 画册对开交替详情预设",
-    "en-US": "05 · Folio Spread Work Detail"
+    "zh-TW": "05 · 畫冊對開交替詳情預設",
+    "en": "05 · Folio Spread Work Detail",
+    "en-US": "05 · Folio Spread Work Detail",
+    "ja": "05 · フォリオ見開き交互詳細"
   },
   "description": {
     "zh-CN": "以出版物对开页节奏交替呈现图文左右关系，细线划分每个版次注脚。",
-    "en-US": "Alternating left-right folio spreads pairing clean plates with editorial ledger notes."
+    "zh-TW": "以出版物對開頁節奏交替呈現圖文左右關係，細線劃分每個版次註腳。",
+    "en": "Alternating left-right folio spreads pairing clean plates with editorial ledger notes.",
+    "en-US": "Alternating left-right folio spreads pairing clean plates with editorial ledger notes.",
+    "ja": "写真集の見開きリズムで図と解説の左右配置を交互に切り替え、各図版の脚注を極細線で区切ります。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d43583c21dd52b0f58f3d52f40538cc4979e8bea42963c48d01e9d1e1d8f5e79",
       "style.css": "6c837848adbab4568c902f259bab1a07ce80aae6f0e43e9126ee65c52def6bef",
-      "script.mjs": "81b9c9ab32cab48f6fba8ddf5399be6d952d779ee45d5b937f0f7b5c5b8d78cf"
+      "script.mjs": "d6bce696673f8f6f8acb1b33d695dfae5b48dc94c0baa3acf9d24f98b723794e"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "81b9c9ab32cab48f6fba8ddf5399be6d952d779ee45d5b937f0f7b5c5b8d78cf",
-          "bytes": 22400
+          "sha256": "d6bce696673f8f6f8acb1b33d695dfae5b48dc94c0baa3acf9d24f98b723794e",
+          "bytes": 24066
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数行",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數行",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "54a07dab2a6541b5dcd65c406ca72d4ca7cb55539d0d2493b99cbb1fe366bad5"
+  "digest": "61de1241c56855ae9458f9faeb8d5e5ed559080f9e71126b33d5b9bae096aece"
 }

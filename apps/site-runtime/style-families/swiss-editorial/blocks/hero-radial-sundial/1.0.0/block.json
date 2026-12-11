@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "日晷光束扫幕开场",
-    "en-US": "Swiss Sundial Opening"
+    "zh-TW": "日晷光束掃幕開場",
+    "en": "Swiss Sundial Opening",
+    "en-US": "Swiss Sundial Opening",
+    "ja": "日時計スイープ開幕カバー"
   },
   "description": {
     "zh-CN": "瑞士极简细环表盘构图搭配圆瞳/方环展框，深浅底色皆清晰锐利",
-    "en-US": "Swiss minimalist circular dial ring framing centered title and aperture plate"
+    "zh-TW": "瑞士極簡細環錶盤構圖搭配圓瞳／方環展框，深淺底色皆清晰銳利",
+    "en": "Swiss minimalist circular dial ring framing centered title and aperture plate",
+    "en-US": "Swiss minimalist circular dial ring framing centered title and aperture plate",
+    "ja": "極細リングの文字盤レイアウトに円窓・角枠を組み合わせ、明暗どちらの背景でも明晰に際立ちます"
   },
   "category": "hero",
   "provenance": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "circle",
             "title": {
               "zh-CN": "表盘框型",
-              "en-US": "Dial plate frame"
+              "zh-TW": "錶盤框型",
+              "en": "Dial plate frame",
+              "en-US": "Dial plate frame",
+              "ja": "ダイヤル窓枠"
             },
             "description": {
-              "zh-CN": "切换圆形日晷瞳窗或表盘环绕标准画幅"
+              "zh-CN": "切换圆形日晷瞳窗或表盘环绕标准画幅",
+              "zh-TW": "切換圓形日晷瞳窗或錶盤環繞標準畫幅",
+              "en": "Switch between circular sundial pupil and ringed standard plate",
+              "en-US": "Switch between circular sundial pupil and ringed standard plate",
+              "ja": "円形の日時計アイリス窓またはリング付き標準フレームを切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "表盘尺度",
-              "en-US": "Dial scale"
+              "zh-TW": "錶盤尺度",
+              "en": "Dial scale",
+              "en-US": "Dial scale",
+              "ja": "ダイヤルサイズ"
             },
             "description": {
-              "zh-CN": "调整瑞士同心表盘的直径尺寸"
+              "zh-CN": "调整瑞士同心表盘的直径尺寸",
+              "zh-TW": "調整瑞士同心錶盤的直徑尺寸",
+              "en": "Adjust diameter of the Swiss concentric dial",
+              "en-US": "Adjust diameter of the Swiss concentric dial",
+              "ja": "スイス式同心ダイヤルの直径サイズを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と EXIF を表示"
             },
             "description": {
-              "zh-CN": "在表盘下方保留精简作品图注与 EXIF"
+              "zh-CN": "在表盘下方保留精简作品图注与 EXIF",
+              "zh-TW": "在錶盤下方保留精簡作品圖註與 EXIF",
+              "en": "Keep concise work caption and EXIF below the dial plate",
+              "en-US": "Keep concise work caption and EXIF below the dial plate",
+              "ja": "ダイヤル図版の下に簡潔なキャプションと EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -180,5 +210,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "29a825e84b2cfe1c70a8d542baea79cdfc4b6d5198af5bdb5e59e8ade7ee806d"
+  "digest": "24c0db24c060b307bf13ad149fe68d5aac9057b5ada7065c4fbe8872bf065b88"
 }

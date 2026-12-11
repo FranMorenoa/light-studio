@@ -35,6 +35,23 @@ export function init({ root, signal, reducedMotion }) {
   if (!slate || !scenes.length) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const readout = make('div', 'se-sfs-slate-readout');
@@ -44,7 +61,10 @@ export function init({ root, signal, reducedMotion }) {
 
   const ticks = make('div', 'se-sfs-ticks');
   ticks.setAttribute('role', 'group');
-  ticks.setAttribute('aria-label', 'Storyboard scenes');
+  ticks.setAttribute(
+    'aria-label',
+    tr('故事板场次', '故事板場次', 'Storyboard scenes', 'ストーリーボード場面'),
+  );
 
   const buttons = scenes.map((sc, i) => {
     const btn = make('button', 'se-sfs-tick', pad2(i + 1));

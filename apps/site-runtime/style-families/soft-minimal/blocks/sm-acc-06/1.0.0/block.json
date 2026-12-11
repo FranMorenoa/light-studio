@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 中轴双开帘幕展廊",
-    "en-US": "06 · Center-Split Curtain Gallery"
+    "zh-TW": "06 · 中軸雙開簾幕展廊",
+    "en": "06 · Center-Split Curtain Gallery",
+    "en-US": "06 · Center-Split Curtain Gallery",
+    "ja": "06 · 中央開きカーテンギャラリー"
   },
   "description": {
     "zh-CN": "聚焦切片向左右双向推开相邻展板，形成如剧院幕布双开的留白呼吸感。",
-    "en-US": "Center-split gallery strip where the focused panel parts flanking curtains evenly left and right."
+    "zh-TW": "聚焦切片向左右雙向推開相鄰展板，形成如劇院幕布雙開的留白呼吸感。",
+    "en": "Center-split gallery strip where the focused panel parts flanking curtains evenly left and right.",
+    "en-US": "Center-split gallery strip where the focused panel parts flanking curtains evenly left and right.",
+    "ja": "注目したパネルを中心に左右の幕が均等に押し開かれ、劇場のような余白の呼吸を生み出します。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "55e260b7e64df7f7b1e24a9365fff188d6974a1db78b354e26d445556f2985e2",
       "style.css": "ff2cbc11f5bf979bef332e0f64dfba51d1b8068109f35f4a204571472112e7d6",
-      "script.mjs": "bdf8149fe8b25707fd9b418191ba299dd1d3aff5086cfc346337fc1cd98c9e5f"
+      "script.mjs": "c924cc039c9bd2855e40c4834a381b2169b0a3d6af1686f86e33b48d9863cf06"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bdf8149fe8b25707fd9b418191ba299dd1d3aff5086cfc346337fc1cd98c9e5f",
-          "bytes": 13787
+          "sha256": "c924cc039c9bd2855e40c4834a381b2169b0a3d6af1686f86e33b48d9863cf06",
+          "bytes": 14466
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "分帘留白",
-              "en-US": "Split gap"
+              "zh-TW": "分簾留白",
+              "en": "Split gap",
+              "en-US": "Split gap",
+              "ja": "幕間の余白"
             },
             "description": {
               "zh-CN": "调节焦点板块两侧分开的间距",
-              "en-US": "Choose tight or airy separation around active panel"
+              "zh-TW": "調節焦點板塊兩側分開的間距",
+              "en": "Choose tight or airy separation around active panel",
+              "en-US": "Choose tight or airy separation around active panel",
+              "ja": "選択中パネルの左右に開く余白の広さを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底牌说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底牌說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示作品标题与编号",
-              "en-US": "Display title and counter below panel"
+              "zh-TW": "展示作品標題與編號",
+              "en": "Display title and counter below panel",
+              "en-US": "Display title and counter below panel",
+              "ja": "パネル下部にタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5872245d585ed0a45c6954be67bdcc7a3d5bae24d4d594e6a5a3dfc895e9914a"
+  "digest": "368b52c0471207ab23240aae7b8e6e78e6d5a27b95fbba4bee172dc77d9f056c"
 }

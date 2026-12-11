@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 无缝砖拼几何墙",
-    "en-US": "12 · Brick-Geometry Flush Collage"
+    "zh-TW": "12 · 無縫磚拼幾何牆",
+    "en": "12 · Brick-Geometry Flush Collage",
+    "en-US": "12 · Brick-Geometry Flush Collage",
+    "ja": "12 · レンガ組幾何フラットコラージュ"
   },
   "description": {
     "zh-CN": "仿砖砌灰缝的 9:8 与 8:9 交错双列几何拼图，以极细白线拼接形成紧凑平面秩序。",
-    "en-US": "Flush 2px-mortar brick collage alternating 9:8 and 8:9 uncropped column proportions down a crisp wall."
+    "zh-TW": "仿磚砌灰縫的 9:8 與 8:9 交錯雙列幾何拼圖，以極細白線拼接形成緊湊平面秩序。",
+    "en": "Flush 2px-mortar brick collage alternating 9:8 and 8:9 uncropped column proportions down a crisp wall.",
+    "en-US": "Flush 2px-mortar brick collage alternating 9:8 and 8:9 uncropped column proportions down a crisp wall.",
+    "ja": "9:8 と 8:9 の列比率を交互に組み、2px の白い目地でレンガ積みの幾何学秩序をつくるフラットコラージュです。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4169aa50ddc3f0f09cb5041a9c43b552c73b76ba8f7e6c46865b50543b204900",
       "style.css": "128df4adcd5abd947803bf67a8c8bb5418d8ce9ba793e6a82f771dec7bb22631",
-      "script.mjs": "8387f85fb1a39bc97477270945e347ff4b1edcd4da2dcb388a16ebf2a141d73a"
+      "script.mjs": "0bbcd506b6322a6794a7cdb2af9c58a9cc207ebd1977e8e2d146fa78029f5931"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8387f85fb1a39bc97477270945e347ff4b1edcd4da2dcb388a16ebf2a141d73a",
-          "bytes": 8566
+          "sha256": "0bbcd506b6322a6794a7cdb2af9c58a9cc207ebd1977e8e2d146fa78029f5931",
+          "bytes": 9369
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "razor",
             "title": {
               "zh-CN": "砖缝宽度",
-              "en-US": "Mortar Gap"
+              "zh-TW": "磚縫寬度",
+              "en": "Mortar Gap",
+              "en-US": "Mortar Gap",
+              "ja": "目地幅"
             },
             "description": {
               "zh-CN": "砖缝宽度",
-              "en-US": "Mortar Gap"
+              "zh-TW": "磚縫寬度",
+              "en": "Mortar Gap",
+              "en-US": "Mortar Gap",
+              "ja": "目地幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bb4c8438aed75e0020f685606c9a660085d3f5a5530b54998e2ab03a1c2ade0a"
+  "digest": "15adb78a5e8a09f165614eaa395ffa972983324f4b304326b98e68b7a7f23823"
 }

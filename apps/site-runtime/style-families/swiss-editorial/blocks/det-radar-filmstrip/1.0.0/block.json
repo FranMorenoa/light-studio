@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "带全卷缩略微图雷达的沉浸检片台",
-    "en-US": "Sequence Radar Lightbox Stage"
+    "zh-TW": "帶全卷微縮圖雷達的沉浸檢片台",
+    "en": "Sequence Radar Lightbox Stage",
+    "en-US": "Sequence Radar Lightbox Stage",
+    "ja": "全体サムネイルレーダー付き暗室ライトテーブル"
   },
   "description": {
     "zh-CN": "暗调检片舞台配顶部序列雷达坐标栏，每幅嵌有微缩帧号刻度方便快速辨识",
-    "en-US": "Darkroom lightbox stage with calibrated top telemetry strip and index tags"
+    "zh-TW": "暗調檢片舞台配頂部序列雷達座標欄，每幅嵌有微縮幀號刻度方便快速辨識",
+    "en": "Darkroom lightbox stage with calibrated top telemetry strip and index tags",
+    "en-US": "Darkroom lightbox stage with calibrated top telemetry strip and index tags",
+    "ja": "暗室ライトテーブルの上部に全体座標レーダー帯を備え、各コマの縮小番号目盛りで瞬時に位置を把握できます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2329356f1dec4a1cb7906f8d8bf6ce19c8dac271362bb9cd1f324800551ef3bb",
       "style.css": "522bad840382017b7a5feb982616ebd1d26079e525d07d44eff686278d94fb17",
-      "script.mjs": "675e10caf33dc03d7f573ac7e9e664f9ebfd8ae4c17cf08391a5979e2027f64e"
+      "script.mjs": "ec1a933b09f82562400f7928a73914d37945db5d9a25a74f7b7bfd203c16cd37"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "675e10caf33dc03d7f573ac7e9e664f9ebfd8ae4c17cf08391a5979e2027f64e",
-          "bytes": 9081
+          "sha256": "ec1a933b09f82562400f7928a73914d37945db5d9a25a74f7b7bfd203c16cd37",
+          "bytes": 9839
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "darkroom",
             "title": {
               "zh-CN": "检片台光桌底色",
-              "en-US": "Light-table tone"
+              "zh-TW": "檢片台光桌底色",
+              "en": "Light-table tone",
+              "en-US": "Light-table tone",
+              "ja": "ライトテーブル背景色"
             },
             "description": {
-              "zh-CN": "暗房炭黑反衬亮度或浅灰中立背景"
+              "zh-CN": "暗房炭黑反衬亮度或浅灰中立背景",
+              "zh-TW": "暗房炭黑反襯亮度或淺灰中立背景",
+              "en": "Choose high-contrast darkroom charcoal or neutral light gray backdrop",
+              "en-US": "Choose high-contrast darkroom charcoal or neutral light gray backdrop",
+              "ja": "明暗を引き立てる暗室チャコール、または中立なライトグレー背景を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "theater",
             "title": {
               "zh-CN": "舞台视窗大小",
-              "en-US": "Stage height"
+              "zh-TW": "舞台視窗大小",
+              "en": "Stage height",
+              "en-US": "Stage height",
+              "ja": "ステージ枠の高さ"
             },
             "description": {
-              "zh-CN": "全高度沉浸或留白边距检片框"
+              "zh-CN": "全高度沉浸或留白边距检片框",
+              "zh-TW": "全高度沉浸或留白邊距檢片框",
+              "en": "Choose full-viewport immersion or framed margin inspection bay",
+              "en-US": "Choose full-viewport immersion or framed margin inspection bay",
+              "ja": "全画面の高さで没入表示するか、周囲に余白を持つビュー枠にします"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片雷达参数",
-              "en-US": "Show telemetry"
+              "zh-TW": "顯示底片雷達參數",
+              "en": "Show telemetry",
+              "en-US": "Show telemetry",
+              "ja": "フレーム座標情報を表示"
             },
             "description": {
-              "zh-CN": "在顶部与画框底部显示序列坐标和曝光数据"
+              "zh-CN": "在顶部与画框底部显示序列坐标和曝光数据",
+              "zh-TW": "在頂部與畫框底部顯示序列座標和曝光資料",
+              "en": "Show telemetry strip at top and exposure data below frame",
+              "en-US": "Show telemetry strip at top and exposure data below frame",
+              "ja": "上部と枠下部にコマ座標と露出データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "af1b7e2b077059f40d3f300711989d99e2ed2c02fb750c05e9f8dc744d9edc32"
+  "digest": "549c6cfe5309cd9cd0cea48928966bc7ccdb7ef5b99726a9aca55510625ae05b"
 }

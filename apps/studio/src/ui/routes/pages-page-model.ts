@@ -6,6 +6,8 @@
  * 4. 站内跳转链路与无入口孤岛页分析（v2 `layout.blocks` + v1 `modules`）；
  * 5. 顶部导航增删与排序补丁构造。
  */
+import { pickLocalizedText as pickI18nLocalizedText } from '@psb/i18n';
+
 import { pickText, resolveLocale, type Locale } from '../app/messages.js';
 import type { PageSummaryView, ProjectView, WorkSummaryView } from '../data/types.js';
 
@@ -181,19 +183,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function pickLocalizedText(value: unknown, locale: string): string {
-  if (!isRecord(value)) {
-    return '';
-  }
-  const preferred = value[locale];
-  if (typeof preferred === 'string' && preferred.trim() !== '') {
-    return preferred;
-  }
-  for (const entry of Object.values(value)) {
-    if (typeof entry === 'string' && entry.trim() !== '') {
-      return entry;
-    }
-  }
-  return '';
+  return pickI18nLocalizedText(value, locale);
 }
 
 function linkFromTarget(

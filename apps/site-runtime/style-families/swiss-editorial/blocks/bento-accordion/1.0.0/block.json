@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "二维舒展展室矩阵",
-    "en-US": "2D Elastic Bento Gallery"
+    "zh-TW": "二維舒展展室矩陣",
+    "en": "2D Elastic Bento Gallery",
+    "en-US": "2D Elastic Bento Gallery",
+    "ja": "2D 弾性ベントー展示マトリクス"
   },
   "description": {
     "zh-CN": "两行三列二维弹性格网，焦点画格在行列方向联动舒展放大",
-    "en-US": "Two-dimensional 2x3 gallery matrix expanding focused columns dynamically"
+    "zh-TW": "兩行三列二維彈性格網，焦點畫格在行列方向聯動舒展放大",
+    "en": "Two-dimensional 2x3 gallery matrix expanding focused columns dynamically",
+    "en-US": "Two-dimensional 2x3 gallery matrix expanding focused columns dynamically",
+    "ja": "2行3列の2次元弾性マトリクス。注目したセルに合わせて行と列が連動しながらしなやかに拡張します"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4c8c58afcd8b3b337b0c9088c2a43a143f7cf5c231328d3b33755fdc8daf126d",
       "style.css": "f9a8b1f4a490d7d138f57219b362af8dd15284bf0d540c12d34a36b7b3408329",
-      "script.mjs": "3a9193c402c0e79794d200321dc741443e5b5a5813a8553a64e2a54cb822981f"
+      "script.mjs": "db001f362261d27b6fcef156372816fab4001c99d85a2cc88f7de440b2c299da"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3a9193c402c0e79794d200321dc741443e5b5a5813a8553a64e2a54cb822981f",
-          "bytes": 7154
+          "sha256": "db001f362261d27b6fcef156372816fab4001c99d85a2cc88f7de440b2c299da",
+          "bytes": 7801
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-asymmetric-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "editorial",
             "title": {
               "zh-CN": "格网张力",
-              "en-US": "Matrix weight"
+              "zh-TW": "格網張力",
+              "en": "Matrix weight",
+              "en-US": "Matrix weight",
+              "ja": "グリッド伸縮比"
             },
             "description": {
               "zh-CN": "设置焦点格位与其他格位的列宽比",
-              "en-US": "Column expansion bias on active bento cell"
+              "zh-TW": "設定焦點格位與其他格位的列寬比",
+              "en": "Column expansion bias on active bento cell",
+              "en-US": "Column expansion bias on active bento cell",
+              "ja": "選択中セルと他のセルの横幅拡張比率を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展室底注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展室底註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "展示室注釈を表示"
             },
             "description": {
               "zh-CN": "在每个格位下方展示作品标题与编号",
-              "en-US": "Show index and caption strip"
+              "zh-TW": "在每個格位下方展示作品標題與編號",
+              "en": "Show index and caption strip",
+              "en-US": "Show index and caption strip",
+              "ja": "各セルの下に番号とキャプション帯を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a8223c3fd7c123862dd6f1b19cf9a90946402b1e592fe4c1e01d43dddd4666c5"
+  "digest": "30716c7a9b0c82ea819bba93af65b7954a912bbfa55021bf1f3600e1142b69e6"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 透明硫酸纸覆页画册",
-    "en-US": "09 · Translucent Glassine Overlay Page"
+    "zh-TW": "09 · 透明描圖紙覆頁畫冊",
+    "en": "09 · Translucent Glassine Overlay Page",
+    "en-US": "09 · Translucent Glassine Overlay Page",
+    "ja": "09 · グラシン透かし重ねページ"
   },
   "description": {
     "zh-CN": "磨砂硫酸纸衬页水平覆于作品之上，鼠标滑入即向旁侧揭开衬纸展示清晰原片。",
-    "en-US": "Frosted glassine tissue guard sheet gliding clear horizontally on hover to reveal full artwork underneath."
+    "zh-TW": "磨砂描圖紙襯頁水平覆於作品之上，滑鼠滑入即向旁側揭開襯紙展示清晰原片。",
+    "en": "Frosted glassine tissue guard sheet gliding clear horizontally on hover to reveal full artwork underneath.",
+    "en-US": "Frosted glassine tissue guard sheet gliding clear horizontally on hover to reveal full artwork underneath.",
+    "ja": "グラシン紙の透かしカバーが作品上にかかり、ホバーで横へスライドして鮮やかな本紙が現れます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "69a0a38840110cecefbb798335eb115a6e73d3827ea5dab19c333b85cda40604",
       "style.css": "b9995593fdcf3d9740c38b152f62abce8bdfecfb7192178df1aa2d79765b1be6",
-      "script.mjs": "108fc103a9e260aeaa5e1be996926eb73d1f582c7dcfe6036b433b78b2d38269"
+      "script.mjs": "0fa9096247d7e78a3dcb484b80277be8ec945dc195bcb4b88b9be654eb7514f0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "108fc103a9e260aeaa5e1be996926eb73d1f582c7dcfe6036b433b78b2d38269",
-          "bytes": 14725
+          "sha256": "0fa9096247d7e78a3dcb484b80277be8ec945dc195bcb4b88b9be654eb7514f0",
+          "bytes": 15925
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "衬纸磨砂度",
-              "en-US": "Glassine frost"
+              "zh-TW": "襯紙霧度",
+              "en": "Glassine frost",
+              "en-US": "Glassine frost",
+              "ja": "グラシン紙の曇り度"
             },
             "description": {
               "zh-CN": "控制硫酸纸覆层的透雾模糊强弱",
-              "en-US": "Control glassine blur strength over plate"
+              "zh-TW": "控制描圖紙覆層的透霧模糊強弱",
+              "en": "Control glassine blur strength over plate",
+              "en-US": "Control glassine blur strength over plate",
+              "ja": "写真に重なるグラシン紙のぼかし強度を調整"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底部註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示页脚编号与作品名",
-              "en-US": "Display index and caption below frame"
+              "zh-TW": "展示頁腳編號與作品名",
+              "en": "Display index and caption below frame",
+              "en-US": "Display index and caption below frame",
+              "ja": "フレーム下部に番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2ca3e0572878486d5f510589313395835e35af7031022f9386c6cde6070d3c10"
+  "digest": "f0f77190e0b0b3f15e9f2f367fe27a7774cbff0c1101cd92d66f1adbb9b7f219"
 }

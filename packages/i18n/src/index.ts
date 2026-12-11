@@ -9,13 +9,14 @@ import {
   isSupportedLocale,
   LOCALES,
   LOCALE_NATIVE_NAMES,
+  pickLocalizedText,
   resolveLocale,
   SOURCE_LOCALE,
 } from './locales.js';
 import type { Locale } from './locales.js';
 
 /** 见 packages.md §5.13：形状最终归 core-schema，本包因「零运行时依赖」先自持。 */
-export type { Locale } from './locales.js';
+export type { Locale, PickLocalizedTextOptions } from './locales.js';
 
 /** 见 packages.md §5.13：插值参数只允许机器值，字符串永远不是文案片段（diagnostics.md §4.1）。 */
 export type { MessageParams } from './catalog.js';
@@ -61,6 +62,7 @@ export {
   listSeparator,
   LOCALES,
   LOCALE_NATIVE_NAMES,
+  pickLocalizedText,
   resolveLocale,
   SOURCE_LOCALE,
 };

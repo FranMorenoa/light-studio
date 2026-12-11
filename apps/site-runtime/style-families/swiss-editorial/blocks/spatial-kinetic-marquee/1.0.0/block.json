@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动变速双行影带",
-    "en-US": "Velocity-Driven Dual Cinema Ribbons"
+    "zh-TW": "捲動變速雙行影帶",
+    "en": "Velocity-Driven Dual Cinema Ribbons",
+    "en-US": "Velocity-Driven Dual Cinema Ribbons",
+    "ja": "速度連動ツインシネマ帯"
   },
   "description": {
     "zh-CN": "双行反向巡航影带：原比例照片分上下双带顺滑流动，悬停任意作品整带丝滑停驻聚焦",
-    "en-US": "Opposing dual uncropped photographic ribbons that glide smoothly in alternation and pause cleanly on hover or focus"
+    "zh-TW": "雙行反向巡航影帶：原比例照片分上下雙帶順滑流動，懸停任意作品整帶絲滑停駐聚焦",
+    "en": "Opposing dual uncropped photographic ribbons that glide smoothly in alternation and pause cleanly on hover or focus",
+    "en-US": "Opposing dual uncropped photographic ribbons that glide smoothly in alternation and pause cleanly on hover or focus",
+    "ja": "上下2本の帯で元比率写真が逆方向に流れ、いずれかの作品にホバーまたはフォーカスすると滑らかに停止します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "影带巡航节奏",
-              "en-US": "Ribbon tempo"
+              "zh-TW": "影帶巡航節奏",
+              "en": "Ribbon tempo",
+              "en-US": "Ribbon tempo",
+              "ja": "帯のスクロール速度"
             },
             "description": {
-              "zh-CN": "调整双行影带的巡航流速"
+              "zh-CN": "调整双行影带的巡航流速",
+              "zh-TW": "調整雙行影帶的巡航流速",
+              "en": "Adjust scroll tempo of the dual opposing cinema ribbons",
+              "en-US": "Adjust scroll tempo of the dual opposing cinema ribbons",
+              "ja": "上下対向シネマ帯の自動スクロール速度を調整します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "grand",
             "title": {
               "zh-CN": "影带画幅尺寸",
-              "en-US": "Ribbon scale"
+              "zh-TW": "影帶畫幅尺寸",
+              "en": "Ribbon scale",
+              "en-US": "Ribbon scale",
+              "ja": "帯のコマサイズ"
             },
             "description": {
-              "zh-CN": "切换巨幕高幅影带或精致缩略影带"
+              "zh-CN": "切换巨幕高幅影带或精致缩略影带",
+              "zh-TW": "切換巨幕高幅影帶或精緻縮圖影帶",
+              "en": "Switch between tall cinema ribbon and compact thumbnail strip",
+              "en-US": "Switch between tall cinema ribbon and compact thumbnail strip",
+              "ja": "大判シネマ高さのリボンまたはコンパクトなサムネイル帯を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示影带图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示影帶圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "リボン注釈を表示"
             },
             "description": {
-              "zh-CN": "在每张影带画幅下显示序号与说明"
+              "zh-CN": "在每张影带画幅下显示序号与说明",
+              "zh-TW": "在每張影帶畫幅下顯示序號與說明",
+              "en": "Show sequence index and caption below each ribbon frame",
+              "en-US": "Show sequence index and caption below each ribbon frame",
+              "ja": "各リボンコマの下に番号と解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b2c0880e8be238b4f27eca0dc4157b8d67d45e65aa0159aa5c3b89461873525b"
+  "digest": "b788cd4911e2904682a3b6fe24a6f767c707112f2781516668b813566083a973"
 }

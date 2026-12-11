@@ -173,10 +173,36 @@ describe('S4-C 模板卡与当前标记', () => {
     expect(out.match(new RegExp(TEXT.schematicLabel, 'gu'))).toHaveLength(2);
   });
 
-  it('lang 挑键：en 环境走 en 条目，缺键回退第一条', () => {
+  it('lang 挑键：支持 en-US / ja-JP / zh-Hant 等 BCP-47 同源回退，缺键回退第一条', () => {
     const en = renderToStaticMarkup(createElement(TemplateSwapCardView, viewProps({ lang: 'en' })));
     expect(en).toContain('Editorial Black');
     expect(en).toContain('User XX');
+
+    const cognatePresets = [
+      {
+        ...PRESETS[0]!,
+        name: {
+          'en-US': 'BCP Editorial US',
+          'ja-JP': 'スイス編集JP',
+          'zh-Hant': '瑞士編輯繁體',
+        },
+      },
+    ] as const;
+    expect(
+      renderToStaticMarkup(
+        createElement(TemplateSwapCardView, viewProps({ lang: 'en', presets: cognatePresets })),
+      ),
+    ).toContain('BCP Editorial US');
+    expect(
+      renderToStaticMarkup(
+        createElement(TemplateSwapCardView, viewProps({ lang: 'ja', presets: cognatePresets })),
+      ),
+    ).toContain('スイス編集JP');
+    expect(
+      renderToStaticMarkup(
+        createElement(TemplateSwapCardView, viewProps({ lang: 'zh-TW', presets: cognatePresets })),
+      ),
+    ).toContain('瑞士編輯繁體');
   });
 
   it('选中项与当前项决定「预览变更」是否可点', () => {

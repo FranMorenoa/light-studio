@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-acl-wrap');
   const creditsBox = root.querySelector('.se-acl-credits');
@@ -79,9 +94,12 @@ export function init({ root, signal }) {
 
       const scopes = el('div', 'se-acl-scopes');
       const scopeDefs = [
-        { id: 'all', label: isZh ? '全部署名席位' : 'All Credits' },
-        { id: 'lead', label: isZh ? '主创摄影' : 'Lead Credits' },
-        { id: 'collab', label: isZh ? '协作与印制' : 'Collaborators' },
+        {
+          id: 'all',
+          label: tr('全部署名席位', '全部署名席位', 'All Credits', 'すべてのクレジット'),
+        },
+        { id: 'lead', label: tr('主创摄影', '主創攝影', 'Lead Credits', 'メインクレジット') },
+        { id: 'collab', label: tr('协作与印制', '協作與印製', 'Collaborators', '協働・プリント') },
       ];
       const btns = scopeDefs.map((def, i) => {
         const btn = el('button', 'se-acl-scope-btn', def.label);
@@ -116,7 +134,7 @@ export function init({ root, signal }) {
       ? rawHref.replace(/^(mailto:|tel:)/i, '').trim()
       : `${link.textContent?.trim() || ''} ${link.href}`.trim();
     if (copyVal) {
-      const idle = isZh ? '复制联络' : 'Copy Contact';
+      const idle = tr('复制联络', '複製聯絡', 'Copy Contact', '連絡先をコピー');
       const copyBtn = el('button', 'se-acl-copy', idle);
       copyBtn.type = 'button';
       const status = el('code', 'se-acl-copy-status');
@@ -141,13 +159,18 @@ export function init({ root, signal }) {
           }
           if (timer) clearTimeout(timer);
           if (copied) {
-            copyBtn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+            copyBtn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
             status.hidden = true;
             timer = setTimeout(() => {
               copyBtn.textContent = idle;
             }, 1800);
           } else {
-            status.textContent = isZh ? `请手动复制：${copyVal}` : `Copy manually: ${copyVal}`;
+            status.textContent = tr(
+              `请手动复制：${copyVal}`,
+              `請手動複製：${copyVal}`,
+              `Copy manually: ${copyVal}`,
+              `手動でコピー：${copyVal}`,
+            );
             status.hidden = false;
           }
         },

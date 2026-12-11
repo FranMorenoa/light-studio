@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "18 · 滚屏字距展开刊头",
-    "en-US": "18 · Scroll-Scrubbed Kerning Lockup"
+    "zh-TW": "18 · 滾屏字距展開刊頭",
+    "en": "18 · Scroll-Scrubbed Kerning Lockup",
+    "en-US": "18 · Scroll-Scrubbed Kerning Lockup",
+    "ja": "18 · スクロール連動カーニング見出し"
   },
   "description": {
     "zh-CN": "开阔字距标题跨幅展开，底部发丝线衔接导语说明，悬停时字距轻柔舒张。",
-    "en-US": "Wide-tracked masthead lockup with subtle letter-spacing breath on hover and bottom hairline rule."
+    "zh-TW": "開闊字距標題跨幅展開，底部髮絲線銜接導語說明，懸停時字距輕柔舒張。",
+    "en": "Wide-tracked masthead lockup with subtle letter-spacing breath on hover and bottom hairline rule.",
+    "en-US": "Wide-tracked masthead lockup with subtle letter-spacing breath on hover and bottom hairline rule.",
+    "ja": "字間を広く取った見出しの下に極細線と説明を配し、ホバー時に文字間がわずかに呼吸するよう設計されています。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6eef549109f80350e748403602bb7aa995f7bb3deaab61aca0a00f26ff509217",
       "style.css": "4547289eb041194587201b93ec0ff065af4ac3d3f70d8be19535e0a3bbe9d2e1",
-      "script.mjs": "385d04a30be230e0dc58530e3439a16279e452fa1a1db8a2eead5f055a64cd8e"
+      "script.mjs": "2acbd83a97bbf32232fa05dede7698c80bba67fe2e14ea9826660f0a167962ea"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "385d04a30be230e0dc58530e3439a16279e452fa1a1db8a2eead5f055a64cd8e",
-          "bytes": 6167
+          "sha256": "2acbd83a97bbf32232fa05dede7698c80bba67fe2e14ea9826660f0a167962ea",
+          "bytes": 6764
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "expanded",
             "title": {
               "zh-CN": "字距尺度",
-              "en-US": "Tracking Scale"
+              "zh-TW": "字距尺度",
+              "en": "Tracking Scale",
+              "en-US": "Tracking Scale",
+              "ja": "字間トラッキング"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -113,7 +125,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部分割线",
-              "en-US": "Show Bottom Rule"
+              "zh-TW": "顯示底部分割線",
+              "en": "Show Bottom Rule",
+              "en-US": "Show Bottom Rule",
+              "ja": "下部罫線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "cafde7b314755fda7be35719af048976c098f71707079946e9ccc4fb75aab234"
+  "digest": "041e3df98fadfd0922a234233f57f7a2081a751c73982b7d690946e9e436a800"
 }

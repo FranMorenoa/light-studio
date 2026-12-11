@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "17 · 直触光学放大镜详情",
-    "en-US": "17 · Direct Pointer Loupe Detail"
+    "zh-TW": "17 · 直觸光學放大鏡詳情",
+    "en": "17 · Direct Pointer Loupe Detail",
+    "en-US": "17 · Direct Pointer Loupe Detail",
+    "ja": "17 · ポインター直結ルーペ詳細"
   },
   "description": {
     "zh-CN": "94% 宽暗场画布左上角嵌帧号与地点徽章，边缘微渐暗衬托画幅核心，轻点进入灯箱细看。",
-    "en-US": "94%-measure darkroom optical plate with corner frame badge and edge-vignette framing."
+    "zh-TW": "94% 寬暗場畫布左上角嵌幀號與地點徽章，邊緣微漸暗襯托畫幅核心，輕點進入燈箱細看。",
+    "en": "94%-measure darkroom optical plate with corner frame badge and edge-vignette framing.",
+    "en-US": "94%-measure darkroom optical plate with corner frame badge and edge-vignette framing.",
+    "ja": "94% 幅の暗室プレート左上にコマ番号バッジを配し、周辺減光風の陰影で中央の被写体を際立たせます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2127131ce060e5a7e31f14191bbe9962654768f7c4b0f8d561f8674e13238f2b",
       "style.css": "d1666e589a6b4210c19c9e98e5bd36ade1ea4741fe4c72906cbdd9566ceebde0",
-      "script.mjs": "1694fa9b6cd4d29aa25cacce88c84dd0f7f97d7afbc2fe6954dbb456c5b0dd6a"
+      "script.mjs": "2f2413f57cc6eaa1b8c7d3671139de42d3eee3a8638e28ab1be6421b80463933"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1694fa9b6cd4d29aa25cacce88c84dd0f7f97d7afbc2fe6954dbb456c5b0dd6a",
-          "bytes": 22401
+          "sha256": "2f2413f57cc6eaa1b8c7d3671139de42d3eee3a8638e28ab1be6421b80463933",
+          "bytes": 24067
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "scrim",
             "title": {
               "zh-CN": "角标样式",
-              "en-US": "Badge Style"
+              "zh-TW": "角標樣式",
+              "en": "Badge Style",
+              "en-US": "Badge Style",
+              "ja": "バッジスタイル"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1298f9ee1c30d5518093c7f863f931dfc4fe21732b792d44804b1cf7fe7182eb"
+  "digest": "513ed26bb96766d4b647d8570f5a02c917efb9a42559ecebff7762a8dba22258"
 }

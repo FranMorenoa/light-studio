@@ -1,4 +1,4 @@
-import { resolveLocale, t } from '@psb/i18n';
+import { pickLocalizedText, resolveLocale, t } from '@psb/i18n';
 import type {
   ComposedCatalogEntry,
   ComposedImage,
@@ -64,24 +64,15 @@ function message(key: string, ctx: RenderContext, params?: Record<string, string
   return t(key, params, resolveLocale(ctx.locale));
 }
 
-/** `Localized<T>` 的三级回退：目标语言 → 内容源语言 → 第一个有值的键。 */
+/** `Localized<T>` 的三级回退：目标语言（含 BCP-47 同源回退）→ 内容源语言 → 第一个有值的键。 */
 function localized(
   value: Localized<string> | undefined,
   ctx: Pick<RenderContext, 'locale' | 'sourceLocale'>,
 ): string {
-  if (value === undefined) {
-    return '';
-  }
-  const direct = value[ctx.locale] ?? value[ctx.sourceLocale];
-  if (direct !== undefined) {
-    return direct;
-  }
-  for (const candidate of Object.values(value)) {
-    if (candidate !== undefined) {
-      return candidate;
-    }
-  }
-  return '';
+  return pickLocalizedText(value, ctx.locale, {
+    sourceLocale: ctx.sourceLocale,
+    allowEmpty: true,
+  });
 }
 
 function escapeHtml(value: string): string {

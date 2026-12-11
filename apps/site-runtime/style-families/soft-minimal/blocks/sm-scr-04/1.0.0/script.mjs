@@ -11,15 +11,25 @@ export function init({ root, signal, reducedMotion }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看原图' : isJa ? '拡大表示' : 'Lightbox',
-    prev: isZh ? '上一帧' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一帧' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    jumps: isZh ? '片门过片定位' : isJa ? 'フィルムコマ移動' : 'Advance reel frame',
+    inspect: pick4('查看原图', '檢視原圖', 'Lightbox', '拡大表示'),
+    prev: pick4('上一帧', '上一幀', 'Prev', '前へ'),
+    next: pick4('下一帧', '下一幀', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    jumps: pick4('片门过片定位', '片門過片定位', 'Advance reel frame', 'フィルムコマ移動'),
   };
 
   const gate = blk.querySelector('.sm-ss04-gate');

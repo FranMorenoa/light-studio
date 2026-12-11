@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 目录索引开场",
-    "en-US": "02 · Directory Index Opening"
+    "zh-TW": "02 · 目錄索引開場",
+    "en": "02 · Directory Index Opening",
+    "en-US": "02 · Directory Index Opening",
+    "ja": "02 · ディレクトリ索引オープニング"
   },
   "description": {
     "zh-CN": "左侧无卡片细线作品目录索引与导出入口，右侧静置原比例大图与图注账本。",
-    "en-US": "38/62 cardless index ledger paired with uncropped focal gallery plates."
+    "zh-TW": "左側無卡片細線作品目錄索引與匯出入口，右側靜置原比例大圖與圖注帳本。",
+    "en": "38/62 cardless index ledger paired with uncropped focal gallery plates.",
+    "en-US": "38/62 cardless index ledger paired with uncropped focal gallery plates.",
+    "ja": "38/62 比率の枠なし目録台帳と、元比率の代表作品・キャプション台帳を組み合わせたオープニングです。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a4f12db690bd42e720205cb8af27ee67b74373f4a3a4129302549e8b2eb3e905",
       "style.css": "1ce83871e68f5992c1e0082fa505b06b473421b3e9397c2140475b1fa52cd871",
-      "script.mjs": "8dfd1ad1eb4009ab40f84019b4f4976df95a1e2ab2449ae790ffe1db9262fae8"
+      "script.mjs": "b1c154218442a1ac5b464d06a93d2b139d4101ebd4bf95a438333757bd4aa477"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8dfd1ad1eb4009ab40f84019b4f4976df95a1e2ab2449ae790ffe1db9262fae8",
-          "bytes": 7373
+          "sha256": "b1c154218442a1ac5b464d06a93d2b139d4101ebd4bf95a438333757bd4aa477",
+          "bytes": 7673
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "38-62",
             "title": {
               "zh-CN": "左右栏比例",
-              "en-US": "Column Ratio"
+              "zh-TW": "左右欄比例",
+              "en": "Column Ratio",
+              "en-US": "Column Ratio",
+              "ja": "列幅比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "98504778f12cbc4fc40823666fffb6102523aaf5fde92025bff9ff7ec6eda9c1"
+  "digest": "c0b78ced9339e523e40412a564ba4bbfcc5bf9899ff4786de9f45a5332d86ac7"
 }

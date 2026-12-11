@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "通透杂志目录直达开场",
-    "en-US": "Magazine TOC Hero"
+    "zh-TW": "通透雜誌目錄直達開場",
+    "en": "Magazine TOC Hero",
+    "en-US": "Magazine TOC Hero",
+    "ja": "透明感ある雑誌目次ヒーロー"
   },
   "description": {
     "zh-CN": "左栏瑞士细线专题目录索引直跳各系列页面，右栏零遮罩原比例实拍大片",
-    "en-US": "Ruled editorial chapter index paired with zero-overlay featured photography"
+    "zh-TW": "左欄瑞士細線專題目錄索引直跳各系列頁面，右欄零遮罩原比例實拍大片",
+    "en": "Ruled editorial chapter index paired with zero-overlay featured photography",
+    "en-US": "Ruled editorial chapter index paired with zero-overlay featured photography",
+    "ja": "左列の極細罫線チャプター目次から各シリーズへ直接跳び、右列では文字を重ねない大作写真を映します"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "349aa1eb4bef84eafcc770b6c62f04c6e7d261c67b83ed20e0360c450e74fc60",
       "style.css": "b6d32e11a8db2ec999ae3385a453ea9c83d24ee7ee2b4a5127773fdda83f27c3",
-      "script.mjs": "8676577bb40f6bc4e146ee03b91fdf0b803e43c69758431d5ffe6e289c023298"
+      "script.mjs": "fdd41cd1f95607230f4620cf788f6048d6763ea43755dcb87518530e35c5417d"
     }
   },
   "preview": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +103,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8676577bb40f6bc4e146ee03b91fdf0b803e43c69758431d5ffe6e289c023298",
-          "bytes": 2424
+          "sha256": "fdd41cd1f95607230f4620cf788f6048d6763ea43755dcb87518530e35c5417d",
+          "bytes": 3113
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": "compact",
             "title": {
               "zh-CN": "目录栏宽度",
-              "en-US": "Index column width"
+              "zh-TW": "目錄欄寬度",
+              "en": "Index column width",
+              "en-US": "Index column width",
+              "ja": "目次列幅"
             },
             "description": {
-              "zh-CN": "调整左侧专题目录索引栏的横向占比"
+              "zh-CN": "调整左侧专题目录索引栏的横向占比",
+              "zh-TW": "調整左側專題目錄索引欄的橫向佔比",
+              "en": "Adjust width ratio of the left chapter index column",
+              "en-US": "Adjust width ratio of the left chapter index column",
+              "ja": "左側の章目次列が占める横幅割合を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -121,10 +137,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示摄影注脚",
-              "en-US": "Show photo captions"
+              "zh-TW": "顯示攝影註腳",
+              "en": "Show photo captions",
+              "en-US": "Show photo captions",
+              "ja": "写真注釈を表示"
             },
             "description": {
-              "zh-CN": "在右侧原片底部保留精简图注与相机参数"
+              "zh-CN": "在右侧原片底部保留精简图注与相机参数",
+              "zh-TW": "在右側原片底部保留精簡圖註與相機參數",
+              "en": "Keep concise caption and camera EXIF below right-hand plate",
+              "en-US": "Keep concise caption and camera EXIF below right-hand plate",
+              "ja": "右側原板の下に簡潔な注釈とカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -159,5 +182,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "4ea3717beb519067a105be163218449692cb180d0693bf097e6f6b453d69c3d9"
+  "digest": "2c17a222b344d1a293bfd78139702303cb3ccb9e7988e401205664583c25d396"
 }

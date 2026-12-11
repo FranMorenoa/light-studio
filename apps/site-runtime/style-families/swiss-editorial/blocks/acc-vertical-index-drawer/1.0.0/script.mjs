@@ -7,6 +7,22 @@ export function init({ root, signal, reducedMotion }) {
     '';
   const detailsList = Array.from(seRoot.querySelectorAll('.se-ad-item'));
   if (detailsList.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -37,10 +53,10 @@ export function init({ root, signal, reducedMotion }) {
   const btnsWrap = makeEl('div', 'se-acc-btns');
   const prevBtn = makeEl('button', 'se-acc-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一张', '上一張', 'Previous', '前へ'));
   const nextBtn = makeEl('button', 'se-acc-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一张', '下一張', 'Next', '次へ'));
   if (detailsList.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

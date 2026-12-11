@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import type { PageLayout } from '@psb/core-schema';
+import { pickLocalizedText } from '@psb/i18n';
 import {
   AddressInput,
   ConfirmDialog,
@@ -170,6 +171,7 @@ export interface BlockEditorViewProps {
   readonly canRedo?: boolean;
   readonly onUndo?: () => void;
   readonly onRedo?: () => void;
+  readonly initialLeftTab?: LeftEditorTab;
 }
 
 interface EditorCopy {
@@ -266,6 +268,7 @@ interface EditorCopy {
   readonly tplPreviewSlots: string;
   readonly tplPreviewInsert: string;
   readonly tplPreviewReplace: string;
+  readonly variantCountBadge: string;
 }
 
 const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
@@ -366,6 +369,7 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     tplPreviewSlots: '可绑定的内容槽位',
     tplPreviewInsert: '+ 加到本页',
     tplPreviewReplace: '替换当前板块',
+    variantCountBadge: '{count} 个变体',
   },
   'zh-TW': {
     exitEdit: '結束編輯',
@@ -464,6 +468,7 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     tplPreviewSlots: '可綁定的內容槽位',
     tplPreviewInsert: '+ 加入本頁',
     tplPreviewReplace: '替換目前板塊',
+    variantCountBadge: '{count} 個變體',
   },
   en: {
     exitEdit: 'Exit',
@@ -562,6 +567,7 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     tplPreviewSlots: 'Available slots',
     tplPreviewInsert: '+ Add to Page',
     tplPreviewReplace: 'Replace Selected Block',
+    variantCountBadge: '{count} variants',
   },
   ja: {
     exitEdit: '編集を終了',
@@ -661,6 +667,7 @@ const EDITOR_COPY: Readonly<Record<Locale, EditorCopy>> = {
     tplPreviewSlots: '紐付け可能なスロット',
     tplPreviewInsert: '+ ページに追加',
     tplPreviewReplace: '選択中のブロックを置換',
+    variantCountBadge: '{count} 種類',
   },
 };
 
@@ -855,7 +862,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
   const [focusRequestNonce, setFocusRequestNonce] = useState(0);
   const [device, setDevice] = useState<BuilderDeviceWidth>('desktop');
   const [previewMode, setPreviewMode] = useState<boolean>(false);
-  const [leftTab, setLeftTab] = useState<LeftEditorTab>('blocks');
+  const [leftTab, setLeftTab] = useState<LeftEditorTab>(props.initialLeftTab ?? 'blocks');
   const [leftCollapsed, setLeftCollapsed] = useState<boolean>(false);
   const [rightCollapsed, setRightCollapsed] = useState<boolean>(false);
   const [rightTab, setRightTab] = useState<InspectorTabId>('page');
@@ -2048,9 +2055,16 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
           layout.blocks.map((block, index) => {
             const manifest = catalogBlockForInstance(props.blocks, block);
             const label =
-              manifest === undefined
-                ? block.blockId
-                : localizedName(manifest.manifest.name, props.options.locale);
+              manifest === undefined ? block.blockId : localizedName(manifest.manifest.name, lang);
+            const activeVariant =
+              block.source !== 'system'
+                ? manifest?.manifest.variants.find((v) => v.id === block.variantId)
+                : undefined;
+            const variantLabel =
+              activeVariant !== undefined
+                ? localizedName(activeVariant.name, lang)
+                : block.variantId;
+            const variantCount = manifest?.manifest.variants.length ?? 0;
             const isSel = selectedId === block.instanceId;
             const isHidden = hiddenInstanceIds.has(block.instanceId);
             return (
@@ -2107,12 +2121,14 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                 </div>
                 <div className="outline-meta">
                   <div className="outline-title">{label}</div>
-                  <div className="outline-jump-hint">
+                  <div className="outline-jump-hint" data-psb="outline-variant-label">
                     {isHidden
                       ? ui.outlineHiddenTag
                       : block.source === 'project'
-                        ? text.originProject
-                        : block.variantId}
+                        ? variantCount > 1
+                          ? `${text.originProject} · ${variantLabel}`
+                          : text.originProject
+                        : variantLabel}
                   </div>
                 </div>
                 <div className="outline-actions">
@@ -2368,9 +2384,10 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
 
           <div className="tpl-grid">
             {visibleBlocks.map((block) => {
-              const name = localizedName(block.manifest.name, props.options.locale);
+              const name = localizedName(block.manifest.name, lang);
               const fineSlug = normalizeBlockFineCategory(block);
               const fineLabel = fineCategoryDisplayLabel(fineSlug, pickerMsg.fineCategories);
+              const variantCount = block.manifest.variants.length;
               const isCustom = block.origin === 'project';
               const activeForSelected =
                 selected !== undefined &&
@@ -2397,6 +2414,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                       client={props.client}
                       fallback={renderBlockSchematicSvg(block)}
                       tone={sitePreviewTone}
+                      variantId={block.manifest.variants[0]?.id}
                     />
                   </button>
                   <div className="tpl-card-head">
@@ -2404,7 +2422,14 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                       <span className="tpl-card-name" title={name}>
                         {name}
                       </span>
-                      <span className="tpl-sub-tag">{fineLabel}</span>
+                      <div className="psb-tpl-sub-row">
+                        <span className="tpl-sub-tag">{fineLabel}</span>
+                        {variantCount > 1 ? (
+                          <span className="psb-tpl-variant-badge" data-psb="block-variant-count">
+                            {interpolate(ui.variantCountBadge, { count: variantCount })}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                     <div className="tpl-card-actions">
                       <button
@@ -2500,7 +2525,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
                 slot: friendlyFieldLabel(
                   collectionBindSlot.input.name,
                   undefined,
-                  props.options.locale,
+                  lang,
                   collectionBindSlot.input.name,
                 ),
               })
@@ -3000,6 +3025,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
         <div className="insp-group">
           <BlockInspector
             block={selected}
+            {...(props.client === undefined ? {} : { client: props.client })}
             disabled={readOnly}
             {...(props.fallbackDigests?.[selected.instanceId] === undefined
               ? {}
@@ -3019,6 +3045,7 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
             onPageHeadingChange={(nextHeading) => update({ ...layout, pageHeading: nextHeading })}
             options={{ ...props.options, blocks: layout.blocks }}
             pageHeading={layout.pageHeading ?? 'auto'}
+            previewTone={sitePreviewTone}
           />
         </div>
       </div>
@@ -3401,195 +3428,214 @@ export function BlockEditorView(props: BlockEditorViewProps): ReactElement {
       ) : null}
 
       {/* 模板实时交互预览弹窗 (.tpl-preview-modal) */}
-      {previewTpl === null ? null : (
-        <dialog
-          aria-label={ui.tplPreviewTitle}
-          className="modal-dialog tpl-preview-dialog"
-          data-psb="tpl-preview-modal"
-          id="tpl-preview-modal"
-          onCancel={(event) => {
-            event.preventDefault();
-            setPreviewTpl(null);
-          }}
-          onClick={(event) => {
-            if (event.target === tplModalRef.current) setPreviewTpl(null);
-          }}
-          ref={tplModalRef}
-        >
-          <div className="tpl-prev-head">
-            <div className="tpl-prev-title-wrap">
-              <strong>{localizedName(previewTpl.manifest.name, props.options.locale)}</strong>
-              <span className="tpl-prev-cat">
-                {fineCategoryDisplayLabel(
-                  normalizeBlockFineCategory(previewTpl),
-                  pickerMsg.fineCategories,
-                )}
-              </span>
-            </div>
-            <div className="psb-ed-modal-head-right">
-              {previewTpl.manifest.variants.length > 1 ? (
-                <select
-                  aria-label={pickerMsg.previewVariantLabel}
-                  className="field-select tpl-prev-variant-select"
-                  data-psb="tpl-preview-variant"
-                  onChange={(event) => setPreviewTplVariantId(event.target.value)}
-                  value={previewTplVariantId}
-                >
-                  {previewTpl.manifest.variants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {localizedName(v.name, props.options.locale)}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-              <div
-                aria-label={pickerMsg.previewToneGroup}
-                className="tpl-prev-toggle-group"
-                role="group"
-              >
-                <button
-                  aria-pressed={previewTplTone === 'dark'}
-                  className="tpl-prev-toggle-btn"
-                  data-psb="tpl-preview-tone-dark"
-                  onClick={() => setPreviewTplTone('dark')}
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M12.5 9.8A5.2 5.2 0 0 1 6.2 3.5a5.2 5.2 0 1 0 6.3 6.3Z" />
-                  </svg>
-                  <span>{pickerMsg.previewToneDark}</span>
-                </button>
-                <button
-                  aria-pressed={previewTplTone === 'light'}
-                  className="tpl-prev-toggle-btn"
-                  data-psb="tpl-preview-tone-light"
-                  onClick={() => setPreviewTplTone('light')}
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    viewBox="0 0 16 16"
-                  >
-                    <circle cx="8" cy="8" r="2.8" />
-                    <path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" />
-                  </svg>
-                  <span>{pickerMsg.previewToneLight}</span>
-                </button>
-              </div>
-              <div
-                aria-label={ui.previewViewportLabel}
-                className="tpl-prev-toggle-group"
-                role="group"
-              >
-                <button
-                  aria-pressed={previewTplDevice === 'desktop'}
-                  className="tpl-prev-toggle-btn"
-                  data-psb="tpl-preview-device-desktop"
-                  onClick={() => setPreviewTplDevice('desktop')}
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    viewBox="0 0 16 16"
-                  >
-                    <rect height="9" rx="1" width="13" x="1.5" y="2.5" />
-                    <path d="M5.5 13.5h5M8 11.5v2" />
-                  </svg>
-                  <span>{ui.deviceDesktop}</span>
-                </button>
-                <button
-                  aria-pressed={previewTplDevice === 'mobile'}
-                  className="tpl-prev-toggle-btn"
-                  data-psb="tpl-preview-device-mobile"
-                  onClick={() => setPreviewTplDevice('mobile')}
-                  type="button"
-                >
-                  <svg
-                    aria-hidden="true"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    viewBox="0 0 16 16"
-                  >
-                    <rect height="12" rx="1.2" width="7" x="4.5" y="2" />
-                    <path d="M7 12h2" />
-                  </svg>
-                  <span>{ui.deviceMobile}</span>
-                </button>
-              </div>
-              <button
-                aria-label={text.cancel}
-                className="icon-btn icon-btn-sm"
-                onClick={() => setPreviewTpl(null)}
-                type="button"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-
-          <div className="tpl-prev-stage">
-            <div
-              className="tpl-prev-shell"
-              data-device={previewTplDevice}
-              data-tone={previewTplTone}
-            >
-              <iframe
-                className="tpl-prev-frame"
-                data-psb="tpl-preview-iframe"
-                key={previewIframeUrl}
-                src={previewIframeUrl}
-                title={localizedName(previewTpl.manifest.name, props.options.locale)}
-              />
-            </div>
-          </div>
-
-          <div className="picker-foot psb-ed-modal-foot">
-            <span className="psb-builder-hint">
-              {previewTpl.origin === 'project' ? text.originProject : text.originOfficial} ·{' '}
-              {previewTpl.blockId}
-            </span>
-            <div className="psb-inline-row">
-              {selected !== undefined && selected.source !== 'system' ? (
-                <button
-                  className="btn btn-sm"
-                  disabled={readOnly}
-                  onClick={() => {
-                    replaceCurrentBlock(previewTpl, previewTplVariantId);
-                    setPreviewTpl(null);
-                  }}
-                  type="button"
-                >
-                  {ui.tplPreviewReplace}
-                </button>
-              ) : null}
-              <button
-                className="btn btn-primary btn-sm"
-                disabled={readOnly}
-                onClick={() => {
-                  insertBlockIntoPage(previewTpl, previewTplVariantId);
+      {previewTpl === null
+        ? null
+        : (() => {
+            const previewVariant =
+              previewTpl.manifest.variants.find((v) => v.id === previewTplVariantId) ??
+              previewTpl.manifest.variants[0];
+            const previewVariantDesc =
+              previewVariant?.description === undefined
+                ? ''
+                : pickLocalizedText(previewVariant.description, lang, {
+                    sourceLocale: 'zh-CN',
+                  });
+            return (
+              <dialog
+                aria-label={ui.tplPreviewTitle}
+                className="modal-dialog tpl-preview-dialog"
+                data-psb="tpl-preview-modal"
+                id="tpl-preview-modal"
+                onCancel={(event) => {
+                  event.preventDefault();
                   setPreviewTpl(null);
                 }}
-                type="button"
+                onClick={(event) => {
+                  if (event.target === tplModalRef.current) setPreviewTpl(null);
+                }}
+                ref={tplModalRef}
               >
-                {ui.tplPreviewInsert}
-              </button>
-            </div>
-          </div>
-        </dialog>
-      )}
+                <div className="tpl-prev-head">
+                  <div className="tpl-prev-title-wrap">
+                    <strong>{localizedName(previewTpl.manifest.name, lang)}</strong>
+                    <span className="tpl-prev-cat">
+                      {fineCategoryDisplayLabel(
+                        normalizeBlockFineCategory(previewTpl),
+                        pickerMsg.fineCategories,
+                      )}
+                    </span>
+                  </div>
+                  <div className="psb-ed-modal-head-right">
+                    {previewTpl.manifest.variants.length > 1 ? (
+                      <select
+                        aria-label={pickerMsg.previewVariantLabel}
+                        className="field-select tpl-prev-variant-select"
+                        data-psb="tpl-preview-variant"
+                        onChange={(event) => setPreviewTplVariantId(event.target.value)}
+                        value={previewTplVariantId}
+                      >
+                        {previewTpl.manifest.variants.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {localizedName(v.name, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                    <div
+                      aria-label={pickerMsg.previewToneGroup}
+                      className="tpl-prev-toggle-group"
+                      role="group"
+                    >
+                      <button
+                        aria-pressed={previewTplTone === 'dark'}
+                        className="tpl-prev-toggle-btn"
+                        data-psb="tpl-preview-tone-dark"
+                        onClick={() => setPreviewTplTone('dark')}
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          viewBox="0 0 16 16"
+                        >
+                          <path d="M12.5 9.8A5.2 5.2 0 0 1 6.2 3.5a5.2 5.2 0 1 0 6.3 6.3Z" />
+                        </svg>
+                        <span>{pickerMsg.previewToneDark}</span>
+                      </button>
+                      <button
+                        aria-pressed={previewTplTone === 'light'}
+                        className="tpl-prev-toggle-btn"
+                        data-psb="tpl-preview-tone-light"
+                        onClick={() => setPreviewTplTone('light')}
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          viewBox="0 0 16 16"
+                        >
+                          <circle cx="8" cy="8" r="2.8" />
+                          <path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" />
+                        </svg>
+                        <span>{pickerMsg.previewToneLight}</span>
+                      </button>
+                    </div>
+                    <div
+                      aria-label={ui.previewViewportLabel}
+                      className="tpl-prev-toggle-group"
+                      role="group"
+                    >
+                      <button
+                        aria-pressed={previewTplDevice === 'desktop'}
+                        className="tpl-prev-toggle-btn"
+                        data-psb="tpl-preview-device-desktop"
+                        onClick={() => setPreviewTplDevice('desktop')}
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          viewBox="0 0 16 16"
+                        >
+                          <rect height="9" rx="1" width="13" x="1.5" y="2.5" />
+                          <path d="M5.5 13.5h5M8 11.5v2" />
+                        </svg>
+                        <span>{ui.deviceDesktop}</span>
+                      </button>
+                      <button
+                        aria-pressed={previewTplDevice === 'mobile'}
+                        className="tpl-prev-toggle-btn"
+                        data-psb="tpl-preview-device-mobile"
+                        onClick={() => setPreviewTplDevice('mobile')}
+                        type="button"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.4"
+                          viewBox="0 0 16 16"
+                        >
+                          <rect height="12" rx="1.2" width="7" x="4.5" y="2" />
+                          <path d="M7 12h2" />
+                        </svg>
+                        <span>{ui.deviceMobile}</span>
+                      </button>
+                    </div>
+                    <button
+                      aria-label={text.cancel}
+                      className="icon-btn icon-btn-sm"
+                      onClick={() => setPreviewTpl(null)}
+                      type="button"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                {previewVariantDesc !== '' ? (
+                  <p className="tpl-prev-variant-desc" data-psb="tpl-preview-variant-desc">
+                    {previewVariantDesc}
+                  </p>
+                ) : null}
+
+                <div className="tpl-prev-stage">
+                  <div
+                    className="tpl-prev-shell"
+                    data-device={previewTplDevice}
+                    data-tone={previewTplTone}
+                  >
+                    <iframe
+                      className="tpl-prev-frame"
+                      data-psb="tpl-preview-iframe"
+                      key={previewIframeUrl}
+                      src={previewIframeUrl}
+                      title={localizedName(previewTpl.manifest.name, lang)}
+                    />
+                  </div>
+                </div>
+
+                <div className="picker-foot psb-ed-modal-foot">
+                  <span className="psb-builder-hint">
+                    {previewTpl.origin === 'project' ? text.originProject : text.originOfficial} ·{' '}
+                    {previewTpl.blockId}
+                  </span>
+                  <div className="psb-inline-row">
+                    {selected !== undefined && selected.source !== 'system' ? (
+                      <button
+                        className="btn btn-sm"
+                        disabled={readOnly}
+                        onClick={() => {
+                          replaceCurrentBlock(previewTpl, previewTplVariantId);
+                          setPreviewTpl(null);
+                        }}
+                        type="button"
+                      >
+                        {ui.tplPreviewReplace}
+                      </button>
+                    ) : null}
+                    <button
+                      className="btn btn-primary btn-sm"
+                      disabled={readOnly}
+                      onClick={() => {
+                        insertBlockIntoPage(previewTpl, previewTplVariantId);
+                        setPreviewTpl(null);
+                      }}
+                      type="button"
+                    >
+                      {ui.tplPreviewInsert}
+                    </button>
+                  </div>
+                </div>
+              </dialog>
+            );
+          })()}
 
       {/* 新建页面弹窗 (#new-page-modal) */}
       {!createPageOpen ? null : (

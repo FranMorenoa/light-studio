@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 高密度底片编年印样台",
-    "en-US": "15 · Density Contact-Grid Timeline"
+    "zh-TW": "15 · 高密度底片編年印樣台",
+    "en": "15 · Density Contact-Grid Timeline",
+    "en-US": "15 · Density Contact-Grid Timeline",
+    "ja": "15 · 高密度コンタクト表タイムライン"
   },
   "description": {
     "zh-CN": "高密度底片印样编年表格，将多帧按拍摄时序排布于细线格栅内，兼顾全集概览与 EXIF 校验。",
-    "en-US": "High-density chronological contact-sheet grid aligning tabular EXIF metadata above uncropped proof frames."
+    "zh-TW": "高密度底片印樣編年表格，將多幀按拍攝時序排布於細線格柵內，兼顧全集概覽與 EXIF 校驗。",
+    "en": "High-density chronological contact-sheet grid aligning tabular EXIF metadata above uncropped proof frames.",
+    "en-US": "High-density chronological contact-sheet grid aligning tabular EXIF metadata above uncropped proof frames.",
+    "ja": "細線グリッド内に表形式の EXIF メタデータと元比率プルーフを時系列整列させた高密度コンタクト年表です。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "47c72ffade4175bfe761b8d12e055eb26d9413aced3e119e47036462823ce3e6",
       "style.css": "0ec1ca735971927bfcb7819d8d13c80d9add5b3dca381d43040a842b757e686c",
-      "script.mjs": "6dcbc1dbb351432e3d339ab9efc99117e6d834dba152732147f3bde7da1a09dd"
+      "script.mjs": "ac2402ebbda7cfc65c1decd2161d43e252ef3409a32e6e2b41d4ec7b2015da2b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6dcbc1dbb351432e3d339ab9efc99117e6d834dba152732147f3bde7da1a09dd",
-          "bytes": 7465
+          "sha256": "ac2402ebbda7cfc65c1decd2161d43e252ef3409a32e6e2b41d4ec7b2015da2b",
+          "bytes": 7686
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "印样编年密度",
-              "en-US": "Grid density"
+              "zh-TW": "印樣編年密度",
+              "en": "Grid density",
+              "en-US": "Grid density",
+              "ja": "グリッド密度"
             },
             "description": {
               "zh-CN": "切换高密五列印样或标准四列印样归档",
-              "en-US": "Grid density"
+              "zh-TW": "切換高密五列印樣或標準四列印樣歸檔",
+              "en": "Grid density",
+              "en-US": "Grid density",
+              "ja": "高密度 5 列または標準 4 列のコンタクトグリッドを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示地点标签",
-              "en-US": "Show location"
+              "zh-TW": "顯示地點標籤",
+              "en": "Show location",
+              "en-US": "Show location",
+              "ja": "撮影地を表示"
             },
             "description": {
               "zh-CN": "在每帧印样顶部显示拍摄地点名称",
-              "en-US": "Show location"
+              "zh-TW": "在每幀印樣頂部顯示拍攝地點名稱",
+              "en": "Show location",
+              "en-US": "Show location",
+              "ja": "各コンタクトコマの上部に撮影地を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时间与曝光参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示時間與曝光參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "在每帧印样底部显示拍摄日期与参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "在每幀印樣底部顯示拍攝日期與參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "各コンタクトコマの下部に撮影日と EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f97b305211e9989a3f53e399c112728fcae7c6c78497037d8046bd40ba9f241f"
+  "digest": "75ca2c03be7b58ffbd885c381a317df60cc7ff92de326c5195946ad9c256d404"
 }

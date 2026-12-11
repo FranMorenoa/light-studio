@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 单图检视与发丝线参数台",
-    "en-US": "01 · Frame Inspection Ledger"
+    "zh-TW": "01 · 單圖檢視與髮絲線參數台",
+    "en": "01 · Frame Inspection Ledger",
+    "en-US": "01 · Frame Inspection Ledger",
+    "ja": "01 · 単写真検査＆極細線スペック台帳"
   },
   "description": {
     "zh-CN": "左图右表 64/36 作品详情预设，元信息退居图外，无 EXIF 时诚实折叠。",
-    "en-US": "64/36 work detail preset keeping EXIF clear of the plate and folding missing metadata cleanly."
+    "zh-TW": "左圖右表 64/36 作品詳情預設，元資訊退居圖外，無 EXIF 時誠實摺疊。",
+    "en": "64/36 work detail preset keeping EXIF clear of the plate and folding missing metadata cleanly.",
+    "en-US": "64/36 work detail preset keeping EXIF clear of the plate and folding missing metadata cleanly.",
+    "ja": "64/36 の作品詳細プリセット。EXIF 情報を画像外に退避させ、メタデータ未登録時は自然に折り畳みます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1c4280b948b235c03d6628e2e9201c67fbbaef83ed6d435b964e009c0e216ef4",
       "style.css": "b03100dd08577fa38fb0959c62b7a35f0b73beb9a49c702dd9c48c6f205a6671",
-      "script.mjs": "659be61c96ed86205c00b1bdedab8c72c1982bc365d3406d0da864c372cc7c01"
+      "script.mjs": "814b91b980a036e97d0472e90d1b671b214bbeac025ad65aee68f70081957eb0"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "659be61c96ed86205c00b1bdedab8c72c1982bc365d3406d0da864c372cc7c01",
-          "bytes": 22400
+          "sha256": "814b91b980a036e97d0472e90d1b671b214bbeac025ad65aee68f70081957eb0",
+          "bytes": 24066
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数行",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示拍攝參數行",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -92,7 +104,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧序号",
-              "en-US": "Show Frame Index"
+              "zh-TW": "顯示幀序號",
+              "en": "Show Frame Index",
+              "en-US": "Show Frame Index",
+              "ja": "コマ番号を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -122,5 +137,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3510757f975eb567a1265202f47ed4fdfe704649fff6774fe5051f9b82d07f35"
+  "digest": "a1b44be384cca9360a291223992bbd29b6a500b04aac731c08cb217d7dd08c14"
 }

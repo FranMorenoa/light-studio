@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !stageEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -79,7 +93,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-cl-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '时空透视检片镜舞台' : 'Temporal aperture loupe stage',
+    'aria-label': tr(
+      '时空透视检片镜舞台',
+      '時空透視檢片鏡舞台',
+      'Temporal aperture loupe stage',
+      '透視ルーペ比較ステージ',
+    ),
   });
 
   const basePane = mk('div', 'se-cl-pane is-base');
@@ -96,7 +115,12 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const grip = mk('button', 'se-cl-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖动移动检片镜位置' : 'Drag to move loupe aperture',
+    'aria-label': tr(
+      '拖动移动检片镜位置',
+      '拖動移動檢片鏡位置',
+      'Drag to move loupe aperture',
+      'ドラッグしてルーペ位置を移動',
+    ),
   });
   grip.textContent = '⌖';
 
@@ -106,7 +130,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cl-bar');
   const actions = mk('div', 'se-cl-actions', {
     role: 'group',
-    'aria-label': isZh ? '检片镜控制按钮' : 'Aperture controls',
+    'aria-label': tr('检片镜控制按钮', '檢片鏡控制按鈕', 'Aperture controls', 'ルーペ操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -114,9 +138,9 @@ export function init({ root, params, signal, reducedMotion }) {
   const btnPlus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnPlus.textContent = '+10%';
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnPin, btnPlus, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-cl-scrub');
@@ -130,7 +154,7 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': String(defaultPct),
-    'aria-label': isZh ? '检片镜孔径比例' : 'Loupe aperture size',
+    'aria-label': tr('检片镜孔径比例', '檢片鏡孔徑比例', 'Loupe aperture size', 'ルーペ口径サイズ'),
   });
   scrub.append(range);
 
@@ -228,7 +252,9 @@ export function init({ root, params, signal, reducedMotion }) {
     range.value = String(p);
     range.setAttribute('aria-valuenow', String(p));
     readout.textContent = `X ${Math.round(cx)}% · Y ${Math.round(cy)}% · ${p}%`;
-    btnPin.textContent = pinned ? (isZh ? '已定格' : 'Pinned') : isZh ? '随动' : 'Live';
+    btnPin.textContent = pinned
+      ? tr('已定格', '已定格', 'Pinned', '固定中')
+      : tr('随动', '隨動', 'Live', '連動');
     btnPin.setAttribute('aria-pressed', String(pinned));
     btnPin.setAttribute('data-pressed', String(pinned));
     btnSwap.setAttribute('aria-pressed', String(swapped));

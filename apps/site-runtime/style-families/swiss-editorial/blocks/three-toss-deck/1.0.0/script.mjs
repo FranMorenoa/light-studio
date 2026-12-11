@@ -83,7 +83,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let spread = params?.deckSpread === 'spread';
   const borderless = params?.matStyle === 'borderless';
 
@@ -92,9 +107,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.tabIndex = 0;
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '桌面可抛掷相片叠，抓起最上层照片拖拽甩出可切下一张'
-      : 'Tactile print stack; drag and toss top print to cycle',
+    tr(
+      '桌面可抛掷相片叠，抓起最上层照片拖拽甩出可切下一张',
+      '桌面可拋擲相片疊，抓起最上層照片拖曳甩出可切下一張',
+      'Tactile print stack; drag and toss top print to cycle',
+      '投げられる写真スタック・最上段の写真をドラッグして次へ送る',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -133,7 +151,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const actsWrap = mk('div', 'se-3d-acts');
   const tossBtn = mk('button', 'psb-btn');
   tossBtn.type = 'button';
-  tossBtn.textContent = isZh ? '甩出下一张 →' : 'Toss to Next →';
+  tossBtn.textContent = tr('甩出下一张 →', '甩出下一張 →', 'Toss to Next →', '次の1枚へ →');
 
   const spreadBtn = mk('button', 'psb-mini-btn');
   spreadBtn.type = 'button';
@@ -397,12 +415,8 @@ export function init({ root, params, signal, reducedMotion }) {
     spreadBtn.setAttribute('aria-pressed', String(spread));
     spreadBtn.classList.toggle('is-active', spread);
     spreadBtn.textContent = spread
-      ? isZh
-        ? '叠齐收拢'
-        : 'Gather Stack'
-      : isZh
-        ? '摊开平铺'
-        : 'Spread Flat';
+      ? tr('叠齐收拢', '疊齊收攏', 'Gather Stack', '重ねて整列')
+      : tr('摊开平铺', '攤開平鋪', 'Spread Flat', '広げて並べる');
   }
 
   function applyRenderOrders() {

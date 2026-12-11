@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "斜向光带切角画幕",
-    "en-US": "Diagonal Ribbon Cut-Mask"
+    "zh-TW": "斜向光帶切角畫幕",
+    "en": "Diagonal Ribbon Cut-Mask",
+    "en-US": "Diagonal Ribbon Cut-Mask",
+    "ja": "斜め光帯カットマスク幕"
   },
   "description": {
     "zh-CN": "108° 建筑斜切几何画幅裁出纯净三角留白角，清晰安放作品随笔与 EXIF 参数",
-    "en-US": "Architectural 108-degree diagonal cut opening a clean triangular corner for notes"
+    "zh-TW": "108° 建築斜切幾何畫幅裁出純淨三角留白角，清晰安放作品隨筆與 EXIF 參數",
+    "en": "Architectural 108-degree diagonal cut opening a clean triangular corner for notes",
+    "en-US": "Architectural 108-degree diagonal cut opening a clean triangular corner for notes",
+    "ja": "108° の建築的斜めカットが清潔な三角余白を生み、作品ノートと EXIF を端正に収めます"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "up",
             "title": {
               "zh-CN": "斜切切角走向",
-              "en-US": "Slope orientation"
+              "zh-TW": "斜切切角走向",
+              "en": "Slope orientation",
+              "en-US": "Slope orientation",
+              "ja": "斜めカットの向き"
             },
             "description": {
-              "zh-CN": "选择上扬斜切或下倾斜切几何构图"
+              "zh-CN": "选择上扬斜切或下倾斜切几何构图",
+              "zh-TW": "選擇上揚斜切或下傾斜切幾何構圖",
+              "en": "Choose upward-slanted or downward-slanted diagonal cut",
+              "en-US": "Choose upward-slanted or downward-slanted diagonal cut",
+              "ja": "右上がりの斜めカットまたは右下がりの斜めカットを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "sharp",
             "title": {
               "zh-CN": "切边锐度",
-              "en-US": "Edge blend"
+              "zh-TW": "切邊銳度",
+              "en": "Edge blend",
+              "en-US": "Edge blend",
+              "ja": "境界エッジの鋭さ"
             },
             "description": {
-              "zh-CN": "切换锐利建筑裁切边缘或微柔斜光渐变"
+              "zh-CN": "切换锐利建筑裁切边缘或微柔斜光渐变",
+              "zh-TW": "切換銳利建築裁切邊緣或微柔斜光漸層",
+              "en": "Switch between sharp architectural cut and soft angled gradient",
+              "en-US": "Switch between sharp architectural cut and soft angled gradient",
+              "ja": "鋭利な建築カットエッジまたは柔らかな斜光グラデーションを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示三角角标参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示三角角標參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "隅タグの EXIF を表示"
             },
             "description": {
-              "zh-CN": "在留白角展示图注与相机拍摄参数"
+              "zh-CN": "在留白角展示图注与相机拍摄参数",
+              "zh-TW": "在留白角展示圖註與相機拍攝參數",
+              "en": "Display caption and EXIF metadata inside the open corner",
+              "en-US": "Display caption and EXIF metadata inside the open corner",
+              "ja": "余白コーナー内にキャプションとカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fd6e4996e970f4aed43d8f69e0f08bb56b4e049f09039cde1e51cdeaa83d52e4"
+  "digest": "6779df3f81172d30af7a64fabb65d183d02d053f249deea7d49ab2eb9b4667e1"
 }

@@ -1,0 +1,24 @@
+<div class="se-root se-wf-contact">
+  <div class="se-cs-grid">
+    {{#items}}
+    <figure class="se-plate se-cs-card" data-title="{{item.title}}">
+      <div class="se-cs-bar" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-meta se-cs-dims" data-psb-omit-empty
+          ><span class="se-cs-w" data-psb-omit-empty>{{item.width}}</span
+          ><span class="se-cs-h" data-psb-omit-empty>{{item.height}}</span></span
+        >
+      </div>
+      <button type="button" class="se-cs-trigger">
+        <div class="se-cs-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+      </button>
+      <figcaption class="se-cs-meta" data-psb-omit-empty>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

@@ -1,10 +1,18 @@
 function createTlTools(root, inputs, signal, reducedMotion) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -190,7 +198,9 @@ export function init({ root, inputs, signal, reducedMotion }) {
       __e.setAttribute('aria-pressed', __v);
       __e.classList.toggle('is-on', __v === 'true');
     })(modeBtn, String(dense));
-    modeBtn.textContent = dense ? tl.t('紧凑密度', 'Compact') : tl.t('标准矩阵', 'Standard');
+    modeBtn.textContent = dense
+      ? tl.t('紧凑密度', 'Compact', '緊湊密度', '高密度')
+      : tl.t('标准矩阵', 'Standard', '標準矩陣', '標準');
     entries.forEach((e, i) => e.el.classList.toggle('sm-tl-item-active', i === active));
     const cur = entries[active];
     readout.textContent =

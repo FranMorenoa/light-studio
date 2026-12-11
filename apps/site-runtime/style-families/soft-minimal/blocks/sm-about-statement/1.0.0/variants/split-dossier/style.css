@@ -1,0 +1,216 @@
+.sm-blk.sm-about-split-dossier {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding: clamp(1.5rem, 3.6vw, 3.5rem) clamp(1.25rem, 3vw, 3rem);
+  color: inherit;
+  background: transparent;
+}
+.sm-ab2b-grid {
+  max-width: 72rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr);
+  gap: clamp(1.5rem, 3.6vw, 3.5rem);
+  align-items: start;
+}
+.sm-about-split-dossier[data-psb-param-measure='narrow'] .sm-ab2b-grid {
+  max-width: 56rem;
+}
+.sm-ab2b-rail {
+  min-width: 0;
+  position: sticky;
+  top: clamp(1rem, 2.5vw, 2rem);
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.sm-ab2b-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.sm-ab2b-title {
+  margin: 0;
+  font-family: var(--psb-font-display, inherit);
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+.sm-ab2b-sub {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.78125rem;
+  color: color-mix(in srgb, currentColor 58%, transparent);
+}
+.sm-ab2b-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.sm-ab2b-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.sm-ab2b-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.sm-about-split-dossier[data-psb-param-notesposition='beside'] .sm-ab2b-body {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+.sm-ab2b-prose,
+.sm-ab2b-notes {
+  font-size: 1rem;
+  line-height: 1.78;
+  text-wrap: pretty;
+  min-width: 0;
+}
+.sm-ab2b-prose p,
+.sm-ab2b-notes p {
+  margin: 0;
+}
+.sm-ab2b-prose p + p,
+.sm-ab2b-notes p + p {
+  margin-top: 0.9em;
+}
+.sm-ab2b-notes {
+  padding-top: 1.125rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+.sm-about-split-dossier[data-psb-param-notesposition='beside'] .sm-ab2b-notes {
+  padding-top: 0;
+  padding-inline-start: 1.25rem;
+  border-top: none;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-ab2b-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.sm-ab2b-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 32px;
+  padding: 0.3125rem 0.75rem;
+  border-radius: var(--psb-radius-btn, 0.375rem);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    opacity 160ms ease;
+}
+.sm-ab2b-btn.is-active {
+  background: var(--psb-ink, currentColor);
+  border-color: var(--psb-ink, currentColor);
+  color: var(--psb-bg, Canvas);
+}
+.sm-ab2b-hidden {
+  display: none;
+}
+dialog.sm-ab2b-dlg {
+  margin: auto;
+  width: min(94vw, 1080px);
+  max-width: 94vw;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: var(--psb-radius-card, 0.75rem);
+  background: var(--psb-bg, Canvas);
+  color: var(--psb-ink, currentColor);
+  overflow: hidden;
+}
+dialog.sm-ab2b-dlg::backdrop {
+  background: color-mix(in srgb, var(--psb-bg, Canvas) 84%, transparent);
+}
+.sm-ab2b-dlg-wrap {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 92dvh;
+}
+.sm-ab2b-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.sm-ab2b-dlg-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem;
+  overflow: auto;
+}
+.sm-ab2b-dlg-stage img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70dvh;
+  height: auto;
+  object-fit: contain;
+}
+.sm-ab2b-dlg-foot {
+  padding: 0.625rem 1rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.85rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sm-ab2b-actions .sm-btn:hover {
+    opacity: 0.88;
+  }
+  .sm-ab2b-btn:not(.is-active):hover {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    border-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .sm-ab2b-actions .sm-btn,
+  .sm-ab2b-btn {
+    min-height: 44px;
+  }
+}
+@media (max-width: 1120px) {
+  .sm-about-split-dossier[data-psb-param-notesposition='beside'] .sm-ab2b-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-about-split-dossier[data-psb-param-notesposition='beside'] .sm-ab2b-notes {
+    padding-top: 1.125rem;
+    padding-inline-start: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    border-inline-start: none;
+  }
+}
+@media (max-width: 767px) {
+  .sm-ab2b-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sm-ab2b-rail {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-split-dossier * {
+    transition-duration: 0.01ms;
+  }
+}

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 六列影区同步百叶对比",
-    "en-US": "08 · Six-Louver Sync Curtain"
+    "zh-TW": "08 · 六列影區同步百葉對比",
+    "en": "08 · Six-Louver Sync Curtain",
+    "en-US": "08 · Six-Louver Sync Curtain",
+    "ja": "08 · 6 列同期ルーバー比較カーテン"
   },
   "description": {
     "zh-CN": "六列垂直建筑百叶同屏交叉显影双片光影节奏，悬停展平揭示对照全幅。",
-    "en-US": "Six synchronized vertical louver bands interleaving paired prints cleanly and opening flush on hover."
+    "zh-TW": "六列垂直建築百葉同屏交叉顯影雙片光影節奏，懸停展平揭示對照全幅。",
+    "en": "Six synchronized vertical louver bands interleaving paired prints cleanly and opening flush on hover.",
+    "en-US": "Six synchronized vertical louver bands interleaving paired prints cleanly and opening flush on hover.",
+    "ja": "6 本の縦ルーバー帯が 2 枚の写真を交互に織り込み、ホバーで一斉に開いて全幅を比較表示します。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6697b164009a1729053967b5a2bb89ed16434b69a766532cc7b40f08c7ee24d4",
       "style.css": "c436506d4e063947456a86a6fccf1929c7a12587b91a28d69b01af900daf0002",
-      "script.mjs": "b98ce5a18eaabd0640d28b26e73e451ba8bd8052dc5657e9b4af83cd59487d6e"
+      "script.mjs": "c908e467c790cc78d20b7781bebbb8580ede5fd7c9b5e019bdd9b2198541c927"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b98ce5a18eaabd0640d28b26e73e451ba8bd8052dc5657e9b4af83cd59487d6e",
-          "bytes": 7714
+          "sha256": "c908e467c790cc78d20b7781bebbb8580ede5fd7c9b5e019bdd9b2198541c927",
+          "bytes": 7896
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "striped",
             "title": {
               "zh-CN": "百叶显影比",
-              "en-US": "Louver balance"
+              "zh-TW": "百葉顯影比",
+              "en": "Louver balance",
+              "en-US": "Louver balance",
+              "ja": "ルーバー比率"
             },
             "description": {
               "zh-CN": "选择六列均等交错或微距条纹显影",
-              "en-US": "Choose equal 50/50 vertical louvers or narrow accent stripes"
+              "zh-TW": "選擇六列均等交錯或微距條紋顯影",
+              "en": "Choose equal 50/50 vertical louvers or narrow accent stripes",
+              "en-US": "Choose equal 50/50 vertical louvers or narrow accent stripes",
+              "ja": "均等 50/50 の縦ルーバーまたは細いアクセント縞を選択"
             },
             "uiGroup": "compare",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示前后标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示前後標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "前後ラベルを表示"
             },
             "description": {
               "zh-CN": "显示百叶对比标签",
-              "en-US": "Display before and after tags"
+              "zh-TW": "顯示百葉對比標籤",
+              "en": "Display before and after tags",
+              "en-US": "Display before and after tags",
+              "ja": "ビフォー・アフターのタグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9b8ea9563bd1b7251d79160494d655573d9599db4457bd3486b2183dae0d201d"
+  "digest": "4d34947178a686d27a79747ea3bf5136551869e906efd42ee8fa5d8b1271d869"
 }

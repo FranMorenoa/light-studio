@@ -59,7 +59,22 @@ export function init({ root, params, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const platesWrap = root.querySelector('.se-dslc-plates');
   const rail = root.querySelector('.se-dslc-rail');
@@ -89,7 +104,11 @@ export function init({ root, params, signal }) {
   const lensBox = el('div', 'se-dslc-lensbox');
   const lensHead = el('div', 'se-dslc-lenshead');
   const badge = el('span', 'se-kicker', '3.0× · 2400PX');
-  const pinBtn = el('button', 'se-dslc-btn', isZh ? '实时跟随 · 锁定' : 'LIVE · PIN');
+  const pinBtn = el(
+    'button',
+    'se-dslc-btn',
+    tr('实时跟随 · 锁定', '即時跟隨 · 鎖定', 'LIVE · PIN', '連動中 · 固定'),
+  );
   pinBtn.type = 'button';
   setAriaState(pinBtn, 'pressed', 'false');
   lensHead.append(badge, pinBtn);
@@ -105,9 +124,13 @@ export function init({ root, params, signal }) {
   telemetry.append(xyEl, resEl);
 
   const ctrls = el('div', 'se-dslc-ctrls');
-  const resetBtn = el('button', 'se-dslc-btn', isZh ? '靶心归中' : 'Center');
+  const resetBtn = el('button', 'se-dslc-btn', tr('靶心归中', '靶心歸中', 'Center', '中央に戻す'));
   resetBtn.type = 'button';
-  const tapBtn = el('button', 'se-dslc-btn', isZh ? '原图放大镜' : 'Zoom 2×');
+  const tapBtn = el(
+    'button',
+    'se-dslc-btn',
+    tr('原图放大镜', '原圖放大鏡', 'Zoom 2×', '2倍ルーペ'),
+  );
   tapBtn.type = 'button';
   setAriaState(tapBtn, 'pressed', 'false');
   ctrls.append(resetBtn, tapBtn);
@@ -160,12 +183,8 @@ export function init({ root, params, signal }) {
     if (vp) vp.setAttribute('data-pinned', String(pinned));
     setAriaState(pinBtn, 'pressed', String(pinned));
     pinBtn.textContent = pinned
-      ? isZh
-        ? '已锁定靶心 · 解锁'
-        : 'PINNED · UNPIN'
-      : isZh
-        ? '实时跟随 · 锁定'
-        : 'LIVE · PIN';
+      ? tr('已锁定靶心 · 解锁', '已鎖定靶心 · 解鎖', 'PINNED · UNPIN', '固定中 · 解除')
+      : tr('实时跟随 · 锁定', '即時跟隨 · 鎖定', 'LIVE · PIN', '連動中 · 固定');
   };
 
   const syncTapZoom = () => {
@@ -174,12 +193,8 @@ export function init({ root, params, signal }) {
     if (vp) vp.setAttribute('data-tap-zoom', String(tapZoom));
     setAriaState(tapBtn, 'pressed', String(tapZoom));
     tapBtn.textContent = tapZoom
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '原图放大镜'
-        : 'Zoom 2×';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('原图放大镜', '原圖放大鏡', 'Zoom 2×', '2倍ルーペ');
     if (img) {
       img.style.transformOrigin = `${(curX * 100).toFixed(1)}% ${(curY * 100).toFixed(1)}%`;
     }
@@ -223,7 +238,12 @@ export function init({ root, params, signal }) {
     vp.setAttribute('role', 'application');
     vp.setAttribute(
       'aria-label',
-      isZh ? '悬停同步 3× 光学放大，点击锁定靶心' : 'Hover to inspect 3× optical crop',
+      tr(
+        '悬停同步 3× 光学放大，点击锁定靶心',
+        '懸停同步 3× 光學放大，點擊鎖定靶心',
+        'Hover to inspect 3× optical crop',
+        'ホバーで 3倍光学拡大、クリックで位置固定',
+      ),
     );
     const ptFrom = (e) => {
       const r = vp.getBoundingClientRect();
@@ -314,16 +334,19 @@ export function init({ root, params, signal }) {
 
   if (plates.length > 1) {
     const nav = el('div', 'se-dslc-ctrls');
-    const prevBtn = el('button', 'se-dslc-btn', isZh ? '← 上一幅' : '← Prev');
+    const prevBtn = el('button', 'se-dslc-btn', tr('← 上一幅', '← 上一幅', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dslc-btn', isZh ? '下一幅 →' : 'Next →');
+    const nextBtn = el('button', 'se-dslc-btn', tr('下一幅 →', '下一幅 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     nav.append(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dslc-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '组照缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('组照缩略图', '組照縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const img = p.querySelector('img');

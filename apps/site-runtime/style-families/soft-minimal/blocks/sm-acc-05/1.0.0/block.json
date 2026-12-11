@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 双栏静态展陈",
-    "en-US": "05 · Dual-Column Hover Gallery"
+    "zh-TW": "05 · 雙欄靜態展陳",
+    "en": "05 · Dual-Column Hover Gallery",
+    "en-US": "05 · Dual-Column Hover Gallery",
+    "ja": "05 · 2 列ホバーギャラリー"
   },
   "description": {
     "zh-CN": "左侧静态分组目录配右侧定高叠化展台，八幅原片提前挂载于叠层，切换零白闪零高度跳动。",
-    "en-US": "Two-column static catalog index alongside a stabilized preview well that elevates the active plate cleanly."
+    "zh-TW": "左側靜態分組目錄配右側定高疊化展台，八幅原片提前掛載於疊層，切換零白閃零高度跳動。",
+    "en": "Two-column static catalog index alongside a stabilized preview well that elevates the active plate cleanly.",
+    "en-US": "Two-column static catalog index alongside a stabilized preview well that elevates the active plate cleanly.",
+    "ja": "左の静的ディレクトリと右の固定高プレビュー台を組み合わせ、チラつきや高さ変化なしで作品を切り替えられます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7ccf547e83a29dcb4b562bded5a9c7093823ae11ae2f18517b0005dd552622b8",
       "style.css": "160bea7c01796a1e95f9c4817b1ca71012086304907c50363da24a18531f5c20",
-      "script.mjs": "586d5bd90a6b4cb40a5757cecde3ce499bf20893d9131f66b2e04f1b93b138e8"
+      "script.mjs": "c67dc66414b827acd5d5f400c94a92cfa0777b56ad7994d11f5c2a1690ed67c2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "586d5bd90a6b4cb40a5757cecde3ce499bf20893d9131f66b2e04f1b93b138e8",
-          "bytes": 13787
+          "sha256": "c67dc66414b827acd5d5f400c94a92cfa0777b56ad7994d11f5c2a1690ed67c2",
+          "bytes": 14466
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "left",
             "title": {
               "zh-CN": "目录位置",
-              "en-US": "Index side"
+              "zh-TW": "目錄位置",
+              "en": "Index side",
+              "en-US": "Index side",
+              "ja": "目次側の配置"
             },
             "description": {
               "zh-CN": "选择缩略目录排布在左栏或右栏",
-              "en-US": "Place catalog list on left or right"
+              "zh-TW": "選擇縮圖目錄排布在左欄或右欄",
+              "en": "Place catalog list on left or right",
+              "en-US": "Place catalog list on left or right",
+              "ja": "カタログ一覧を左列・右列のどちらに配置するか選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数备注",
-              "en-US": "Show EXIF notes"
+              "zh-TW": "顯示參數備註",
+              "en": "Show EXIF notes",
+              "en-US": "Show EXIF notes",
+              "ja": "EXIF 注記を表示"
             },
             "description": {
               "zh-CN": "显示拍摄参数或地点注脚",
-              "en-US": "Display EXIF line inside cards"
+              "zh-TW": "顯示拍攝參數或地點註腳",
+              "en": "Display EXIF line inside cards",
+              "en-US": "Display EXIF line inside cards",
+              "ja": "カード内に EXIF 情報や撮影地注釈を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a9598dd8ca9f491b134de363014b4f6c3ff126a75311a3da9f86fcd49454712c"
+  "digest": "1558fbf173a24aea15ba55b34b7f95469b7b68ae44c56580c7056045d45c5219"
 }

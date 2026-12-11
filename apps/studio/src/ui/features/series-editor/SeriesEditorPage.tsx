@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
+import { useUiLanguage } from '../../app/messages.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { useStudioClient } from '../../data/context.js';
 import { useReadOnlyLock } from '../library/use-readonly-lock.js';
@@ -22,6 +23,7 @@ import {
   buildPatch,
   coverFollowsFirst,
   draftFromWorkContent,
+  formatSeriesRescanExifMessage,
   isDirty,
   moveMember,
   removeMember,
@@ -46,6 +48,7 @@ export interface SeriesEditorPageProps {
 type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
 
 export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
+  const uiLang = useUiLanguage();
   const client = useStudioClient();
   const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<SeriesEditorViewState>({ status: 'loading' });
@@ -363,14 +366,16 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         void client.rescanAssetsExif().then(async (res) => {
           setRescanningExif(false);
           if (res.ok) {
-            setRescanExifMessage(`已刷新拍摄参数（更新 ${res.value.updated} 项）`);
+            setRescanExifMessage(
+              formatSeriesRescanExifMessage(uiLang, { ok: true, updated: res.value.updated }),
+            );
             const stateRes = await client.state();
             if (stateRes.ok) {
               setStateAssets(stateRes.value.assets ?? []);
             }
             props.onSaved?.();
           } else {
-            setRescanExifMessage('刷新拍摄参数失败，请稍后再试');
+            setRescanExifMessage(formatSeriesRescanExifMessage(uiLang, { ok: false }));
           }
         });
       }}

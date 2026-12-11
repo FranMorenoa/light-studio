@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "边栏手记批注单作",
-    "en-US": "Margin Notes Plate"
+    "zh-TW": "邊欄手記批註單作",
+    "en": "Margin Notes Plate",
+    "en-US": "Margin Notes Plate",
+    "ja": "傍注メモ付き単作プレート"
   },
   "description": {
     "zh-CN": "70/30 画册跨页排版，左侧原比例单幅大作搭配右侧三段式策展边栏手记与参数",
-    "en-US": "70/30 book spread pairing a full uncropped photograph with curatorial margin notes"
+    "zh-TW": "70/30 畫冊跨頁排版，左側原比例單幅大作搭配右側三段式策展邊欄手記與參數",
+    "en": "70/30 book spread pairing a full uncropped photograph with curatorial margin notes",
+    "en-US": "70/30 book spread pairing a full uncropped photograph with curatorial margin notes",
+    "ja": "70/30 の写真集見開き構成。左の元比率大作に右の3段傍注と撮影データを添えます"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "right",
             "title": {
               "zh-CN": "批注边栏位置",
-              "en-US": "Margin note side"
+              "zh-TW": "批註邊欄位置",
+              "en": "Margin note side",
+              "en-US": "Margin note side",
+              "ja": "傍注欄の配置側"
             },
             "description": {
-              "zh-CN": "切换手记边栏置于作品右侧或左侧"
+              "zh-CN": "切换手记边栏置于作品右侧或左侧",
+              "zh-TW": "切換手記邊欄置於作品右側或左側",
+              "en": "Place the marginalia notes column on the right or left",
+              "en-US": "Place the marginalia notes column on the right or left",
+              "ja": "手記の傍注欄を作品の右側または左側に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -170,10 +207,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数",
-              "en-US": "Show EXIF"
+              "zh-TW": "顯示拍攝參數",
+              "en": "Show EXIF",
+              "en-US": "Show EXIF",
+              "ja": "EXIF を表示"
             },
             "description": {
-              "zh-CN": "在图片下方展示地点与相机镜头信息"
+              "zh-CN": "在图片下方展示地点与相机镜头信息",
+              "zh-TW": "在圖片下方展示地點與相機鏡頭資訊",
+              "en": "Display location and camera/lens details below the photo",
+              "en-US": "Display location and camera/lens details below the photo",
+              "ja": "写真の下に撮影地とカメラ・レンズ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +246,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c671ed1408dc6ab22e25ed134e22eba80781b6d26b3bd29023ca8d285f5879f4"
+  "digest": "2b6acde889acb82abe20aaf5a3fe067a3acec72ca3282acb1b09c33eadd60518"
 }

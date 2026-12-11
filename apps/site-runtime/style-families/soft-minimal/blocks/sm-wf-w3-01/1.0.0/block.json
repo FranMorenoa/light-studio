@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 无缝建筑拼墙视界",
-    "en-US": "12 · Architectural Seamless Mosaic"
+    "zh-TW": "12 · 無縫建築拼牆視界",
+    "en": "12 · Architectural Seamless Mosaic",
+    "en-US": "12 · Architectural Seamless Mosaic",
+    "ja": "12 · シームレス建築モザイク"
   },
   "description": {
     "zh-CN": "零圆角 2px 发丝细缝无缝建筑拼墙，多列节奏循环交替，悬停底部渐变显露图注。",
-    "en-US": "Zero-radius 2px hairline architectural mosaic alternating 3-up and 9:4:9 proportional spans."
+    "zh-TW": "零圓角 2px 髮絲細縫無縫建築拼牆，多列節奏循環交替，懸停底部漸層顯露圖注。",
+    "en": "Zero-radius 2px hairline architectural mosaic alternating 3-up and 9:4:9 proportional spans.",
+    "en-US": "Zero-radius 2px hairline architectural mosaic alternating 3-up and 9:4:9 proportional spans.",
+    "ja": "角丸なし 2px 極細目地で 3 列と 9:4:9 比率行を交互に組む、端正な建築写真モザイクウォールです。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "314bf7e7d6398967dfa0a97f1a8530e53643ec02b5053bdb86357c8bff8a1417",
       "style.css": "cd0cb6daa0b676fe86a50f311d2feb5c98b4a6e61fc7f6d1b5e38877906ffb63",
-      "script.mjs": "f4504b98ee3acd6cc08a64678c756495d88ea558c5714fa009bcd8ccd0ff9dfc"
+      "script.mjs": "752679840bdf654c39af84a0ed503c41718d466f55eefe9e44dadcbf0d528ff6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f4504b98ee3acd6cc08a64678c756495d88ea558c5714fa009bcd8ccd0ff9dfc",
-          "bytes": 6702
+          "sha256": "752679840bdf654c39af84a0ed503c41718d466f55eefe9e44dadcbf0d528ff6",
+          "bytes": 7408
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "hairline",
             "title": {
               "zh-CN": "细缝尺度",
-              "en-US": "Seam Width"
+              "zh-TW": "細縫尺度",
+              "en": "Seam Width",
+              "en-US": "Seam Width",
+              "ja": "目地幅"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停暗幕图注",
-              "en-US": "Hover Overlay Caption"
+              "zh-TW": "懸停暗幕圖注",
+              "en": "Hover Overlay Caption",
+              "en-US": "Hover Overlay Caption",
+              "ja": "ホバー時の幕表記"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1e321b7e40fc0b22ff576cba3e6bffd4942a079578d82eb932afb608ae8e7cf5"
+  "digest": "5a0b79ccc09c27ca7eb2483d6810ddab3d8417fd273d5b79e8d8b6a15fc4dfb2"
 }

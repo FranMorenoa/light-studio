@@ -5,7 +5,10 @@
   "styleFamilyId": "soft-minimal",
   "name": {
     "zh-CN": "极简无裁切画廊页",
-    "en-US": "Uncropped Minimal Gallery"
+    "zh-TW": "極簡無裁切畫廊頁",
+    "en": "Uncropped Minimal Gallery",
+    "en-US": "Uncropped Minimal Gallery",
+    "ja": "ミニマル原比率ギャラリー"
   },
   "preview": "",
   "pageKinds": ["gallery"],
@@ -20,17 +23,35 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "画廊标题", "en-US": "Gallery Title" }
+          "label": {
+            "zh-CN": "画廊标题",
+            "zh-TW": "畫廊標題",
+            "en": "Gallery Title",
+            "en-US": "Gallery Title",
+            "ja": "ギャラリータイトル"
+          }
         },
         "dates": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "时间跨度", "en-US": "Dates" }
+          "label": {
+            "zh-CN": "时间跨度",
+            "zh-TW": "時間跨度",
+            "en": "Dates",
+            "en-US": "Dates",
+            "ja": "制作期間"
+          }
         },
         "foreword": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "画廊前言", "en-US": "Foreword" }
+          "label": {
+            "zh-CN": "画廊前言",
+            "zh-TW": "畫廊前言",
+            "en": "Foreword",
+            "en-US": "Foreword",
+            "ja": "ギャラリー前文"
+          }
         }
       }
     },
@@ -44,7 +65,13 @@
         "works": {
           "type": "collection",
           "required": true,
-          "label": { "zh-CN": "画廊作品合集", "en-US": "Gallery Collection" }
+          "label": {
+            "zh-CN": "画廊作品合集",
+            "zh-TW": "畫廊作品合集",
+            "en": "Gallery Collection",
+            "en-US": "Gallery Collection",
+            "ja": "ギャラリーコレクション"
+          }
         }
       }
     }

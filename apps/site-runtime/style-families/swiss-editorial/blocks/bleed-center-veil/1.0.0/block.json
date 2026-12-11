@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽双翼渐隐中轴",
-    "en-US": "Full-Bleed Center-Corridor Veil"
+    "zh-TW": "全寬雙翼漸隱中軸",
+    "en": "Full-Bleed Center-Corridor Veil",
+    "en-US": "Full-Bleed Center-Corridor Veil",
+    "ja": "全幅中央回廊フェード"
   },
   "description": {
     "zh-CN": "满屏单图左右双翼清晰铺展，正中沿纵轴羽化开出一道留白走廊捧起居中标题",
-    "en-US": "Full-width photograph keeping outer wings crisp while feathering a serene center reading corridor"
+    "zh-TW": "滿版單圖左右雙翼清晰鋪展，正中沿縱軸羽化開出一道留白走廊捧起置中標題",
+    "en": "Full-width photograph keeping outer wings crisp while feathering a serene center reading corridor",
+    "en-US": "Full-width photograph keeping outer wings crisp while feathering a serene center reading corridor",
+    "ja": "左右両翼の写真輪郭を鮮明に保ちながら、中央縦軸をフェザーで抜いた静かな余白回廊に見出しを置きます"
   },
   "category": "full-bleed",
   "provenance": {
@@ -64,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "narrow",
             "title": {
               "zh-CN": "中轴走廊宽度",
-              "en-US": "Corridor width"
+              "zh-TW": "中軸走廊寬度",
+              "en": "Corridor width",
+              "en-US": "Corridor width",
+              "ja": "中央余白回廊の幅"
             },
             "description": {
-              "zh-CN": "调整中轴留白走廊的宽度"
+              "zh-CN": "调整中轴留白走廊的宽度",
+              "zh-TW": "調整中軸留白走廊的寬度",
+              "en": "Adjust width of the central reading corridor",
+              "en-US": "Adjust width of the central reading corridor",
+              "ja": "中央に設ける余白回廊の幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "serif",
             "title": {
               "zh-CN": "标题字体气质",
-              "en-US": "Title typeface"
+              "zh-TW": "標題字型氣質",
+              "en": "Title typeface",
+              "en-US": "Title typeface",
+              "ja": "見出し書体スタイル"
             },
             "description": {
-              "zh-CN": "切换衬线专著或现代无衬线标题"
+              "zh-CN": "切换衬线专著或现代无衬线标题",
+              "zh-TW": "切換襯線專著或現代無襯線標題",
+              "en": "Switch between serif monograph voice and clean modern sans",
+              "en-US": "Switch between serif monograph voice and clean modern sans",
+              "ja": "落ち着いたセリフ書体または現代的なサンセリフ書体を切り替えます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示底緣參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "下縁の EXIF 行を表示"
             },
             "description": {
-              "zh-CN": "在居中导语下方保留摄影参数"
+              "zh-CN": "在居中导语下方保留摄影参数",
+              "zh-TW": "在置中導語下方保留攝影參數",
+              "en": "Keep photographic EXIF metadata below centered preface",
+              "en-US": "Keep photographic EXIF metadata below centered preface",
+              "ja": "中央の導入文の下に撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "613565e84a3147c24fc435f2fff876fa2d63a2271cfd730ba7be3a5b4e280426"
+  "digest": "956cc3161a02a9e7a9522809c9d22cbebf06f55c62c788ebe02d25c21ef74fd9"
 }

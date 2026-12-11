@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 展墙掠射聚光单作",
-    "en-US": "11 · Raking Gallery Spotlight"
+    "zh-TW": "11 · 展牆掠射聚光單作",
+    "en": "11 · Raking Gallery Spotlight",
+    "en-US": "11 · Raking Gallery Spotlight",
+    "ja": "11 · ギャラリー斜光スポットライト"
   },
   "description": {
     "zh-CN": "沉静展室深色场域配合斜向掠射聚光束，集中烘托核心单幅大作的暗部层次与微光肌理。",
-    "en-US": "Gallery dark-ambient stage with diagonal raking spotlight illumination over single hero plates."
+    "zh-TW": "沉靜展室深色場域配合斜向掠射聚光束，集中烘托核心單幅大作的暗部層次與微光肌理。",
+    "en": "Gallery dark-ambient stage with diagonal raking spotlight illumination over single hero plates.",
+    "en-US": "Gallery dark-ambient stage with diagonal raking spotlight illumination over single hero plates.",
+    "ja": "暗い展示空間の静けさの中で斜めからのスポットライトを当て、単一主図の暗部階調と質感を際立たせます。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7d7e44139bb9a067b9ab20eb2cb45f21601e860bb3a846dec1f5e96dd597f15a",
       "style.css": "184897fc2371fa9acbbeb41435a8c71c2cf3b9dfacd081dd4976063d026f16dd",
-      "script.mjs": "bc3f5cffeb0878754cf43c9f0ae1298fce501465173f888ce3c2d13b28e489f2"
+      "script.mjs": "24c592851e0136b2faa9a41e5f3f3851fb16a8631ba56c67b4c3b4b62d6f0353"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bc3f5cffeb0878754cf43c9f0ae1298fce501465173f888ce3c2d13b28e489f2",
-          "bytes": 7908
+          "sha256": "24c592851e0136b2faa9a41e5f3f3851fb16a8631ba56c67b4c3b4b62d6f0353",
+          "bytes": 8555
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "聚光光斑范围",
-              "en-US": "Spotlight spread"
+              "zh-TW": "聚光光斑範圍",
+              "en": "Spotlight spread",
+              "en-US": "Spotlight spread",
+              "ja": "スポット照射範囲"
             },
             "description": {
               "zh-CN": "切换紧凑束光或宽幅展墙掠射光",
-              "en-US": "Spotlight spread"
+              "zh-TW": "切換緊湊束光或寬幅展牆掠射光",
+              "en": "Spotlight spread",
+              "en-US": "Spotlight spread",
+              "ja": "狭角スポットまたは壁面をなめるワイド斜光を切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "tungsten",
             "title": {
               "zh-CN": "光源色温",
-              "en-US": "Light warmth"
+              "zh-TW": "光源色溫",
+              "en": "Light warmth",
+              "en-US": "Light warmth",
+              "ja": "照明の色温度"
             },
             "description": {
               "zh-CN": "切换钨丝暖黄灯光或日光中性光源",
-              "en-US": "Light warmth"
+              "zh-TW": "切換鎢絲暖黃燈光或日光中性光源",
+              "en": "Light warmth",
+              "en-US": "Light warmth",
+              "ja": "電球色の温かな光または昼白色の中性光を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示签牌参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示籤牌參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "EXIF 行を表示"
             },
             "description": {
               "zh-CN": "展示作品编号、图注与拍摄参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "展示作品編號、圖注與拍攝參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "番号・キャプション・EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e41f98e8db881504024051349aeaae684ea5a8056a495b94b7b17db82d4baed3"
+  "digest": "de57089394d9b7b7d1209c6590ccffb5435f75096b9aba78f31a4ac6b54d7031"
 }

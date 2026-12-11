@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "长图叙事手记详情",
-    "en-US": "Curatorial Chronicle"
+    "zh-TW": "長圖敘事手記詳情",
+    "en": "Curatorial Chronicle",
+    "en-US": "Curatorial Chronicle",
+    "ja": "縦長ストーリー手記詳細"
   },
   "description": {
     "zh-CN": "经典长篇纪实专题排版，64ch 居中叙事专栏引出纵深舒展的全幅照片序列",
-    "en-US": "Centered literary photo-essay column opening into spacious chronicle plates"
+    "zh-TW": "經典長篇紀實專題排版，64ch 置中敘事專欄引出縱深舒展的全幅照片序列",
+    "en": "Centered literary photo-essay column opening into spacious chronicle plates",
+    "en-US": "Centered literary photo-essay column opening into spacious chronicle plates",
+    "ja": "64文字幅の中央紀行文コラムから、ゆったりとした余白を持つ全幅写真シリーズへと展開する正統派構成"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0723a47061861a1fb4721699275790656089bcc8513b7c17dfd13c1dbe42c365",
       "style.css": "e428375ac64b433bce04a0782cb1a81d977ccb21e24ae520855117e7d1534a65",
-      "script.mjs": "7b4300708cc7fd6a86212194b2f551d29d3cc1c7adf653c6ae70c9f296b2589d"
+      "script.mjs": "267a0461fabfe4d8ce398a6319f3407d9bbdc9fb541d9aecfe170d22882091f9"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7b4300708cc7fd6a86212194b2f551d29d3cc1c7adf653c6ae70c9f296b2589d",
-          "bytes": 8230
+          "sha256": "267a0461fabfe4d8ce398a6319f3407d9bbdc9fb541d9aecfe170d22882091f9",
+          "bytes": 9001
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "literary-narrow",
             "title": {
               "zh-CN": "手记栏宽风格",
-              "en-US": "Essay width"
+              "zh-TW": "手記欄寬風格",
+              "en": "Essay width",
+              "en-US": "Essay width",
+              "ja": "エッセイ欄の幅"
             },
             "description": {
-              "zh-CN": "经典 62ch 窄文栏或宽幅平铺"
+              "zh-CN": "经典 62ch 窄文栏或宽幅平铺",
+              "zh-TW": "經典 62ch 窄文欄或寬幅平鋪",
+              "en": "Choose classic 62ch reading column or wider full-width spread",
+              "en-US": "Choose classic 62ch reading column or wider full-width spread",
+              "ja": "読みやすい 62ch 狭幅コラムまたは広幅レイアウトを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "unhurried",
             "title": {
               "zh-CN": "图文纵向呼吸间距",
-              "en-US": "Vertical pacing"
+              "zh-TW": "圖文縱向呼吸間距",
+              "en": "Vertical pacing",
+              "en-US": "Vertical pacing",
+              "ja": "縦方向の呼吸余白"
             },
             "description": {
-              "zh-CN": "舒缓的长片叙事留白或较紧凑排列"
+              "zh-CN": "舒缓的长片叙事留白或较紧凑排列",
+              "zh-TW": "舒緩的長片敘事留白或較緊湊排列",
+              "en": "Choose unhurried film-essay pacing or tighter vertical rhythm",
+              "en-US": "Choose unhurried film-essay pacing or tighter vertical rhythm",
+              "ja": "長編叙事向けのゆったりした間隔または引き締まった配列を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注手记",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註手記",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈とメモを表示"
             },
             "description": {
-              "zh-CN": "每幅影像下方保留叙事图注与拍摄参数"
+              "zh-CN": "每幅影像下方保留叙事图注与拍摄参数",
+              "zh-TW": "每幅影像下方保留敘事圖註與拍攝參數",
+              "en": "Keep narrative caption and EXIF metadata below each image",
+              "en-US": "Keep narrative caption and EXIF metadata below each image",
+              "ja": "各写真の下に解説キャプションと撮影データを残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "48f997e5c75f72d1bd8bf9615db018b884e259120c78774d8971fbdcde6aa479"
+  "digest": "15d06740bbe8d88066d9a2c6a2550c38ad99ffb62cd34fe16be1fccbf25668d1"
 }

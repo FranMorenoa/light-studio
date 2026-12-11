@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 function clamp(v, min, max) {
   const n = Number(v);
   if (!Number.isFinite(n)) return min;
@@ -109,20 +128,23 @@ function createLightbox(env, items, ac) {
   function ensureDialog() {
     if (dlg) return dlg;
     dlg = makeEl('dialog', 'sm-lb-dialog');
-    dlg.setAttribute('aria-label', 'Image viewer');
+    dlg.setAttribute(
+      'aria-label',
+      pickLoc4(env.doc, '图片检视', '圖片檢視', 'Image viewer', '画像ビューア'),
+    );
 
     const head = makeEl('div', 'sm-lb-head');
     lbCount = makeEl('span', 'sm-lb-count', '01 / 01');
     const actions = makeEl('div', 'sm-lb-actions');
     const prevBtn = makeEl('button', 'sm-lb-btn', '←');
     prevBtn.type = 'button';
-    prevBtn.setAttribute('aria-label', 'Previous');
+    prevBtn.setAttribute('aria-label', pickLoc4(env.doc, '上一张', '上一張', 'Previous', '前へ'));
     const nextBtn = makeEl('button', 'sm-lb-btn', '→');
     nextBtn.type = 'button';
-    nextBtn.setAttribute('aria-label', 'Next');
+    nextBtn.setAttribute('aria-label', pickLoc4(env.doc, '下一张', '下一張', 'Next', '次へ'));
     const closeBtn = makeEl('button', 'sm-lb-btn sm-lb-close', '×');
     closeBtn.type = 'button';
-    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.setAttribute('aria-label', pickLoc4(env.doc, '关闭', '關閉', 'Close', '閉じる'));
 
     actions.append(prevBtn, nextBtn, closeBtn);
     head.append(lbCount, actions);
@@ -236,7 +258,11 @@ export function init({ root, params, signal, reducedMotion }) {
       const rw = makeEl('button', 'kfw45-blade kfw45-wing--right');
       rw.type = 'button';
       rw.setAttribute('aria-pressed', idx === activeIdx ? 'true' : 'false');
-      rw.setAttribute('aria-label', comp.alt || 'Right wing');
+      rw.setAttribute(
+        'aria-label',
+        comp.alt ||
+          pickLoc4(root.ownerDocument, '右翼画面', '右翼畫面', 'Right wing', '右ウィング'),
+      );
       setCssVar(rw, 'pw', String(comp.w));
       setCssVar(rw, 'ph', String(comp.h));
       rw.style.aspectRatio = comp.w + ' / ' + comp.h;

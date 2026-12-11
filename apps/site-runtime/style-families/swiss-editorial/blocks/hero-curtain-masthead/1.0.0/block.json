@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双帘破幕巨字开场",
-    "en-US": "Curtain Masthead Hero"
+    "zh-TW": "雙簾破幕巨字開場",
+    "en": "Curtain Masthead Hero",
+    "en-US": "Curtain Masthead Hero",
+    "ja": "2枚カーテン大見出し開幕"
   },
   "description": {
     "zh-CN": "38:62 瑞士杂志封面分栏，左栏纯色巨字刊头配行动按钮，右栏纯图无字展映",
-    "en-US": "38:62 Swiss magazine split pairing left masthead with right zero-overlay photography"
+    "zh-TW": "38:62 瑞士雜誌封面分欄，左欄純色巨字刊頭配行動按鈕，右欄純圖無字展映",
+    "en": "38:62 Swiss magazine split pairing left masthead with right zero-overlay photography",
+    "en-US": "38:62 Swiss magazine split pairing left masthead with right zero-overlay photography",
+    "ja": "38:62 のスイス誌面分割。左列の大見出し＋ボタンと右列の文字なし純粋写真を対比させます"
   },
   "category": "hero",
   "provenance": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "text-left",
             "title": {
               "zh-CN": "文字栏位置",
-              "en-US": "Masthead side"
+              "zh-TW": "文字欄位置",
+              "en": "Masthead side",
+              "en-US": "Masthead side",
+              "ja": "見出し列の側位"
             },
             "description": {
-              "zh-CN": "切换杂志刊头文字栏居左或居右"
+              "zh-CN": "切换杂志刊头文字栏居左或居右",
+              "zh-TW": "切換雜誌刊頭文字欄靠左或靠右",
+              "en": "Place the magazine masthead copy column on the left or right",
+              "en-US": "Place the magazine masthead copy column on the left or right",
+              "ja": "雑誌見出しのテキスト列を左側または右側に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示分栏细线",
-              "en-US": "Show split rule"
+              "zh-TW": "顯示分欄細線",
+              "en": "Show split rule",
+              "en-US": "Show split rule",
+              "ja": "分割細線を表示"
             },
             "description": {
-              "zh-CN": "在文字栏与摄影画面之间保留 1px 瑞士建筑分割线"
+              "zh-CN": "在文字栏与摄影画面之间保留 1px 瑞士建筑分割线",
+              "zh-TW": "在文字欄與攝影畫面之間保留 1px 瑞士建築分割線",
+              "en": "Keep a 1px Swiss hairline between copy and photography",
+              "en-US": "Keep a 1px Swiss hairline between copy and photography",
+              "ja": "テキスト列と写真領域の間に 1px の分割細線を残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -141,10 +164,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘注脚",
-              "en-US": "Show plate caption"
+              "zh-TW": "顯示底緣註腳",
+              "en": "Show plate caption",
+              "en-US": "Show plate caption",
+              "ja": "図版キャプションを表示"
             },
             "description": {
-              "zh-CN": "在照片下方保留精简图注与相机参数"
+              "zh-CN": "在照片下方保留精简图注与相机参数",
+              "zh-TW": "在照片下方保留精簡圖註與相機參數",
+              "en": "Keep concise caption and camera specs beneath each photo",
+              "en-US": "Keep concise caption and camera specs beneath each photo",
+              "ja": "写真の下に簡潔なキャプションとカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -179,5 +209,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "33e4e650003daf6e025ccf473377421dbdc3d83d2b22741886f705c93cb8cae9"
+  "digest": "f6b96ad68e5bea3d0ff2fe7fcbfe54b51798509c665acc97e6058d07d96d01c3"
 }

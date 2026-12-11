@@ -15,6 +15,7 @@ import {
 
 export interface BlockThumbImageProps {
   readonly block: BlockManifestView;
+  readonly variantId?: string | undefined;
   readonly tone: BlockPreviewTone;
   readonly client?: StudioClient | undefined;
   readonly fallback: ReactElement;
@@ -23,8 +24,8 @@ export interface BlockThumbImageProps {
 export function BlockThumbImage(props: BlockThumbImageProps): ReactElement {
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const request = useMemo(
-    () => blockThumbRequestFor(props.block, props.tone),
-    [props.block, props.tone],
+    () => blockThumbRequestFor(props.block, props.tone, props.variantId),
+    [props.block, props.tone, props.variantId],
   );
   const key = useMemo(() => blockThumbCacheKey(request), [request]);
 
@@ -76,7 +77,12 @@ export function BlockThumbImage(props: BlockThumbImageProps): ReactElement {
   const activeUrl = resolved.key === key && failedKey !== key ? resolved.url : null;
 
   return (
-    <span className="psb-tpl-thumb-media" data-tone={props.tone} ref={containerRef}>
+    <span
+      className="psb-tpl-thumb-media"
+      data-tone={props.tone}
+      data-variant={request.variantId}
+      ref={containerRef}
+    >
       {activeUrl !== null ? (
         <img
           alt=""

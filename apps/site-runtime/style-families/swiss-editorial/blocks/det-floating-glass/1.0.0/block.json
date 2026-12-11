@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "沉浸满幅悬浮展签详情",
-    "en-US": "Floating Placard Detail"
+    "zh-TW": "沉浸滿版懸浮展籤詳情",
+    "en": "Floating Placard Detail",
+    "en-US": "Floating Placard Detail",
+    "ja": "フルステージ＋浮遊プレート詳細"
   },
   "description": {
     "zh-CN": "阔大原片舞台配底缘磨砂悬浮展签栏，支持按需折叠展开长篇档案手记",
-    "en-US": "Expansive detail stage with translucent frosted bottom placard & expandable notes"
+    "zh-TW": "闊大原片舞台配底緣磨砂懸浮展籤欄，支援視需要摺疊展開長篇檔案手記",
+    "en": "Expansive detail stage with translucent frosted bottom placard & expandable notes",
+    "en-US": "Expansive detail stage with translucent frosted bottom placard & expandable notes",
+    "ja": "広大な原板ステージの下端にすりガラス調の浮遊キャプションを備え、長文資料を必要に応じて展開できます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "03b91f587deaf2c9e168439ddbf7ec3b340b9b289b63e2081b503d363bb7dadc",
       "style.css": "3c1203fb96a0e90f1cf583e2e64324c465e42884e3589666126d423ec314fbc0",
-      "script.mjs": "e9ec273b7c967958979eda1b24e98591dacc38e9c258215dff2ebd277cbdd3f6"
+      "script.mjs": "f7f45c3ed304e0485d9d76c117a8577ffd1eee56e87307d0f885d24c6a8a63a2"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e9ec273b7c967958979eda1b24e98591dacc38e9c258215dff2ebd277cbdd3f6",
-          "bytes": 8054
+          "sha256": "f7f45c3ed304e0485d9d76c117a8577ffd1eee56e87307d0f885d24c6a8a63a2",
+          "bytes": 8733
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "center",
             "title": {
               "zh-CN": "展签对齐方式",
-              "en-US": "Placard alignment"
+              "zh-TW": "展籤對齊方式",
+              "en": "Placard alignment",
+              "en-US": "Placard alignment",
+              "ja": "ラベルの文字揃え"
             },
             "description": {
-              "zh-CN": "选择底部磨砂展签卡居中或左齐陈列"
+              "zh-CN": "选择底部磨砂展签卡居中或左齐陈列",
+              "zh-TW": "選擇底部磨砂展籤卡置中或靠左對齊陳列",
+              "en": "Align the frosted bottom placard centered or left-aligned",
+              "en-US": "Align the frosted bottom placard centered or left-aligned",
+              "ja": "下部のすりガラス調ラベルを中央揃えまたは左揃えにします"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影データを表示"
             },
             "description": {
-              "zh-CN": "在展签卡内显示相机与焦段快门等实录信息"
+              "zh-CN": "在展签卡内显示相机与焦段快门等实录信息",
+              "zh-TW": "在展籤卡內顯示相機與焦段快門等實錄資訊",
+              "en": "Show camera, focal length, and shutter speed in wall placard",
+              "en-US": "Show camera, focal length, and shutter speed in wall placard",
+              "ja": "展示ラベル内にカメラ・焦点距離・シャッター等の記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -132,5 +155,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0903fb9012001114b9f93d0446e4de7245b0495c41c1ecff103feef242c8191c"
+  "digest": "658dbb5fecb8ac5ab2a516ed1915d4b812f23056bc8fd93d9c507042308669aa"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "横向线点演进主轨与同期展台",
-    "en-US": "Horizontal Node-Rail Timeline"
+    "zh-TW": "橫向線點演進主軌與同期展台",
+    "en": "Horizontal Node-Rail Timeline",
+    "en-US": "Horizontal Node-Rail Timeline",
+    "ja": "横型ノードレール・タイムライン"
   },
   "description": {
     "zh-CN": "上方连续水平导轨配时间圆点，以垂直细引线直连下方原比例编年展框",
-    "en-US": "Continuous upper horizontal node wire dropping vertical plumb lines onto chronological plates"
+    "zh-TW": "上方連續水平導軌配時間圓點，以垂直細引線直連下方原比例編年展框",
+    "en": "Continuous upper horizontal node wire dropping vertical plumb lines onto chronological plates",
+    "en-US": "Continuous upper horizontal node wire dropping vertical plumb lines onto chronological plates",
+    "ja": "上部の連続水平レール上の丸点から垂直細線が伸び、下方の元比率編年フレームを一直線に結びます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ee58eefc6306a1d6c2535a4eafbb863a3daa610f74ed26b87b92ab6051c1856d",
       "style.css": "5499f60eacd46b44b8ada9870b3a6b6f5e0d7e150d22db19a752591fe1e27863",
-      "script.mjs": "4b97b1813e55fba6e7f674ceb54d1924dd8b7f44f315a4c440a5093e4b17c2b8"
+      "script.mjs": "9dc0bae25df4715708cdc0c1c298d8f81cc0bb57f23866e7cb34c3ce2d1f4d79"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4b97b1813e55fba6e7f674ceb54d1924dd8b7f44f315a4c440a5093e4b17c2b8",
-          "bytes": 7566
+          "sha256": "9dc0bae25df4715708cdc0c1c298d8f81cc0bb57f23866e7cb34c3ce2d1f4d79",
+          "bytes": 8329
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "circle",
             "title": {
               "zh-CN": "时间节点几何型",
-              "en-US": "Node marker"
+              "zh-TW": "時間節點幾何型",
+              "en": "Node marker",
+              "en-US": "Node marker",
+              "ja": "ノード記号の形状"
             },
             "description": {
               "zh-CN": "选择演进主轨上节点标记的圆点或方点样式",
-              "en-US": "Circular beads vs crisp square Swiss rail stops"
+              "zh-TW": "選擇演進主軌上節點標記的圓點或方點樣式",
+              "en": "Circular beads vs crisp square Swiss rail stops",
+              "en-US": "Circular beads vs crisp square Swiss rail stops",
+              "ja": "軌道ノードの記号を丸点またはスイス式角点から選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展台注脚",
-              "en-US": "Show rail captions"
+              "zh-TW": "顯示展台註腳",
+              "en": "Show rail captions",
+              "en-US": "Show rail captions",
+              "ja": "ステージ注釈を表示"
             },
             "description": {
               "zh-CN": "在节点画幅下方显示时间与标题信息",
-              "en-US": "Show EXIF date and work caption"
+              "zh-TW": "在節點畫幅下方顯示時間與標題資訊",
+              "en": "Show EXIF date and work caption",
+              "en-US": "Show EXIF date and work caption",
+              "ja": "ノード図版の下に撮影日時と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "eaa52835dae02927529071152b33a161de2d7c23a0f662ee3f5a19dbf83a14dc"
+  "digest": "68aa096f0d7e279bc89135b16b7f23c0a30b7e5bad8e574bc721a56549786cd9"
 }

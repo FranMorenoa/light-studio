@@ -59,7 +59,22 @@ export function init({ root, params, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const sheet = root.querySelector('.se-al-sheet');
   const topEl = root.querySelector('.se-al-top');
@@ -71,11 +86,19 @@ export function init({ root, params, signal }) {
   sheet.setAttribute('data-lt-soft', String(soft));
 
   const ctrls = el('div', 'se-al-ctrls');
-  const spBtn = el('button', 'se-al-ctrl', isZh ? '疏朗阅读行距' : 'Quiet Reading Spacing');
+  const spBtn = el(
+    'button',
+    'se-al-ctrl',
+    tr('疏朗阅读行距', '疏朗閱讀行距', 'Quiet Reading Spacing', 'ゆったり行間'),
+  );
   spBtn.type = 'button';
   setAriaState(spBtn, 'pressed', String(quiet));
 
-  const softBtn = el('button', 'se-al-ctrl', isZh ? '暗房柔光纸底' : 'Soft Paper Tint');
+  const softBtn = el(
+    'button',
+    'se-al-ctrl',
+    tr('暗房柔光纸底', '暗房柔光紙底', 'Soft Paper Tint', '柔らかな紙色'),
+  );
   softBtn.type = 'button';
   setAriaState(softBtn, 'pressed', String(soft));
 

@@ -1,0 +1,24 @@
+<div class="sm-blk sm-sp-asymmetric-dialogue sm-sp-letterpress">
+  <div class="sm-sp2b-frame-band" data-psb-omit-empty>
+    {{#items}}
+    <figure class="sm-sp2b-fig">
+      <button
+        type="button"
+        class="sm-sp2b-trigger"
+        data-sm-open="{{item.counter}}"
+        aria-label="{{item.title}}"
+      >
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </button>
+      <figcaption class="sm-sp2b-colophon" data-psb-omit-empty>
+        <div class="sm-sp2b-meta" data-psb-omit-empty>
+          <span class="sm-sp2b-idx">{{item.counter}}</span>
+          <span class="sm-sp2b-title" data-psb-omit-empty>{{item.title}}</span>
+          <span class="sm-sp2b-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </div>
+        <div class="sm-sp2b-note" data-psb-omit-empty>{{richtext.note}}</div>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

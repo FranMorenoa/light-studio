@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "横向精密标尺画廊长卷",
-    "en-US": "Horizontal Millimeter Ruler Reel"
+    "zh-TW": "橫向精密標尺藝廊長卷",
+    "en": "Horizontal Millimeter Ruler Reel",
+    "en-US": "Horizontal Millimeter Ruler Reel",
+    "ja": "横方向ミリ目盛り定規リール"
   },
   "description": {
     "zh-CN": "顶部瑞士刻度标尺与游标随横滑长卷贯通延展，原比例画幅横向陈列",
-    "en-US": "Continuous Swiss millimeter ruler strip indexing an uncropped horizontal chronological reel"
+    "zh-TW": "頂部瑞士刻度標尺與游標隨橫滑長卷貫通延展，原比例畫幅橫向陳列",
+    "en": "Continuous Swiss millimeter ruler strip indexing an uncropped horizontal chronological reel",
+    "en-US": "Continuous Swiss millimeter ruler strip indexing an uncropped horizontal chronological reel",
+    "ja": "上部に連続するスイス式ミリ目盛りとカーソルが横ロール全編を貫き、元比率の作品を編年表示します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8ea4b93d61c630b426b003fd67810085d608b5d84bcdcfcbe3ee2980c8093d65",
       "style.css": "f3bb19dd5f26925ac63049a04700955d5b71c17b36e298c44b6ae3ce2c153166",
-      "script.mjs": "e70583e4f18e6ce78f240f1d66238530d27142958cfa7600658cb8cfa4224a66"
+      "script.mjs": "820a5f9f36c908d5998b83c648467b1a69e38d6c448c61b1f1d93f2d5d898be3"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e70583e4f18e6ce78f240f1d66238530d27142958cfa7600658cb8cfa4224a66",
-          "bytes": 6014
+          "sha256": "820a5f9f36c908d5998b83c648467b1a69e38d6c448c61b1f1d93f2d5d898be3",
+          "bytes": 6777
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-baseline",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "fine",
             "title": {
               "zh-CN": "标尺刻度密度",
-              "en-US": "Tick scale"
+              "zh-TW": "標尺刻度密度",
+              "en": "Tick scale",
+              "en-US": "Tick scale",
+              "ja": "目盛り密度"
             },
             "description": {
               "zh-CN": "选择顶部精密游标标尺的细分刻度密度",
-              "en-US": "Millimeter tick density along the top chronological rule"
+              "zh-TW": "選擇頂部精密游標標尺的細分刻度密度",
+              "en": "Millimeter tick density along the top chronological rule",
+              "en-US": "Millimeter tick density along the top chronological rule",
+              "ja": "上部編年定規に刻むミリ目盛りの密度を選択します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示日期与图注",
-              "en-US": "Show date and caption"
+              "zh-TW": "顯示日期與圖註",
+              "en": "Show date and caption",
+              "en-US": "Show date and caption",
+              "ja": "日付と注釈を表示"
             },
             "description": {
               "zh-CN": "在画卷作品下方展示拍摄日期记录与作品名",
-              "en-US": "Display EXIF timestamp and caption text"
+              "zh-TW": "在畫卷作品下方展示拍攝日期記錄與作品名",
+              "en": "Display EXIF timestamp and caption text",
+              "en-US": "Display EXIF timestamp and caption text",
+              "ja": "ロール作品の下に撮影日時記録とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "73d2e5538b906cd4c98594d09befd5a5656f759223801e27ea5d43d1b1e2af8b"
+  "digest": "e57f377e7bd5c5d4c810d4a43b1a66c74454c13089ce2230767b7119b6245f80"
 }

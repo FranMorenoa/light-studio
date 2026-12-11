@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 隐形四角热区动作套件",
-    "en-US": "15 · Invisible Hotspot Corner Actions"
+    "zh-TW": "15 · 隱形四角熱區動作套件",
+    "en": "15 · Invisible Hotspot Corner Actions",
+    "en-US": "15 · Invisible Hotspot Corner Actions",
+    "ja": "15 · 透明四隅ホットスポットアクション"
   },
   "description": {
     "zh-CN": "画框四角 >=44px 隐形热点动作区（切帧、收藏、参数抽屉、灯箱），日常隐退保持照片绝对静谧。",
-    "en-US": "Four >=44px corner hotspot actions (cycle, star, EXIF drawer, zoom) that fade back to leave the photograph quiet."
+    "zh-TW": "畫框四角 >=44px 隱形熱點動作區（切幀、收藏、參數抽屜、燈箱），日常隱退保持照片絕對靜謐。",
+    "en": "Four >=44px corner hotspot actions (cycle, star, EXIF drawer, zoom) that fade back to leave the photograph quiet.",
+    "en-US": "Four >=44px corner hotspot actions (cycle, star, EXIF drawer, zoom) that fade back to leave the photograph quiet.",
+    "ja": "四隅の >=44px 透明ホットスポット（送り・星印・EXIF・拡大）を備え、非操作時は消えて写真の静けさを保ちます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3055016b692b7172bc68850ddb082ec9c10d1b91425d70e836c80ce2560b562f",
       "style.css": "3bc35a78f24a8c0791e2e583dbb446d02e786aa55cc801d9cf9095354209aa44",
-      "script.mjs": "1bbe07e07d9a8c9101072beb5bc82d001845a4f0553ba23769abd4d3cf1f2b3a"
+      "script.mjs": "c3c76d2f4d4ebd4be96719537b87313298f58f4772133bb62c0ab7718367fb45"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1bbe07e07d9a8c9101072beb5bc82d001845a4f0553ba23769abd4d3cf1f2b3a",
-          "bytes": 8377
+          "sha256": "c3c76d2f4d4ebd4be96719537b87313298f58f4772133bb62c0ab7718367fb45",
+          "bytes": 8531
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,7 +150,10 @@
             "default": false,
             "title": {
               "zh-CN": "默认展开参数抽屉",
-              "en-US": "Open EXIF Drawer by Default"
+              "zh-TW": "預設展開參數抽屜",
+              "en": "Open EXIF Drawer by Default",
+              "en-US": "Open EXIF Drawer by Default",
+              "ja": "初期状態で EXIF ドロワーを開く"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -133,7 +163,10 @@
             "default": true,
             "title": {
               "zh-CN": "抽屉附带 EXIF 参数",
-              "en-US": "Include EXIF Line"
+              "zh-TW": "抽屜附帶 EXIF 參數",
+              "en": "Include EXIF Line",
+              "en-US": "Include EXIF Line",
+              "ja": "ドロワーに EXIF 行を含める"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -164,5 +197,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "71b424e731cbfb76d392c152641639dde4ae19a4b9d79378167a04dee2179e1e"
+  "digest": "ffd97bf1addd40ffd7331f383ef058b88f493ad76719cf3c1e6fbcda5bf3c4f2"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 宽幕放映台开场",
-    "en-US": "03 · Widescreen Cinema Opening"
+    "zh-TW": "03 · 寬幕放映台開場",
+    "en": "03 · Widescreen Cinema Opening",
+    "en-US": "03 · Widescreen Cinema Opening",
+    "ja": "03 · ワイドスクリーン映写室オープニング"
   },
   "description": {
     "zh-CN": "居中原比例大画幅银幕，底部细线题注带出作品号与相机参数。",
-    "en-US": "Centered wide screening canvas preserving original aspect ratio with bottom hairline ledger."
+    "zh-TW": "置中原比例大畫幅銀幕，底部細線題注帶出作品號與相機參數。",
+    "en": "Centered wide screening canvas preserving original aspect ratio with bottom hairline ledger.",
+    "en-US": "Centered wide screening canvas preserving original aspect ratio with bottom hairline ledger.",
+    "ja": "中央に元比率の大画面スクリーンを据え、下部の極細線台帳に作品番号とカメラ設定を添えます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "6452fe3adce404433ffb341d99a9ebd20f76ed3333a4a7757098529dd151f5f9",
       "style.css": "fb476ea5b5966fd2df0ff2a4433d47eb3159ded17e94022707a700f797d1037e",
-      "script.mjs": "d06a076d1284b69ae9c129bb5c10d13b31038781593e8fec344493c2e5af5c21"
+      "script.mjs": "f3440ff45c6a26d6c393f03ccae73d844ba64d62f43998b9fb62d8100cf506eb",
+      "variants/wide-curtain-split/index.html": "94a7e43267511940a4cf9dba3e1d0edee11e53c322c118000d1981e6fb3cceff",
+      "variants/wide-curtain-split/style.css": "198c9440ef97461f59f5e3f376eabd2dc101365128f429aa0bee2a23c6498e0a",
+      "variants/wide-curtain-split/script.mjs": "7c9798e26379d8198aee5fb112ad946d879d36322c646e095d4e8b9a343437cc"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +90,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +108,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d06a076d1284b69ae9c129bb5c10d13b31038781593e8fec344493c2e5af5c21",
-          "bytes": 7329
+          "sha256": "f3440ff45c6a26d6c393f03ccae73d844ba64d62f43998b9fb62d8100cf506eb",
+          "bytes": 7631
         }
       },
       "paramsSchema": {
@@ -110,7 +122,10 @@
             "default": "center",
             "title": {
               "zh-CN": "银幕对齐",
-              "en-US": "Stage Align"
+              "zh-TW": "銀幕對齊",
+              "en": "Stage Align",
+              "en-US": "Stage Align",
+              "ja": "ステージ配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +135,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +148,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -159,7 +180,122 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "work-detail"
+    },
+    {
+      "id": "wide-curtain-split",
+      "name": {
+        "zh-CN": "03B · 左侧索引宽幅全景双栏幕",
+        "zh-TW": "03B · 左側索引寬幅全景雙欄幕",
+        "en": "03B · Indexed Panoramic Split",
+        "en-US": "03B · Indexed Panoramic Split",
+        "ja": "03B · 目次付きパノラマ二欄ステージ"
+      },
+      "description": {
+        "zh-CN": "左侧纵向陈列作品序号、标题与器材参数索引目录，右侧对应展现无边界 16:9 级广角大图，点击或悬停即时换片。",
+        "zh-TW": "左側縱向陳列作品序號、標題與器材參數索引目錄，右側對應展現無邊界 16:9 級廣角大圖，點擊或懸停即時換片。",
+        "en": "Vertical numbered chapter index rail on the left paired with an uncropped panoramic screening frame on the right.",
+        "en-US": "Vertical numbered chapter index rail on the left paired with an uncropped panoramic screening frame on the right.",
+        "ja": "左側に作品番号・題名・EXIFの縦型目次リストを配し、選択で右側のワイドスクリーン画像を即時切替。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/wide-curtain-split/index.html",
+          "sha256": "94a7e43267511940a4cf9dba3e1d0edee11e53c322c118000d1981e6fb3cceff",
+          "bytes": 1503
+        },
+        "css": {
+          "path": "variants/wide-curtain-split/style.css",
+          "sha256": "198c9440ef97461f59f5e3f376eabd2dc101365128f429aa0bee2a23c6498e0a",
+          "bytes": 7304
+        },
+        "script": {
+          "path": "variants/wide-curtain-split/script.mjs",
+          "sha256": "7c9798e26379d8198aee5fb112ad946d879d36322c646e095d4e8b9a343437cc",
+          "bytes": 8429
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "indexSide": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "索引栏位置",
+              "zh-TW": "索引欄位置",
+              "en": "Index Rail Side",
+              "en-US": "Index Rail Side",
+              "ja": "目次レール位置"
+            },
+            "description": {
+              "zh-CN": "设定章节索引栏置于左侧或右侧",
+              "zh-TW": "設定章節索引欄置於左側或右側",
+              "en": "Place numbered chapter index rail on left or right",
+              "en-US": "Place numbered chapter index rail on left or right",
+              "ja": "目次レールを左右どちらに配置するか選択"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注",
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showExif": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示参数",
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "landscape"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "work-detail",
+      "preview": {
+        "thumbnail": "variants/wide-curtain-split/thumb-dark.webp",
+        "thumbnailDark": "variants/wide-curtain-split/thumb-dark.webp",
+        "thumbnailLight": "variants/wide-curtain-split/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "6fa9a777cb25762e66867dd452a36314aca43d3fcbad8fb8748e1edabb953614"
+  "digest": "74427328d0888f1bc4b9a9e68275ae5c35435f7a2a4c2424eb4b64ffa0c9ad12"
 }

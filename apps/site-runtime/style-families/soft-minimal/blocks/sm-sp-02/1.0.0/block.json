@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 指针微距详览大图",
-    "en-US": "02 · Cursor Macro Loupe Plate"
+    "zh-TW": "02 · 游標微距詳覽大圖",
+    "en": "02 · Cursor Macro Loupe Plate",
+    "en-US": "02 · Cursor Macro Loupe Plate",
+    "ja": "02 · カーソルマクロルーペ大判"
   },
   "description": {
     "zh-CN": "大画幅直接落纸，桌面端指针悬停时画面微微趋近放大细节，配合下方极细暗房参数栏品读原作。",
-    "en-US": "Crisp monumental plate on gallery paper offering subtle pointer-hover detail emphasis and calm EXIF readout."
+    "zh-TW": "大畫幅直接落紙，桌面版游標懸停時畫面微微趨近放大細節，搭配下方極細暗房參數欄品讀原作。",
+    "en": "Crisp monumental plate on gallery paper offering subtle pointer-hover detail emphasis and calm EXIF readout.",
+    "en-US": "Crisp monumental plate on gallery paper offering subtle pointer-hover detail emphasis and calm EXIF readout.",
+    "ja": "紙面に直接据えた大判作品。デスクトップでのホバー時に細部へわずかに寄り、下部の EXIF 行で味わえます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "842f2d25b3bbf471f2701a289d47f7ee7cf936a1b8a2632096b5ed241beb8cae",
       "style.css": "c4efecab98b42e962abb6ad57f971af959396737c4aff978c6c973d791530e7b",
-      "script.mjs": "7c0e075c9011cceacf221024c11a46bd33e043074eadb9bf165aee99e992377f"
+      "script.mjs": "54863415a3efb36ae13c7e56663834e3c89da67a3cc84d513034e2f4d9a76d08"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7c0e075c9011cceacf221024c11a46bd33e043074eadb9bf165aee99e992377f",
-          "bytes": 6713
+          "sha256": "54863415a3efb36ae13c7e56663834e3c89da67a3cc84d513034e2f4d9a76d08",
+          "bytes": 7735
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "细部悬停放大",
-              "en-US": "Hover Magnification"
+              "zh-TW": "細部懸停放大",
+              "en": "Hover Magnification",
+              "en-US": "Hover Magnification",
+              "ja": "ホバー拡大倍率"
             },
             "description": {
               "zh-CN": "细部悬停放大",
-              "en-US": "Hover Magnification"
+              "zh-TW": "細部懸停放大",
+              "en": "Hover Magnification",
+              "en-US": "Hover Magnification",
+              "ja": "ホバー拡大倍率"
             },
             "uiGroup": "behavior",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示底部参数条",
-              "en-US": "Show Metadata Strip"
+              "zh-TW": "顯示底部參數條",
+              "en": "Show Metadata Strip",
+              "en-US": "Show Metadata Strip",
+              "ja": "メタ情報ストリップを表示"
             },
             "description": {
               "zh-CN": "显示底部参数条",
-              "en-US": "Show Metadata Strip"
+              "zh-TW": "顯示底部參數條",
+              "en": "Show Metadata Strip",
+              "en-US": "Show Metadata Strip",
+              "ja": "メタ情報ストリップを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2d5abff53b856286a2afc8f70bb1c8a1c9760e5a40d055508c6fade3422133bf"
+  "digest": "fcde3c7d70d70c2399c3d6cbb90ee739fee588543bcd9c605f60d9b909cdd58f"
 }

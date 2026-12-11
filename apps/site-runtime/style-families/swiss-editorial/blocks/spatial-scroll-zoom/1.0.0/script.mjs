@@ -23,13 +23,33 @@ export function init({ root, signal, reducedMotion }) {
   if (!acts.length || !track) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const bar = make('div', 'se-szm-bar');
   const readout = make('span', 'se-counter', `DIVE 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-szm-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Zoom portal acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('缩放视窗幕次', '縮放視窗幕次', 'Zoom portal acts', 'ズームポータル場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-szm-pill', pad2(i + 1));

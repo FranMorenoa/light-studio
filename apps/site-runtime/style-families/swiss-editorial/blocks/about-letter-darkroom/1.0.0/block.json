@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "书信体暗房手记纯阅读",
-    "en-US": "Epistolary Darkroom Letter"
+    "zh-TW": "書信體暗房手記純閱讀",
+    "en": "Epistolary Darkroom Letter",
+    "en-US": "Epistolary Darkroom Letter",
+    "ja": "書簡体暗室ノート純読版"
   },
   "description": {
     "zh-CN": "零大图干扰的书刊长信排版，配右侧边栏批注与可调疏朗字距",
-    "en-US": "Distraction-free editorial letter layout with side marginalia and serene reading tracking"
+    "zh-TW": "零大圖干擾的書刊長信排版，配右側邊欄批註與可調疏朗字距",
+    "en": "Distraction-free editorial letter layout with side marginalia and serene reading tracking",
+    "en-US": "Distraction-free editorial letter layout with side marginalia and serene reading tracking",
+    "ja": "大画像に邪魔されない書籍書簡風の純粋組版。右傍注欄と調整可能なゆったりとした字間を備えます"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ba12fd207b0d1896438748467e2992552ae445c48e5f6ff57bc7042078ec1261",
       "style.css": "f81ba2cad049719793e732bfb365a03384fda7d3275a21732c8d06b7ca67fcbe",
-      "script.mjs": "d7efb589e5e83c3e838671509ef638109d28705867271173315aa1cb1c95bd16"
+      "script.mjs": "6081bbb9e041cc0fb1826b18c5d8811c54230f249e6bd16a4f488016beeb0609"
     }
   },
   "preview": {
@@ -93,7 +99,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,8 +117,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d7efb589e5e83c3e838671509ef638109d28705867271173315aa1cb1c95bd16",
-          "bytes": 3333
+          "sha256": "6081bbb9e041cc0fb1826b18c5d8811c54230f249e6bd16a4f488016beeb0609",
+          "bytes": 3905
         }
       },
       "paramsSchema": {
@@ -122,10 +131,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "书信字距节奏",
-              "en-US": "Letter tracking"
+              "zh-TW": "書信字距節奏",
+              "en": "Letter tracking",
+              "en-US": "Letter tracking",
+              "ja": "本文の字間リズム"
             },
             "description": {
-              "zh-CN": "切换标准书刊排印或更疏朗安静的阅读字距"
+              "zh-CN": "切换标准书刊排印或更疏朗安静的阅读字距",
+              "zh-TW": "切換標準書刊排印或更疏朗安靜的閱讀字距",
+              "en": "Switch between standard book tracking and airy serene letter spacing",
+              "en-US": "Switch between standard book tracking and airy serene letter spacing",
+              "ja": "標準の書籍字間またはゆったり静謐な広め字間を切り替えます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -136,10 +152,17 @@
             "default": "neutral",
             "title": {
               "zh-CN": "阅读纸底质感",
-              "en-US": "Reading surface"
+              "zh-TW": "閱讀紙底質感",
+              "en": "Reading surface",
+              "en-US": "Reading surface",
+              "ja": "紙面の背景質感"
             },
             "description": {
-              "zh-CN": "在默认背景与微暖暗房阅读纸感之间切换"
+              "zh-CN": "在默认背景与微暖暗房阅读纸感之间切换",
+              "zh-TW": "在預設背景與微暖暗房閱讀紙感之間切換",
+              "en": "Switch between default ground and warm darkroom paper tint",
+              "en-US": "Switch between default ground and warm darkroom paper tint",
+              "ja": "標準背景または温かみのある暗室紙トーンを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -149,10 +172,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示侧栏批注",
-              "en-US": "Show marginalia"
+              "zh-TW": "顯示側欄批註",
+              "en": "Show marginalia",
+              "en-US": "Show marginalia",
+              "ja": "傍注を表示"
             },
             "description": {
-              "zh-CN": "在长信右侧栏显示简短批注"
+              "zh-CN": "在长信右侧栏显示简短批注",
+              "zh-TW": "在長信右側欄顯示簡短批註",
+              "en": "Show concise marginalia in the right column beside the letter",
+              "en-US": "Show concise marginalia in the right column beside the letter",
+              "ja": "書簡右側の余白列に簡潔な傍注を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +204,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "6f7d910cb4dd666135537a8756cf05be411e1911014a6c89a2a17664fd2fc471"
+  "digest": "9380fc99db3c46a9d93413271be60fa601fe759dbbca5be78bc0e6e468c10697"
 }

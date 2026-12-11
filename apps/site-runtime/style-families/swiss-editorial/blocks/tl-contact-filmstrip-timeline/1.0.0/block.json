@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "电影底片日戳横向时间轴",
-    "en-US": "Filmstrip Timestamp Timeline"
+    "zh-TW": "電影底片日戳橫向時間軸",
+    "en": "Filmstrip Timestamp Timeline",
+    "en-US": "Filmstrip Timestamp Timeline",
+    "ja": "シネマフィルム日付スタンプ横軸"
   },
   "description": {
     "zh-CN": "上下胶片齿孔带夹护横向底片序列，配等宽日戳编号逐帧检阅",
-    "en-US": "Horizontal cinema contact filmstrip framed by upper and lower sprocket perforation tracks"
+    "zh-TW": "上下底片齒孔帶夾護橫向底片序列，配等寬日戳編號逐幀檢閱",
+    "en": "Horizontal cinema contact filmstrip framed by upper and lower sprocket perforation tracks",
+    "en-US": "Horizontal cinema contact filmstrip framed by upper and lower sprocket perforation tracks",
+    "ja": "上下のフィルムパーフォレーション帯が横並びコマを挟み、等幅の日付スタンプ番号で1コマずつ追えます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "55a76be717d7180ae23edda2e2f56c00051fc89ab9b56a6574ed46c780cafc8a",
       "style.css": "bb452662c4cd8fd40936de4b97425c81bbec0fed0fa8ba1717f770d5b5ee34c8",
-      "script.mjs": "85e31202506f1ebe0d71324d6cf7f8c1a5e1a903b37db306c34baabb75cd5794"
+      "script.mjs": "fbae0903cb2630635e4790066fdfcb501240fc09776dbd577d0c2f1cf2f5e959"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "85e31202506f1ebe0d71324d6cf7f8c1a5e1a903b37db306c34baabb75cd5794",
-          "bytes": 8020
+          "sha256": "fbae0903cb2630635e4790066fdfcb501240fc09776dbd577d0c2f1cf2f5e959",
+          "bytes": 8890
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "negative",
             "title": {
               "zh-CN": "底片齿孔片基",
-              "en-US": "Film base"
+              "zh-TW": "底片齒孔片基",
+              "en": "Film base",
+              "en-US": "Film base",
+              "ja": "フィルムベース色調"
             },
             "description": {
               "zh-CN": "切换深色胶片暗房底基或素雅白底印相纸带",
-              "en-US": "Darkroom acetate film strip vs archival paper strip"
+              "zh-TW": "切換深色底片暗房底基或素雅白底印相紙帶",
+              "en": "Darkroom acetate film strip vs archival paper strip",
+              "en-US": "Darkroom acetate film strip vs archival paper strip",
+              "ja": "暗室の黒ベースフィルム帯または素朴な白地印画紙帯を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片边日戳",
-              "en-US": "Show frame stamp"
+              "zh-TW": "顯示片邊日戳",
+              "en": "Show frame stamp",
+              "en-US": "Show frame stamp",
+              "ja": "撮影日スタンプを表示"
             },
             "description": {
               "zh-CN": "在齿孔边栏展示帧序号、日期及题注",
-              "en-US": "Print tabular frame index and EXIF timestamp"
+              "zh-TW": "在齒孔邊欄展示幀序號、日期及題註",
+              "en": "Print tabular frame index and EXIF timestamp",
+              "en-US": "Print tabular frame index and EXIF timestamp",
+              "ja": "パーフォレーション縁にコマ番号・撮影日時・注釈を印字します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "67a91f60f1d99e5c1e6b5ad88d1f1fe1789a6a08bffb632e427052bb6a09f35b"
+  "digest": "c05a7317f4971f3d157f3deaa0fc02aa19a8170e12447d2add9c1bb1386159d5"
 }

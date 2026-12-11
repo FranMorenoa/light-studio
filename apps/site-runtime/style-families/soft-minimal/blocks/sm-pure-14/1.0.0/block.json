@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 斜角三叠无框浮层",
-    "en-US": "14 · Diagonal Three-Tier Overlap"
+    "zh-TW": "14 · 斜角三疊無框浮層",
+    "en": "14 · Diagonal Three-Tier Overlap",
+    "en-US": "14 · Diagonal Three-Tier Overlap",
+    "ja": "14 · 斜め 3 層オーバーラップ"
   },
   "description": {
     "zh-CN": "三层级斜向交错浮层，每帧作品自左上向右下缓缓推进并由纸底细描边柔和区隔层次。",
-    "en-US": "Diagonal three-tier overlapping progression stepping downward across 12 columns with subtle paper separation."
+    "zh-TW": "三層級斜向交錯浮層，每幀作品自左上向右下緩緩推進並由紙底細描邊柔和區隔層次。",
+    "en": "Diagonal three-tier overlapping progression stepping downward across 12 columns with subtle paper separation.",
+    "en-US": "Diagonal three-tier overlapping progression stepping downward across 12 columns with subtle paper separation.",
+    "ja": "12 列上で左上から右下へと段階的に重なり進む 3 層構成。紙色の極細輪郭で各層を柔らかに分けます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3c750d24fba265289e232073378b6fbf30f984de992064d250f4b032e242ad43",
       "style.css": "b660aecb6359f23b09c267bf112b72b2a006a019a58ed72fb81493926d2c81bd",
-      "script.mjs": "1d3642426de0e0aad6da1db75364aee0880571cf972b044071059428015355d1"
+      "script.mjs": "5f6f5ecd8a78baf40c39b5f4391cef30b4373e516b5202a1b845e9c4d6a37c8d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1d3642426de0e0aad6da1db75364aee0880571cf972b044071059428015355d1",
-          "bytes": 8568
+          "sha256": "5f6f5ecd8a78baf40c39b5f4391cef30b4373e516b5202a1b845e9c4d6a37c8d",
+          "bytes": 9371
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "descend",
             "title": {
               "zh-CN": "斜向趋势",
-              "en-US": "Diagonal Direction"
+              "zh-TW": "斜向趨勢",
+              "en": "Diagonal Direction",
+              "en-US": "Diagonal Direction",
+              "ja": "斜め進行方向"
             },
             "description": {
               "zh-CN": "斜向趋势",
-              "en-US": "Diagonal Direction"
+              "zh-TW": "斜向趨勢",
+              "en": "Diagonal Direction",
+              "en-US": "Diagonal Direction",
+              "ja": "斜め進行方向"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bd7ce804faa5000464d5aac3a13ca885c7a529becf310d942dd309b24b93bdcc"
+  "digest": "ba9e6421f5b19bb5e92ec02f285af47ecda2c3f717c380b6ae534d6d751ca1b1"
 }

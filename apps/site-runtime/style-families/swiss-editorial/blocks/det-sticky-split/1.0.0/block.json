@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "固定大图侧滑档案页",
-    "en-US": "Sticky Plate & Scrolling Dossier"
+    "zh-TW": "固定大圖側滑檔案頁",
+    "en": "Sticky Plate & Scrolling Dossier",
+    "en-US": "Sticky Plate & Scrolling Dossier",
+    "ja": "固定大作＋スクロール資料ファイル"
   },
   "description": {
     "zh-CN": "左文或左图吸附伴随浏览，长组图与长叙事互不干扰同步阅读",
-    "en-US": "Sticky editorial dossier pinned alongside a vertical sequence of plates"
+    "zh-TW": "左文或左圖吸附伴隨瀏覽，長組圖與長敘事互不干擾同步閱讀",
+    "en": "Sticky editorial dossier pinned alongside a vertical sequence of plates",
+    "en-US": "Sticky editorial dossier pinned alongside a vertical sequence of plates",
+    "ja": "文章または主図版を左側に固定したまま、右側の長編組写真と手記を互いの邪魔なく並行して読み進められます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e128c8237948cda5cfe4681d41ad7776913cbe69e8652735835cbcd2788b62e0",
       "style.css": "78a07cd16a7e539cbaceef3b0c193770580bd3c937806d48e69ee3435536a1f5",
-      "script.mjs": "f4484b6d8b6a4e5050eb996894f072a8540700fd7caa4a3303faca17dfd18f94"
+      "script.mjs": "607969c63024322182b0dc3ca3dd7c5fb252656d8150664be68410a8db69004e"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f4484b6d8b6a4e5050eb996894f072a8540700fd7caa4a3303faca17dfd18f94",
-          "bytes": 8423
+          "sha256": "607969c63024322182b0dc3ca3dd7c5fb252656d8150664be68410a8db69004e",
+          "bytes": 9239
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "dossier-left",
             "title": {
               "zh-CN": "图文左右分配",
-              "en-US": "Column order"
+              "zh-TW": "圖文左右分配",
+              "en": "Column order",
+              "en-US": "Column order",
+              "ja": "図と文の左右配置"
             },
             "description": {
-              "zh-CN": "左侧固定文字栏或左侧置主画幅流"
+              "zh-CN": "左侧固定文字栏或左侧置主画幅流",
+              "zh-TW": "左側固定文字欄或左側置主畫幅流",
+              "en": "Pin copy column on the left or place photo stream on the left",
+              "en-US": "Pin copy column on the left or place photo stream on the left",
+              "ja": "左側に固定テキスト列を置くか、左側に写真フローを置きます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "sticky",
             "title": {
               "zh-CN": "文字栏吸附滚动",
-              "en-US": "Sticky behavior"
+              "zh-TW": "文字欄固定捲動",
+              "en": "Sticky behavior",
+              "en-US": "Sticky behavior",
+              "ja": "スクロール追従固定"
             },
             "description": {
-              "zh-CN": "桌面长图浏览时让标题与说明保持吸附"
+              "zh-CN": "桌面长图浏览时让标题与说明保持吸附",
+              "zh-TW": "桌面長圖瀏覽時讓標題與說明保持吸附",
+              "en": "Keep title and caption pinned during tall-image desktop scroll",
+              "en-US": "Keep title and caption pinned during tall-image desktop scroll",
+              "ja": "縦長写真の閲覧中も見出しと解説を画面内に固定追従させます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片拍摄参数",
-              "en-US": "Show technical line"
+              "zh-TW": "顯示底片拍攝參數",
+              "en": "Show technical line",
+              "en-US": "Show technical line",
+              "ja": "撮影技術情報を表示"
             },
             "description": {
-              "zh-CN": "在每幅影像下方保留曝光参数行"
+              "zh-CN": "在每幅影像下方保留曝光参数行",
+              "zh-TW": "在每幅影像下方保留曝光參數行",
+              "en": "Keep an exposure metadata line beneath each photograph",
+              "en-US": "Keep an exposure metadata line beneath each photograph",
+              "ja": "各写真の下に露出データの1行表示を残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +180,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3973e0f72581a9fd0160cf97c920f7cb86ee953926851f4c04bf31601f040c0f"
+  "digest": "fac8ff14555d3a43dfea7d3b5fdf4e0fb2793c1f1b1de8060d4584ba68c11317"
 }

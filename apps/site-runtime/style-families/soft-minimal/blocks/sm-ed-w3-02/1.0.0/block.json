@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 建筑分屏社论双页",
-    "en-US": "07 · Split Architectural Essay Spread"
+    "zh-TW": "07 · 建築分屏社論雙頁",
+    "en": "07 · Split Architectural Essay Spread",
+    "en-US": "07 · Split Architectural Essay Spread",
+    "ja": "07 · 分割建築エッセイ見開き"
   },
   "description": {
     "zh-CN": "左文右影的经典分屏书页，左侧专题文章随浏览贴顶驻留，右侧依序展开清晰原作流。",
-    "en-US": "Split editorial book spread pairing a sticky left essay column against an uncropped vertical plate sequence."
+    "zh-TW": "左文右影的經典分屏書頁，左側專題文章隨瀏覽貼頂駐留，右側依序展開清晰原作流。",
+    "en": "Split editorial book spread pairing a sticky left essay column against an uncropped vertical plate sequence.",
+    "en-US": "Split editorial book spread pairing a sticky left essay column against an uncropped vertical plate sequence.",
+    "ja": "左列にスティッキー追従するエッセイ、右列に元比率の写真列を流す古典的な二分冊スプレッドです。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ecd12fec0e331a4cf6d03aac915e04b2c8dcc221c7cebfead3344e7a134bd787",
       "style.css": "e24ab924f21664581747801dfdb7f5d4ad8ff415e7c07634923aab1107d18b98",
-      "script.mjs": "b806d64dd19318e5de94e37d446b8e8abd41ce2bc1307fb00064293d1d070c1b"
+      "script.mjs": "dd8c77e7a24677857f789588af527c4e09eb3cae5e4c1a93fbd51ef267e054b3"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b806d64dd19318e5de94e37d446b8e8abd41ce2bc1307fb00064293d1d070c1b",
-          "bytes": 6078
+          "sha256": "dd8c77e7a24677857f789588af527c4e09eb3cae5e4c1a93fbd51ef267e054b3",
+          "bytes": 6919
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "left",
             "title": {
               "zh-CN": "正文位置",
-              "en-US": "Essay Side"
+              "zh-TW": "正文位置",
+              "en": "Essay Side",
+              "en-US": "Essay Side",
+              "ja": "本文の配置"
             },
             "description": {
               "zh-CN": "正文位置",
-              "en-US": "Essay Side"
+              "zh-TW": "正文位置",
+              "en": "Essay Side",
+              "en-US": "Essay Side",
+              "ja": "本文の配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示单幅题记",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示單幅題記",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "description": {
               "zh-CN": "显示单幅题记",
-              "en-US": "Show Plate Footnotes"
+              "zh-TW": "顯示單幅題記",
+              "en": "Show Plate Footnotes",
+              "en-US": "Show Plate Footnotes",
+              "ja": "図版脚注を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b133b4098359923306bc11f2714888796f4444b68a875547fb8aaba48bf2b17f"
+  "digest": "83f24788e1e1f8fc684c9903a64ec87ff3902955540649f91d28632ac4de156e"
 }

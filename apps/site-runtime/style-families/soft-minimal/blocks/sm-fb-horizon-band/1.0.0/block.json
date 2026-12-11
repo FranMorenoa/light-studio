@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 远景地平全幅过场",
-    "en-US": "02 · Horizon Full-Bleed Link"
+    "zh-TW": "02 · 遠景地平全幅過場",
+    "en": "02 · Horizon Full-Bleed Link",
+    "en-US": "02 · Horizon Full-Bleed Link",
+    "ja": "02 · 地平線フルブリードリンク"
   },
   "description": {
     "zh-CN": "通栏原比例地平线横幅过场板块，整块可配置点击进入目标展馆或下页篇章。",
-    "en-US": "Full-width uncropped horizon band supporting whole-block link action."
+    "zh-TW": "通欄原比例地平線橫幅過場板塊，整塊可配置點擊進入目標展館或下頁篇章。",
+    "en": "Full-width uncropped horizon band supporting whole-block link action.",
+    "en-US": "Full-width uncropped horizon band supporting whole-block link action.",
+    "ja": "元比率を保った全幅水平バンド。ブロック全体のクリック遷移先を設定し、次章や展示室へ案内できます。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -52,7 +58,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,7 +84,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边角注",
-              "en-US": "Show Edge Legend"
+              "zh-TW": "顯示底邊角註",
+              "en": "Show Edge Legend",
+              "en-US": "Show Edge Legend",
+              "ja": "下部レジェンドを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -84,11 +96,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -97,11 +115,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -110,11 +134,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -146,5 +176,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "f716cd7655c1b27270c3b9492393202461ac194e5b85dcf5bdedd6a817585e00"
+  "digest": "738dbb70651b82e6207a7c0acab7e6311cbc1596da91bd2252bd9dda705f05b7"
 }

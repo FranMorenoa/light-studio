@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const platesEl = seRoot.querySelector('.se-bc-plates');
   const mats = Array.from(seRoot.querySelectorAll('.se-bc-mat'));
   if (!platesEl || mats.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -80,7 +96,7 @@ export function init({ root, signal, reducedMotion }) {
 
   const idxRow = makeEl('div', 'se-bc-index');
   idxRow.setAttribute('role', 'group');
-  idxRow.setAttribute('aria-label', 'Plate index');
+  idxRow.setAttribute('aria-label', tr('画幅索引', '畫幅索引', 'Plate index', '作品目次'));
   const idxBtns = mats.map((m, i) => {
     const num = m.querySelector('.se-counter')?.textContent?.trim() || pad2(i + 1);
     const btn = makeEl('button', 'se-bc-idx-btn', num);
@@ -100,10 +116,10 @@ export function init({ root, signal, reducedMotion }) {
   const ctrls = makeEl('div', 'se-bk-ctrls');
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous plate');
+  prevBtn.setAttribute('aria-label', tr('上一幅', '上一幅', 'Previous plate', '前の作品'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next plate');
+  nextBtn.setAttribute('aria-label', tr('下一幅', '下一幅', 'Next plate', '次の作品'));
   if (mats.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

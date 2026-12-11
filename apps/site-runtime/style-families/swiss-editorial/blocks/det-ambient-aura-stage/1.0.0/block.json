@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "柔光影调氛围沉浸台",
-    "en-US": "Soft Ambient Aura Stage"
+    "zh-TW": "柔光影調氛圍沉浸台",
+    "en": "Soft Ambient Aura Stage",
+    "en-US": "Soft Ambient Aura Stage",
+    "ja": "ソフトアンビエント没入ステージ"
   },
   "description": {
     "zh-CN": "柔光氛围晕影在作品背后自然散开，为夜间、肖像或人文片营造浸入感观片台",
-    "en-US": "Atmospheric stage casting a gentle radial ambient halo behind each plate"
+    "zh-TW": "柔光氛圍暈影在作品背後自然散開，為夜間、肖像或人文片營造浸入感觀片台",
+    "en": "Atmospheric stage casting a gentle radial ambient halo behind each plate",
+    "en-US": "Atmospheric stage casting a gentle radial ambient halo behind each plate",
+    "ja": "作品の背後に柔らかな放射状のアンビエント光が滲み、夜景やポートレートに深い没入感をもたらします"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8711399e85fe02198b73c8a1c67824c087f169d328b177187813f45fd6cd1f85",
       "style.css": "9a31bb50333384120e08094b05fd4bd8015c6128109a4480a3cfd85f7df799e3",
-      "script.mjs": "10e3338aed1fcefe9cf90f585200c6158aea873ef4d86dca9233aa1a93d00277"
+      "script.mjs": "4d1d37a4272fa6a9a815e86b0979353726f73b49b9aa6e5d808c3e5d92965f0e"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "10e3338aed1fcefe9cf90f585200c6158aea873ef4d86dca9233aa1a93d00277",
-          "bytes": 9052
+          "sha256": "4d1d37a4272fa6a9a815e86b0979353726f73b49b9aa6e5d808c3e5d92965f0e",
+          "bytes": 9899
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "accent-glow",
             "title": {
               "zh-CN": "光晕氛围色调",
-              "en-US": "Aura hue"
+              "zh-TW": "光暈氛圍色調",
+              "en": "Aura hue",
+              "en-US": "Aura hue",
+              "ja": "オーラの色調"
             },
             "description": {
-              "zh-CN": "主强调色柔晕、暖昏琥珀晕影或中性雾灰"
+              "zh-CN": "主强调色柔晕、暖昏琥珀晕影或中性雾灰",
+              "zh-TW": "主強調色柔暈、暖昏琥珀暈影或中性霧灰",
+              "en": "Choose accent glow, warm dusk amber, or neutral mist haze",
+              "en-US": "Choose accent glow, warm dusk amber, or neutral mist haze",
+              "ja": "アクセントグロー・温かなアンバー・ニュートラルミストから選べます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "twilight",
             "title": {
               "zh-CN": "舞台背景明暗",
-              "en-US": "Stage tone"
+              "zh-TW": "舞台背景明暗",
+              "en": "Stage tone",
+              "en-US": "Stage tone",
+              "ja": "ステージ背景明度"
             },
             "description": {
-              "zh-CN": "深夜炭底突显发光或轻柔浅纸底"
+              "zh-CN": "深夜炭底突显发光或轻柔浅纸底",
+              "zh-TW": "深夜炭底突顯發光或輕柔淺紙底",
+              "en": "Choose deep charcoal backdrop for glow or soft light paper stage",
+              "en-US": "Choose deep charcoal backdrop for glow or soft light paper stage",
+              "ja": "発光が映える深炭黒背景または柔らかな薄紙色背景を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边签注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底邊籤註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下端注記を表示"
             },
             "description": {
-              "zh-CN": "在光晕台面下方保留序号与图注"
+              "zh-CN": "在光晕台面下方保留序号与图注",
+              "zh-TW": "在光暈台面下方保留序號與圖註",
+              "en": "Keep index number and caption below the aura stage",
+              "en-US": "Keep index number and caption below the aura stage",
+              "ja": "オーラステージの下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a694bd03bdbb579d31fd2c8cdb20edc5610fb2b4c53e929a7762df27e0091c87"
+  "digest": "c22f1bd303a47bf8e35b5913763c6844c0810e4db432cd5c75e2c7f1ac379e2b"
 }

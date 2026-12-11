@@ -7,6 +7,22 @@ export function init({ root, signal, reducedMotion }) {
     '';
   const items = Array.from(seRoot.querySelectorAll('.se-pr-door'));
   if (items.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -60,7 +76,10 @@ export function init({ root, signal, reducedMotion }) {
   }
   const tabsRow = makeEl('div', 'se-pr-tabs');
   tabsRow.setAttribute('role', 'group');
-  tabsRow.setAttribute('aria-label', 'Partition index');
+  tabsRow.setAttribute(
+    'aria-label',
+    tr('分区索引', '分區索引', 'Partition index', 'セクション目次'),
+  );
   const tabBtns = items.map((el, idx) => {
     const num = el.querySelector('.se-counter')?.textContent?.trim() || pad2(idx + 1);
     const btn = makeEl('button', 'se-pr-tab-btn', num);
@@ -85,10 +104,10 @@ export function init({ root, signal, reducedMotion }) {
   const btnsWrap = makeEl('div', 'se-acc-btns');
   const prevBtn = makeEl('button', 'se-acc-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一张', '上一張', 'Previous', '前へ'));
   const nextBtn = makeEl('button', 'se-acc-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一张', '下一張', 'Next', '次へ'));
   if (items.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

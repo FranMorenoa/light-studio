@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "长虹压花玻璃光学折射切幕",
-    "en-US": "Fluted Glass Optical Refraction"
+    "zh-TW": "長虹壓花玻璃光學折射切幕",
+    "en": "Fluted Glass Optical Refraction",
+    "en-US": "Fluted Glass Optical Refraction",
+    "ja": "リブガラス光学屈折カット幕"
   },
   "description": {
     "zh-CN": "建筑长虹压花玻璃幕：竖向光学玻璃棱纹与柔和折射滤镜覆盖在实拍前，悬停或展开即推开显现 100% 锐利原片",
-    "en-US": "Architectural fluted glass optical veil with repeating vertical prism ribs that part cleanly on hover or toggle to expose crisp photography"
+    "zh-TW": "建築長虹壓花玻璃幕：直向光學玻璃稜紋與柔和折射濾鏡覆蓋在實拍前，懸停或展開即推開顯現 100% 銳利原片",
+    "en": "Architectural fluted glass optical veil with repeating vertical prism ribs that part cleanly on hover or toggle to expose crisp photography",
+    "en-US": "Architectural fluted glass optical veil with repeating vertical prism ribs that part cleanly on hover or toggle to expose crisp photography",
+    "ja": "縦のリブ模様を持つ型板ガラスの光学ヴェールが写真を覆い、ホバーや切替で開いて鮮鋭な原板を現します"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "23d99021e6c8898f7eba7b926be5e30b6c87518ad99f62bd3fa77e812ac5312d",
       "style.css": "94431a552c923b27711db084ba63cdb08bc78d75a44cfa34da829f2a14a8a889",
-      "script.mjs": "66da9eba0c0439072f00da6090c3779e28ac9bb77e1d24e24003c207078802f7"
+      "script.mjs": "22a66a24c929e5a7aaf2e75a5105aa067f7aaeeae27d5a154173c79d4a14c39c"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "66da9eba0c0439072f00da6090c3779e28ac9bb77e1d24e24003c207078802f7",
-          "bytes": 19527
+          "sha256": "22a66a24c929e5a7aaf2e75a5105aa067f7aaeeae27d5a154173c79d4a14c39c",
+          "bytes": 20580
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "fine",
             "title": {
               "zh-CN": "长虹玻璃棱纹密度",
-              "en-US": "Rib pitch"
+              "zh-TW": "長虹玻璃稜紋密度",
+              "en": "Rib pitch",
+              "en-US": "Rib pitch",
+              "ja": "リブ間隔の密度"
             },
             "description": {
-              "zh-CN": "切换细腻建筑棱纹或宽幅压花玻璃柱纹"
+              "zh-CN": "切换细腻建筑棱纹或宽幅压花玻璃柱纹",
+              "zh-TW": "切換細膩建築稜紋或寬幅壓花玻璃柱紋",
+              "en": "Switch between fine architectural fluting and wide ribbed glass",
+              "en-US": "Switch between fine architectural fluting and wide ribbed glass",
+              "ja": "繊細な建築リブまたは幅広の型板ガラス柱紋を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "split",
             "title": {
               "zh-CN": "玻璃幕帘覆盖范围",
-              "en-US": "Glass veil mode"
+              "zh-TW": "玻璃幕簾覆蓋範圍",
+              "en": "Glass veil mode",
+              "en-US": "Glass veil mode",
+              "ja": "ガラスヴェール範囲"
             },
             "description": {
-              "zh-CN": "选择半幅分屏切幕或整幅覆玻璃态"
+              "zh-CN": "选择半幅分屏切幕或整幅覆玻璃态",
+              "zh-TW": "選擇半幅分割切幕或整幅覆玻璃態",
+              "en": "Choose half-width split veil or full-plate frosted glass",
+              "en-US": "Choose half-width split veil or full-plate frosted glass",
+              "ja": "半幅分割ヴェールまたは全面型板ガラス表現を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示材质注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示材質註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
-              "zh-CN": "在玻璃展台下方显示作品序号与拍摄参数"
+              "zh-CN": "在玻璃展台下方显示作品序号与拍摄参数",
+              "zh-TW": "在玻璃展台下方顯示作品序號與拍攝參數",
+              "en": "Display index number and EXIF below the glass display stage",
+              "en-US": "Display index number and EXIF below the glass display stage",
+              "ja": "ガラス展示台の下部に作品番号と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "runtimeAssets": ["three"]
     }
   ],
-  "digest": "4f1062971cab821757a4e690d5382b14b2b955ccee23855e289a0fc7b90203c3"
+  "digest": "129a68a0b2994222edb6146a2098d0b5f6f06692f00b5c33d751226c9f078388"
 }

@@ -46,6 +46,29 @@
   font-size: 12px;
 }
 
+.psb-bi-variant-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-muted, var(--psb-text-muted));
+}
+
+.psb-bi-variant-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-sm, var(--psb-radius-sm));
+  border: 1px solid var(--line, var(--psb-line));
+  overflow: hidden;
+  background: var(--surface-low, var(--psb-surface));
+}
+
+.psb-bi-variant-thumb-fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--surface-low, var(--psb-surface));
+}
+
 .psb-bi-tab-body {
   display: flex;
   flex-direction: column;

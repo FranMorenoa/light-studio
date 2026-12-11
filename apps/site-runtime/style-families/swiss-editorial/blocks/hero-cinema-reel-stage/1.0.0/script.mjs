@@ -14,12 +14,28 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
 
   const aspects = [
-    { key: 'natural', label: '原比例' },
+    { key: 'natural', label: tr('原比例', '原比例', 'Natural', 'オリジナル') },
     { key: 'scope-235', label: '2.35:1' },
     { key: 'classic-32', label: '3:2' },
     { key: 'square-11', label: '1:1' },
@@ -37,7 +53,10 @@ export function init({ root, params, signal, reducedMotion }) {
   const tabGroup = document.createElement('div');
   tabGroup.className = 'se-hcrs-tabs';
   tabGroup.setAttribute('role', 'tablist');
-  tabGroup.setAttribute('aria-label', '切换画幅比例');
+  tabGroup.setAttribute(
+    'aria-label',
+    tr('切换画幅比例', '切換畫幅比例', 'Switch aspect ratio', 'アスペクト比を切り替え'),
+  );
 
   const tabBtns = aspects.map((asp) => {
     const btn = document.createElement('button');
@@ -67,7 +86,7 @@ export function init({ root, params, signal, reducedMotion }) {
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'se-hcrs-step';
-    prevBtn.setAttribute('aria-label', '上一帧');
+    prevBtn.setAttribute('aria-label', tr('上一帧', '上一幀', 'Previous frame', '前のフレーム'));
     prevBtn.textContent = '‹';
 
     readoutEl = document.createElement('span');
@@ -76,7 +95,7 @@ export function init({ root, params, signal, reducedMotion }) {
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'se-hcrs-step';
-    nextBtn.setAttribute('aria-label', '下一帧');
+    nextBtn.setAttribute('aria-label', tr('下一帧', '下一幀', 'Next frame', '次のフレーム'));
     nextBtn.textContent = '›';
 
     prevBtn.addEventListener('click', () => syncFrame(activeIdx - 1), { signal });

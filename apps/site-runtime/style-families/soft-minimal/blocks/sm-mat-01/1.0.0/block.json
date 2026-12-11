@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 棉纸画布随光",
-    "en-US": "01 · Cotton Paper Ambient Canvas"
+    "zh-TW": "01 · 棉紙畫布隨光",
+    "en": "01 · Cotton Paper Ambient Canvas",
+    "en-US": "01 · Cotton Paper Ambient Canvas",
+    "ja": "01 · コットン紙アンビエントキャンバス"
   },
   "description": {
     "zh-CN": "细腻纯棉画布纹底与柔和环境漫射光晕包裹单幅大图，保留宽敞四边呼吸留白与无框净度。",
-    "en-US": "Tactile cotton-rag paper surface with warm radial ambient light framing uncropped lead plates."
+    "zh-TW": "細膩純棉畫布紋底與柔和環境漫射光暈包裹單幅大圖，保留寬敞四邊呼吸留白與無框淨度。",
+    "en": "Tactile cotton-rag paper surface with warm radial ambient light framing uncropped lead plates.",
+    "en-US": "Tactile cotton-rag paper surface with warm radial ambient light framing uncropped lead plates.",
+    "ja": "柔らかなコットン紙の質感と穏やかな環境光グローで主役の一枚を包み、四辺に豊かな余白を残します。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ad356a7da08a6e6629317b6788ebddfa8b5b6131ba5a339f9dd44d4989c48510",
       "style.css": "caf4a39f71641c9d70f2b4827d3af6ff29b7c70edc4365d82831937f7448f910",
-      "script.mjs": "f1ad652a4f8333594921ea0171f23baac91ad6841e85105c6a9df51a005eda25"
+      "script.mjs": "1aa874fcbc488fcb3c8bd1a7f93a4b9344884d51607fe57b92db348c96e503a3"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f1ad652a4f8333594921ea0171f23baac91ad6841e85105c6a9df51a005eda25",
-          "bytes": 7694
+          "sha256": "1aa874fcbc488fcb3c8bd1a7f93a4b9344884d51607fe57b92db348c96e503a3",
+          "bytes": 8345
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "warm",
             "title": {
               "zh-CN": "棉纸光晕色温",
-              "en-US": "Paper light warmth"
+              "zh-TW": "棉紙光暈色溫",
+              "en": "Paper light warmth",
+              "en-US": "Paper light warmth",
+              "ja": "背景光の温かみ"
             },
             "description": {
               "zh-CN": "切换暖棉纸微光或中性美术馆冷光晕",
-              "en-US": "Paper light warmth"
+              "zh-TW": "切換暖棉紙微光或中性美術館冷光暈",
+              "en": "Paper light warmth",
+              "en-US": "Paper light warmth",
+              "ja": "温かなコットン紙光または中性ホワイトのギャラリー光を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "画布留白边距",
-              "en-US": "Canvas margin"
+              "zh-TW": "畫布留白邊距",
+              "en": "Canvas margin",
+              "en-US": "Canvas margin",
+              "ja": "キャンバス余白"
             },
             "description": {
               "zh-CN": "调整画幅周围纯棉衬底的留白宽度",
-              "en-US": "Canvas margin"
+              "zh-TW": "調整畫幅周圍純棉襯底的留白寬度",
+              "en": "Canvas margin",
+              "en-US": "Canvas margin",
+              "ja": "写真周囲のコットン紙キャンバス余白を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示纸基参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示紙基參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "06c7ceea4f90926b388633973b03bc6d03c07a1a2af54bf190bcbc0a9102ebd4"
+  "digest": "20a7247b68f0de2125de57152cc9a74bb6fdab0a81e695843317aeebf11923ae"
 }

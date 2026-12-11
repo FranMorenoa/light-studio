@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const band = root.querySelector('.se-dw-band');
   const frameEls = Array.from(root.querySelectorAll('.se-dw-frame'));
@@ -86,7 +101,11 @@ export function init({ root, signal }) {
   let zoomed = false;
 
   const controls = el('div', 'se-dw-controls');
-  const zoomBtn = el('button', 'se-dw-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dw-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   zoomBtn.setAttribute('data-active', 'false');
@@ -96,7 +115,11 @@ export function init({ root, signal }) {
   if (hasNote) {
     let noteOpen = false;
     note.hidden = true;
-    const noteBtn = el('button', 'se-dw-btn', isZh ? '展开宽银幕手记' : 'Show Notes');
+    const noteBtn = el(
+      'button',
+      'se-dw-btn',
+      tr('展开宽银幕手记', '展開寬銀幕手記', 'Show Notes', 'ワイドスクリーンメモを開く'),
+    );
     noteBtn.type = 'button';
     setAriaState(noteBtn, 'expanded', 'false');
     noteBtn.setAttribute('data-active', 'false');
@@ -108,12 +131,8 @@ export function init({ root, signal }) {
         setAriaState(noteBtn, 'expanded', String(noteOpen));
         noteBtn.setAttribute('data-active', String(noteOpen));
         noteBtn.textContent = noteOpen
-          ? isZh
-            ? '收起宽银幕手记'
-            : 'Hide Notes'
-          : isZh
-            ? '展开宽银幕手记'
-            : 'Show Notes';
+          ? tr('收起宽银幕手记', '收合寬銀幕手記', 'Hide Notes', 'ワイドスクリーンメモを閉じる')
+          : tr('展开宽银幕手记', '展開寬銀幕手記', 'Show Notes', 'ワイドスクリーンメモを開く');
       },
       { signal },
     );
@@ -129,12 +148,8 @@ export function init({ root, signal }) {
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.setAttribute('data-active', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -183,16 +198,19 @@ export function init({ root, signal }) {
   );
 
   if (frameEls.length > 1) {
-    const prevBtn = el('button', 'se-dw-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-dw-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dw-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-dw-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(frameEls.length).padStart(2, '0')}`);
     controls.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dw-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = frameEls.map((f, i) => {
       const img = f.querySelector('img');

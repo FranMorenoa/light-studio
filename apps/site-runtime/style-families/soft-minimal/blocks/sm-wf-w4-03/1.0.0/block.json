@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "19 · 静止格聚光灯展墙",
-    "en-US": "19 · Hover-Focus Spotlight Wall"
+    "zh-TW": "19 · 靜止格聚光燈展牆",
+    "en": "19 · Hover-Focus Spotlight Wall",
+    "en-US": "19 · Hover-Focus Spotlight Wall",
+    "ja": "19 · ホバー集中スポットライト壁"
   },
   "description": {
     "zh-CN": "94% 宽版心静止四格展墙，光标掠过任一照片即点亮该格聚光并暗退周围同伴。",
-    "en-US": "Stationary four-column gallery grid spotlighting the hovered plate while dimming siblings to 0.28."
+    "zh-TW": "94% 寬版心靜止四格展牆，游標掠過任一照片即點亮該格聚光並暗退周圍同伴。",
+    "en": "Stationary four-column gallery grid spotlighting the hovered plate while dimming siblings to 0.28.",
+    "en-US": "Stationary four-column gallery grid spotlighting the hovered plate while dimming siblings to 0.28.",
+    "ja": "4 列の静止ギャラリーグリッド。ホバーした 1 枚にスポット光を当て、周囲の透明度を 0.28 まで落とします。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5de26b76af38a75cb0b7440a2b4898210975551a23725476464d8fe560f3facb",
       "style.css": "4f81fadc7b1cd1a0c2a83eca2b71ce4e271ebae353256e59ca107976a1103efc",
-      "script.mjs": "d441a9b970561c97e0fb2f24203489095e289c14807acb70baafa9623099c1f4"
+      "script.mjs": "d826869c4070bcbb9ce2b88367272e26f3cacad19dbe231abadf94a3502ef442"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d441a9b970561c97e0fb2f24203489095e289c14807acb70baafa9623099c1f4",
-          "bytes": 8073
+          "sha256": "d826869c4070bcbb9ce2b88367272e26f3cacad19dbe231abadf94a3502ef442",
+          "bytes": 8779
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "4",
             "title": {
               "zh-CN": "展墙列数",
-              "en-US": "Grid Columns"
+              "zh-TW": "展牆列數",
+              "en": "Grid Columns",
+              "en-US": "Grid Columns",
+              "ja": "グリッド列数"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "聚光压暗邻格",
-              "en-US": "Spotlight Dimming"
+              "zh-TW": "聚光壓暗鄰格",
+              "en": "Spotlight Dimming",
+              "en-US": "Spotlight Dimming",
+              "ja": "周囲を減光して強調"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1d64289628ad229cb20cce4baf5cc5d376a273af513abbade146fa4790c2d75d"
+  "digest": "4e7c5ff5b5dd3cffc7c0634c79479f1ecc603b7348556e6929c2f120db64c749"
 }

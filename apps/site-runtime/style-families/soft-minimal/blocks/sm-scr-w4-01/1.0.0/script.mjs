@@ -11,15 +11,25 @@ export function init({ root, signal, reducedMotion }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看原图' : isJa ? '拡大表示' : 'Lightbox',
-    prev: isZh ? '上一章' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一章' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    jumps: isZh ? '章节定位' : isJa ? 'チャプター選択' : 'Chapter jump',
+    inspect: pick4('查看原图', '檢視原圖', 'Lightbox', '拡大表示'),
+    prev: pick4('上一章', '上一章', 'Prev', '前へ'),
+    next: pick4('下一章', '下一章', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    jumps: pick4('章节定位', '章節定位', 'Chapter jump', 'チャプター選択'),
   };
 
   const chaptersWrap = blk.querySelector('.sm-ssw41-chapters');

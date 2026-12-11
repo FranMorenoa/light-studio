@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !hallEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -73,7 +87,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const stage = mk('div', 'se-fcf-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '立体回廊舞台，拖拽、滑尺或点击侧翼切换' : '3D wing carousel stage',
+    'aria-label': tr(
+      '立体回廊舞台，拖拽、滑尺或点击侧翼切换',
+      '立體迴廊舞台，拖曳、滑尺或點擊側翼切換',
+      '3D wing carousel stage',
+      '3D回廊カルーセルステージ',
+    ),
   });
 
   const cards = items.map((item, idx) => {
@@ -81,7 +100,8 @@ export function init({ root, params, signal, reducedMotion }) {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': item.caption || item.title || `${isZh ? '画幅' : 'Plate'} ${pad2(idx + 1)}`,
+      'aria-label':
+        item.caption || item.title || `${tr('画幅', '畫幅', 'Plate', '作品')} ${pad2(idx + 1)}`,
     });
     setProp(btn, '--ar', item.ar.toFixed(3));
     const no = mk('span', 'se-fcf-card-no');
@@ -113,7 +133,12 @@ export function init({ root, params, signal, reducedMotion }) {
     max: String(Math.max(0, total - 1)),
     step: '0.01',
     value: String(activeIdx),
-    'aria-label': isZh ? '滑尺切换回廊画幅' : 'Corridor gallery scrubber',
+    'aria-label': tr(
+      '滑尺切换回廊画幅',
+      '滑尺切換迴廊畫幅',
+      'Corridor gallery scrubber',
+      '回廊スライダー',
+    ),
   });
   const pEnd = mk('span', 'se-fcf-pageno');
   pEnd.textContent = pad2(total);
@@ -132,14 +157,19 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-fcf-bar');
   const dotsWrap = mk('div', 'se-fcf-dots', {
     role: 'group',
-    'aria-label': isZh ? '回廊画幅索引' : 'Plate selector',
+    'aria-label': tr('回廊画幅索引', '迴廊畫幅索引', 'Plate selector', '作品インデックス'),
   });
   const dotBtns = items.map((_, idx) => {
     const d = mk('button', 'se-fcf-dot', {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': isZh ? `第 ${idx + 1} 幅` : `Plate ${idx + 1}`,
+      'aria-label': tr(
+        `第 ${idx + 1} 幅`,
+        `第 ${idx + 1} 幅`,
+        `Plate ${idx + 1}`,
+        `作品 ${idx + 1}`,
+      ),
     });
     d.textContent = pad2(idx + 1);
     dotsWrap.append(d);
@@ -148,17 +178,17 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const navWrap = mk('div', 'se-fcf-nav');
   const detailLink = mk('a', 'psb-mini-btn', {});
-  detailLink.textContent = isZh ? '详情 ↗' : 'Detail ↗';
+  detailLink.textContent = tr('详情 ↗', '詳情 ↗', 'Detail ↗', '詳細 ↗');
   const prevBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '上一张' : 'Previous',
+    'aria-label': tr('上一张', '上一張', 'Previous', '前へ'),
   });
-  prevBtn.textContent = isZh ? '← 上一张' : '← Prev';
+  prevBtn.textContent = tr('← 上一张', '← 上一張', '← Prev', '← 前へ');
   const nextBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '下一张' : 'Next',
+    'aria-label': tr('下一张', '下一張', 'Next', '次へ'),
   });
-  nextBtn.textContent = isZh ? '下一张 →' : 'Next →';
+  nextBtn.textContent = tr('下一张 →', '下一張 →', 'Next →', '次へ →');
   navWrap.append(detailLink, prevBtn, nextBtn);
 
   bar.append(dotsWrap, navWrap);

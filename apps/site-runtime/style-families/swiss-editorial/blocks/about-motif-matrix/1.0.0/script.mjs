@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-am-wrap');
   const motifsBox = root.querySelector('.se-am-motifs');
@@ -75,7 +90,7 @@ export function init({ root, signal }) {
   if (motifLines.length < 2 && cards.length < 2) return;
 
   const tabItems = [
-    { label: isZh ? '全部母题' : 'All Motifs', key: 'all' },
+    { label: tr('全部母题', '全部母題', 'All Motifs', 'すべてのモチーフ'), key: 'all' },
     ...(motifLines.length >= 2
       ? motifLines.slice(0, 5).map((txt, idx) => ({
           label: txt.length > 16 ? `${txt.slice(0, 14)}…` : txt,
@@ -91,7 +106,10 @@ export function init({ root, signal }) {
 
   const tablist = el('div', 'se-am-tablist');
   tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-label', isZh ? '创作母题筛选' : 'Creative motifs');
+  tablist.setAttribute(
+    'aria-label',
+    tr('创作母题筛选', '創作母題篩選', 'Creative motifs', '制作モチーフ絞込'),
+  );
 
   let activeIdx = 0;
   const tabs = tabItems.map((item, idx) => {

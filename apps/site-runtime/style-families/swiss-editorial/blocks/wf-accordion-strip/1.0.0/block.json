@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "手风琴流体聚光横带流",
-    "en-US": "Accordion Fluid Strip Waterfall"
+    "zh-TW": "手風琴流體聚光橫帶流",
+    "en": "Accordion Fluid Strip Waterfall",
+    "en-US": "Accordion Fluid Strip Waterfall",
+    "ja": "アコーディオン流体横帯ストリーム"
   },
   "description": {
     "zh-CN": "多张作品压缩成一条紧致水平手风琴横带，悬停或聚焦时单幅流体展开成聚光主体",
-    "en-US": "Fluid horizontal accordion strip where focused plates smoothly bloom outward"
+    "zh-TW": "多張作品壓縮成一條緊致水平手風琴橫帶，懸停或聚焦時單幅流體展開成聚光主體",
+    "en": "Fluid horizontal accordion strip where focused plates smoothly bloom outward",
+    "en-US": "Fluid horizontal accordion strip where focused plates smoothly bloom outward",
+    "ja": "複数作品を細長い水平アコーディオン帯に収め、ホバーやフォーカス中の1点が滑らかに拡大します"
   },
   "category": "gallery",
   "provenance": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -113,10 +122,17 @@
             "default": "lockup-band-backdrop",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "dramatic",
             "title": {
               "zh-CN": "悬停展开倍率",
-              "en-US": "Bloom ratio"
+              "zh-TW": "懸停展開倍率",
+              "en": "Bloom ratio",
+              "en-US": "Bloom ratio",
+              "ja": "ホバー展開倍率"
             },
             "description": {
-              "zh-CN": "聚焦单幅时相对未选中条带的扩张倍数"
+              "zh-CN": "聚焦单幅时相对未选中条带的扩张倍数",
+              "zh-TW": "聚焦單幅時相對未選中條帶的擴張倍數",
+              "en": "Expansion ratio of the focused panel relative to inactive strips",
+              "en-US": "Expansion ratio of the focused panel relative to inactive strips",
+              "ja": "非選択帯に対するフォーカス中パネルの拡大比率を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "tall",
             "title": {
               "zh-CN": "横带画廊高度",
-              "en-US": "Strip height"
+              "zh-TW": "橫帶藝廊高度",
+              "en": "Strip height",
+              "en-US": "Strip height",
+              "ja": "横帯ギャラリー高さ"
             },
             "description": {
-              "zh-CN": "标准展陈高度或紧凑条带高度"
+              "zh-CN": "标准展陈高度或紧凑条带高度",
+              "zh-TW": "標準展陳高度或緊湊條帶高度",
+              "en": "Choose standard exhibition height or a compact strip height",
+              "en-US": "Choose standard exhibition height or a compact strip height",
+              "ja": "標準の展示高さまたはコンパクトな帯高さを選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "展开时显露标签",
-              "en-US": "Reveal label on focus"
+              "zh-TW": "展開時顯露標籤",
+              "en": "Reveal label on focus",
+              "en-US": "Reveal label on focus",
+              "ja": "フォーカス時にラベルを表示"
             },
             "description": {
-              "zh-CN": "在手风琴展开画幅底部显现编号与标题"
+              "zh-CN": "在手风琴展开画幅底部显现编号与标题",
+              "zh-TW": "在手風琴展開畫幅底部顯現編號與標題",
+              "en": "Reveal index and title below expanded accordion panels",
+              "en-US": "Reveal index and title below expanded accordion panels",
+              "ja": "展開したアコーディオン作品の下に番号と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "94d08a4c1cf519ecf43f125f571771c11d626cea0bf3be5e33dbc4c62e26a85b"
+  "digest": "73e828ad75578033b6de5d288bfa4fdd476eba580784e2fb3e86a124be3081b5"
 }

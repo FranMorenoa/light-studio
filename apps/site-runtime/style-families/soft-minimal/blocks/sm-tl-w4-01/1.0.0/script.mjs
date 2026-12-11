@@ -1,10 +1,18 @@
 function createTlTools(root, inputs, signal, reducedMotion) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -193,7 +201,11 @@ export function init({ root, inputs, signal, reducedMotion }) {
     },
   );
 
-  const scrubber = tl.mk('button', 'sm-tl-pill', tl.t('时间刻度', 'Scrub'));
+  const scrubber = tl.mk(
+    'button',
+    'sm-tl-pill',
+    tl.t('时间刻度', 'Scrub', '時間刻度', 'タイムライン'),
+  );
   scrubber.type = 'button';
   scrubber.setAttribute('role', 'slider');
   scrubber.setAttribute(

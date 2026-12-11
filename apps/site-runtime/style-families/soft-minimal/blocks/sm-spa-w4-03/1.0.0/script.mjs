@@ -3,8 +3,23 @@ export function init({ root, params }) {
   const inst = rootEl.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
   const win = doc.defaultView;
-  const isZh = (doc.documentElement?.lang || '').toLowerCase().startsWith('zh');
-  const t = (zh, en) => (isZh ? zh : en);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const t = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
   const cleanups = [];
   const rafs = new Set();
   const timers = new Set();
@@ -64,16 +79,31 @@ export function init({ root, params }) {
     }
     let cur = clamp(startIdx, 0, items.length - 1);
     const dlg = tag(doc.createElement('dialog'), 'sm-lb-dlg');
-    dlg.setAttribute('aria-label', t('作品灯箱预览', 'Lightbox preview'));
+    dlg.setAttribute(
+      'aria-label',
+      t('作品灯箱预览', '作品燈箱預覽', 'Lightbox preview', '作品ライトボックス'),
+    );
 
     const head = tag(doc.createElement('div'), 'sm-lb-head');
     const countEl = tag(doc.createElement('span'), 'sm-lb-count');
     const actions = tag(doc.createElement('div'), 'sm-lb-actions');
-    const prevBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('上一张', 'Prev'));
+    const prevBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('上一张', '上一張', 'Prev', '前へ'),
+    );
     prevBtn.type = 'button';
-    const nextBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('下一张', 'Next'));
+    const nextBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('下一张', '下一張', 'Next', '次へ'),
+    );
     nextBtn.type = 'button';
-    const closeBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('关闭', 'Close'));
+    const closeBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('关闭', '關閉', 'Close', '閉じる'),
+    );
     closeBtn.type = 'button';
     if (items.length > 1) actions.append(prevBtn, nextBtn);
     actions.append(closeBtn);
@@ -172,9 +202,11 @@ export function init({ root, params }) {
   let moved = false;
   let suppressUntil = 0;
 
-  if (cycleBtn) cycleBtn.textContent = t('切下一帧置顶', 'Raise Next');
-  if (resetBtn) resetBtn.textContent = t('重置桌面', 'Reset Desk');
-  if (readout) readout.textContent = t('策展工作台', 'Curatorial Desk');
+  if (cycleBtn)
+    cycleBtn.textContent = t('切下一帧置顶', '切下一幀置頂', 'Raise Next', '次を前面へ');
+  if (resetBtn) resetBtn.textContent = t('重置桌面', '重設桌面', 'Reset Desk', 'デスクをリセット');
+  if (readout)
+    readout.textContent = t('策展工作台', '策展工作台', 'Curatorial Desk', 'キュレーションデスク');
 
   const applyPos = (idx, x, y) => {
     const el = items[idx]?.node;
@@ -218,13 +250,18 @@ export function init({ root, params }) {
     if (!it) return;
     topZ += 1;
     it.node.style.zIndex = String(topZ);
-    if (readout) readout.textContent = `${it.counter} · ${it.title || t('已选中', 'Selected')}`;
+    if (readout)
+      readout.textContent = `${it.counter} · ${it.title || t('已选中', '已選取', 'Selected', '選択中')}`;
   };
 
   items.forEach((it) => {
     const expandBtn = it.node.querySelector('.sm-spw43-expand');
     const imgBtn = it.node.querySelector('.sm-spw43-btn');
-    if (expandBtn) expandBtn.setAttribute('aria-label', t('查看大图', 'Open full frame'));
+    if (expandBtn)
+      expandBtn.setAttribute(
+        'aria-label',
+        t('查看大图', '檢視大圖', 'Open full frame', '全画面表示'),
+      );
     on(it.node, 'pointerdown', (ev) => {
       if (ev.target.closest('.sm-spw43-expand')) return;
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;

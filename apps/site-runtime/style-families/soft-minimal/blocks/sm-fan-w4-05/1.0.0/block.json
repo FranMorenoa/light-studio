@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "21 · 铰链双联扇形展台",
-    "en-US": "21 · Hinged Diptych-Fan Stage"
+    "zh-TW": "21 · 鉸鏈雙聯扇形展台",
+    "en": "21 · Hinged Diptych-Fan Stage",
+    "en-US": "21 · Hinged Diptych-Fan Stage",
+    "ja": "21 · ヒンジ二連ファンステージ"
   },
   "description": {
     "zh-CN": "作品成对铰链成双联扇翼，对向轻合微倾，悬停单侧即平摊成无遮双联对话。",
-    "en-US": "Hinged diptych-fan pairings slightly angled toward each fold crease and flattening side-by-side on hover."
+    "zh-TW": "作品成對鉸鏈成雙聯扇翼，對向輕合微傾，懸停單側即平攤成無遮雙聯對話。",
+    "en": "Hinged diptych-fan pairings slightly angled toward each fold crease and flattening side-by-side on hover.",
+    "en-US": "Hinged diptych-fan pairings slightly angled toward each fold crease and flattening side-by-side on hover.",
+    "ja": "折り目を中心に軽く内向きに閉じた二連作が、ホバーによって並んだ見開き状態へ平らに開きます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2856cec033313c097ac995b08d481e7ddeec8a743dae9ff5376e2d8b02253d4b",
       "style.css": "310906b64f9533232d11d10fe26410bcaa45eb5547c495c90315916d3ad47c21",
-      "script.mjs": "dbb4b80d4d5410df1be1eb63d998d91b7aa4b6413841813e62fd1647f730bd7b"
+      "script.mjs": "d1885960e855b5e9f07c3028bafb44303fd272c9250900a87ac9b10a940b4d4e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dbb4b80d4d5410df1be1eb63d998d91b7aa4b6413841813e62fd1647f730bd7b",
-          "bytes": 14140
+          "sha256": "d1885960e855b5e9f07c3028bafb44303fd272c9250900a87ac9b10a940b4d4e",
+          "bytes": 14935
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "joined",
             "title": {
               "zh-CN": "双联铰接间距",
-              "en-US": "Diptych pairing"
+              "zh-TW": "雙聯鉸接間距",
+              "en": "Diptych pairing",
+              "en-US": "Diptych pairing",
+              "ja": "二連ヒンジ間隔"
             },
             "description": {
               "zh-CN": "紧贴铰合双联或保留清晰组间留白",
-              "en-US": "Join pairs tightly at hinge or space between diptychs"
+              "zh-TW": "緊貼鉸合雙聯或保留清晰組間留白",
+              "en": "Join pairs tightly at hinge or space between diptychs",
+              "en-US": "Join pairs tightly at hinge or space between diptychs",
+              "ja": "ヒンジで密着させるか二連作間の余白を空けるか選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双联脚注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示雙聯腳註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示成对作品编号与标题",
-              "en-US": "Show index and title below diptych wings"
+              "zh-TW": "展示成對作品編號與標題",
+              "en": "Show index and title below diptych wings",
+              "en-US": "Show index and title below diptych wings",
+              "ja": "二連翼の下に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5e0ad86d824396019b2da5e39fa01e3b2daf5160f92cc83771bcf294fc9e6a62"
+  "digest": "ad1d8d7c571ef3a27dcf981981405c3b02f95b19d2674f5fab9edaeff455edcd"
 }

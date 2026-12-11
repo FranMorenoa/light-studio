@@ -15,6 +15,22 @@ export function init({ root, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
@@ -22,7 +38,10 @@ export function init({ root, signal, reducedMotion }) {
   const switcher = document.createElement('div');
   switcher.className = 'se-hpi-switcher';
   switcher.setAttribute('role', 'tablist');
-  switcher.setAttribute('aria-label', '切换海报展画');
+  switcher.setAttribute(
+    'aria-label',
+    tr('切换海报展画', '切換海報展畫', 'Switch poster plate', 'ポスター作品を切り替え'),
+  );
 
   const tabs = plates.map((plate, idx) => {
     const btn = document.createElement('button');

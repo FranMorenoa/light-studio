@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "扇形可拖拽专题舞台",
-    "en-US": "Fanned Spotlight Stage"
+    "zh-TW": "扇形可拖曳專題舞台",
+    "en": "Fanned Spotlight Stage",
+    "en-US": "Fanned Spotlight Stage",
+    "ja": "扇形ドラッグ・スポットライト台"
   },
   "description": {
     "zh-CN": "主角居正而邻片微倾展开扇面节奏，悬停或聚焦即平正浮升检阅",
-    "en-US": "Horizontally fanned exhibition stage with flanking tilt angles leveling upright on focus"
+    "zh-TW": "主角居正而鄰片微傾展開扇面節奏，懸停或聚焦即平正浮升檢閱",
+    "en": "Horizontally fanned exhibition stage with flanking tilt angles leveling upright on focus",
+    "en-US": "Horizontally fanned exhibition stage with flanking tilt angles leveling upright on focus",
+    "ja": "主役を正面に据えて左右の作品を扇状に軽く傾け、ホバー・フォーカス時に正立して浮かび上がります"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4c653f4595f3ca2fad690ead35a55ae90a309789215057e51d5fba2723495848",
       "style.css": "b0471a0a6b2a7492d211854a27ce7c4f3332efcd3b2085327a31916e044f5786",
-      "script.mjs": "511ececb0918a12796d4568ac6701acec13182e34e782f818a2468f9cd79b5a6"
+      "script.mjs": "a3bb9a41bba90a634cf9b84d7ccc9b722f69316556c3030114680e2d4fcce556"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "511ececb0918a12796d4568ac6701acec13182e34e782f818a2468f9cd79b5a6",
-          "bytes": 12196
+          "sha256": "a3bb9a41bba90a634cf9b84d7ccc9b722f69316556c3030114680e2d4fcce556",
+          "bytes": 13041
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-baseline",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "expressive",
             "title": {
               "zh-CN": "扇面倾角",
-              "en-US": "Fan tilt angle"
+              "zh-TW": "扇面傾角",
+              "en": "Fan tilt angle",
+              "en-US": "Fan tilt angle",
+              "ja": "扇状の傾き角度"
             },
             "description": {
               "zh-CN": "控制左右邻片的扇形展开微倾幅度",
-              "en-US": "Tilt intensity of adjacent cards across the stage"
+              "zh-TW": "控制左右鄰片的扇形展開微傾幅度",
+              "en": "Tilt intensity of adjacent cards across the stage",
+              "en-US": "Tilt intensity of adjacent cards across the stage",
+              "ja": "ステージ両側の隣接カードの扇状傾き幅を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底注编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底註編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部番号と注釈を表示"
             },
             "description": {
               "zh-CN": "在每张扇面展板底部显示序号与标题",
-              "en-US": "Display number and caption under each plate"
+              "zh-TW": "在每張扇面展板底部顯示序號與標題",
+              "en": "Display number and caption under each plate",
+              "en-US": "Display number and caption under each plate",
+              "ja": "扇形ステージ各カードの下に番号と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -205,5 +247,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "95505d51aa5a906f70e0329cf9375dc3871cada090d71c1d8c190b3b79ffa800"
+  "digest": "124b62ee95ba50c1cafd19b337a7ed62ea5c25f8228c77386293e1d6306d7d82"
 }

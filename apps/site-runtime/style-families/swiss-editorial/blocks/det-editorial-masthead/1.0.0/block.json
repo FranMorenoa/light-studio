@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "杂志头版大标详情页",
-    "en-US": "Editorial Masthead Plate"
+    "zh-TW": "雜誌頭版大標詳情頁",
+    "en": "Editorial Masthead Plate",
+    "en-US": "Editorial Masthead Plate",
+    "ja": "雑誌一面大見出し詳細"
   },
   "description": {
     "zh-CN": "全幅报纸杂志头版大字与双栏导语领衔，下方整齐陈列高清画版",
-    "en-US": "Full-width magazine masthead and dual-column standfirst crowning high-res plates"
+    "zh-TW": "全幅報紙雜誌頭版大字與雙欄導語領銜，下方整齊陳列高解析畫版",
+    "en": "Full-width magazine masthead and dual-column standfirst crowning high-res plates",
+    "en-US": "Full-width magazine masthead and dual-column standfirst crowning high-res plates",
+    "ja": "全幅の新聞・雑誌一面風大見出しと2段リード文を頂点に据え、その下に高精細な図版を整然と並べます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0bdb5d1f3a44b704f9907d22034785e509fbd71bf718ac92064c2fac8e1daece",
       "style.css": "38deb54cc7ca5ad1a3596d7e39e7995fce3701dbdae1bf61a35b6cd47954bf65",
-      "script.mjs": "fd1a3160caa705ec9b58685c26e5c803f238856ba024734a0a1dfed90bb3a98f"
+      "script.mjs": "bc151044aa171007da8c91cb631ea45cfce05e2b6df0c7cdd4adf1bdf117fcc0"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "fd1a3160caa705ec9b58685c26e5c803f238856ba024734a0a1dfed90bb3a98f",
-          "bytes": 8129
+          "sha256": "bc151044aa171007da8c91cb631ea45cfce05e2b6df0c7cdd4adf1bdf117fcc0",
+          "bytes": 8918
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "left",
             "title": {
               "zh-CN": "头版标题对齐",
-              "en-US": "Masthead align"
+              "zh-TW": "頭版標題對齊",
+              "en": "Masthead align",
+              "en-US": "Masthead align",
+              "ja": "一面見出しの揃え"
             },
             "description": {
-              "zh-CN": "左齐瑞士专栏或居中华贵刊头"
+              "zh-CN": "左齐瑞士专栏或居中华贵刊头",
+              "zh-TW": "靠左對齊瑞士專欄或置中華貴刊頭",
+              "en": "Choose left-aligned Swiss column or centered editorial masthead",
+              "en-US": "Choose left-aligned Swiss column or centered editorial masthead",
+              "ja": "左揃えのスイス式コラムまたは中央配置のマストヘッドを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "editorial",
             "title": {
               "zh-CN": "画版展幅宽度",
-              "en-US": "Plate span"
+              "zh-TW": "畫版展幅寬度",
+              "en": "Plate span",
+              "en-US": "Plate span",
+              "ja": "図版の横幅"
             },
             "description": {
-              "zh-CN": "居中画报版心或铺满全栏宽度"
+              "zh-CN": "居中画报版心或铺满全栏宽度",
+              "zh-TW": "置中畫報版心或鋪滿全欄寬度",
+              "en": "Center within editorial measure or expand full container width",
+              "en-US": "Center within editorial measure or expand full container width",
+              "ja": "中央の誌面幅に収めるか、コンテナ全幅いっぱいに広げます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注与参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註與參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と撮影情報を表示"
             },
             "description": {
-              "zh-CN": "在图版右下保留编目序号与参数"
+              "zh-CN": "在图版右下保留编目序号与参数",
+              "zh-TW": "在圖版右下保留編目序號與參數",
+              "en": "Keep catalog index and EXIF at bottom-right of each plate",
+              "en-US": "Keep catalog index and EXIF at bottom-right of each plate",
+              "ja": "各図版の右下に目録番号と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5fceb61375030121376e3d96cb42f43cee21b4bb309dc166fcd22a0878aa5970"
+  "digest": "135244848c05bba333d4e1ac575110f097ce6bdaa103ed29f1ed3ebb12d03b6e"
 }

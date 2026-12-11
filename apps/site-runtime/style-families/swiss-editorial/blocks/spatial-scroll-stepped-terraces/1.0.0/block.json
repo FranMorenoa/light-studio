@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动阶梯落差叠幕",
-    "en-US": "Scroll-Driven Stepped Architectural Terraces"
+    "zh-TW": "捲動階梯落差疊幕",
+    "en": "Scroll-Driven Stepped Architectural Terraces",
+    "en-US": "Scroll-Driven Stepped Architectural Terraces",
+    "ja": "スクロール連動・段差テラス幕"
   },
   "description": {
     "zh-CN": "包豪斯阶梯叠幕：每幕以建筑阶梯落差错位呈递，聚焦时平滑升至全宽水平锁平",
-    "en-US": "Bauhaus stepped architectural terrace sequence offsetting sticky frames across ascending step heights"
+    "zh-TW": "包浩斯階梯疊幕：每幕以建築階梯落差錯位呈遞，聚焦時平滑升至全寬水平鎖平",
+    "en": "Bauhaus stepped architectural terrace sequence offsetting sticky frames across ascending step heights",
+    "en-US": "Bauhaus stepped architectural terrace sequence offsetting sticky frames across ascending step heights",
+    "ja": "バウハウス風階段段差テラス幕：各シーンが段差で追従し、フォーカス時に全幅水平へ滑らかに揃います"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f8936f5275f9cc3495e614d4184b6a81a33f791a0cf43256189ccb7a97e61e13",
       "style.css": "02359a26d5edfefb9a0f88b4e0121ba9c969007cdca99de43ccda5c05572ea25",
-      "script.mjs": "307fe25f3b8101caaa7d7ca8d6d051cd544d91eb70aa8397fc5d0f9d68ebfb0c"
+      "script.mjs": "1466ac5023d1fe4a3d85445ce3157c85f77948917d98162a6634438a7312dcaa"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "307fe25f3b8101caaa7d7ca8d6d051cd544d91eb70aa8397fc5d0f9d68ebfb0c",
-          "bytes": 4543
+          "sha256": "1466ac5023d1fe4a3d85445ce3157c85f77948917d98162a6634438a7312dcaa",
+          "bytes": 5200
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "cascade",
             "title": {
               "zh-CN": "阶梯落差轮廓",
-              "en-US": "Terrace profile"
+              "zh-TW": "階梯落差輪廓",
+              "en": "Terrace profile",
+              "en-US": "Terrace profile",
+              "ja": "テラス段差形状"
             },
             "description": {
-              "zh-CN": "切换左起逐级攀升阶梯或中轴对称拱阶"
+              "zh-CN": "切换左起逐级攀升阶梯或中轴对称拱阶",
+              "zh-TW": "切換左起逐級攀升階梯或中軸對稱拱階",
+              "en": "Switch between ascending left terrace steps and centered arch steps",
+              "en-US": "Switch between ascending left terrace steps and centered arch steps",
+              "ja": "左から昇る片側階段または中央対称アーチ型段差を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "阶梯幕间吸顶",
-              "en-US": "Sticky terraces"
+              "zh-TW": "階梯幕間置頂",
+              "en": "Sticky terraces",
+              "en-US": "Sticky terraces",
+              "ja": "段差幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一阶建筑幕面吸顶停靠"
+              "zh-CN": "开启后每一阶建筑幕面吸顶停靠",
+              "zh-TW": "開啟後每一階建築幕面置頂停靠",
+              "en": "Pin each stepped architectural terrace bay while scrolling",
+              "en-US": "Pin each stepped architectural terrace bay while scrolling",
+              "ja": "オンにすると各テラス幕がスクロール中に画面内で固定されます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示阶梯标注",
-              "en-US": "Show terrace captions"
+              "zh-TW": "顯示階梯標註",
+              "en": "Show terrace captions",
+              "en-US": "Show terrace captions",
+              "ja": "テラス注釈を表示"
             },
             "description": {
-              "zh-CN": "显示序号、说明与相机记录"
+              "zh-CN": "显示序号、说明与相机记录",
+              "zh-TW": "顯示序號、說明與相機記錄",
+              "en": "Show index number, caption, and camera record",
+              "en-US": "Show index number, caption, and camera record",
+              "ja": "番号・解説・カメラ記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2a9db6bc1e3334fd1c817d93a81b614c7576e2ad4d8a00afc68f8267710c6ef4"
+  "digest": "2b35a0f44e3ce7458dad319acea98c4732c99b351a0695f220be493a11583a62"
 }

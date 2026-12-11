@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 双翼对称景深展开台",
-    "en-US": "16 · Twin-Wing Perspective Coverflow"
+    "zh-TW": "16 · 雙翼對稱景深展開台",
+    "en": "16 · Twin-Wing Perspective Coverflow",
+    "en-US": "16 · Twin-Wing Perspective Coverflow",
+    "ja": "16 · 対称カバーフロー扇展示"
   },
   "description": {
     "zh-CN": "两侧翼面循 3D 景深对称内倾，中间主展幅端正迎面，悬停任意翼面即旋正迎前。",
-    "en-US": "Twin-wing perspective coverflow angling flanking prints inward while facing the active frame squarely forward."
+    "zh-TW": "兩側翼面循 3D 景深對稱內傾，中間主展幅端正迎面，懸停任意翼面即旋正迎前。",
+    "en": "Twin-wing perspective coverflow angling flanking prints inward while facing the active frame squarely forward.",
+    "en-US": "Twin-wing perspective coverflow angling flanking prints inward while facing the active frame squarely forward.",
+    "ja": "左右の翼が立体的な奥行きで内側を向き、注目フレームだけが正面を向く端正なカバーフロー構成です。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7256034fa0208bf7f358a87b31f7ba68ff47ac8d1a6586e4cdca1c7de7641059",
       "style.css": "ac0cf97901b2e32b05be67cae677acb60634e6762b17ea0c650beeb98d2c0fbd",
-      "script.mjs": "232ddf9002d6293a9e3d58057d7c39902b2c19a9c65e5ae64bb4aed6591d03f7"
+      "script.mjs": "49ef1d9e0eaa94c79cedca264d848abd8dbea0d275e34afb0587f5835ee24c9b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "232ddf9002d6293a9e3d58057d7c39902b2c19a9c65e5ae64bb4aed6591d03f7",
-          "bytes": 15868
+          "sha256": "49ef1d9e0eaa94c79cedca264d848abd8dbea0d275e34afb0587f5835ee24c9b",
+          "bytes": 16547
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "翼面内旋角",
-              "en-US": "Perspective angle"
+              "zh-TW": "翼面內旋角",
+              "en": "Perspective angle",
+              "en-US": "Perspective angle",
+              "ja": "パース角度"
             },
             "description": {
               "zh-CN": "选择温和或银幕级对称景深旋角",
-              "en-US": "Choose gentle or pronounced coverflow wing yaw"
+              "zh-TW": "選擇溫和或銀幕級對稱景深旋角",
+              "en": "Choose gentle or pronounced coverflow wing yaw",
+              "en-US": "Choose gentle or pronounced coverflow wing yaw",
+              "ja": "カバーフロー両翼の角度を控えめ・深めから選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏题签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄題籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底缘编号与题签",
-              "en-US": "Show title and counter"
+              "zh-TW": "展示底緣編號與題籤",
+              "en": "Show title and counter",
+              "en-US": "Show title and counter",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1ae7515a58b7a6f39911dff14b4ca7acd7a0ce73f2ed19c68c775f65e7e13455"
+  "digest": "445b2061aef9c76469b6d8c4fdb1db6179e742f0d69567c104b412004d0337da"
 }

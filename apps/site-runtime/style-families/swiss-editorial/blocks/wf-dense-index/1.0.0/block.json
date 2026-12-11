@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极密全览索引壁",
-    "en-US": "High-Density Index Wall"
+    "zh-TW": "極密全覽索引壁",
+    "en": "High-Density Index Wall",
+    "en-US": "High-Density Index Wall",
+    "ja": "高密度一覧インデックスウォール"
   },
   "description": {
     "zh-CN": "六列紧凑统一格栅，像暗房全卷印样墙一样快速总览全套影像谱系",
-    "en-US": "Compact 6-column archival contact index wall for instant overview across frames"
+    "zh-TW": "六列緊湊統一格柵，像暗房全卷印樣牆一樣快速總覽全套影像譜系",
+    "en": "Compact 6-column archival contact index wall for instant overview across frames",
+    "en-US": "Compact 6-column archival contact index wall for instant overview across frames",
+    "ja": "6列の均質なコンパクト格子で、暗室のコンタクトプリント一覧壁のように全作品の系譜を一望できます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "default": "six",
             "title": {
               "zh-CN": "桌面每行列数",
-              "en-US": "Index columns"
+              "zh-TW": "桌面每行列數",
+              "en": "Index columns",
+              "en-US": "Index columns",
+              "ja": "デスクトップ列数"
             },
             "description": {
-              "zh-CN": "4 列疏朗索引、6 列标准印样或 8 列极密总览"
+              "zh-CN": "4 列疏朗索引、6 列标准印样或 8 列极密总览",
+              "zh-TW": "4 列疏朗索引、6 列標準印樣或 8 列極密總覽",
+              "en": "Choose 4 spacious columns, 6 standard contact columns, or 8 dense overview columns",
+              "en-US": "Choose 4 spacious columns, 6 standard contact columns, or 8 dense overview columns",
+              "ja": "ゆとりの4列、標準の6列コンタクト、高密度な8列一覧から選択します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -163,10 +200,17 @@
             "default": "portrait",
             "title": {
               "zh-CN": "统一格框比例",
-              "en-US": "Tile ratio"
+              "zh-TW": "統一格框比例",
+              "en": "Tile ratio",
+              "en-US": "Tile ratio",
+              "ja": "セルの縦横比"
             },
             "description": {
-              "zh-CN": "竖版画册、1:1 正方印样或横幅电影框"
+              "zh-CN": "竖版画册、1:1 正方印样或横幅电影框",
+              "zh-TW": "直版畫冊、1:1 正方印樣或橫幅電影框",
+              "en": "Choose portrait monograph, 1:1 square proof, or landscape frame",
+              "en-US": "Choose portrait monograph, 1:1 square proof, or landscape frame",
+              "ja": "縦長モノグラフ・1:1 スクエア・横長シネマ枠から比率を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -176,10 +220,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示格子编号",
-              "en-US": "Show index tag"
+              "zh-TW": "顯示格子編號",
+              "en": "Show index tag",
+              "en-US": "Show index tag",
+              "ja": "セル番号を表示"
             },
             "description": {
-              "zh-CN": "在缩微格上方显示等宽数字编码"
+              "zh-CN": "在缩微格上方显示等宽数字编码",
+              "zh-TW": "在縮微格上方顯示等寬數字編碼",
+              "en": "Show monospace numeric index above each micro thumbnail",
+              "en-US": "Show monospace numeric index above each micro thumbnail",
+              "ja": "各縮小サムネイルの上に等幅数字番号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -211,5 +262,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e8540dfa12f979045e99c42286db18cf2d7debac7fdad8f2c8972560b3a999d7"
+  "digest": "1510a41efb788a966a6fcfedd3c8d7e1433866c0365aa8230fde3fce74938702"
 }

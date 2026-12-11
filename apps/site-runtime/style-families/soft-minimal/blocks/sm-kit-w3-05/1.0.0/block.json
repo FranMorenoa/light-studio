@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 暗房参数浮层工具栏",
-    "en-US": "10 · Darkroom HUD Overlay Kit"
+    "zh-TW": "10 · 暗房參數浮層工具列",
+    "en": "10 · Darkroom HUD Overlay Kit",
+    "en-US": "10 · Darkroom HUD Overlay Kit",
+    "ja": "10 · 暗室パラメーター HUD オーバーレイ"
   },
   "description": {
     "zh-CN": "底边暗房 HUD 工具栏，支持三分线、对角构图线、灰阶影调预览、图注浮层开关与灯箱放大。",
-    "en-US": "Darkroom HUD overlay bar with thirds, diagonal guides, B&W tonal check, caption toggle, and lightbox."
+    "zh-TW": "底邊暗房 HUD 工具列，支援三分線、對角構圖線、灰階影調預覽、圖注浮層開關與燈箱放大。",
+    "en": "Darkroom HUD overlay bar with thirds, diagonal guides, B&W tonal check, caption toggle, and lightbox.",
+    "en-US": "Darkroom HUD overlay bar with thirds, diagonal guides, B&W tonal check, caption toggle, and lightbox.",
+    "ja": "下部の暗室 HUD バーで三分割・対角構図ガイド、白黒階調チェック、キャプション表示、ライトボックスを操作できます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b455b04790f372a496bf063413f6267a9e8eb1a87fceacf50bd4201873a35886",
       "style.css": "1a4ed64932285e260f2713fc08debebf2832cb4e71a3d5497223c5eee4730ac0",
-      "script.mjs": "0f1532dff180ecbc6b7b22d3e8c33b82cce6920a423e00a8c655aea8c38c02aa"
+      "script.mjs": "ba310c022a65f46a424349aecebfc2e7bb513ce35cbf0eaa5bd73549cc6cd64a"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0f1532dff180ecbc6b7b22d3e8c33b82cce6920a423e00a8c655aea8c38c02aa",
-          "bytes": 9064
+          "sha256": "ba310c022a65f46a424349aecebfc2e7bb513ce35cbf0eaa5bd73549cc6cd64a",
+          "bytes": 9278
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,7 +150,10 @@
             "default": false,
             "title": {
               "zh-CN": "默认灰阶预览",
-              "en-US": "Default B&W Preview"
+              "zh-TW": "預設灰階預覽",
+              "en": "Default B&W Preview",
+              "en-US": "Default B&W Preview",
+              "ja": "既定のモノクロプレビュー"
             },
             "uiGroup": "optical",
             "widget": "toggle"
@@ -133,7 +163,10 @@
             "default": false,
             "title": {
               "zh-CN": "默认显示三分线",
-              "en-US": "Show Thirds Grid"
+              "zh-TW": "預設顯示三分線",
+              "en": "Show Thirds Grid",
+              "en-US": "Show Thirds Grid",
+              "ja": "三分割グリッドを表示"
             },
             "uiGroup": "optical",
             "widget": "toggle"
@@ -164,5 +197,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7214e5004eb7120078515663486cc3c98336a37aaaa1385bb8443aa067d51ecd"
+  "digest": "42b88d6987655f99216868e1264b2efb4f4a912906c0c1e137e8fbe8066a1de3"
 }

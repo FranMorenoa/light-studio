@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "实体画廊名片与社交索引页",
-    "en-US": "Gallery Visiting Card & Social Ledger"
+    "zh-TW": "實體藝廊名片與社群索引頁",
+    "en": "Gallery Visiting Card & Social Ledger",
+    "en-US": "Gallery Visiting Card & Social Ledger",
+    "ja": "ギャラリー名刺＆SNS 索引"
   },
   "description": {
     "zh-CN": "致敬画廊实体名片的卡片架构：顶部名片与可选二维码、中段三栏索引与联络直达按钮",
-    "en-US": "Tactile gallery visiting card with optional QR badge, 3-column ledger & direct links"
+    "zh-TW": "致敬畫廊實體名片的卡片架構：頂部名片與選用 QR Code、中段三欄索引與聯絡直達按鈕",
+    "en": "Tactile gallery visiting card with optional QR badge, 3-column ledger & direct links",
+    "en-US": "Tactile gallery visiting card with optional QR badge, 3-column ledger & direct links",
+    "ja": "ギャラリーの活版名刺に敬意を表した構成。上部の名刺・任意 QR コード・3列台帳・直通リンクを備えます"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "26ea9740b6257480e835e3184110ea7e59f9cc56da1bfe1265545dfbfd9c392d",
       "style.css": "11e1025902f9a9a9022e62aea0c29d778a792b032a10b30033644f5e62ff35a8",
-      "script.mjs": "cc3e2c66eb2f81c04e7d55bf7170506c5f75cbc9b7ef5c77ee0cfe33f0bdff6c"
+      "script.mjs": "29e5b8224eebab8c9bf32e896079960698bb5964439a2f347f5e29ee91ce9df3"
     }
   },
   "preview": {
@@ -93,7 +99,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,8 +117,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cc3e2c66eb2f81c04e7d55bf7170506c5f75cbc9b7ef5c77ee0cfe33f0bdff6c",
-          "bytes": 5938
+          "sha256": "29e5b8224eebab8c9bf32e896079960698bb5964439a2f347f5e29ee91ce9df3",
+          "bytes": 6751
         }
       },
       "paramsSchema": {
@@ -122,10 +131,17 @@
             "default": "elevated",
             "title": {
               "zh-CN": "名片材质色调",
-              "en-US": "Card surface"
+              "zh-TW": "名片材質色調",
+              "en": "Card surface",
+              "en-US": "Card surface",
+              "ja": "名刺カードの質感"
             },
             "description": {
-              "zh-CN": "切换素雅衬底卡片或高对比反色墨卡"
+              "zh-CN": "切换素雅衬底卡片或高对比反色墨卡",
+              "zh-TW": "切換素雅襯底卡片或高對比反色墨卡",
+              "en": "Switch between subtle tinted card and high-contrast inverted card",
+              "en-US": "Switch between subtle tinted card and high-contrast inverted card",
+              "ja": "控えめな背景色のカードまたは高コントラスト反転カードを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,10 +151,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示名片二维码",
-              "en-US": "Show QR badge"
+              "zh-TW": "顯示名片 QR Code",
+              "en": "Show QR badge",
+              "en-US": "Show QR badge",
+              "ja": "名刺の QR コードを表示"
             },
             "description": {
-              "zh-CN": "在名片右上角展示本地二维码图片"
+              "zh-CN": "在名片右上角展示本地二维码图片",
+              "zh-TW": "在名片右上角展示本機 QR Code 圖片",
+              "en": "Display local QR code image in the top-right corner of card",
+              "en-US": "Display local QR code image in the top-right corner of card",
+              "ja": "名刺カード右上にローカルの QR コード画像を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -148,10 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示三栏速览",
-              "en-US": "Show three-column ledger"
+              "zh-TW": "顯示三欄速覽",
+              "en": "Show three-column ledger",
+              "en-US": "Show three-column ledger",
+              "ja": "3列サマリー欄を表示"
             },
             "description": {
-              "zh-CN": "在名片中段并排展示简介、系列与约拍说明"
+              "zh-CN": "在名片中段并排展示简介、系列与约拍说明",
+              "zh-TW": "在名片中段並排展示簡介、系列與委託拍攝說明",
+              "en": "Show bio, series, and booking notes across mid-card columns",
+              "en-US": "Show bio, series, and booking notes across mid-card columns",
+              "ja": "名刺中段に略歴・シリーズ・撮影依頼案内を3列表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -181,5 +211,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "ca58e97c181614dbcc77cf840a2caf6dc6eb1a75d933f876bd1d2d166a88834e"
+  "digest": "f10fbbb6bd2f6b0e405ad8262532311a7279c247b486951927774fcb7c233841"
 }

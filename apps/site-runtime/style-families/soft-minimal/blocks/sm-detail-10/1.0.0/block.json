@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 竖幅高柱双栏档案详情页",
-    "en-US": "10 · Tall Vertical Column Archive Detail"
+    "zh-TW": "10 · 豎幅高柱雙欄檔案詳情頁",
+    "en": "10 · Tall Vertical Column Archive Detail",
+    "en-US": "10 · Tall Vertical Column Archive Detail",
+    "ja": "10 · 縦型ハイカラム・アーカイブ詳細"
   },
   "description": {
     "zh-CN": "专为竖构图与高柱立幅打磨的 55/45 双栏档案详情，右侧立柱沉淀编号与器材纵表。",
-    "en-US": "55/45 tall vertical portrait detail layout pairing full-height frames with archival column notes."
+    "zh-TW": "專為直構圖與高柱立幅打磨的 55/45 雙欄檔案詳情，右側立柱沉澱編號與器材縱表。",
+    "en": "55/45 tall vertical portrait detail layout pairing full-height frames with archival column notes.",
+    "en-US": "55/45 tall vertical portrait detail layout pairing full-height frames with archival column notes.",
+    "ja": "縦位置作品に最適化した 55/45 の 2 列詳細レイアウト。右カラムにアーカイブ番号と撮影仕様を収めます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bc1c20963ca67bcb9d2f55bb9f03a7dc6387e3eaf41705c9ded53aab1b2e66c0",
       "style.css": "f9d38b4328e7d98f73d4d1adee4ddb1bcb304803de682af492387301bfddc6e0",
-      "script.mjs": "548e34771312b41e546932d1439ed7e2a2deeda0a132ea30bf6213968bfbe2f5"
+      "script.mjs": "bd9b97e8431a64c6d110a1fc023071d1477e41e40ee56f91888bbb7bc2e226ea"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "548e34771312b41e546932d1439ed7e2a2deeda0a132ea30bf6213968bfbe2f5",
-          "bytes": 22427
+          "sha256": "bd9b97e8431a64c6d110a1fc023071d1477e41e40ee56f91888bbb7bc2e226ea",
+          "bytes": 24093
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "55-45",
             "title": {
               "zh-CN": "主副栏比例",
-              "en-US": "Column Split"
+              "zh-TW": "主副欄比例",
+              "en": "Column Split",
+              "en-US": "Column Split",
+              "ja": "カラム分割比"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8a1bdc9acc6fbd3b5ee9e2e1f66ce380e8e2c5857755b3b4752fd9a35ef4947d"
+  "digest": "529d3893e706bf2b0a676e330722ba504731390ba1c1b78279d21ab7844216c3"
 }

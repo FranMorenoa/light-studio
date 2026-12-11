@@ -5,7 +5,10 @@
   "styleFamilyId": "soft-minimal",
   "name": {
     "zh-CN": "柔弧极简首页",
-    "en-US": "Soft Minimal Home"
+    "zh-TW": "柔弧極簡首頁",
+    "en": "Soft Minimal Home",
+    "en-US": "Soft Minimal Home",
+    "ja": "ソフトミニマル・ホーム"
   },
   "preview": "",
   "pageKinds": ["home"],
@@ -20,27 +23,57 @@
         "heading": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "主标题", "en-US": "Heading" }
+          "label": {
+            "zh-CN": "主标题",
+            "zh-TW": "主標題",
+            "en": "Heading",
+            "en-US": "Heading",
+            "ja": "メイン見出し"
+          }
         },
         "subtitle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+          "label": {
+            "zh-CN": "副标题",
+            "zh-TW": "副標題",
+            "en": "Subtitle",
+            "en-US": "Subtitle",
+            "ja": "サブタイトル"
+          }
         },
         "meta": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "补充信息", "en-US": "Meta Note" }
+          "label": {
+            "zh-CN": "补充信息",
+            "zh-TW": "補充資訊",
+            "en": "Meta Note",
+            "en-US": "Meta Note",
+            "ja": "補足情報"
+          }
         },
         "works": {
           "type": "works",
           "required": false,
-          "label": { "zh-CN": "首屏作品", "en-US": "Stage Works" }
+          "label": {
+            "zh-CN": "首屏作品",
+            "zh-TW": "首屏作品",
+            "en": "Stage Works",
+            "en-US": "Stage Works",
+            "ja": "オープニング作品"
+          }
         },
         "cta": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "导航动作", "en-US": "Action Links" }
+          "label": {
+            "zh-CN": "导航动作",
+            "zh-TW": "導覽動作",
+            "en": "Action Links",
+            "en-US": "Action Links",
+            "ja": "アクションリンク"
+          }
         }
       }
     },
@@ -54,7 +87,13 @@
         "works": {
           "type": "works",
           "required": false,
-          "label": { "zh-CN": "三联展作品", "en-US": "Triptych Works" }
+          "label": {
+            "zh-CN": "三联展作品",
+            "zh-TW": "三聯展作品",
+            "en": "Triptych Works",
+            "en-US": "Triptych Works",
+            "ja": "三連作トリプティク"
+          }
         }
       }
     },
@@ -68,12 +107,24 @@
         "intro": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "目录导语", "en-US": "Directory Intro" }
+          "label": {
+            "zh-CN": "目录导语",
+            "zh-TW": "目錄導語",
+            "en": "Directory Intro",
+            "en-US": "Directory Intro",
+            "ja": "インデックス導入文"
+          }
         },
         "works": {
           "type": "works",
           "required": false,
-          "label": { "zh-CN": "目录索引作品", "en-US": "Directory Works" }
+          "label": {
+            "zh-CN": "目录索引作品",
+            "zh-TW": "目錄索引作品",
+            "en": "Directory Works",
+            "en-US": "Directory Works",
+            "ja": "ディレクトリ作品"
+          }
         }
       }
     }

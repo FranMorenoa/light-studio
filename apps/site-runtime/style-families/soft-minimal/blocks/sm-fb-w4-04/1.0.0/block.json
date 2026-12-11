@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 滚动视差全幅视窗",
-    "en-US": "14 · Passive Scroll-Parallax Viewport"
+    "zh-TW": "14 · 滾動視差全幅視窗",
+    "en": "14 · Passive Scroll-Parallax Viewport",
+    "en-US": "14 · Passive Scroll-Parallax Viewport",
+    "ja": "14 · パッシブ視差ブリードビュー"
   },
   "description": {
     "zh-CN": "内嵌柔缓纵深视窗的全幅画带，静谧纸色边框包裹着无裁切远景视口。",
-    "en-US": "Recessed atmospheric horizon viewport framing uncropped photography inside a deep calm surround."
+    "zh-TW": "內嵌柔緩縱深視窗的全幅畫帶，靜謐紙色邊框包裹著無裁切遠景視口。",
+    "en": "Recessed atmospheric horizon viewport framing uncropped photography inside a deep calm surround.",
+    "en-US": "Recessed atmospheric horizon viewport framing uncropped photography inside a deep calm surround.",
+    "ja": "静かな紙色の周囲余白に深く沈めたビューポートへ、無トリミングの遠景写真を静謐に収めます。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e47c51375399db4eef331db04ac4bbbebe739e0283333d58973d5fd36357c282",
       "style.css": "146ab6272a18c9f65f6bf3c3b50fa04e0ced8230fa6cf03c8c1e865b5422bf48",
-      "script.mjs": "f950b79b80eb51a9ad699f2e66fe081cdba98babd15264b2641c96643d1f90f9"
+      "script.mjs": "0edc96ec684da4244da5b93cf83ba863412d1ac7bb5ded2fc55b0ee7abd332db"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f950b79b80eb51a9ad699f2e66fe081cdba98babd15264b2641c96643d1f90f9",
-          "bytes": 5732
+          "sha256": "0edc96ec684da4244da5b93cf83ba863412d1ac7bb5ded2fc55b0ee7abd332db",
+          "bytes": 6491
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "paper-alt",
             "title": {
               "zh-CN": "视窗衬底",
-              "en-US": "Viewport Ground"
+              "zh-TW": "視窗襯底",
+              "en": "Viewport Ground",
+              "en-US": "Viewport Ground",
+              "ja": "ビューポート背景"
             },
             "description": {
               "zh-CN": "视窗衬底",
-              "en-US": "Viewport Ground"
+              "zh-TW": "視窗襯底",
+              "en": "Viewport Ground",
+              "en-US": "Viewport Ground",
+              "ja": "ビューポート背景"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示视窗说明",
-              "en-US": "Show Viewport Note"
+              "zh-TW": "顯示視窗說明",
+              "en": "Show Viewport Note",
+              "en-US": "Show Viewport Note",
+              "ja": "ビューポート注記を表示"
             },
             "description": {
               "zh-CN": "显示视窗说明",
-              "en-US": "Show Viewport Note"
+              "zh-TW": "顯示視窗說明",
+              "en": "Show Viewport Note",
+              "en-US": "Show Viewport Note",
+              "ja": "ビューポート注記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1c615ed918c749c1dad65bcce3b6735b98568d2f254751dba5b859a0c0dea46c"
+  "digest": "4947df9c2a5773d0f956c785ee34cddefd9514e278d0623dc500840ed0be413c"
 }

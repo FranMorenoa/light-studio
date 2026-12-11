@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 全幅静帧滚屏章节",
-    "en-US": "11 · Full-Bleed Crossfade Chapters"
+    "zh-TW": "11 · 全幅靜幀捲屏章節",
+    "en": "11 · Full-Bleed Crossfade Chapters",
+    "en-US": "11 · Full-Bleed Crossfade Chapters",
+    "ja": "11 · ブリード静止画クロスフェード章"
   },
   "description": {
     "zh-CN": "沉静全幅静帧章节序列，章间以极细分隔线与淡淡底色明度微阶自然换场。",
-    "en-US": "Quiet full-bleed chapter stack separated by subtle ground surface steps and crisp chapter indices."
+    "zh-TW": "沉靜全幅靜幀章節序列，章間以極細分隔線與淡淡底色明度微階自然換場。",
+    "en": "Quiet full-bleed chapter stack separated by subtle ground surface steps and crisp chapter indices.",
+    "en-US": "Quiet full-bleed chapter stack separated by subtle ground surface steps and crisp chapter indices.",
+    "ja": "繊細な背景明度の段差と明快な章番号で区切られた、静謐なフルブリード静止画の章立て構成です。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3608ed890ef3fcdc5604fb9cdb1f1eb74911e6443d0f135c94b280ecae9310ea",
       "style.css": "0ff286e9f82d95d73bfdeb879de371477d53497e919393a668c20281a591e500",
-      "script.mjs": "d66aa922b9149b8202f1d08919fa03e335024fd17f722e91508cee0412889b0d"
+      "script.mjs": "bb43a60b47885e9c81272f5ed7a2129d5f44d54b17f57c58579de04bfc8cd8c2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d66aa922b9149b8202f1d08919fa03e335024fd17f722e91508cee0412889b0d",
-          "bytes": 9066
+          "sha256": "bb43a60b47885e9c81272f5ed7a2129d5f44d54b17f57c58579de04bfc8cd8c2",
+          "bytes": 9359
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "slow",
             "title": {
               "zh-CN": "章节停顿尺度",
-              "en-US": "Chapter cadence"
+              "zh-TW": "章節停頓尺度",
+              "en": "Chapter cadence",
+              "en-US": "Chapter cadence",
+              "ja": "章の間合い"
             },
             "description": {
               "zh-CN": "调节每章全幅画作的上下停顿留白",
-              "en-US": "Chapter cadence"
+              "zh-TW": "調節每章全幅畫作的上下停頓留白",
+              "en": "Chapter cadence",
+              "en-US": "Chapter cadence",
+              "ja": "各章フルブリード作品の上下間合いを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "章节幕间吸顶",
-              "en-US": "Sticky chapters"
+              "zh-TW": "章節幕間吸頂",
+              "en": "Sticky chapters",
+              "en-US": "Sticky chapters",
+              "ja": "章をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一章静帧吸顶切换",
-              "en-US": "Sticky chapters"
+              "zh-TW": "開啟後每一章靜幀吸頂切換",
+              "en": "Sticky chapters",
+              "en-US": "Sticky chapters",
+              "ja": "有効にすると各章静止画がスティッキーで切り替わります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示章节参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示章節參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c79d21af541a13606ec3cdea4c9a2da5e72c7e81a9fc00397b57e655f82c9d07"
+  "digest": "06247edd119dab7b097ed655736b4516729fb137a07eb5ffda8ff214d01bbdf2"
 }

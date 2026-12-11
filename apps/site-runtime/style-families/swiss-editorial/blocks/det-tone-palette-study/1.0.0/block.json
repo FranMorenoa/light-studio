@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "影调解析与色彩情绪辅助观片",
-    "en-US": "Tonal & Palette Study View"
+    "zh-TW": "影調解析與色彩情緒輔助觀片",
+    "en": "Tonal & Palette Study View",
+    "en-US": "Tonal & Palette Study View",
+    "ja": "階調分析＆カラーパレット鑑賞"
   },
   "description": {
     "zh-CN": "提供 18% 灰、炭黑与暖纸三种标准校色底板，附带十阶暗房灰阶标尺辅助评片",
-    "en-US": "Calibrated tonal inspection bay with 18% gray ground and 10-step zone scale bar"
+    "zh-TW": "提供 18% 灰、炭黑與暖紙三種標準校色底板，附帶十階暗房灰階標尺輔助評片",
+    "en": "Calibrated tonal inspection bay with 18% gray ground and 10-step zone scale bar",
+    "en-US": "Calibrated tonal inspection bay with 18% gray ground and 10-step zone scale bar",
+    "ja": "18% グレー・炭黒・温紙の3種の基準校正ボードを備え、10段階ゾーンスケールで精密な階調評価を行えます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0e9b106b6cab06c40d6b7628603e54b683f90b10a06ad7889187724979390e13",
       "style.css": "d5c1032d01747f5400e3217607da6ca73d60cbb933e99c7d1ebef4e0d7ba6a45",
-      "script.mjs": "6947d39b6dfdadee5a729c476e15d9c93a6d51e52f22fb4818aafb5a97f1f005"
+      "script.mjs": "1c9068fb488e975346509167564fcdf11b5959705c4c2ab097c9c88b3d0c48ab"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6947d39b6dfdadee5a729c476e15d9c93a6d51e52f22fb4818aafb5a97f1f005",
-          "bytes": 15250
+          "sha256": "1c9068fb488e975346509167564fcdf11b5959705c4c2ab097c9c88b3d0c48ab",
+          "bytes": 17086
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "mid-gray-18",
             "title": {
               "zh-CN": "校色底板灰度",
-              "en-US": "Calibration ground"
+              "zh-TW": "校色底板灰階",
+              "en": "Calibration ground",
+              "en-US": "Calibration ground",
+              "ja": "校正ボードの明度"
             },
             "description": {
-              "zh-CN": "标准 18% 中性灰、暗房炭黑或暖白棉纸"
+              "zh-CN": "标准 18% 中性灰、暗房炭黑或暖白棉纸",
+              "zh-TW": "標準 18% 中性灰、暗房炭黑或暖白棉紙",
+              "en": "Choose calibrated 18% gray, darkroom charcoal, or warm cotton paper",
+              "en-US": "Choose calibrated 18% gray, darkroom charcoal, or warm cotton paper",
+              "ja": "標準 18% グレー・暗室チャコール・温かなコットン紙から選べます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示十阶灰阶参考条",
-              "en-US": "Show 10-zone scale"
+              "zh-TW": "顯示十階灰階參考條",
+              "en": "Show 10-zone scale",
+              "en-US": "Show 10-zone scale",
+              "ja": "10段階ゾーンバーを表示"
             },
             "description": {
-              "zh-CN": "画框底部嵌入分区曝光法 0-X 灰阶校准带"
+              "zh-CN": "画框底部嵌入分区曝光法 0-X 灰阶校准带",
+              "zh-TW": "畫框底部嵌入曝光分區法 0–X 灰階校準帶",
+              "en": "Embed a Zone 0–X grayscale calibration bar below the frame",
+              "en-US": "Embed a Zone 0–X grayscale calibration bar below the frame",
+              "ja": "フレーム下部にゾーンシステム 0〜X のグレースケール帯を埋め込みます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -115,10 +138,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示曝光数据",
-              "en-US": "Show film specs"
+              "zh-TW": "顯示曝光資料",
+              "en": "Show film specs",
+              "en-US": "Show film specs",
+              "ja": "露出仕様を表示"
             },
             "description": {
-              "zh-CN": "在图注栏展示镜头与拍摄参数"
+              "zh-CN": "在图注栏展示镜头与拍摄参数",
+              "zh-TW": "在圖註欄展示鏡頭與拍攝參數",
+              "en": "Show lens and exposure specs inside the caption strip",
+              "en-US": "Show lens and exposure specs inside the caption strip",
+              "ja": "キャプション欄にレンズと露出仕様を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -148,5 +178,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9c10593a64117caca42050937f3bd4f48617beeeddc7e2c4d78d15aa8aab7b82"
+  "digest": "deae0520d95ea0e7a4c7d5b4f692d2c72a08c8bc003f44fd13263abbf493f88d"
 }

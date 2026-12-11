@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "毕业联展与主创联合致谢",
-    "en-US": "Collective & Exhibition Credits"
+    "zh-TW": "畢業聯展與主創聯合致謝",
+    "en": "Collective & Exhibition Credits",
+    "en-US": "Collective & Exhibition Credits",
+    "ja": "グループ展＆共同クレジット"
   },
   "description": {
     "zh-CN": "服务毕业展、社团联展与双人合作场景，分栏陈列主创信息、协作者致谢与联展图版",
-    "en-US": "Exhibition credits sheet separating statement, collaborator credits & trio plates"
+    "zh-TW": "服務畢業展、社團聯展與雙人合作場景，分欄陳列主創資訊、協作者致謝與聯展圖版",
+    "en": "Exhibition credits sheet separating statement, collaborator credits & trio plates",
+    "en-US": "Exhibition credits sheet separating statement, collaborator credits & trio plates",
+    "ja": "卒展・グループ展・協働制作向けに、主創情報・協力者クレジット・展示3図版を整理して掲載します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b12be3758d1a64f92ddbdd4871e880788559a29ffeb469dbb5d9ae4cd948ef58",
       "style.css": "4ac2c522634af16f3201457f9f988b5647bc1d3308c6da5eec35ac40031da8ec",
-      "script.mjs": "cd908832e8d19b84c50ab7f1a19475c50d22c561e1defbab675fa8497caae271"
+      "script.mjs": "794f84cc23a91cb10af484cba262a76c5688b974fde73327a5ea9dcbeb79bbbd"
     }
   },
   "preview": {
@@ -94,7 +100,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -109,8 +118,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cd908832e8d19b84c50ab7f1a19475c50d22c561e1defbab675fa8497caae271",
-          "bytes": 5433
+          "sha256": "794f84cc23a91cb10af484cba262a76c5688b974fde73327a5ea9dcbeb79bbbd",
+          "bytes": 6256
         }
       },
       "paramsSchema": {
@@ -123,10 +132,17 @@
             "default": "2",
             "title": {
               "zh-CN": "致谢分栏数",
-              "en-US": "Credit columns"
+              "zh-TW": "致謝分欄數",
+              "en": "Credit columns",
+              "en-US": "Credit columns",
+              "ja": "クレジット列数"
             },
             "description": {
-              "zh-CN": "调整协作者与致谢名单的分栏数"
+              "zh-CN": "调整协作者与致谢名单的分栏数",
+              "zh-TW": "調整協作者與致謝名單的分欄數",
+              "en": "Adjust column count for collaborator and credit listings",
+              "en-US": "Adjust column count for collaborator and credit listings",
+              "ja": "共同制作者・クレジット欄の列数を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -136,10 +152,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示版次声明栏",
-              "en-US": "Show edition seal"
+              "zh-TW": "顯示版次聲明欄",
+              "en": "Show edition seal",
+              "en-US": "Show edition seal",
+              "ja": "版次・権利欄を表示"
             },
             "description": {
-              "zh-CN": "在致谢名单下方展示静态版次与授权说明"
+              "zh-CN": "在致谢名单下方展示静态版次与授权说明",
+              "zh-TW": "在致謝名單下方展示靜態版次與授權說明",
+              "en": "Show static edition seal and license note below credits",
+              "en-US": "Show static edition seal and license note below credits",
+              "ja": "クレジット一覧の下に静的な版次・権利表示欄を示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,10 +172,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示联展代表作",
-              "en-US": "Show exhibition plates"
+              "zh-TW": "顯示聯展代表作",
+              "en": "Show exhibition plates",
+              "en-US": "Show exhibition plates",
+              "ja": "展示代表作を表示"
             },
             "description": {
-              "zh-CN": "在底部横排陈列联展精选作品"
+              "zh-CN": "在底部横排陈列联展精选作品",
+              "zh-TW": "在底部橫排陳列聯展精選作品",
+              "en": "Display selected exhibition plates horizontally at the bottom",
+              "en-US": "Display selected exhibition plates horizontally at the bottom",
+              "ja": "最下部にグループ展の厳選作品を横並びで表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +212,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "9e6ac17d578a5d1e3fa9a5201dc66fa442ae866d577a26e8a27c1b9eb365037f"
+  "digest": "2147762db327dd37b883e5c8b4b3819bb0808f8ae3b96758cfd1962f1405b584"
 }

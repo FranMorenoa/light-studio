@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽双角对望羽化",
-    "en-US": "Full-Bleed Twin Diagonal Bays"
+    "zh-TW": "全寬雙角對望羽化",
+    "en": "Full-Bleed Twin Diagonal Bays",
+    "en-US": "Full-Bleed Twin Diagonal Bays",
+    "ja": "全幅対角コーナーフェザー"
   },
   "description": {
     "zh-CN": "双重径向遮罩在画面对角各融出一处弧湾，左上放标题、右下承接导语而正中保持锐利",
-    "en-US": "Composited corner bays leaving the diagonal visual heart crisp and unobstructed"
+    "zh-TW": "雙重徑向遮罩在畫面對角各融出一處弧灣，左上放標題、右下承接導語而正中保持銳利",
+    "en": "Composited corner bays leaving the diagonal visual heart crisp and unobstructed",
+    "en-US": "Composited corner bays leaving the diagonal visual heart crisp and unobstructed",
+    "ja": "対角の隅を二重放射マスクで柔らかく抜き、左上にタイトル・右下に導文を収めながら中央の写真は鮮明に保ちます"
   },
   "category": "full-bleed",
   "provenance": {
@@ -64,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "tl-br",
             "title": {
               "zh-CN": "对角留白轴线",
-              "en-US": "Diagonal bays axis"
+              "zh-TW": "對角留白軸線",
+              "en": "Diagonal bays axis",
+              "en-US": "Diagonal bays axis",
+              "ja": "対角余白の軸"
             },
             "description": {
-              "zh-CN": "切换左上/右下对角或右上/左下对角弧湾"
+              "zh-CN": "切换左上/右下对角或右上/左下对角弧湾",
+              "zh-TW": "切換左上／右下對角或右上／左下對角弧灣",
+              "en": "Switch between top-left/bottom-right and opposite diagonal bays",
+              "en-US": "Switch between top-left/bottom-right and opposite diagonal bays",
+              "ja": "左上・右下の対角コーナーまたは右上・左下の対角を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "弧湾羽化范围",
-              "en-US": "Bay softness"
+              "zh-TW": "弧灣羽化範圍",
+              "en": "Bay softness",
+              "en-US": "Bay softness",
+              "ja": "弧フェザー範囲"
             },
             "description": {
-              "zh-CN": "调整对角弧湾向外扩展的柔化范围"
+              "zh-CN": "调整对角弧湾向外扩展的柔化范围",
+              "zh-TW": "調整對角弧灣向外擴展的柔化範圍",
+              "en": "Adjust feather radius expanding outward from diagonal corner bays",
+              "en-US": "Adjust feather radius expanding outward from diagonal corner bays",
+              "ja": "対角の弧余白が外側へ溶け出すフェザー範囲を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示右下角参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示右下角參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "右下の EXIF を表示"
             },
             "description": {
-              "zh-CN": "在对角副区展示图注与相机拍摄参数"
+              "zh-CN": "在对角副区展示图注与相机拍摄参数",
+              "zh-TW": "在對角副區展示圖註與相機拍攝參數",
+              "en": "Display caption and camera EXIF in the diagonal corner zone",
+              "en-US": "Display caption and camera EXIF in the diagonal corner zone",
+              "ja": "対角の余白コーナーにキャプションと撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "30588df1064900b9a9d098e3e1b22c959d5edde1902314aa25b32317e51afd5f"
+  "digest": "10222b8414b254bda1b246cf5eabc3a5d27c0957275f1c2080986e526c62910e"
 }

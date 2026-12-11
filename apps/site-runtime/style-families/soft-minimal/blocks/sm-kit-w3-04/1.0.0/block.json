@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 影面透明胶囊切换套件",
-    "en-US": "09 · Frosted Pill Switcher on Canvas"
+    "zh-TW": "09 · 影面透明膠囊切換套件",
+    "en": "09 · Frosted Pill Switcher on Canvas",
+    "en-US": "09 · Frosted Pill Switcher on Canvas",
+    "ja": "09 · 画面上フロストピル切替スイッチャー"
   },
   "description": {
     "zh-CN": "影面左上角叠加磨砂胶囊切换组，点击即切换场景与底部技术参数，支持灯箱放大。",
-    "en-US": "Frosted pill switcher overlaid on darkroom canvas with live caption/parameter readout and lightbox."
+    "zh-TW": "影面左上角疊加磨砂膠囊切換組，點擊即切換場景與底部技術參數，支援燈箱放大。",
+    "en": "Frosted pill switcher overlaid on darkroom canvas with live caption/parameter readout and lightbox.",
+    "en-US": "Frosted pill switcher overlaid on darkroom canvas with live caption/parameter readout and lightbox.",
+    "ja": "画面左上のフロストピル群でシーンと下部技術パラメーターを即座に切り替え、ライトボックス拡大にも対応します。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2c2381d1cf0ba18424d2417b93b895904203caf009c941ac07f583bbb09f30ef",
       "style.css": "f7fd7cc2dca3dfbce625866c04c8f1fa984db5ac58bf2d07dfec2e5224d6dfb4",
-      "script.mjs": "64e96845a4dc7a5849986adb7d45b1d641aacc8185b3215b44c5375791a39add"
+      "script.mjs": "0915a621cd9c99200335a570e56f4ec049043a13cd4eca82db080eece2f7119f"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "64e96845a4dc7a5849986adb7d45b1d641aacc8185b3215b44c5375791a39add",
-          "bytes": 7820
+          "sha256": "0915a621cd9c99200335a570e56f4ec049043a13cd4eca82db080eece2f7119f",
+          "bytes": 7974
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,7 +150,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示尺寸与参数",
-              "en-US": "Show Dimensions & EXIF"
+              "zh-TW": "顯示尺寸與參數",
+              "en": "Show Dimensions & EXIF",
+              "en-US": "Show Dimensions & EXIF",
+              "ja": "サイズと EXIF を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -154,5 +184,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e62e161bd440971c51c5eda2fafbbfc8f363b13e90f7b7f84314cb046f7394db"
+  "digest": "33e15815e60649a1a7224300690e9ccbf33ef0a64202b604cb734f0f61822593"
 }

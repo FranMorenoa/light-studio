@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 对开居中画册",
-    "en-US": "03 · Centered Monograph Folio"
+    "zh-TW": "03 · 對開置中畫冊",
+    "en": "03 · Centered Monograph Folio",
+    "en-US": "03 · Centered Monograph Folio",
+    "ja": "03 · 中央揃えモノグラフ扉"
   },
   "description": {
     "zh-CN": "上下 48px 居中短细线托起大标题与克制导语，营造画册扉页感。",
-    "en-US": "Centered monograph folio lockup framed by minimal 48px top and bottom rules."
+    "zh-TW": "上下 48px 置中短細線托起大標題與克制導語，營造畫冊扉頁感。",
+    "en": "Centered monograph folio lockup framed by minimal 48px top and bottom rules.",
+    "en-US": "Centered monograph folio lockup framed by minimal 48px top and bottom rules.",
+    "ja": "上下 48px の控えめな短罫線で中央見出しと導入文を挟み、写真集の扉ページのような趣を醸します。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -88,7 +97,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示上下短细线",
-              "en-US": "Show Hairline Rules"
+              "zh-TW": "顯示上下短細線",
+              "en": "Show Hairline Rules",
+              "en-US": "Show Hairline Rules",
+              "ja": "上下の短罫線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -99,7 +111,10 @@
             "default": "standard",
             "title": {
               "zh-CN": "留白高度",
-              "en-US": "Vertical Breathing"
+              "zh-TW": "留白高度",
+              "en": "Vertical Breathing",
+              "en-US": "Vertical Breathing",
+              "ja": "縦余白の高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,5 +131,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "3801078e05505c4d27f966d4261aaa6b2bc74a9ea8dea44ed6422cd0928c7512"
+  "digest": "cdc0dc7993573a2884cba805868a78148ae404d9a5dacefcd342d83d8624e337"
 }

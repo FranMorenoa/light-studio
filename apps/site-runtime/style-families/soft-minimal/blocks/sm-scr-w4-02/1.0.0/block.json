@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 左图定格与右栏随行手记",
-    "en-US": "12 · Sticky Plate & Scrolling Notes"
+    "zh-TW": "12 · 左圖定格與右欄隨行手記",
+    "en": "12 · Sticky Plate & Scrolling Notes",
+    "en-US": "12 · Sticky Plate & Scrolling Notes",
+    "ja": "12 · 固定プレート＆スクロールノート"
   },
   "description": {
     "zh-CN": "左侧定格作品图框与右侧手记随行呼应，适合搭配创作札记呈现深度图文故事。",
-    "en-US": "Split-screen narrative pairing sticky framed plates with structured scrolling commentary beats."
+    "zh-TW": "左側定格作品圖框與右側手記隨行呼應，適合搭配創作札記呈現深度圖文故事。",
+    "en": "Split-screen narrative pairing sticky framed plates with structured scrolling commentary beats.",
+    "en-US": "Split-screen narrative pairing sticky framed plates with structured scrolling commentary beats.",
+    "ja": "固定された作品フレームとスクロール連動する解説ビートを並べ、制作ノートと共に深く物語を伝えます。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3600151f67aa2af6b4d7d4735e1c05a1c85fb3667801e95f5e5375b60621fe30",
       "style.css": "52e8b2459fdbe692f02ff7ff97f5b0b3579ae66547342c1b4a63a39e4a8b1451",
-      "script.mjs": "a18b845aa4d3f7bcbcab084e85bfdaf3e69ae53915e6caa042a5ec19f0828990"
+      "script.mjs": "d4b7ce17a733c56ab0f76362b3e2692072bb576b19527fe8e1fe470c8e1afb84"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a18b845aa4d3f7bcbcab084e85bfdaf3e69ae53915e6caa042a5ec19f0828990",
-          "bytes": 8987
+          "sha256": "d4b7ce17a733c56ab0f76362b3e2692072bb576b19527fe8e1fe470c8e1afb84",
+          "bytes": 9286
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "60-40",
             "title": {
               "zh-CN": "图栏比例划分",
-              "en-US": "Column ratio"
+              "zh-TW": "圖欄比例劃分",
+              "en": "Column ratio",
+              "en-US": "Column ratio",
+              "ja": "列幅比率"
             },
             "description": {
               "zh-CN": "切换 60/40 主图侧重或 50/50 均衡分栏",
-              "en-US": "Column ratio"
+              "zh-TW": "切換 60/40 主圖側重或 50/50 均衡分欄",
+              "en": "Column ratio",
+              "en-US": "Column ratio",
+              "ja": "60/40 の写真重視または 50/50 の均等分割を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "随行手记吸顶",
-              "en-US": "Sticky notes rail"
+              "zh-TW": "隨行手記吸頂",
+              "en": "Sticky notes rail",
+              "en-US": "Sticky notes rail",
+              "ja": "注釈レールを固定追従"
             },
             "description": {
               "zh-CN": "开启后每条作品的文字手记栏随图吸顶停留",
-              "en-US": "Sticky notes rail"
+              "zh-TW": "開啟後每條作品的文字手記欄隨圖吸頂停留",
+              "en": "Sticky notes rail",
+              "en-US": "Sticky notes rail",
+              "ja": "有効にすると各作品の注釈レールが画像と連動して固定表示されます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "在手记栏下方保留相机参数信息",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "在手記欄下方保留相機參數資訊",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "注釈レールの下部にカメラ EXIF 情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -198,5 +243,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "936809fcbc24155fd12b71ecda52fb81a9e846882d2d8ec5ecd67b7bed7c2e61"
+  "digest": "a81387fa7366b4f70f1787afc5272840704825886354cd33d678f358e9a1f878"
 }

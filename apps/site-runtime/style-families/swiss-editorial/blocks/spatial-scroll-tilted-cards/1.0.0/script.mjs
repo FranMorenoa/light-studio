@@ -24,13 +24,33 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const isUniform = (params?.tiltMode || section.dataset.psbParamTiltmode) === 'uniform';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-stc-hud');
   const readout = make('span', 'se-counter', `TILT 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-stc-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Tilted cards acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('倾角画卡幕次', '傾角畫卡幕次', 'Tilted cards acts', '傾きカード場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-stc-pill', pad2(i + 1));

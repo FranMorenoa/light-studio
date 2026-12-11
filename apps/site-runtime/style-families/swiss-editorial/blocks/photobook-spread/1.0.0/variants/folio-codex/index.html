@@ -1,0 +1,19 @@
+<div class="se-root se-photobook-codex">
+  <div class="se-pbc-toolbar"></div>
+  <div class="se-pbc-codex" tabindex="0">
+    {{#items}}
+    <figure class="se-plate se-pbc-leaf">
+      <button type="button" class="se-pbc-platebtn">
+        <div class="se-pbc-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+        </div>
+      </button>
+      <figcaption class="se-pbc-meta" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>PLATE {{item.counter}}</span>
+        <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </figcaption>
+    </figure>
+    {{/items}}
+  </div>
+</div>

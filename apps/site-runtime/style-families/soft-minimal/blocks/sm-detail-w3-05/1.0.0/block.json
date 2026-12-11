@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 影面直控四区检视器",
-    "en-US": "16 · Quad-Zone Direct Inspection Frame"
+    "zh-TW": "16 · 影面直控四區檢視器",
+    "en": "16 · Quad-Zone Direct Inspection Frame",
+    "en-US": "16 · Quad-Zone Direct Inspection Frame",
+    "ja": "16 · 画面直操作 4 象限インスペクター"
   },
   "description": {
     "zh-CN": "可选三分构图辅助线叠加的纯影面检视器，悬停时温和显现构图格与左下微芯片图注。",
-    "en-US": "Pure inspection stage with toggleable rule-of-thirds hairline guides and corner caption chip."
+    "zh-TW": "可選三分構圖輔助線疊加的純影面檢視器，懸停時溫和顯現構圖格與左下微膠囊圖注。",
+    "en": "Pure inspection stage with toggleable rule-of-thirds hairline guides and corner caption chip.",
+    "en-US": "Pure inspection stage with toggleable rule-of-thirds hairline guides and corner caption chip.",
+    "ja": "切替可能な三分割構図ガイドラインと左下の控えめなキャプションチップを備えた純写真インスペクターです。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7a4e6e103d7baad9058c7090c07af66014d6bf8120ac61d0ec56c66ff7638438",
       "style.css": "12ebca69b2351865565630f8207af1f56fc0afa6e077cf795938ee33fb191789",
-      "script.mjs": "c4b5bc6bfede94fbcc98172419744d9d24a18db46b489dc78fcc8e7e0f326252"
+      "script.mjs": "30788585d9a766c2be7db8b515c23e1358380c8c0b755dc5bc31ef9dedd7940e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c4b5bc6bfede94fbcc98172419744d9d24a18db46b489dc78fcc8e7e0f326252",
-          "bytes": 22418
+          "sha256": "30788585d9a766c2be7db8b515c23e1358380c8c0b755dc5bc31ef9dedd7940e",
+          "bytes": 24084
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "thirds",
             "title": {
               "zh-CN": "构图辅助线",
-              "en-US": "Composition Guide"
+              "zh-TW": "構圖輔助線",
+              "en": "Composition Guide",
+              "en-US": "Composition Guide",
+              "ja": "構図ガイドライン"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "cc700fc06c36a4b3e76f64211f046170fcec5cce841cc25c849866c4baa06a09"
+  "digest": "da595e39e890c71325241663ffa37f370c0e92c07fe189ae991af57f96a74233"
 }

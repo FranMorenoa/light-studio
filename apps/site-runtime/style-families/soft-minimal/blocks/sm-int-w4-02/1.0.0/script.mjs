@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -146,7 +154,11 @@ export function init({ root, signal }) {
   const readout = t.mk('span', 'sm-int-readout');
   const grp = t.mk('div', 'sm-int-group');
   const btns = items.map((_it, i) => {
-    const b = t.mk('button', 'sm-int-pill', t.t('焦面 ', 'Plane ') + t.pad2(i + 1));
+    const b = t.mk(
+      'button',
+      'sm-int-pill',
+      t.t('焦面 ', 'Plane ', '焦面 ', 'ピント面 ') + t.pad2(i + 1),
+    );
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -176,7 +188,10 @@ export function init({ root, signal }) {
       })(b, String(i === active)),
     );
     readout.textContent =
-      t.t('焦平面 · ', 'Focal Plane · ') + t.pad2(active + 1) + ' / ' + t.pad2(items.length);
+      t.t('焦平面 · ', 'Focal Plane · ', '焦平面 · ', '焦点面 · ') +
+      t.pad2(active + 1) +
+      ' / ' +
+      t.pad2(items.length);
   };
   items.forEach((it, i) => {
     it.el.addEventListener(

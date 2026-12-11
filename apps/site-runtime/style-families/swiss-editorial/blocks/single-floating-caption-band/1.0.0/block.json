@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "跨边浮标展带单作",
-    "en-US": "Corner Floating Placard Plate"
+    "zh-TW": "跨邊浮標展帶單作",
+    "en": "Corner Floating Placard Plate",
+    "en-US": "Corner Floating Placard Plate",
+    "ja": "コーナー浮遊キャプション単作"
   },
   "description": {
     "zh-CN": "无框原片底部锚定轻巧磨砂展签浮标，避免压挡画面主体且移动端自动顺流下移",
-    "en-US": "Uncropped photograph anchored with a translucent corner placard flowing cleanly on mobile"
+    "zh-TW": "無框原片底部錨定輕巧磨砂展籤浮標，避免壓擋畫面主體且行動裝置自動順流下移",
+    "en": "Uncropped photograph anchored with a translucent corner placard flowing cleanly on mobile",
+    "en-US": "Uncropped photograph anchored with a translucent corner placard flowing cleanly on mobile",
+    "ja": "原板の下隅に半透明の小さなキャプションラベルを添え、主題を妨げずモバイルでは自然に下へ送ります"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "left",
             "title": {
               "zh-CN": "浮标角位",
-              "en-US": "Placard corner"
+              "zh-TW": "浮標角位",
+              "en": "Placard corner",
+              "en-US": "Placard corner",
+              "ja": "ラベル配置角"
             },
             "description": {
-              "zh-CN": "将跨边磨砂展签锚定在左下或右下角"
+              "zh-CN": "将跨边磨砂展签锚定在左下或右下角",
+              "zh-TW": "將跨邊磨砂展籤錨定在左下或右下角",
+              "en": "Anchor the straddling frosted placard at bottom-left or bottom-right",
+              "en-US": "Anchor the straddling frosted placard at bottom-left or bottom-right",
+              "ja": "境界跨ぎの半透明キャプションを左下または右下隅に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "浮标留白尺寸",
-              "en-US": "Placard size"
+              "zh-TW": "浮標留白尺寸",
+              "en": "Placard size",
+              "en-US": "Placard size",
+              "ja": "ラベル余白サイズ"
             },
             "description": {
-              "zh-CN": "调整磨砂展签浮标的内边距与宽度"
+              "zh-CN": "调整磨砂展签浮标的内边距与宽度",
+              "zh-TW": "調整磨砂展籤浮標的內距與寬度",
+              "en": "Adjust padding and width of the frosted corner placard",
+              "en-US": "Adjust padding and width of the frosted corner placard",
+              "ja": "半透明コーナーラベルの内側余白と幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展签参数",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示展籤參數",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "ラベル内 EXIF を表示"
             },
             "description": {
-              "zh-CN": "在浮标内保留相机与拍摄参数"
+              "zh-CN": "在浮标内保留相机与拍摄参数",
+              "zh-TW": "在浮標內保留相機與拍攝參數",
+              "en": "Keep camera and exposure specs inside the floating placard",
+              "en-US": "Keep camera and exposure specs inside the floating placard",
+              "ja": "浮遊ラベル内にカメラと撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "88340621b2c2de9466017a1e005a22138e6a50842e08e571ae2721fdaec41ff1"
+  "digest": "fbd0df45ed6edd6ef0f305df4482c40091cddad806ba62de8c06bc5624d0c27c"
 }

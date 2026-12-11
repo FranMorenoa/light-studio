@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 宽屏斜向错层",
-    "en-US": "04 · Diagonal Staggered Wall"
+    "zh-TW": "04 · 寬螢幕斜向錯層",
+    "en": "04 · Diagonal Staggered Wall",
+    "en-US": "04 · Diagonal Staggered Wall",
+    "ja": "04 · 斜めスタッガードウォール"
   },
   "description": {
     "zh-CN": "六幅作品呈定高宽屏斜向错层排列，全图预渲染并采用平滑位移动画，停顿悬停即聚焦展开。",
-    "en-US": "Widescreen diagonal staggered strips that straighten cleanly and expand smoothly into full frame upon focus or hover."
+    "zh-TW": "六幅作品呈定高寬螢幕斜向錯層排列，全圖預渲染並採用平滑位移動畫，停頓懸停即聚焦展開。",
+    "en": "Widescreen diagonal staggered strips that straighten cleanly and expand smoothly into full frame upon focus or hover.",
+    "en-US": "Widescreen diagonal staggered strips that straighten cleanly and expand smoothly into full frame upon focus or hover.",
+    "ja": "ワイド画面に斜め錯綜配置した 6 枚をホバーで正対・展開させる滑らかな展示ウォールです。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4c3a95218f8243a6ac093fbdf683fafb8c45fa8bbaca0f470626802c06967c11",
       "style.css": "1e52138483f4ea20e10e78f5d983cd8304da1b4562e210051a4ecf9d393b5e52",
-      "script.mjs": "0b7d438a6550ca935c940bb18be604a4eedcfebbbd5779468d6c2c749da53b23"
+      "script.mjs": "a2bafa91d3c1608c3c5f1c7978cc1543be21d92baefc1fbb40972fc846240b4a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0b7d438a6550ca935c940bb18be604a4eedcfebbbd5779468d6c2c749da53b23",
-          "bytes": 13967
+          "sha256": "a2bafa91d3c1608c3c5f1c7978cc1543be21d92baefc1fbb40972fc846240b4a",
+          "bytes": 14646
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "斜切角度",
-              "en-US": "Shear angle"
+              "zh-TW": "斜切角度",
+              "en": "Shear angle",
+              "en-US": "Shear angle",
+              "ja": "斜め傾斜角"
             },
             "description": {
               "zh-CN": "调节斜切错层幅度",
-              "en-US": "Choose subtle or pronounced diagonal slant"
+              "zh-TW": "調節斜切錯層幅度",
+              "en": "Choose subtle or pronounced diagonal slant",
+              "en-US": "Choose subtle or pronounced diagonal slant",
+              "ja": "斜めスタッガードの傾斜角度の控えめ・強調を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底部圖注",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示作品标题与编号",
-              "en-US": "Show title and index badge"
+              "zh-TW": "展示作品標題與編號",
+              "en": "Show title and index badge",
+              "en-US": "Show title and index badge",
+              "ja": "タイトルと番号バッジを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f4bc27f5eab709c98742ae7b8673718112999483bb43030039b9e0916c0c7f2c"
+  "digest": "32309d7657cdf19ede3a93559d63648166bb7a76f2cb2ee6a37da421650d819d"
 }

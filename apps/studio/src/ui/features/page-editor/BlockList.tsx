@@ -40,9 +40,7 @@ export function BlockList(props: {
         {props.blocks.map((block, index) => {
           const manifest = catalogBlockForInstance(props.manifests, block);
           const label =
-            manifest === undefined
-              ? block.blockId
-              : localizedName(manifest.manifest.name, props.locale);
+            manifest === undefined ? block.blockId : localizedName(manifest.manifest.name, lang);
           const selected = props.selectedId === block.instanceId;
           return (
             <li

@@ -10,7 +10,22 @@ export function init({ root, signal, reducedMotion }) {
   const win = doc?.defaultView;
   if (!win) return;
 
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -64,7 +79,10 @@ export function init({ root, signal, reducedMotion }) {
   const head = mk('div', 'se-wtrs-head');
   const ruler = mk('div', 'se-wtrs-ruler-bar');
   ruler.setAttribute('role', 'navigation');
-  ruler.setAttribute('aria-label', isZh ? '帧序进度标尺' : 'Frame sequence ruler');
+  ruler.setAttribute(
+    'aria-label',
+    tr('帧序进度标尺', '幀序進度標尺', 'Frame sequence ruler', 'フレーム進行目盛'),
+  );
 
   const anchorsRow = mk('div', 'se-wtrs-anchors');
   const anchorBtns = anchorIndices.map((idx, pos) => {
@@ -86,7 +104,10 @@ export function init({ root, signal, reducedMotion }) {
   scrubber.min = '0';
   scrubber.max = '1000';
   scrubber.value = '0';
-  scrubber.setAttribute('aria-label', isZh ? '卷轴进度滑杆' : 'Reel position scrubber');
+  scrubber.setAttribute(
+    'aria-label',
+    tr('卷轴进度滑杆', '捲軸進度滑桿', 'Reel position scrubber', 'リール位置スライダー'),
+  );
   scrubRow.append(scrubber);
   ruler.append(anchorsRow, scrubRow);
 

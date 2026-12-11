@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "跟手捏角拖拽真实翻页",
-    "en-US": "Interactive Hand-Tracked Paper Curl"
+    "zh-TW": "跟手捏角拖曳真實翻頁",
+    "en": "Interactive Hand-Tracked Paper Curl",
+    "en-US": "Interactive Hand-Tracked Paper Curl",
+    "ja": "指追従リアル紙めくりカール"
   },
   "description": {
     "zh-CN": "实体画册微翘翻页跨页：一侧展台呈现右下角微卷光影实体纸页，另一侧配纯净编目图注与 EXIF 栏",
-    "en-US": "Tactile photobook folio pairing a corner-curled archival print with an editorial facing column and pure black levels"
+    "zh-TW": "實體畫冊微翹翻頁跨頁：一側展台呈現右下角微捲光影實體紙頁，另一側配純淨編目圖註與 EXIF 欄",
+    "en": "Tactile photobook folio pairing a corner-curled archival print with an editorial facing column and pure black levels",
+    "en-US": "Tactile photobook folio pairing a corner-curled archival print with an editorial facing column and pure black levels",
+    "ja": "右下の紙角がわずかに反った立体的な実物ページと、対向の清冽なキャプション・EXIF 欄で構成する見開き"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a296d5e0b03e6e42133df919d9c8fef7ea70c64ee75d176a62e40cdc4d9f9adc",
       "style.css": "6ec364c7ed25fe7a41e310ba6cbbb7408e42e64fec2e66def36f9581c99e4cec",
-      "script.mjs": "460090ed9ae9cbd8bbe7b1f03eec6a3551e81d22d7da31e8d36d3d0d72cf68a5"
+      "script.mjs": "e485f6fa1ca745be930f5b4f8556b097810028168e90a3da907ece6fbf474f3a"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "460090ed9ae9cbd8bbe7b1f03eec6a3551e81d22d7da31e8d36d3d0d72cf68a5",
-          "bytes": 27487
+          "sha256": "e485f6fa1ca745be930f5b4f8556b097810028168e90a3da907ece6fbf474f3a",
+          "bytes": 28507
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "right",
             "title": {
               "zh-CN": "图文编目栏位置",
-              "en-US": "Editorial side"
+              "zh-TW": "圖文編目欄位置",
+              "en": "Editorial side",
+              "en-US": "Editorial side",
+              "ja": "解説列の配置側"
             },
             "description": {
-              "zh-CN": "切换编目文字栏置于右侧或左侧"
+              "zh-CN": "切换编目文字栏置于右侧或左侧",
+              "zh-TW": "切換編目文字欄置於右側或左側",
+              "en": "Place the editorial dossier rail on the right or left side",
+              "en-US": "Place the editorial dossier rail on the right or left side",
+              "ja": "目録・手記欄の配置を右側または左側に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "corner",
             "title": {
               "zh-CN": "纸角卷曲形态",
-              "en-US": "Paper curl style"
+              "zh-TW": "紙角捲曲形態",
+              "en": "Paper curl style",
+              "en-US": "Paper curl style",
+              "ja": "紙角のカール表現"
             },
             "description": {
-              "zh-CN": "切换页角轻翘折痕或整边缓弧微卷"
+              "zh-CN": "切换页角轻翘折痕或整边缓弧微卷",
+              "zh-TW": "切換頁角輕翹摺痕或整邊緩弧微捲",
+              "en": "Switch between subtle page-corner curl and full-edge gentle bow",
+              "en-US": "Switch between subtle page-corner curl and full-edge gentle bow",
+              "ja": "ページ角の小さな反りまたは辺全体の柔らかなカーブを切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示画册编目信息",
-              "en-US": "Show folio notes"
+              "zh-TW": "顯示畫冊編目資訊",
+              "en": "Show folio notes",
+              "en-US": "Show folio notes",
+              "ja": "写真集の目録情報を表示"
             },
             "description": {
-              "zh-CN": "展示每页编号、图注与拍摄参数"
+              "zh-CN": "展示每页编号、图注与拍摄参数",
+              "zh-TW": "展示每頁編號、圖註與拍攝參數",
+              "en": "Show page number, caption, and EXIF per folio page",
+              "en-US": "Show page number, caption, and EXIF per folio page",
+              "ja": "各ページの番号・キャプション・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "runtimeAssets": ["three"]
     }
   ],
-  "digest": "17b7876f2ae8941ee177c08cfa9f544bf53d489bd84886eb7bfcc1d9169fe3be"
+  "digest": "2de1395c3c10a82240ea8504897edd560e770ef66f5ed9cff6bc67ff45b28787"
 }

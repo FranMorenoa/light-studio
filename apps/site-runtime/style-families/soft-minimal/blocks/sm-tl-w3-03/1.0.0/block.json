@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 昼夜光影时辰长幕",
-    "en-US": "08 · Solar-Hour Light Curtain"
+    "zh-TW": "08 · 晝夜光影時辰長幕",
+    "en": "08 · Solar-Hour Light Curtain",
+    "en-US": "08 · Solar-Hour Light Curtain",
+    "ja": "08 · 太陽時・光景カーテン"
   },
   "description": {
     "zh-CN": "沿晨曦、正午、暮色与深夜四段光色色温脉络串联作品时辰轨迹，每幅配有极淡时辰氛围染晕。",
-    "en-US": "Solar-hour light progression sequence washing sequential frames in dawn, noon, dusk, and night ambient tints."
+    "zh-TW": "沿晨曦、正午、暮色與深夜四段光色色溫脈絡串聯作品時辰軌跡，每幅配有極淡時辰氛圍染暈。",
+    "en": "Solar-hour light progression sequence washing sequential frames in dawn, noon, dusk, and night ambient tints.",
+    "en-US": "Solar-hour light progression sequence washing sequential frames in dawn, noon, dusk, and night ambient tints.",
+    "ja": "夜明け・正午・夕暮れ・深夜の 4 つの太陽時光色の気配をほのかに添え、時刻の連なりとして作品を辿ります。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "14356339bd9d17062fb7add1fdd45cb24b97c9a26f49c72674b88bbd090af906",
       "style.css": "b5648e3ec296e622dda84a3120c0b68613f8981153a85899845976c63519cf44",
-      "script.mjs": "edd2fb84684a6fd00b6acfd7402f17472d03ab1ace9d244819663b56456fe6b8"
+      "script.mjs": "c22ea0293963cf16758b5691e89cb036a8346a33ab8622d6d9dcd30c832e0efe"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "edd2fb84684a6fd00b6acfd7402f17472d03ab1ace9d244819663b56456fe6b8",
-          "bytes": 7698
+          "sha256": "c22ea0293963cf16758b5691e89cb036a8346a33ab8622d6d9dcd30c832e0efe",
+          "bytes": 8112
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "solar",
             "title": {
               "zh-CN": "时辰底色氛围",
-              "en-US": "Solar ambient wash"
+              "zh-TW": "時辰底色氛圍",
+              "en": "Solar ambient wash",
+              "en-US": "Solar ambient wash",
+              "ja": "太陽時トーン"
             },
             "description": {
               "zh-CN": "切换晨昏昼夜四阶光温染晕或纯粹中性底面",
-              "en-US": "Solar ambient wash"
+              "zh-TW": "切換晨昏晝夜四階光溫染暈或純粹中性底面",
+              "en": "Solar ambient wash",
+              "en-US": "Solar ambient wash",
+              "ja": "夜明けから深夜までの 4 段階光色ウォッシュまたは無彩色背景を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "centered",
             "title": {
               "zh-CN": "展幕幅宽尺度",
-              "en-US": "Plate span"
+              "zh-TW": "展幕幅寬尺度",
+              "en": "Plate span",
+              "en-US": "Plate span",
+              "ja": "プレート幅"
             },
             "description": {
               "zh-CN": "切换宽松居中大画幅或满幅展示尺度",
-              "en-US": "Plate span"
+              "zh-TW": "切換寬鬆置中大畫幅或滿幅展示尺度",
+              "en": "Plate span",
+              "en-US": "Plate span",
+              "ja": "ゆとりある中央大判または全幅表示スケールを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时辰与参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示時辰與參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、时刻与相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、時刻與相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・時刻・カメラ EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -189,5 +234,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ec78af0a15d425db3e7807a6609aed29a089295db73a13c87d619718ca01aa81"
+  "digest": "6b1b9bd8419fde5eca59a0143e1474280ee9d2fb41047dce0a03be02face24b6"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 展厅错落基座展墙",
-    "en-US": "07 · Stepped Plinth Gallery Wall"
+    "zh-TW": "07 · 展廳錯落基座展牆",
+    "en": "07 · Stepped Plinth Gallery Wall",
+    "en-US": "07 · Stepped Plinth Gallery Wall",
+    "ja": "07 · 段差プリンス展示ウォール"
   },
   "description": {
     "zh-CN": "作品沿展墙基座由低至高依次阶梯抬升，悬停切片立即齐平地平线展开全貌。",
-    "en-US": "Architectural plinth strip stepping gracefully across elevations and leveling cleanly into view on hover."
+    "zh-TW": "作品沿展牆基座由低至高依次階梯抬升，懸停切片立即齊平地平線展開全貌。",
+    "en": "Architectural plinth strip stepping gracefully across elevations and leveling cleanly into view on hover.",
+    "en-US": "Architectural plinth strip stepping gracefully across elevations and leveling cleanly into view on hover.",
+    "ja": "壁面の段差プリンスに沿って作品が段階的に並び、ホバーすると水平線に揃って全体像が開きます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "91ac3318ad341327698b906e8d4a75f3f72481cb3c2b061b599a90eda55db719",
       "style.css": "cc29414229755883b4e60b2cca804dfa76363fbe88df03687b83e74c106102b2",
-      "script.mjs": "7f21ae2326761693353483b1768bddadd79a5b90d723d95b4abb5c312eab4c86"
+      "script.mjs": "76c9909377337657c82f1f2bcfa7952bb7cd77f52a07c0e33f21e826fc56dc8d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7f21ae2326761693353483b1768bddadd79a5b90d723d95b4abb5c312eab4c86",
-          "bytes": 13964
+          "sha256": "76c9909377337657c82f1f2bcfa7952bb7cd77f52a07c0e33f21e826fc56dc8d",
+          "bytes": 14643
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "architectural",
             "title": {
               "zh-CN": "阶梯落差",
-              "en-US": "Plinth slope"
+              "zh-TW": "階梯落差",
+              "en": "Plinth slope",
+              "en-US": "Plinth slope",
+              "ja": "段差スロープ"
             },
             "description": {
               "zh-CN": "调节展墙基座高低落差",
-              "en-US": "Choose gentle or pronounced plinth stepping"
+              "zh-TW": "調節展牆基座高低落差",
+              "en": "Choose gentle or pronounced plinth stepping",
+              "en-US": "Choose gentle or pronounced plinth stepping",
+              "ja": "壁面台座（プリンス）の段差の緩急を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示基座铭牌",
-              "en-US": "Show plaque captions"
+              "zh-TW": "顯示基座銘牌",
+              "en": "Show plaque captions",
+              "en-US": "Show plaque captions",
+              "ja": "台座プレート表記を表示"
             },
             "description": {
               "zh-CN": "在基座下方展示作品名与编号",
-              "en-US": "Render index and title along bottom plinth"
+              "zh-TW": "在基座下方展示作品名與編號",
+              "en": "Render index and title along bottom plinth",
+              "en-US": "Render index and title along bottom plinth",
+              "ja": "台座の下縁に沿って番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8e1e6ba8e275a5194043e02fb9ef280330f2a2689c6203fecd91957c824f889a"
+  "digest": "33d79af96cee8db9075923eb9cf80b72cc954335e6f917cc02eb9d14f4bab4cd"
 }

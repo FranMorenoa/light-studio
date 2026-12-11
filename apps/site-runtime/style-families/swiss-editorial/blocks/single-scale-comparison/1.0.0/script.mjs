@@ -7,7 +7,22 @@ export function init({ root, params, signal }) {
   if (!host || !wall || !fig) return;
 
   const doc = root.ownerDocument;
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -36,8 +51,7 @@ export function init({ root, params, signal }) {
     {
       id: '40x60',
       label: '40 × 60 cm',
-      nameZh: '书房案头尺度',
-      nameEn: 'Intimate Study',
+      labelName: tr('书房案头尺度', '書房案頭尺度', 'Intimate Study', '書斎サイズ'),
       landW: 60,
       landH: 40,
       portW: 40,
@@ -46,8 +60,7 @@ export function init({ root, params, signal }) {
     {
       id: '80x120',
       label: '80 × 120 cm',
-      nameZh: '画廊标准展幅',
-      nameEn: 'Gallery Standard',
+      labelName: tr('画廊标准展幅', '畫廊標準展幅', 'Gallery Standard', 'ギャラリー標準判'),
       landW: 120,
       landH: 80,
       portW: 80,
@@ -56,8 +69,7 @@ export function init({ root, params, signal }) {
     {
       id: '120x180',
       label: '120 × 180 cm',
-      nameZh: '美术馆巨幅收藏',
-      nameEn: 'Museum Monumental',
+      labelName: tr('美术馆巨幅收藏', '美術館巨幅典藏', 'Museum Monumental', '美術館大型収蔵版'),
       landW: 180,
       landH: 120,
       portW: 120,
@@ -77,14 +89,28 @@ export function init({ root, params, signal }) {
 
   const datum = mk('div', 'se-ssc-datum');
   datum.setAttribute('aria-hidden', 'true');
-  datum.append(mk('span', '', isZh ? '视平线基准 152 cm' : 'EYE-LEVEL DATUM 152 CM'));
+  datum.append(
+    mk(
+      'span',
+      '',
+      tr('视平线基准 152 cm', '視平線基準 152 cm', 'EYE-LEVEL DATUM 152 CM', '目線基準 152 cm'),
+    ),
+  );
   wall.insertBefore(datum, wall.firstChild);
 
   const bar = mk('div', 'se-ssc-bar');
   const specEl = mk('span', 'se-ssc-spec');
   const group = mk('div', 'se-ssc-btns');
   group.setAttribute('role', 'group');
-  group.setAttribute('aria-label', isZh ? '实体输出尺寸切换' : 'Switch physical print scale');
+  group.setAttribute(
+    'aria-label',
+    tr(
+      '实体输出尺寸切换',
+      '實體輸出尺寸切換',
+      'Switch physical print scale',
+      '実寸プリントサイズ切替',
+    ),
+  );
 
   const btns = SCALES.map((s) => {
     const btn = mk('button', `se-ssc-btn${s.id === activeId ? ' is-active' : ''}`, s.label);
@@ -107,8 +133,10 @@ export function init({ root, params, signal }) {
 
     const wCm = port ? scale.portW : scale.landW;
     const hCm = port ? scale.portH : scale.landH;
-    const orientText = port ? (isZh ? '竖幅' : 'Vertical') : isZh ? '横幅' : 'Horizontal';
-    const scaleName = isZh ? scale.nameZh : scale.nameEn;
+    const orientText = port
+      ? tr('竖幅', '直幅', 'Vertical', '縦位置')
+      : tr('横幅', '橫幅', 'Horizontal', '横位置');
+    const scaleName = scale.labelName;
     specEl.textContent = `${scaleName} · ${wCm} × ${hCm} cm (${orientText})`;
 
     for (let i = 0; i < btns.length; i += 1) {

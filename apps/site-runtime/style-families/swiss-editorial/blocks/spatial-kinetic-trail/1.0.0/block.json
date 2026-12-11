@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "留白手势轨迹画廊",
-    "en-US": "Kinetic Cursor-Trail Canvas"
+    "zh-TW": "留白手勢軌跡藝廊",
+    "en": "Kinetic Cursor-Trail Canvas",
+    "en-US": "Kinetic Cursor-Trail Canvas",
+    "ja": "カーソル軌跡キネティック展示"
   },
   "description": {
     "zh-CN": "先锋留白画廊舞台：大幅作品呈手势斜倾漂浮分布，悬停或聚焦任意一幅即刻端正涌现聚光",
-    "en-US": "High-fashion negative-space constellation where tilted floating plates snap into crisp upright spotlight on hover or focus"
+    "zh-TW": "先鋒留白畫廊舞台：大幅作品呈手勢斜傾漂浮分佈，懸停或聚焦任意一幅即刻端正湧現聚光",
+    "en": "High-fashion negative-space constellation where tilted floating plates snap into crisp upright spotlight on hover or focus",
+    "en-US": "High-fashion negative-space constellation where tilted floating plates snap into crisp upright spotlight on hover or focus",
+    "ja": "前衛的な余白空間に傾斜して浮かぶ大作が、ホバーやフォーカス時に瞬時に正立しスポット光を浴びます"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0ee1f39f696ec0b053082d866ea036a7d8412021ad574420bb6bf83634a7289f",
       "style.css": "b5cef21d0e9dbede6d11dd8e075864ebd73ba59bab6b783f4fba35db15be25c3",
-      "script.mjs": "dbf1bd34fc5a6dac6af5601a3cff9db7119b887a1417cf63b593f65e907688e0"
+      "script.mjs": "963fb223feadb2a9bdcbdf6026ca746d8d90f355706eac0b5212acf998c2190b"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dbf1bd34fc5a6dac6af5601a3cff9db7119b887a1417cf63b593f65e907688e0",
-          "bytes": 15122
+          "sha256": "963fb223feadb2a9bdcbdf6026ca746d8d90f355706eac0b5212acf998c2190b",
+          "bytes": 16188
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "倾角漂移幅度",
-              "en-US": "Tilt cadence"
+              "zh-TW": "傾角漂移幅度",
+              "en": "Tilt cadence",
+              "en-US": "Tilt cadence",
+              "ja": "傾斜ゆらぎ幅"
             },
             "description": {
-              "zh-CN": "控制作品在留白舞台上的漂浮倾斜强度"
+              "zh-CN": "控制作品在留白舞台上的漂浮倾斜强度",
+              "zh-TW": "控制作品在留白舞台上的漂浮傾斜強度",
+              "en": "Control subtle floating tilt angle across the negative-space stage",
+              "en-US": "Control subtle floating tilt angle across the negative-space stage",
+              "ja": "余白ステージ上に浮かぶ作品の傾斜角度リズムを制御します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "expansive",
             "title": {
               "zh-CN": "留白空间尺度",
-              "en-US": "Negative space"
+              "zh-TW": "留白空間尺度",
+              "en": "Negative space",
+              "en-US": "Negative space",
+              "ja": "余白スケール"
             },
             "description": {
-              "zh-CN": "切换极简大留白或紧凑轨迹排布"
+              "zh-CN": "切换极简大留白或紧凑轨迹排布",
+              "zh-TW": "切換極簡大留白或緊湊軌跡排列",
+              "en": "Switch between expansive negative space and compact atlas layout",
+              "en-US": "Switch between expansive negative space and compact atlas layout",
+              "ja": "大きな余白を取った空間配置またはコンパクトな地図配置を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示轨迹注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示軌跡註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "軌跡注釈を表示"
             },
             "description": {
-              "zh-CN": "在每张轨迹作品下方显示序号与图注"
+              "zh-CN": "在每张轨迹作品下方显示序号与图注",
+              "zh-TW": "在每張軌跡作品下方顯示序號與圖註",
+              "en": "Show sequence index and caption below each trajectory plate",
+              "en-US": "Show sequence index and caption below each trajectory plate",
+              "ja": "軌跡上の各作品の下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ecb51edfd634c5875a02e3150e2b50357077b40d8c7ea3816d185b3e07199505"
+  "digest": "968c399761392b4e4e4fbdd644eb019162b4379caee389bf3130787060b4e31b"
 }

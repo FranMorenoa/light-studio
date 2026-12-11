@@ -313,6 +313,7 @@ export function buildInitInvocation(input: InitInvocationInput): InitInvocation 
         INIT_CWD: input.root,
         PSB_BUILTIN_TEMPLATES: join(input.resourcesPath, 'templates'),
         PSB_PRODUCTION_STYLE_FAMILIES: join(input.resourcesPath, 'style-families'),
+        PSB_RUNTIME_VENDORS: join(input.resourcesPath, 'runtime-vendors'),
         PSB_GIT_EXECUTABLE: join(input.resourcesPath, 'git', 'cmd', 'git.exe'),
       },
     };

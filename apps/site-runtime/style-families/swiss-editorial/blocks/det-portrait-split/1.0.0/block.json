@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "竖构图对称双栏画册详情",
-    "en-US": "Portrait Book Split Detail"
+    "zh-TW": "直式構圖對稱雙欄畫冊詳情",
+    "en": "Portrait Book Split Detail",
+    "en-US": "Portrait Book Split Detail",
+    "ja": "縦位置見開き写真集詳細"
   },
   "description": {
     "zh-CN": "竖幅摄影专著跨页对开构图，左右并置原比例竖片与编辑部文字说明",
-    "en-US": "Facing-page photobook split tailored for vertical portraits & monograph notes"
+    "zh-TW": "直幅攝影專著跨頁對開構圖，左右並置原比例直片與編輯部文字說明",
+    "en": "Facing-page photobook split tailored for vertical portraits & monograph notes",
+    "en-US": "Facing-page photobook split tailored for vertical portraits & monograph notes",
+    "ja": "縦構図の作品とモノグラフ解説文を左右に見開き対置した、縦写真特化の写真集レイアウト"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "83f710ed976d37396ec0b8afcf0e0ef7369663bb23c2ea98d40841076fe4c12e",
       "style.css": "32a12ec1c73b0440b370fb88dc7e5bee954ede38a6227ea19f7f96406af58572",
-      "script.mjs": "dbe4294dc0b209636ddf4a95c2beef5038f1f9f3de8f48f847e609f1da5557b4"
+      "script.mjs": "d9e343aa10e2be74fdbfe5037ef9a26b8973ad16dbc963e252d95e334f6b91f5"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dbe4294dc0b209636ddf4a95c2beef5038f1f9f3de8f48f847e609f1da5557b4",
-          "bytes": 8578
+          "sha256": "d9e343aa10e2be74fdbfe5037ef9a26b8973ad16dbc963e252d95e334f6b91f5",
+          "bytes": 9367
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "left",
             "title": {
               "zh-CN": "画幅所在页",
-              "en-US": "Plate side"
+              "zh-TW": "畫幅所在頁",
+              "en": "Plate side",
+              "en-US": "Plate side",
+              "ja": "図版の配置側"
             },
             "description": {
-              "zh-CN": "切换作品位于左页还是右页"
+              "zh-CN": "切换作品位于左页还是右页",
+              "zh-TW": "切換作品位於左頁還是右頁",
+              "en": "Place the photograph on the left-hand or right-hand page",
+              "en-US": "Place the photograph on the left-hand or right-hand page",
+              "ja": "写真作品を左ページに置くか右ページに置くかを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书脊中线",
-              "en-US": "Show book spine rule"
+              "zh-TW": "顯示書脊中線",
+              "en": "Show book spine rule",
+              "en-US": "Show book spine rule",
+              "ja": "背表紙の中央線を表示"
             },
             "description": {
-              "zh-CN": "在对页中央显示精装画册 1px 中轴分割线"
+              "zh-CN": "在对页中央显示精装画册 1px 中轴分割线",
+              "zh-TW": "在對頁中央顯示精裝畫冊 1px 中軸分割線",
+              "en": "Show a 1px book-spine rule down the center of the spread",
+              "en-US": "Show a 1px book-spine rule down the center of the spread",
+              "ja": "見開き中央にハードカバー書籍の 1px 背割れ細線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -132,5 +155,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9dc5167fdfd195f07b1434a8e55caae7e2d8d102d697cabbcef252e08e3842f8"
+  "digest": "9d76200393193628f80662541899975738c115adc6440ed1eff075bc038d1ea1"
 }

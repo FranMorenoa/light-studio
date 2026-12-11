@@ -5,7 +5,10 @@
   "styleFamilyId": "soft-minimal",
   "name": {
     "zh-CN": "作者自述与联系页",
-    "en-US": "Minimal Profile & Contact"
+    "zh-TW": "作者自述與聯絡頁",
+    "en": "Minimal Profile & Contact",
+    "en-US": "Minimal Profile & Contact",
+    "ja": "プロフィール・連絡先ページ"
   },
   "preview": "",
   "pageKinds": ["about"],
@@ -20,22 +23,46 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "自述标题", "en-US": "Statement Title" }
+          "label": {
+            "zh-CN": "自述标题",
+            "zh-TW": "自述標題",
+            "en": "Statement Title",
+            "en-US": "Statement Title",
+            "ja": "ステートメント見出し"
+          }
         },
         "subtitle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+          "label": {
+            "zh-CN": "副标题",
+            "zh-TW": "副標題",
+            "en": "Subtitle",
+            "en-US": "Subtitle",
+            "ja": "サブタイトル"
+          }
         },
         "statement": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "正文陈述", "en-US": "Statement" }
+          "label": {
+            "zh-CN": "正文陈述",
+            "zh-TW": "正文陳述",
+            "en": "Statement",
+            "en-US": "Statement",
+            "ja": "ステートメント本文"
+          }
         },
         "notes": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "旁注说明", "en-US": "Notes" }
+          "label": {
+            "zh-CN": "旁注说明",
+            "zh-TW": "旁註說明",
+            "en": "Notes",
+            "en-US": "Notes",
+            "ja": "注記メモ"
+          }
         }
       }
     },
@@ -49,32 +76,68 @@
         "avatar": {
           "type": "assets",
           "required": false,
-          "label": { "zh-CN": "作者头像", "en-US": "Portrait" }
+          "label": {
+            "zh-CN": "作者头像",
+            "zh-TW": "作者頭像",
+            "en": "Portrait",
+            "en-US": "Portrait",
+            "ja": "プロフィール写真"
+          }
         },
         "name": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "摄影师署名", "en-US": "Name" }
+          "label": {
+            "zh-CN": "摄影师署名",
+            "zh-TW": "攝影師署名",
+            "en": "Name",
+            "en-US": "Name",
+            "ja": "写真家名"
+          }
         },
         "role": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "身份头衔", "en-US": "Role" }
+          "label": {
+            "zh-CN": "身份头衔",
+            "zh-TW": "身分頭銜",
+            "en": "Role",
+            "en-US": "Role",
+            "ja": "肩書き"
+          }
         },
         "bio": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "个人简介", "en-US": "Biography" }
+          "label": {
+            "zh-CN": "个人简介",
+            "zh-TW": "個人簡介",
+            "en": "Biography",
+            "en-US": "Biography",
+            "ja": "経歴・プロフィール"
+          }
         },
         "notes": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "履历简记", "en-US": "Highlights" }
+          "label": {
+            "zh-CN": "履历简记",
+            "zh-TW": "履歷簡記",
+            "en": "Highlights",
+            "en-US": "Highlights",
+            "ja": "略歴ハイライト"
+          }
         },
         "cta": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "相关链接", "en-US": "Links" }
+          "label": {
+            "zh-CN": "相关链接",
+            "zh-TW": "相關連結",
+            "en": "Links",
+            "en-US": "Links",
+            "ja": "関連リンク"
+          }
         }
       }
     },
@@ -88,27 +151,57 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "联系标题", "en-US": "Contact Title" }
+          "label": {
+            "zh-CN": "联系标题",
+            "zh-TW": "聯絡標題",
+            "en": "Contact Title",
+            "en-US": "Contact Title",
+            "ja": "連絡先見出し"
+          }
         },
         "intro": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "联系导语", "en-US": "Contact Intro" }
+          "label": {
+            "zh-CN": "联系导语",
+            "zh-TW": "聯絡導語",
+            "en": "Contact Intro",
+            "en-US": "Contact Intro",
+            "ja": "連絡イントロ"
+          }
         },
         "details": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "详细方式", "en-US": "Details" }
+          "label": {
+            "zh-CN": "详细方式",
+            "zh-TW": "詳細方式",
+            "en": "Details",
+            "en-US": "Details",
+            "ja": "連絡詳細"
+          }
         },
         "qr": {
           "type": "assets",
           "required": false,
-          "label": { "zh-CN": "联系二维码", "en-US": "QR Code" }
+          "label": {
+            "zh-CN": "联系二维码",
+            "zh-TW": "聯絡 QR Code",
+            "en": "QR Code",
+            "en-US": "QR Code",
+            "ja": "連絡用 QR コード"
+          }
         },
         "cta": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "联络链接", "en-US": "Contact Links" }
+          "label": {
+            "zh-CN": "联络链接",
+            "zh-TW": "聯絡連結",
+            "en": "Contact Links",
+            "en-US": "Contact Links",
+            "ja": "連絡リンク"
+          }
         }
       }
     }

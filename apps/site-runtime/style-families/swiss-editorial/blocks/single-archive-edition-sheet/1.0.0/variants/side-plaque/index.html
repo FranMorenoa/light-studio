@@ -1,0 +1,25 @@
+<div class="se-root se-single-plaque">
+  <div class="se-spl-wall">
+    {{#items}}
+    <figure class="se-plate se-spl-stage">
+      <div class="se-spl-imgbox">
+        <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+      </div>
+    </figure>
+    <aside class="se-spl-placard" data-psb-omit-empty>
+      <div class="se-spl-head" data-psb-omit-empty>
+        <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+        <span class="se-caption se-spl-title" data-psb-omit-empty>{{item.caption}}</span>
+      </div>
+      <div class="se-spl-specs" data-psb-omit-empty>
+        <span class="se-meta se-spl-dims" data-psb-omit-empty
+          ><span class="se-spl-w" data-psb-omit-empty>{{item.width}}</span
+          ><span class="se-spl-h" data-psb-omit-empty>{{item.height}}</span></span
+        >
+        <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+      </div>
+      <div class="se-prose se-spl-note" data-psb-omit-empty>{{richtext.note}}</div>
+    </aside>
+    {{/items}}
+  </div>
+</div>

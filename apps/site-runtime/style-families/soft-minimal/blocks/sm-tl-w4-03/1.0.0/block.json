@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 双城平行时间轴",
-    "en-US": "13 · Twin-City Parallel Timeline"
+    "zh-TW": "13 · 雙城平行時間軸",
+    "en": "13 · Twin-City Parallel Timeline",
+    "en-US": "13 · Twin-City Parallel Timeline",
+    "ja": "13 · 二都市パラレルタイムライン"
   },
   "description": {
     "zh-CN": "左右平行双轨编年对照，沿中轴发丝线并置不同拍摄地的时间切片与同期影像。",
-    "en-US": "Twin-City Parallel Timeline pairing two parallel chronological tracks side by side along a central hairline axis."
+    "zh-TW": "左右平行雙軌編年對照，沿中軸髮絲線並置不同拍攝地的時間切片與同期影像。",
+    "en": "Twin-City Parallel Timeline pairing two parallel chronological tracks side by side along a central hairline axis.",
+    "en-US": "Twin-City Parallel Timeline pairing two parallel chronological tracks side by side along a central hairline axis.",
+    "ja": "中央極細線を挟んで 2 本の並列タイムラインを同時進行させ、2 都市・2 視点の同時期の記録を比較します。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "cfd35e31043eca9aa197cba93199c58a7e255f8f826195338d3edf0f720d39c9",
       "style.css": "558df41c95c45fea3cba15f7ee3a02cb3ee93a4a554c153814d3bcf45c03ad7f",
-      "script.mjs": "68ec1b894d9aed76c86cc010e654fd2ac816979e55ae16eb82a00062faa15c4c"
+      "script.mjs": "f422edf945b79635ed0a89df375525f790db1515e7902a9605434eb0a7142ba9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "68ec1b894d9aed76c86cc010e654fd2ac816979e55ae16eb82a00062faa15c4c",
-          "bytes": 7764
+          "sha256": "f422edf945b79635ed0a89df375525f790db1515e7902a9605434eb0a7142ba9",
+          "bytes": 8120
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,11 +150,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示中央中轴分割线",
-              "en-US": "Show center axis"
+              "zh-TW": "顯示中央中軸分割線",
+              "en": "Show center axis",
+              "en-US": "Show center axis",
+              "ja": "中央軸線を表示"
             },
             "description": {
               "zh-CN": "在双城平行轨道之间保留竖向细分割线",
-              "en-US": "Show center axis"
+              "zh-TW": "在雙城平行軌道之間保留豎向細分割線",
+              "en": "Show center axis",
+              "en-US": "Show center axis",
+              "ja": "2 都市の並列トラック間に極細の縦分割線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -138,11 +171,17 @@
             "default": "equal",
             "title": {
               "zh-CN": "双轨对齐韵律",
-              "en-US": "Track alignment"
+              "zh-TW": "雙軌對齊韻律",
+              "en": "Track alignment",
+              "en-US": "Track alignment",
+              "ja": "トラック配列バランス"
             },
             "description": {
               "zh-CN": "切换水平并齐对照或微幅错位对照节奏",
-              "en-US": "Track alignment"
+              "zh-TW": "切換水平並齊對照或微幅錯位對照節奏",
+              "en": "Track alignment",
+              "en-US": "Track alignment",
+              "ja": "水平揃え対照またはわずかな段差対照のリズムを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双城地点参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示雙城地點參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、日期与相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、日期與相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・撮影日・カメラ EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9fd32853f17f365d9a2dfb9d85561523723c82398f5d009fd5756651ee68bead"
+  "digest": "c2a288b43b5e25cc17ec584e32989e4bdc316d28a3f5a2abd172ba203de01d2f"
 }

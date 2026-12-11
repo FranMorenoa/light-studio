@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -179,7 +187,8 @@ export function init({ root, params, signal, reducedMotion }) {
       'data-psb-param-exposurebias',
       evIdx === 2 ? 'dodge' : evIdx === 0 ? 'burn' : 'neutral',
     );
-    readout.textContent = t.t('加减光光锥 · ', 'Dodge/Burn · ') + EVS[evIdx];
+    readout.textContent =
+      t.t('加减光光锥 · ', 'Dodge/Burn · ', '加減光光錐 · ', '覆い焼き補正 · ') + EVS[evIdx];
   };
 
   items.forEach((it, idx) => {

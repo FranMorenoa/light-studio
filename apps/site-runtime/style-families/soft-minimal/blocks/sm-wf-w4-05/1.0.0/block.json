@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "21 · 无声多比例节律瀑布",
-    "en-US": "21 · Rhythm-Paced Multi-Aspect Masonry"
+    "zh-TW": "21 · 無聲多比例節律瀑布",
+    "en": "21 · Rhythm-Paced Multi-Aspect Masonry",
+    "en-US": "21 · Rhythm-Paced Multi-Aspect Masonry",
+    "ja": "21 · 多比率リズムメーソンリー"
   },
   "description": {
     "zh-CN": "去文字的纯净多画幅自然比例拼贴流，横幅与竖幅按各自天然比例组成舒朗节奏。",
-    "en-US": "Wordless multi-aspect natural-ratio masonry where uncropped plates converse in pure rhythm."
+    "zh-TW": "去文字的純淨多畫幅自然比例拼貼流，橫幅與直幅按各自天然比例組成舒朗節奏。",
+    "en": "Wordless multi-aspect natural-ratio masonry where uncropped plates converse in pure rhythm.",
+    "en-US": "Wordless multi-aspect natural-ratio masonry where uncropped plates converse in pure rhythm.",
+    "ja": "文字を排した多比率メーソンリー。横長と縦長の作品がそれぞれの自然比率で響き合い、純粋なリズムを奏でます。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6173a16e402aa3eeb2cdb3392881f39726ed33e21917a2b4c394bad6f7acef95",
       "style.css": "56d77b198ff1c37e7445125c219fbbc98788253fc192c660108d56008285ea39",
-      "script.mjs": "352ac322b948e9923d3ac97d1f58dd4d4fc99b48b4dbf15d9df35b648a5f187f"
+      "script.mjs": "5cef5cf8b63316b6701cfe8849d117ba2e6941ed9f53589e280440496dd08e70"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "352ac322b948e9923d3ac97d1f58dd4d4fc99b48b4dbf15d9df35b648a5f187f",
-          "bytes": 6702
+          "sha256": "5cef5cf8b63316b6701cfe8849d117ba2e6941ed9f53589e280440496dd08e70",
+          "bytes": 7408
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "airy",
             "title": {
               "zh-CN": "留白密度",
-              "en-US": "Gutter Density"
+              "zh-TW": "留白密度",
+              "en": "Gutter Density",
+              "en-US": "Gutter Density",
+              "ja": "余白密度"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停显示序号",
-              "en-US": "Hover Counter"
+              "zh-TW": "懸停顯示序號",
+              "en": "Hover Counter",
+              "en-US": "Hover Counter",
+              "ja": "ホバー時に番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d7ef3575e073ca84d7607fe3e21d357b514537331dafc4db51ad19d058750754"
+  "digest": "af7ef71706938ebe594d60be25e1c1d9d02a0288508c885a602952ca58781b0c"
 }

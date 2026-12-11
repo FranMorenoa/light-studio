@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 滚轮年表与联络码",
-    "en-US": "14 · Wheel-Stepped Timeline & QR"
+    "zh-TW": "14 · 滾輪年表與聯絡碼",
+    "en": "14 · Wheel-Stepped Timeline & QR",
+    "en-US": "14 · Wheel-Stepped Timeline & QR",
+    "ja": "14 · ホイール年表＆連絡 QR"
   },
   "description": {
     "zh-CN": "左侧年表足迹与创作脉络，右侧配一张原比例方幅联络二维码或工作室印信。",
-    "en-US": "1.12:0.88 timeline milestone chronology paired with a square uncropped QR or studio emblem."
+    "zh-TW": "左側年表足跡與創作脈絡，右側配一張原比例方幅聯絡 QR Code 或工作室印信。",
+    "en": "1.12:0.88 timeline milestone chronology paired with a square uncropped QR or studio emblem.",
+    "en-US": "1.12:0.88 timeline milestone chronology paired with a square uncropped QR or studio emblem.",
+    "ja": "左側に年表マイルストーンと制作の歩みを、右側に原比率の正方形連絡 QR コードや印章を配置します。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "17d48f22ef36ef212963c8b6ff0926901021fe4ad452614d18c232cdbc11fb97",
       "style.css": "879850a9e6aa2fcadbb6b8f79411bee570c4c566f0705642360778161766055e",
-      "script.mjs": "4541accd74c532919c92b94dfbfdd3bd2a477ae9a59b4bf6311f7cadafe1a45d"
+      "script.mjs": "251cd8725bb700ec44a4f273bb374ead6802a407cbb56a709437f763630e0dc9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4541accd74c532919c92b94dfbfdd3bd2a477ae9a59b4bf6311f7cadafe1a45d",
-          "bytes": 12718
+          "sha256": "251cd8725bb700ec44a4f273bb374ead6802a407cbb56a709437f763630e0dc9",
+          "bytes": 13840
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "right",
             "title": {
               "zh-CN": "二维码位置",
-              "en-US": "QR Placement"
+              "zh-TW": "QR Code 位置",
+              "en": "QR Placement",
+              "en-US": "QR Placement",
+              "ja": "QR コード位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示扫码提示",
-              "en-US": "Show QR Caption"
+              "zh-TW": "顯示掃碼提示",
+              "en": "Show QR Caption",
+              "en-US": "Show QR Caption",
+              "ja": "QR キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "a8266cc589f0452dd6afd21e3232b341a58dd52b067f1c4e49f7650bc4030940"
+  "digest": "55c9d51714f2680a42519ac6112fa935f1e2e2f7f26b672970d6c682de2cb645"
 }

@@ -59,15 +59,33 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const head = root.querySelector('.se-mf-head');
   const tiles = Array.from(root.querySelectorAll('.se-mf-tile'));
   if (head && tiles.length > 1) {
     const swRow = el('div', 'se-mf-swatches');
     swRow.setAttribute('role', 'group');
-    swRow.setAttribute('aria-label', isZh ? '样片色温焦点' : 'Plate focus');
-    const allBtn = el('button', 'se-mf-swatch', isZh ? '全览' : 'All');
+    swRow.setAttribute(
+      'aria-label',
+      tr('样片色温焦点', '樣片色溫焦點', 'Plate focus', '作品フォーカス'),
+    );
+    const allBtn = el('button', 'se-mf-swatch', tr('全览', '全覽', 'All', 'すべて'));
     allBtn.type = 'button';
     setAriaState(allBtn, 'pressed', 'true');
     const swBtns = [allBtn];
@@ -102,7 +120,7 @@ export function init({ root, signal }) {
       ? rawHref.replace(/^(mailto:|tel:)/i, '').trim()
       : `${link.textContent?.trim() || ''} ${link.href}`.trim();
     if (copyVal) {
-      const idle = isZh ? '复制联络' : 'Copy Contact';
+      const idle = tr('复制联络', '複製聯絡', 'Copy Contact', '連絡先をコピー');
       const copyBtn = el('button', 'se-mf-copy', idle);
       copyBtn.type = 'button';
       const status = el('code', 'se-mf-copy-status');
@@ -127,13 +145,18 @@ export function init({ root, signal }) {
           }
           if (timer) clearTimeout(timer);
           if (copied) {
-            copyBtn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+            copyBtn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
             status.hidden = true;
             timer = setTimeout(() => {
               copyBtn.textContent = idle;
             }, 1800);
           } else {
-            status.textContent = isZh ? `请手动复制：${copyVal}` : `Copy manually: ${copyVal}`;
+            status.textContent = tr(
+              `请手动复制：${copyVal}`,
+              `請手動複製：${copyVal}`,
+              `Copy manually: ${copyVal}`,
+              `手動でコピー：${copyVal}`,
+            );
             status.hidden = false;
           }
         },

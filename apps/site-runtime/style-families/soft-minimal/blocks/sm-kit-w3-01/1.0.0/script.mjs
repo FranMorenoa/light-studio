@@ -1,10 +1,18 @@
 function createHelpers(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -207,8 +215,12 @@ export function init({ root, params, signal }) {
   const zoomBtn = root.querySelector('[data-kw31-zoom]');
 
   const p0 = plates[0];
-  if (capTxtEl) capTxtEl.textContent = p0.caption || p0.exif || h.t('原片检视', 'Plate inspect');
-  if (coordLEl) coordLEl.textContent = p0.exif || h.t('档案印版 01', 'ARCHIVE PLATE 01');
+  if (capTxtEl)
+    capTxtEl.textContent =
+      p0.caption || p0.exif || h.t('原片检视', 'Plate inspect', '原片檢視', '原版プレビュー');
+  if (coordLEl)
+    coordLEl.textContent =
+      p0.exif || h.t('档案印版 01', 'ARCHIVE PLATE 01', '檔案印版 01', 'アーカイブ図版 01');
   if (coordREl)
     coordREl.textContent =
       [p0.width && p0.height ? p0.width + ' × ' + p0.height : '', h.aspectText(p0.width, p0.height)]

@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-ab-wrap');
   const cols = Array.from(root.querySelectorAll('.se-ab-col')).filter(
@@ -72,12 +87,17 @@ export function init({ root, signal }) {
   const controls = el('div', 'se-ab-controls');
   const tablist = el('div', 'se-ab-tablist');
   tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-label', isZh ? '器材分组切换' : 'Equipment groups');
+  tablist.setAttribute(
+    'aria-label',
+    tr('器材分组切换', '器材分組切換', 'Equipment groups', '機材グループ切替'),
+  );
 
   const groupTabs = [
-    { id: 'all', label: isZh ? '全部器材' : 'All Gear' },
-    ...(cols[0] ? [{ id: 'bodies', label: isZh ? '相机机身' : 'Bodies' }] : []),
-    ...(cols[1] ? [{ id: 'lenses', label: isZh ? '镜头焦段' : 'Lenses' }] : []),
+    { id: 'all', label: tr('全部器材', '全部器材', 'All Gear', 'すべての機材') },
+    ...(cols[0]
+      ? [{ id: 'bodies', label: tr('相机机身', '相機機身', 'Bodies', 'カメラボディ') }]
+      : []),
+    ...(cols[1] ? [{ id: 'lenses', label: tr('镜头焦段', '鏡頭焦段', 'Lenses', 'レンズ') }] : []),
   ];
 
   let activeGroup = 'all';
@@ -93,7 +113,10 @@ export function init({ root, signal }) {
 
   const optlist = el('div', 'se-ab-optlist');
   optlist.setAttribute('role', 'listbox');
-  optlist.setAttribute('aria-label', isZh ? '焦段与器材匹配' : 'Gear focal filter');
+  optlist.setAttribute(
+    'aria-label',
+    tr('焦段与器材匹配', '焦段與器材配對', 'Gear focal filter', '焦点距離・機材フィルタ'),
+  );
 
   const tokens = [
     ...new Set(
@@ -126,7 +149,11 @@ export function init({ root, signal }) {
   };
 
   if (tokens.length > 0 && plates.length > 0) {
-    const allOpt = el('button', 'se-ab-opt', isZh ? '全部样片' : 'All Plates');
+    const allOpt = el(
+      'button',
+      'se-ab-opt',
+      tr('全部样片', '全部樣片', 'All Plates', 'すべての作品'),
+    );
     allOpt.type = 'button';
     allOpt.setAttribute('role', 'option');
     allOpt.dataset.tok = 'all';

@@ -38,8 +38,23 @@ export function init({ root, signal }) {
   const created = [];
   let destroyed = false;
 
-  const isEn = (doc.documentElement.lang || '').toLowerCase().startsWith('en');
-  const L = (zh, en) => (isEn ? en : zh);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const L = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
 
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);
@@ -86,7 +101,7 @@ export function init({ root, signal }) {
     closeDialog();
     let lbIdx = ((startIdx % allImgs.length) + allImgs.length) % allImgs.length;
     const dlg = el('dialog', 'sm-lb-dialog');
-    dlg.setAttribute('aria-label', L('图片检视', 'Image view'));
+    dlg.setAttribute('aria-label', L('图片检视', '圖片檢視', 'Image view', '画像ビューア'));
 
     const wrap = el('div', 'sm-lb-wrap');
     const head = el('div', 'sm-lb-head');
@@ -96,7 +111,7 @@ export function init({ root, signal }) {
     prevBtn.type = 'button';
     const nextBtn = el('button', 'sm-ui-btn', '→');
     nextBtn.type = 'button';
-    const closeBtn = el('button', 'sm-ui-btn', L('关闭', 'Close'));
+    const closeBtn = el('button', 'sm-ui-btn', L('关闭', '關閉', 'Close', '閉じる'));
     closeBtn.type = 'button';
     if (allImgs.length <= 1) {
       prevBtn.hidden = true;
@@ -156,10 +171,14 @@ export function init({ root, signal }) {
   if (CFG.mode === 'tabs' && proseEl && notesEl) {
     const tabBar = track(el('div', 'sm-ui-tabs'));
     tabBar.setAttribute('role', 'tablist');
-    const t1 = el('button', 'sm-ui-btn', L('创作自述', 'Statement'));
+    const t1 = el('button', 'sm-ui-btn', L('创作自述', '創作自述', 'Statement', 'ステートメント'));
     t1.type = 'button';
     t1.setAttribute('role', 'tab');
-    const t2 = el('button', 'sm-ui-btn', L('履历与笔记', 'Notes & CV'));
+    const t2 = el(
+      'button',
+      'sm-ui-btn',
+      L('履历与笔记', '履歷與筆記', 'Notes & CV', '経歴・ノート'),
+    );
     t2.type = 'button';
     t2.setAttribute('role', 'tab');
     tabBar.append(t1, t2);
@@ -186,7 +205,9 @@ export function init({ root, signal }) {
     const toggleBtn = el(
       'button',
       'sm-ui-btn',
-      open ? L('收起履历笔记', 'Hide Notes') : L('展开履历笔记', 'Show Notes'),
+      open
+        ? L('收起履历笔记', '收起履歷筆記', 'Hide Notes', '履歴を畳む')
+        : L('展开履历笔记', '展開履歷筆記', 'Show Notes', '履歴を開く'),
     );
     toggleBtn.type = 'button';
     setBtnState(toggleBtn, 'aria-expanded', open);
@@ -194,8 +215,8 @@ export function init({ root, signal }) {
     const sync = () => {
       setBtnState(toggleBtn, 'aria-expanded', open);
       toggleBtn.textContent = open
-        ? L('收起履历笔记', 'Hide Notes')
-        : L('展开履历笔记', 'Show Notes');
+        ? L('收起履历笔记', '收起履歷筆記', 'Hide Notes', '履歴を畳む')
+        : L('展开履历笔记', '展開履歷筆記', 'Show Notes', '履歴を開く');
       notesEl.classList.toggle('sm-ui-hidden', !open);
     };
     sync();
@@ -218,7 +239,7 @@ export function init({ root, signal }) {
         const label =
           splitIdx > 2 && splitIdx < 42
             ? text.slice(0, splitIdx + 1)
-            : L('条目 ', 'Item ') + pad2(idx + 1);
+            : L('条目 ', '條目 ', 'Item ', '項目 ') + pad2(idx + 1);
         const btn = track(el('button', 'sm-ab-qa-btn', label + ' ' + (idx === 0 ? '−' : '+')));
         btn.type = 'button';
         btn.setAttribute('aria-expanded', idx === 0 ? 'true' : 'false');
@@ -280,7 +301,9 @@ export function init({ root, signal }) {
         'sm-ab-pin-note',
         L(
           '点击画面或切换按钮核查器材配置与手记。',
+          '點選畫面或切換按鈕核查器材配置與手記。',
           'Select plate or controls to inspect gear notes.',
+          '写真または上部ボタンで機材構成とノートを確認できます。',
         ),
       ),
     );
@@ -289,7 +312,11 @@ export function init({ root, signal }) {
 
   if (CFG.mode === 'index') {
     let compact = false;
-    const densityBtn = el('button', 'sm-ui-btn', L('紧凑视图', 'Compact Rows'));
+    const densityBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('紧凑视图', '緊湊檢視', 'Compact Rows', 'コンパクト表示'),
+    );
     densityBtn.type = 'button';
     setBtnState(densityBtn, 'aria-pressed', false);
     bar.append(densityBtn);
@@ -313,7 +340,9 @@ export function init({ root, signal }) {
     const copyBtn = el(
       'button',
       'sm-ui-btn',
-      mailLink ? L('复制联络方式', 'Copy Contact') : L('复制简介摘要', 'Copy Info'),
+      mailLink
+        ? L('复制联络方式', '複製聯絡方式', 'Copy Contact', '連絡先をコピー')
+        : L('复制简介摘要', '複製簡介摘要', 'Copy Info', '概要をコピー'),
     );
     copyBtn.type = 'button';
     const copyStatus = el('span', 'sm-ui-status', '');
@@ -343,8 +372,9 @@ export function init({ root, signal }) {
         }
       }
       copyStatus.textContent = ok
-        ? L('已复制: ', 'Copied: ') + copySource.slice(0, 32)
-        : L('请手动复制: ', 'Copy manually: ') + copySource.slice(0, 32);
+        ? L('已复制: ', '已複製: ', 'Copied: ', 'コピー済: ') + copySource.slice(0, 32)
+        : L('请手动复制: ', '請手動複製: ', 'Copy manually: ', '手動でコピー: ') +
+          copySource.slice(0, 32);
       if (copyTimer) clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
         if (!destroyed) copyStatus.textContent = '';

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 纯境画廊无字底版",
-    "en-US": "05 · Pure Wordless Gallery Plate"
+    "zh-TW": "05 · 純境畫廊無字底版",
+    "en": "05 · Pure Wordless Gallery Plate",
+    "en-US": "05 · Pure Wordless Gallery Plate",
+    "ja": "05 · 純粋ワードレスギャラリープレート"
   },
   "description": {
     "zh-CN": "近乎全屏的 86dvh 纯境单图压轴展示，下方仅留作品标题与极轻快门光圈参数。",
-    "en-US": "Near-viewport-height 86dvh gallery pedestal reserving only a faint footer ledger for plate title and shutter data."
+    "zh-TW": "近乎全螢幕的 86dvh 純境單圖壓軸展示，下方僅留作品標題與極輕快門光圈參數。",
+    "en": "Near-viewport-height 86dvh gallery pedestal reserving only a faint footer ledger for plate title and shutter data.",
+    "en-US": "Near-viewport-height 86dvh gallery pedestal reserving only a faint footer ledger for plate title and shutter data.",
+    "ja": "画面高 86dvh に迫る堂々たる展示台座。下部にはタイトルと露出データ用の淡い台帳だけを残します。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0b89556ce197014a85b62da135a9f452a7ac99cd0d3ab418fa2c64096c77c5a6",
       "style.css": "1506fabb7a70f0a1da4c66324e6c7c55adfd43cec231e62ecac4f900f25ef990",
-      "script.mjs": "980f840fc701d69ee631413167c7e5f5dbdf0a6066ba4ba48b74d39baafe5cc7"
+      "script.mjs": "e69b3879d3f9f5e32e1191d338d4064b783123166ec96d43323af366419c7416"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "980f840fc701d69ee631413167c7e5f5dbdf0a6066ba4ba48b74d39baafe5cc7",
-          "bytes": 4369
+          "sha256": "e69b3879d3f9f5e32e1191d338d4064b783123166ec96d43323af366419c7416",
+          "bytes": 5128
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "sanctuary",
             "title": {
               "zh-CN": "画面高度",
-              "en-US": "Plate Elevation"
+              "zh-TW": "畫面高度",
+              "en": "Plate Elevation",
+              "en-US": "Plate Elevation",
+              "ja": "プレート高さ"
             },
             "description": {
               "zh-CN": "画面高度",
-              "en-US": "Plate Elevation"
+              "zh-TW": "畫面高度",
+              "en": "Plate Elevation",
+              "en-US": "Plate Elevation",
+              "ja": "プレート高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标快门信息",
-              "en-US": "Show Whisper Shutter Line"
+              "zh-TW": "顯示角標快門資訊",
+              "en": "Show Whisper Shutter Line",
+              "en-US": "Show Whisper Shutter Line",
+              "ja": "控えめなシャッター表記を表示"
             },
             "description": {
               "zh-CN": "显示角标快门信息",
-              "en-US": "Show Whisper Shutter Line"
+              "zh-TW": "顯示角標快門資訊",
+              "en": "Show Whisper Shutter Line",
+              "en-US": "Show Whisper Shutter Line",
+              "ja": "控えめなシャッター表記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2e6cb9e7b541a17c3456dcbd8ee8faa6325f7901c7c402a2a2b6d12d05bc4c66"
+  "digest": "d976cfea9fc95fd880125135d84e0442cdd74c85063841519554e9e8ef60ad5a"
 }

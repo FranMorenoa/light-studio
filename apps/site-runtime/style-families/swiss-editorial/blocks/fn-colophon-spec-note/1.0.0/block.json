@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "出版物版权技术说明块",
-    "en-US": "Technical Colophon & Rights Note"
+    "zh-TW": "出版物版權技術說明塊",
+    "en": "Technical Colophon & Rights Note",
+    "en-US": "Technical Colophon & Rights Note",
+    "ja": "出版奥付・権利技術注記"
   },
   "description": {
     "zh-CN": "双线出版物版权说明与右齐版本印记盒，适合页脚授权、色彩管理与版权声明",
-    "en-US": "Fine-print book colophon with double rules, rights note & spec stamp"
+    "zh-TW": "雙線出版物版權說明與右齊版本印記盒，適合頁尾授權、色彩管理與版權聲明",
+    "en": "Fine-print book colophon with double rules, rights note & spec stamp",
+    "en-US": "Fine-print book colophon with double rules, rights note & spec stamp",
+    "ja": "上下二重罫線と右揃え仕様スタンプを備えた書籍奥付。フッターの著作権・色管理・ライセンス表記に最適です"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -71,7 +77,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,10 +103,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示精装双横线",
-              "en-US": "Show double rules"
+              "zh-TW": "顯示精裝雙橫線",
+              "en": "Show double rules",
+              "en-US": "Show double rules",
+              "ja": "二重横罫線を表示"
             },
             "description": {
-              "zh-CN": "在版权块上方与下方显示上粗下细双线框"
+              "zh-CN": "在版权块上方与下方显示上粗下细双线框",
+              "zh-TW": "在版權塊上方與下方顯示上粗下細雙線框",
+              "en": "Display top and bottom double colophon rules around rights copy",
+              "en-US": "Display top and bottom double colophon rules around rights copy",
+              "ja": "奥付ブロックの上下に太細二重の区切り罫線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -107,10 +123,17 @@
             "default": true,
             "title": {
               "zh-CN": "紧凑版权字阶",
-              "en-US": "Compact colophon scale"
+              "zh-TW": "緊湊版權字階",
+              "en": "Compact colophon scale",
+              "en-US": "Compact colophon scale",
+              "ja": "奥付コンパクト字級"
             },
             "description": {
-              "zh-CN": "以低调小号书刊排版显示版权声明正文"
+              "zh-CN": "以低调小号书刊排版显示版权声明正文",
+              "zh-TW": "以低調小號書刊排版顯示版權聲明正文",
+              "en": "Render colophon text in restrained small editorial print scale",
+              "en-US": "Render colophon text in restrained small editorial print scale",
+              "ja": "奥付の権利表記を控えめな小さめの書籍印刷サイズで組版します"
             },
             "uiGroup": "typography",
             "widget": "toggle"
@@ -127,5 +150,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "e38ddcc9fbf44cb8e032c50b04f1b1ae28846f0b8fecf2923d9f7f1e861aeb9a"
+  "digest": "aab466dc277b9be7b19d1e6731e6242a300dc918314ef62d5d66a4b2b72ec6e5"
 }

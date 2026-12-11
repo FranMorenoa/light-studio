@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 阶梯缩进节奏",
-    "en-US": "04 · Staggered Baseline Header"
+    "zh-TW": "04 · 階梯縮進節奏",
+    "en": "04 · Staggered Baseline Header",
+    "en-US": "04 · Staggered Baseline Header",
+    "ja": "04 · 階段ベースライン見出し"
   },
   "description": {
     "zh-CN": "主标顶格、次行以短横线向右阶梯缩进的编辑部节奏标题。",
-    "en-US": "Staggered editorial header pairing a full-width headline with indented second tier."
+    "zh-TW": "主標頂格、次行以短橫線向右階梯縮進的編輯部節奏標題。",
+    "en": "Staggered editorial header pairing a full-width headline with indented second tier.",
+    "en-US": "Staggered editorial header pairing a full-width headline with indented second tier.",
+    "ja": "1 行目を全幅に据え、2 行目を段違いにインデントして組む編集誌的なリズムのタイトル構成です。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -88,7 +97,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示缩进短线",
-              "en-US": "Show Lead Dash"
+              "zh-TW": "顯示縮進短線",
+              "en": "Show Lead Dash",
+              "en-US": "Show Lead Dash",
+              "ja": "リードダッシュを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -99,7 +111,10 @@
             "default": "standard",
             "title": {
               "zh-CN": "阶梯缩进深度",
-              "en-US": "Indent Depth"
+              "zh-TW": "階梯縮進深度",
+              "en": "Indent Depth",
+              "en-US": "Indent Depth",
+              "ja": "インデント深さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,5 +131,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c94347a2e00aa85a513485ec7d3447285633f5f38a9d353027f703eef60568fb"
+  "digest": "5c0b2ab1e29c96f734dd0c3da31dbc0489f24122e58a44e2b75b511376b39681"
 }

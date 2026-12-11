@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "跨年月历密度热力索引阵",
-    "en-US": "Chronological Density Matrix"
+    "zh-TW": "跨年月曆密度熱力索引陣",
+    "en": "Chronological Density Matrix",
+    "en-US": "Chronological Density Matrix",
+    "ja": "カレンダー撮影密度マトリクス"
   },
   "description": {
     "zh-CN": "瑞士单色月历格栅栏带搭配密集印相底片阵，清晰呈现拍摄日期分布密度",
-    "en-US": "Monochrome Swiss calendar matrix band paired with chronological archival proof grid"
+    "zh-TW": "瑞士單色月曆格柵欄帶搭配密集印相底片陣，清晰呈現拍攝日期分佈密度",
+    "en": "Monochrome Swiss calendar matrix band paired with chronological archival proof grid",
+    "en-US": "Monochrome Swiss calendar matrix band paired with chronological archival proof grid",
+    "ja": "モノクロームのスイス式カレンダー帯と高密度コンタクト配列を組み合わせ、撮影日の分布を明快に可視化します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c9d435d46b30073bf9d1450130b443a1815392cf48d3b701b98a5aa0a3f8e3f6",
       "style.css": "dd634101704f040b30d2c1b025781c3175254e0eb7589a84068ca4f2aba6c92d",
-      "script.mjs": "a6ab6cf1d2d97669c3b1221c5b901f6dcc3d901f5c3949a6ddcd2caff7ed32d3"
+      "script.mjs": "7de01abea40e31850097190c85e23620a9db1c7961510ca7413beeae2f0f5ec7"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a6ab6cf1d2d97669c3b1221c5b901f6dcc3d901f5c3949a6ddcd2caff7ed32d3",
-          "bytes": 7527
+          "sha256": "7de01abea40e31850097190c85e23620a9db1c7961510ca7413beeae2f0f5ec7",
+          "bytes": 8290
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "4col",
             "title": {
               "zh-CN": "月历格网列数",
-              "en-US": "Grid columns"
+              "zh-TW": "月曆格網列數",
+              "en": "Grid columns",
+              "en-US": "Grid columns",
+              "ja": "グリッド列数"
             },
             "description": {
               "zh-CN": "切换印相时间矩阵的桌面端列数密度",
-              "en-US": "Desktop column density across chronological tiles"
+              "zh-TW": "切換印相時間矩陣的桌面版列數密度",
+              "en": "Desktop column density across chronological tiles",
+              "en-US": "Desktop column density across chronological tiles",
+              "ja": "デスクトップ表示における編年マトリクスの列数密度を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示日期格签",
-              "en-US": "Show cell metadata"
+              "zh-TW": "顯示日期格籤",
+              "en": "Show cell metadata",
+              "en-US": "Show cell metadata",
+              "ja": "日付ラベルを表示"
             },
             "description": {
               "zh-CN": "在每枚月历作品格底部展示拍摄日期与标题",
-              "en-US": "Display date stamp and work caption"
+              "zh-TW": "在每個日曆作品格底部展示拍攝日期與標題",
+              "en": "Display date stamp and work caption",
+              "en-US": "Display date stamp and work caption",
+              "ja": "カレンダー各マスの下部に日付スタンプと作品名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "8f849df1b128ac6cdcbef56531da45e1e90815bfeafa4c22233a63147377dea4"
+  "digest": "b6fe121cbe2693b5610ed432ed9510e20556d41d77e64bb614bc1daad429bd10"
 }

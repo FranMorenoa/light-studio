@@ -1,5 +1,6 @@
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setUiLanguage } from '../../../../apps/studio/src/ui/app/messages.js';
 import { BlockLibrary } from '../../../../apps/studio/src/ui/features/page-editor/BlockLibrary.js';
 import { BlockList } from '../../../../apps/studio/src/ui/features/page-editor/BlockList.js';
 import {
@@ -816,5 +817,76 @@ describe('block builder accessible states', () => {
       );
     expect(renderTrans('focus-dissolve')).toContain('blur(');
     expect(renderTrans('prism-diamond')).toContain('polygon(');
+  });
+
+  afterEach(() => {
+    setUiLanguage('zh-CN');
+  });
+
+  it('BlockInspector 对板块名与字段标签按 BCP-47 同源回退（en-US / ja-JP / zh-Hant）', () => {
+    const renderForLocale = (
+      locale: 'en' | 'ja' | 'zh-TW',
+      titleMap: Readonly<Record<string, string>>,
+    ) => {
+      setUiLanguage(locale);
+      const manifest = {
+        blockId: 'hero',
+        version: '1.0.0',
+        digest: 'a'.repeat(64),
+        manifest: {
+          id: 'hero',
+          version: '1.0.0',
+          name: { 'en-US': 'Hero Block US', 'ja-JP': 'ヒーローJP', 'zh-Hant': '主視覺繁體' },
+          styleFamilyId: 'swiss-editorial',
+          pageKinds: ['home' as const],
+          variants: [
+            {
+              id: 'default',
+              name: { 'zh-CN': '默认' },
+              paramsSchema: {
+                type: 'object' as const,
+                additionalProperties: false as const,
+                properties: {
+                  cols: { type: 'integer' as const, title: titleMap },
+                },
+              },
+            },
+          ],
+          inputs: [],
+        },
+      };
+      return renderToStaticMarkup(
+        createElement(BlockInspector, {
+          block: {
+            source: 'design',
+            instanceId: 'inst-bcp',
+            blockId: 'hero',
+            blockVersion: '1.0.0',
+            variantId: 'default',
+            params: { cols: 2 },
+            bindings: {},
+          },
+          manifest,
+          manifests: [manifest],
+          options: {
+            pageId: 'p1',
+            locale: 'zh-CN',
+            pages: [],
+            works: [],
+            collections: [],
+            assets: [],
+            blocks: [],
+          },
+          onChange: () => {},
+        }),
+      );
+    };
+
+    expect(renderForLocale('en', { 'en-US': 'Grid Columns' })).toContain('Grid Columns');
+    expect(renderForLocale('en', { 'en-US': 'Grid Columns' })).toContain('Hero Block US');
+    expect(renderForLocale('ja', { 'ja-JP': '列数設定' })).toContain('列数設定');
+    expect(renderForLocale('ja', { 'ja-JP': '列数設定' })).toContain('ヒーローJP');
+    expect(renderForLocale('zh-TW', { 'zh-Hant': '欄數設定' })).toContain('欄數設定');
+    expect(renderForLocale('zh-TW', { 'zh-Hant': '欄數設定' })).toContain('主視覺繁體');
   });
 });

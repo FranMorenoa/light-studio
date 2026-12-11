@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 全宽电影分镜横带流",
-    "en-US": "11 · Full-Bleed Cinema Filmstrip Bands"
+    "zh-TW": "11 · 全寬電影分鏡橫帶流",
+    "en": "11 · Full-Bleed Cinema Filmstrip Bands",
+    "en-US": "11 · Full-Bleed Cinema Filmstrip Bands",
+    "ja": "11 · 全幅シネマフィルムストリップ帯"
   },
   "description": {
     "zh-CN": "等高横向分镜电影胶片滚动带，不裁切宽幅或竖幅原比例，以横向舒缓推移览阅全组。",
-    "en-US": "Horizontal scrolling cinema filmstrip preserving natural widths at uniform vertical rhythm."
+    "zh-TW": "等高橫向分鏡電影底片捲動帶，不裁切寬幅或直幅原比例，以橫向舒緩推移覽閱全組。",
+    "en": "Horizontal scrolling cinema filmstrip preserving natural widths at uniform vertical rhythm.",
+    "en-US": "Horizontal scrolling cinema filmstrip preserving natural widths at uniform vertical rhythm.",
+    "ja": "統一された高さの中で横長も縦長も元比率幅のまま横に流す、シネマフィルムストリップ帯です。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e04425e041dbf6867168bd5f35ae3e8a89ff7ef6b77fc28a390413b093f26d3e",
       "style.css": "f9977e7dd7cc0e4b6409d3b36591d02110124279c06eecf9ead8dbde08bb6ea1",
-      "script.mjs": "906bc1a2365bd909f3077bef8a62f5eeeb4349f4a6fd672ec107e4fcfb02ee36"
+      "script.mjs": "61871370095ac5b2c1868a45901c73a9cec7c16fe62d21def9fdc6af0b526d18"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "906bc1a2365bd909f3077bef8a62f5eeeb4349f4a6fd672ec107e4fcfb02ee36",
-          "bytes": 10406
+          "sha256": "61871370095ac5b2c1868a45901c73a9cec7c16fe62d21def9fdc6af0b526d18",
+          "bytes": 11390
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "cinema",
             "title": {
               "zh-CN": "分镜带高度",
-              "en-US": "Strip Height"
+              "zh-TW": "分鏡帶高度",
+              "en": "Strip Height",
+              "en-US": "Strip Height",
+              "ja": "ストリップ高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧注",
-              "en-US": "Show Frame Captions"
+              "zh-TW": "顯示幀注",
+              "en": "Show Frame Captions",
+              "en-US": "Show Frame Captions",
+              "ja": "コマキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "53f4a984f8f72d94101b913efc5c1783670f040328454e5601fdc0914b6dfaf7"
+  "digest": "f8838709162e30fc82bca10f86568b9c066952e9d0c0b650713067216a0ba8b0"
 }

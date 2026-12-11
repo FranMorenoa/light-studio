@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "全宽单侧深羽化幕",
-    "en-US": "Side-Feather Full Bleed"
+    "zh-TW": "全寬單側深羽化幕",
+    "en": "Side-Feather Full Bleed",
+    "en-US": "Side-Feather Full Bleed",
+    "ja": "全幅片側ディープフェザー幕"
   },
   "description": {
     "zh-CN": "整幅摄影画面从单侧柔顺羽化融入站点底色，平稳承接叙事标题与主按钮",
-    "en-US": "Full-width plate gently feathered into the page background for narrative copy"
+    "zh-TW": "整幅攝影畫面從單側柔順羽化融入網站底色，平穩承接敘事標題與主按鈕",
+    "en": "Full-width plate gently feathered into the page background for narrative copy",
+    "en-US": "Full-width plate gently feathered into the page background for narrative copy",
+    "ja": "写真全体が片側から滑らかに背景色へとフェードし、見出しや主要ボタンへ無理なく視線を導きます"
   },
   "category": "full-bleed",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -103,10 +112,17 @@
             "default": "left",
             "title": {
               "zh-CN": "文字留白侧",
-              "en-US": "Copy feather side"
+              "zh-TW": "文字留白側",
+              "en": "Copy feather side",
+              "en-US": "Copy feather side",
+              "ja": "文章側の余白方向"
             },
             "description": {
-              "zh-CN": "选择羽化文字承接区在画面左侧或右侧"
+              "zh-CN": "选择羽化文字承接区在画面左侧或右侧",
+              "zh-TW": "選擇羽化文字承接區在畫面左側或右側",
+              "en": "Place the feathered typography zone on the left or right",
+              "en-US": "Place the feathered typography zone on the left or right",
+              "ja": "テキストを受け止めるフェザー側を左側または右側に選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +132,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show photo caption"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show photo caption",
+              "en-US": "Show photo caption",
+              "ja": "下縁キャプションを表示"
             },
             "description": {
-              "zh-CN": "在羽化画面下方保留一行低调图注与参数"
+              "zh-CN": "在羽化画面下方保留一行低调图注与参数",
+              "zh-TW": "在羽化畫面下方保留一行低調圖註與參數",
+              "en": "Keep a quiet one-line caption and EXIF below feathered plate",
+              "en-US": "Keep a quiet one-line caption and EXIF below feathered plate",
+              "ja": "フェード画像の下に控えめな1行キャプションと EXIF を残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +173,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "9fba766dc2bf20fea17a16cf1e52890db713dbabb5f5ca3db2a2fe8e194ff353"
+  "digest": "45dd97034a746b85e2bb9e1f7f74726eaa970d627d43e460f73083819490a09d"
 }

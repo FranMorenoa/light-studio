@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "惯性弯曲照片长卷",
-    "en-US": "Kinetic Curved Photo Ribbon"
+    "zh-TW": "慣性彎曲照片長卷",
+    "en": "Kinetic Curved Photo Ribbon",
+    "en-US": "Kinetic Curved Photo Ribbon",
+    "ja": "慣性カーブ写真リボン"
   },
   "description": {
     "zh-CN": "三维弯曲照片长卷：横向卷轴中的画幅呈曲面透视微弯，悬停或居中对齐时恢复平整黑位与锐度",
-    "en-US": "Perspective-curved horizontal photographic ribbon where plates bow softly in gallery space and flatten crisply on focus"
+    "zh-TW": "三維彎曲照片長卷：橫向卷軸中的畫幅呈曲面透視微彎，懸停或置中對齊時恢復平整黑位與銳度",
+    "en": "Perspective-curved horizontal photographic ribbon where plates bow softly in gallery space and flatten crisply on focus",
+    "en-US": "Perspective-curved horizontal photographic ribbon where plates bow softly in gallery space and flatten crisply on focus",
+    "ja": "横ロール内の作品が空間奥行きに合わせて緩やかに湾曲し、ホバーや中央停止時にフラットな黒階調と鮮鋭さへ戻ります"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c3995aaffb1b75bc5632b46a5229f429a48f4f5775dd9e24d28ad8213b29bb21",
       "style.css": "58ce879a06e3114b7b2a874046c855975eabe7541c41cd096323840d2bd78502",
-      "script.mjs": "0e0ec95c0b36ddcff2b77324661bf4b782f5e30e11e2c88b7ed9bc0325afebe2"
+      "script.mjs": "4754853d1c9d3a33bf2e158142faa33e9d72533fd6e12f86d409696121cf3dde"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0e0ec95c0b36ddcff2b77324661bf4b782f5e30e11e2c88b7ed9bc0325afebe2",
-          "bytes": 23069
+          "sha256": "4754853d1c9d3a33bf2e158142faa33e9d72533fd6e12f86d409696121cf3dde",
+          "bytes": 23869
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "画幅弯曲弧度",
-              "en-US": "Ribbon curvature"
+              "zh-TW": "畫幅彎曲弧度",
+              "en": "Ribbon curvature",
+              "en-US": "Ribbon curvature",
+              "ja": "湾曲の曲率"
             },
             "description": {
-              "zh-CN": "切换微弯克制曲面或强烈三维弯曲张力"
+              "zh-CN": "切换微弯克制曲面或强烈三维弯曲张力",
+              "zh-TW": "切換微彎克制曲面或強烈三維彎曲張力",
+              "en": "Switch between subtle curvature and pronounced 3D ribbon bow",
+              "en-US": "Switch between subtle curvature and pronounced 3D ribbon bow",
+              "ja": "控えめな緩い湾曲または力強い 3D 湾曲カーブを切り替えます"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "长卷视觉高度",
-              "en-US": "Ribbon height"
+              "zh-TW": "長卷視覺高度",
+              "en": "Ribbon height",
+              "en-US": "Ribbon height",
+              "ja": "リボンの表示高さ"
             },
             "description": {
-              "zh-CN": "调节横向长卷展示画幅的垂直高度"
+              "zh-CN": "调节横向长卷展示画幅的垂直高度",
+              "zh-TW": "調節橫向長卷展示畫幅的垂直高度",
+              "en": "Adjust vertical height of the horizontal ribbon showcase",
+              "en-US": "Adjust vertical height of the horizontal ribbon showcase",
+              "ja": "横長リボン展示の高さ方向サイズを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示长卷图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示長卷圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "ロール注釈を表示"
             },
             "description": {
-              "zh-CN": "在长卷下方展示序号与图注"
+              "zh-CN": "在长卷下方展示序号与图注",
+              "zh-TW": "在長卷下方展示序號與圖註",
+              "en": "Show sequence number and caption beneath the ribbon",
+              "en-US": "Show sequence number and caption beneath the ribbon",
+              "ja": "長巻の下部に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -218,5 +269,5 @@
       "runtimeAssets": ["three"]
     }
   ],
-  "digest": "f50bbf1b7aae7b02cf4ec8bb8ceba385149152440f3b09b79c7735cba2a4d959"
+  "digest": "87a90ee9938826d853bf825e497b6e9ab863b3089a20d5cf996771b4a5304f9e"
 }

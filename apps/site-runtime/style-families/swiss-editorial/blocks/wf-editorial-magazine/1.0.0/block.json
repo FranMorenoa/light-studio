@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "错落主次杂志流",
-    "en-US": "Editorial Magazine Stream"
+    "zh-TW": "錯落主次雜誌流",
+    "en": "Editorial Magazine Stream",
+    "en-US": "Editorial Magazine Stream",
+    "ja": "強弱エディトリアル雑誌ストリーム"
   },
   "description": {
     "zh-CN": "12 栏纸本杂志错落节奏（8+4 / 5+7 / 6+6），支持整卡跳转作品详情",
-    "en-US": "12-column editorial magazine stream with rhythmic scale contrast"
+    "zh-TW": "12 欄紙本雜誌錯落節奏（8+4 / 5+7 / 6+6），支援整卡點選跳轉作品詳情",
+    "en": "12-column editorial magazine stream with rhythmic scale contrast",
+    "en-US": "12-column editorial magazine stream with rhythmic scale contrast",
+    "ja": "紙媒体の雑誌を思わせる12列組版（8+4 / 5+7 / 6+6）。カード全体から作品詳細へ遷移できます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 48,
             "title": {
               "zh-CN": "章头眉标",
-              "en-US": "Header kicker"
+              "zh-TW": "章頭眉標",
+              "en": "Header kicker",
+              "en-US": "Header kicker",
+              "ja": "セクションキッカー"
             },
             "description": {
-              "zh-CN": "可选短索引眉标，留空自动折叠不占位"
+              "zh-CN": "可选短索引眉标，留空自动折叠不占位",
+              "zh-TW": "選用短索引眉標，留空自動摺疊不佔位",
+              "en": "Optional short kicker label; collapses cleanly when empty",
+              "en-US": "Optional short kicker label; collapses cleanly when empty",
+              "ja": "任意の短いキッカーラベル。空欄にすると余白を取らず非表示になります"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +200,17 @@
             "default": "relaxed",
             "title": {
               "zh-CN": "版面留白节奏",
-              "en-US": "Spread rhythm"
+              "zh-TW": "版面留白節奏",
+              "en": "Spread rhythm",
+              "en-US": "Spread rhythm",
+              "ja": "紙面余白リズム"
             },
             "description": {
-              "zh-CN": "切换纸本杂志特稿式的疏朗留白或紧凑编排"
+              "zh-CN": "切换纸本杂志特稿式的疏朗留白或紧凑编排",
+              "zh-TW": "切換紙本雜誌特稿式的疏朗留白或緊湊編排",
+              "en": "Switch between airy magazine spread rhythm and tighter spacing",
+              "en-US": "Switch between airy magazine spread rhythm and tighter spacing",
+              "ja": "紙雑誌特集風のゆったり余白または引き締まった組版間隔を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +220,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编目参数条",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示編目參數條",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "撮影データ帯を表示"
             },
             "description": {
-              "zh-CN": "控制每帧下方编号与相机参数条是否显示"
+              "zh-CN": "控制每帧下方编号与相机参数条是否显示",
+              "zh-TW": "控制每幀下方編號與相機參數條是否顯示",
+              "en": "Toggle frame index number and EXIF metadata strip below plates",
+              "en-US": "Toggle frame index number and EXIF metadata strip below plates",
+              "ja": "各コマ下部の番号とカメラ EXIF バーの表示を切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -208,5 +259,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "c0b3a68f74c909db3bc308ab2f49f4dd914c1684dd90510bfeabb84c87f01fc9"
+  "digest": "89649db348284f56ad7dca0970f965a2552ef87cfda5564be617ce68918ec728"
 }

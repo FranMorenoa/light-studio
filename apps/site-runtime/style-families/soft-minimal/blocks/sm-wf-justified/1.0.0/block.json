@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 等高自然比例展墙",
-    "en-US": "01 · Justified Uncropped Wall"
+    "zh-TW": "01 · 等高自然比例展牆",
+    "en": "01 · Justified Uncropped Wall",
+    "en-US": "01 · Justified Uncropped Wall",
+    "ja": "01 · 原比率ジャスティファイド壁"
   },
   "description": {
     "zh-CN": "按照片原始横竖比例等高排列，末行自动吸收余白防单图拉伸。",
-    "en-US": "Equal-height uncropped gallery stream with tail spacer preventing last-row stretch."
+    "zh-TW": "按照片原始橫豎比例等高排列，末行自動吸收餘白防單圖拉伸。",
+    "en": "Equal-height uncropped gallery stream with tail spacer preventing last-row stretch.",
+    "en-US": "Equal-height uncropped gallery stream with tail spacer preventing last-row stretch.",
+    "ja": "縦横の元比率を保って行の高さを揃え、最終行の余白吸収により単独画像の不自然な引き伸ばしを防ぎます。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "bc8813f44ec7f6f76dd71541f88b4168e89af1c682711475b87e5052db302a1a",
       "style.css": "8c05de3cea732b747a0dfecb5a7f52f2d6d6ea4424702aa647117d2d239c4310",
-      "script.mjs": "be2982c5d5d8da4bde09ae4bf72f35ee1468f5541f162d3250da969181169dfb"
+      "script.mjs": "c70bb8705400fc872b87c48efa9295a57e684d42ca5780cde749574cce8c8275",
+      "variants/editorial-rhythm-columns/index.html": "790c5c13b5b97952532a40fa92715db94653d0b6d7fea75c0afb5e3a4240f19c",
+      "variants/editorial-rhythm-columns/style.css": "4afee33e8a4fd3a0ebcbed54f0bcf83ed1e99c2b67fc541f39b9f32c1eeec249",
+      "variants/editorial-rhythm-columns/script.mjs": "dd8f3671136bb3887c09167c4587c840b8c6db6595d7ce8747b2a2e5adb605c8"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +62,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +80,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "be2982c5d5d8da4bde09ae4bf72f35ee1468f5541f162d3250da969181169dfb",
-          "bytes": 8424
+          "sha256": "c70bb8705400fc872b87c48efa9295a57e684d42ca5780cde749574cce8c8275",
+          "bytes": 9224
         }
       },
       "paramsSchema": {
@@ -82,11 +94,17 @@
             "default": "m",
             "title": {
               "zh-CN": "展墙密度",
-              "en-US": "Wall Density"
+              "zh-TW": "展牆密度",
+              "en": "Wall Density",
+              "en-US": "Wall Density",
+              "ja": "ウォール密度"
             },
             "description": {
               "zh-CN": "调节每行照片基础高度与留白间距",
-              "en-US": "Adjust row height and gutter spacing"
+              "zh-TW": "調節每行照片基礎高度與留白間距",
+              "en": "Adjust row height and gutter spacing",
+              "en-US": "Adjust row height and gutter spacing",
+              "ja": "各行の基本高さと余白ギャップを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -96,7 +114,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注与编号",
-              "en-US": "Show Captions & Index"
+              "zh-TW": "顯示圖注與編號",
+              "en": "Show Captions & Index",
+              "en-US": "Show Captions & Index",
+              "ja": "キャプションと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -105,11 +126,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -118,11 +145,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -131,11 +164,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -164,7 +203,187 @@
         "defaultPreset": "light-subtitle-clean"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "editorial-rhythm-columns",
+      "name": {
+        "zh-CN": "01B · 呼吸错落多列纵流",
+        "zh-TW": "01B · 呼吸錯落多列縱流",
+        "en": "01B · Staggered Vertical Column Stream",
+        "en-US": "01B · Staggered Vertical Column Stream",
+        "ja": "01B · 呼吸余白の千鳥多段縦スクロール"
+      },
+      "description": {
+        "zh-CN": "改为多栏垂直瀑布排列并保留偶数栏轻柔错位留白，每幅保持自然原始高宽比，点击即开极简灯箱。",
+        "zh-TW": "改為多欄垂直瀑布排列並保留偶數欄輕柔錯位留白，每幅保持自然原始高寬比，點擊即開極簡燈箱。",
+        "en": "Multi-column vertical gallery flow with gentle vertical cadence stagger, zero height cropping, and click-to-inspect lightbox.",
+        "en-US": "Multi-column vertical gallery flow with gentle vertical cadence stagger, zero height cropping, and click-to-inspect lightbox.",
+        "ja": "多段組の縦方向フローへ切り替え、列ごとの繊細な余白リズムで縦横混在写真を自然比率のまま展示。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/editorial-rhythm-columns/index.html",
+          "sha256": "790c5c13b5b97952532a40fa92715db94653d0b6d7fea75c0afb5e3a4240f19c",
+          "bytes": 533
+        },
+        "css": {
+          "path": "variants/editorial-rhythm-columns/style.css",
+          "sha256": "4afee33e8a4fd3a0ebcbed54f0bcf83ed1e99c2b67fc541f39b9f32c1eeec249",
+          "bytes": 7059
+        },
+        "script": {
+          "path": "variants/editorial-rhythm-columns/script.mjs",
+          "sha256": "dd8f3671136bb3887c09167c4587c840b8c6db6595d7ce8747b2a2e5adb605c8",
+          "bytes": 8096
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "columns": {
+            "type": "enum",
+            "values": ["2", "3"],
+            "default": "3",
+            "title": {
+              "zh-CN": "矩阵栏数",
+              "zh-TW": "矩陣欄數",
+              "en": "Columns",
+              "en-US": "Columns",
+              "ja": "列数"
+            },
+            "description": {
+              "zh-CN": "切换双栏宽幅或三栏韵律展流",
+              "zh-TW": "切換雙欄寬幅或三欄韻律展流",
+              "en": "Choose two wide columns or three staggered columns",
+              "en-US": "Choose two wide columns or three staggered columns",
+              "ja": "2列または3列の縦フローを切替"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "staggerCadence": {
+            "type": "enum",
+            "values": ["gentle", "aligned"],
+            "default": "gentle",
+            "title": {
+              "zh-CN": "错落节奏",
+              "zh-TW": "錯落節奏",
+              "en": "Vertical Cadence",
+              "en-US": "Vertical Cadence",
+              "ja": "段差リズム"
+            },
+            "description": {
+              "zh-CN": "偶数位置轻柔错位或严格水平对齐",
+              "zh-TW": "偶數位置輕柔錯位或嚴格水平對齊",
+              "en": "Gentle alternating vertical offset or strictly aligned grid",
+              "en-US": "Gentle alternating vertical offset or strictly aligned grid",
+              "ja": "穏やかな千鳥オフセットまたは均一整列"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaption": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注与编号",
+              "zh-TW": "顯示圖注與編號",
+              "en": "Show Captions & Index",
+              "en-US": "Show Captions & Index",
+              "ja": "キャプションと番号を表示"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 0,
+          "preferredItems": 12,
+          "recommendedRange": [4, 48],
+          "allowUserLimit": true,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/editorial-rhythm-columns/thumb-dark.webp",
+        "thumbnailDark": "variants/editorial-rhythm-columns/thumb-dark.webp",
+        "thumbnailLight": "variants/editorial-rhythm-columns/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "6f055a3252975b31abdae93f6778d8026f367947ea4a3428fcb637aa37c1c632"
+  "digest": "f5bb5345b1428ce57dcb360f7016cdd9654c46c81e2a9bd73f4e085b984a5ba9"
 }

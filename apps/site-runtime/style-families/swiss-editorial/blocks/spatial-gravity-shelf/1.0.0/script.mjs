@@ -40,7 +40,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !rail) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(rail.querySelectorAll('.se-sgs-item'))
     .map((fig, idx) => {
@@ -83,16 +98,16 @@ export function init({ root, params, signal, reducedMotion }) {
   const acts = el('div', 'se-sgs-acts', inst);
   const prevBtn = el('button', 'se-sgs-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一幅' : 'Previous',
+    'aria-label': tr('上一幅', '上一幅', 'Previous', '前へ'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-sgs-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一幅' : 'Next',
+    'aria-label': tr('下一幅', '下一幅', 'Next', '次へ'),
   });
   nextBtn.textContent = '→';
   const detailLink = el('a', 'se-sgs-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   if (rawItems.length > 1) acts.append(prevBtn, nextBtn);
   acts.append(detailLink);
@@ -102,9 +117,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'data-align': align,
     tabindex: '0',
     role: 'region',
-    'aria-label': isZh
-      ? '弹性放大画廊书架，水平移动指针放大检阅，点击任意作品聚焦'
-      : 'Elastic gallery shelf; sweep pointer across to magnify, click any frame to focus',
+    'aria-label': tr(
+      '弹性放大画廊书架，水平移动指针放大检阅，点击任意作品聚焦',
+      '彈性放大畫廊書架，水平移動指標放大檢閱，點擊任意作品聚焦',
+      'Elastic gallery shelf; sweep pointer across to magnify, click any frame to focus',
+      '弾性ギャラリーシェルフ・横移動で拡大、クリックで選択',
+    ),
   });
 
   const isMobile = () => (window.innerWidth || 1200) <= 767;

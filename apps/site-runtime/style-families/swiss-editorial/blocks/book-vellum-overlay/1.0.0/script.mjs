@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const folioEl = seRoot.querySelector('.se-bv-folio');
   const leaves = Array.from(seRoot.querySelectorAll('.se-bv-leaf'));
   if (!folioEl || leaves.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -98,17 +114,20 @@ export function init({ root, signal, reducedMotion }) {
   rangeEl.min = '0';
   rangeEl.max = '100';
   rangeEl.value = '0';
-  rangeEl.setAttribute('aria-label', 'Vellum peel percentage');
+  rangeEl.setAttribute(
+    'aria-label',
+    tr('硫酸纸翻掀比例', '硫酸紙翻掀比例', 'Vellum peel percentage', 'トレシングペーパーめくり量'),
+  );
 
-  const liftBtn = makeEl('button', 'se-bk-btn', 'VELLUM');
+  const liftBtn = makeEl('button', 'se-bk-btn', tr('硫酸纸', '硫酸紙', 'VELLUM', '薄紙'));
   liftBtn.type = 'button';
   setPressed(liftBtn, 'false');
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous plate');
+  prevBtn.setAttribute('aria-label', tr('上一幅', '上一幅', 'Previous plate', '前の作品'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next plate');
+  nextBtn.setAttribute('aria-label', tr('下一幅', '下一幅', 'Next plate', '次の作品'));
   if (leaves.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

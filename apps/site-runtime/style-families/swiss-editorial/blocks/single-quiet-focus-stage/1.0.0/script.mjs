@@ -5,7 +5,22 @@ export function init({ root, params, signal }) {
   if (!host || !stage || !fig) return;
 
   const doc = root.ownerDocument;
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -41,13 +56,24 @@ export function init({ root, params, signal }) {
   const kicker = mk('span', 'se-kicker se-sqf-kicker', 'QUIET STAGE');
   const toggle = mk('div', 'se-sqf-toggle');
   toggle.setAttribute('role', 'group');
-  toggle.setAttribute('aria-label', isZh ? '切换观展光场' : 'Toggle viewing lighting');
+  toggle.setAttribute(
+    'aria-label',
+    tr('切换观展光场', '切換觀展光場', 'Toggle viewing lighting', '照明モード切替'),
+  );
 
-  const btnGallery = mk('button', 'se-sqf-btn', isZh ? '展厅漫观' : 'Gallery View');
+  const btnGallery = mk(
+    'button',
+    'se-sqf-btn',
+    tr('展厅漫观', '展廳漫觀', 'Gallery View', '展示室ビュー'),
+  );
   btnGallery.type = 'button';
   btnGallery.dataset.sqfMode = 'gallery';
 
-  const btnSpot = mk('button', 'se-sqf-btn', isZh ? '暗房聚光' : 'Darkroom Focus');
+  const btnSpot = mk(
+    'button',
+    'se-sqf-btn',
+    tr('暗房聚光', '暗房聚光', 'Darkroom Focus', '暗室スポットライト'),
+  );
   btnSpot.type = 'button';
   btnSpot.dataset.sqfMode = 'spotlight';
 

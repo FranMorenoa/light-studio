@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 多画幅参数审片台",
-    "en-US": "05 · Specimen Screening Opening"
+    "zh-TW": "05 · 多畫幅參數審片台",
+    "en": "05 · Specimen Screening Opening",
+    "en-US": "05 · Specimen Screening Opening",
+    "ja": "05 · 標本スクリーニングオープニング"
   },
   "description": {
     "zh-CN": "纯净居中审片视口，底部四栏制表位对齐作品号、标题、地点时间与参数。",
-    "en-US": "Minimal specimen viewport with four-column tabular technical ledger below."
+    "zh-TW": "純淨置中審片視口，底部四欄製表位對齊作品號、標題、地點時間與參數。",
+    "en": "Minimal specimen viewport with four-column tabular technical ledger below.",
+    "en-US": "Minimal specimen viewport with four-column tabular technical ledger below.",
+    "ja": "中央の端正な標本ビューポート下部に、番号・タイトル・撮影地と日時・仕様を 4 列で整列させます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9ba0fd9462339081650fdac3c8046a495ab846b5eadf911a87eb38474a1941ee",
       "style.css": "0489b581a553fd245faf1f96e788def4724aecb65e2cd4fbecd1fc3ed92d6050",
-      "script.mjs": "a554a3ba230cd65d6a525ac6092781b7cce6940ef38e9476385ce5c999fa63bd"
+      "script.mjs": "27ad4e9a5691c1cc6029769aea0590dff765a02aec6bd7be106f636d53edab15"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a554a3ba230cd65d6a525ac6092781b7cce6940ef38e9476385ce5c999fa63bd",
-          "bytes": 7315
+          "sha256": "27ad4e9a5691c1cc6029769aea0590dff765a02aec6bd7be106f636d53edab15",
+          "bytes": 7617
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "tall",
             "title": {
               "zh-CN": "画幅视口高度",
-              "en-US": "Viewport Height"
+              "zh-TW": "畫幅視口高度",
+              "en": "Viewport Height",
+              "en-US": "Viewport Height",
+              "ja": "ビューポート高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示规格横条",
-              "en-US": "Show Spec Strip"
+              "zh-TW": "顯示規格橫條",
+              "en": "Show Spec Strip",
+              "en-US": "Show Spec Strip",
+              "ja": "仕様ストリップを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示相机参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "9744007971a1f817590574c78a3de58a3256464dfe290787133c96c883318ada"
+  "digest": "9e10f1773cfe09a7a73bb51d89917c4be3d7242fa1f0dac8597c7d02e3a8f5df"
 }

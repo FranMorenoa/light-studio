@@ -1,10 +1,18 @@
 function createCmpTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -144,7 +152,11 @@ export function init({ root, signal, reducedMotion }) {
   const bar = t.mk('div', 'sm-cmp-bar');
   const readout = t.mk('span', 'sm-cmp-readout');
   const grp = t.mk('div', 'sm-cmp-grp');
-  const sliderBtn = t.mk('button', 'sm-cmp-pill', t.t('光圈半径', 'Iris Radius'));
+  const sliderBtn = t.mk(
+    'button',
+    'sm-cmp-pill',
+    t.t('光圈半径', 'Iris Radius', '光圈半徑', 'ポータル半径'),
+  );
   sliderBtn.type = 'button';
   sliderBtn.setAttribute('role', 'slider');
   sliderBtn.setAttribute(
@@ -156,7 +168,11 @@ export function init({ root, signal, reducedMotion }) {
 
   const radii = [16, 26, 42, 100];
   const rBtns = radii.map((rv) => {
-    const b = t.mk('button', 'sm-cmp-pill', rv === 100 ? t.t('全幅', 'Full') : rv + '%');
+    const b = t.mk(
+      'button',
+      'sm-cmp-pill',
+      rv === 100 ? t.t('全幅', 'Full', '全幅', '全幅') : rv + '%',
+    );
     b.type = 'button';
     b.addEventListener('click', () => setRadius(rv), { signal });
     return b;
@@ -183,14 +199,16 @@ export function init({ root, signal, reducedMotion }) {
         __e.classList.toggle('is-on', __v === 'true');
       })(b, String(radii[i] === radius)),
     );
-    readout.textContent = t.t('光圈 ', 'Portal ') + radius + '% · X ' + px + '% Y ' + py + '%';
+    readout.textContent =
+      t.t('光圈 ', 'Portal ', '光圈 ', 'ポータル ') + radius + '% · X ' + px + '% Y ' + py + '%';
   }
   function setXY(x, y) {
     px = Math.max(5, Math.min(95, Math.round(x)));
     py = Math.max(5, Math.min(95, Math.round(y)));
     t.setVar(stage, 'cmp-x', px + '%');
     t.setVar(stage, 'cmp-y', py + '%');
-    readout.textContent = t.t('光圈 ', 'Portal ') + radius + '% · X ' + px + '% Y ' + py + '%';
+    readout.textContent =
+      t.t('光圈 ', 'Portal ', '光圈 ', 'ポータル ') + radius + '% · X ' + px + '% Y ' + py + '%';
   }
 
   stage.addEventListener(

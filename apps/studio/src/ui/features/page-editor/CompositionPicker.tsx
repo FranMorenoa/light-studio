@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
+import { useUiLanguage } from '../../app/messages.js';
 import type { CompositionView } from './block-editor-model.js';
 import { blockText, localizedName } from './block-editor-messages.js';
 
@@ -11,8 +12,9 @@ export function CompositionPicker(props: {
   readonly currentBlocks?: readonly string[];
   readonly onInstall: (composition: CompositionView, replace: boolean) => void;
 }): ReactElement {
+  const lang = useUiLanguage();
   const [pending, setPending] = useState<CompositionView | null>(null);
-  const text = blockText();
+  const text = blockText(lang);
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const disabled = props.disabled === true;
@@ -35,7 +37,7 @@ export function CompositionPicker(props: {
             <li className="psb-composition-item" key={composition.compositionId}>
               <div className="psb-composition-head">
                 <span className="psb-composition-name">
-                  {localizedName(composition.recipe.name, props.locale)}
+                  {localizedName(composition.recipe.name, lang)}
                 </span>
                 <span className="psb-composition-count">
                   {composition.recipe.entries.length} {text.blocks}

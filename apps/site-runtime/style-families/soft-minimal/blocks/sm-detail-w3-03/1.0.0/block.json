@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 上下暗幕悬浮参数详情",
-    "en-US": "14 · Top-Bottom Scrim Spec Stage"
+    "zh-TW": "14 · 上下暗幕懸浮參數詳情",
+    "en": "14 · Top-Bottom Scrim Spec Stage",
+    "en-US": "14 · Top-Bottom Scrim Spec Stage",
+    "ja": "14 · 上下暗幕フローティング仕様ステージ"
   },
   "description": {
     "zh-CN": "上下对称暗幕分别承载帧序标题与相机参数栏，中间画幅毫无遮挡，还原放映厅仪式感。",
-    "en-US": "Top and bottom darkroom scrims framing the unobstructed central photograph."
+    "zh-TW": "上下對稱暗幕分別承載幀序標題與相機參數欄，中間畫幅毫無遮擋，還原放映廳儀式感。",
+    "en": "Top and bottom darkroom scrims framing the unobstructed central photograph.",
+    "en-US": "Top and bottom darkroom scrims framing the unobstructed central photograph.",
+    "ja": "上下の暗室スクリムにタイトルと機材仕様を収め、中央の作品画面は一切遮らず映写室のような静けさを保ちます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b5b8e8884bd866493e6b54afdabcfab1e94f207ed172dae76749364729e6bcc4",
       "style.css": "585e1d1e12b46cadb6cb2b5a24c175ed4c4a6dae486d532450cd6dd15c4d3acf",
-      "script.mjs": "d8316912ca0d3e3f244c043dcd120304fd56b0957cc82019d6ff50a55063de0f"
+      "script.mjs": "d3cc1b4dade5864b873307d418576b5baf2cfa129e80c20cbbf46bf3cce5f0a5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d8316912ca0d3e3f244c043dcd120304fd56b0957cc82019d6ff50a55063de0f",
-          "bytes": 22430
+          "sha256": "d3cc1b4dade5864b873307d418576b5baf2cfa129e80c20cbbf46bf3cce5f0a5",
+          "bytes": 24096
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "always",
             "title": {
               "zh-CN": "暗幕显隐",
-              "en-US": "Scrim Display"
+              "zh-TW": "暗幕顯隱",
+              "en": "Scrim Display",
+              "en-US": "Scrim Display",
+              "ja": "暗幕スクリム表示"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数条",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數條",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1b94977b7ef95d03169c9a4eb64014e4be08d1ab0c0896613d4739139e2239fc"
+  "digest": "7ea340acb6d59755286ef15c7678ae6bcb08db7f9520ee819979f08f3ef3299a"
 }

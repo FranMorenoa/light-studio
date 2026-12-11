@@ -72,7 +72,22 @@ export function init({ root, params, signal }) {
 
   if (rawItems.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const groups = [];
   const byLoc = new Map();
   for (const item of rawItems) {
@@ -80,7 +95,8 @@ export function init({ root, params, signal }) {
     if (!byLoc.has(key)) {
       const grp = {
         label:
-          item.loc || `${isZh ? '站点' : 'Stop'} ${String(groups.length + 1).padStart(2, '0')}`,
+          item.loc ||
+          `${tr('站点', '站點', 'Stop', '地点')} ${String(groups.length + 1).padStart(2, '0')}`,
         items: [],
       };
       byLoc.set(key, grp);
@@ -107,7 +123,10 @@ export function init({ root, params, signal }) {
   const svg = mkSvg('svg', 'se-igj-map-svg');
   svg.setAttribute('viewBox', '0 0 760 440');
   svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', isZh ? '拍摄足迹轨迹图' : 'Location trajectory map');
+  svg.setAttribute(
+    'aria-label',
+    tr('拍摄足迹轨迹图', '拍攝足跡軌跡圖', 'Location trajectory map', '撮影地軌跡マップ'),
+  );
 
   if (backdropMode === 'contour') {
     const g = mkSvg('g', 'se-igj-contours');
@@ -176,7 +195,7 @@ export function init({ root, params, signal }) {
 
   const stopList = mk('div', 'se-igj-stop-list');
   stopList.setAttribute('role', 'group');
-  stopList.setAttribute('aria-label', isZh ? '选择站点' : 'Select stop');
+  stopList.setAttribute('aria-label', tr('选择站点', '選擇站點', 'Select stop', '地点を選択'));
   const stopBtns = stations.map((st, i) => {
     const btn = mk('button', 'psb-mini-btn se-igj-stop-btn');
     btn.type = 'button';
@@ -213,7 +232,10 @@ export function init({ root, params, signal }) {
 
   const thumbsWrap = mk('div', 'se-igj-thumbs');
   thumbsWrap.setAttribute('role', 'group');
-  thumbsWrap.setAttribute('aria-label', isZh ? '切换站点内作品' : 'Switch frame at stop');
+  thumbsWrap.setAttribute(
+    'aria-label',
+    tr('切换站点内作品', '切換站點內作品', 'Switch frame at stop', '地点内の作品を切替'),
+  );
 
   const stageCap = mk('p', 'se-caption');
   const stageExif = mk('span', 'se-exif');
@@ -222,10 +244,10 @@ export function init({ root, params, signal }) {
   stageNav.classList.add('se-actions');
   const prevStopBtn = mk('button', 'psb-mini-btn');
   prevStopBtn.type = 'button';
-  prevStopBtn.textContent = isZh ? '← 上一站' : '← Prev Stop';
+  prevStopBtn.textContent = tr('← 上一站', '← 上一站', '← Prev Stop', '← 前の地点');
   const nextStopBtn = mk('button', 'psb-mini-btn');
   nextStopBtn.type = 'button';
-  nextStopBtn.textContent = isZh ? '下一站 →' : 'Next Stop →';
+  nextStopBtn.textContent = tr('下一站 →', '下一站 →', 'Next Stop →', '次の地点へ →');
   if (stations.length > 1) stageNav.append(prevStopBtn, nextStopBtn);
 
   stage.append(stageHead, photoWrap, thumbsWrap, stageCap, stageExif, stageNav);

@@ -64,7 +64,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let bathTone = params?.bathTone === 'warm' ? 'warm' : 'natural';
   let rippleStrength = params?.rippleMode === 'deep' ? 1.85 : 1.0;
   let activeIdx = 0;
@@ -74,9 +89,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.tabIndex = 0;
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '暗房显影液面微波舞台，滑动或点击激起显影液面涟漪'
-      : 'Darkroom developer surface; hover or tap to trigger liquid ripples',
+    tr(
+      '暗房显影液面微波舞台，滑动或点击激起显影液面涟漪',
+      '暗房顯影液面微波舞台，滑動或點擊激起顯影液面漣漪',
+      'Darkroom developer surface; hover or tap to trigger liquid ripples',
+      '暗室現像液の波紋ステージ・スワイプまたはタップで波紋を発生',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -114,7 +132,10 @@ export function init({ root, params, signal, reducedMotion }) {
   const ctrls = mk('div', 'se-3d-ctrls');
   const tabsWrap = mk('div', 'se-3d-tabs');
   tabsWrap.setAttribute('role', 'group');
-  tabsWrap.setAttribute('aria-label', isZh ? '选择显影画幅' : 'Select developer plate');
+  tabsWrap.setAttribute(
+    'aria-label',
+    tr('选择显影画幅', '選擇顯影畫幅', 'Select developer plate', '現像作品を選択'),
+  );
 
   const tabBtns = items.map((it, idx) => {
     const btn = mk('button', 'psb-mini-btn');
@@ -122,7 +143,7 @@ export function init({ root, params, signal, reducedMotion }) {
     btn.textContent = String(idx + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(idx === 0));
     btn.classList.toggle('is-active', idx === 0);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '第' : 'Plate '}${idx + 1}`);
+    btn.setAttribute('aria-label', it.caption || `${tr('第', '第', 'Plate ', '作品 ')}${idx + 1}`);
     tabsWrap.append(btn);
     return btn;
   });
@@ -132,16 +153,16 @@ export function init({ root, params, signal, reducedMotion }) {
   toneBtn.type = 'button';
   toneBtn.setAttribute('aria-pressed', String(bathTone === 'warm'));
   toneBtn.classList.toggle('is-active', bathTone === 'warm');
-  toneBtn.textContent = isZh ? '温调琥珀液' : 'Warm Amber Bath';
+  toneBtn.textContent = tr('温调琥珀液', '溫調琥珀液', 'Warm Amber Bath', '温調アンバー現像');
 
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一帧' : 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一帧', '上一幀', 'Previous', '前へ'));
 
   const nextBtn = mk('button', 'psb-btn');
   nextBtn.type = 'button';
-  nextBtn.textContent = isZh ? '下一帧显影 →' : 'Develop Next →';
+  nextBtn.textContent = tr('下一帧显影 →', '下一幀顯影 →', 'Develop Next →', '次のコマを現像 →');
 
   actsWrap.append(toneBtn);
   if (items.length > 1) {

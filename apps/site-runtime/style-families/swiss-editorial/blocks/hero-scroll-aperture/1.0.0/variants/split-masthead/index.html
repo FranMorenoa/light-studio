@@ -1,0 +1,31 @@
+<div class="se-root se-hero-ap-split" data-psb-lockup="self">
+  <div class="se-ap-split">
+    <div class="se-ap-railcol">
+      <header class="se-ap-head" data-psb-omit-empty>
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h1 class="se-title se-ap-title" data-psb-omit-empty>{{text.title}}</h1>
+        <p class="se-subtitle se-ap-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+      </header>
+      <div class="se-ap-navslot"></div>
+      <div class="se-actions se-ap-actions" data-psb-omit-empty>
+        {{#links.actions}}
+        <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}">{{link.label}}</a>
+        {{/links.actions}}
+      </div>
+    </div>
+    <div class="se-ap-stage" data-psb-omit-empty>
+      {{#items}}
+      <figure class="se-plate se-ap-plate" data-title="{{item.title}}">
+        <div class="se-ap-frame">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" decoding="async" />
+        </div>
+        <figcaption class="se-ap-meta" data-psb-omit-empty>
+          <span class="se-counter" data-psb-omit-empty>{{item.counter}}</span>
+          <span class="se-caption" data-psb-omit-empty>{{item.caption}}</span>
+          <span class="se-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

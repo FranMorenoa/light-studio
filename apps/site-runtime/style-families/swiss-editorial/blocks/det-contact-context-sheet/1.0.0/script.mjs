@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const sheet = root.querySelector('.se-dccs-sheet');
   const frameEls = Array.from(root.querySelectorAll('.se-dccs-frame'));
@@ -87,7 +102,11 @@ export function init({ root, signal }) {
   let zoomed = false;
 
   const controls = el('div', 'se-dccs-controls');
-  const zoomBtn = el('button', 'se-dccs-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dccs-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   controls.append(zoomBtn);
@@ -96,7 +115,11 @@ export function init({ root, signal }) {
   if (foot && hasNote) {
     let noteOpen = false;
     foot.hidden = true;
-    const noteBtn = el('button', 'se-dccs-btn', isZh ? '展开接触印相注记' : 'Show Notes');
+    const noteBtn = el(
+      'button',
+      'se-dccs-btn',
+      tr('展开接触印相注记', '展開接觸印相注記', 'Show Notes', '注記を開く'),
+    );
     noteBtn.type = 'button';
     setAriaState(noteBtn, 'expanded', 'false');
     noteBtn.addEventListener(
@@ -106,12 +129,8 @@ export function init({ root, signal }) {
         foot.hidden = !noteOpen;
         setAriaState(noteBtn, 'expanded', String(noteOpen));
         noteBtn.textContent = noteOpen
-          ? isZh
-            ? '收起注记'
-            : 'Hide Notes'
-          : isZh
-            ? '展开接触印相注记'
-            : 'Show Notes';
+          ? tr('收起注记', '收合注記', 'Hide Notes', '注記を閉じる')
+          : tr('展开接触印相注记', '展開接觸印相注記', 'Show Notes', '注記を開く');
       },
       { signal },
     );
@@ -127,12 +146,8 @@ export function init({ root, signal }) {
       if (cell) cell.setAttribute('data-zoom', String(zoomed));
       setAriaState(zoomBtn, 'pressed', String(zoomed));
       zoomBtn.textContent = zoomed
-        ? isZh
-          ? '退出放大'
-          : 'Exit Zoom'
-        : isZh
-          ? '2400px 放大检视'
-          : 'Inspect 2400px';
+        ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+        : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
       if (img && zoomed) {
         const hi = bestSrc(img);
         if (hi) img.src = hi;
@@ -177,7 +192,10 @@ export function init({ root, signal }) {
 
   sheet.setAttribute('data-sheet-active', 'true');
   sheet.setAttribute('role', 'tablist');
-  sheet.setAttribute('aria-label', isZh ? '接触印相邻帧索引' : 'Contact Sheet Neighbors');
+  sheet.setAttribute(
+    'aria-label',
+    tr('接触印相邻帧索引', '接觸印相鄰幀索引', 'Contact Sheet Neighbors', '隣接コマ索引'),
+  );
 
   const lead = el('figure', 'se-dccs-lead');
   const leadCell = el('div', 'se-dccs-leadcell');
@@ -191,9 +209,9 @@ export function init({ root, signal }) {
   lead.append(leadCell, leadCap);
   sheet.before(lead);
 
-  const prevBtn = el('button', 'se-dccs-btn', isZh ? '← 上一帧' : '← Prev');
+  const prevBtn = el('button', 'se-dccs-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
   prevBtn.type = 'button';
-  const nextBtn = el('button', 'se-dccs-btn', isZh ? '下一帧 →' : 'Next →');
+  const nextBtn = el('button', 'se-dccs-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
   nextBtn.type = 'button';
   const counter = el('span', 'se-meta', `01 / ${String(frameEls.length).padStart(2, '0')}`);
   controls.prepend(prevBtn, counter, nextBtn);
@@ -215,12 +233,8 @@ export function init({ root, signal }) {
     leadCell.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (zoomed) {
       const hi = bestSrc(leadImg);
       if (hi) leadImg.src = hi;

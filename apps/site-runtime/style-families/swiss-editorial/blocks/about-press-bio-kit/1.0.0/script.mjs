@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const biosCol = root.querySelector('.se-apk-bios');
   const panels = Array.from(root.querySelectorAll('[data-apk-tier]')).filter(
@@ -67,9 +82,9 @@ export function init({ root, signal }) {
   );
 
   const labelMap = {
-    short: isZh ? '一句话短介' : 'Short Bio',
-    standard: isZh ? '标准简介' : 'Standard Bio',
-    credit: isZh ? '署名规范' : 'Credit Line',
+    short: tr('一句话短介', '一句話短介', 'Short Bio', '略歴（短）'),
+    standard: tr('标准简介', '標準簡介', 'Standard Bio', '標準プロフィール'),
+    credit: tr('署名规范', '署名規範', 'Credit Line', 'クレジット表記'),
   };
 
   let activeIdx = 0;
@@ -90,7 +105,7 @@ export function init({ root, signal }) {
       copied = false;
     }
     if (copied) {
-      btn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+      btn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
       if (fallbackEl) fallbackEl.hidden = true;
       const t = setTimeout(() => {
         btn.textContent = idleLabel;
@@ -98,7 +113,12 @@ export function init({ root, signal }) {
       }, 1800);
       timers.add(t);
     } else if (fallbackEl) {
-      fallbackEl.textContent = isZh ? `请手动复制：${text}` : `Select to copy: ${text}`;
+      fallbackEl.textContent = tr(
+        `请手动复制：${text}`,
+        `請手動複製：${text}`,
+        `Select to copy: ${text}`,
+        `選択してコピー：${text}`,
+      );
       fallbackEl.hidden = false;
     }
   };
@@ -107,7 +127,10 @@ export function init({ root, signal }) {
     const toolbar = el('div', 'se-apk-toolbar');
     const tablist = el('div', 'se-apk-tablist');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', isZh ? '媒体简介档位' : 'Bio tiers');
+    tablist.setAttribute(
+      'aria-label',
+      tr('媒体简介档位', '媒體簡介檔位', 'Bio tiers', '紹介文の分量'),
+    );
 
     const tabs = panels.map((panel, idx) => {
       const key = panel.getAttribute('data-apk-tier') || `t${idx}`;
@@ -149,7 +172,12 @@ export function init({ root, signal }) {
       { signal },
     );
 
-    const copyBioLabel = isZh ? '复制当前文本' : 'Copy Active Bio';
+    const copyBioLabel = tr(
+      '复制当前文本',
+      '複製目前文字',
+      'Copy Active Bio',
+      '表示中のプロフィールをコピー',
+    );
     const copyBioBtn = el('button', 'se-apk-copy-btn is-primary', copyBioLabel);
     copyBioBtn.type = 'button';
 
@@ -180,7 +208,12 @@ export function init({ root, signal }) {
         ? rawHref.replace(/^(mailto:|tel:)/i, '').trim()
         : `${contactLink.textContent?.trim() || ''} ${contactLink.href}`.trim();
       if (contactVal) {
-        const chipLabel = isZh ? '复制联络/署名' : 'Copy Contact';
+        const chipLabel = tr(
+          '复制联络/署名',
+          '複製聯絡／署名',
+          'Copy Contact',
+          '連絡先・クレジットをコピー',
+        );
         const chipBtn = el('button', 'se-apk-copy-btn', chipLabel);
         chipBtn.type = 'button';
         chipBtn.addEventListener(

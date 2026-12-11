@@ -162,7 +162,7 @@ export interface StudioClient {
    */
   importThumb(sha: string): Promise<Blob | null>;
   /**
-   * 取板块真实静态缩略图（`GET /api/blocks/thumb/:familyId/:blockId/:version?tone=&origin=`，ADR-0099）：
+   * 取板块真实静态缩略图（`GET /api/blocks/thumb/:familyId/:blockId/:version?variant=&tone=&origin=`，ADR-0099）：
    * 返回 WebP 二进制，界面经对象 URL 展示；未命中返回 null 以优雅回落线框示意。
    */
   blockThumb?(request: BlockThumbRequest): Promise<Blob | null>;
@@ -477,6 +477,9 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     importThumb: (sha) => requestBinary(`/api/import/thumb/${encodeURIComponent(sha)}`),
     blockThumb: (input) => {
       const query = new URLSearchParams();
+      if (input.variantId !== undefined && input.variantId !== '') {
+        query.set('variant', input.variantId);
+      }
       if (input.tone !== undefined) query.set('tone', input.tone);
       if (input.origin !== undefined) query.set('origin', input.origin);
       const qs = query.toString();

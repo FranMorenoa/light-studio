@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -16,7 +35,10 @@ export function init({ root, signal }) {
   const tabBar = tag(doc.createElement('div'));
   tabBar.className = 'sm-cur31-tabs';
   tabBar.setAttribute('role', 'tablist');
-  tabBar.setAttribute('aria-label', 'Hall rooms');
+  tabBar.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '展厅切换', '展廳切換', 'Hall rooms', '展示室切替'),
+  );
 
   const tabs = rooms.map((room, index) => {
     const idxText =

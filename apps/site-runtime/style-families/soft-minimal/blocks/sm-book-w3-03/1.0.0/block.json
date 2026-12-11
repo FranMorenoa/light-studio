@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 拉页三折长卷画册",
-    "en-US": "08 · Gatefold Triptych Folio"
+    "zh-TW": "08 · 拉頁三折長卷畫冊",
+    "en": "08 · Gatefold Triptych Folio",
+    "en-US": "08 · Gatefold Triptych Folio",
+    "ja": "08 · 三つ折り観音開きフォリオ"
   },
   "description": {
     "zh-CN": "三联等高折页沿着竖向折痕铰链对接，悬停展开时左右翼门向外舒展展平。",
-    "en-US": "Three-panel gatefold triptych hinged with crisp vertical crease lines, opening flush across the horizon on hover."
+    "zh-TW": "三聯等高折頁沿著豎向折痕鉸鏈對接，懸停展開時左右翼門向外舒展展平。",
+    "en": "Three-panel gatefold triptych hinged with crisp vertical crease lines, opening flush across the horizon on hover.",
+    "en-US": "Three-panel gatefold triptych hinged with crisp vertical crease lines, opening flush across the horizon on hover.",
+    "ja": "縦の折り目で連結した三つ折りパネルが、ホバーで左右に観音開きして水平に展覧されます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "765b9c4c34456eb5c7ed225a7ecd41ed7da360c776fed94eb842cdbf6b6c1acd",
       "style.css": "d8b1ed4fd51a4d8299b4817ead77d8706f37480e3f5619ac194fd074b523cfb8",
-      "script.mjs": "49a90f7fa13cb02d45f77ae7213c3f8695e878132dabb7754d001f230c0512f2"
+      "script.mjs": "66806923d5485fb7e431d2a0d1948560f74f75006c0b85906763a3a0a3faf69a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "49a90f7fa13cb02d45f77ae7213c3f8695e878132dabb7754d001f230c0512f2",
-          "bytes": 14697
+          "sha256": "66806923d5485fb7e431d2a0d1948560f74f75006c0b85906763a3a0a3faf69a",
+          "bytes": 15897
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "hinged",
             "title": {
               "zh-CN": "门翼折角",
-              "en-US": "Gatefold stance"
+              "zh-TW": "門翼折角",
+              "en": "Gatefold stance",
+              "en-US": "Gatefold stance",
+              "ja": "折翼の開き状態"
             },
             "description": {
               "zh-CN": "静息时呈微折门翼或完全展平",
-              "en-US": "Angle outer triptych flaps inward or lie flat at rest"
+              "zh-TW": "靜息時呈微折門翼或完全展平",
+              "en": "Angle outer triptych flaps inward or lie flat at rest",
+              "en-US": "Angle outer triptych flaps inward or lie flat at rest",
+              "ja": "静止時に両翼をわずかに内折りにするか平らに開くか選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示三联注释",
-              "en-US": "Show captions"
+              "zh-TW": "顯示三聯註釋",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示每联页脚编号与标题",
-              "en-US": "Display panel counter and title"
+              "zh-TW": "展示每聯頁腳編號與標題",
+              "en": "Display panel counter and title",
+              "en-US": "Display panel counter and title",
+              "ja": "各パネル下部に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9f1017a81bb9a72a575b16148144b29997b724074ed127a15e1f7c9b87ebbb9c"
+  "digest": "2890e3491f25e47ee7e01193cfa4b42612124af42b6f99be0ab53e109f3df3b5"
 }

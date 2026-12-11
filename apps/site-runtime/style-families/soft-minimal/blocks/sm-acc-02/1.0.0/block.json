@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 横向切片展墙",
-    "en-US": "02 · Horizontal Slice Wall"
+    "zh-TW": "02 · 橫向切片展牆",
+    "en": "02 · Horizontal Slice Wall",
+    "en-US": "02 · Horizontal Slice Wall",
+    "ja": "02 · 水平スライスウォール"
   },
   "description": {
     "zh-CN": "定高横向切片展墙，停顿悬停或轻点切片即以展厅舒缓节奏滑开并按原比例显露高清作品。",
-    "en-US": "Fixed-height horizontal slice wall whose gallery strips glide wider on hover or focus to frame uncropped works."
+    "zh-TW": "定高橫向切片展牆，停頓懸停或輕點切片即以展廳舒緩節奏滑開並按原比例顯露高清作品。",
+    "en": "Fixed-height horizontal slice wall whose gallery strips glide wider on hover or focus to frame uncropped works.",
+    "en-US": "Fixed-height horizontal slice wall whose gallery strips glide wider on hover or focus to frame uncropped works.",
+    "ja": "固定高の水平スライス壁。ホバーやフォーカスで各スリットが滑らかに開き、元比率のまま高精細作品が現れます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "64d1a0584f7ab7786185914da1ec7e0946a408dd91a789999d87050dd7d65a4e",
       "style.css": "622729286fdfaee4aab98f145f14bea4016394541b29068b1d3bba7e5422d178",
-      "script.mjs": "650d957f121442512b75b60e891f4333ff278788e0601cc84cdbb02fe4d6cb96"
+      "script.mjs": "eccf32db3f421db497a0b1dbe0f86f20d5af917880ee32b8ec955ca977aee4ec"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "650d957f121442512b75b60e891f4333ff278788e0601cc84cdbb02fe4d6cb96",
-          "bytes": 13787
+          "sha256": "eccf32db3f421db497a0b1dbe0f86f20d5af917880ee32b8ec955ca977aee4ec",
+          "bytes": 14466
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "展开幅度",
-              "en-US": "Expand ratio"
+              "zh-TW": "展開幅度",
+              "en": "Expand ratio",
+              "en-US": "Expand ratio",
+              "ja": "展開比率"
             },
             "description": {
               "zh-CN": "调节悬停切片撑开的比例宽度",
-              "en-US": "Adjust how wide the hovered slice opens"
+              "zh-TW": "調節懸停切片撐開的比例寬度",
+              "en": "Adjust how wide the hovered slice opens",
+              "en-US": "Adjust how wide the hovered slice opens",
+              "ja": "ホバー中のスライスが広がる幅の比率を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "切片分隔线",
-              "en-US": "Divider weight"
+              "zh-TW": "切片分隔線",
+              "en": "Divider weight",
+              "en-US": "Divider weight",
+              "ja": "仕切り線の太さ"
             },
             "description": {
               "zh-CN": "控制切片之间的细线密度",
-              "en-US": "Adjust divider hairline intensity"
+              "zh-TW": "控制切片之間的細線密度",
+              "en": "Adjust divider hairline intensity",
+              "en-US": "Adjust divider hairline intensity",
+              "ja": "スライス間の極細仕切り線の強さを調整"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展签图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展籤圖注",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在切片底栏显示编号与作品标题",
-              "en-US": "Display index and title under active slice"
+              "zh-TW": "在切片底欄顯示編號與作品標題",
+              "en": "Display index and title under active slice",
+              "en-US": "Display index and title under active slice",
+              "ja": "展開中のスライス下部に番号と作品タイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +234,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "63d8fddb230f3b162490a96d955fa813491a1a77712741e5128d111bd58d3940"
+  "digest": "1f2871d53e2c62276395fc583173f385aec57244656126e3c0c3286a82429fc9"
 }

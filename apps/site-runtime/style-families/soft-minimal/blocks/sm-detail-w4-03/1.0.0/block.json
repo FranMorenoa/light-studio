@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "19 · 右缘触显参数剖面",
-    "en-US": "19 · Split-Surface EXIF Reveal"
+    "zh-TW": "19 · 右緣觸顯參數剖面",
+    "en": "19 · Split-Surface EXIF Reveal",
+    "en-US": "19 · Split-Surface EXIF Reveal",
+    "ja": "19 · 右端スプリット EXIF プロファイル"
   },
   "description": {
     "zh-CN": "94% 暗场大画幅右侧紧贴发丝线参数剖面列，图与参数齐肩并读而互不干扰。",
-    "en-US": "94%-measure darkroom stage paired with an edge-mounted hairline EXIF profile column."
+    "zh-TW": "94% 暗場大畫幅右側緊貼髮絲線參數剖面列，圖與參數齊肩並讀而互不干擾。",
+    "en": "94%-measure darkroom stage paired with an edge-mounted hairline EXIF profile column.",
+    "en-US": "94%-measure darkroom stage paired with an edge-mounted hairline EXIF profile column.",
+    "ja": "94% 幅の暗室大判ステージ右端に極細線の EXIF プロファイル列を添え、視線を妨げず仕様を併読できます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ed33ca431922d238c86be316e4c1568a3fac1355cb4b2668db661acd15822d34",
       "style.css": "8ea62c04c5e7305b87a02ed8ef6a6720b555dd076356b284a4e76a3a91c5f316",
-      "script.mjs": "df1183b600033b9344d1e972b5aca42a532c2f1465e71030e06e3d3dc16fc3bb"
+      "script.mjs": "a4e1777345a7dec83e3e912d8f2643951495024f256e57a3cf423c7ff53443b0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "df1183b600033b9344d1e972b5aca42a532c2f1465e71030e06e3d3dc16fc3bb",
-          "bytes": 22432
+          "sha256": "a4e1777345a7dec83e3e912d8f2643951495024f256e57a3cf423c7ff53443b0",
+          "bytes": 24098
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "attached",
             "title": {
               "zh-CN": "剖面宽度",
-              "en-US": "Profile Width"
+              "zh-TW": "剖面寬度",
+              "en": "Profile Width",
+              "en-US": "Profile Width",
+              "ja": "プロファイル幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数剖面",
-              "en-US": "Show EXIF Profile"
+              "zh-TW": "顯示參數剖面",
+              "en": "Show EXIF Profile",
+              "en-US": "Show EXIF Profile",
+              "ja": "EXIF プロファイルを表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "413b822aff0953f61c50eb34b49bb79a3ea8b0b1814e29b756fa5b81c3351486"
+  "digest": "1217532abc010a5bc7ae6414e8c3146a4a3d9923e123eda64febdb6cf4232847"
 }

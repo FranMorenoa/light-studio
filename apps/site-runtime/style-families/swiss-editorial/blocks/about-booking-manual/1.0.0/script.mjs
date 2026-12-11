@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-bk-scopes-wrap');
   const scopesGrid = root.querySelector('.se-bk-scopes');
@@ -77,17 +92,23 @@ export function init({ root, signal }) {
     const toolbar = el('div', 'se-bk-toolbar');
     const tablist = el('div', 'se-bk-tablist');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', isZh ? '合作方案筛选' : 'Booking scopes');
+    tablist.setAttribute(
+      'aria-label',
+      tr('合作方案筛选', '合作方案篩選', 'Booking scopes', '依頼プラン絞り込み'),
+    );
 
     const tabEntries = [
-      { key: 'all', label: isZh ? '全部方案' : 'All Scopes' },
+      { key: 'all', label: tr('全部方案', '全部方案', 'All Scopes', 'すべてのプラン') },
       ...scopes.map((s, i) => {
         const raw = s.textContent
           .trim()
           .split(/[:：·\n]/)[0]
           .trim();
         const short = raw.length > 14 ? `${raw.slice(0, 12)}…` : raw;
-        return { key: String(i), label: short || `${isZh ? '方案' : 'Scope'} 0${i + 1}` };
+        return {
+          key: String(i),
+          label: short || `${tr('方案', '方案', 'Scope', 'プラン')} 0${i + 1}`,
+        };
       }),
     ];
 
@@ -138,7 +159,7 @@ export function init({ root, signal }) {
       { signal },
     );
 
-    const copyLabel = isZh ? '复制预约清单' : 'Copy Brief';
+    const copyLabel = tr('复制预约清单', '複製預約清單', 'Copy Brief', '依頼概要をコピー');
     const copyBtn = el('button', 'se-bk-copy-btn', copyLabel);
     copyBtn.type = 'button';
     const status = el('code', 'se-bk-copy-status');
@@ -167,13 +188,18 @@ export function init({ root, signal }) {
         }
         if (timer) clearTimeout(timer);
         if (copied) {
-          copyBtn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+          copyBtn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
           status.hidden = true;
           timer = setTimeout(() => {
             copyBtn.textContent = copyLabel;
           }, 1800);
         } else {
-          status.textContent = isZh ? `请手动复制：${payload}` : `Copy manually: ${payload}`;
+          status.textContent = tr(
+            `请手动复制：${payload}`,
+            `請手動複製：${payload}`,
+            `Copy manually: ${payload}`,
+            `手動でコピー：${payload}`,
+          );
           status.hidden = false;
         }
       },

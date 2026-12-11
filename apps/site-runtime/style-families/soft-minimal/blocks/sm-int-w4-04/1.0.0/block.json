@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 自由拖拽拼版看片台",
-    "en-US": "14 · Free-Drag Contact Table"
+    "zh-TW": "14 · 自由拖曳拼版看片台",
+    "en": "14 · Free-Drag Contact Table",
+    "en-US": "14 · Free-Drag Contact Table",
+    "ja": "14 · 自由ドラッグ組版ライトテーブル"
   },
   "description": {
     "zh-CN": "自然散落倾角的看片工作台，各幅原比例照片错落铺排，悬停或聚焦即扶正抬升供细读。",
-    "en-US": "Organic light-table arrangement with gentle print tilts that straighten cleanly into focus on hover."
+    "zh-TW": "自然散落傾角的看片工作台，各幅原比例照片錯落鋪排，懸停或聚焦即扶正抬升供細讀。",
+    "en": "Organic light-table arrangement with gentle print tilts that straighten cleanly into focus on hover.",
+    "en-US": "Organic light-table arrangement with gentle print tilts that straighten cleanly into focus on hover.",
+    "ja": "自然な角度で散りばめたライトテーブル上の写真を、ホバーやフォーカスで正対・浮上させてじっくり読めます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "038859efa296de59017f334eb84dac9048402e1c6afe0f87371419e996085b4a",
       "style.css": "5a9f294d7e8462e0e7bae2168c257ef55148234877b83fbbacda350278e3b5cd",
-      "script.mjs": "9a03ce8b633bddd8695bb165fd508e5d4153cc6250385a4b14e66a35bf0bdde9"
+      "script.mjs": "d4a22c0554af862b150cfdb6022830d3988732d38a6e9551814c2fcc49f9ee6d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9a03ce8b633bddd8695bb165fd508e5d4153cc6250385a4b14e66a35bf0bdde9",
-          "bytes": 7438
+          "sha256": "d4a22c0554af862b150cfdb6022830d3988732d38a6e9551814c2fcc49f9ee6d",
+          "bytes": 7719
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "organic",
             "title": {
               "zh-CN": "桌面摆片姿态",
-              "en-US": "Table scatter"
+              "zh-TW": "桌面擺片姿態",
+              "en": "Table scatter",
+              "en-US": "Table scatter",
+              "ja": "卓上の散らし方"
             },
             "description": {
               "zh-CN": "切换微倾角散排桌面或齐整对齐网格",
-              "en-US": "Table scatter"
+              "zh-TW": "切換微傾角散排桌面或齊整對齊網格",
+              "en": "Table scatter",
+              "en-US": "Table scatter",
+              "ja": "自然な斜め散らし配置または整列グリッドを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "tinted",
             "title": {
               "zh-CN": "看片台底色",
-              "en-US": "Table tone"
+              "zh-TW": "看片台底色",
+              "en": "Table tone",
+              "en-US": "Table tone",
+              "ja": "テーブルの色調"
             },
             "description": {
               "zh-CN": "切换通透无底或极浅纸色看片台面",
-              "en-US": "Table tone"
+              "zh-TW": "切換通透無底或極淺紙色看片檯面",
+              "en": "Table tone",
+              "en-US": "Table tone",
+              "ja": "透明背景または淡い紙色のライトテーブル背景を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示角标说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示角標說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示编号、标题与拍摄参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示編號、標題與拍攝參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "番号・タイトル・キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e549d1e804c105073c561e639384e02dbad545f662db23dadb84d12fb071cbab"
+  "digest": "748e4e530656980319f9252bc6a2adfec208e9324407e0882373e41898aaddd8"
 }

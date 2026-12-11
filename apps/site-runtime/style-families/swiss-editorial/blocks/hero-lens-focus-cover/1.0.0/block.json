@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "光学跟焦巨幕开场",
-    "en-US": "Cinema Rack-Focus Cover"
+    "zh-TW": "光學跟焦巨幕開場",
+    "en": "Cinema Rack-Focus Cover",
+    "en-US": "Cinema Rack-Focus Cover",
+    "ja": "光学ラックフォーカス開幕カバー"
   },
   "description": {
     "zh-CN": "电影片头式光学焦点封面，中心锐利主标配柔焦暗角视界，悬停瞬时锁定清澈实拍",
-    "en-US": "Cinema title-card opening with optical rack-focus reveal over full-bleed plates"
+    "zh-TW": "電影片頭式光學焦點封面，中心銳利主標配柔焦暗角視界，懸停瞬時鎖定清澈實拍",
+    "en": "Cinema title-card opening with optical rack-focus reveal over full-bleed plates",
+    "en-US": "Cinema title-card opening with optical rack-focus reveal over full-bleed plates",
+    "ja": "映画タイトルバック風の光学ピント開幕。中央の見出しと柔焦点背景が、ホバーで鮮明に合焦します"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "rack-blur",
             "title": {
               "zh-CN": "光学虚化程度",
-              "en-US": "Optical blur"
+              "zh-TW": "光學散景程度",
+              "en": "Optical blur",
+              "en-US": "Optical blur",
+              "ja": "光学ボケ強度"
             },
             "description": {
-              "zh-CN": "静止时呈电影虚化氛围，悬停立即拉焦合焦"
+              "zh-CN": "静止时呈电影虚化氛围，悬停立即拉焦合焦",
+              "zh-TW": "靜止時呈電影虛化氛圍，懸停立即拉焦合焦",
+              "en": "Soft cinematic defocus at rest snapping into sharp focus on hover",
+              "en-US": "Soft cinematic defocus at rest snapping into sharp focus on hover",
+              "ja": "静止時は柔らかなシネマボケ、ホバー時に即座に合焦します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "center",
             "title": {
               "zh-CN": "标题卡落位",
-              "en-US": "Title placement"
+              "zh-TW": "標題卡落位",
+              "en": "Title placement",
+              "en-US": "Title placement",
+              "ja": "見出し位置"
             },
             "description": {
-              "zh-CN": "切换主标题在银幕中央或底部落位"
+              "zh-CN": "切换主标题在银幕中央或底部落位",
+              "zh-TW": "切換主標題在銀幕中央或底部落位",
+              "en": "Position the headline centered over the stage or anchored at bottom",
+              "en-US": "Position the headline centered over the stage or anchored at bottom",
+              "ja": "メイン見出しを画面中央または下端のいずれに配置するか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部注記を表示"
             },
             "description": {
-              "zh-CN": "在底缘保留精简作品图注与拍摄参数"
+              "zh-CN": "在底缘保留精简作品图注与拍摄参数",
+              "zh-TW": "在底緣保留精簡作品圖註與拍攝參數",
+              "en": "Keep concise work caption and EXIF along the bottom edge",
+              "en-US": "Keep concise work caption and EXIF along the bottom edge",
+              "ja": "下縁に簡潔な作品キャプションと撮影データを残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "be0cea23c6ec1b2d210aaf7b75ce7cd6ab66b4e74b54e6c1d597c0992b2c2edc"
+  "digest": "38ca6e586f275b5ee1a0fc569843185392982b1eb7aa07472d3ec45b4f81baaa"
 }

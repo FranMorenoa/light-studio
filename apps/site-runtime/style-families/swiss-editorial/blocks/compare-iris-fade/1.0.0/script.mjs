@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !stageEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
 
   const mk = (tag, className, attrs) => {
@@ -186,7 +200,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-cir-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '同心光圈四季溶镜舞台' : 'Concentric iris and crossfade stage',
+    'aria-label': tr(
+      '同心光圈四季溶镜舞台',
+      '同心光圈四季溶鏡舞台',
+      'Concentric iris and crossfade stage',
+      '同心円アイリス・クロスフェードステージ',
+    ),
   });
 
   const basePane = mk('div', 'se-cir-pane is-base');
@@ -202,7 +221,12 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const grip = mk('button', 'se-cir-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖拽缩放同心光圈半径' : 'Drag to resize iris radius',
+    'aria-label': tr(
+      '拖拽缩放同心光圈半径',
+      '拖曳縮放同心光圈半徑',
+      'Drag to resize iris radius',
+      'ドラッグして同心円アイリス半径を調整',
+    ),
   });
   grip.textContent = '↔';
 
@@ -213,7 +237,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cir-bar');
   const actions = mk('div', 'se-cir-actions', {
     role: 'group',
-    'aria-label': isZh ? '光圈溶镜控制' : 'Iris controls',
+    'aria-label': tr('光圈溶镜控制', '光圈溶鏡控制', 'Iris controls', 'アイリス操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -223,9 +247,9 @@ export function init({ root, params, signal, reducedMotion }) {
   btnPlus.textContent = '+10%';
   const btnMode = mk('button', 'psb-mini-btn', { type: 'button' });
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnMid, btnPlus, btnMode, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-cir-scrub');
@@ -239,7 +263,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': '50',
-    'aria-label': isZh ? '控制光圈大小或溶隐比例' : 'Control iris radius or crossfade mix',
+    'aria-label': tr(
+      '控制光圈大小或溶隐比例',
+      '控制光圈大小或溶隱比例',
+      'Control iris radius or crossfade mix',
+      'アイリス半径・フェード比率',
+    ),
   });
   scrub.append(range);
 
@@ -338,7 +367,10 @@ export function init({ root, params, signal, reducedMotion }) {
     readout.textContent = `${100 - p}% · ${p}%`;
     btnMid.setAttribute('aria-pressed', String(p === 50));
     btnMid.setAttribute('data-pressed', String(p === 50));
-    btnMode.textContent = mode === 'iris' ? (isZh ? '溶隐' : 'Fade') : isZh ? '光圈' : 'Iris';
+    btnMode.textContent =
+      mode === 'iris'
+        ? tr('溶隐', '溶隱', 'Fade', 'フェード')
+        : tr('光圈', '光圈', 'Iris', 'アイリス');
     btnMode.setAttribute('aria-pressed', String(mode === 'fade'));
     btnMode.setAttribute('data-pressed', String(mode === 'fade'));
     btnSwap.setAttribute('aria-pressed', String(swapped));

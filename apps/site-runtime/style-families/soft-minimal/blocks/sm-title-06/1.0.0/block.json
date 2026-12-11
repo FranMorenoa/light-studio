@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 巨幅跨栏错落大字",
-    "en-US": "06 · Broadsheet Offset Display"
+    "zh-TW": "06 · 巨幅跨欄錯落大字",
+    "en": "06 · Broadsheet Offset Display",
+    "en-US": "06 · Broadsheet Offset Display",
+    "ja": "06 · ブロードシート斜行大見出し"
   },
   "description": {
     "zh-CN": "两行错落巨幅大标题搭配克制脚注，适合首页或专题大幕开篇。",
-    "en-US": "Two-line broadsheet offset title with staggered second line and mono footnote."
+    "zh-TW": "兩行錯落巨幅大標題搭配克制腳註，適合首頁或專題大幕開篇。",
+    "en": "Two-line broadsheet offset title with staggered second line and mono footnote.",
+    "en-US": "Two-line broadsheet offset title with staggered second line and mono footnote.",
+    "ja": "2 行目をずらして組んだ大判新聞風の大型タイトルにモノスペース脚注を添えた、導入向きの見出しです。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,7 +98,10 @@
             "default": "wide",
             "title": {
               "zh-CN": "第二行错位幅度",
-              "en-US": "Second-Line Offset"
+              "zh-TW": "第二行錯位幅度",
+              "en": "Second-Line Offset",
+              "en-US": "Second-Line Offset",
+              "ja": "2 行目のオフセット"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -106,5 +118,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "2340be4596aac48800bcbf18f46c307093d76def0ca1915cabb53f9890bc7496"
+  "digest": "cda26db1a5974b5224c0c39ec80d9d91fb0926854f178087504322e01d6ac3db"
 }

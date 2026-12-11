@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "轨道射灯双层挂墙展廊",
-    "en-US": "Track-Lit Salon Exhibition Wall"
+    "zh-TW": "軌道射燈雙層掛牆展廊",
+    "en": "Track-Lit Salon Exhibition Wall",
+    "en-US": "Track-Lit Salon Exhibition Wall",
+    "ja": "スポットライト二段サロン展示壁"
   },
   "description": {
     "zh-CN": "双层沙龙挂墙配顶部轨道射灯光束，点选即柔暗邻作突出主角",
-    "en-US": "Two-tier salon wall under ceiling track-light beams spotlighting the focused frame"
+    "zh-TW": "雙層沙龍掛牆配頂部軌道射燈光束，點選即柔暗鄰作突出主角",
+    "en": "Two-tier salon wall under ceiling track-light beams spotlighting the focused frame",
+    "en-US": "Two-tier salon wall under ceiling track-light beams spotlighting the focused frame",
+    "ja": "天井スポットライトが照らす2段サロン壁面展示。選択中の作品以外を控えめに落として主役を際立たせます"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fcf4073cfd4a12dd4d4e2e51982cdbe7f72bd7a0d37d2faf45898d40c309ed01",
       "style.css": "0039b743913fc2cdaa7a3311c5e48223fc70f6d6e28bc572d98caf3a898036ee",
-      "script.mjs": "5947c2f36c690c58c70d2c0d8528cf5d1e1a5c09272f1aed578853093ab552cf"
+      "script.mjs": "a7df734bcc4d60832221bdda4c900562f14e904883afdf38730c1dda1b18ea35"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5947c2f36c690c58c70d2c0d8528cf5d1e1a5c09272f1aed578853093ab552cf",
-          "bytes": 8196
+          "sha256": "a7df734bcc4d60832221bdda4c900562f14e904883afdf38730c1dda1b18ea35",
+          "bytes": 8843
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-gallery-plinth",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "dramatic",
             "title": {
               "zh-CN": "光束聚光度",
-              "en-US": "Beam contrast"
+              "zh-TW": "光束聚光度",
+              "en": "Beam contrast",
+              "en-US": "Beam contrast",
+              "ja": "スポット光コントラスト"
             },
             "description": {
               "zh-CN": "切换未选中作品的压暗程度与射灯光晕",
-              "en-US": "Dimming contrast applied to surrounding wall pieces"
+              "zh-TW": "切換未選中作品的壓暗程度與射燈光暈",
+              "en": "Dimming contrast applied to surrounding wall pieces",
+              "en-US": "Dimming contrast applied to surrounding wall pieces",
+              "ja": "非選択作品の減光コントラストとスポット光の強さを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示博物馆墙签",
-              "en-US": "Show wall placard"
+              "zh-TW": "顯示博物館牆籤",
+              "en": "Show wall placard",
+              "en-US": "Show wall placard",
+              "ja": "館内キャプションを表示"
             },
             "description": {
               "zh-CN": "在画框下方显示博物馆编号签与信息",
-              "en-US": "Show museum caption card beneath each print"
+              "zh-TW": "在畫框下方顯示博物館編號籤與資訊",
+              "en": "Show museum caption card beneath each print",
+              "en-US": "Show museum caption card beneath each print",
+              "ja": "額縁の下に美術館の番号札と作品情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6fd6e2c39575ebdd144fc5c8a96192c83603a47cc17336fe90879a076f1e5ba0"
+  "digest": "6da5fd0659eace94700ab4e8d6c943bbd3b060ced9e296ce2cb9efd0fbf172be"
 }

@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rootEl = root.querySelector('.se-det-pure-floating-card');
   const canvas = root.querySelector('.se-dpfc-canvas');
@@ -88,7 +103,11 @@ export function init({ root, signal }) {
 
   const toprow = el('div', 'se-dpfc-toprow');
   const nav = el('div', 'se-dpfc-nav');
-  const zoomBtn = el('button', 'se-dpfc-btn', isZh ? '2400px 放大' : '2400px Zoom');
+  const zoomBtn = el(
+    'button',
+    'se-dpfc-btn',
+    tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -99,12 +118,8 @@ export function init({ root, signal }) {
     if (plate) plate.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大'
-        : '2400px Zoom';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -148,7 +163,11 @@ export function init({ root, signal }) {
     let cardOpen = card.hasAttribute('open');
     card.setAttribute('open', '');
     card.hidden = !cardOpen;
-    const cardBtn = el('button', 'se-dpfc-btn', isZh ? '展签与说明 ⓘ' : 'Placard & Notes ⓘ');
+    const cardBtn = el(
+      'button',
+      'se-dpfc-btn',
+      tr('展签与说明 ⓘ', '展籤與說明 ⓘ', 'Placard & Notes ⓘ', '解説とメモ ⓘ'),
+    );
     cardBtn.type = 'button';
     setAriaState(cardBtn, 'expanded', String(cardOpen));
     cardBtn.addEventListener(
@@ -166,21 +185,28 @@ export function init({ root, signal }) {
   rootEl.prepend(toprow);
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-dpfc-btn', isZh ? '← 上一幅' : '← Prev');
+    const prevBtn = el('button', 'se-dpfc-btn', tr('← 上一幅', '← 上一幅', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dpfc-btn', isZh ? '下一幅 →' : 'Next →');
+    const nextBtn = el('button', 'se-dpfc-btn', tr('下一幅 →', '下一幅 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
 
     let stripOpen = true;
-    const stripToggle = el('button', 'se-dpfc-btn', isZh ? '收起微缩条' : 'Hide Strip');
+    const stripToggle = el(
+      'button',
+      'se-dpfc-btn',
+      tr('收起微缩条', '收合微縮條', 'Hide Strip', 'ストリップを隠す'),
+    );
     stripToggle.type = 'button';
     setAriaState(stripToggle, 'expanded', 'true');
     nav.prepend(prevBtn, counter, nextBtn, stripToggle);
 
     const strip = el('div', 'se-dpfc-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同卷缩略微条' : 'Roll microstrip');
+    strip.setAttribute(
+      'aria-label',
+      tr('同卷缩略微条', '同捲縮略微條', 'Roll microstrip', 'ロールサムネイル'),
+    );
     const thumbs = plates.map((p, i) => {
       const img = p.querySelector('img');
       const b = el('button', 'se-dpfc-thumb');
@@ -204,12 +230,8 @@ export function init({ root, signal }) {
         strip.hidden = !stripOpen;
         setAriaState(stripToggle, 'expanded', String(stripOpen));
         stripToggle.textContent = stripOpen
-          ? isZh
-            ? '收起微缩条'
-            : 'Hide Strip'
-          : isZh
-            ? '展开微缩条'
-            : 'Show Strip';
+          ? tr('收起微缩条', '收合微縮條', 'Hide Strip', 'ストリップを隠す')
+          : tr('展开微缩条', '展開微縮條', 'Show Strip', 'ストリップを表示');
       },
       { signal },
     );

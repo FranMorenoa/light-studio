@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 全幅切片百叶界面墙",
-    "en-US": "12 · Clip-Curtain Elastic Gallery"
+    "zh-TW": "12 · 全幅切片百葉介面牆",
+    "en": "12 · Clip-Curtain Elastic Gallery",
+    "en-US": "12 · Clip-Curtain Elastic Gallery",
+    "ja": "12 · クリップカーテン伸縮ギャラリー"
   },
   "description": {
     "zh-CN": "全幅 2.35:1 摄影画布，鼠标直接在照片切片表面移动即可无抖动拉开对应画幅，点已展开画面查看原图。",
-    "en-US": "Full-width 2.35:1 elastic clip-curtain canvas expanding hovered frames fluidly without outer interface chrome."
+    "zh-TW": "全幅 2.35:1 攝影畫布，滑鼠直接在照片切片表面移動即可無抖動拉開對應畫幅，點已展開畫面查看原圖。",
+    "en": "Full-width 2.35:1 elastic clip-curtain canvas expanding hovered frames fluidly without outer interface chrome.",
+    "en-US": "Full-width 2.35:1 elastic clip-curtain canvas expanding hovered frames fluidly without outer interface chrome.",
+    "ja": "全幅 2.35:1 の伸縮キャンバス。外枠 UI なしでポインター移動に合わせて各スライスが滑らかに開きます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fab7fc66a95d98ed7ff7b564c518aa037d3ebf7427a96be469f9c591f80ce65c",
       "style.css": "3c7acaa3bccfdb086b5fc1ac99fba95839bd33823756dc06d11d0b3373124007",
-      "script.mjs": "981ab2142b23031cc9746a7964c6a62d7475460b504b8ad854ea441c3aceff2d"
+      "script.mjs": "6e60c9f0e0b643a35f84db1e3bad6a94b69dabe94652ec1f661de8cffb69033e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "981ab2142b23031cc9746a7964c6a62d7475460b504b8ad854ea441c3aceff2d",
-          "bytes": 14789
+          "sha256": "6e60c9f0e0b643a35f84db1e3bad6a94b69dabe94652ec1f661de8cffb69033e",
+          "bytes": 15468
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "银幕比例",
-              "en-US": "Aspect ratio"
+              "zh-TW": "銀幕比例",
+              "en": "Aspect ratio",
+              "en-US": "Aspect ratio",
+              "ja": "画面比率"
             },
             "description": {
               "zh-CN": "在 2.35:1 超宽银幕与 16:9 宽屏间切换",
-              "en-US": "Switch between 2.35:1 scope and 16:9 wide deck"
+              "zh-TW": "在 2.35:1 超寬銀幕與 16:9 寬螢幕間切換",
+              "en": "Switch between 2.35:1 scope and 16:9 wide deck",
+              "en-US": "Switch between 2.35:1 scope and 16:9 wide deck",
+              "ja": "2.35:1 スコープと 16:9 ワイド画面を切り替え"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "弱化非焦点切片",
-              "en-US": "Dim inactive slices"
+              "zh-TW": "弱化非焦點切片",
+              "en": "Dim inactive slices",
+              "en-US": "Dim inactive slices",
+              "ja": "非フォーカス切片を減光"
             },
             "description": {
               "zh-CN": "聚焦时轻微收暗相邻画幅以凸显主画面",
-              "en-US": "Softly lower opacity of adjacent inactive slices"
+              "zh-TW": "聚焦時輕微收暗相鄰畫幅以凸顯主畫面",
+              "en": "Softly lower opacity of adjacent inactive slices",
+              "en-US": "Softly lower opacity of adjacent inactive slices",
+              "ja": "フォーカス時に隣接する非アクティブ切片の透明度をわずかに下げる"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示悬浮标签",
-              "en-US": "Show float caption"
+              "zh-TW": "顯示懸浮標籤",
+              "en": "Show float caption",
+              "en-US": "Show float caption",
+              "ja": "フロートラベルを表示"
             },
             "description": {
               "zh-CN": "仅在展开画幅左下角显示精简标注",
-              "en-US": "Reveal quiet caption pill on active clip"
+              "zh-TW": "僅在展開畫幅左下角顯示精簡標註",
+              "en": "Reveal quiet caption pill on active clip",
+              "en-US": "Reveal quiet caption pill on active clip",
+              "ja": "展開中の切片左下に控えめなキャプションピルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "037676c4e100aeb24102bfef87be8e500d6945e73107427b7b8f97bc6879b216"
+  "digest": "9bd7f5f04eac0b5e9bef579c38ce46c06f70b66cbe46d0c15d9d13dd53436d64"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "大留白非对称双帧对望",
-    "en-US": "Asymmetric Quiet Diptych"
+    "zh-TW": "大留白非對稱雙幀對望",
+    "en": "Asymmetric Quiet Diptych",
+    "en-US": "Asymmetric Quiet Diptych",
+    "ja": "大余白の非対称ディプティク"
   },
   "description": {
     "zh-CN": "12 栏宽阔负空间画布：一巨一小双帧错位对望，以导读手记承担中间停顿",
-    "en-US": "12-column negative-space canvas staging a dominant plate opposite a small offset echo"
+    "zh-TW": "12 欄寬闊負空間畫布：一巨一小雙幀錯位對望，以導讀手記承擔中間停頓",
+    "en": "12-column negative-space canvas staging a dominant plate opposite a small offset echo",
+    "en-US": "12-column negative-space canvas staging a dominant plate opposite a small offset echo",
+    "ja": "広い余白を持つ12列キャンバスに大小2点の対話を配し、導読ノートで視線の間合いを作ります"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-asymmetric-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "heavy-left",
             "title": {
               "zh-CN": "主辅视觉重心",
-              "en-US": "Weight balance"
+              "zh-TW": "主輔視覺重心",
+              "en": "Weight balance",
+              "en-US": "Weight balance",
+              "ja": "主従の視覚バランス"
             },
             "description": {
-              "zh-CN": "切换左重右轻或左轻右重非对称平衡"
+              "zh-CN": "切换左重右轻或左轻右重非对称平衡",
+              "zh-TW": "切換左重右輕或左輕右重非對稱平衡",
+              "en": "Switch asymmetric balance between left-dominant and right-dominant",
+              "en-US": "Switch asymmetric balance between left-dominant and right-dominant",
+              "ja": "左重視・右軽め、または左軽め・右重視の非対称均衡を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "负空间呼吸尺度",
-              "en-US": "Space rhythm"
+              "zh-TW": "負空間呼吸尺度",
+              "en": "Space rhythm",
+              "en-US": "Space rhythm",
+              "ja": "ネガティブ余白リズム"
             },
             "description": {
-              "zh-CN": "控制双帧与肩部文案之间的留白跨度"
+              "zh-CN": "控制双帧与肩部文案之间的留白跨度",
+              "zh-TW": "控制雙幀與肩部文案之間的留白跨度",
+              "en": "Control whitespace pacing between paired plates and shoulder copy",
+              "en-US": "Control whitespace pacing between paired plates and shoulder copy",
+              "ja": "2枚の画像と肩見出し解説の間の余白リズムを制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双帧图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示雙幀圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "ペア注釈を表示"
             },
             "description": {
-              "zh-CN": "在主幅与呼应小幅下方展示图注与参数"
+              "zh-CN": "在主幅与呼应小幅下方展示图注与参数",
+              "zh-TW": "在主幅與呼應小幅下方展示圖註與參數",
+              "en": "Show captions and EXIF beneath lead and echo plates",
+              "en-US": "Show captions and EXIF beneath lead and echo plates",
+              "ja": "主作と副作それぞれの足元にキャプションと撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "eded2be59ddd3d5823a2a8230268926b5f2eda37305b79ef8f0bd98cf1ecf054"
+  "digest": "e8cdd75b87c0e8e828ed06d4604b8fe03c8bd207d6f46eaaf5687e35b50e1964"
 }

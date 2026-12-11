@@ -45,7 +45,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !deck) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const items = Array.from(deck.querySelectorAll('.se-scl-pane'))
     .map((fig, idx) => {
@@ -99,9 +114,12 @@ export function init({ root, params, signal, reducedMotion }) {
     tabindex: '0',
     role: 'button',
     'data-swapped': 'false',
-    'aria-label': isZh
-      ? '双景穿梭视窗，移动指针游走探看另一意境，点击画面将窗内景象扩张至全屏并互换内外世界'
-      : 'Dual-atmosphere lens stage; glide pointer to steer portal, click to expand and swap worlds',
+    'aria-label': tr(
+      '双景穿梭视窗，移动指针游走探看另一意境，点击画面将窗内景象扩张至全屏并互换内外世界',
+      '雙景穿梭視窗，移動指標遊走探看另一意境，點擊畫面將窗內景象擴張至全螢幕並互換內外世界',
+      'Dual-atmosphere lens stage; glide pointer to steer portal, click to expand and swap worlds',
+      '二景ポータルステージ・ポインタで覗き込み、クリックで内外を入替拡大',
+    ),
   });
 
   const outerEl = el('div', 'se-scl-outer', inst);
@@ -149,21 +167,21 @@ export function init({ root, params, signal, reducedMotion }) {
   const actionRow = el('div', 'se-scl-acts', inst);
   const prevBtn = el('button', 'se-scl-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一组双景' : 'Previous pair',
+    'aria-label': tr('上一组双景', '上一組雙景', 'Previous pair', '前のペア'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-scl-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一组双景' : 'Next pair',
+    'aria-label': tr('下一组双景', '下一組雙景', 'Next pair', '次のペア'),
   });
   nextBtn.textContent = '→';
   const swapBtn = el('button', 'se-scl-pill', inst, {
     type: 'button',
     'aria-pressed': 'false',
   });
-  swapBtn.textContent = isZh ? '对调内外景 ⇄' : 'Swap Worlds ⇄';
+  swapBtn.textContent = tr('对调内外景 ⇄', '對調內外景 ⇄', 'Swap Worlds ⇄', '内外を入替 ⇄');
   const detailLink = el('a', 'se-scl-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   if (pairs.length > 1) {
     actionRow.append(prevBtn, nextBtn);
@@ -212,9 +230,12 @@ export function init({ root, params, signal, reducedMotion }) {
     swapBtn.setAttribute('aria-pressed', String(swapped));
     swapBtn.classList.toggle('is-active', swapped);
 
-    monoEl.textContent = isZh
-      ? `外景 ${outerItem.counter} · 窗景 ${innerItem.counter}`
-      : `OUTER ${outerItem.counter} · PORTAL ${innerItem.counter}`;
+    monoEl.textContent = tr(
+      `外景 ${outerItem.counter} · 窗景 ${innerItem.counter}`,
+      `外景 ${outerItem.counter} · 窗景 ${innerItem.counter}`,
+      `OUTER ${outerItem.counter} · PORTAL ${innerItem.counter}`,
+      `外景 ${outerItem.counter} · 窓景 ${innerItem.counter}`,
+    );
 
     const outName = outerItem.title || outerItem.caption || outerItem.counter;
     const inName = innerItem.title || innerItem.caption || innerItem.counter;

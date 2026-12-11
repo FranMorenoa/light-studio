@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 跨中缝滚轮换对双联",
-    "en-US": "12 · Cross-Gutter Wheel-Paired Diptych"
+    "zh-TW": "12 · 跨中縫滾輪換對雙聯",
+    "en": "12 · Cross-Gutter Wheel-Paired Diptych",
+    "en-US": "12 · Cross-Gutter Wheel-Paired Diptych",
+    "ja": "12 · ノド跨ぎホイール切替ディプティク"
   },
   "description": {
     "zh-CN": "仿画册书脊跨中缝对页版式，成对作品沿中央极细中缝左右并映，呼应阅读翻页节奏。",
-    "en-US": "Book-gutter diptych pairs aligned across a central hairline spine divider for quiet folio comparison."
+    "zh-TW": "仿畫冊書脊跨中縫對頁版式，成對作品沿中央極細中縫左右並映，呼應閱讀翻頁節奏。",
+    "en": "Book-gutter diptych pairs aligned across a central hairline spine divider for quiet folio comparison.",
+    "en-US": "Book-gutter diptych pairs aligned across a central hairline spine divider for quiet folio comparison.",
+    "ja": "画集の背割れノド線を模した極細の中央分割線で 2 枚を対峙させ、ページをめくるような対比視点を生みます。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3367a596e849afc8a73c639ea5e89d258fc27f9828fc02dda869697aefdeaae9",
       "style.css": "172dfb4058ada489e6f29548482ff3ebc28e048b2f51df6811ab14ed5294c54f",
-      "script.mjs": "7e33ae4a4a7e756667fe96fc6969ee026992a5c75f3d99e2f8bf7153489285ec"
+      "script.mjs": "f5828b48012da3e152be9d60967a174dccd4e8d3d7079f814677ea8b8c129196"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7e33ae4a4a7e756667fe96fc6969ee026992a5c75f3d99e2f8bf7153489285ec",
-          "bytes": 6424
+          "sha256": "f5828b48012da3e152be9d60967a174dccd4e8d3d7079f814677ea8b8c129196",
+          "bytes": 7400
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -130,11 +157,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示中心书脊细线",
-              "en-US": "Show Center Spine Rule"
+              "zh-TW": "顯示中心書脊細線",
+              "en": "Show Center Spine Rule",
+              "en-US": "Show Center Spine Rule",
+              "ja": "中央ノド細線を表示"
             },
             "description": {
               "zh-CN": "显示中心书脊细线",
-              "en-US": "Show Center Spine Rule"
+              "zh-TW": "顯示中心書脊細線",
+              "en": "Show Center Spine Rule",
+              "en-US": "Show Center Spine Rule",
+              "ja": "中央ノド細線を表示"
             },
             "default": true,
             "uiGroup": "style",
@@ -144,11 +177,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示页码标题",
-              "en-US": "Show Folio Labels"
+              "zh-TW": "顯示頁碼標題",
+              "en": "Show Folio Labels",
+              "en-US": "Show Folio Labels",
+              "ja": "フォリオ表記を表示"
             },
             "description": {
               "zh-CN": "显示页码标题",
-              "en-US": "Show Folio Labels"
+              "zh-TW": "顯示頁碼標題",
+              "en": "Show Folio Labels",
+              "en-US": "Show Folio Labels",
+              "ja": "フォリオ表記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -178,5 +217,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "660fe545c9102a70f5dd757b6007c40309050788e8af017a5e6e71553ed83983"
+  "digest": "880e07965c502bac4b476bf9c3b3f18275a1f402f5a0153ec658b747d1dfb981"
 }

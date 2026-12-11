@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 极简负空间巨碑独幅",
-    "en-US": "11 · Negative-Space Monolith"
+    "zh-TW": "11 · 極簡負空間巨碑獨幅",
+    "en": "11 · Negative-Space Monolith",
+    "en-US": "11 · Negative-Space Monolith",
+    "ja": "11 · ネガティブスペース・モノリス"
   },
   "description": {
     "zh-CN": "大面积留白将单幅推向静谧视域，零装饰框线，左下角仅以微弱标题标明原作身份。",
-    "en-US": "Generous top and lateral negative space framing a solitary unbordered monolith with bottom-left micro-title."
+    "zh-TW": "大面積留白將單幅推向靜謐視域，零裝飾框線，左下角僅以微弱標題標明原作身分。",
+    "en": "Generous top and lateral negative space framing a solitary unbordered monolith with bottom-left micro-title.",
+    "en-US": "Generous top and lateral negative space framing a solitary unbordered monolith with bottom-left micro-title.",
+    "ja": "上下左右の豊かなネガティブスペースに無枠の単作を浮かべ、左下の極小タイトルだけで静かに名乗ります。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e9d6132147a3305e193a08b838f7acbb530a48938d41d2c38936d7bfd61b8fd5",
       "style.css": "0bbb6bac6c54b1a0cdeee290cc436c9f47e29fa74de14c6ed2d79d509558008f",
-      "script.mjs": "6843c33edcd9b217255c15ebde01050f7f6f413080d6232ef535a167c7df6480"
+      "script.mjs": "bafc96cbf015892e527436798da8c454e4edd9f862466fb9bae6cc8a1cfbecd2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6843c33edcd9b217255c15ebde01050f7f6f413080d6232ef535a167c7df6480",
-          "bytes": 4376
+          "sha256": "bafc96cbf015892e527436798da8c454e4edd9f862466fb9bae6cc8a1cfbecd2",
+          "bytes": 5135
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "上方负空间",
-              "en-US": "Top Void Height"
+              "zh-TW": "上方負空間",
+              "en": "Top Void Height",
+              "en-US": "Top Void Height",
+              "ja": "上部の余白高"
             },
             "description": {
               "zh-CN": "上方负空间",
-              "en-US": "Top Void Height"
+              "zh-TW": "上方負空間",
+              "en": "Top Void Height",
+              "en-US": "Top Void Height",
+              "ja": "上部の余白高"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示左下微标题",
-              "en-US": "Show Bottom-Left Title"
+              "zh-TW": "顯示左下微標題",
+              "en": "Show Bottom-Left Title",
+              "en-US": "Show Bottom-Left Title",
+              "ja": "左下ミニタイトルを表示"
             },
             "description": {
               "zh-CN": "显示左下微标题",
-              "en-US": "Show Bottom-Left Title"
+              "zh-TW": "顯示左下微標題",
+              "en": "Show Bottom-Left Title",
+              "en-US": "Show Bottom-Left Title",
+              "ja": "左下ミニタイトルを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "446e3c27c5728a8312246ebee87375e1f9ee25c337ba28b6a62d234e130a44e1"
+  "digest": "934e957d654510e99b8f9942443d7c9df891503e0649b4482ae6c50836643671"
 }

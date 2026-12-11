@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 大小对比阶梯序列",
-    "en-US": "09 · Scale-Progression Skyline"
+    "zh-TW": "09 · 大小對比階梯序列",
+    "en": "09 · Scale-Progression Skyline",
+    "en-US": "09 · Scale-Progression Skyline",
+    "ja": "09 · スケール漸進スカイライン"
   },
   "description": {
     "zh-CN": "底部对齐的五级尺度阶梯序列，照片按自然长宽比由小至大再回落，形成静默天际线节奏。",
-    "en-US": "Bottom-aligned 5-column proportional skyline shifting cleanly across uncropped frame weights."
+    "zh-TW": "底部對齊的五級尺度階梯序列，照片按自然長寬比由小至大再回落，形成靜默天際線節奏。",
+    "en": "Bottom-aligned 5-column proportional skyline shifting cleanly across uncropped frame weights.",
+    "en-US": "Bottom-aligned 5-column proportional skyline shifting cleanly across uncropped frame weights.",
+    "ja": "下端を揃えた 5 列構成で、各作品の自然比率に応じてサイズを上下させ静かなスカイラインを描きます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8c6d48b95900508f5ef15ea6b2b8137c6c84e4794b2026528a9f021a3797d072",
       "style.css": "3aa0ab7dd805b96222cf2e7a79bf66b8e6e00f267460038aaedb9667b8bf511e",
-      "script.mjs": "897b4e93f4449a310e0a6af94549ae887cb2e028779bc14c263652394dd403fc"
+      "script.mjs": "bad1e992f66069d21bd97b4cab00a3d3dfb1a611cd0d182e7f7c77171bb2e028"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "897b4e93f4449a310e0a6af94549ae887cb2e028779bc14c263652394dd403fc",
-          "bytes": 8569
+          "sha256": "bad1e992f66069d21bd97b4cab00a3d3dfb1a611cd0d182e7f7c77171bb2e028",
+          "bytes": 9372
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "bottom",
             "title": {
               "zh-CN": "对齐基准",
-              "en-US": "Baseline Alignment"
+              "zh-TW": "對齊基準",
+              "en": "Baseline Alignment",
+              "en-US": "Baseline Alignment",
+              "ja": "基準揃え"
             },
             "description": {
               "zh-CN": "对齐基准",
-              "en-US": "Baseline Alignment"
+              "zh-TW": "對齊基準",
+              "en": "Baseline Alignment",
+              "en-US": "Baseline Alignment",
+              "ja": "基準揃え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "76bb242285273c22afbff05be3994bec7dcf8bca02112800ee36c186ebdcf0a0"
+  "digest": "bd21faca92dc482a12852dc0776b0bc731e6c18c5fc10bc9ffa4bb868706ff65"
 }

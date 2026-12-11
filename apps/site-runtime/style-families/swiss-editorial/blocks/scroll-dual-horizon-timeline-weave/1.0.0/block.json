@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏双城交错对白长卷",
-    "en-US": "Interleaved Dual-Voice Scroll Dialogue"
+    "zh-TW": "捲動雙城交錯對白長卷",
+    "en": "Interleaved Dual-Voice Scroll Dialogue",
+    "en-US": "Interleaved Dual-Voice Scroll Dialogue",
+    "ja": "二視点交錯ダイアログ・スクロール"
   },
   "description": {
     "zh-CN": "双声部交错视觉对白长卷：中央中轴丝线牵引左右双栏交替呼应的作品与批注线",
-    "en-US": "Dual-voice visual dialogue weaving alternating left and right photographic pairs connected across a central narrative thread"
+    "zh-TW": "雙聲部交錯視覺對白長卷：中央中軸絲線牽引左右雙欄交替呼應的作品與批註線",
+    "en": "Dual-voice visual dialogue weaving alternating left and right photographic pairs connected across a central narrative thread",
+    "en-US": "Dual-voice visual dialogue weaving alternating left and right photographic pairs connected across a central narrative thread",
+    "ja": "中央の細い糸線を軸に左右2列の写真ペアと傍注線が交互に呼び合う、二重奏のような長編対話スクロール"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7d36311988d2daef0876c67d93e771520115883c4ce2ec86619e4178b76a8496",
       "style.css": "39dee32fa909a4baeeb99f917288011cfada0f4d6b88247271d01848d9933db4",
-      "script.mjs": "c62d74e0aca7fce7ded27a2fadaeb64606de16a66eac50b0d918308e3f3a5e38"
+      "script.mjs": "c94e8d5427bf72aa36c62ef07d4f7e3ed9614c96e52add424f76602eb04cece8"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c62d74e0aca7fce7ded27a2fadaeb64606de16a66eac50b0d918308e3f3a5e38",
-          "bytes": 3919
+          "sha256": "c94e8d5427bf72aa36c62ef07d4f7e3ed9614c96e52add424f76602eb04cece8",
+          "bytes": 4570
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "connected",
             "title": {
               "zh-CN": "中轴连线样式",
-              "en-US": "Spine wire style"
+              "zh-TW": "中軸連線樣式",
+              "en": "Spine wire style",
+              "en-US": "Spine wire style",
+              "ja": "中央軸の線スタイル"
             },
             "description": {
-              "zh-CN": "切换实线连接批注线或极简虚线节点"
+              "zh-CN": "切换实线连接批注线或极简虚线节点",
+              "zh-TW": "切換實線連接批註線或極簡虛線節點",
+              "en": "Switch between solid connector spine and minimal dashed nodes",
+              "en-US": "Switch between solid connector spine and minimal dashed nodes",
+              "ja": "実線接続の傍注軸またはミニマルな破線ノード軸を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "右栏交错落差",
-              "en-US": "Right stagger"
+              "zh-TW": "右欄交錯落差",
+              "en": "Right stagger",
+              "en-US": "Right stagger",
+              "ja": "右列の段差オフセット"
             },
             "description": {
-              "zh-CN": "调节右声部画幅向下错落呼应的幅度"
+              "zh-CN": "调节右声部画幅向下错落呼应的幅度",
+              "zh-TW": "調節右聲部畫幅向下錯落呼應的幅度",
+              "en": "Adjust downward stagger offset of the right-hand lane",
+              "en-US": "Adjust downward stagger offset of the right-hand lane",
+              "ja": "右列の呼応作品が下へずれる段差量を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示对白图注",
-              "en-US": "Show dialogue notes"
+              "zh-TW": "顯示對白圖註",
+              "en": "Show dialogue notes",
+              "en-US": "Show dialogue notes",
+              "ja": "対話注釈を表示"
             },
             "description": {
-              "zh-CN": "展示每帧序号、对白图注与 EXIF"
+              "zh-CN": "展示每帧序号、对白图注与 EXIF",
+              "zh-TW": "展示每幀序號、對白圖註與 EXIF",
+              "en": "Show frame number, dialogue note, and EXIF per scene",
+              "en-US": "Show frame number, dialogue note, and EXIF per scene",
+              "ja": "各コマの番号・対話注釈・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fc9f11e40e6f7f97280d53142fe6cdab68738ea822b7abbf9d9c1a9cb0884d4e"
+  "digest": "1b42f478f8cd858cf71c76b78a18a4f536b9ec00b8b1628efe4762dbf8f9b40a"
 }

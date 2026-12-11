@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 暗房自述全幅界面",
-    "en-US": "07 · Darkroom Statement Curtain"
+    "zh-TW": "07 · 暗房自述全幅介面",
+    "en": "07 · Darkroom Statement Curtain",
+    "en-US": "07 · Darkroom Statement Curtain",
+    "ja": "07 · 暗室ステートメントカーテン"
   },
   "description": {
     "zh-CN": "通栏暗室影像为背景幕布，侧边悬浮高对比毛玻璃自述面板，呈现剧场式关于页开篇。",
-    "en-US": "Full-bleed darkroom statement curtain overlaid by a crisp high-contrast biographical side panel."
+    "zh-TW": "通欄暗房影像為背景幕布，側邊懸浮高對比霧面玻璃自述面板，呈現劇場式關於頁開篇。",
+    "en": "Full-bleed darkroom statement curtain overlaid by a crisp high-contrast biographical side panel.",
+    "en-US": "Full-bleed darkroom statement curtain overlaid by a crisp high-contrast biographical side panel.",
+    "ja": "全幅の暗室ビジュアルを背景に、高コントラストなフロストガラスのプロフィールパネルを重ねた劇的な導入構成です。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8f4da12a8e479777db8b7e6abc2331257c0fc31a19d7d52affb125df3ba60e38",
       "style.css": "4f38998ac48023978d7a7e27c5fdbea66c46ff6df5a6f70d0d8cb4c0418accb5",
-      "script.mjs": "ed627ff9758b20f3a306e67c8aa0d4358bc4cb588067eaffde0d6c40e921fcd1"
+      "script.mjs": "aef817872f82f2533119e453c8fbef5a47c8360431e455d70dfac3e0aeecba48"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ed627ff9758b20f3a306e67c8aa0d4358bc4cb588067eaffde0d6c40e921fcd1",
-          "bytes": 12689
+          "sha256": "aef817872f82f2533119e453c8fbef5a47c8360431e455d70dfac3e0aeecba48",
+          "bytes": 13811
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "right",
             "title": {
               "zh-CN": "自述面板位置",
-              "en-US": "Panel Side"
+              "zh-TW": "自述面板位置",
+              "en": "Panel Side",
+              "en-US": "Panel Side",
+              "ja": "パネル配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -121,7 +133,10 @@
             "default": "dark-scrim",
             "title": {
               "zh-CN": "面板材质",
-              "en-US": "Panel Surface"
+              "zh-TW": "面板材質",
+              "en": "Panel Surface",
+              "en-US": "Panel Surface",
+              "ja": "パネル質感"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -151,5 +166,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c1f921409c55b47d0dcb2342aa2a57444e9c69e9ebf77e0af7d59caff6df96d1"
+  "digest": "7cd5d9b986ac69f585ea62075bf89d8aa656dbec3d653b15de3a9aad384973f1"
 }

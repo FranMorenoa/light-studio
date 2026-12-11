@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "影调色票联展单作",
-    "en-US": "Tonal Swatch Study Plate"
+    "zh-TW": "影調色票聯展單作",
+    "en": "Tonal Swatch Study Plate",
+    "en-US": "Tonal Swatch Study Plate",
+    "ja": "トーン色票スウォッチ単作"
   },
   "description": {
     "zh-CN": "无裁切摄影单作下方并置五阶影调色阶标尺与柔光氛围衬底，凸显光影层次",
-    "en-US": "Uncropped photograph framed over subtle ambient aura with a 5-step tonal zone scale"
+    "zh-TW": "無裁切攝影單作下方並置五階影調色階標尺與柔光氛圍襯底，凸顯光影層次",
+    "en": "Uncropped photograph framed over subtle ambient aura with a 5-step tonal zone scale",
+    "en-US": "Uncropped photograph framed over subtle ambient aura with a 5-step tonal zone scale",
+    "ja": "元比率の単作写真の下に5段階の階調ゾーンバーを並べ、柔らかな背景光とともに明暗の層を際立たせます"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "881ce537629e2f6b694f06196ef76a9413d954fa5db190b118c5b323184d1858",
       "style.css": "89c8c61c23fee72ccd1eedc4818601a933a55d91491e97bdc85a27d8df1d9a56",
-      "script.mjs": "93b6182043f87a0cd96f2fc566094f206bd22a4c6b7db88e77896ea500bcddd6"
+      "script.mjs": "77af166d413f910e3c5cc23ff14203fca23f5ee89f75e6a43ddcbbef4e8525fd"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "93b6182043f87a0cd96f2fc566094f206bd22a4c6b7db88e77896ea500bcddd6",
-          "bytes": 7382
+          "sha256": "77af166d413f910e3c5cc23ff14203fca23f5ee89f75e6a43ddcbbef4e8525fd",
+          "bytes": 8403
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "舞台背光浓度",
-              "en-US": "Stage glow"
+              "zh-TW": "舞台背光濃度",
+              "en": "Stage glow",
+              "en-US": "Stage glow",
+              "ja": "ステージ背光の強さ"
             },
             "description": {
-              "zh-CN": "调节舞台背景主题强调光晕的柔和程度"
+              "zh-CN": "调节舞台背景主题强调光晕的柔和程度",
+              "zh-TW": "調節舞台背景主題強調光暈的柔和程度",
+              "en": "Adjust softness of the stage accent glow backdrop",
+              "en-US": "Adjust softness of the stage accent glow backdrop",
+              "ja": "ステージ背景のアクセント光の柔らかさを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示五阶影调尺",
-              "en-US": "Show tonal zone scale"
+              "zh-TW": "顯示五階影調尺",
+              "en": "Show tonal zone scale",
+              "en-US": "Show tonal zone scale",
+              "ja": "5段階トーン尺を表示"
             },
             "description": {
-              "zh-CN": "在画面下方展示 Zone I–V 明度标尺"
+              "zh-CN": "在画面下方展示 Zone I–V 明度标尺",
+              "zh-TW": "在畫面下方展示 Zone I–V 明度標尺",
+              "en": "Display a Zone I–V tonal scale strip beneath the frame",
+              "en-US": "Display a Zone I–V tonal scale strip beneath the frame",
+              "ja": "作品の下に Zone I〜V の明度スケールを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,10 +233,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示底部參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "下部に撮影データを表示"
             },
             "description": {
-              "zh-CN": "展示作品图注与相机拍摄参数"
+              "zh-CN": "展示作品图注与相机拍摄参数",
+              "zh-TW": "展示作品圖註與相機拍攝參數",
+              "en": "Show work caption and camera EXIF metadata",
+              "en-US": "Show work caption and camera EXIF metadata",
+              "ja": "作品キャプションとカメラ撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -221,5 +272,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3ddabc21c7dfc354976fd61c04992290b919b7434d19f6a3db743e936ab07a4e"
+  "digest": "1d7e76bfba719aa6f8914cb0cea2654545bda2c5acd6fcb19e466213b53cd886"
 }

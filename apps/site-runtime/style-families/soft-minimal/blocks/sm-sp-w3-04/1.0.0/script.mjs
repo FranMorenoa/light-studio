@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -24,14 +43,26 @@ export function init({ root, signal }) {
   const doc = root.ownerDocument;
   const pad2 = (n) => String(n).padStart(2, '0');
   const modes = [
-    { key: 'std', label: 'Luminance: Standard' },
-    { key: 'lift', label: 'Shadow Lift' },
-    { key: 'highlight', label: 'Highlight Detail' },
+    {
+      key: 'std',
+      label: pickLoc4(doc, '明暗度: 标准', '明暗度: 標準', 'Luminance: Standard', '輝度: 標準'),
+    },
+    {
+      key: 'lift',
+      label: pickLoc4(doc, '暗部提亮', '暗部提亮', 'Shadow Lift', 'シャドウ持ち上げ'),
+    },
+    {
+      key: 'highlight',
+      label: pickLoc4(doc, '高光细节保留', '高光細節保留', 'Highlight Detail', 'ハイライト重視'),
+    },
   ];
   const bar = tag(doc.createElement('div'));
   bar.className = 'sm-sp34-bar';
   bar.setAttribute('role', 'group');
-  bar.setAttribute('aria-label', 'Print luminance mode');
+  bar.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '印样明暗模式', '印樣明暗模式', 'Print luminance mode', 'プリント輝度モード'),
+  );
   const pills = [];
 
   const applyMode = (idx) => {
@@ -68,7 +99,10 @@ export function init({ root, signal }) {
     if (dialog) return dialog;
     dialog = tag(doc.createElement('dialog'));
     dialog.className = 'sm-lb-dialog';
-    dialog.setAttribute('aria-label', 'Lightbox');
+    dialog.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '灯箱看图', '燈箱看圖', 'Lightbox', '拡大表示'),
+    );
     const wrap = tag(doc.createElement('div'));
     wrap.className = 'sm-lb-wrap';
     const lbTop = tag(doc.createElement('div'));
@@ -80,17 +114,26 @@ export function init({ root, signal }) {
     const prevBtn = tag(doc.createElement('button'));
     prevBtn.type = 'button';
     prevBtn.className = 'sm-lb-btn';
-    prevBtn.setAttribute('aria-label', 'Previous image');
+    prevBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+    );
     prevBtn.textContent = '←';
     const nextBtn = tag(doc.createElement('button'));
     nextBtn.type = 'button';
     nextBtn.className = 'sm-lb-btn';
-    nextBtn.setAttribute('aria-label', 'Next image');
+    nextBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'),
+    );
     nextBtn.textContent = '→';
     const closeBtn = tag(doc.createElement('button'));
     closeBtn.type = 'button';
     closeBtn.className = 'sm-lb-btn';
-    closeBtn.setAttribute('aria-label', 'Close lightbox');
+    closeBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+    );
     closeBtn.textContent = '×';
     actions.append(prevBtn, nextBtn, closeBtn);
     lbTop.append(lbCount, actions);

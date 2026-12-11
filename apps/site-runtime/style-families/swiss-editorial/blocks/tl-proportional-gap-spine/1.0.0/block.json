@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "真实时间跨度比例线点轴",
-    "en-US": "Proportional Interval Spine"
+    "zh-TW": "真實時間跨度比例線點軸",
+    "en": "Proportional Interval Spine",
+    "en-US": "Proportional Interval Spine",
+    "ja": "実時間比例間隔タイムライン"
   },
   "description": {
     "zh-CN": "以节奏间隔线段视觉呼应连拍与留白跨度，真实反映个人创作呼吸律动",
-    "en-US": "Rhythmic proportional spacing segments along a vertical spine echoing burst vs quiet gaps"
+    "zh-TW": "以節奏間隔線段視覺呼應連拍與留白跨度，真實反映個人創作呼吸律動",
+    "en": "Rhythmic proportional spacing segments along a vertical spine echoing burst vs quiet gaps",
+    "en-US": "Rhythmic proportional spacing segments along a vertical spine echoing burst vs quiet gaps",
+    "ja": "縦軸の線分間隔で撮影密度と余白期間を視覚化し、作家固有の制作リズムと呼吸を映し出します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "efeedfa013cf588b9a4077cf3cfccdae2d26f7ef4a5db7739ff39c2ac3dd5a4b",
       "style.css": "79ab924748632bcb7d82fc139782c9c5a622e21616ae6acbffe2fb9d0cc42881",
-      "script.mjs": "825e4437fd6f7d07ba3a1db82dcfed8c36c4bc94fca0af38ef23abc3a70ffdc8"
+      "script.mjs": "111b55a29023c8a27756bc41143c0143f68a81070c4edf3d3ed00301c4ab869f"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "825e4437fd6f7d07ba3a1db82dcfed8c36c4bc94fca0af38ef23abc3a70ffdc8",
-          "bytes": 6737
+          "sha256": "111b55a29023c8a27756bc41143c0143f68a81070c4edf3d3ed00301c4ab869f",
+          "bytes": 7534
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "light-micro-footnote",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "expressive",
             "title": {
               "zh-CN": "时间跨度比例",
-              "en-US": "Gap stretch"
+              "zh-TW": "時間跨度比例",
+              "en": "Gap stretch",
+              "en-US": "Gap stretch",
+              "ja": "時間間隔の伸縮比"
             },
             "description": {
               "zh-CN": "切换温和紧凑间距或强化时间留白对比的纵向拉伸",
-              "en-US": "Stretch ratio expressing quiet intervals along the spine"
+              "zh-TW": "切換溫和緊湊間距或強化時間留白對比的縱向拉伸",
+              "en": "Stretch ratio expressing quiet intervals along the spine",
+              "en-US": "Stretch ratio expressing quiet intervals along the spine",
+              "ja": "縦軸上で撮影空白期間の長短をどの程度強調するか切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示日期刻度签",
-              "en-US": "Show interval stamps"
+              "zh-TW": "顯示日期刻度籤",
+              "en": "Show interval stamps",
+              "en-US": "Show interval stamps",
+              "ja": "日付スタンプを表示"
             },
             "description": {
               "zh-CN": "展示日期参数与作品标题注脚",
-              "en-US": "Display EXIF date stamp and title"
+              "zh-TW": "展示日期參數與作品標題註腳",
+              "en": "Display EXIF date stamp and title",
+              "en-US": "Display EXIF date stamp and title",
+              "ja": "撮影日時データと作品タイトル注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "26a739e46c9b20019a6dcdcdea5746c0e430867ff6978c941323e7f81528020f"
+  "digest": "f33263c290762028127c3e217e778a95f66b89edbe684221bab222eb0776c8cf"
 }

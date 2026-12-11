@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const dialogue = root.querySelector('.se-qa-dialogue');
   const rail = root.querySelector('.se-qa-rail');
@@ -87,7 +102,7 @@ export function init({ root, signal }) {
       } else {
         const preview = txt.length > 26 ? `${txt.slice(0, 24)}…` : txt;
         items.push({
-          q: `${isZh ? '问答段落' : 'Note'} ${String(i + 1).padStart(2, '0')} · ${preview}`,
+          q: `${tr('问答段落', '問答段落', 'Note', '項目')} ${String(i + 1).padStart(2, '0')} · ${preview}`,
           aNodes: [p],
         });
       }
@@ -95,14 +110,18 @@ export function init({ root, signal }) {
   }
 
   const controls = el('div', 'se-qa-controls');
-  const toggleAllBtn = el('button', 'se-qa-toggle-all', isZh ? '全部展开' : 'Expand All');
+  const toggleAllBtn = el(
+    'button',
+    'se-qa-toggle-all',
+    tr('全部展开', '全部展開', 'Expand All', 'すべて開く'),
+  );
   toggleAllBtn.type = 'button';
   setAriaState(toggleAllBtn, 'pressed', 'false');
   controls.append(
     el(
       'span',
       'se-meta',
-      `${String(items.length).padStart(2, '0')} ${isZh ? '则访谈条目' : 'ITEMS'}`,
+      `${String(items.length).padStart(2, '0')} ${tr('则访谈条目', '則訪談條目', 'ITEMS', '件の対話')}`,
     ),
     toggleAllBtn,
   );
@@ -110,7 +129,7 @@ export function init({ root, signal }) {
 
   const navWrap = rail ? el('nav', 'se-qa-nav') : null;
   if (navWrap) {
-    navWrap.setAttribute('aria-label', isZh ? '问答索引' : 'Question index');
+    navWrap.setAttribute('aria-label', tr('问答索引', '問答索引', 'Question index', '質問目次'));
     rail.append(navWrap);
   }
 
@@ -123,12 +142,8 @@ export function init({ root, signal }) {
     expandAll = allOpen;
     setAriaState(toggleAllBtn, 'pressed', String(allOpen));
     toggleAllBtn.textContent = allOpen
-      ? isZh
-        ? '全部收起'
-        : 'Collapse All'
-      : isZh
-        ? '全部展开'
-        : 'Expand All';
+      ? tr('全部收起', '全部收合', 'Collapse All', 'すべて閉じる')
+      : tr('全部展开', '全部展開', 'Expand All', 'すべて開く');
   };
 
   dialogue.replaceChildren();

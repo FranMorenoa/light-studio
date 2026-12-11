@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 磨砂光学孔径透幕",
-    "en-US": "13 · Frosted-Glass Optical Aperture"
+    "zh-TW": "13 · 霧面光學孔徑透幕",
+    "en": "13 · Frosted-Glass Optical Aperture",
+    "en-US": "13 · Frosted-Glass Optical Aperture",
+    "ja": "13 · フロストガラス光学絞り"
   },
   "description": {
     "zh-CN": "外圈铺设磨砂玻璃柔雾环，中央留出清晰光学观察孔径，悬停或聚焦时磨砂圈散开露出全幅锐利质感。",
-    "en-US": "Frosted translucent glass perimeter framing a clear center optical viewing aperture that expands open on focus."
+    "zh-TW": "外圈鋪設霧面玻璃柔霧環，中央留出清晰光學觀察孔徑，懸停或聚焦時磨砂圈散開露出全幅銳利質感。",
+    "en": "Frosted translucent glass perimeter framing a clear center optical viewing aperture that expands open on focus.",
+    "en-US": "Frosted translucent glass perimeter framing a clear center optical viewing aperture that expands open on focus.",
+    "ja": "外周を半透明のフロストガラスで囲み中央に明晰な光学窓を開け、フォーカス時に全体がクリアに広がります。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "04550719e1a80aca4dd5554a768e868e1a36ad773e0d171ff12b9c9f93494428",
       "style.css": "428461512e7f6156141357f15e45dbeb4977882bebb1fa0aa5480b3f7127cf55",
-      "script.mjs": "c7ec7ac9257741e522436e98e04fca851d07720931dc5307a949908846dbadae"
+      "script.mjs": "5f00cbcc0e1711331dad327e043bba6ca84d50aaab65356dca2659e259570cb7"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c7ec7ac9257741e522436e98e04fca851d07720931dc5307a949908846dbadae",
-          "bytes": 8382
+          "sha256": "5f00cbcc0e1711331dad327e043bba6ca84d50aaab65356dca2659e259570cb7",
+          "bytes": 9127
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "medium",
             "title": {
               "zh-CN": "中央清晰孔径",
-              "en-US": "Clear aperture"
+              "zh-TW": "中央清晰孔徑",
+              "en": "Clear aperture",
+              "en-US": "Clear aperture",
+              "ja": "クリア開口径"
             },
             "description": {
               "zh-CN": "调节静止时中央清晰视窗的大小比例",
-              "en-US": "Clear aperture"
+              "zh-TW": "調節靜止時中央清晰視窗的大小比例",
+              "en": "Clear aperture",
+              "en-US": "Clear aperture",
+              "ja": "静止時の中央クリア開口部の広さを調整"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "mist",
             "title": {
               "zh-CN": "磨砂雾化强度",
-              "en-US": "Frost blur"
+              "zh-TW": "霧面霧化強度",
+              "en": "Frost blur",
+              "en-US": "Frost blur",
+              "ja": "フロストぼかし強度"
             },
             "description": {
               "zh-CN": "控制外圈磨砂玻璃的模糊柔和度",
-              "en-US": "Frost blur"
+              "zh-TW": "控制外圈霧面玻璃的模糊柔和度",
+              "en": "Frost blur",
+              "en-US": "Frost blur",
+              "ja": "外周フロストガラスのぼかし柔らかさを調整"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c1a92c982d3fa4fa47900e88076c1b728da0cd44fe36ecdf33bbef827e78d4d0"
+  "digest": "7755d81773ede8720f3a3968b9e8fd13989fdeaba1d5bacb6244cec9f505db12"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动折叠全景折幕",
-    "en-US": "Scroll-Driven Architectural Fold Stage"
+    "zh-TW": "捲動摺疊全景摺幕",
+    "en": "Scroll-Driven Architectural Fold Stage",
+    "en-US": "Scroll-Driven Architectural Fold Stage",
+    "ja": "スクロール連動・建築フォールド幕"
   },
   "description": {
     "zh-CN": "建筑折幕立体折页：画面沿中轴折缝呈三维建筑折翼展开，悬停或聚焦即平整锁定全幅",
-    "en-US": "Architectural 3D fold stage featuring central crease hairlines and dimensional fold angles that level flat on focus"
+    "zh-TW": "建築摺幕立體摺頁：畫面沿中軸摺縫呈三維建築摺翼展開，懸停或聚焦即平整鎖定全幅",
+    "en": "Architectural 3D fold stage featuring central crease hairlines and dimensional fold angles that level flat on focus",
+    "en-US": "Architectural 3D fold stage featuring central crease hairlines and dimensional fold angles that level flat on focus",
+    "ja": "中央の折り線に沿って立体的な建築ウイングのように折れ曲がり、フォーカス時に全幅フラットへ整います"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "32add30ee9fb925a26e39fd90bf5930a47282a1ddbcb5e40eafe8b834862b5e2",
       "style.css": "79f7d1e104b18ef25bd3eaba97dd07af535a8dd7978caf2aa3e8d6c335524e67",
-      "script.mjs": "49293f2a1298c79b71fba4b0290a1d1d98330a2e6f07e821a36b8a47cabee40e"
+      "script.mjs": "3cbb59ae8e826cb15b680a5e54dcfc5df5d3cf2b98d3b82162137311968e3727"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "49293f2a1298c79b71fba4b0290a1d1d98330a2e6f07e821a36b8a47cabee40e",
-          "bytes": 4204
+          "sha256": "3cbb59ae8e826cb15b680a5e54dcfc5df5d3cf2b98d3b82162137311968e3727",
+          "bytes": 4836
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "horizontal",
             "title": {
               "zh-CN": "折幕对折轴线",
-              "en-US": "Fold axis"
+              "zh-TW": "摺幕對摺軸線",
+              "en": "Fold axis",
+              "en-US": "Fold axis",
+              "ja": "折りの軸方向"
             },
             "description": {
-              "zh-CN": "切换水平天际线折缝或竖直中轴对开门"
+              "zh-CN": "切换水平天际线折缝或竖直中轴对开门",
+              "zh-TW": "切換水平天際線摺縫或垂直中軸對開門",
+              "en": "Switch between horizontal horizon fold and vertical center doors",
+              "en-US": "Switch between horizontal horizon fold and vertical center doors",
+              "ja": "水平線の折り目または中央垂直の両開きドア軸を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏折幕吸顶",
-              "en-US": "Sticky fold acts"
+              "zh-TW": "全螢幕摺幕置頂",
+              "en": "Sticky fold acts",
+              "en-US": "Sticky fold acts",
+              "ja": "折り幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕立体折页短暂停靠交接"
+              "zh-CN": "开启后每一幕立体折页短暂停靠交接",
+              "zh-TW": "開啟後每一幕立體摺頁短暫停靠交接",
+              "en": "Pause each 3D fold act briefly in view during scroll",
+              "en-US": "Pause each 3D fold act briefly in view during scroll",
+              "ja": "オンにすると各立体折り幕が画面内で一拍固定して切り替わります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示折幕注脚",
-              "en-US": "Show fold captions"
+              "zh-TW": "顯示摺幕註腳",
+              "en": "Show fold captions",
+              "en-US": "Show fold captions",
+              "ja": "折り幕注釈を表示"
             },
             "description": {
-              "zh-CN": "显示每幕序号与拍摄手记"
+              "zh-CN": "显示每幕序号与拍摄手记",
+              "zh-TW": "顯示每幕序號與拍攝手記",
+              "en": "Show sequence index and field notes per act",
+              "en-US": "Show sequence index and field notes per act",
+              "ja": "各幕の通し番号と撮影ノートを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9e9eed5d914c1ab3361f2fde8876b6c7ff0dadd818953c21c3d3357df91ac1ca"
+  "digest": "86b6a3e99d6a8f014aae4906d4ae461e11ffe153fab15a3665d91e856231aaa0"
 }

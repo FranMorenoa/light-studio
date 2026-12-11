@@ -2,8 +2,23 @@ export function init({ root }) {
   const rootEl = root.querySelector('[data-psb-root]') || root;
   const inst = rootEl.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const isZh = (doc.documentElement?.lang || '').toLowerCase().startsWith('zh');
-  const t = (zh, en) => (isZh ? zh : en);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const t = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
   const cleanups = [];
   const rafs = new Set();
   const timers = new Set();
@@ -55,16 +70,31 @@ export function init({ root }) {
     }
     let cur = clamp(startIdx, 0, items.length - 1);
     const dlg = tag(doc.createElement('dialog'), 'sm-lb-dlg');
-    dlg.setAttribute('aria-label', t('作品灯箱预览', 'Lightbox preview'));
+    dlg.setAttribute(
+      'aria-label',
+      t('作品灯箱预览', '作品燈箱預覽', 'Lightbox preview', '作品ライトボックス'),
+    );
 
     const head = tag(doc.createElement('div'), 'sm-lb-head');
     const countEl = tag(doc.createElement('span'), 'sm-lb-count');
     const actions = tag(doc.createElement('div'), 'sm-lb-actions');
-    const prevBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('上一张', 'Prev'));
+    const prevBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('上一张', '上一張', 'Prev', '前へ'),
+    );
     prevBtn.type = 'button';
-    const nextBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('下一张', 'Next'));
+    const nextBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('下一张', '下一張', 'Next', '次へ'),
+    );
     nextBtn.type = 'button';
-    const closeBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('关闭', 'Close'));
+    const closeBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('关闭', '關閉', 'Close', '閉じる'),
+    );
     closeBtn.type = 'button';
     if (items.length > 1) actions.append(prevBtn, nextBtn);
     actions.append(closeBtn);
@@ -151,9 +181,9 @@ export function init({ root }) {
   const readout = root.querySelector('[data-sp01-readout]');
   let focusIdx = -1;
 
-  if (prevBtn) prevBtn.textContent = t('‹ 上一幅', '‹ Prev');
-  if (nextBtn) nextBtn.textContent = t('下一幅 ›', 'Next ›');
-  if (clearBtn) clearBtn.textContent = t('全部退景', 'Reset');
+  if (prevBtn) prevBtn.textContent = t('‹ 上一幅', '‹ 上一幅', '‹ Prev', '‹ 前へ');
+  if (nextBtn) nextBtn.textContent = t('下一幅 ›', '下一幅 ›', 'Next ›', '次へ ›');
+  if (clearBtn) clearBtn.textContent = t('全部退景', '全部退景', 'Reset', 'リセット');
 
   const setFocus = (idx) => {
     focusIdx = idx;
@@ -161,13 +191,14 @@ export function init({ root }) {
     if (focusIdx < 0 || focusIdx >= items.length) {
       grid.classList.remove('has-focus');
       items.forEach((it) => it.node.classList.remove('is-focused'));
-      if (readout) readout.textContent = t('静止退景列阵', 'All Receded');
+      if (readout)
+        readout.textContent = t('静止退景列阵', '靜止退景列陣', 'All Receded', '全層リセット');
       return;
     }
     grid.classList.add('has-focus');
     items.forEach((it, i) => it.node.classList.toggle('is-focused', i === focusIdx));
     if (readout)
-      readout.textContent = `${items[focusIdx].counter} · ${items[focusIdx].title || t('前景推进', 'Focused')}`;
+      readout.textContent = `${items[focusIdx].counter} · ${items[focusIdx].title || t('前景推进', '前景推進', 'Focused', 'フォーカス')}`;
   };
   setFocus(-1);
 

@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const timers = new Set();
   signal.addEventListener('abort', () => {
@@ -69,7 +84,7 @@ export function init({ root, signal }) {
 
   // One-click copy button per channel row
   const channels = Array.from(root.querySelectorAll('.se-hub-channel'));
-  const copyIdle = isZh ? '复制' : 'Copy';
+  const copyIdle = tr('复制', '複製', 'Copy', 'コピー');
   channels.forEach((row) => {
     const link = row.querySelector('a[href]');
     if (!link) return;
@@ -100,7 +115,7 @@ export function init({ root, signal }) {
           copied = false;
         }
         if (copied) {
-          btn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+          btn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
           fallback.hidden = true;
           const t = setTimeout(() => {
             btn.textContent = copyIdle;
@@ -108,7 +123,12 @@ export function init({ root, signal }) {
           }, 1800);
           timers.add(t);
         } else {
-          fallback.textContent = isZh ? `请手动复制：${copyVal}` : `Copy manually: ${copyVal}`;
+          fallback.textContent = tr(
+            `请手动复制：${copyVal}`,
+            `請手動複製：${copyVal}`,
+            `Copy manually: ${copyVal}`,
+            `手動でコピー：${copyVal}`,
+          );
           fallback.hidden = false;
         }
       },
@@ -123,7 +143,10 @@ export function init({ root, signal }) {
   if (qrCol && qrs.length > 1) {
     const tablist = el('div', 'se-hub-qrtabs');
     tablist.setAttribute('role', 'tablist');
-    tablist.setAttribute('aria-label', isZh ? '二维码切换' : 'QR Switcher');
+    tablist.setAttribute(
+      'aria-label',
+      tr('二维码切换', 'QR Code 切換', 'QR Switcher', 'QRコード切替'),
+    );
 
     let activeIdx = 0;
     const tabs = qrs.map((_, idx) => {

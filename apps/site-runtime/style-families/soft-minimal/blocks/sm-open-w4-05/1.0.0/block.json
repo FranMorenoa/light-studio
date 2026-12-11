@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 静默印样悬停展台",
-    "en-US": "16 · Silent Contact-Sheet Hero"
+    "zh-TW": "16 · 靜默印樣懸停展台",
+    "en": "16 · Silent Contact-Sheet Hero",
+    "en-US": "16 · Silent Contact-Sheet Hero",
+    "ja": "16 · 静謐コンタクトシートヒーロー"
   },
   "description": {
     "zh-CN": "首幅为主角大图舞台，其余底片按六列静默印样整齐列阵，微幅序号贴角而不遮挡原片。",
-    "en-US": "Hero spotlight frame crowned above a quiet multi-column contact sheet proof grid."
+    "zh-TW": "首幅為主角大圖舞台，其餘底片按六列靜默印樣整齊列陣，微幅序號貼角而不遮擋原片。",
+    "en": "Hero spotlight frame crowned above a quiet multi-column contact sheet proof grid.",
+    "en-US": "Hero spotlight frame crowned above a quiet multi-column contact sheet proof grid.",
+    "ja": "主役プレートの下に 6 列の静かなコンタクトシートを並べ、画像を遮らない極小の隅番号を添えます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "49abca73cd5eecae9cabe298b719685f2747582de72e191ffba7dd1236eec624",
       "style.css": "7579ca327147afc2e610901e702d63b5f00d7f2eae02175db30d5f7ac29d809b",
-      "script.mjs": "de7ddc271714210c0e53c5356eff9c4f373ac88aa8bbe3fa433575c09cd7c604"
+      "script.mjs": "bc294c6fab5bcba3adb2caecd09466f4c99e5f2e8ad14901fc8752209c5d62d6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "de7ddc271714210c0e53c5356eff9c4f373ac88aa8bbe3fa433575c09cd7c604",
-          "bytes": 7062
+          "sha256": "bc294c6fab5bcba3adb2caecd09466f4c99e5f2e8ad14901fc8752209c5d62d6",
+          "bytes": 7397
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "6",
             "title": {
               "zh-CN": "印样列数",
-              "en-US": "Sheet Columns"
+              "zh-TW": "印樣列數",
+              "en": "Sheet Columns",
+              "en-US": "Sheet Columns",
+              "ja": "シート列数"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示胶片序号",
-              "en-US": "Show Frame Numbers"
+              "zh-TW": "顯示底片序號",
+              "en": "Show Frame Numbers",
+              "en-US": "Show Frame Numbers",
+              "ja": "コマ番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9216f601364b43892de1cb3093ecc28099d21f7c25ecd083cb05f22a60147e1f"
+  "digest": "f6f059a4b35bd83612175a20d63ac0a090b4627823c9cb27185fee6ac0fe3b4c"
 }

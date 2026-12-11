@@ -24,13 +24,33 @@ export function init({ root, signal, reducedMotion }) {
   if (!wrap || !stage || !cards.length) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const nav = make('div', 'se-sdw-nav');
   const readout = make('span', '', `01 / ${pad2(cards.length)}`);
   const pillsWrap = make('div', 'se-sdw-pills');
   pillsWrap.setAttribute('role', 'group');
-  pillsWrap.setAttribute('aria-label', 'Timeline entries');
+  pillsWrap.setAttribute(
+    'aria-label',
+    tr('时间轴条目', '時間軸條目', 'Timeline entries', 'タイムライン項目'),
+  );
 
   const pills = cards.map((card, i) => {
     const btn = make('button', 'se-sdw-pill', pad2(i + 1));

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 安静左齐刊头",
-    "en-US": "01 · Quiet Left-Rail Header"
+    "zh-TW": "01 · 安靜左齊刊頭",
+    "en": "01 · Quiet Left-Rail Header",
+    "en-US": "01 · Quiet Left-Rail Header",
+    "ja": "01 · 静かな左揃えヘッダー"
   },
   "description": {
     "zh-CN": "左侧 2px 炭黑脊线引导的无框纯净刊头，适合卷首开篇与章节分隔。",
-    "en-US": "Borderless quiet left-rail typographic header with crisp 2px vertical accent."
+    "zh-TW": "左側 2px 炭黑脊線引導的無框純淨刊頭，適合卷首開篇與章節分隔。",
+    "en": "Borderless quiet left-rail typographic header with crisp 2px vertical accent.",
+    "en-US": "Borderless quiet left-rail typographic header with crisp 2px vertical accent.",
+    "ja": "左端に 2px の垂直アクセント線だけを添えた枠なしの静かな見出しで、巻頭や章の区切りに最適です。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,7 +98,10 @@
             "default": "left",
             "title": {
               "zh-CN": "对齐方式",
-              "en-US": "Alignment"
+              "zh-TW": "對齊方式",
+              "en": "Alignment",
+              "en-US": "Alignment",
+              "ja": "配置揃え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -99,7 +111,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示左侧竖线",
-              "en-US": "Show Left Rail"
+              "zh-TW": "顯示左側豎線",
+              "en": "Show Left Rail",
+              "en-US": "Show Left Rail",
+              "ja": "左アクセント線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -116,5 +131,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "e40244c69b036be9b4df23247365359aa41e464e48e811e4426b2d65d19912c8"
+  "digest": "fa7dee59aca990f299d96ca6b05c1b1c90c5dd315b0aa8b180583ff86ed8ae26"
 }

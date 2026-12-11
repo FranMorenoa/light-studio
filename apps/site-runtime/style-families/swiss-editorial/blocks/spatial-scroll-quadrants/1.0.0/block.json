@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动四象限合拢影幕",
-    "en-US": "Scroll-Driven Quadrant Convergence"
+    "zh-TW": "捲動四象限合攏影幕",
+    "en": "Scroll-Driven Quadrant Convergence",
+    "en-US": "Scroll-Driven Quadrant Convergence",
+    "ja": "スクロール連動・4象限収束幕"
   },
   "description": {
     "zh-CN": "四象限交叉十字准线：极细水平与垂直准星将每幕切分为四象限取景框，合焦瞬间准线退隐还原满屏",
-    "en-US": "Architectural 4-quadrant convergence overlay with hairline crosshair axes that part and fade cleanly on focus"
+    "zh-TW": "四象限交叉十字準線：極細水平與垂直準星將每幕切分為四象限取景框，合焦瞬間準線退隱還原滿版",
+    "en": "Architectural 4-quadrant convergence overlay with hairline crosshair axes that part and fade cleanly on focus",
+    "en-US": "Architectural 4-quadrant convergence overlay with hairline crosshair axes that part and fade cleanly on focus",
+    "ja": "極細の水平・垂直十字線が各幕を4象限のファインダーに分割し、フォーカス時にすっと消えて全画面を現します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ce035092554552a8a541dce8ae7f08f226565eaffd7f64a9b4d6bbaa15dce4e5",
       "style.css": "70d796f037249d0a3afa6ea40d4f13b63fc8dcd403734916fb32ecfe2c5d33d8",
-      "script.mjs": "55f4424bda00e10882dc4611d1bad6b7aa031468927a61466a4cb381e6a98ea8"
+      "script.mjs": "4bfc65b77d49cfdf0009a66e80573c6e194387b1a97f4862d1f359e4f82f6281"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "55f4424bda00e10882dc4611d1bad6b7aa031468927a61466a4cb381e6a98ea8",
-          "bytes": 4557
+          "sha256": "4bfc65b77d49cfdf0009a66e80573c6e194387b1a97f4862d1f359e4f82f6281",
+          "bytes": 5186
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "crosshair",
             "title": {
               "zh-CN": "象限准线形态",
-              "en-US": "Quadrant reticle"
+              "zh-TW": "象限準線形態",
+              "en": "Quadrant reticle",
+              "en-US": "Quadrant reticle",
+              "ja": "象限照準スタイル"
             },
             "description": {
-              "zh-CN": "选择中央十字细线或四角取景角标"
+              "zh-CN": "选择中央十字细线或四角取景角标",
+              "zh-TW": "選擇中央十字細線或四角取景角標",
+              "en": "Choose center crosshair axes or outer corner reticle marks",
+              "en-US": "Choose center crosshair axes or outer corner reticle marks",
+              "ja": "中央十字の極細線または四隅のファインダー角印を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "四象限吸顶停靠",
-              "en-US": "Sticky quadrant stage"
+              "zh-TW": "四象限置頂停靠",
+              "en": "Sticky quadrant stage",
+              "en-US": "Sticky quadrant stage",
+              "ja": "4象限幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每幕四象限画面在视口短暂停靠"
+              "zh-CN": "开启后每幕四象限画面在视口短暂停靠",
+              "zh-TW": "開啟後每幕四象限畫面在視窗中短暫停靠",
+              "en": "Pause each 4-quadrant act briefly inside the viewport on scroll",
+              "en-US": "Pause each 4-quadrant act briefly inside the viewport on scroll",
+              "ja": "オンにすると各4象限シーンが画面内で一拍固定追従します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示象限帧号",
-              "en-US": "Show quadrant index"
+              "zh-TW": "顯示象限幀號",
+              "en": "Show quadrant index",
+              "en-US": "Show quadrant index",
+              "ja": "象限番号を表示"
             },
             "description": {
-              "zh-CN": "展示每幕编号、图注与参数"
+              "zh-CN": "展示每幕编号、图注与参数",
+              "zh-TW": "展示每幕編號、圖註與參數",
+              "en": "Show index number, caption, and EXIF per act",
+              "en-US": "Show index number, caption, and EXIF per act",
+              "ja": "各幕の番号・キャプション・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3111a7eaf737dada1ef07c96037cf13609a8f200e46608e18dd181a8322d7b49"
+  "digest": "0b5d6c7d26a9e6f92e96a95677fb42796243bec7a281f0d845b5a482a1050b2a"
 }

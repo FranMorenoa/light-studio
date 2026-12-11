@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 纸雾溶边通栏界面",
-    "en-US": "06 · Paper-Fog Edge Dissolution"
+    "zh-TW": "06 · 紙霧溶邊通欄介面",
+    "en": "06 · Paper-Fog Edge Dissolution",
+    "en-US": "06 · Paper-Fog Edge Dissolution",
+    "ja": "06 · 紙霧エッジディゾルブ"
   },
   "description": {
     "zh-CN": "上下边缘柔和溶入底纸的通栏大气宽幅，标题与导言从轻柔雾化底边自然浮出。",
-    "en-US": "Full-bleed visual plates dissolving along top and bottom seams into gentle paper fog scrims."
+    "zh-TW": "上下邊緣柔和溶入底紙的通欄大氣寬幅，標題與導言從輕柔霧化底邊自然浮出。",
+    "en": "Full-bleed visual plates dissolving along top and bottom seams into gentle paper fog scrims.",
+    "en-US": "Full-bleed visual plates dissolving along top and bottom seams into gentle paper fog scrims.",
+    "ja": "上下端が淡い紙霧のスクリムへ溶け込む全幅ビジュアル。ぼかされた縁から見出しと導入文が自然に浮かびます。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "832e958a174ea67f306979540f2a5bedf4dc93504af138225b5db51ef0f3b25c",
       "style.css": "78b5e6f4381ddd1bebe163721fc45e4a2e90d36b468273011079b68dfa47732e",
-      "script.mjs": "209c9f60f735e4ac5d7b1c24e7a3a1ae41ceef7f06cb562f306aa77eba0652d9"
+      "script.mjs": "078048f51a430b3d903ee286d82408fb0b85cc3222b2bfe1546667d65af18968"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "209c9f60f735e4ac5d7b1c24e7a3a1ae41ceef7f06cb562f306aa77eba0652d9",
-          "bytes": 5302
+          "sha256": "078048f51a430b3d903ee286d82408fb0b85cc3222b2bfe1546667d65af18968",
+          "bytes": 6281
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "溶边厚度",
-              "en-US": "Paper-Fog Depth"
+              "zh-TW": "溶邊厚度",
+              "en": "Paper-Fog Depth",
+              "en-US": "Paper-Fog Depth",
+              "ja": "紙霧の溶け込み幅"
             },
             "description": {
               "zh-CN": "溶边厚度",
-              "en-US": "Paper-Fog Depth"
+              "zh-TW": "溶邊厚度",
+              "en": "Paper-Fog Depth",
+              "en-US": "Paper-Fog Depth",
+              "ja": "紙霧の溶け込み幅"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示导言与标题",
-              "en-US": "Show Caption & Intro"
+              "zh-TW": "顯示導言與標題",
+              "en": "Show Caption & Intro",
+              "en-US": "Show Caption & Intro",
+              "ja": "見出しと導入文を表示"
             },
             "description": {
               "zh-CN": "显示导言与标题",
-              "en-US": "Show Caption & Intro"
+              "zh-TW": "顯示導言與標題",
+              "en": "Show Caption & Intro",
+              "en-US": "Show Caption & Intro",
+              "ja": "見出しと導入文を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c9e7325fa2af5ad880010e286c43c9e9b3c4de59a6c978d987c2ce76edbafaea"
+  "digest": "e14ee1f0dd719291c289f786125b0c3a31f0030be35612aaa72e84c3da8c7d8d"
 }

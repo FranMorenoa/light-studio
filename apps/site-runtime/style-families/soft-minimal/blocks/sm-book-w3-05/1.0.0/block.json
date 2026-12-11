@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 书口拇指索引翻阅册",
-    "en-US": "10 · Thumb-Notch Monograph Index"
+    "zh-TW": "10 · 書口拇指索引翻閱冊",
+    "en": "10 · Thumb-Notch Monograph Index",
+    "en-US": "10 · Thumb-Notch Monograph Index",
+    "ja": "10 · 小口インデックス付きモノグラフ"
   },
   "description": {
     "zh-CN": "右侧书口排列物理阶梯拇指索引切口，悬停对应页片立即突出索引凹槽并聚焦画幅。",
-    "en-US": "Stepped right-hand fore-edge thumb-notch tabs indexing monograph chapters clearly along the page edge."
+    "zh-TW": "右側書口排列物理階梯拇指索引切口，懸停對應頁片立即突出索引凹槽並聚焦畫幅。",
+    "en": "Stepped right-hand fore-edge thumb-notch tabs indexing monograph chapters clearly along the page edge.",
+    "en-US": "Stepped right-hand fore-edge thumb-notch tabs indexing monograph chapters clearly along the page edge.",
+    "ja": "右小口に並んだ段階状のサムインデックスから、ホバーした章タブが際立ち対応ページが前面に出ます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "539c6c9a26ecc9fb6598448f91436baeb2c0813fcd2d3e772102f78576475dee",
       "style.css": "247b34b4da7e70981d4b8bfd252bb160224fd217f4e9182e357e111e696e6f47",
-      "script.mjs": "3f0e2d744e0d99f57f1317d24bf5e9d08d433fe4c117e1171372d311ed7c2d2b"
+      "script.mjs": "322637cc4940aa1061243c9de5c09c926fe59f0dbb79da1351399584c4cd97e5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3f0e2d744e0d99f57f1317d24bf5e9d08d433fe4c117e1171372d311ed7c2d2b",
-          "bytes": 14694
+          "sha256": "322637cc4940aa1061243c9de5c09c926fe59f0dbb79da1351399584c4cd97e5",
+          "bytes": 15894
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "切口阶宽",
-              "en-US": "Notch step width"
+              "zh-TW": "切口階寬",
+              "en": "Notch step width",
+              "en-US": "Notch step width",
+              "ja": "爪掛けステップ幅"
             },
             "description": {
               "zh-CN": "设定右侧索引耳阶梯缩进宽窄",
-              "en-US": "Control right-edge thumb notch width"
+              "zh-TW": "設定右側索引耳階梯縮進寬窄",
+              "en": "Control right-edge thumb notch width",
+              "en-US": "Control right-edge thumb notch width",
+              "ja": "右小口の爪掛けタブの段差幅を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示章节参数",
-              "en-US": "Show EXIF footnote"
+              "zh-TW": "顯示章節參數",
+              "en": "Show EXIF footnote",
+              "en-US": "Show EXIF footnote",
+              "ja": "EXIF 脚注を表示"
             },
             "description": {
               "zh-CN": "显示编号与参数注脚",
-              "en-US": "Display EXIF detail inside chapter rows"
+              "zh-TW": "顯示編號與參數註腳",
+              "en": "Display EXIF detail inside chapter rows",
+              "en-US": "Display EXIF detail inside chapter rows",
+              "ja": "章行内に EXIF 詳細を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e2d775181a49c496d4fc58b6bda6f2fae004c2869b2543f6846aa780a0b88c09"
+  "digest": "7f62dd1ecd3a99207a459875ae4b1ea69bcd0b7baa4cbcd58f2f7279809824d4"
 }

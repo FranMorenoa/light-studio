@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "美术馆展墙作品铭牌块",
-    "en-US": "Museum Wall Didactic Placard"
+    "zh-TW": "美術館展牆作品銘牌塊",
+    "en": "Museum Wall Didactic Placard",
+    "en-US": "Museum Wall Didactic Placard",
+    "ja": "美術館展示壁キャプションプレート"
   },
   "description": {
     "zh-CN": "还原真实画廊展墙作品铭牌比例与微抬底面，信息克制清晰，支持整卡链接跳转",
-    "en-US": "Authentic museum didactic wall placard supporting safe whole-block link action"
+    "zh-TW": "還原真實畫廊展牆作品銘牌比例與微抬底面，資訊克制清晰，支援整卡連結跳轉",
+    "en": "Authentic museum didactic wall placard supporting safe whole-block link action",
+    "en-US": "Authentic museum didactic wall placard supporting safe whole-block link action",
+    "ja": "美術館展示壁の解説プレートの比率と微浮き台座を再現。情報量を抑え、カード全体のリンク遷移に対応します"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -77,7 +83,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,10 +110,17 @@
             "default": "left",
             "title": {
               "zh-CN": "展签版面位置",
-              "en-US": "Placard alignment"
+              "zh-TW": "展籤版面位置",
+              "en": "Placard alignment",
+              "en-US": "Placard alignment",
+              "ja": "ラベルの配置位置"
             },
             "description": {
-              "zh-CN": "切换展墙铭牌靠左留白或居中展示"
+              "zh-CN": "切换展墙铭牌靠左留白或居中展示",
+              "zh-TW": "切換展牆銘牌靠左留白或置中展示",
+              "en": "Align the didactic wall placard left-flush or centered",
+              "en-US": "Align the didactic wall placard left-flush or centered",
+              "ja": "館内解説プレートを左寄せ余白または中央配置に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -114,10 +130,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示细框线边框",
-              "en-US": "Show placard border"
+              "zh-TW": "顯示細框線邊框",
+              "en": "Show placard border",
+              "en-US": "Show placard border",
+              "ja": "極細枠線を表示"
             },
             "description": {
-              "zh-CN": "展示 1px 画廊展签轮廓细线"
+              "zh-CN": "展示 1px 画廊展签轮廓细线",
+              "zh-TW": "展示 1px 畫廊展籤輪廓細線",
+              "en": "Show a 1px gallery placard outline border",
+              "en-US": "Show a 1px gallery placard outline border",
+              "ja": "1px の展示ラベル外枠細線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,5 +157,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "57e03b26e31481689139a9a7103a0adea4a5b0d9a9cdb995bbe64c6ecb3d662f"
+  "digest": "a0f937b6d408ca3c8f0211c1b8fe59629bbc9b6292db8793e897138abed66660"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "宽银幕横带阶梯手风琴",
-    "en-US": "Cinema-Horizon Ribbon Accordion"
+    "zh-TW": "寬銀幕橫帶階梯手風琴",
+    "en": "Cinema-Horizon Ribbon Accordion",
+    "en-US": "Cinema-Horizon Ribbon Accordion",
+    "ja": "ワイド帯アコーディオン"
   },
   "description": {
     "zh-CN": "电影级横带目录行内置微缩预览与粗细指示线，展开呈原比例双栏银幕",
-    "en-US": "Collapsible horizontal cinema blades opening from micro-strip previews into uncropped plates"
+    "zh-TW": "電影級橫帶目錄行內建微縮預覽與粗細指示線，展開呈原比例雙欄銀幕",
+    "en": "Collapsible horizontal cinema blades opening from micro-strip previews into uncropped plates",
+    "en-US": "Collapsible horizontal cinema blades opening from micro-strip previews into uncropped plates",
+    "ja": "極小帯プレビューと強弱罫線を内蔵した横帯目録行。開くと元比率の2列シネマ画面になります"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "21e9bea455e18d56656ba7735a40c3e62b66427bc655d163fa6e5f8de38cd7a9",
       "style.css": "0b064731eea1fd8c04f69defc3ad5532b0944275b8bf0531c70ba0d35ae742e5",
-      "script.mjs": "c006a2a6cc19b347e529aa62841ed2f631fa23b3be6c362fc33c69f2bc606b55"
+      "script.mjs": "b38ca4c9bf00f533c8f9d3162d91ac125a6693072ce89c09bdbf3063d6f47c85"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c006a2a6cc19b347e529aa62841ed2f631fa23b3be6c362fc33c69f2bc606b55",
-          "bytes": 3942
+          "sha256": "b38ca4c9bf00f533c8f9d3162d91ac125a6693072ce89c09bdbf3063d6f47c85",
+          "bytes": 4589
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "条带节奏",
-              "en-US": "Row spacing"
+              "zh-TW": "條帶節奏",
+              "en": "Row spacing",
+              "en-US": "Row spacing",
+              "ja": "行間隔のリズム"
             },
             "description": {
               "zh-CN": "控制横带目录行之间的上下呼吸距离",
-              "en-US": "Vertical padding inside each directory blade"
+              "zh-TW": "控制橫帶目錄行之間的上下呼吸距離",
+              "en": "Vertical padding inside each directory blade",
+              "en-US": "Vertical padding inside each directory blade",
+              "ja": "各横帯目録行の内側上下余白を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数记录",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示參數記錄",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "撮影データを表示"
             },
             "description": {
               "zh-CN": "在横带摘要与展开舞台显示拍摄参数",
-              "en-US": "Render photographic EXIF details"
+              "zh-TW": "在橫帶摘要與展開舞台顯示拍攝參數",
+              "en": "Render photographic EXIF details",
+              "en-US": "Render photographic EXIF details",
+              "ja": "横帯サマリーと展開ステージに撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "694a94331410bd4de0180a91b86478221dc846d1a4ebc29a0605411b8d036c8d"
+  "digest": "902ec397352ee52d2e725bb0c5993001fa934ccdfd97095d897db20594a9ceb5"
 }

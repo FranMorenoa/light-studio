@@ -1,0 +1,32 @@
+<div class="se-root se-about-broadsheet" data-psb-lockup="self">
+  <div class="se-abs-sheet">
+    <header class="se-abs-banner">
+      <div class="se-abs-copy">
+        <p class="se-kicker" data-psb-omit-empty>{{text.kicker}}</p>
+        <h2 class="se-title se-abs-title" data-psb-omit-empty>{{text.heading}}</h2>
+        <p class="se-subtitle" data-psb-omit-empty>{{text.subtitle}}</p>
+        <div class="se-actions" data-psb-omit-empty>
+          {{#links.actions}}
+          <a class="psb-btn se-cta" data-role="{{link.role}}" href="{{link.href}}"
+            >{{link.label}}</a
+          >
+          {{/links.actions}}
+        </div>
+      </div>
+      <div class="se-abs-portrait" data-psb-omit-empty>
+        {{#items}}
+        <figure class="se-plate se-abs-fig">
+          <img src="{{item.image}}" alt="{{item.alt}}" loading="lazy" />
+          <figcaption class="se-caption se-abs-cap" data-psb-omit-empty>
+            {{item.caption}}
+          </figcaption>
+        </figure>
+        {{/items}}
+      </div>
+    </header>
+    <div class="se-abs-columns" data-psb-omit-empty>
+      <div class="se-prose se-abs-statement" data-psb-omit-empty>{{richtext.statement}}</div>
+      <div class="se-abs-chronicle" data-psb-omit-empty>{{paragraphs.chronicle}}</div>
+    </div>
+  </div>
+</div>

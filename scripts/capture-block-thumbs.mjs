@@ -3,7 +3,7 @@
  * 批量双底色（深色 darkroom / 浅色 paper）板块缩略图截取脚本（B1-3 / ADR-0099）。
  *
  * 用法：
- *   node scripts/capture-block-thumbs.mjs --family <swiss-editorial|soft-minimal|all> [--blocks id1,id2] [--concurrency 4] [--skip-existing] [--no-refresh-digests]
+ *   node scripts/capture-block-thumbs.mjs --family <swiss-editorial|soft-minimal|all> [--blocks id1,id2] [--variants id1,id2] [--concurrency 4] [--skip-existing] [--no-refresh-digests]
  *
  * 特点：
  * - 复用 `apps/studio/src/server/preview-samples` 本地样片与 `renderBlockPage`（零外网请求）；
@@ -11,7 +11,7 @@
  * - 单实例 Playwright Chromium + 并发页面池在 `1280×800` 下截取深浅双图，经 `sharp` 压为宽 `480px` 的 WebP；
  * - 更新 `block.json` 的 `preview.{thumbnail,thumbnailDark,thumbnailLight,sourceViewport}` 并在结束时自动刷新三级校验码。
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -19,13 +19,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { chromium } from '@playwright/test';
 
-import { refreshBlockDigests } from './refresh-block-digests.mjs';
+import { computeManifestDigest, refreshBlockDigests } from './refresh-block-digests.mjs';
 
 const SUPPORTED_FAMILIES = /** @type {const} */ (['swiss-editorial', 'soft-minimal']);
 const VIEWPORT = { width: 1280, height: 800 };
 const THUMB_WIDTH = 480;
-const FALLBACK_CHROMIUM_PATH =
-  'D:\\software\\develop\\playwright\\chromium-1248\\chrome-win64\\chrome.exe';
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -48,6 +46,8 @@ export function parseArgs(argv) {
   let family = 'all';
   /** @type {string[] | undefined} */
   let blocks;
+  /** @type {string[] | undefined} */
+  let variants;
   let concurrency = 4;
   let skipExisting = false;
   let refreshDigests = true;
@@ -99,6 +99,22 @@ export function parseArgs(argv) {
       concurrency = parsed;
       continue;
     }
+    if (token === '--variants' || token.startsWith('--variants=')) {
+      const value = token.startsWith('--variants=')
+        ? token.slice('--variants='.length)
+        : argv[++index];
+      if (!value || value.startsWith('--')) {
+        throw new Error('Missing value for --variants');
+      }
+      variants = value
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+      if (variants.length === 0) {
+        throw new Error('--variants must include at least one variant id');
+      }
+      continue;
+    }
     if (token === '--target-root') {
       const value = argv[++index];
       if (!value) {
@@ -113,6 +129,7 @@ export function parseArgs(argv) {
   return {
     family,
     blocks,
+    ...(variants === undefined ? {} : { variants }),
     concurrency,
     skipExisting,
     refreshDigests,
@@ -121,12 +138,11 @@ export function parseArgs(argv) {
 }
 
 function resolveChromiumExecutable() {
-  const fromEnv = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
-  if (fromEnv && existsSync(fromEnv)) {
-    return fromEnv;
-  }
-  if (existsSync(FALLBACK_CHROMIUM_PATH)) {
-    return FALLBACK_CHROMIUM_PATH;
+  for (const key of ['PW_CHROMIUM_EXECUTABLE', 'PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH']) {
+    const candidate = process.env[key]?.trim();
+    if (candidate && existsSync(candidate)) {
+      return candidate;
+    }
   }
   return undefined;
 }
@@ -399,15 +415,111 @@ async function loadKernelModules(repoRoot) {
 }
 
 /**
+ * 计算指定变体的缩略图相对路径与磁盘落点。
+ * default 变体沿用根目录 `thumb-dark.webp` / `thumb-light.webp`，
+ * 非 default 变体落到 `variants/<variantId>/thumb-{dark,light}.webp`（JSON 中一律使用 `/`）。
+ * @param {string} blockDir
+ * @param {string} variantId
+ */
+export function resolveVariantThumbSpec(blockDir, variantId) {
+  const isDefault = variantId === 'default';
+  const darkRel = isDefault ? 'thumb-dark.webp' : `variants/${variantId}/thumb-dark.webp`;
+  const lightRel = isDefault ? 'thumb-light.webp' : `variants/${variantId}/thumb-light.webp`;
+  const darkPath = isDefault
+    ? join(blockDir, 'thumb-dark.webp')
+    : join(blockDir, 'variants', variantId, 'thumb-dark.webp');
+  const lightPath = isDefault
+    ? join(blockDir, 'thumb-light.webp')
+    : join(blockDir, 'variants', variantId, 'thumb-light.webp');
+  return { isDefault, darkRel, lightRel, darkPath, lightPath };
+}
+
+/**
+ * 判断指定变体是否已有完整的双底色缩略图产物与 manifest preview 记录。
+ * @param {string} blockDir
+ * @param {Record<string, any>} rawManifest
+ * @param {string} variantId
+ * @param {(path: string) => boolean} [fileExists]
+ */
+export function hasExistingVariantThumbs(
+  blockDir,
+  rawManifest,
+  variantId,
+  fileExists = existsSync,
+) {
+  const spec = resolveVariantThumbSpec(blockDir, variantId);
+  if (!fileExists(spec.darkPath) || !fileExists(spec.lightPath)) {
+    return false;
+  }
+  if (spec.isDefault) {
+    return (
+      rawManifest?.preview?.thumbnailDark === spec.darkRel &&
+      rawManifest?.preview?.thumbnailLight === spec.lightRel
+    );
+  }
+  const variantEntry = Array.isArray(rawManifest?.variants)
+    ? rawManifest.variants.find((item) => item?.id === variantId)
+    : undefined;
+  return (
+    variantEntry?.preview?.thumbnailDark === spec.darkRel &&
+    variantEntry?.preview?.thumbnailLight === spec.lightRel
+  );
+}
+
+/**
+ * 将单个变体的缩略图 preview 信息写入克隆后的 manifest 对象，并重算顶层 digest。
+ * @param {Record<string, any>} manifestObj
+ * @param {string} variantId
+ * @param {string} [sourceViewport]
+ */
+export function applyVariantPreviewToManifest(
+  manifestObj,
+  variantId,
+  sourceViewport = 'desktop-1280',
+) {
+  const spec = resolveVariantThumbSpec('', variantId);
+  const next = structuredClone(manifestObj);
+  const previewPatch = {
+    thumbnail: spec.darkRel,
+    thumbnailDark: spec.darkRel,
+    thumbnailLight: spec.lightRel,
+    sourceViewport,
+  };
+  if (spec.isDefault) {
+    next.preview = {
+      ...(next.preview ?? {}),
+      ...previewPatch,
+    };
+  } else {
+    const variantEntry = Array.isArray(next.variants)
+      ? next.variants.find((item) => item?.id === variantId)
+      : undefined;
+    if (!variantEntry) {
+      throw new Error(`Variant "${variantId}" not found in manifest`);
+    }
+    variantEntry.preview = {
+      ...(variantEntry.preview ?? {}),
+      ...previewPatch,
+    };
+  }
+  if (typeof next.digest === 'string') {
+    next.digest = computeManifestDigest(next);
+  }
+  return next;
+}
+
+/**
  * 执行批量双底色缩略图截取主流程。
  * @param {{
+ *   targetRoot?: string;
  *   repoRoot?: string;
  *   family?: 'all' | 'swiss-editorial' | 'soft-minimal';
  *   blocks?: readonly string[];
+ *   variants?: readonly string[];
  *   concurrency?: number;
  *   skipExisting?: boolean;
  *   refreshDigests?: boolean;
- *   onProgress?: (info: { done: number; total: number; familyId: string; blockId: string; skipped: boolean }) => void;
+ *   onProgress?: (info: { done: number; total: number; familyId: string; blockId: string; variantId: string; skipped: boolean }) => void;
  * }} [options]
  */
 export async function captureBlockThumbs(options = {}) {
@@ -416,6 +528,7 @@ export async function captureBlockThumbs(options = {}) {
   const familyArg = options.family ?? 'all';
   const targetFamilies = familyArg === 'all' ? [...SUPPORTED_FAMILIES] : [familyArg];
   const blockFilter = options.blocks ? new Set(options.blocks) : null;
+  const variantFilter = options.variants ? new Set(options.variants) : null;
   const concurrency = options.concurrency ?? 4;
   const skipExisting = options.skipExisting ?? false;
   const shouldRefreshDigests = options.refreshDigests ?? true;
@@ -435,8 +548,10 @@ export async function captureBlockThumbs(options = {}) {
     const runtimeVendors =
       vendorRoots.length > 0 ? await kernel.loadRuntimeVendors(vendorRoots) : undefined;
 
-    /** @type {Array<{ familyId: string; familyDir: string; familyDigest: string; source: any; familyFonts: any[]; blockId: string; version: string }>} */
+    /** @type {Array<{ familyId: string; familyDir: string; familyDigest: string; source: any; familyFonts: any[]; blockId: string; version: string; variantId: string }>} */
     const tasks = [];
+    /** @type {Map<string, { remaining: number; variantOrder: string[]; capturedVariants: string[] }>} */
+    const blockCompletion = new Map();
 
     for (const familyId of targetFamilies) {
       const familyDir = join(targetRoot, 'apps', 'site-runtime', 'style-families', familyId);
@@ -456,15 +571,51 @@ export async function captureBlockThumbs(options = {}) {
         ) {
           continue;
         }
-        tasks.push({
-          familyId,
-          familyDir,
-          familyDigest: family.digest,
-          source,
-          familyFonts: family.fonts,
-          blockId: entry.id,
-          version: entry.version,
+        const blockDir = join(familyDir, 'blocks', entry.id, entry.version);
+        const blockJsonPath = join(blockDir, 'block.json');
+        /** @type {string[]} */
+        let declaredVariantIds = ['default'];
+        if (existsSync(blockJsonPath)) {
+          const rawManifest = JSON.parse(readFileSync(blockJsonPath, 'utf8'));
+          if (Array.isArray(rawManifest.variants) && rawManifest.variants.length > 0) {
+            declaredVariantIds = rawManifest.variants
+              .map((item) => (typeof item?.id === 'string' ? item.id : null))
+              .filter((item) => item !== null);
+          }
+        }
+        if (declaredVariantIds.length === 0) {
+          declaredVariantIds = ['default'];
+        }
+        const selectedVariantIds = declaredVariantIds.filter((variantId) => {
+          if (variantFilter === null) {
+            return true;
+          }
+          return (
+            variantFilter.has(variantId) ||
+            variantFilter.has(`${entry.id}:${variantId}`) ||
+            variantFilter.has(`${familyId}:${entry.id}:${variantId}`)
+          );
         });
+        if (selectedVariantIds.length === 0) {
+          continue;
+        }
+        blockCompletion.set(blockJsonPath, {
+          remaining: selectedVariantIds.length,
+          variantOrder: selectedVariantIds,
+          capturedVariants: [],
+        });
+        for (const variantId of selectedVariantIds) {
+          tasks.push({
+            familyId,
+            familyDir,
+            familyDigest: family.digest,
+            source,
+            familyFonts: family.fonts,
+            blockId: entry.id,
+            version: entry.version,
+            variantId,
+          });
+        }
       }
     }
 
@@ -498,7 +649,7 @@ export async function captureBlockThumbs(options = {}) {
     let doneCount = 0;
     let capturedCount = 0;
     let skippedCount = 0;
-    /** @type {Array<{ familyId: string; blockId: string; error: string }>} */
+    /** @type {Array<{ familyId: string; blockId: string; variantId: string; error: string }>} */
     const failed = [];
 
     const runWorker = async (workerIndex) => {
@@ -512,16 +663,13 @@ export async function captureBlockThumbs(options = {}) {
         const task = tasks[currentIndex];
         const blockDir = join(task.familyDir, 'blocks', task.blockId, task.version);
         const blockJsonPath = join(blockDir, 'block.json');
-        const darkPath = join(blockDir, 'thumb-dark.webp');
-        const lightPath = join(blockDir, 'thumb-light.webp');
+        const thumbSpec = resolveVariantThumbSpec(blockDir, task.variantId);
+        const completion = blockCompletion.get(blockJsonPath);
 
         try {
-          if (skipExisting && existsSync(darkPath) && existsSync(lightPath)) {
+          if (skipExisting && existsSync(blockJsonPath)) {
             const rawManifest = JSON.parse(readFileSync(blockJsonPath, 'utf8'));
-            if (
-              rawManifest.preview?.thumbnailDark === 'thumb-dark.webp' &&
-              rawManifest.preview?.thumbnailLight === 'thumb-light.webp'
-            ) {
+            if (hasExistingVariantThumbs(blockDir, rawManifest, task.variantId)) {
               skippedCount += 1;
               doneCount += 1;
               options.onProgress?.({
@@ -529,6 +677,7 @@ export async function captureBlockThumbs(options = {}) {
                 total: tasks.length,
                 familyId: task.familyId,
                 blockId: task.blockId,
+                variantId: task.variantId,
                 skipped: true,
               });
               continue;
@@ -538,7 +687,7 @@ export async function captureBlockThumbs(options = {}) {
           const loaded = await kernel.loadBlock(task.source, {
             blockId: task.blockId,
             version: task.version,
-            variantId: 'default',
+            variantId: task.variantId,
           });
           if (!loaded.ok) {
             throw new Error(`loadBlock failed: ${JSON.stringify(loaded.diagnostics)}`);
@@ -579,7 +728,7 @@ export async function captureBlockThumbs(options = {}) {
             page,
             sharp,
             server,
-            jobId: `${task.familyId}-${task.blockId}-dark-${String(currentIndex)}`,
+            jobId: `${task.familyId}-${task.blockId}-${task.variantId}-dark-${String(currentIndex)}`,
             files: darkFiles,
           });
 
@@ -595,22 +744,15 @@ export async function captureBlockThumbs(options = {}) {
             page,
             sharp,
             server,
-            jobId: `${task.familyId}-${task.blockId}-light-${String(currentIndex)}`,
+            jobId: `${task.familyId}-${task.blockId}-${task.variantId}-light-${String(currentIndex)}`,
             files: lightFiles,
           });
 
-          writeFileSync(darkPath, darkWebp);
-          writeFileSync(lightPath, lightWebp);
-
-          const manifestObj = JSON.parse(readFileSync(blockJsonPath, 'utf8'));
-          manifestObj.preview = {
-            ...(manifestObj.preview ?? {}),
-            thumbnail: 'thumb-dark.webp',
-            thumbnailDark: 'thumb-dark.webp',
-            thumbnailLight: 'thumb-light.webp',
-            sourceViewport: 'desktop-1280',
-          };
-          writeFileSync(blockJsonPath, await formatJson(manifestObj), 'utf8');
+          mkdirSync(dirname(thumbSpec.darkPath), { recursive: true });
+          mkdirSync(dirname(thumbSpec.lightPath), { recursive: true });
+          writeFileSync(thumbSpec.darkPath, darkWebp);
+          writeFileSync(thumbSpec.lightPath, lightWebp);
+          completion?.capturedVariants.push(task.variantId);
 
           capturedCount += 1;
           doneCount += 1;
@@ -619,15 +761,40 @@ export async function captureBlockThumbs(options = {}) {
             total: tasks.length,
             familyId: task.familyId,
             blockId: task.blockId,
+            variantId: task.variantId,
             skipped: false,
           });
         } catch (error) {
           failed.push({
             familyId: task.familyId,
             blockId: task.blockId,
+            variantId: task.variantId,
             error: error instanceof Error ? error.message : String(error),
           });
           doneCount += 1;
+        } finally {
+          if (completion) {
+            completion.remaining -= 1;
+            if (completion.remaining === 0 && completion.capturedVariants.length > 0) {
+              try {
+                const capturedSet = new Set(completion.capturedVariants);
+                let manifestObj = JSON.parse(readFileSync(blockJsonPath, 'utf8'));
+                for (const vid of completion.variantOrder) {
+                  if (capturedSet.has(vid)) {
+                    manifestObj = applyVariantPreviewToManifest(manifestObj, vid, 'desktop-1280');
+                  }
+                }
+                writeFileSync(blockJsonPath, await formatJson(manifestObj), 'utf8');
+              } catch (flushError) {
+                failed.push({
+                  familyId: task.familyId,
+                  blockId: task.blockId,
+                  variantId: task.variantId,
+                  error: flushError instanceof Error ? flushError.message : String(flushError),
+                });
+              }
+            }
+          }
         }
       }
     };
@@ -677,17 +844,21 @@ if (isDirectInvocation) {
   const startedAt = Date.now();
   const result = await captureBlockThumbs({
     ...parsed,
-    onProgress({ done, total, familyId, blockId, skipped }) {
+    onProgress({ done, total, familyId, blockId, variantId, skipped }) {
+      const label =
+        variantId && variantId !== 'default'
+          ? `${familyId}/${blockId}@${variantId}`
+          : `${familyId}/${blockId}`;
       if (skipped) {
         if (done === total || done % 25 === 0) {
           process.stdout.write(
-            `[capture-block-thumbs] (${String(done)}/${String(total)}) skipped ${familyId}/${blockId}\n`,
+            `[capture-block-thumbs] (${String(done)}/${String(total)}) skipped ${label}\n`,
           );
         }
         return;
       }
       process.stdout.write(
-        `[capture-block-thumbs] (${String(done)}/${String(total)}) captured ${familyId}/${blockId}\n`,
+        `[capture-block-thumbs] (${String(done)}/${String(total)}) captured ${label}\n`,
       );
     },
   });
@@ -698,7 +869,11 @@ if (isDirectInvocation) {
       `[capture-block-thumbs] FAILED (${String(result.failed.length)}/${String(result.total)}) in ${elapsedSec}s:\n`,
     );
     for (const item of result.failed) {
-      process.stderr.write(`  - ${item.familyId}/${item.blockId}: ${item.error}\n`);
+      const label =
+        item.variantId && item.variantId !== 'default'
+          ? `${item.familyId}/${item.blockId}@${item.variantId}`
+          : `${item.familyId}/${item.blockId}`;
+      process.stderr.write(`  - ${label}: ${item.error}\n`);
     }
     process.exit(1);
   }

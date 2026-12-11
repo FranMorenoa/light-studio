@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 左栏边注与长卷详情预设",
-    "en-US": "03 · Sidenote Rail Work Detail"
+    "zh-TW": "03 · 左欄邊註與長卷詳情預設",
+    "en": "03 · Sidenote Rail Work Detail",
+    "en-US": "03 · Sidenote Rail Work Detail",
+    "ja": "03 · サイドノートレール作品詳細"
   },
   "description": {
     "zh-CN": "左侧独立留白文字边栏承载创作随笔，右侧宽幅原比例图卷连续向下展开。",
-    "en-US": "Dedicated left note rail paired with a clean continuous right photo stack."
+    "zh-TW": "左側獨立留白文字邊欄承載創作隨筆，右側寬幅原比例圖卷連續向下展開。",
+    "en": "Dedicated left note rail paired with a clean continuous right photo stack.",
+    "en-US": "Dedicated left note rail paired with a clean continuous right photo stack.",
+    "ja": "左側の余白ノートレールに随筆や解説を配し、右側に元比率の写真スタックを連ねます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "15c67ad9cf5b5044651f28ed56ecfe2418b85e35130eae6cf6d2fc0d0717a7c0",
       "style.css": "afd598d98e215379af7ee7686ac193ae3937f88d5057968e103a168a808ba6a0",
-      "script.mjs": "07ec062db005bb387e4de3acc13c7c9b6366b72c025aa00aeba2b392e3c1d11d"
+      "script.mjs": "49827ac6a4c64cb785380f8ceb2b2ed5ab6d24241acc7f5fdbf73ac205998b6e"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "07ec062db005bb387e4de3acc13c7c9b6366b72c025aa00aeba2b392e3c1d11d",
-          "bytes": 22405
+          "sha256": "49827ac6a4c64cb785380f8ceb2b2ed5ab6d24241acc7f5fdbf73ac205998b6e",
+          "bytes": 24071
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数行",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數行",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6fdea8e5db9095823b905aacad7a12dc8b1cefeb78978184baf8bb1bae565d31"
+  "digest": "e0e74f74b7827f61a44ac48e496c8d18c10134ce3b731a2779e987f2f83149eb"
 }

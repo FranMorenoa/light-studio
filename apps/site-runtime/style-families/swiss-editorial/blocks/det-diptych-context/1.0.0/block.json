@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "前后帧联展脉络详情页",
-    "en-US": "Contextual Sequence Triptych"
+    "zh-TW": "前後幀聯展脈絡詳情頁",
+    "en": "Contextual Sequence Triptych",
+    "en-US": "Contextual Sequence Triptych",
+    "ja": "前後フレーム文脈詳細"
   },
   "description": {
     "zh-CN": "将单组作品按双联页同步配对对照阅读，凸显镜头衔接与光影递进脉络",
-    "en-US": "Paired diptych spreads placing consecutive frames in side-by-side dialogue"
+    "zh-TW": "將單組作品依雙聯頁同步配對對照閱讀，凸顯鏡頭銜接與光影遞進脈絡",
+    "en": "Paired diptych spreads placing consecutive frames in side-by-side dialogue",
+    "en-US": "Paired diptych spreads placing consecutive frames in side-by-side dialogue",
+    "ja": "組写真の連続するコマを見開き2枚組で対比させ、カットの繋がりと光影の移ろいを際立たせます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "dc9d9d26342ab1d9c78ff41a8b61008b30b0829fb9a01fa0b7c21f03c4fc2f33",
       "style.css": "a6a83d1d0d40e4d03ac6af0a5da4db87e7ce04e8a79f28e20312abfd3e6ac36c",
-      "script.mjs": "791418c409e333d228949b68b4cc9d6036a4be32ab83d85a52b8679fae8e8af9"
+      "script.mjs": "23527ac7b544c77e326dceda125571e791d423c1b00f985af5cadf13499b05ce"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "791418c409e333d228949b68b4cc9d6036a4be32ab83d85a52b8679fae8e8af9",
-          "bytes": 8213
+          "sha256": "23527ac7b544c77e326dceda125571e791d423c1b00f985af5cadf13499b05ce",
+          "bytes": 9002
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "lead-wide",
             "title": {
               "zh-CN": "首帧领衔跨度",
-              "en-US": "Lead plate width"
+              "zh-TW": "首幀領銜跨度",
+              "en": "Lead plate width",
+              "en-US": "Lead plate width",
+              "ja": "先頭コマの横幅"
             },
             "description": {
-              "zh-CN": "首帧独占整行跨页或全卷统一成双幅配对"
+              "zh-CN": "首帧独占整行跨页或全卷统一成双幅配对",
+              "zh-TW": "首幀獨佔整行跨頁或全卷統一成雙幅配對",
+              "en": "Let the lead frame span full width or keep uniform paired rows",
+              "en-US": "Let the lead frame span full width or keep uniform paired rows",
+              "ja": "先頭コマを全幅大見開きにするか、全体を均質なペア並びにするか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "双联页间缝隙",
-              "en-US": "Diptych gutter"
+              "zh-TW": "雙聯頁間縫隙",
+              "en": "Diptych gutter",
+              "en-US": "Diptych gutter",
+              "ja": "見開き間の隙間"
             },
             "description": {
-              "zh-CN": "对开画页靠拢拼合或留出展墙间距"
+              "zh-CN": "对开画页靠拢拼合或留出展墙间距",
+              "zh-TW": "對開畫頁靠攏拼合或留出展牆間距",
+              "en": "Join facing plates flush or separate with a gallery wall gutter",
+              "en-US": "Join facing plates flush or separate with a gallery wall gutter",
+              "ja": "見開き2作品を密着させるか、ギャラリー壁の隙間を空けます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘索引与参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣索引與參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の索引と EXIF を表示"
             },
             "description": {
-              "zh-CN": "在双联画面下保留序号与曝光信息"
+              "zh-CN": "在双联画面下保留序号与曝光信息",
+              "zh-TW": "在雙聯畫面下保留序號與曝光資訊",
+              "en": "Keep sequence number and exposure metadata below diptych",
+              "en-US": "Keep sequence number and exposure metadata below diptych",
+              "ja": "見開き2枚の下部に番号と露出情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "96c589ac0cdde2e26a9cce986a9780e212f48726e28417bbff78df494f5fb330"
+  "digest": "93b70cf74a50ff25c374a8cbc8deddc80cd0957af2540dd70afd35f860fe0766"
 }

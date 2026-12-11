@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 隐形边缘步进独幅展墙",
-    "en-US": "04 · Invisible Edge-Stepper Wall"
+    "zh-TW": "04 · 隱形邊緣步進獨幅展牆",
+    "en": "04 · Invisible Edge-Stepper Wall",
+    "en-US": "04 · Invisible Edge-Stepper Wall",
+    "ja": "04 · 透明エッジステッパーウォール"
   },
   "description": {
     "zh-CN": "居中巨幅无边框直陈于宽绰美术馆白墙之上，左右留出轻柔交互边距，下方仅陈列低调标题与说明。",
-    "en-US": "Centered gallery monolith resting inside calm horizontal museum margins with hover-responsive rail affordance."
+    "zh-TW": "置中巨幅無邊框直陳於寬綽美術館白牆之上，左右留出輕柔互動邊距，下方僅陳列低調標題與說明。",
+    "en": "Centered gallery monolith resting inside calm horizontal museum margins with hover-responsive rail affordance.",
+    "en-US": "Centered gallery monolith resting inside calm horizontal museum margins with hover-responsive rail affordance.",
+    "ja": "美術館の広い左右余白の中央に枠なし大判を静かに据え、ホバー反応のあるレール導線と控えめな注釈を添えます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3fa24d53d85f5d9dce974268881d3dc7c9e9891f701ebdd0773548f20078e75d",
       "style.css": "68e36e24b4538942e4e1e9cc6015e1511ac9b95a0279d139555fe246e19b6656",
-      "script.mjs": "7f15849c1d8e8be0f3d3ede476bf43768f419e2b04bc7e5da83bc339e4ad7361"
+      "script.mjs": "582cde48fc573bf11ed4f441ecaa5a68e2fd8fe29dca046657c7b452a5d5e23f"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7f15849c1d8e8be0f3d3ede476bf43768f419e2b04bc7e5da83bc339e4ad7361",
-          "bytes": 6320
+          "sha256": "582cde48fc573bf11ed4f441ecaa5a68e2fd8fe29dca046657c7b452a5d5e23f",
+          "bytes": 7385
         }
       },
       "paramsSchema": {
@@ -88,11 +97,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -102,11 +117,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -116,11 +137,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -131,11 +158,17 @@
             "default": "classic",
             "title": {
               "zh-CN": "展墙边距",
-              "en-US": "Gallery Margin"
+              "zh-TW": "展牆邊距",
+              "en": "Gallery Margin",
+              "en-US": "Gallery Margin",
+              "ja": "ギャラリー余白"
             },
             "description": {
               "zh-CN": "展墙边距",
-              "en-US": "Gallery Margin"
+              "zh-TW": "展牆邊距",
+              "en": "Gallery Margin",
+              "en-US": "Gallery Margin",
+              "ja": "ギャラリー余白"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -144,11 +177,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Caption"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Caption",
+              "en-US": "Show Plate Caption",
+              "ja": "作品キャプションを表示"
             },
             "description": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Caption"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Caption",
+              "en-US": "Show Plate Caption",
+              "ja": "作品キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -178,5 +217,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d55b1243a16c3f87e5ba57a7fabc147dc0602c974a20da52953aa105326a27aa"
+  "digest": "99391a181092bd6447ccdd097db62c43eb606ef331179a08a6b6c5be25438b1d"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 情绪光影四联感应壁",
-    "en-US": "10 · Four-Beat Light & Mood Wall"
+    "zh-TW": "10 · 情緒光影四聯感應壁",
+    "en": "10 · Four-Beat Light & Mood Wall",
+    "en-US": "10 · Four-Beat Light & Mood Wall",
+    "ja": "10 · 4 ビート光とムード壁"
   },
   "description": {
     "zh-CN": "四幅并列构图仅隔极细缝隙，聚焦任一画面时其余邻幅柔和退隐，底部浮现图注与实拍参数。",
-    "en-US": "Four-beat narrow-seam wall where focusing any frame gently dims neighbors and foregrounds its mood note."
+    "zh-TW": "四幅並列構圖僅隔極細縫隙，聚焦任一畫面時其餘鄰幅柔和退隱，底部浮現圖注與實拍參數。",
+    "en": "Four-beat narrow-seam wall where focusing any frame gently dims neighbors and foregrounds its mood note.",
+    "en-US": "Four-beat narrow-seam wall where focusing any frame gently dims neighbors and foregrounds its mood note.",
+    "ja": "極細目地で並ぶ 4 枚の組写真。注目した 1 枚以外を穏やかに減光し、下部にムード注記と EXIF を浮かべます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a1b2eeb48bb52c1286bb8b21ea2cbe1cbe15fec67a9c32646c9f9e67fcdf7a66",
       "style.css": "5cb5d2dbab79668e220372aa393c0e57a398c311e15b38eed30e5dff90f2568d",
-      "script.mjs": "4852d05b7ea2e7c40d92eda97f22bb2670546640f6f99ef7769e178cbf228b4f"
+      "script.mjs": "4b62a6c5b72b98cf9910b8930a0dfd7be6121cbc613cf40d7628bf4a508fd2fa"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4852d05b7ea2e7c40d92eda97f22bb2670546640f6f99ef7769e178cbf228b4f",
-          "bytes": 6624
+          "sha256": "4b62a6c5b72b98cf9910b8930a0dfd7be6121cbc613cf40d7628bf4a508fd2fa",
+          "bytes": 6778
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "幅间缝隙宽窄",
-              "en-US": "Seam width"
+              "zh-TW": "幅間縫隙寬窄",
+              "en": "Seam width",
+              "en-US": "Seam width",
+              "ja": "シーム幅"
             },
             "description": {
               "zh-CN": "切换极窄 2px 拼接缝或透气留白间距",
-              "en-US": "Seam width"
+              "zh-TW": "切換極窄 2px 拼接縫或透氣留白間距",
+              "en": "Seam width",
+              "en-US": "Seam width",
+              "ja": "極細 2px シームまたはゆとりのある余白幅を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "聚焦时淡出邻幅",
-              "en-US": "Dim resting neighbors"
+              "zh-TW": "聚焦時淡出鄰幅",
+              "en": "Dim resting neighbors",
+              "en-US": "Dim resting neighbors",
+              "ja": "非フォーカス作品を減光"
             },
             "description": {
               "zh-CN": "悬停或聚焦其中一幅时其余作品柔和变暗",
-              "en-US": "Dim resting neighbors"
+              "zh-TW": "懸停或聚焦其中一幅時其餘作品柔和變暗",
+              "en": "Dim resting neighbors",
+              "en-US": "Dim resting neighbors",
+              "ja": "1 枚にホバーまたはフォーカスした際、隣接作品を穏やかに減光"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示情绪注脚",
-              "en-US": "Show beat notes"
+              "zh-TW": "顯示情緒註腳",
+              "en": "Show beat notes",
+              "en-US": "Show beat notes",
+              "ja": "ムード注記を表示"
             },
             "description": {
               "zh-CN": "在每列下方显示作品标题、图注与参数",
-              "en-US": "Show beat notes"
+              "zh-TW": "在每列下方顯示作品標題、圖注與參數",
+              "en": "Show beat notes",
+              "en-US": "Show beat notes",
+              "ja": "各列の下部にタイトル・ムード注記・EXIF を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c91a4d4038dc689ff22eafcecefee3d2c2b339288d1122f31c25ea8a0610f9e3"
+  "digest": "0ca2c78eb9ba9c6511f16d46bdce69f171f8d803c8ed12c98c3cc8006eb00f0e"
 }

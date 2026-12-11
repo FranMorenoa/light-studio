@@ -383,7 +383,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     const linkActionBlocks: string[] = [];
 
     for (const entry of family.blocks) {
-      const loaded = await loadBlock(source, { blockId: entry.id, version: entry.version });
+      const loaded = await loadBlock(source, {
+        blockId: entry.id,
+        version: entry.version,
+        variantId: 'default',
+      });
       expect(loaded.ok, `loadBlock(${entry.id})`).toBe(true);
       if (!loaded.ok) continue;
       const { manifest, variant, html, css, script } = loaded.value;
@@ -490,7 +494,11 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
 
     const loadedBundles: Array<{ bundle: BlockBundle; resource: BlockResourceView }> = [];
     for (const entry of family.blocks) {
-      const res = await loadBlock(source, { blockId: entry.id, version: entry.version });
+      const res = await loadBlock(source, {
+        blockId: entry.id,
+        version: entry.version,
+        variantId: 'default',
+      });
       if (!res.ok) throw new Error(`block load failed: ${entry.id}`);
       const resource = blockResourceView(res.value, {
         adapterVersion: '1.0.0',
@@ -634,7 +642,7 @@ describe('soft-minimal 正式风格族全量迁移校验（Render Contract v4）
     const familyRef = { id: family.id, version: family.version, digest: family.digest };
 
     const loadBundle = async (blockId: string) => {
-      const res = await loadBlock(source, { blockId, version: '1.0.0' });
+      const res = await loadBlock(source, { blockId, version: '1.0.0', variantId: 'default' });
       if (!res.ok) throw new Error(`loadBlock failed: ${blockId}`);
       const resource = blockResourceView(res.value, {
         adapterVersion: '1.0.0',

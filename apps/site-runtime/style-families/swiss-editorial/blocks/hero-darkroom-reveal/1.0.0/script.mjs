@@ -14,6 +14,22 @@ export function init({ root, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
@@ -50,7 +66,10 @@ export function init({ root, signal, reducedMotion }) {
     const pills = document.createElement('div');
     pills.className = 'se-hdr-pills';
     pills.setAttribute('role', 'group');
-    pills.setAttribute('aria-label', '切换显影底片');
+    pills.setAttribute(
+      'aria-label',
+      tr('切换显影底片', '切換顯影底片', 'Switch negative plate', 'ネガ作品を切り替え'),
+    );
     plates.forEach((plate, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -91,7 +110,19 @@ export function init({ root, signal, reducedMotion }) {
     host.classList.toggle('is-lit', isLit);
     toggleBtn.setAttribute('aria-pressed', isLit ? 'true' : 'false');
     toggleBtn.setAttribute('data-pressed', isLit ? 'true' : 'false');
-    toggleBtn.textContent = isLit ? '全幅点亮中 · 切回游走' : '游走显影 / 全幅点亮';
+    toggleBtn.textContent = isLit
+      ? tr(
+          '全幅点亮中 · 切回游走',
+          '全幅點亮中 · 切回遊走',
+          'Full light · Switch to beam',
+          '全照光中 · ライト探査に戻す',
+        )
+      : tr(
+          '游走显影 / 全幅点亮',
+          '遊走顯影 / 全幅點亮',
+          'Beam reveal / Illuminate all',
+          '探査現像 / 全体を照らす',
+        );
     applySpot();
   };
 

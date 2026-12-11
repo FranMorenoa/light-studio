@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 双层次诗行刊头",
-    "en-US": "07 · Two-Tier Poetic Masthead"
+    "zh-TW": "07 · 雙層次詩行刊頭",
+    "en": "07 · Two-Tier Poetic Masthead",
+    "en-US": "07 · Two-Tier Poetic Masthead",
+    "ja": "07 · 二段詩的マストヘッド"
   },
   "description": {
     "zh-CN": "左侧三分之一纯净留白，右侧安放标题与舒缓分行诗句或短序。",
-    "en-US": "One-third negative space void balancing a calm two-tier poetic masthead."
+    "zh-TW": "左側三分之一純淨留白，右側安放標題與舒緩分行詩句或短序。",
+    "en": "One-third negative space void balancing a calm two-tier poetic masthead.",
+    "en-US": "One-third negative space void balancing a calm two-tier poetic masthead.",
+    "ja": "左 3 分の 1 に潔い余白を取り、右側に静かな二段組の詩的タイトルと短文を置く構成です。"
   },
   "category": "titles",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -82,7 +91,10 @@
             "default": "one-third",
             "title": {
               "zh-CN": "左侧留白比例",
-              "en-US": "Left Void Proportion"
+              "zh-TW": "左側留白比例",
+              "en": "Left Void Proportion",
+              "en-US": "Left Void Proportion",
+              "ja": "左余白比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -99,5 +111,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "d4aeeec83f2494576a386356c629b8b246a7c655b95ad41d2dd7a7aa7f09ad3e"
+  "digest": "93fc6149ae5530b5f3abf69202466c3ba39a946353ffdd08f00505d9ee0fd1c6"
 }

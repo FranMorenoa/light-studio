@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { Badge, ConfirmDialog, SurfaceCard } from '@psb/ui-kit';
+import { pickLocalizedText } from '@psb/i18n';
 
 import {
   formatLocaleList,
@@ -873,15 +874,9 @@ function capabilityText(preset: TemplateSummaryView, uiLang: Locale): string {
   return formatLocaleList(accepted, uiLang);
 }
 
-/** 当前语言下的模板名：精确匹配 → 前缀匹配 → 第一条。 */
+/** 当前语言下的模板名：BCP-47 精确/同源匹配 → 第一条 → templateId。 */
 function templateName(preset: TemplateSummaryView, lang: string): string {
-  const entries = Object.entries(preset.name);
-  const exact = entries.find(([locale]) => locale === lang);
-  if (exact !== undefined) {
-    return exact[1] ?? preset.templateId;
-  }
-  const prefix = entries.find(([locale]) => locale.startsWith(`${lang}-`));
-  return (prefix !== undefined ? prefix[1] : undefined) ?? entries[0]?.[1] ?? preset.templateId;
+  return pickLocalizedText(preset.name, lang) || preset.templateId;
 }
 
 /** 换版失败的查表键：与发布面板同款 `kind` / `kind:reason` 两级。 */

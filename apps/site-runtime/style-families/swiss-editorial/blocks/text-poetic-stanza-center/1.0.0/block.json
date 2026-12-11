@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "居中诗节题献留白块",
-    "en-US": "Centered Poetic Dedication"
+    "zh-TW": "置中詩節題獻留白塊",
+    "en": "Centered Poetic Dedication",
+    "en-US": "Centered Poetic Dedication",
+    "ja": "中央揃え詩的献辞余白ブロック"
   },
   "description": {
     "zh-CN": "丰沛上下呼吸空间配中央垂线饰针与居中轻盈诗句，适合扉页题献与章节停顿",
-    "en-US": "Generous breathing interlude with slender vertical pin & centered poetic prose"
+    "zh-TW": "豐沛上下呼吸空間配中央垂線飾針與置中輕盈詩句，適合扉頁題獻與章節停頓",
+    "en": "Generous breathing interlude with slender vertical pin & centered poetic prose",
+    "en-US": "Generous breathing interlude with slender vertical pin & centered poetic prose",
+    "ja": "ゆとりある上下余白と中央の細い垂線ピン・中央揃えの詩句が、扉献辞や章の呼吸を整えます"
   },
   "category": "editorial-text",
   "provenance": {
@@ -77,7 +83,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -100,10 +109,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示中央垂线饰针",
-              "en-US": "Show center accent pin"
+              "zh-TW": "顯示中央垂線飾針",
+              "en": "Show center accent pin",
+              "en-US": "Show center accent pin",
+              "ja": "中央の縦細ピンを表示"
             },
             "description": {
-              "zh-CN": "在题献上方绘制极细垂直饰线引导视线"
+              "zh-CN": "在题献上方绘制极细垂直饰线引导视线",
+              "zh-TW": "在題獻上方繪製極細垂直飾線引導視線",
+              "en": "Draw a slender vertical accent pin above the dedication",
+              "en-US": "Draw a slender vertical accent pin above the dedication",
+              "ja": "献辞の上部に視線を導く極細の垂直ピンを描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -114,10 +130,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "上下呼吸留白",
-              "en-US": "Vertical breathing room"
+              "zh-TW": "上下呼吸留白",
+              "en": "Vertical breathing room",
+              "en-US": "Vertical breathing room",
+              "ja": "上下の呼吸余白"
             },
             "description": {
-              "zh-CN": "调整诗节题献块上下的留白尺度"
+              "zh-CN": "调整诗节题献块上下的留白尺度",
+              "zh-TW": "調整詩節題獻塊上下的留白尺度",
+              "en": "Adjust vertical breathing room around the poetic dedication",
+              "en-US": "Adjust vertical breathing room around the poetic dedication",
+              "ja": "詩的献辞ブロック上下の余白サイズを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,5 +157,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "877c8bbfbcf67d7015795747672589c8be05ba0446cbc8608fd39688f035c9d0"
+  "digest": "f128ce5f8d8496abec1f51cb18e60c611aee393e31ac8126dcdf5b6f18114673"
 }

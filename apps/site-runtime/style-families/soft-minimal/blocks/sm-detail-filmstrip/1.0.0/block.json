@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 主图领衔与双栏组片详情预设",
-    "en-US": "04 · Lead Hero & Twin Grid Detail"
+    "zh-TW": "04 · 主圖領銜與雙欄組片詳情預設",
+    "en": "04 · Lead Hero & Twin Grid Detail",
+    "en-US": "04 · Lead Hero & Twin Grid Detail",
+    "ja": "04 · メイン大判＋2 列コンタクト詳細"
   },
   "description": {
     "zh-CN": "作品首张成员图横跨全宽领衔呈现，后续成员图自动排为双栏细线档案序列。",
-    "en-US": "Hero first plate followed by crisp two-column contact frames for series works."
+    "zh-TW": "作品首張成員圖橫跨全寬領銜呈現，後續成員圖自動排為雙欄細線檔案序列。",
+    "en": "Hero first plate followed by crisp two-column contact frames for series works.",
+    "en-US": "Hero first plate followed by crisp two-column contact frames for series works.",
+    "ja": "1 枚目の主図を全幅で大きく掲げ、2 枚目以降を 2 列の極細線コンタクトフレームとして展開します。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b7427a514b59a602382ebca834f9ade1e4fccb46df65875a3652c56a8d9b14d0",
       "style.css": "463bb645581cd22d3f1f5cdbdc99efe53e5952d666b789d5959310f2b21d3b83",
-      "script.mjs": "0f79f45747ab4d215755e2d6db6b7cabc0e2609b5c2eccde333dda4e395ef203"
+      "script.mjs": "6034ad5e7a3fdbe032b7fbe4d74d0c014b975725dc3675925fe23bd7d606eda4"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0f79f45747ab4d215755e2d6db6b7cabc0e2609b5c2eccde333dda4e395ef203",
-          "bytes": 22376
+          "sha256": "6034ad5e7a3fdbe032b7fbe4d74d0c014b975725dc3675925fe23bd7d606eda4",
+          "bytes": 24042
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数行",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數行",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5f50e3ef358ff4a3967848979707b1969adad8ccc573c9adc1f817b6eb78bae5"
+  "digest": "fec5902a125494ffa825856fcf8ca580df179a50481fd425f074b39ff0340cec"
 }

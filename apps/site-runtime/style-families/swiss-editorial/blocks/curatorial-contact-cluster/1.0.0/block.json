@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "多图策展主题墙与序言组",
-    "en-US": "Thematic Curatorial Cluster Wall"
+    "zh-TW": "多圖策展主題牆與序言組",
+    "en": "Thematic Curatorial Cluster Wall",
+    "en-US": "Thematic Curatorial Cluster Wall",
+    "ja": "テーマ別展示ウォール＆序文"
   },
   "description": {
     "zh-CN": "1 幅锚点主片 + 序言口袋 + 4 栏伴生主题墙，全部严格守住原比例呈现",
-    "en-US": "Asymmetric curatorial wall uniting one lead anchor plate, essay pocket & companion row"
+    "zh-TW": "1 幅錨點主片 + 序言口袋 + 4 欄伴生主題牆，全部嚴格守住原比例呈現",
+    "en": "Asymmetric curatorial wall uniting one lead anchor plate, essay pocket & companion row",
+    "en-US": "Asymmetric curatorial wall uniting one lead anchor plate, essay pocket & companion row",
+    "ja": "主役プレート1点＋序文ポケット＋4列関連作品壁をすべて元比率で組み上げる非対称展示壁"
   },
   "category": "curatorial",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-gallery-plinth",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "full",
             "title": {
               "zh-CN": "注脚密度",
-              "en-US": "Caption density"
+              "zh-TW": "註腳密度",
+              "en": "Caption density",
+              "en-US": "Caption density",
+              "ja": "注釈の表示密度"
             },
             "description": {
-              "zh-CN": "切换完整图注参数或仅保留番号"
+              "zh-CN": "切换完整图注参数或仅保留番号",
+              "zh-TW": "切換完整圖註參數或僅保留番號",
+              "en": "Show full captions and EXIF or plate index numbers only",
+              "en-US": "Show full captions and EXIF or plate index numbers only",
+              "ja": "完全なキャプション・撮影情報を表示するか、番号のみに絞ります"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "主题墙留白",
-              "en-US": "Wall gap"
+              "zh-TW": "主題牆留白",
+              "en": "Wall gap",
+              "en-US": "Wall gap",
+              "ja": "作品壁の余白幅"
             },
             "description": {
-              "zh-CN": "调整伴生主题墙各作品间的间隔尺度"
+              "zh-CN": "调整伴生主题墙各作品间的间隔尺度",
+              "zh-TW": "調整伴生主題牆各作品間的間隔尺度",
+              "en": "Adjust gap scale between companion wall plates",
+              "en-US": "Adjust gap scale between companion wall plates",
+              "ja": "関連作品ウォールの作品間余白スケールを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图版番号",
-              "en-US": "Show plate numbers"
+              "zh-TW": "顯示圖版番號",
+              "en": "Show plate numbers",
+              "en-US": "Show plate numbers",
+              "ja": "図版番号を表示"
             },
             "description": {
-              "zh-CN": "显示每张作品的顺序编号"
+              "zh-CN": "显示每张作品的顺序编号",
+              "zh-TW": "顯示每張作品的順序編號",
+              "en": "Show sequential index numbers for each work",
+              "en-US": "Show sequential index numbers for each work",
+              "ja": "各作品に順序番号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "82eddcc298307beaf4c3e7079347d5b829e69c8458c124b9c5965f31429b565c"
+  "digest": "b39cb968f7effdf28907d547519725b1cedc51c68650bee746e3dd933d4b2f35"
 }

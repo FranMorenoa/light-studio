@@ -16,9 +16,14 @@ import type {
 
 import type { FamilyManifest } from './family.js';
 
+export type ThemeCatalogLocale = 'zh-CN' | 'zh-TW' | 'en' | 'ja';
+
+export type ThemeCatalogNames = Readonly<Record<ThemeCatalogLocale, string>>;
+
 export interface SitePaletteSpec {
   readonly id: SitePaletteId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly bg: string;
   readonly bgAlt: string;
   readonly ink: string;
@@ -33,6 +38,12 @@ export const SITE_PALETTES: readonly SitePaletteSpec[] = [
   {
     id: 'darkroom',
     name: '暗房炭黑',
+    names: {
+      'zh-CN': '暗房炭黑',
+      'zh-TW': '暗房炭黑',
+      en: 'Darkroom Charcoal',
+      ja: '暗室チャコール',
+    },
     bg: '#0b0c0e',
     bgAlt: '#14161a',
     ink: '#f0eee6',
@@ -45,6 +56,12 @@ export const SITE_PALETTES: readonly SitePaletteSpec[] = [
   {
     id: 'cinema',
     name: '影院深灰',
+    names: {
+      'zh-CN': '影院深灰',
+      'zh-TW': '影院深灰',
+      en: 'Cinema Slate',
+      ja: 'シネマスレート',
+    },
     bg: '#141518',
     bgAlt: '#1d1f24',
     ink: '#eceae4',
@@ -57,6 +74,12 @@ export const SITE_PALETTES: readonly SitePaletteSpec[] = [
   {
     id: 'paper',
     name: '柔光暖纸',
+    names: {
+      'zh-CN': '柔光暖纸',
+      'zh-TW': '柔光暖紙',
+      en: 'Warm Paper',
+      ja: 'ウォームペーパー',
+    },
     bg: '#F7F5F0',
     bgAlt: '#EFECE4',
     ink: '#1E1D1B',
@@ -69,6 +92,12 @@ export const SITE_PALETTES: readonly SitePaletteSpec[] = [
   {
     id: 'pure',
     name: '美术馆纯白',
+    names: {
+      'zh-CN': '美术馆纯白',
+      'zh-TW': '美術館純白',
+      en: 'Gallery White',
+      ja: 'ギャラリーホワイト',
+    },
     bg: '#FAFAFA',
     bgAlt: '#F1F1EF',
     ink: '#171717',
@@ -83,6 +112,7 @@ export const SITE_PALETTES: readonly SitePaletteSpec[] = [
 export interface SiteFontPairSpec {
   readonly id: SiteFontPairId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly display: string;
   readonly body: string;
   readonly mono: string;
@@ -92,6 +122,12 @@ export const SITE_FONT_PAIRS: readonly SiteFontPairSpec[] = [
   {
     id: 'sans-modern',
     name: '现代无衬线',
+    names: {
+      'zh-CN': '现代无衬线',
+      'zh-TW': '現代無襯線',
+      en: 'Modern Sans',
+      ja: 'モダンサンセリフ',
+    },
     display: "'MiSans UI', 'MiSans', 'PingFang SC', 'Inter', system-ui, sans-serif",
     body: "'MiSans UI', 'MiSans', 'PingFang SC', 'Inter', system-ui, sans-serif",
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
@@ -99,6 +135,12 @@ export const SITE_FONT_PAIRS: readonly SiteFontPairSpec[] = [
   {
     id: 'serif-editorial',
     name: '衬线画册',
+    names: {
+      'zh-CN': '衬线画册',
+      'zh-TW': '襯線畫冊',
+      en: 'Editorial Serif',
+      ja: 'エディトリアルセリフ',
+    },
     display: "'Noto Serif SC', 'Source Han Serif SC', Georgia, serif",
     body: "'MiSans UI', 'PingFang SC', system-ui, sans-serif",
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
@@ -106,6 +148,12 @@ export const SITE_FONT_PAIRS: readonly SiteFontPairSpec[] = [
   {
     id: 'mono-catalog',
     name: '编目档案混排',
+    names: {
+      'zh-CN': '编目档案混排',
+      'zh-TW': '編目檔案混排',
+      en: 'Catalog Mono',
+      ja: 'カタログモノミックス',
+    },
     display: "'Noto Serif SC', 'MiSans UI', Georgia, serif",
     body: "'MiSans UI', 'PingFang SC', system-ui, sans-serif",
     mono: "'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace",
@@ -115,167 +163,872 @@ export const SITE_FONT_PAIRS: readonly SiteFontPairSpec[] = [
 export interface SiteRadiusTierSpec {
   readonly id: SiteRadiusTierId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly card: string;
   readonly btn: string;
   readonly inner: string;
 }
 
 export const SITE_RADIUS_TIERS: readonly SiteRadiusTierSpec[] = [
-  { id: 'sharp', name: '锐角 0px', card: '0px', btn: '0px', inner: '0px' },
-  { id: 'soft', name: '微弧 6px', card: '6px', btn: '4px', inner: '4px' },
-  { id: 'round', name: '柔圆 12px', card: '12px', btn: '8px', inner: '8px' },
+  {
+    id: 'sharp',
+    name: '锐角 0px',
+    names: { 'zh-CN': '锐角 0px', 'zh-TW': '銳角 0px', en: 'Sharp 0px', ja: 'シャープ 0px' },
+    card: '0px',
+    btn: '0px',
+    inner: '0px',
+  },
+  {
+    id: 'soft',
+    name: '微弧 6px',
+    names: { 'zh-CN': '微弧 6px', 'zh-TW': '微弧 6px', en: 'Soft 6px', ja: 'ソフト 6px' },
+    card: '6px',
+    btn: '4px',
+    inner: '4px',
+  },
+  {
+    id: 'round',
+    name: '柔圆 12px',
+    names: { 'zh-CN': '柔圆 12px', 'zh-TW': '柔圓 12px', en: 'Round 12px', ja: 'ラウンド 12px' },
+    card: '12px',
+    btn: '8px',
+    inner: '8px',
+  },
 ];
 
 export interface SiteButtonKitSpec {
   readonly id: SiteButtonKitId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly preview: string;
   readonly group?: 'classic' | 'editorial' | 'craft' | 'soft-minimal';
 }
 
 export const SITE_BUTTON_KITS: readonly SiteButtonKitSpec[] = [
   // Existing 8 classic kits
-  { id: 'minimal-rail', name: '极简底轨线', preview: 'underline', group: 'classic' },
-  { id: 'serif-underline', name: '衬线画册下划线', preview: 'serif', group: 'classic' },
-  { id: 'editorial-pill', name: '柔雾胶囊', preview: 'pill', group: 'classic' },
-  { id: 'orb-arrow', name: '圆环箭头徽章', preview: 'orb', group: 'classic' },
-  { id: 'curtain-fill', name: '建筑细线幕帘', preview: 'curtain', group: 'classic' },
-  { id: 'gallery-tag', name: '展签左侧脊线', preview: 'spine', group: 'classic' },
-  { id: 'monolith-slab', name: '实心块面压印', preview: 'slab', group: 'classic' },
-  { id: 'signal-dot-link', name: '圆点引导排印', preview: 'dot', group: 'classic' },
+  {
+    id: 'minimal-rail',
+    name: '极简底轨线',
+    names: {
+      'zh-CN': '极简底轨线',
+      'zh-TW': '極簡底軌線',
+      en: 'Minimal Rail',
+      ja: 'ミニマルレール',
+    },
+    preview: 'underline',
+    group: 'classic',
+  },
+  {
+    id: 'serif-underline',
+    name: '衬线画册下划线',
+    names: {
+      'zh-CN': '衬线画册下划线',
+      'zh-TW': '襯線畫冊底線',
+      en: 'Serif Underline',
+      ja: 'セリフアンダーライン',
+    },
+    preview: 'serif',
+    group: 'classic',
+  },
+  {
+    id: 'editorial-pill',
+    name: '柔雾胶囊',
+    names: {
+      'zh-CN': '柔雾胶囊',
+      'zh-TW': '柔霧膠囊',
+      en: 'Editorial Pill',
+      ja: 'エディトリアルピル',
+    },
+    preview: 'pill',
+    group: 'classic',
+  },
+  {
+    id: 'orb-arrow',
+    name: '圆环箭头徽章',
+    names: {
+      'zh-CN': '圆环箭头徽章',
+      'zh-TW': '圓環箭頭徽章',
+      en: 'Orb Arrow',
+      ja: 'オーブアロー',
+    },
+    preview: 'orb',
+    group: 'classic',
+  },
+  {
+    id: 'curtain-fill',
+    name: '建筑细线幕帘',
+    names: {
+      'zh-CN': '建筑细线幕帘',
+      'zh-TW': '建築細線幕簾',
+      en: 'Curtain Fill',
+      ja: 'カーテンフィル',
+    },
+    preview: 'curtain',
+    group: 'classic',
+  },
+  {
+    id: 'gallery-tag',
+    name: '展签左侧脊线',
+    names: {
+      'zh-CN': '展签左侧脊线',
+      'zh-TW': '展籤左側脊線',
+      en: 'Gallery Tag',
+      ja: 'ギャラリータグ',
+    },
+    preview: 'spine',
+    group: 'classic',
+  },
+  {
+    id: 'monolith-slab',
+    name: '实心块面压印',
+    names: {
+      'zh-CN': '实心块面压印',
+      'zh-TW': '實心塊面壓印',
+      en: 'Monolith Slab',
+      ja: 'モノリススラブ',
+    },
+    preview: 'slab',
+    group: 'classic',
+  },
+  {
+    id: 'signal-dot-link',
+    name: '圆点引导排印',
+    names: {
+      'zh-CN': '圆点引导排印',
+      'zh-TW': '圓點引導排印',
+      en: 'Signal Dot Link',
+      ja: 'シグナルドット',
+    },
+    preview: 'dot',
+    group: 'classic',
+  },
   // 4388 Tier 1 (21)
-  { id: 'liquid-glass', name: '磨砂液态玻璃', preview: 'glass', group: 'editorial' },
-  { id: 'double-hairline', name: '双细线精装烫印', preview: 'double-line', group: 'editorial' },
-  { id: 'split-duo-badge', name: '双区分割徽章', preview: 'split-badge', group: 'editorial' },
-  { id: 'soft-sculpt', name: '陶釉微浮雕', preview: 'sculpt', group: 'editorial' },
-  { id: 'kinetic-underline-box', name: '底轨扫光框', preview: 'kinetic-box', group: 'editorial' },
-  { id: 'hover-bloom-ghost', name: '晕开柔光无框', preview: 'bloom-ghost', group: 'editorial' },
-  { id: 'kinetic-roller-type', name: '竖标翻滚排印', preview: 'roller', group: 'editorial' },
+  {
+    id: 'liquid-glass',
+    name: '磨砂液态玻璃',
+    names: {
+      'zh-CN': '磨砂液态玻璃',
+      'zh-TW': '磨砂液態玻璃',
+      en: 'Frosted Glass',
+      ja: 'フロストガラス',
+    },
+    preview: 'glass',
+    group: 'editorial',
+  },
+  {
+    id: 'double-hairline',
+    name: '双细线精装烫印',
+    names: {
+      'zh-CN': '双细线精装烫印',
+      'zh-TW': '雙細線精裝燙印',
+      en: 'Double Hairline',
+      ja: 'ダブルヘアライン',
+    },
+    preview: 'double-line',
+    group: 'editorial',
+  },
+  {
+    id: 'split-duo-badge',
+    name: '双区分割徽章',
+    names: {
+      'zh-CN': '双区分割徽章',
+      'zh-TW': '雙區分割徽章',
+      en: 'Split Rail Badge',
+      ja: 'スプリットバッジ',
+    },
+    preview: 'split-badge',
+    group: 'editorial',
+  },
+  {
+    id: 'soft-sculpt',
+    name: '陶釉微浮雕',
+    names: {
+      'zh-CN': '陶釉微浮雕',
+      'zh-TW': '陶釉微浮雕',
+      en: 'Soft Sculpt',
+      ja: 'ソフトスカルプト',
+    },
+    preview: 'sculpt',
+    group: 'editorial',
+  },
+  {
+    id: 'kinetic-underline-box',
+    name: '底轨扫光框',
+    names: {
+      'zh-CN': '底轨扫光框',
+      'zh-TW': '底軌掃光框',
+      en: 'Kinetic Rail Box',
+      ja: 'キネティック枠',
+    },
+    preview: 'kinetic-box',
+    group: 'editorial',
+  },
+  {
+    id: 'hover-bloom-ghost',
+    name: '晕开柔光无框',
+    names: {
+      'zh-CN': '晕开柔光无框',
+      'zh-TW': '暈開柔光無框',
+      en: 'Hover Bloom',
+      ja: 'ブルームゴースト',
+    },
+    preview: 'bloom-ghost',
+    group: 'editorial',
+  },
+  {
+    id: 'kinetic-roller-type',
+    name: '竖标翻滚排印',
+    names: {
+      'zh-CN': '竖标翻滚排印',
+      'zh-TW': '豎標翻滾排印',
+      en: 'Roller Type',
+      ja: 'ローラータイプ',
+    },
+    preview: 'roller',
+    group: 'editorial',
+  },
   {
     id: 'elastic-underline-badge',
     name: '弹性底线徽章',
+    names: {
+      'zh-CN': '弹性底线徽章',
+      'zh-TW': '彈性底線徽章',
+      en: 'Elastic Underline',
+      ja: 'エラスティック下線',
+    },
     preview: 'elastic-badge',
     group: 'editorial',
   },
-  { id: 'spotlight-halo-touch', name: '聚光光晕触控', preview: 'halo', group: 'editorial' },
-  { id: 'magnetic-pill-ring', name: '双轨环光胶囊', preview: 'pill-ring', group: 'editorial' },
-  { id: 'chamfer-octa-plate', name: '八角切角铭牌', preview: 'chamfer', group: 'craft' },
-  { id: 'editorial-index-num', name: '编目引线牵引', preview: 'leader', group: 'editorial' },
-  { id: 'ribbon-fold-corner', name: '暗房折角相纸', preview: 'fold', group: 'craft' },
-  { id: 'vertical-spine-pair', name: '双竖脊夹护框', preview: 'twin-spine', group: 'craft' },
-  { id: 'frosted-ink-badge', name: '反色实体铭牌', preview: 'inverted-ink', group: 'editorial' },
-  { id: 'museum-plinth-elevated', name: '美术馆浮台微影', preview: 'plinth', group: 'craft' },
-  { id: 'corner-reticle-marks', name: '暗房四角标尺', preview: 'reticle', group: 'craft' },
-  { id: 'twin-notch-ticket', name: '美术馆双缺口票', preview: 'ticket', group: 'craft' },
-  { id: 'split-curtain-lift', name: '显影上涌方框', preview: 'rise-frame', group: 'craft' },
-  { id: 'hairline-pill-notch', name: '双层凹槽胶囊', preview: 'groove-pill', group: 'craft' },
-  { id: 'diagonal-chevron-tab', name: '斜切尾翼导引', preview: 'angled-tab', group: 'craft' },
+  {
+    id: 'spotlight-halo-touch',
+    name: '聚光光晕触控',
+    names: {
+      'zh-CN': '聚光光晕触控',
+      'zh-TW': '聚光光暈觸控',
+      en: 'Spotlight Halo',
+      ja: 'スポットライト光輪',
+    },
+    preview: 'halo',
+    group: 'editorial',
+  },
+  {
+    id: 'magnetic-pill-ring',
+    name: '双轨环光胶囊',
+    names: {
+      'zh-CN': '双轨环光胶囊',
+      'zh-TW': '雙軌環光膠囊',
+      en: 'Double-Ring Pill',
+      ja: 'ダブルリングピル',
+    },
+    preview: 'pill-ring',
+    group: 'editorial',
+  },
+  {
+    id: 'chamfer-octa-plate',
+    name: '八角切角铭牌',
+    names: {
+      'zh-CN': '八角切角铭牌',
+      'zh-TW': '八角切角銘牌',
+      en: 'Chamfered Plate',
+      ja: '八角面取りプレート',
+    },
+    preview: 'chamfer',
+    group: 'craft',
+  },
+  {
+    id: 'editorial-index-num',
+    name: '编目引线牵引',
+    names: {
+      'zh-CN': '编目引线牵引',
+      'zh-TW': '編目引線牽引',
+      en: 'Leader Rule',
+      ja: 'リーダーライン',
+    },
+    preview: 'leader',
+    group: 'editorial',
+  },
+  {
+    id: 'ribbon-fold-corner',
+    name: '暗房折角相纸',
+    names: {
+      'zh-CN': '暗房折角相纸',
+      'zh-TW': '暗房折角相紙',
+      en: 'Folded Corner',
+      ja: '折角プリントタブ',
+    },
+    preview: 'fold',
+    group: 'craft',
+  },
+  {
+    id: 'vertical-spine-pair',
+    name: '双竖脊夹护框',
+    names: {
+      'zh-CN': '双竖脊夹护框',
+      'zh-TW': '雙豎脊夾護框',
+      en: 'Twin Spine',
+      ja: '両袖スパイン枠',
+    },
+    preview: 'twin-spine',
+    group: 'craft',
+  },
+  {
+    id: 'frosted-ink-badge',
+    name: '反色实体铭牌',
+    names: {
+      'zh-CN': '反色实体铭牌',
+      'zh-TW': '反色實體銘牌',
+      en: 'Inverted Plate',
+      ja: '反転モノリス銘板',
+    },
+    preview: 'inverted-ink',
+    group: 'editorial',
+  },
+  {
+    id: 'museum-plinth-elevated',
+    name: '美术馆浮台微影',
+    names: {
+      'zh-CN': '美术馆浮台微影',
+      'zh-TW': '美術館浮台微影',
+      en: 'Museum Plinth',
+      ja: '美術館プリンス',
+    },
+    preview: 'plinth',
+    group: 'craft',
+  },
+  {
+    id: 'corner-reticle-marks',
+    name: '暗房四角标尺',
+    names: {
+      'zh-CN': '暗房四角标尺',
+      'zh-TW': '暗房四角標尺',
+      en: 'Crop-Mark Corners',
+      ja: '四隅クロップマーク',
+    },
+    preview: 'reticle',
+    group: 'craft',
+  },
+  {
+    id: 'twin-notch-ticket',
+    name: '美术馆双缺口票',
+    names: {
+      'zh-CN': '美术馆双缺口票',
+      'zh-TW': '美術館雙缺口票',
+      en: 'Ticket Notch',
+      ja: 'チケットノッチ',
+    },
+    preview: 'ticket',
+    group: 'craft',
+  },
+  {
+    id: 'split-curtain-lift',
+    name: '显影上涌方框',
+    names: {
+      'zh-CN': '显影上涌方框',
+      'zh-TW': '顯影上湧方框',
+      en: 'Rise Frame',
+      ja: '浸墨ライズ枠',
+    },
+    preview: 'rise-frame',
+    group: 'craft',
+  },
+  {
+    id: 'hairline-pill-notch',
+    name: '双层凹槽胶囊',
+    names: {
+      'zh-CN': '双层凹槽胶囊',
+      'zh-TW': '雙層凹槽膠囊',
+      en: 'Groove Capsule',
+      ja: 'グルーブカプセル',
+    },
+    preview: 'groove-pill',
+    group: 'craft',
+  },
+  {
+    id: 'diagonal-chevron-tab',
+    name: '斜切尾翼导引',
+    names: {
+      'zh-CN': '斜切尾翼导引',
+      'zh-TW': '斜切尾翼導引',
+      en: 'Angled Tail Tab',
+      ja: '斜めカットタブ',
+    },
+    preview: 'angled-tab',
+    group: 'craft',
+  },
   // 4388 Tier 2 (6)
-  { id: 'dotted-stitch-folio', name: '手作针脚虚线', preview: 'stitch', group: 'craft' },
-  { id: 'sliding-pill-shutter', name: '斜扫快门滑幕', preview: 'shutter', group: 'craft' },
-  { id: 'underline-orbit-dot', name: '悬浮星点底轨', preview: 'orbit-dot', group: 'craft' },
-  { id: 'slash-index-tab', name: '斜杠切分索引', preview: 'slash-tab', group: 'craft' },
-  { id: 'contact-slip', name: '画册书签滑片', preview: 'contact-slip', group: 'craft' },
-  { id: 'aperture-bezel', name: '光圈双环倒角', preview: 'aperture', group: 'craft' },
+  {
+    id: 'dotted-stitch-folio',
+    name: '手作针脚虚线',
+    names: {
+      'zh-CN': '手作针脚虚线',
+      'zh-TW': '手作針腳虛線',
+      en: 'Stitched Folio',
+      ja: 'ステッチ破線枠',
+    },
+    preview: 'stitch',
+    group: 'craft',
+  },
+  {
+    id: 'sliding-pill-shutter',
+    name: '斜扫快门滑幕',
+    names: {
+      'zh-CN': '斜扫快门滑幕',
+      'zh-TW': '斜掃快門滑幕',
+      en: 'Shutter Fill Pill',
+      ja: 'シャッター幕ピル',
+    },
+    preview: 'shutter',
+    group: 'craft',
+  },
+  {
+    id: 'underline-orbit-dot',
+    name: '悬浮星点底轨',
+    names: {
+      'zh-CN': '悬浮星点底轨',
+      'zh-TW': '懸浮星點底軌',
+      en: 'Orbit-Dot Rail',
+      ja: '星点レール',
+    },
+    preview: 'orbit-dot',
+    group: 'craft',
+  },
+  {
+    id: 'slash-index-tab',
+    name: '斜杠切分索引',
+    names: {
+      'zh-CN': '斜杠切分索引',
+      'zh-TW': '斜槓切分索引',
+      en: 'Oblique Slash',
+      ja: 'スラッシュ索引',
+    },
+    preview: 'slash-tab',
+    group: 'craft',
+  },
+  {
+    id: 'contact-slip',
+    name: '画册书签滑片',
+    names: {
+      'zh-CN': '画册书签滑片',
+      'zh-TW': '畫冊書籤滑片',
+      en: 'Slip-Tab Foil',
+      ja: 'スリップタブ箔',
+    },
+    preview: 'contact-slip',
+    group: 'craft',
+  },
+  {
+    id: 'aperture-bezel',
+    name: '光圈双环倒角',
+    names: {
+      'zh-CN': '光圈双环倒角',
+      'zh-TW': '光圈雙環倒角',
+      en: 'Aperture Bezel',
+      ja: '絞りベゼル枠',
+    },
+    preview: 'aperture',
+    group: 'craft',
+  },
   // 4389 Soft-Minimal (5)
-  { id: 'sm-kit-01', name: '柔弧发丝平框', preview: 'sm-flat', group: 'soft-minimal' },
-  { id: 'sm-kit-02', name: '同心分段轨道', preview: 'sm-track', group: 'soft-minimal' },
-  { id: 'sm-kit-03', name: '克制胶囊筛片', preview: 'sm-pill', group: 'soft-minimal' },
-  { id: 'sm-kit-04', name: '柔弧底轨微亮', preview: 'sm-rail', group: 'soft-minimal' },
-  { id: 'sm-kit-05', name: '炭墨实底确认', preview: 'sm-solid', group: 'soft-minimal' },
+  {
+    id: 'sm-kit-01',
+    name: '柔弧发丝平框',
+    names: {
+      'zh-CN': '柔弧发丝平框',
+      'zh-TW': '柔弧髮絲平框',
+      en: 'Hairline Flat',
+      ja: '柔弧ヘアライン枠',
+    },
+    preview: 'sm-flat',
+    group: 'soft-minimal',
+  },
+  {
+    id: 'sm-kit-02',
+    name: '同心分段轨道',
+    names: {
+      'zh-CN': '同心分段轨道',
+      'zh-TW': '同心分段軌道',
+      en: 'Concentric Track',
+      ja: '同心トラック切替',
+    },
+    preview: 'sm-track',
+    group: 'soft-minimal',
+  },
+  {
+    id: 'sm-kit-03',
+    name: '克制胶囊筛片',
+    names: {
+      'zh-CN': '克制胶囊筛片',
+      'zh-TW': '克制膠囊篩片',
+      en: 'Quiet Capsule',
+      ja: '控えめカプセル',
+    },
+    preview: 'sm-pill',
+    group: 'soft-minimal',
+  },
+  {
+    id: 'sm-kit-04',
+    name: '柔弧底轨微亮',
+    names: {
+      'zh-CN': '柔弧底轨微亮',
+      'zh-TW': '柔弧底軌微亮',
+      en: 'Subtle Rail',
+      ja: '柔弧ボトムレール',
+    },
+    preview: 'sm-rail',
+    group: 'soft-minimal',
+  },
+  {
+    id: 'sm-kit-05',
+    name: '炭墨实底确认',
+    names: {
+      'zh-CN': '炭墨实底确认',
+      'zh-TW': '炭墨實底確認',
+      en: 'Ink Solid Action',
+      ja: '墨ベタ確認ボタン',
+    },
+    preview: 'sm-solid',
+    group: 'soft-minimal',
+  },
 ];
 
 export interface SiteScalePresetSpec {
   readonly id: SiteScalePresetId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly mul: number;
 }
 
 export const SITE_SCALE_PRESETS: readonly SiteScalePresetSpec[] = [
-  { id: 'compact', name: '紧凑', mul: 0.9 },
-  { id: 'standard', name: '标准', mul: 1.0 },
-  { id: 'display', name: '展示', mul: 1.12 },
+  {
+    id: 'compact',
+    name: '紧凑',
+    names: { 'zh-CN': '紧凑', 'zh-TW': '緊湊', en: 'Compact', ja: 'コンパクト' },
+    mul: 0.9,
+  },
+  {
+    id: 'standard',
+    name: '标准',
+    names: { 'zh-CN': '标准', 'zh-TW': '標準', en: 'Standard', ja: '標準' },
+    mul: 1.0,
+  },
+  {
+    id: 'display',
+    name: '展示',
+    names: { 'zh-CN': '展示', 'zh-TW': '展示', en: 'Display', ja: 'ディスプレイ' },
+    mul: 1.12,
+  },
 ];
 
-export const SURFACE_TONES: readonly { readonly id: SurfaceToneId; readonly name: string }[] = [
-  { id: 'follow', name: '跟随全站' },
-  { id: 'base', name: '主底' },
-  { id: 'alt', name: '微换底' },
-  { id: 'darkroom', name: '深暗房' },
-  { id: 'paper', name: '柔暖纸' },
+export const SURFACE_TONES: readonly {
+  readonly id: SurfaceToneId;
+  readonly name: string;
+  readonly names: ThemeCatalogNames;
+}[] = [
+  {
+    id: 'follow',
+    name: '跟随全站',
+    names: { 'zh-CN': '跟随全站', 'zh-TW': '跟隨全站', en: 'Follow site', ja: 'サイト基準に従う' },
+  },
+  {
+    id: 'base',
+    name: '主底',
+    names: { 'zh-CN': '主底', 'zh-TW': '主底', en: 'Base', ja: 'ベース' },
+  },
+  {
+    id: 'alt',
+    name: '微换底',
+    names: { 'zh-CN': '微换底', 'zh-TW': '微換底', en: 'Alt', ja: 'アクセント地' },
+  },
+  {
+    id: 'darkroom',
+    name: '深暗房',
+    names: { 'zh-CN': '深暗房', 'zh-TW': '深暗房', en: 'Darkroom', ja: '深暗室' },
+  },
+  {
+    id: 'paper',
+    name: '柔暖纸',
+    names: { 'zh-CN': '柔暖纸', 'zh-TW': '柔暖紙', en: 'Paper', ja: 'ウォーム紙' },
+  },
 ];
 
 export const SURFACE_SPACINGS: readonly {
   readonly id: SurfaceSpacingId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly py: string | null;
 }[] = [
-  { id: 'follow', name: '跟随全站', py: null },
-  { id: 'compact', name: '紧凑 28px', py: '28px' },
-  { id: 'standard', name: '标准 52px', py: '52px' },
-  { id: 'generous', name: '宽裕 88px', py: '88px' },
+  {
+    id: 'follow',
+    name: '跟随全站',
+    names: { 'zh-CN': '跟随全站', 'zh-TW': '跟隨全站', en: 'Follow site', ja: 'サイト基準に従う' },
+    py: null,
+  },
+  {
+    id: 'compact',
+    name: '紧凑 28px',
+    names: {
+      'zh-CN': '紧凑 28px',
+      'zh-TW': '緊湊 28px',
+      en: 'Compact 28px',
+      ja: 'コンパクト 28px',
+    },
+    py: '28px',
+  },
+  {
+    id: 'standard',
+    name: '标准 52px',
+    names: { 'zh-CN': '标准 52px', 'zh-TW': '標準 52px', en: 'Standard 52px', ja: '標準 52px' },
+    py: '52px',
+  },
+  {
+    id: 'generous',
+    name: '宽裕 88px',
+    names: { 'zh-CN': '宽裕 88px', 'zh-TW': '寬裕 88px', en: 'Generous 88px', ja: 'ゆったり 88px' },
+    py: '88px',
+  },
 ];
 
 export const SURFACE_WIDTHS: readonly {
   readonly id: SurfaceWidthId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly maxW: string | null;
 }[] = [
-  { id: 'follow', name: '跟随全站', maxW: null },
-  { id: 'standard', name: '标准 1080px', maxW: '1080px' },
-  { id: 'wide', name: '宽展 1360px', maxW: '1360px' },
-  { id: 'full', name: '通栏 100%', maxW: '100%' },
+  {
+    id: 'follow',
+    name: '跟随全站',
+    names: { 'zh-CN': '跟随全站', 'zh-TW': '跟隨全站', en: 'Follow site', ja: 'サイト基準に従う' },
+    maxW: null,
+  },
+  {
+    id: 'standard',
+    name: '标准 1080px',
+    names: {
+      'zh-CN': '标准 1080px',
+      'zh-TW': '標準 1080px',
+      en: 'Standard 1080px',
+      ja: '標準 1080px',
+    },
+    maxW: '1080px',
+  },
+  {
+    id: 'wide',
+    name: '宽展 1360px',
+    names: {
+      'zh-CN': '宽展 1360px',
+      'zh-TW': '寬展 1360px',
+      en: 'Wide 1360px',
+      ja: 'ワイド 1360px',
+    },
+    maxW: '1360px',
+  },
+  {
+    id: 'full',
+    name: '通栏 100%',
+    names: { 'zh-CN': '通栏 100%', 'zh-TW': '通欄 100%', en: 'Full 100%', ja: '全幅 100%' },
+    maxW: '100%',
+  },
 ];
 
-export const SURFACE_SEAMS: readonly { readonly id: SurfaceSeamId; readonly name: string }[] = [
-  { id: 'follow', name: '跟随全站' },
-  { id: 'whitespace', name: '大留白' },
-  { id: 'hairline', name: '1px 极细线' },
-  { id: 'tone-shift', name: '微换底色' },
-  { id: 'soft-arc', name: '柔和浅弧' },
-  { id: 'slant-cut', name: '微斜切' },
-  { id: 'paper-mist', name: '单色纸雾羽化' },
+export const SURFACE_SEAMS: readonly {
+  readonly id: SurfaceSeamId;
+  readonly name: string;
+  readonly names: ThemeCatalogNames;
+}[] = [
+  {
+    id: 'follow',
+    name: '跟随全站',
+    names: { 'zh-CN': '跟随全站', 'zh-TW': '跟隨全站', en: 'Follow site', ja: 'サイト基準に従う' },
+  },
+  {
+    id: 'whitespace',
+    name: '大留白',
+    names: { 'zh-CN': '大留白', 'zh-TW': '大留白', en: 'Whitespace', ja: '広い余白' },
+  },
+  {
+    id: 'hairline',
+    name: '1px 极细线',
+    names: { 'zh-CN': '1px 极细线', 'zh-TW': '1px 極細線', en: '1px Hairline', ja: '1px 極細罫線' },
+  },
+  {
+    id: 'tone-shift',
+    name: '微换底色',
+    names: { 'zh-CN': '微换底色', 'zh-TW': '微換底色', en: 'Tone shift', ja: '微トーン切替' },
+  },
+  {
+    id: 'soft-arc',
+    name: '柔和浅弧',
+    names: { 'zh-CN': '柔和浅弧', 'zh-TW': '柔和淺弧', en: 'Soft arc', ja: '緩やかな弧' },
+  },
+  {
+    id: 'slant-cut',
+    name: '微斜切',
+    names: { 'zh-CN': '微斜切', 'zh-TW': '微斜切', en: 'Slant cut', ja: '斜めカット' },
+  },
+  {
+    id: 'paper-mist',
+    name: '单色纸雾羽化',
+    names: {
+      'zh-CN': '单色纸雾羽化',
+      'zh-TW': '單色紙霧羽化',
+      en: 'Paper mist',
+      ja: '単色フェードぼかし',
+    },
+  },
 ];
 
 export interface ScrollTransitionSpec {
   readonly id: ScrollTransitionId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly tier: 'none' | 'light' | 'heavy';
 }
 
 export const SCROLL_TRANSITIONS: readonly ScrollTransitionSpec[] = [
-  { id: 'none', name: '无 · 静谧自然滚动', tier: 'none' },
-  { id: 'stack-cover', name: '叠页上盖', tier: 'light' },
-  { id: 'curtain-reveal', name: '卷帘揭幕', tier: 'light' },
-  { id: 'soft-glow', name: '柔光渐显', tier: 'light' },
-  { id: 'micro-parallax', name: '微视差', tier: 'light' },
-  { id: 'iris-open', name: '光圈旋开', tier: 'heavy' },
-  { id: 'diagonal-blade', name: '斜刃切幕', tier: 'heavy' },
-  { id: 'louver-blinds', name: '建筑百叶', tier: 'heavy' },
-  { id: 'split-doors', name: '双帘对开', tier: 'heavy' },
-  { id: 'focus-dissolve', name: '35mm 跟焦溶切', tier: 'heavy' },
-  { id: 'horizon-wash', name: '天际溶光', tier: 'heavy' },
-  { id: 'concentric-ripple', name: '同心水波', tier: 'heavy' },
-  { id: 'prism-diamond', name: '棱镜菱窗', tier: 'heavy' },
-  { id: 'film-advance', name: '胶片过片', tier: 'heavy' },
+  {
+    id: 'none',
+    name: '无 · 静谧自然滚动',
+    names: {
+      'zh-CN': '无 · 静谧自然滚动',
+      'zh-TW': '無 · 靜謐自然捲動',
+      en: 'None · Quiet natural scroll',
+      ja: 'なし · 自然スクロール',
+    },
+    tier: 'none',
+  },
+  {
+    id: 'stack-cover',
+    name: '叠页上盖',
+    names: { 'zh-CN': '叠页上盖', 'zh-TW': '疊頁上蓋', en: 'Stack cover', ja: '重ねスライド' },
+    tier: 'light',
+  },
+  {
+    id: 'curtain-reveal',
+    name: '卷帘揭幕',
+    names: { 'zh-CN': '卷帘揭幕', 'zh-TW': '捲簾揭幕', en: 'Curtain reveal', ja: 'カーテン展開' },
+    tier: 'light',
+  },
+  {
+    id: 'soft-glow',
+    name: '柔光渐显',
+    names: { 'zh-CN': '柔光渐显', 'zh-TW': '柔光漸顯', en: 'Soft glow', ja: 'ソフトフェード' },
+    tier: 'light',
+  },
+  {
+    id: 'micro-parallax',
+    name: '微视差',
+    names: { 'zh-CN': '微视差', 'zh-TW': '微視差', en: 'Micro parallax', ja: 'マイクロ視差' },
+    tier: 'light',
+  },
+  {
+    id: 'iris-open',
+    name: '光圈旋开',
+    names: { 'zh-CN': '光圈旋开', 'zh-TW': '光圈旋開', en: 'Iris open', ja: '絞りオープン' },
+    tier: 'heavy',
+  },
+  {
+    id: 'diagonal-blade',
+    name: '斜刃切幕',
+    names: { 'zh-CN': '斜刃切幕', 'zh-TW': '斜刃切幕', en: 'Diagonal blade', ja: '斜めブレード' },
+    tier: 'heavy',
+  },
+  {
+    id: 'louver-blinds',
+    name: '建筑百叶',
+    names: {
+      'zh-CN': '建筑百叶',
+      'zh-TW': '建築百葉',
+      en: 'Louver blinds',
+      ja: 'ルーバーブラインド',
+    },
+    tier: 'heavy',
+  },
+  {
+    id: 'split-doors',
+    name: '双帘对开',
+    names: { 'zh-CN': '双帘对开', 'zh-TW': '雙簾對開', en: 'Split doors', ja: '両開きドア' },
+    tier: 'heavy',
+  },
+  {
+    id: 'focus-dissolve',
+    name: '35mm 跟焦溶切',
+    names: {
+      'zh-CN': '35mm 跟焦溶切',
+      'zh-TW': '35mm 跟焦溶切',
+      en: '35mm Focus dissolve',
+      ja: '35mm フォーカス溶暗',
+    },
+    tier: 'heavy',
+  },
+  {
+    id: 'horizon-wash',
+    name: '天际溶光',
+    names: {
+      'zh-CN': '天际溶光',
+      'zh-TW': '天際溶光',
+      en: 'Horizon wash',
+      ja: 'ホライズンウォッシュ',
+    },
+    tier: 'heavy',
+  },
+  {
+    id: 'concentric-ripple',
+    name: '同心水波',
+    names: { 'zh-CN': '同心水波', 'zh-TW': '同心水波', en: 'Concentric ripple', ja: '同心波紋' },
+    tier: 'heavy',
+  },
+  {
+    id: 'prism-diamond',
+    name: '棱镜菱窗',
+    names: { 'zh-CN': '棱镜菱窗', 'zh-TW': '稜鏡菱窗', en: 'Prism diamond', ja: 'プリズムダイヤ' },
+    tier: 'heavy',
+  },
+  {
+    id: 'film-advance',
+    name: '胶片过片',
+    names: { 'zh-CN': '胶片过片', 'zh-TW': '底片過片', en: 'Film advance', ja: 'フィルム送り' },
+    tier: 'heavy',
+  },
 ];
 
 export interface HeadingGroupSpec {
   readonly id: HeadingGroupId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly count: number;
 }
 
 export const HEADING_GROUPS: readonly HeadingGroupSpec[] = [
-  { id: 'minimal', name: '极简轻量', count: 6 },
-  { id: 'editorial', name: '标准编辑', count: 11 },
-  { id: 'poster', name: '强张力海报', count: 12 },
-  { id: 'catalog', name: '编目展签', count: 3 },
+  {
+    id: 'minimal',
+    name: '极简轻量',
+    names: { 'zh-CN': '极简轻量', 'zh-TW': '極簡輕量', en: 'Minimal', ja: 'ミニマル' },
+    count: 6,
+  },
+  {
+    id: 'editorial',
+    name: '标准编辑',
+    names: { 'zh-CN': '标准编辑', 'zh-TW': '標準編輯', en: 'Editorial', ja: 'エディトリアル' },
+    count: 11,
+  },
+  {
+    id: 'poster',
+    name: '强张力海报',
+    names: { 'zh-CN': '强张力海报', 'zh-TW': '強張力海報', en: 'Poster', ja: 'ポスター' },
+    count: 12,
+  },
+  {
+    id: 'catalog',
+    name: '编目展签',
+    names: { 'zh-CN': '编目展签', 'zh-TW': '編目展籤', en: 'Catalog', ja: 'カタログ' },
+    count: 3,
+  },
 ];
 
 export interface HeadingPresetSpec {
   readonly id: HeadingPresetId;
   readonly name: string;
+  readonly names: ThemeCatalogNames;
   readonly group: HeadingGroupId;
   readonly kind: 'clean' | 'tag' | 'footnote' | 'lockup';
   readonly thumb: string;
@@ -286,14 +1039,38 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'light-subtitle-clean',
     name: '轻量小标题',
+    names: {
+      'zh-CN': '轻量小标题',
+      'zh-TW': '輕量小標題',
+      en: 'Clean Subtitle',
+      ja: 'クリーン小見出し',
+    },
     group: 'minimal',
     kind: 'clean',
     thumb: 'sub-clean',
   },
-  { id: 'light-section-tag', name: '短线隔断签', group: 'minimal', kind: 'tag', thumb: 'sec-tag' },
+  {
+    id: 'light-section-tag',
+    name: '短线隔断签',
+    names: {
+      'zh-CN': '短线隔断签',
+      'zh-TW': '短線隔斷籤',
+      en: 'Section Tag',
+      ja: 'セクションタグ',
+    },
+    group: 'minimal',
+    kind: 'tag',
+    thumb: 'sec-tag',
+  },
   {
     id: 'light-micro-footnote',
     name: '等宽微注脚',
+    names: {
+      'zh-CN': '等宽微注脚',
+      'zh-TW': '等寬微註腳',
+      en: 'Micro Footnote',
+      ja: '等幅マイクロ注記',
+    },
     group: 'minimal',
     kind: 'footnote',
     thumb: 'micro-foot',
@@ -301,6 +1078,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-minimal-stair',
     name: '极简阶梯',
+    names: {
+      'zh-CN': '极简阶梯',
+      'zh-TW': '極簡階梯',
+      en: 'Minimal Stair',
+      ja: 'ミニマル階段組版',
+    },
     group: 'minimal',
     kind: 'lockup',
     thumb: 'stair',
@@ -308,25 +1091,79 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-capsule-horizon',
     name: '胶囊地平线',
+    names: {
+      'zh-CN': '胶囊地平线',
+      'zh-TW': '膠囊地平線',
+      en: 'Capsule Horizon',
+      ja: 'カプセル地平線',
+    },
     group: 'minimal',
     kind: 'lockup',
     thumb: 'capsule',
   },
-  { id: 'lockup-baseline', name: '基线横齐', group: 'minimal', kind: 'lockup', thumb: 'baseline' },
+  {
+    id: 'lockup-baseline',
+    name: '基线横齐',
+    names: {
+      'zh-CN': '基线横齐',
+      'zh-TW': '基線橫齊',
+      en: 'Baseline',
+      ja: 'ベースライン揃え',
+    },
+    group: 'minimal',
+    kind: 'lockup',
+    thumb: 'baseline',
+  },
 
   // editorial (11)
   {
     id: 'lockup-editorial',
     name: '编辑部标准头',
+    names: {
+      'zh-CN': '编辑部标准头',
+      'zh-TW': '編輯部標準頭',
+      en: 'Editorial Standard',
+      ja: '標準エディトリアル',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'editorial',
   },
-  { id: 'lockup-stagger', name: '错落双行', group: 'editorial', kind: 'lockup', thumb: 'stagger' },
-  { id: 'lockup-split', name: '左右双栏对望', group: 'editorial', kind: 'lockup', thumb: 'split' },
+  {
+    id: 'lockup-stagger',
+    name: '错落双行',
+    names: {
+      'zh-CN': '错落双行',
+      'zh-TW': '錯落雙行',
+      en: 'Staggered',
+      ja: '段違い二行',
+    },
+    group: 'editorial',
+    kind: 'lockup',
+    thumb: 'stagger',
+  },
+  {
+    id: 'lockup-split',
+    name: '左右双栏对望',
+    names: {
+      'zh-CN': '左右双栏对望',
+      'zh-TW': '左右雙欄對望',
+      en: 'Split Columns',
+      ja: '左右二段分割',
+    },
+    group: 'editorial',
+    kind: 'lockup',
+    thumb: 'split',
+  },
   {
     id: 'lockup-watermark',
     name: '水印衬底',
+    names: {
+      'zh-CN': '水印衬底',
+      'zh-TW': '浮水印襯底',
+      en: 'Watermark',
+      ja: '透かし背景',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'watermark',
@@ -334,6 +1171,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-index-rail',
     name: '左侧索引轨',
+    names: {
+      'zh-CN': '左侧索引轨',
+      'zh-TW': '左側索引軌',
+      en: 'Index Rail',
+      ja: '左索引レール',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'index-rail',
@@ -341,6 +1184,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-monograph-folio',
     name: '专著扉页',
+    names: {
+      'zh-CN': '专著扉页',
+      'zh-TW': '專著扉頁',
+      en: 'Monograph Folio',
+      ja: 'モノグラフ扉',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'monograph',
@@ -348,6 +1197,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-catalog-band',
     name: '编目横带',
+    names: {
+      'zh-CN': '编目横带',
+      'zh-TW': '編目橫帶',
+      en: 'Catalog Band',
+      ja: 'カタログ帯',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'band',
@@ -355,6 +1210,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-gallery-plinth',
     name: '展台基座',
+    names: {
+      'zh-CN': '展台基座',
+      'zh-TW': '展台基座',
+      en: 'Gallery Plinth',
+      ja: 'ギャラリー台座',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'plinth',
@@ -362,6 +1223,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-cinema-credit',
     name: '影展片头铭',
+    names: {
+      'zh-CN': '影展片头铭',
+      'zh-TW': '影展片頭銘',
+      en: 'Cinema Credit',
+      ja: 'シネマクレジット',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'cinema',
@@ -369,6 +1236,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-asymmetric-folio',
     name: '非对称对开',
+    names: {
+      'zh-CN': '非对称对开',
+      'zh-TW': '非對稱對開',
+      en: 'Asymmetric Folio',
+      ja: '非対称フォリオ',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'asym',
@@ -376,6 +1249,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-editorial-mast',
     name: '刊头中轴',
+    names: {
+      'zh-CN': '刊头中轴',
+      'zh-TW': '刊頭中軸',
+      en: 'Editorial Mast',
+      ja: 'マストヘッド中軸',
+    },
     group: 'editorial',
     kind: 'lockup',
     thumb: 'mast',
@@ -385,6 +1264,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-duotone-stroke',
     name: '双色描边字',
+    names: {
+      'zh-CN': '双色描边字',
+      'zh-TW': '雙色描邊字',
+      en: 'Duotone Stroke',
+      ja: '二色アウトライン',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'stroke',
@@ -392,6 +1277,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-superscript-index',
     name: '上标序号海报',
+    names: {
+      'zh-CN': '上标序号海报',
+      'zh-TW': '上標序號海報',
+      en: 'Superscript Index',
+      ja: '上付き番号ポスター',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'super',
@@ -399,6 +1290,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-diagonal-balance',
     name: '对角张力',
+    names: {
+      'zh-CN': '对角张力',
+      'zh-TW': '對角張力',
+      en: 'Diagonal Balance',
+      ja: '対角バランス',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'diag',
@@ -406,6 +1303,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-band-backdrop',
     name: '色带衬背',
+    names: {
+      'zh-CN': '色带衬背',
+      'zh-TW': '色帶襯背',
+      en: 'Band Backdrop',
+      ja: 'カラー帯背景',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'backdrop',
@@ -413,6 +1316,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-giant-scale-clash',
     name: '6:1 巨字反差',
+    names: {
+      'zh-CN': '6:1 巨字反差',
+      'zh-TW': '6:1 巨字反差',
+      en: 'Giant Scale Clash',
+      ja: '6:1 ジャイアント対比',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'giant',
@@ -420,6 +1329,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-kinetic-cascade',
     name: '阶梯瀑布字',
+    names: {
+      'zh-CN': '阶梯瀑布字',
+      'zh-TW': '階梯瀑布字',
+      en: 'Kinetic Cascade',
+      ja: '段階カスケード',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'cascade',
@@ -427,6 +1342,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-right-flush-monograph',
     name: '右齐专著',
+    names: {
+      'zh-CN': '右齐专著',
+      'zh-TW': '右齊專著',
+      en: 'Right-Flush Monograph',
+      ja: '右揃えモノグラフ',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'right-flush',
@@ -434,6 +1355,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-crosshair-folio',
     name: '十字四象限',
+    names: {
+      'zh-CN': '十字四象限',
+      'zh-TW': '十字四象限',
+      en: 'Crosshair Folio',
+      ja: 'クロスヘア四象限',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'crosshair',
@@ -441,6 +1368,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-inverted-slab',
     name: '反色展牌',
+    names: {
+      'zh-CN': '反色展牌',
+      'zh-TW': '反色展牌',
+      en: 'Inverted Slab',
+      ja: '反転スラブ',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'inverted',
@@ -448,6 +1381,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-split-folio-serif',
     name: '衬线分栏大字',
+    names: {
+      'zh-CN': '衬线分栏大字',
+      'zh-TW': '襯線分欄大字',
+      en: 'Split Folio Serif',
+      ja: 'セリフ分割大見出し',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'split-serif',
@@ -455,6 +1394,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-floating-index-tag',
     name: '悬浮索引标牌',
+    names: {
+      'zh-CN': '悬浮索引标牌',
+      'zh-TW': '懸浮索引標牌',
+      en: 'Floating Index Tag',
+      ja: 'フローティング索引タグ',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'float-tag',
@@ -462,6 +1407,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-kunsthalle-poster',
     name: '美术馆海报',
+    names: {
+      'zh-CN': '美术馆海报',
+      'zh-TW': '美術館海報',
+      en: 'Kunsthalle Poster',
+      ja: '美術館ポスター',
+    },
     group: 'poster',
     kind: 'lockup',
     thumb: 'kunsthalle',
@@ -471,6 +1422,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-ledger-sheet',
     name: '账本横线表',
+    names: {
+      'zh-CN': '账本横线表',
+      'zh-TW': '帳本橫線表',
+      en: 'Ledger Sheet',
+      ja: '台帳罫線表',
+    },
     group: 'catalog',
     kind: 'lockup',
     thumb: 'ledger',
@@ -478,6 +1435,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-bookplate-hanging',
     name: '藏书票垂签',
+    names: {
+      'zh-CN': '藏书票垂签',
+      'zh-TW': '藏書票垂籤',
+      en: 'Bookplate Hanging',
+      ja: '蔵書票タグ',
+    },
     group: 'catalog',
     kind: 'lockup',
     thumb: 'bookplate',
@@ -485,6 +1448,12 @@ export const HEADING_PRESETS: readonly HeadingPresetSpec[] = [
   {
     id: 'lockup-widescreen-split',
     name: '宽银幕双栏签',
+    names: {
+      'zh-CN': '宽银幕双栏签',
+      'zh-TW': '寬銀幕雙欄籤',
+      en: 'Widescreen Split',
+      ja: 'ワイドスクリーン二段組',
+    },
     group: 'catalog',
     kind: 'lockup',
     thumb: 'widescreen',

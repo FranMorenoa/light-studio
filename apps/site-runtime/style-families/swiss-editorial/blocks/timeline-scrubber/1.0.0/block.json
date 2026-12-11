@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "跨年时间轴过片器",
-    "en-US": "Cross-Year Timeline Scrubber"
+    "zh-TW": "跨年時間軸過片器",
+    "en": "Cross-Year Timeline Scrubber",
+    "en-US": "Cross-Year Timeline Scrubber",
+    "ja": "年別タイムラインスクラバー"
   },
   "description": {
     "zh-CN": "带标尺刻度与折叠检视窗的水平过片时间轨，纯 CSS 横向漫游查看全卷时间印记",
-    "en-US": "Calibrated horizontal filmstrip scrubber with ruler ticks & expandable EXIF inspection"
+    "zh-TW": "帶標尺刻度與摺疊檢視窗的水平過片時間軌，純 CSS 橫向漫遊查看全卷時間印記",
+    "en": "Calibrated horizontal filmstrip scrubber with ruler ticks & expandable EXIF inspection",
+    "en-US": "Calibrated horizontal filmstrip scrubber with ruler ticks & expandable EXIF inspection",
+    "ja": "目盛りと折りたたみ確認窓を備えた純 CSS 横スクロール・フィルム時間軸。全コマの撮影日時を辿れます"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "653bfc72ebbaef3476a191dcaea05f8959687c869ddd9a1876385bffb0d5b3b4",
       "style.css": "7730f33c5e5d1df4f98037ec92318e6c330b284c0db4341a6af9f8a3bfe8e617",
-      "script.mjs": "a92eae22e85255729ff1672d6ad9245b3ea8458f245ab443644927e28e8c58d7"
+      "script.mjs": "23e9094bc48ae98508b046de3a663014ee0884c3b5738b25a0fbb25f7d3a3497"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a92eae22e85255729ff1672d6ad9245b3ea8458f245ab443644927e28e8c58d7",
-          "bytes": 6070
+          "sha256": "23e9094bc48ae98508b046de3a663014ee0884c3b5738b25a0fbb25f7d3a3497",
+          "bytes": 6784
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "roomy",
             "title": {
               "zh-CN": "片格展示密度",
-              "en-US": "Filmstrip density"
+              "zh-TW": "片格展示密度",
+              "en": "Filmstrip density",
+              "en-US": "Filmstrip density",
+              "ja": "コマ表示密度"
             },
             "description": {
-              "zh-CN": "切换宽舒展示或紧凑底片检片条"
+              "zh-CN": "切换宽舒展示或紧凑底片检片条",
+              "zh-TW": "切換寬舒展示或緊湊底片檢片條",
+              "en": "Switch between spacious frames and compact filmstrip density",
+              "en-US": "Switch between spacious frames and compact filmstrip density",
+              "ja": "ゆったりとしたコマ間隔または高密度なフィルムストリップを切り替えます"
             },
             "uiGroup": "interaction",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示标尺刻度轨",
-              "en-US": "Show ruler track"
+              "zh-TW": "顯示標尺刻度軌",
+              "en": "Show ruler track",
+              "en-US": "Show ruler track",
+              "ja": "定規目盛り線を表示"
             },
             "description": {
-              "zh-CN": "在时间轨上方绘制精密时间刻尺"
+              "zh-CN": "在时间轨上方绘制精密时间刻尺",
+              "zh-TW": "在時間軌上方繪製精密時間刻尺",
+              "en": "Draw a calibrated chronological tick ruler above the rail",
+              "en-US": "Draw a calibrated chronological tick ruler above the rail",
+              "ja": "タイムライン軌道の上部に精密な目盛り定規を描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,10 +233,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示单帧参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示單幀參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "撮影詳細を表示"
             },
             "description": {
-              "zh-CN": "在每帧下方的详情抽屉中显示地点与参数"
+              "zh-CN": "在每帧下方的详情抽屉中显示地点与参数",
+              "zh-TW": "在每幀下方的詳情抽屜中顯示地點與參數",
+              "en": "Show location and EXIF inside each frame's detail drawer",
+              "en-US": "Show location and EXIF inside each frame's detail drawer",
+              "ja": "各コマ下の詳細ドロワー内に撮影地と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -224,5 +275,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2ec9f0b2ae641ad76f0332c815714df130bb16cd133d75c55c6d9ca206de773d"
+  "digest": "f39fbd46548efca8951e7fd4014e3696c0872f422313173f475f557083915c5c"
 }

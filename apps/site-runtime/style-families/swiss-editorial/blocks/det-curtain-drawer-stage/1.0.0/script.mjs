@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rootEl = root.querySelector('.se-det-curtain-drawer-stage');
   const stage = root.querySelector('.se-dcds-stage');
@@ -87,7 +102,11 @@ export function init({ root, signal }) {
 
   const bar = el('div', 'se-dcds-bar');
   const nav = el('div', 'se-dcds-nav');
-  const zoomBtn = el('button', 'se-dcds-btn', isZh ? '2400px 放大' : '2400px Zoom');
+  const zoomBtn = el(
+    'button',
+    'se-dcds-btn',
+    tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -99,12 +118,8 @@ export function init({ root, signal }) {
     if (plate) plate.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大'
-        : '2400px Zoom';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -149,7 +164,9 @@ export function init({ root, signal }) {
     const drawerBtn = el(
       'button',
       'se-dcds-btn',
-      open ? (isZh ? '收起档案' : 'Close Dossier') : isZh ? '展开档案' : 'Open Dossier',
+      open
+        ? tr('收起档案', '收合檔案', 'Close Dossier', 'アーカイブを閉じる')
+        : tr('展开档案', '展開檔案', 'Open Dossier', 'アーカイブを開く'),
     );
     drawerBtn.type = 'button';
     setAriaState(drawerBtn, 'expanded', String(open));
@@ -161,12 +178,8 @@ export function init({ root, signal }) {
         panel.hidden = !open;
         setAriaState(drawerBtn, 'expanded', String(open));
         drawerBtn.textContent = open
-          ? isZh
-            ? '收起档案'
-            : 'Close Dossier'
-          : isZh
-            ? '展开档案'
-            : 'Open Dossier';
+          ? tr('收起档案', '收合檔案', 'Close Dossier', 'アーカイブを閉じる')
+          : tr('展开档案', '展開檔案', 'Open Dossier', 'アーカイブを開く');
       },
       { signal },
     );
@@ -177,16 +190,19 @@ export function init({ root, signal }) {
   rootEl.prepend(bar);
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-dcds-btn', isZh ? '← 上一幅' : '← Prev');
+    const prevBtn = el('button', 'se-dcds-btn', tr('← 上一幅', '← 上一幅', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dcds-btn', isZh ? '下一幅 →' : 'Next →');
+    const nextBtn = el('button', 'se-dcds-btn', tr('下一幅 →', '下一幅 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dcds-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
     const thumbs = plates.map((p, i) => {
       const img = p.querySelector('img');
       const b = el('button', 'se-dcds-thumb');

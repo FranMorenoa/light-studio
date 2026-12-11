@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 光学热区标注详情台",
-    "en-US": "13 · Optical Hotspot Annotation Frame"
+    "zh-TW": "13 · 光學熱區標註詳情台",
+    "en": "13 · Optical Hotspot Annotation Frame",
+    "en-US": "13 · Optical Hotspot Annotation Frame",
+    "ja": "13 · 光学ホットスポット注釈フレーム"
   },
   "description": {
     "zh-CN": "通栏光学检视舞台搭配角落微环靶心标记与底部发丝线注释台，精准阅读画幅细部。",
-    "en-US": "Optical inspection canvas with corner reticle accents and structured annotation ledger bar."
+    "zh-TW": "通欄光學檢視舞台搭配角落微環靶心標記與底部髮絲線註釋台，精準閱讀畫幅細部。",
+    "en": "Optical inspection canvas with corner reticle accents and structured annotation ledger bar.",
+    "en-US": "Optical inspection canvas with corner reticle accents and structured annotation ledger bar.",
+    "ja": "四隅のレチクル標章と下部の極細線注釈バーを備えた光学検査ステージで、細部まで正確に読み解けます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8eff3e7b239c29f03630ee4ca6e7a16e5117889618ac2d3f18edfab65eedaa36",
       "style.css": "9eafd8b6bb6305c618ff8500c1ca0b2a14040105d216c8e59b82026e0e1515bb",
-      "script.mjs": "1490595ad8c2dd6ded16b3b739f02c62ef0ab3ccc439858719f14bfcc0732895"
+      "script.mjs": "570c112c51608ed7437c9bb16379fde720454bf4301e3b104b31f927d911bbad"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1490595ad8c2dd6ded16b3b739f02c62ef0ab3ccc439858719f14bfcc0732895",
-          "bytes": 22417
+          "sha256": "570c112c51608ed7437c9bb16379fde720454bf4301e3b104b31f927d911bbad",
+          "bytes": 24083
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示光学靶标",
-              "en-US": "Show Reticle Rings"
+              "zh-TW": "顯示光學靶標",
+              "en": "Show Reticle Rings",
+              "en-US": "Show Reticle Rings",
+              "ja": "レチクルリングを表示"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -92,7 +104,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -122,5 +137,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ac8eaa93a24742e37fbab1f5d30113ff7e71e92ab53fc0a06dddf89a81dc0d18"
+  "digest": "9c321779837fd889ef17c7f38eec00c3f75201aeef2d0986149a260b4168e335"
 }

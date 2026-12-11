@@ -64,7 +64,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let ribBroad = params?.ribPitch === 'broad';
   let apertureMode = params?.apertureWidth === 'wide' ? 'wide' : 'center';
   let activeIdx = items.length > 2 ? 1 : 0;
@@ -74,9 +89,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.tabIndex = 0;
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '多图长虹玻璃动态画廊，左右拖拽滑动画卷穿过玻璃展窗'
-      : 'Kinetic fluted glass reel; drag horizontally to glide frames across clear viewing window',
+    tr(
+      '多图长虹玻璃动态画廊，左右拖拽滑动画卷穿过玻璃展窗',
+      '多圖長虹玻璃動態畫廊，左右拖曳滑動畫卷穿過玻璃展窗',
+      'Kinetic fluted glass reel; drag horizontally to glide frames across clear viewing window',
+      'リブガラス動的ギャラリー・左右ドラッグで作品を覗き窓へ送る',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -114,7 +132,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const ctrls = mk('div', 'se-3d-ctrls');
   const tabsWrap = mk('div', 'se-3d-tabs');
   tabsWrap.setAttribute('role', 'group');
-  tabsWrap.setAttribute('aria-label', isZh ? '切换画幅' : 'Select frame');
+  tabsWrap.setAttribute('aria-label', tr('切换画幅', '切換畫幅', 'Select frame', '作品を切替'));
 
   const tabBtns = items.map((it, idx) => {
     const btn = mk('button', 'psb-mini-btn');
@@ -122,7 +140,7 @@ export function init({ root, params, signal, reducedMotion }) {
     btn.textContent = String(idx + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(idx === activeIdx));
     btn.classList.toggle('is-active', idx === activeIdx);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '第' : 'Plate '}${idx + 1}`);
+    btn.setAttribute('aria-label', it.caption || `${tr('第', '第', 'Plate ', '作品 ')}${idx + 1}`);
     tabsWrap.append(btn);
     return btn;
   });
@@ -131,18 +149,18 @@ export function init({ root, params, signal, reducedMotion }) {
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一幅' : 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一幅', '上一幅', 'Previous', '前へ'));
 
   const nextBtn = mk('button', 'psb-mini-btn');
   nextBtn.type = 'button';
   nextBtn.textContent = '→';
-  nextBtn.setAttribute('aria-label', isZh ? '下一幅' : 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一幅', '下一幅', 'Next', '次へ'));
 
   const apBtn = mk('button', 'psb-mini-btn');
   apBtn.type = 'button';
   apBtn.setAttribute('aria-pressed', String(apertureMode === 'wide'));
   apBtn.classList.toggle('is-active', apertureMode === 'wide');
-  apBtn.textContent = isZh ? '宽幅展窗' : 'Wide Window';
+  apBtn.textContent = tr('宽幅展窗', '寬幅展窗', 'Wide Window', 'ワイド窓');
 
   actsWrap.append(apBtn);
   if (items.length > 1) {

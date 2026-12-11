@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "零缝无缝拼贴暗房墙",
-    "en-US": "Zero-Gap Full-Bleed Quilt"
+    "zh-TW": "零縫無縫拼貼暗房牆",
+    "en": "Zero-Gap Full-Bleed Quilt",
+    "en-US": "Zero-Gap Full-Bleed Quilt",
+    "ja": "隙間ゼロ暗室モザイクウォール"
   },
   "description": {
     "zh-CN": "无留白、极细暗房分割线的齐高拼贴壁，适合色彩情绪与群像整墙展示",
-    "en-US": "Zero-margin hairline mosaic quilt where plates tessellate across rows"
+    "zh-TW": "無留白、極細暗房分割線的齊高拼貼壁，適合色彩情緒與群像整牆展示",
+    "en": "Zero-margin hairline mosaic quilt where plates tessellate across rows",
+    "en-US": "Zero-margin hairline mosaic quilt where plates tessellate across rows",
+    "ja": "余白ゼロで極細の暗室仕切り線のみを用いた等高モザイク壁。色調の響き合いや群像の一括展示に最適です"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-inverted-slab",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "拼缝分割线",
-              "en-US": "Tile seam"
+              "zh-TW": "拼縫分割線",
+              "en": "Tile seam",
+              "en-US": "Tile seam",
+              "ja": "タイル境界線"
             },
             "description": {
-              "zh-CN": "暗房 2px 细缝或彻底零缝无缝衔接"
+              "zh-CN": "暗房 2px 细缝或彻底零缝无缝衔接",
+              "zh-TW": "暗房 2px 細縫或徹底零縫無縫銜接",
+              "en": "Choose a 2px darkroom hairline seam or zero-gap edge-to-edge tiling",
+              "en-US": "Choose a 2px darkroom hairline seam or zero-gap edge-to-edge tiling",
+              "ja": "2px の暗室細線目地または隙間ゼロのシームレス配置を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -163,10 +200,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "块面节奏密度",
-              "en-US": "Tile density"
+              "zh-TW": "塊面節奏密度",
+              "en": "Tile density",
+              "en-US": "Tile density",
+              "ja": "タイル密度"
             },
             "description": {
-              "zh-CN": "标准大块拼贴或偏紧凑印样砖格"
+              "zh-CN": "标准大块拼贴或偏紧凑印样砖格",
+              "zh-TW": "標準大塊拼貼或偏緊湊印樣磚格",
+              "en": "Choose standard large tiles or a tighter contact-sheet grid",
+              "en-US": "Choose standard large tiles or a tighter contact-sheet grid",
+              "ja": "標準の大判タイルまたは引き締まったコンタクト格子を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +220,17 @@
             "default": true,
             "title": {
               "zh-CN": "悬停显现角标",
-              "en-US": "Reveal index pill"
+              "zh-TW": "懸停顯現角標",
+              "en": "Reveal index pill",
+              "en-US": "Reveal index pill",
+              "ja": "ホバー時に番号を表示"
             },
             "description": {
-              "zh-CN": "悬停或触控时在左下角显示作品编号与标题"
+              "zh-CN": "悬停或触控时在左下角显示作品编号与标题",
+              "zh-TW": "懸停或觸控時在左下角顯示作品編號與標題",
+              "en": "Reveal work index and title at bottom-left on hover or touch",
+              "en-US": "Reveal work index and title at bottom-left on hover or touch",
+              "ja": "ホバーまたはタッチ時に左下隅へ作品番号と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -211,5 +262,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "29dac54c430f726639d2ba25888ccc650d8f14456145c22e35d873328967db05"
+  "digest": "028ed1deb604db79bc28eabccba4bf9201800a105337bef95d5cb49ccd523f94"
 }

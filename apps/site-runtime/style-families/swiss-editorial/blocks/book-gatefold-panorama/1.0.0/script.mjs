@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const stageEl = seRoot.querySelector('.se-bgf-triptych');
   const wings = Array.from(seRoot.querySelectorAll('.se-bgf-wing'));
   if (!stageEl || wings.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -90,15 +106,18 @@ export function init({ root, signal, reducedMotion }) {
   metaGroup.append(counterEl, titleEl);
 
   const ctrls = makeEl('div', 'se-bk-ctrls');
-  const foldBtn = makeEl('button', 'se-bk-btn', 'FOLD / OPEN');
+  const foldBtn = makeEl('button', 'se-bk-btn', tr('折页', '摺頁', 'FOLD / OPEN', '観音開き'));
   foldBtn.type = 'button';
   setPressed(foldBtn, 'true');
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous gatefold');
+  prevBtn.setAttribute(
+    'aria-label',
+    tr('上一折页', '上一摺頁', 'Previous gatefold', '前の観音開き'),
+  );
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next gatefold');
+  nextBtn.setAttribute('aria-label', tr('下一折页', '下一摺頁', 'Next gatefold', '次の観音開き'));
   if (groups.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

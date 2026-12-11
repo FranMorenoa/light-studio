@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "竖向三拍节奏错位流",
-    "en-US": "Three-Beat Staggered Cadence"
+    "zh-TW": "直向三拍節奏錯位流",
+    "en": "Three-Beat Staggered Cadence",
+    "en-US": "Three-Beat Staggered Cadence",
+    "ja": "縦3拍子スタッガード律動"
   },
   "description": {
     "zh-CN": "按宽主拍、窄对拍、中连拍的非等宽三列节奏排列，每列自带独立标号栏线",
-    "en-US": "Syncopated 3-column rhythm pairing wide anchor plates with narrow counterpoints"
+    "zh-TW": "依寬主拍、窄對拍、中連拍的非等寬三列節奏排列，每列自帶獨立標號欄線",
+    "en": "Syncopated 3-column rhythm pairing wide anchor plates with narrow counterpoints",
+    "en-US": "Syncopated 3-column rhythm pairing wide anchor plates with narrow counterpoints",
+    "ja": "広・狭・中の不等幅3列で主役と対句・連作をリズミカルに並べ、各列に番号罫線を添えます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-superscript-index",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "default": "syncopated",
             "title": {
               "zh-CN": "三拍列宽配比",
-              "en-US": "Triplet ratio"
+              "zh-TW": "三拍列寬配比",
+              "en": "Triplet ratio",
+              "en-US": "Triplet ratio",
+              "ja": "3列幅の配分比"
             },
             "description": {
-              "zh-CN": "强弱对比切分拍或经典 1.2:1:1 配比"
+              "zh-CN": "强弱对比切分拍或经典 1.2:1:1 配比",
+              "zh-TW": "強弱對比切分拍或經典 1.2:1:1 配比",
+              "en": "Choose strong syncopated triplet split or classic 1.2:1:1 ratio",
+              "en-US": "Choose strong syncopated triplet split or classic 1.2:1:1 ratio",
+              "ja": "メリハリある分割拍または定番の 1.2:1:1 比率を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -163,10 +200,17 @@
             "default": "shown",
             "title": {
               "zh-CN": "竖拍眉线",
-              "en-US": "Beat top rule"
+              "zh-TW": "直拍眉線",
+              "en": "Beat top rule",
+              "en-US": "Beat top rule",
+              "ja": "上部極細罫線"
             },
             "description": {
-              "zh-CN": "每幅顶部保留瑞士细格线或纯净留白"
+              "zh-CN": "每幅顶部保留瑞士细格线或纯净留白",
+              "zh-TW": "每幅頂部保留瑞士細格線或純淨留白",
+              "en": "Keep Swiss hairline rules above plates or clean open whitespace",
+              "en-US": "Keep Swiss hairline rules above plates or clean open whitespace",
+              "ja": "各作品の上部にスイス式細罫線または純粋な余白を設けます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -176,10 +220,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底端注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底端註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下端の注釈を表示"
             },
             "description": {
-              "zh-CN": "显示序号、标题与地点参数"
+              "zh-CN": "显示序号、标题与地点参数",
+              "zh-TW": "顯示序號、標題與地點參數",
+              "en": "Show index number, title, and location metadata",
+              "en-US": "Show index number, title, and location metadata",
+              "ja": "番号・タイトル・撮影地情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -211,5 +262,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "468f3968f01387b948f4f52f7117854ab22fecababaa82f0adbdf4bad820dd68"
+  "digest": "5f52d5946f42440309e4feae5cf1c0a98229a163b0e82f989a35d1b56ddc337b"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "满幅纯图与抽拉档案页",
-    "en-US": "Pure Stage + Slide-Out Dossier"
+    "zh-TW": "滿版純圖與抽拉檔案頁",
+    "en": "Pure Stage + Slide-Out Dossier",
+    "en-US": "Pure Stage + Slide-Out Dossier",
+    "ja": "全面単写真＋引き出し資料"
   },
   "description": {
     "zh-CN": "默认只呈现洁净大图舞台，右上角或底部留有档案卷宗折页按需抽拉展开",
-    "en-US": "Pure full-width viewing canvas with an expandable fold-out dossier drawer"
+    "zh-TW": "預設只呈現潔淨大圖舞台，右上角或底部留有檔案卷宗摺頁供視需要抽拉展開",
+    "en": "Pure full-width viewing canvas with an expandable fold-out dossier drawer",
+    "en-US": "Pure full-width viewing canvas with an expandable fold-out dossier drawer",
+    "ja": "通常は純粋な大判ステージのみを見せ、右上または下端のファイルタブから必要な時だけ資料を引き出せます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ae105a9e129e025ae476cf03e3bab0840c80edb7811c8956ebd73e6cfd1c4338",
       "style.css": "ff3b036826dc9a9be9bc6077ae740e434557990c1a37f4408d4799b3f9e369d7",
-      "script.mjs": "35462d081541d5ab408f454fd6372f22353733f6cd230a67693b1134c695255a"
+      "script.mjs": "2451ac585e4fce4516872ef16dd7aa3b3faffaa27fc7ebae3ca09756dc4f3855"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "35462d081541d5ab408f454fd6372f22353733f6cd230a67693b1134c695255a",
-          "bytes": 7786
+          "sha256": "2451ac585e4fce4516872ef16dd7aa3b3faffaa27fc7ebae3ca09756dc4f3855",
+          "bytes": 8574
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "top-curtain",
             "title": {
               "zh-CN": "档案抽屉位置",
-              "en-US": "Drawer position"
+              "zh-TW": "檔案抽屜位置",
+              "en": "Drawer position",
+              "en-US": "Drawer position",
+              "ja": "ドロワー位置"
             },
             "description": {
-              "zh-CN": "卷宗折页停靠在画面顶部或底部"
+              "zh-CN": "卷宗折页停靠在画面顶部或底部",
+              "zh-TW": "卷宗摺頁停靠在畫面頂部或底部",
+              "en": "Dock the fold-out dossier tab at the top or bottom edge",
+              "en-US": "Dock the fold-out dossier tab at the top or bottom edge",
+              "ja": "引き出し式資料タブの配置を上端または下端に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "breathable",
             "title": {
               "zh-CN": "主舞台画幅边距",
-              "en-US": "Stage inset"
+              "zh-TW": "主舞台畫幅邊距",
+              "en": "Stage inset",
+              "en-US": "Stage inset",
+              "ja": "ステージ内側の余白"
             },
             "description": {
-              "zh-CN": "围绕图像留出透气白边或铺满版心"
+              "zh-CN": "围绕图像留出透气白边或铺满版心",
+              "zh-TW": "圍繞圖像留出透氣白邊或鋪滿版心",
+              "en": "Frame the stage with breathing margin or fill full column width",
+              "en-US": "Frame the stage with breathing margin or fill full column width",
+              "ja": "画像の周囲に余白を残すか、ステージ幅いっぱいまで広げます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边帧号",
-              "en-US": "Show frame index"
+              "zh-TW": "顯示底邊幀號",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "下端のコマ番号を表示"
             },
             "description": {
-              "zh-CN": "每幅画面底部显示轻量帧编号"
+              "zh-CN": "每幅画面底部显示轻量帧编号",
+              "zh-TW": "每幅畫面底部顯示輕量幀編號",
+              "en": "Show a subtle frame index number beneath each plate",
+              "en-US": "Show a subtle frame index number beneath each plate",
+              "ja": "各写真の下端に控えめなコマ番号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ee3e156d9d4741b86a178e5f4aae71365f113e23600d2bde7a03eabee4388126"
+  "digest": "a110bd7718bb1655a9eaa6ffb57b6b0f0f71f355473d6b8aac4ce19c04947c27"
 }

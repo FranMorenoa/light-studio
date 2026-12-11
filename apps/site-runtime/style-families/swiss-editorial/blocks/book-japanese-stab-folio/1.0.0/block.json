@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "线装平摊裸脊摄影书",
-    "en-US": "Japanese Stab-Bound Flat-Lay Book"
+    "zh-TW": "線裝平攤裸脊攝影書",
+    "en": "Japanese Stab-Bound Flat-Lay Book",
+    "en-US": "Japanese Stab-Bound Flat-Lay Book",
+    "ja": "和綴じフラット開き写真集"
   },
   "description": {
     "zh-CN": "四道裸脊装订锁线完全平摊，复现手工线装摄影图录平展呼吸感",
-    "en-US": "Exposed four-hole stab-binding stitches down the center flat-lay book spine"
+    "zh-TW": "四道裸脊裝訂鎖線完全平攤，復現手工線裝攝影圖錄平展呼吸感",
+    "en": "Exposed four-hole stab-binding stitches down the center flat-lay book spine",
+    "en-US": "Exposed four-hole stab-binding stitches down the center flat-lay book spine",
+    "ja": "中央の背に見せた4つ目和綴じの縫い糸が水平に開き、手製写真集ならではのフラットな呼吸感を伝えます"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "59a3b7e119a4ce1bf8349f7e22987150fc02287a58e3f865e27637b6834045b1",
       "style.css": "f5157816ef7cad698a0bf8cf1508916d38d10215a8b3b983548f6d20cd3265e4",
-      "script.mjs": "070d3480a377f4d545c7f159044071564101555b5263ab9550060860c1f92f0a"
+      "script.mjs": "9660e5aca99394041c9e34f4c7c572cb92f1a05c245b5a0c5785fc2511fe44e4"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "070d3480a377f4d545c7f159044071564101555b5263ab9550060860c1f92f0a",
-          "bytes": 6190
+          "sha256": "9660e5aca99394041c9e34f4c7c572cb92f1a05c245b5a0c5785fc2511fe44e4",
+          "bytes": 6867
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "accent",
             "title": {
               "zh-CN": "装订线色",
-              "en-US": "Binding thread"
+              "zh-TW": "裝訂線色",
+              "en": "Binding thread",
+              "en-US": "Binding thread",
+              "ja": "綴じ糸の色調"
             },
             "description": {
               "zh-CN": "切换裸脊线装丝线的素墨或主题色表现",
-              "en-US": "Thread color along exposed center stab-binding holes"
+              "zh-TW": "切換裸脊線裝絲線的素墨或主題色表現",
+              "en": "Thread color along exposed center stab-binding holes",
+              "en-US": "Thread color along exposed center stab-binding holes",
+              "ja": "和綴じ中央の背に見える綴じ糸の色（素墨・アクセント色）を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示版次题注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示版次題註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "版次キャプションを表示"
             },
             "description": {
               "zh-CN": "在平摊书页底部显示版次编号与图注",
-              "en-US": "Display plate index and caption"
+              "zh-TW": "在平攤書頁底部顯示版次編號與圖註",
+              "en": "Display plate index and caption",
+              "en-US": "Display plate index and caption",
+              "ja": "見開きページ下部に図版番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3bfea4159469abbab8ddbfa3017f7991e82c126eb2243aa566c4d940a4a7c31f"
+  "digest": "a7dbc2c30f83e45619fb9b82f01c6f9dac6e83e07aec34c7b4322eeef51d0fc9"
 }

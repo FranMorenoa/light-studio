@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动全景柱面翻转",
-    "en-US": "Scroll-Driven Monolith 3D Turn"
+    "zh-TW": "捲動全景柱面翻轉",
+    "en": "Scroll-Driven Monolith 3D Turn",
+    "en-US": "Scroll-Driven Monolith 3D Turn",
+    "ja": "スクロール連動・3D モノリス回転"
   },
   "description": {
     "zh-CN": "巨墙柱面立体折转：每幕以建筑立柱三维倾转角入场，悬停或聚焦即正面旋平至满屏锐利视角",
-    "en-US": "Monumental 3D monolith turn presenting sequential plates as rotating architectural planes that square flat on focus"
+    "zh-TW": "巨牆柱面立體折轉：每幕以建築立柱三維傾轉角入場，懸停或聚焦即正面旋平至滿版銳利視角",
+    "en": "Monumental 3D monolith turn presenting sequential plates as rotating architectural planes that square flat on focus",
+    "en-US": "Monumental 3D monolith turn presenting sequential plates as rotating architectural planes that square flat on focus",
+    "ja": "建築の柱面のように3D 傾斜して現れる各幕が、ホバーやフォーカス時に正面へ正対して鮮明に広がります"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "337f09adff5a6d90ea27c0087891e480e545a7703cfcf546f67c4e5a8f6bdb5f",
       "style.css": "8158cd39cbd85c39d5de4c93c5d29f66113e6e4a9517ba2a0e33110a2127e6fb",
-      "script.mjs": "b320a404979396906e742f6bff8dc21bf9b4d8914b6842600bc9ce3476d6260e"
+      "script.mjs": "7fa8ebe318477d70bc03a51ad33cfbab30b525119c0a75e4e40606a066dda963"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b320a404979396906e742f6bff8dc21bf9b4d8914b6842600bc9ce3476d6260e",
-          "bytes": 4563
+          "sha256": "7fa8ebe318477d70bc03a51ad33cfbab30b525119c0a75e4e40606a066dda963",
+          "bytes": 5226
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "vertical",
             "title": {
               "zh-CN": "柱面旋转轴向",
-              "en-US": "Turn axis"
+              "zh-TW": "柱面旋轉軸向",
+              "en": "Turn axis",
+              "en-US": "Turn axis",
+              "ja": "回転軸の方向"
             },
             "description": {
-              "zh-CN": "选择纵向俯仰卷转或横向巨墙左右转轴"
+              "zh-CN": "选择纵向俯仰卷转或横向巨墙左右转轴",
+              "zh-TW": "選擇縱向俯仰捲轉或橫向巨牆左右轉軸",
+              "en": "Choose vertical pitch rotation or horizontal wall swivel axis",
+              "en-US": "Choose vertical pitch rotation or horizontal wall swivel axis",
+              "ja": "縦のピッチ回転軸または横の壁面旋回軸を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏柱面吸顶",
-              "en-US": "Sticky cube stage"
+              "zh-TW": "全螢幕柱面置頂",
+              "en": "Sticky cube stage",
+              "en-US": "Sticky cube stage",
+              "ja": "柱面幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每块立柱面在视口停靠翻转"
+              "zh-CN": "开启后每块立柱面在视口停靠翻转",
+              "zh-TW": "開啟後每塊立柱面在視窗中停靠翻轉",
+              "en": "Pause each rotating monolith plane inside the viewport on scroll",
+              "en-US": "Pause each rotating monolith plane inside the viewport on scroll",
+              "ja": "オンにすると各柱面パネルが画面内で固定されながら回転します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示角度与图注",
-              "en-US": "Show angle & captions"
+              "zh-TW": "顯示角度與圖註",
+              "en": "Show angle & captions",
+              "en-US": "Show angle & captions",
+              "ja": "角度とキャプションを表示"
             },
             "description": {
-              "zh-CN": "显示序号、说明与相机信息"
+              "zh-CN": "显示序号、说明与相机信息",
+              "zh-TW": "顯示序號、說明與相機資訊",
+              "en": "Show index number, caption, and camera metadata",
+              "en-US": "Show index number, caption, and camera metadata",
+              "ja": "番号・解説・カメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f24d4585a2ee48686970d4b95436d407a8d9e65b260ebade96d2e1d14df25cea"
+  "digest": "bd414d877acccf7ca18b719ca422a2e30d6d27c2a0e46d821c164b61dc95ecc3"
 }

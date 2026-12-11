@@ -52,7 +52,22 @@ export function init({ root, signal, reducedMotion }) {
     return el;
   };
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let activeIdx = 0;
 
   const enh = mk('div', 'se-its-enh');
@@ -75,12 +90,12 @@ export function init({ root, signal, reducedMotion }) {
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一帧' : 'Previous frame');
+  prevBtn.setAttribute('aria-label', tr('上一帧', '上一幀', 'Previous frame', '前のフレーム'));
 
   const nextBtn = mk('button', 'psb-mini-btn');
   nextBtn.type = 'button';
   nextBtn.textContent = '→';
-  nextBtn.setAttribute('aria-label', isZh ? '下一帧' : 'Next frame');
+  nextBtn.setAttribute('aria-label', tr('下一帧', '下一幀', 'Next frame', '次のフレーム'));
 
   if (items.length > 1) nav.append(prevBtn, nextBtn);
   info.append(headRow, capEl, exifEl, nav);
@@ -92,11 +107,22 @@ export function init({ root, signal, reducedMotion }) {
   range.min = '0';
   range.max = String(Math.max(0, items.length - 1));
   range.value = '0';
-  range.setAttribute('aria-label', isZh ? '时间轴过片滑块' : 'Timeline frame scrubber');
+  range.setAttribute(
+    'aria-label',
+    tr('时间轴过片滑块', '時間軸過片滑桿', 'Timeline frame scrubber', 'タイムラインスライダー'),
+  );
 
   const strip = mk('div', 'se-its-strip');
   strip.setAttribute('role', 'group');
-  strip.setAttribute('aria-label', isZh ? '时间轴缩略图胶片条' : 'Timeline filmstrip');
+  strip.setAttribute(
+    'aria-label',
+    tr(
+      '时间轴缩略图胶片条',
+      '時間軸縮圖底片條',
+      'Timeline filmstrip',
+      'タイムラインフィルムストリップ',
+    ),
+  );
 
   const thumbBtns = items.map((it, idx) => {
     const btn = mk('button', 'se-its-thumb');

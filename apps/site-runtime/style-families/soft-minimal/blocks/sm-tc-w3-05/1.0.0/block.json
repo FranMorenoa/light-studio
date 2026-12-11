@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 双层玻璃景深光窗",
-    "en-US": "10 · Parallax Dual-Glass Aperture"
+    "zh-TW": "10 · 雙層玻璃景深光窗",
+    "en": "10 · Parallax Dual-Glass Aperture",
+    "en-US": "10 · Parallax Dual-Glass Aperture",
+    "ja": "10 · 視差デュアルガラス開口部"
   },
   "description": {
     "zh-CN": "双层错落光窗交叠景深构图：奇偶作品交替退居远景玻璃后层与浮现前景玻窗，形成空间立体呼应。",
-    "en-US": "Dual-glass depth composition pairing recessed atmospheric plates with crisp floating glass-edge panes."
+    "zh-TW": "雙層錯落光窗交疊景深構圖：奇偶作品交替退居遠景玻璃後層與浮現前景玻窗，形成空間立體呼應。",
+    "en": "Dual-glass depth composition pairing recessed atmospheric plates with crisp floating glass-edge panes.",
+    "en-US": "Dual-glass depth composition pairing recessed atmospheric plates with crisp floating glass-edge panes.",
+    "ja": "奥まった空気感の背景版と浮かび上がるガラス縁の前景パネルを交互に組み、二層の奥行き対比を演出します。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "de38c58dcd1133d91e7d9ac8a065c8c615c58dce82a8fc7217862d5e668cfd70",
       "style.css": "b63f8518bd72c2471f7baf582f26189d0f773a17def01c614a073b67a190d7fa",
-      "script.mjs": "34dc659882fe245cbcb53debbc5dd7b41db13f88f29323fdf0a0d922605ddd32"
+      "script.mjs": "322008e935e0dba2f992ab5cf7610cdd08c0fc3a1442a7aed986e101a1f7838b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "34dc659882fe245cbcb53debbc5dd7b41db13f88f29323fdf0a0d922605ddd32",
-          "bytes": 7829
+          "sha256": "322008e935e0dba2f992ab5cf7610cdd08c0fc3a1442a7aed986e101a1f7838b",
+          "bytes": 8416
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "clear",
             "title": {
               "zh-CN": "玻璃光晕色调",
-              "en-US": "Glass rim tint"
+              "zh-TW": "玻璃光暈色調",
+              "en": "Glass rim tint",
+              "en-US": "Glass rim tint",
+              "ja": "ガラス縁ティント"
             },
             "description": {
               "zh-CN": "切换澄明玻璃边框或柔雾暗调玻璃层",
-              "en-US": "Glass rim tint"
+              "zh-TW": "切換澄明玻璃邊框或柔霧暗調玻璃層",
+              "en": "Glass rim tint",
+              "en-US": "Glass rim tint",
+              "ja": "透明ガラス縁またはスモークフロストガラス層を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "staggered",
             "title": {
               "zh-CN": "双层景深错位",
-              "en-US": "Layer offset"
+              "zh-TW": "雙層景深錯位",
+              "en": "Layer offset",
+              "en-US": "Layer offset",
+              "ja": "レイヤーオフセット"
             },
             "description": {
               "zh-CN": "调节前后双层玻窗之间的错位纵深感",
-              "en-US": "Layer offset"
+              "zh-TW": "調節前後雙層玻窗之間的錯位縱深感",
+              "en": "Layer offset",
+              "en-US": "Layer offset",
+              "ja": "前後 2 層のガラスパネル間の奥行きオフセット量を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示画幅注脚",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示畫幅註腳",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0f412e34749a39c2ae9340f4b72bc7109ae58c049821e0a90f61f2bed95ae989"
+  "digest": "5b90b070b09c2638345bb0584896eb0245308cab6ba316e0afcf999807ae3ec1"
 }

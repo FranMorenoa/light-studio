@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "创作母题矩阵联动索引",
-    "en-US": "Creative Motif Matrix"
+    "zh-TW": "創作母題矩陣連動索引",
+    "en": "Creative Motif Matrix",
+    "en-US": "Creative Motif Matrix",
+    "ja": "制作モチーフ・マトリクス索引"
   },
   "description": {
     "zh-CN": "按反复拍到的创作母题组织个人简介，结合富文本自述、主题笔记与可选原比例作品矩阵",
-    "en-US": "Introduce the photographer through recurring visual motifs, rich bio & uncropped proof plates"
+    "zh-TW": "依反覆拍到的創作母題組織個人簡介，結合富文本自述、主題筆記與選用原比例作品矩陣",
+    "en": "Introduce the photographer through recurring visual motifs, rich bio & uncropped proof plates",
+    "en-US": "Introduce the photographer through recurring visual motifs, rich bio & uncropped proof plates",
+    "ja": "反復する撮影モチーフごとに作家紹介を構成し、経歴・テーマメモ・元比率作品グリッドを統合します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f71da313b47def0984dfbc2460e40bd507430b51f97c4a68fd727ef7c75e1e77",
       "style.css": "f7a954b14ac8cb8b4df69dc8984ce652bf34c4ae88eaa4931f47620514cda959",
-      "script.mjs": "a792429542f0c259b5941ed249952108b0ae02831aa3fff12cccaab46de86656"
+      "script.mjs": "82102df034c8effae53241bebc73dc484fb5f005be1406691cf7f3a9acac112d"
     }
   },
   "preview": {
@@ -87,7 +93,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,8 +111,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a792429542f0c259b5941ed249952108b0ae02831aa3fff12cccaab46de86656",
-          "bytes": 5119
+          "sha256": "82102df034c8effae53241bebc73dc484fb5f005be1406691cf7f3a9acac112d",
+          "bytes": 5676
         }
       },
       "paramsSchema": {
@@ -116,10 +125,17 @@
             "default": "3",
             "title": {
               "zh-CN": "母题展板列数",
-              "en-US": "Plate grid columns"
+              "zh-TW": "母題展板列數",
+              "en": "Plate grid columns",
+              "en-US": "Plate grid columns",
+              "ja": "モチーフ壁の列数"
             },
             "description": {
-              "zh-CN": "调整桌面端作品网格列数"
+              "zh-CN": "调整桌面端作品网格列数",
+              "zh-TW": "調整桌面版作品網格列數",
+              "en": "Adjust desktop grid column count",
+              "en-US": "Adjust desktop grid column count",
+              "ja": "デスクトップ表示での作品グリッド列数を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示序号与参数",
-              "en-US": "Show plate metadata"
+              "zh-TW": "顯示序號與參數",
+              "en": "Show plate metadata",
+              "en-US": "Show plate metadata",
+              "ja": "番号と撮影情報を表示"
             },
             "description": {
-              "zh-CN": "在每张代表作下方保留编号与拍摄参数"
+              "zh-CN": "在每张代表作下方保留编号与拍摄参数",
+              "zh-TW": "在每張代表作下方保留編號與拍攝參數",
+              "en": "Keep plate code and EXIF metadata under each featured work",
+              "en-US": "Keep plate code and EXIF metadata under each featured work",
+              "ja": "各代表作の下に番号と撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示矩阵分隔线",
-              "en-US": "Show divider rule"
+              "zh-TW": "顯示矩陣分隔線",
+              "en": "Show divider rule",
+              "en-US": "Show divider rule",
+              "ja": "区切り細線を表示"
             },
             "description": {
-              "zh-CN": "在宣言区与母题作品之间保留瑞士细线"
+              "zh-CN": "在宣言区与母题作品之间保留瑞士细线",
+              "zh-TW": "在宣言區與母題作品之間保留瑞士細線",
+              "en": "Keep a Swiss hairline between manifesto copy and motif grid",
+              "en-US": "Keep a Swiss hairline between manifesto copy and motif grid",
+              "ja": "宣言文とモチーフ作品壁の間にスイス細線を残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -175,5 +205,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "cbb44ff0fda9e3badc5947f66dc8cd9874fb2e68f9117c2d14fce285009004b2"
+  "digest": "aad5349a31235c8236d54a5db55e9207346d05036cc76272ccaf58432a563111"
 }

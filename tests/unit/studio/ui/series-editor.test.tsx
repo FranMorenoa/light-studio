@@ -22,11 +22,13 @@ import type {
   SeriesEditorViewState,
 } from '../../../../apps/studio/src/ui/features/series-editor/SeriesEditorView.js';
 import {
+  SERIES_RESCAN_EXIF_TEXT,
   buildPatch,
   canRemoveMember,
   coverFollowsFirst,
   draftFromFrontmatter,
   draftFromWorkContent,
+  formatSeriesRescanExifMessage,
   isDirty,
   memberLabel,
   moveMember,
@@ -491,5 +493,20 @@ describe('草稿解析与顺序运算', () => {
     expect(html).not.toContain('121.544');
     expect(html).toMatch(/<details[^>]*data-psb="series-file-info"[^>]*>/);
     expect(html).not.toMatch(/<details[^>]*data-psb="series-file-info"[^>]*open/);
+  });
+
+  it('EXIF 重扫结果提示覆盖 zh-CN/zh-TW/en/ja 四语且无英文/简体回落', () => {
+    const cjkOrKana = /[\u3040-\u30ff\u4e00-\u9fff]/u;
+    for (const loc of ['zh-CN', 'zh-TW', 'en', 'ja'] as const) {
+      expect(SERIES_RESCAN_EXIF_TEXT[loc].updated.trim().length).toBeGreaterThan(0);
+      expect(SERIES_RESCAN_EXIF_TEXT[loc].failed.trim().length).toBeGreaterThan(0);
+    }
+    expect(formatSeriesRescanExifMessage('zh-TW', { ok: true, updated: 3 })).toContain('重新整理');
+    expect(formatSeriesRescanExifMessage('zh-TW', { ok: false })).toContain('稍後再試');
+    expect(formatSeriesRescanExifMessage('en', { ok: true, updated: 3 })).toBe(
+      'Refreshed EXIF metadata (3 updated)',
+    );
+    expect(formatSeriesRescanExifMessage('ja', { ok: true, updated: 3 })).toContain('撮影情報');
+    expect(formatSeriesRescanExifMessage('ja', { ok: false })).toMatch(cjkOrKana);
   });
 });

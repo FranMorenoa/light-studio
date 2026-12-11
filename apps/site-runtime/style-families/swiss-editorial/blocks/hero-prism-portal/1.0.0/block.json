@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "棱镜破幕首页开场",
-    "en-US": "Diamond-Prism Poster"
+    "zh-TW": "稜鏡破幕首頁開場",
+    "en": "Diamond-Prism Poster",
+    "en-US": "Diamond-Prism Poster",
+    "ja": "菱形プリズムポスター開幕"
   },
   "description": {
     "zh-CN": "美术馆海报构图配正中 45° 菱形实拍光窗，悬停破框撑展，适配深浅双色底",
-    "en-US": "Museum poster grid framing a centered 45-degree diamond photographic prism portal"
+    "zh-TW": "美術館海報構圖配正中 45° 菱形實拍光窗，懸停破框撐展，適配深淺雙色底",
+    "en": "Museum poster grid framing a centered 45-degree diamond photographic prism portal",
+    "en-US": "Museum poster grid framing a centered 45-degree diamond photographic prism portal",
+    "ja": "美術館ポスター風のグリッド中央に45°菱形の写真プリズム窓を据え、ホバーで枠を外れて広がります"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fe833e6d16610bffb98d8e7268aff32da5d6f1b7df2964314aa1cfce99ec7ffa",
       "style.css": "4c9233de981e0653d298f316c59b7337b689eb68cf73ee02c8f0176fa666b957",
-      "script.mjs": "4d883dce19c58b72b9f26982331c529900d4b275ae5cb5351177851f4d2943ef"
+      "script.mjs": "78ae8958767e90a6a11db0c10b2b37478d59f689904cdefafe85c1c3cef510fe"
     }
   },
   "preview": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,8 +110,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4d883dce19c58b72b9f26982331c529900d4b275ae5cb5351177851f4d2943ef",
-          "bytes": 6833
+          "sha256": "78ae8958767e90a6a11db0c10b2b37478d59f689904cdefafe85c1c3cef510fe",
+          "bytes": 7504
         }
       },
       "paramsSchema": {
@@ -115,10 +124,17 @@
             "default": "diamond",
             "title": {
               "zh-CN": "棱镜窗形",
-              "en-US": "Portal clip shape"
+              "zh-TW": "稜鏡窗形",
+              "en": "Portal clip shape",
+              "en-US": "Portal clip shape",
+              "ja": "プリズム窓形状"
             },
             "description": {
-              "zh-CN": "切换 45° 菱形光窗、八角切角或展开矩形画幅"
+              "zh-CN": "切换 45° 菱形光窗、八角切角或展开矩形画幅",
+              "zh-TW": "切換 45° 菱形光窗、八角切角或展開矩形畫幅",
+              "en": "Switch among 45-degree diamond, octagon chamfer, or full rectangle",
+              "en-US": "Switch among 45-degree diamond, octagon chamfer, or full rectangle",
+              "ja": "45° 菱形・八角面取り・全面矩形の切り抜き形状を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示海报准星线",
-              "en-US": "Show crosshair guides"
+              "zh-TW": "顯示海報準星線",
+              "en": "Show crosshair guides",
+              "en-US": "Show crosshair guides",
+              "ja": "基準十字線を表示"
             },
             "description": {
-              "zh-CN": "保留瑞士海报构图的纵横十字准星参考线"
+              "zh-CN": "保留瑞士海报构图的纵横十字准星参考线",
+              "zh-TW": "保留瑞士海報構圖的縱橫十字準星參考線",
+              "en": "Keep the vertical and horizontal crosshair guides of the Swiss poster grid",
+              "en-US": "Keep the vertical and horizontal crosshair guides of the Swiss poster grid",
+              "ja": "スイスポスター構成の縦横クロスヘア基準線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -141,10 +164,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品注釈を表示"
             },
             "description": {
-              "zh-CN": "在光窗下方展示精简图注与相机参数"
+              "zh-CN": "在光窗下方展示精简图注与相机参数",
+              "zh-TW": "在光窗下方展示精簡圖註與相機參數",
+              "en": "Show concise caption and EXIF metadata below the portal",
+              "en-US": "Show concise caption and EXIF metadata below the portal",
+              "ja": "光窓の下部に簡潔なキャプションとカメラデータを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -179,5 +209,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "43dc243dfbc8de62d3b0796129b789941058455f3ca87005942227a9ccbe7f57"
+  "digest": "8273706947bb1c1f26a017a0b78f5fd79efcc5689624cf0369473abe42f99f2d"
 }

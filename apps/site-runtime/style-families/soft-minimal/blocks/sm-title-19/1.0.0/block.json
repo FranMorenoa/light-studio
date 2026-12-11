@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "19 · 静区悬停双语章节刊头",
-    "en-US": "19 · Hover-Zone Chapter Lockup"
+    "zh-TW": "19 · 靜區懸停雙語章節刊頭",
+    "en": "19 · Hover-Zone Chapter Lockup",
+    "en-US": "19 · Hover-Zone Chapter Lockup",
+    "ja": "19 · ホバーゾーン章ロックアップ"
   },
   "description": {
     "zh-CN": "四分隐式建筑刻度线背景搭档底部沉静章节标题区，适合长卷分章开篇。",
-    "en-US": "Subtle four-zone architectural backdrop with bottom-anchored bilingual chapter title lockup."
+    "zh-TW": "四分隱式建築刻度線背景搭檔底部沉靜章節標題區，適合長卷分章開篇。",
+    "en": "Subtle four-zone architectural backdrop with bottom-anchored bilingual chapter title lockup.",
+    "en-US": "Subtle four-zone architectural backdrop with bottom-anchored bilingual chapter title lockup.",
+    "ja": "4 分割の控えめな建築目盛り背景の下端に二言語対応の章タイトルロックアップを据えた導入構成です。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a0b094434f77a4d1466f292d80eb3676a536dbd1e478f533eccca391b45d87ef",
       "style.css": "d8d07e9ec7ab6dc09daa1e400bb68fa9219b4b0cdb708e1158a72f8a103cd856",
-      "script.mjs": "03f8bb4f361f76accaa34f973d1c2cfa755ebfe65b9f9d33bc4aacae8cd7ace2"
+      "script.mjs": "a02a6d39e5345b3c09cb7c2501243e4713f6bd123e0fff6222cf7543a4728c8d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "03f8bb4f361f76accaa34f973d1c2cfa755ebfe65b9f9d33bc4aacae8cd7ace2",
-          "bytes": 8025
+          "sha256": "a02a6d39e5345b3c09cb7c2501243e4713f6bd123e0fff6222cf7543a4728c8d",
+          "bytes": 8841
         }
       },
       "paramsSchema": {
@@ -102,7 +111,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示四区分度线",
-              "en-US": "Show Zone Hairlines"
+              "zh-TW": "顯示四區分度線",
+              "en": "Show Zone Hairlines",
+              "en-US": "Show Zone Hairlines",
+              "ja": "4 ゾーン細線を表示"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -112,7 +124,10 @@
             "default": false,
             "title": {
               "zh-CN": "紧凑高度",
-              "en-US": "Compact Height"
+              "zh-TW": "緊湊高度",
+              "en": "Compact Height",
+              "en-US": "Compact Height",
+              "ja": "コンパクト高さ"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,5 +157,5 @@
       }
     }
   ],
-  "digest": "c697e40e033aa12db1dc009f933b34ead33963a40f3bab86c067f4ab8e9bc40b"
+  "digest": "278c45920f1c189461d972a547740c5cae7cf6c7b8d828719fb7204f6714d0a0"
 }

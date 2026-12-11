@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动驱动宽幕横卷影展",
-    "en-US": "Scroll-Driven Horizontal Exhibition Rail"
+    "zh-TW": "捲動驅動寬幕橫卷影展",
+    "en": "Scroll-Driven Horizontal Exhibition Rail",
+    "en-US": "Scroll-Driven Horizontal Exhibition Rail",
+    "ja": "スクロール駆動・横長展示レール"
   },
   "description": {
     "zh-CN": "宽幕横向展览长卷：多幅原比例大作沿水平展览轨道高低错落陈列，支持横滑对齐与停驻精读",
-    "en-US": "Edge-to-edge horizontal exhibition rail displaying uncropped works in alternating vertical rhythm along a museum track"
+    "zh-TW": "寬幕橫向展覽長卷：多幅原比例大作沿水平展覽軌道高低錯落陳列，支援橫滑對齊與停駐精讀",
+    "en": "Edge-to-edge horizontal exhibition rail displaying uncropped works in alternating vertical rhythm along a museum track",
+    "en-US": "Edge-to-edge horizontal exhibition rail displaying uncropped works in alternating vertical rhythm along a museum track",
+    "ja": "美術館レールに沿って元比率大作を上下に散らしながら横に並べ、滑らかな横スクロール鑑賞を実現します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f88945a7fa695d7157f9b7d4f631974a8a0c63988a9c4f5e1988598bb1db19dc",
       "style.css": "4b154829c293b82fa4d5e57cb7f51b3b9373661485bd522398d310a86e6faacb",
-      "script.mjs": "3c467295a3c8ac30463025ff3ece7042df48dc36f76ce56fdf03a980a614aef2"
+      "script.mjs": "6ac5cef2d997a247c68e21b27c8ad383179ec129268a5ce3632384d7f7c9bd6c"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3c467295a3c8ac30463025ff3ece7042df48dc36f76ce56fdf03a980a614aef2",
-          "bytes": 4477
+          "sha256": "6ac5cef2d997a247c68e21b27c8ad383179ec129268a5ce3632384d7f7c9bd6c",
+          "bytes": 5134
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "stagger",
             "title": {
               "zh-CN": "展列高低节奏",
-              "en-US": "Rail rhythm"
+              "zh-TW": "展列高低節奏",
+              "en": "Rail rhythm",
+              "en-US": "Rail rhythm",
+              "ja": "配列の高さリズム"
             },
             "description": {
-              "zh-CN": "切换高低错落挂墙或水平齐平展列"
+              "zh-CN": "切换高低错落挂墙或水平齐平展列",
+              "zh-TW": "切換高低錯落掛牆或水平齊平展列",
+              "en": "Switch between stepped salon rhythm and level horizontal alignment",
+              "en-US": "Switch between stepped salon rhythm and level horizontal alignment",
+              "ja": "上下に散らしたサロン展示または水平に揃えた展示を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "grand",
             "title": {
               "zh-CN": "画卷视口高度",
-              "en-US": "Frame scale"
+              "zh-TW": "畫卷視窗高度",
+              "en": "Frame scale",
+              "en-US": "Frame scale",
+              "ja": "画巻ビュー高さ"
             },
             "description": {
-              "zh-CN": "调整横向长卷单幅展示高度"
+              "zh-CN": "调整横向长卷单幅展示高度",
+              "zh-TW": "調整橫向長卷單幅展示高度",
+              "en": "Adjust display height of each frame in the horizontal reel",
+              "en-US": "Adjust display height of each frame in the horizontal reel",
+              "ja": "横スクロールリール各コマの表示高さを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "在画卷下缘展示序号、图注与参数"
+              "zh-CN": "在画卷下缘展示序号、图注与参数",
+              "zh-TW": "在畫卷下緣展示序號、圖註與參數",
+              "en": "Display index, caption, and specs along the scroll bottom",
+              "en-US": "Display index, caption, and specs along the scroll bottom",
+              "ja": "スクロール下縁に番号・注釈・撮影仕様を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "34e6f79e1dbc28213ce8543161c791ec84c6ce35019fd2c5a1aa75da8d32863c"
+  "digest": "44be578305c5847768ec2c9d064c5e5f80be966147d2a45b1b3da85002e23483"
 }

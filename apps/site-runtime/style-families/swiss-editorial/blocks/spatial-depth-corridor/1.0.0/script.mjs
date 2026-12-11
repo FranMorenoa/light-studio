@@ -45,7 +45,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !hall) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(hall.querySelectorAll('.se-sdc-wing'))
     .map((fig, idx) => {
@@ -94,9 +109,12 @@ export function init({ root, params, signal, reducedMotion }) {
     tabindex: '0',
     role: 'region',
     'data-topology': topology,
-    'aria-label': isZh
-      ? '无界纵深美术馆空间，左右拖拽穿行，点击远处作品走近观看'
-      : 'Borderless 3D gallery space; drag to walk, click any distant frame to step forward',
+    'aria-label': tr(
+      '无界纵深美术馆空间，左右拖拽穿行，点击远处作品走近观看',
+      '無界縱深美術館空間，左右拖曳穿行，點擊遠處作品走近觀看',
+      'Borderless 3D gallery space; drag to walk, click any distant frame to step forward',
+      '奥行ギャラリー空間・左右ドラッグで移動、遠景クリックで接近',
+    ),
   });
   const spaceEl = el('div', 'se-sdc-space', inst);
   stage.append(spaceEl);
@@ -131,7 +149,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const navEl = el('div', 'se-sdc-nav', inst);
   const ticksWrap = el('div', 'se-sdc-ticks', inst, {
     role: 'group',
-    'aria-label': isZh ? '步进到指定展品' : 'Step to artwork',
+    'aria-label': tr('步进到指定展品', '步進到指定展品', 'Step to artwork', '指定の作品へ進む'),
   });
   const tickBtns = rawItems.map((it, idx) => {
     const b = el('button', idx === 0 ? 'se-sdc-tick is-active' : 'se-sdc-tick', inst, {
@@ -155,7 +173,7 @@ export function init({ root, params, signal, reducedMotion }) {
       'aria-pressed': String(topology === 'corridor'),
     },
   );
-  corrBtn.textContent = isZh ? '纵深长廊' : 'Z-Corridor';
+  corrBtn.textContent = tr('纵深长廊', '縱深長廊', 'Z-Corridor', '奥行き回廊');
   const rotBtn = el(
     'button',
     topology === 'rotunda' ? 'se-sdc-pill is-active' : 'se-sdc-pill',
@@ -165,19 +183,19 @@ export function init({ root, params, signal, reducedMotion }) {
       'aria-pressed': String(topology === 'rotunda'),
     },
   );
-  rotBtn.textContent = isZh ? '弧形环廊' : 'Rotunda Ring';
+  rotBtn.textContent = tr('弧形环廊', '弧形環廊', 'Rotunda Ring', '円形ロトンダ');
   const prevBtn = el('button', 'se-sdc-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一幅' : 'Previous',
+    'aria-label': tr('上一幅', '上一幅', 'Previous', '前へ'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-sdc-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一幅' : 'Next',
+    'aria-label': tr('下一幅', '下一幅', 'Next', '次へ'),
   });
   nextBtn.textContent = '→';
   const detailLink = el('a', 'se-sdc-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   actsEl.append(corrBtn, rotBtn);
   if (rawItems.length > 1) actsEl.append(prevBtn, nextBtn);
@@ -196,12 +214,8 @@ export function init({ root, params, signal, reducedMotion }) {
     const item = rawItems[safe];
     const topoLabel =
       topology === 'rotunda'
-        ? isZh
-          ? '弧形环廊'
-          : 'ROTUNDA RING'
-        : isZh
-          ? '纵深长廊'
-          : 'DEPTH CORRIDOR';
+        ? tr('弧形环廊', '弧形環廊', 'ROTUNDA RING', '円形ロトンダ')
+        : tr('纵深长廊', '縱深長廊', 'DEPTH CORRIDOR', '奥行き回廊');
     monoEl.textContent = `${item.counter} / ${String(n).padStart(2, '0')} · ${topoLabel}`;
     titleEl.textContent = item.title || item.caption || item.counter;
 

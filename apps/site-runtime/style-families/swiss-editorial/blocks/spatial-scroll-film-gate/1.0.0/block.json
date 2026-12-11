@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动双帧过片银幕",
-    "en-US": "Scroll-Driven Cinema Film-Gate Advance"
+    "zh-TW": "捲動雙幀過片銀幕",
+    "en": "Scroll-Driven Cinema Film-Gate Advance",
+    "en-US": "Scroll-Driven Cinema Film-Gate Advance",
+    "ja": "スクロール連動・フィルムゲート送り"
   },
   "description": {
     "zh-CN": "院线片门过片轨迹：深黑片门间隔线稳固分隔各帧原片，支持横向胶片过片或纵向银幕推片",
-    "en-US": "Projector film-gate advance separating uncropped frames across dark frameline gutters in horizontal or vertical reel tracks"
+    "zh-TW": "院線片門過片軌跡：深黑片門間隔線穩固分隔各幀原片，支援橫向底片過片或縱向銀幕推片",
+    "en": "Projector film-gate advance separating uncropped frames across dark frameline gutters in horizontal or vertical reel tracks",
+    "en-US": "Projector film-gate advance separating uncropped frames across dark frameline gutters in horizontal or vertical reel tracks",
+    "ja": "深い黒のフレームラインで各コマを明瞭に区切り、横送りまたは縦送りの映写トラックとして鑑賞できます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ddaad9da3d757d794b6e8f8cbbeb106f2c4112487669df81b545f136bb297d55",
       "style.css": "b0a04eb9f2c22e478beea3cd34318cc437c52d74ee3286a426fc2def7be758b5",
-      "script.mjs": "303f586dc365bd8393f223b008bdc442922ff8405078555ecf6d7c30775faeb3"
+      "script.mjs": "7fd8e8f6cb708a710f40f01ddfc5cc02610f92e0165feb99d2f94cf79416997f"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "303f586dc365bd8393f223b008bdc442922ff8405078555ecf6d7c30775faeb3",
-          "bytes": 4240
+          "sha256": "7fd8e8f6cb708a710f40f01ddfc5cc02610f92e0165feb99d2f94cf79416997f",
+          "bytes": 4898
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "horizontal",
             "title": {
               "zh-CN": "片门过片方向",
-              "en-US": "Film-gate axis"
+              "zh-TW": "片門過片方向",
+              "en": "Film-gate axis",
+              "en-US": "Film-gate axis",
+              "ja": "フィルム送り軸"
             },
             "description": {
-              "zh-CN": "选择横向胶片画卷推进或纵向院线片门吸顶"
+              "zh-CN": "选择横向胶片画卷推进或纵向院线片门吸顶",
+              "zh-TW": "選擇橫向底片畫卷推進或縱向院線片門置頂",
+              "en": "Choose horizontal filmstrip reel or vertical sticky projector gate",
+              "en-US": "Choose horizontal filmstrip reel or vertical sticky projector gate",
+              "ja": "横送りフィルムロールまたは縦型固定映写ゲートを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "启用片门吸顶",
-              "en-US": "Sticky gate"
+              "zh-TW": "啟用片門置頂",
+              "en": "Sticky gate",
+              "en-US": "Sticky gate",
+              "ja": "フィルムゲート固定追従"
             },
             "description": {
-              "zh-CN": "纵向模式下每帧在片门框内吸顶停靠"
+              "zh-CN": "纵向模式下每帧在片门框内吸顶停靠",
+              "zh-TW": "縱向模式下每幀在片門框頂部固定停靠",
+              "en": "Pin each frame cleanly inside the gate when in vertical mode",
+              "en-US": "Pin each frame cleanly inside the gate when in vertical mode",
+              "ja": "縦モード時に各コマをフィルムゲート枠内で固定追従させます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片门帧码",
-              "en-US": "Show frame gate code"
+              "zh-TW": "顯示片門幀碼",
+              "en": "Show frame gate code",
+              "en-US": "Show frame gate code",
+              "ja": "コマ番号を表示"
             },
             "description": {
-              "zh-CN": "显示帧号、图注与拍摄参数"
+              "zh-CN": "显示帧号、图注与拍摄参数",
+              "zh-TW": "顯示幀號、圖註與拍攝參數",
+              "en": "Show frame number, caption, and EXIF metadata",
+              "en-US": "Show frame number, caption, and EXIF metadata",
+              "ja": "コマ番号・キャプション・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "dddd783b2b5fe6795c927fb0f6b4c3986161070d790144c73bdb9ffc982f55ba"
+  "digest": "52b455fb60977687ee38c615f54bcbfe8f908e122822171177e0cb60c7d871f1"
 }

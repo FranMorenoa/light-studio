@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 光圈遮罩滚屏显影",
-    "en-US": "15 · Quiet Iris Scroll Unveil"
+    "zh-TW": "15 · 光圈遮罩捲屏顯影",
+    "en": "15 · Quiet Iris Scroll Unveil",
+    "en-US": "15 · Quiet Iris Scroll Unveil",
+    "ja": "15 · 静謐アイリススクロール展開"
   },
   "description": {
     "zh-CN": "柔边光学径向遮罩将四周温柔融入背景，聚焦时全幅清亮显影，展现静谧诗意的观片韵味。",
-    "en-US": "Soft-edged radial vignette scroll story unmasking full clarity smoothly on hover or focus."
+    "zh-TW": "柔邊光學徑向遮罩將四周溫柔融入背景，聚焦時全幅清亮顯影，展現靜謐詩意的觀片韻味。",
+    "en": "Soft-edged radial vignette scroll story unmasking full clarity smoothly on hover or focus.",
+    "en-US": "Soft-edged radial vignette scroll story unmasking full clarity smoothly on hover or focus.",
+    "ja": "柔らかな放射状ビネットの幕がホバーやフォーカスで滑らかに解け、詩的な余韻と共に全画角を現します。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "41b03cb9a40e3aa43651ee009d5f08812bf8ef003b52256638cdaa58fbb1efbb",
       "style.css": "972a520fd7b8532f01bb941ebf3bf3b4254c9a426fac8e5896356170e8902503",
-      "script.mjs": "cfe49e7d543744267b3644e0f387b9071adba569944fd540dc538e7e439a5fcf"
+      "script.mjs": "f09ddca8d8f3a21cd85984f83becd69760d34ee45b9c8e951b2b74c7b126f309"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cfe49e7d543744267b3644e0f387b9071adba569944fd540dc538e7e439a5fcf",
-          "bytes": 9966
+          "sha256": "f09ddca8d8f3a21cd85984f83becd69760d34ee45b9c8e951b2b74c7b126f309",
+          "bytes": 11663
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "oval",
             "title": {
               "zh-CN": "柔边光圈形状",
-              "en-US": "Iris veil shape"
+              "zh-TW": "柔邊光圈形狀",
+              "en": "Iris veil shape",
+              "en-US": "Iris veil shape",
+              "ja": "アイリスベール形状"
             },
             "description": {
               "zh-CN": "切换椭圆形或正圆柔雾遮罩轮廓",
-              "en-US": "Iris veil shape"
+              "zh-TW": "切換橢圓形或正圓柔霧遮罩輪廓",
+              "en": "Iris veil shape",
+              "en-US": "Iris veil shape",
+              "ja": "楕円形または正円の柔らかなベールマスク形状を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显影幕间吸顶",
-              "en-US": "Sticky veil acts"
+              "zh-TW": "顯影幕間吸頂",
+              "en": "Sticky veil acts",
+              "en-US": "Sticky veil acts",
+              "ja": "ベール幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕光圈遮罩停靠呈现",
-              "en-US": "Sticky veil acts"
+              "zh-TW": "開啟後每一幕光圈遮罩停靠呈現",
+              "en": "Sticky veil acts",
+              "en-US": "Sticky veil acts",
+              "ja": "有効にすると各ベール幕がビューポートに順次固定されます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d0b2fd0c893f5487bbd121024de196543047ee25613792bfeebe4460eb4893d9"
+  "digest": "7eec9848e2ef38948bd44dec8b278f860c99edbca5b2620e49601008b6ce10b9"
 }

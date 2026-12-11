@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 全幅影面快门选片台",
-    "en-US": "07 · Full-Frame Shutter Wipe Selector"
+    "zh-TW": "07 · 全幅影面快門選片台",
+    "en": "07 · Full-Frame Shutter Wipe Selector",
+    "en-US": "07 · Full-Frame Shutter Wipe Selector",
+    "ja": "07 · 全画面シャッターワイプ選択台"
   },
   "description": {
     "zh-CN": "以横移或纵移帘幕快门遮片营造机械快门擦除节奏，悬停或聚焦即拉开双帘显露完整画面。",
-    "en-US": "Focal-plane shutter curtain selector wiping open smoothly on hover or keyboard focus."
+    "zh-TW": "以橫移或縱移簾幕快門遮片營造機械快門擦除節奏，懸停或聚焦即拉開雙簾顯露完整畫面。",
+    "en": "Focal-plane shutter curtain selector wiping open smoothly on hover or keyboard focus.",
+    "en-US": "Focal-plane shutter curtain selector wiping open smoothly on hover or keyboard focus.",
+    "ja": "フォーカルプレーンシャッター幕の開閉リズムを再現し、ホバーやキーボード操作で滑らかに全画面が現れます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6679d93aefc6a710cdca580069f8f6852e41bb964d2ccf84da486f91494e8bde",
       "style.css": "2df62bc1605b75ba3de257c0da390d35e230ad795c6df1c032515095faf69888",
-      "script.mjs": "b1e7209232005f7ad560709a9fca746acdfeb90bbd5d4f0dfc044a4a45eaf132"
+      "script.mjs": "7d45c643d81bb204caa8ee43bb6fb6fe10d681939846f96a8f46d0a0880ad0d6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b1e7209232005f7ad560709a9fca746acdfeb90bbd5d4f0dfc044a4a45eaf132",
-          "bytes": 6180
+          "sha256": "7d45c643d81bb204caa8ee43bb6fb6fe10d681939846f96a8f46d0a0880ad0d6",
+          "bytes": 6334
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "horizontal",
             "title": {
               "zh-CN": "快门帘幕方向",
-              "en-US": "Shutter axis"
+              "zh-TW": "快門簾幕方向",
+              "en": "Shutter axis",
+              "en-US": "Shutter axis",
+              "ja": "シャッター走行軸"
             },
             "description": {
               "zh-CN": "选择左右对开横向快门或上下纵走式快门",
-              "en-US": "Shutter axis"
+              "zh-TW": "選擇左右對開橫向快門或上下縱走式快門",
+              "en": "Shutter axis",
+              "en-US": "Shutter axis",
+              "ja": "左右開き横走り幕または上下縦走りシャッター幕を選択"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "静止遮帘深度",
-              "en-US": "Rest aperture"
+              "zh-TW": "靜止遮簾深度",
+              "en": "Rest aperture",
+              "en-US": "Rest aperture",
+              "ja": "静止時の幕開き幅"
             },
             "description": {
               "zh-CN": "设置未悬停时快门帘幕的遮挡幅度",
-              "en-US": "Rest aperture"
+              "zh-TW": "設定未懸停時快門簾幕的遮擋幅度",
+              "en": "Rest aperture",
+              "en-US": "Rest aperture",
+              "ja": "非ホバー時のシャッター幕の閉じ具合を設定"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品说明",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品說明",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "在画面下方展示编号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "在畫面下方展示編號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "画面下部に番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5407f2f4190599612c240f274b00df502320281b184d336ddde497465a3bc3e7"
+  "digest": "4fa9705f7a083412cd95254a5183328e037e063a734c5d3716bdee59e3f98d6a"
 }

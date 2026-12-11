@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 滚轮光圈幕布",
-    "en-US": "13 · Wheel-Driven Aperture Hero"
+    "zh-TW": "13 · 滾輪光圈幕布",
+    "en": "13 · Wheel-Driven Aperture Hero",
+    "en-US": "13 · Wheel-Driven Aperture Hero",
+    "ja": "13 · ホイール駆動絞りヒーロー"
   },
   "description": {
     "zh-CN": "2.35 宽幅光圈遮幅开场舞台，悬停柔和展平左右遮幅边线，顶部随附相机参数微胶囊。",
-    "en-US": "Panoramic aperture hero stage with crisp clip reveal on hover and top EXIF metadata badges."
+    "zh-TW": "2.35 寬幅光圈遮幅開場舞台，懸停柔和展平左右遮幅邊線，頂部隨附相機參數微膠囊。",
+    "en": "Panoramic aperture hero stage with crisp clip reveal on hover and top EXIF metadata badges.",
+    "en-US": "Panoramic aperture hero stage with crisp clip reveal on hover and top EXIF metadata badges.",
+    "ja": "パノラマ絞り枠の導入ステージ。ホバーで左右のマスク境界が穏やかに開き、上部に EXIF バッジを配します。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c24ac4ccf9d65c460cbdd0a99f4b76077b748b045e15e758c2d30417fcc65cf5",
       "style.css": "a50bb3cf966c4a69e683fc66f14d1b1775dbfeab426cbb7201908231438fa073",
-      "script.mjs": "149309e93832a187d36612188321dd3d920eafe9ec3063a9aac19213ff83e1d2"
+      "script.mjs": "a48520605fbba8b1d53a0f867fe91ed1cc65a3e18cbfd06290d40ffe7844acba"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "149309e93832a187d36612188321dd3d920eafe9ec3063a9aac19213ff83e1d2",
-          "bytes": 8230
+          "sha256": "a48520605fbba8b1d53a0f867fe91ed1cc65a3e18cbfd06290d40ffe7844acba",
+          "bytes": 8569
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "aperture",
             "title": {
               "zh-CN": "光圈遮幅",
-              "en-US": "Aperture Framing"
+              "zh-TW": "光圈遮幅",
+              "en": "Aperture Framing",
+              "en-US": "Aperture Framing",
+              "ja": "絞りフレーミング"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数条",
-              "en-US": "Show EXIF Readout"
+              "zh-TW": "顯示參數條",
+              "en": "Show EXIF Readout",
+              "en-US": "Show EXIF Readout",
+              "ja": "EXIF 情報を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0b33f330083aacb2e9a00e75b9466734091e76bb818c5b196eaa60c7cb0cc494"
+  "digest": "3d6ccc1e0ff269977169f246a79359541532d10909f92d1560a80814ef1f001c"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 中轴独柱与四角卫星",
-    "en-US": "11 · Center Monolith & Corner Satellites"
+    "zh-TW": "11 · 中軸獨柱與四角衛星",
+    "en": "11 · Center Monolith & Corner Satellites",
+    "en-US": "11 · Center Monolith & Corner Satellites",
+    "ja": "11 · 中央モノリス＆四隅サテライト"
   },
   "description": {
     "zh-CN": "居中大型独柱统摄视觉中心，四张小幅卫星作品安静居于四角外缘形成环伺秩序。",
-    "en-US": "Symmetric 3x3 constellation anchoring the lead plate at center while four satellite frames rest in the corners."
+    "zh-TW": "置中大型獨柱統攝視覺中心，四張小幅衛星作品安靜居於四角外緣形成環伺秩序。",
+    "en": "Symmetric 3x3 constellation anchoring the lead plate at center while four satellite frames rest in the corners.",
+    "en-US": "Symmetric 3x3 constellation anchoring the lead plate at center while four satellite frames rest in the corners.",
+    "ja": "3×3 構成の中央に大きな主柱写真を据え、四隅外側に 4 枚の衛星作品を静かに配置する星座レイアウトです。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f7fad007c86c4dc10e97f6429f78cbd6d946245c2b89fbe2062015b60ad1b3c0",
       "style.css": "59e2edc01cfa386c62679c6f10244ad0f69e0439d850166a864894afdfb53e02",
-      "script.mjs": "fe9e31af73cea62add3634fb4f2711ec159ce81d50373a25e488e4f551a3fbad"
+      "script.mjs": "859b9eb88a44cb1c83fe69309d805e86d85e6bea4941cf69a712a36f4db2af7b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "fe9e31af73cea62add3634fb4f2711ec159ce81d50373a25e488e4f551a3fbad",
-          "bytes": 8574
+          "sha256": "859b9eb88a44cb1c83fe69309d805e86d85e6bea4941cf69a712a36f4db2af7b",
+          "bytes": 9377
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "卫星疏密",
-              "en-US": "Orbit Spread"
+              "zh-TW": "衛星疏密",
+              "en": "Orbit Spread",
+              "en-US": "Orbit Spread",
+              "ja": "周囲の広がり"
             },
             "description": {
               "zh-CN": "卫星疏密",
-              "en-US": "Orbit Spread"
+              "zh-TW": "衛星疏密",
+              "en": "Orbit Spread",
+              "en-US": "Orbit Spread",
+              "ja": "周囲の広がり"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b25d8fb26aebdf5cb5d53f1f52b16e46903771661f739a0677d6681730ff2c1f"
+  "digest": "fe706c032755869d88b110c8f45f7c5062cb9ffc48e4e89578dbf788bca76845"
 }

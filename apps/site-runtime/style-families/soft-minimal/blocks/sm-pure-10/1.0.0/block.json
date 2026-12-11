@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 四幕静默通栏长诗",
-    "en-US": "10 · Four-Plate Quiet Vertical Poem"
+    "zh-TW": "10 · 四幕靜默通欄長詩",
+    "en": "10 · Four-Plate Quiet Vertical Poem",
+    "en-US": "10 · Four-Plate Quiet Vertical Poem",
+    "ja": "10 · 四幕の静かな縦長詩"
   },
   "description": {
     "zh-CN": "纵深呼吸的四幕节奏序列，在全幅、窄幅中心留白、宽松双侧与右偏轴线之间交替呼应。",
-    "en-US": "Vertical four-beat poem alternating full span, 38% whisper, 78% anchor, and 66% right alignment."
+    "zh-TW": "縱深呼吸的四幕節奏序列，在全幅、窄幅中心留白、寬鬆雙側與右偏軸線之間交替呼應。",
+    "en": "Vertical four-beat poem alternating full span, 38% whisper, 78% anchor, and 66% right alignment.",
+    "en-US": "Vertical four-beat poem alternating full span, 38% whisper, 78% anchor, and 66% right alignment.",
+    "ja": "全幅・38% 中央・78% 左寄せ・66% 右寄せの 4 拍子で縦に響き合う、純写真の静かなリズム連作です。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1192cf04b95da56ebc28944f23981b43c61cc9625e6fac69a253a2636781b5ea",
       "style.css": "3434decf2606ea4c65f50536fd2c0159b8342cd29d724d5f93d4fcae376d4995",
-      "script.mjs": "6958ba2d34b806a4a668cd976644c25a8a9f8e2dcf4f41667d82d982cbac37be"
+      "script.mjs": "fcbb4a9cafc73bf9b30185c62f43dbdbd160c9872c81cea8f9a7f2c2e9f31164"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6958ba2d34b806a4a668cd976644c25a8a9f8e2dcf4f41667d82d982cbac37be",
-          "bytes": 8567
+          "sha256": "fcbb4a9cafc73bf9b30185c62f43dbdbd160c9872c81cea8f9a7f2c2e9f31164",
+          "bytes": 9370
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "poetic",
             "title": {
               "zh-CN": "呼吸留白",
-              "en-US": "Vertical Cadence"
+              "zh-TW": "呼吸留白",
+              "en": "Vertical Cadence",
+              "en-US": "Vertical Cadence",
+              "ja": "縦リズム余白"
             },
             "description": {
               "zh-CN": "呼吸留白",
-              "en-US": "Vertical Cadence"
+              "zh-TW": "呼吸留白",
+              "en": "Vertical Cadence",
+              "en-US": "Vertical Cadence",
+              "ja": "縦リズム余白"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "350a67efc88983937eea3162256f9457c2377a4936e099e1a9dc8d8b431c851a"
+  "digest": "ca0777043f3cbc5d016aa28e1e57c5e073516c04fe399c7f058e7b4210f1b85e"
 }

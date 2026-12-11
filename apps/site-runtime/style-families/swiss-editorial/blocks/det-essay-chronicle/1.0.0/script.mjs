@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const sequence = root.querySelector('.se-dec-sequence');
   const plates = Array.from(root.querySelectorAll('.se-dec-plate'));
@@ -95,7 +110,11 @@ export function init({ root, signal }) {
   let zoomed = false;
 
   const controls = el('div', 'se-dec-controls');
-  const zoomBtn = el('button', 'se-dec-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dec-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   controls.append(zoomBtn);
@@ -104,7 +123,11 @@ export function init({ root, signal }) {
   if (afterword && hasNote) {
     let noteOpen = false;
     afterword.hidden = true;
-    const noteBtn = el('button', 'se-dec-btn', isZh ? '展开后记档案' : 'Show Afterword');
+    const noteBtn = el(
+      'button',
+      'se-dec-btn',
+      tr('展开后记档案', '展開後記檔案', 'Show Afterword', '後記を開く'),
+    );
     noteBtn.type = 'button';
     setAriaState(noteBtn, 'expanded', 'false');
     noteBtn.addEventListener(
@@ -114,12 +137,8 @@ export function init({ root, signal }) {
         afterword.hidden = !noteOpen;
         setAriaState(noteBtn, 'expanded', String(noteOpen));
         noteBtn.textContent = noteOpen
-          ? isZh
-            ? '收起后记档案'
-            : 'Hide Afterword'
-          : isZh
-            ? '展开后记档案'
-            : 'Show Afterword';
+          ? tr('收起后记档案', '收合後記檔案', 'Hide Afterword', '後記を閉じる')
+          : tr('展开后记档案', '展開後記檔案', 'Show Afterword', '後記を開く');
       },
       { signal },
     );
@@ -134,12 +153,8 @@ export function init({ root, signal }) {
     if (wrap) wrap.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -188,16 +203,19 @@ export function init({ root, signal }) {
   );
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-dec-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-dec-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dec-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-dec-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     controls.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dec-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const img = p.querySelector('img');

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { createElement, renderToStaticMarkup } from '../../../../apps/studio/src/ui/testing.js';
 import { WorksView } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
 import type { WorksViewProps } from '../../../../apps/studio/src/ui/routes/WorksPage.js';
-import { messages } from '../../../../apps/studio/src/ui/app/messages.js';
+import { messages, setUiLanguage } from '../../../../apps/studio/src/ui/app/messages.js';
 import type {
   AssetSummaryView,
   AssetUsageView,
@@ -122,5 +122,28 @@ describe('作品列表：双下拉筛选与作品卡片列表', () => {
     expect(html).toContain('href="#/media?tab=library"');
     expect(html).not.toContain('href="#/import"');
     expect(html).not.toContain('psb-workbench-table');
+  });
+
+  it('WorksView 切换 zh-CN/zh-TW/en/ja 四语渲染无英文回落', () => {
+    try {
+      setUiLanguage('zh-TW');
+      const twDefaultHtml = render(props());
+      expect(twDefaultHtml).toContain('去素材庫選片建作品');
+      const twHtml = render(props({ onOpenCreateSeries: () => undefined }));
+      expect(twHtml).toContain('新增組照');
+      expect(twHtml).toContain('開啟編輯');
+
+      setUiLanguage('en');
+      const enHtml = render(props({ onOpenCreateSeries: () => undefined }));
+      expect(enHtml).toContain('New series');
+      expect(enHtml).toContain('Filter by usage');
+
+      setUiLanguage('ja');
+      const jaHtml = render(props({ onOpenCreateSeries: () => undefined }));
+      expect(jaHtml).toContain('新規組写真');
+      expect(jaHtml).toContain('編集を開く');
+    } finally {
+      setUiLanguage('zh-CN');
+    }
   });
 });

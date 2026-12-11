@@ -4,6 +4,8 @@
  *
  * 隐私红线：严禁在此读取、格式化或展示任何 GPS 经纬度坐标（exif.location 恒忽略）。
  */
+import { pickLocalizedText as pickI18nLocalizedText } from '@psb/i18n';
+
 import type {
   AssetSummaryView,
   AssetUsageView,
@@ -114,22 +116,14 @@ export function buildExifRows(
   ];
 }
 
-/** 从 Localized<string> 按 sourceLocale 或首个非空值提取可读文本。 */
+/** 从 Localized<string> 按 BCP-47 同源回退、sourceLocale 或首个非空值提取可读文本。 */
 export function pickLocalizedText(
   localized: Localized<string> | undefined,
   preferredLocale = 'zh-CN',
+  sourceLocale?: string,
 ): string {
-  if (localized === undefined) {
-    return '';
-  }
-  const preferred = localized[preferredLocale];
-  if (typeof preferred === 'string' && preferred.trim().length > 0) {
-    return preferred.trim();
-  }
-  for (const value of Object.values(localized)) {
-    if (typeof value === 'string' && value.trim().length > 0) {
-      return value.trim();
-    }
-  }
-  return '';
+  return pickI18nLocalizedText(localized, preferredLocale, {
+    sourceLocale,
+    trim: true,
+  });
 }

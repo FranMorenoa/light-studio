@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const section = root.querySelector('.se-det-gallery-wall-scale');
   const room = root.querySelector('.se-dgws-room');
@@ -99,12 +114,15 @@ export function init({ root, signal }) {
 
   const toneGroup = el('div', 'se-dgws-seg');
   toneGroup.setAttribute('role', 'group');
-  toneGroup.setAttribute('aria-label', isZh ? '展墙底色对比' : 'Gallery Wall Tone');
-  toneGroup.append(el('span', 'se-dgws-seglbl', isZh ? '展墙' : 'WALL'));
+  toneGroup.setAttribute(
+    'aria-label',
+    tr('展墙底色对比', '展牆底色對比', 'Gallery Wall Tone', '展示壁のトーン'),
+  );
+  toneGroup.append(el('span', 'se-dgws-seglbl', tr('展墙', '展牆', 'WALL', '壁面')));
   const toneDefs = [
-    ['theme', isZh ? '跟随网页' : 'Follow Site'],
-    ['charcoal', isZh ? '暗房炭墙' : 'Charcoal Wall'],
-    ['white', isZh ? '美术馆白墙' : 'Gallery White'],
+    ['theme', tr('跟随网页', '跟隨網頁', 'Follow Site', 'サイトに連動')],
+    ['charcoal', tr('暗房炭墙', '暗房炭牆', 'Charcoal Wall', 'チャコール壁')],
+    ['white', tr('美术馆白墙', '美術館白牆', 'Gallery White', 'ホワイト壁')],
   ];
   const toneBtns = toneDefs.map(([id, label]) => {
     const b = el('button', 'se-dgws-btn', label);
@@ -116,11 +134,14 @@ export function init({ root, signal }) {
 
   const scaleGroup = el('div', 'se-dgws-seg');
   scaleGroup.setAttribute('role', 'group');
-  scaleGroup.setAttribute('aria-label', isZh ? '观片距离视角' : 'Viewing Distance');
-  scaleGroup.append(el('span', 'se-dgws-seglbl', isZh ? '观距' : 'SCALE'));
+  scaleGroup.setAttribute(
+    'aria-label',
+    tr('观片距离视角', '觀片距離視角', 'Viewing Distance', '鑑賞距離'),
+  );
+  scaleGroup.append(el('span', 'se-dgws-seglbl', tr('观距', '觀距', 'SCALE', '縮尺')));
   const scaleDefs = [
-    ['far', isZh ? '远距大留白' : 'Distance Scale'],
-    ['close', isZh ? '走近细观' : 'Close Study'],
+    ['far', tr('远距大留白', '遠距大留白', 'Distance Scale', '引き表示')],
+    ['close', tr('走近细观', '走近細觀', 'Close Study', '近接表示')],
   ];
   const scaleBtns = scaleDefs.map(([id, label]) => {
     const b = el('button', 'se-dgws-btn', label);
@@ -133,7 +154,11 @@ export function init({ root, signal }) {
   switchers.append(toneGroup, scaleGroup);
 
   const nav = el('div', 'se-dgws-nav');
-  const zoomBtn = el('button', 'se-dgws-btn', isZh ? '2400px 放大检视' : 'Inspect 2400px');
+  const zoomBtn = el(
+    'button',
+    'se-dgws-btn',
+    tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   nav.append(zoomBtn);
@@ -156,12 +181,18 @@ export function init({ root, signal }) {
     const dim = w && h ? `${w} × ${h}` : '';
     rulerLeft.textContent =
       wallScale === 'far'
-        ? isZh
-          ? `1.8m 远距挂墙比例${dim ? ` · ${dim}` : ''}`
-          : `1.8m GALLERY DISTANCE${dim ? ` · ${dim}` : ''}`
-        : isZh
-          ? `0.45m 走近细观满台${dim ? ` · ${dim}` : ''}`
-          : `0.45m CLOSE INSPECTION${dim ? ` · ${dim}` : ''}`;
+        ? tr(
+            `1.8m 远距挂墙比例${dim ? ` · ${dim}` : ''}`,
+            `1.8m 遠距掛牆比例${dim ? ` · ${dim}` : ''}`,
+            `1.8m GALLERY DISTANCE${dim ? ` · ${dim}` : ''}`,
+            `1.8m 展示壁距離スケール${dim ? ` · ${dim}` : ''}`,
+          )
+        : tr(
+            `0.45m 走近细观满台${dim ? ` · ${dim}` : ''}`,
+            `0.45m 走近細觀滿台${dim ? ` · ${dim}` : ''}`,
+            `0.45m CLOSE INSPECTION${dim ? ` · ${dim}` : ''}`,
+            `0.45m 近接詳細検視${dim ? ` · ${dim}` : ''}`,
+          );
     const counter = mounts[activeIdx]?.querySelector('.se-counter')?.textContent?.trim();
     rulerRight.textContent =
       counter ||
@@ -174,12 +205,8 @@ export function init({ root, signal }) {
     if (frame) frame.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大检视'
-        : 'Inspect 2400px';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大检视', '2400px 放大檢視', 'Inspect 2400px', '2400px 拡大表示');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -260,16 +287,19 @@ export function init({ root, signal }) {
   room.prepend(ruler);
 
   if (mounts.length > 1) {
-    const prevBtn = el('button', 'se-dgws-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-dgws-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dgws-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-dgws-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(mounts.length).padStart(2, '0')}`);
     nav.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dgws-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = mounts.map((m, i) => {
       const img = m.querySelector('img');

@@ -845,4 +845,60 @@ describe('resolvePageBlocks', () => {
       expect(invalidated.diagnostics.map((d) => d.code)).toContain('block.fallback_unconfirmed');
     }
   });
+
+  it('resolves text bindings with BCP-47 cognate fallback and preserves explicit empty string', () => {
+    const base = snapshot();
+    const bcpSnapshot = {
+      ...base,
+      project: {
+        ...base.project,
+        site: { ...base.project.site, sourceLocale: 'zh-CN' },
+      },
+    };
+    const bcpPage = page([
+      instance({
+        type: 'text',
+        value: {
+          'en-US': 'Hello US',
+          'ja-JP': 'こんにちはJP',
+          'zh-Hant': '臺灣繁體',
+          'zh-Hans': '大陆简体',
+        },
+      }),
+      instance(
+        {
+          type: 'text',
+          value: {
+            en: '',
+            'zh-CN': '源语言文案',
+          },
+        },
+        { instanceId: 'I_EMPTY' },
+      ),
+    ]);
+    const bcpResource = resource({
+      inputs: [
+        { name: 'content', type: 'text', required: false, role: 'content', localizable: true },
+      ],
+    });
+    const input = { ...bcpSnapshot, pages: [bcpPage], resources: [bcpResource] };
+
+    expect(
+      resolvePageBlocks(bcpPage, input, { ...review, locale: 'en' }).blocks.map(
+        (b) => b.inputs['content']?.value,
+      ),
+    ).toEqual(['Hello US', '']);
+    expect(
+      resolvePageBlocks(bcpPage, input, { ...review, locale: 'ja' }).blocks[0]?.inputs['content']
+        ?.value,
+    ).toBe('こんにちはJP');
+    expect(
+      resolvePageBlocks(bcpPage, input, { ...review, locale: 'zh-TW' }).blocks[0]?.inputs['content']
+        ?.value,
+    ).toBe('臺灣繁體');
+    expect(
+      resolvePageBlocks(bcpPage, input, { ...review, locale: 'zh-CN' }).blocks[0]?.inputs['content']
+        ?.value,
+    ).toBe('大陆简体');
+  });
 });

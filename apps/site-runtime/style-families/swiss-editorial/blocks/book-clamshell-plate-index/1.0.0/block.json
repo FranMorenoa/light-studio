@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "活页精装图版珍藏册",
-    "en-US": "Clamshell Plate Portfolio"
+    "zh-TW": "活頁精裝圖版珍藏冊",
+    "en": "Clamshell Plate Portfolio",
+    "en-US": "Clamshell Plate Portfolio",
+    "ja": "クラムシェル図版ポートフォリオ"
   },
   "description": {
     "zh-CN": "左侧典藏卷序言与纸基编目信息，右侧哑光衬板无裁切展示珍藏图版序列",
-    "en-US": "Archival clamshell preface rail paired with matted uncropped collector plates"
+    "zh-TW": "左側典藏卷序言與紙基編目資訊，右側啞光襯板無裁切展示珍藏圖版序列",
+    "en": "Archival clamshell preface rail paired with matted uncropped collector plates",
+    "en-US": "Archival clamshell preface rail paired with matted uncropped collector plates",
+    "ja": "左列にアーカイブ序文と台帳情報、右列にマット台紙付きの無トリミング図版群を配するコレクター仕様"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "068c36e9194de11d7fb2ff45a68b10cbcb220e29e88c8bb59d05c94ee21500bf",
       "style.css": "36d2b237cc58b0f34f5aa6f8bf554935ea1218c74c253f00a6953b9936b430a3",
-      "script.mjs": "62e996583683d035dc6eefd0a2a5a8f57bd7d077027da982fec7739c4a598a5f"
+      "script.mjs": "7781487e9dfed908d3d6141366c4b851dda1ba67e2401aec690ff7f7f1bef4d2"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "62e996583683d035dc6eefd0a2a5a8f57bd7d077027da982fec7739c4a598a5f",
-          "bytes": 5033
+          "sha256": "7781487e9dfed908d3d6141366c4b851dda1ba67e2401aec690ff7f7f1bef4d2",
+          "bytes": 5744
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-bookplate-hanging",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "图版衬卡边距",
-              "en-US": "Mat frame border"
+              "zh-TW": "圖版襯卡邊距",
+              "en": "Mat frame border",
+              "en-US": "Mat frame border",
+              "ja": "図版マット余白幅"
             },
             "description": {
-              "zh-CN": "为典藏活页图版四周保留柔和棉纸衬框或直出无框"
+              "zh-CN": "为典藏活页图版四周保留柔和棉纸衬框或直出无框",
+              "zh-TW": "為典藏活頁圖版四周保留柔和棉紙襯框或直出無框",
+              "en": "Keep a soft cotton-paper mat border or present frameless full-bleed",
+              "en-US": "Keep a soft cotton-paper mat border or present frameless full-bleed",
+              "ja": "図版周囲に柔らかなコットン紙マージンを残すか、枠なしにします"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编目铭文",
-              "en-US": "Show catalog caption"
+              "zh-TW": "顯示編目銘文",
+              "en": "Show catalog caption",
+              "en-US": "Show catalog caption",
+              "ja": "目録キャプションを表示"
             },
             "description": {
-              "zh-CN": "在活页衬卡底缘显示图版序号与相机参数"
+              "zh-CN": "在活页衬卡底缘显示图版序号与相机参数",
+              "zh-TW": "在活頁襯卡底緣顯示圖版序號與相機參數",
+              "en": "Show plate number and camera metadata along the mat edge",
+              "en-US": "Show plate number and camera metadata along the mat edge",
+              "ja": "台紙の下縁に図版番号とカメラ情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -208,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e2bd75530b409018472271a5ded04324b1a73eaa657b0b28c3043aabbfc597ce"
+  "digest": "80566b05d278b3a51baa1bc0963a93d3c9e147e66ccc49aa193691a669aa146a"
 }

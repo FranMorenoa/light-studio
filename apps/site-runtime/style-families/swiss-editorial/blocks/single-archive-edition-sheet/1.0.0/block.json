@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "收藏印版宽边页单作",
-    "en-US": "Archival Print Edition Sheet"
+    "zh-TW": "收藏印版寬邊頁單作",
+    "en": "Archival Print Edition Sheet",
+    "en-US": "Archival Print Edition Sheet",
+    "ja": "アーカイブ版画広余白シート"
   },
   "description": {
     "zh-CN": "画廊收藏级宽边印版页，四周保留克制棉纸或岩板衬边与精密印版规格注脚",
-    "en-US": "Archival print-sheet presentation with wide border margin and tabular edition colophon"
+    "zh-TW": "畫廊收藏級寬邊印版頁，四周保留克制棉紙或岩板襯邊與精密印版規格註腳",
+    "en": "Archival print-sheet presentation with wide border margin and tabular edition colophon",
+    "en-US": "Archival print-sheet presentation with wide border margin and tabular edition colophon",
+    "ja": "コットン紙やスレート風の広余白マージンに精密なエディション注記表を添えたコレクターズ版画シート"
   },
   "category": "single-photo",
   "provenance": {
@@ -24,7 +30,9 @@
     },
     "sourceSha256": {
       "index.html": "164bbb4f2a9fd13d4e3b97d1e3ffa18591d159462fc37b60ae3dfdbaea308317",
-      "style.css": "28b3c07c4b1ee98bf229fbaf9562a60b700208d3af20f3ef20a9018d548d6e18"
+      "style.css": "28b3c07c4b1ee98bf229fbaf9562a60b700208d3af20f3ef20a9018d548d6e18",
+      "variants/side-plaque/index.html": "d9dda322697ff4105b75a892c413edc194569beed77ccdd175ba39570d49420b",
+      "variants/side-plaque/style.css": "4b70fb0ab54ae7a7e3c366448a964db97d8df670a0388b775cb3b30db46c8229"
     }
   },
   "preview": {
@@ -58,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +126,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +147,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +168,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +189,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "印版四周留边",
-              "en-US": "Sheet margin"
+              "zh-TW": "印版四周留邊",
+              "en": "Sheet margin",
+              "en-US": "Sheet margin",
+              "ja": "シート周囲の余白"
             },
             "description": {
-              "zh-CN": "调整典藏印版页四周的衬边宽度"
+              "zh-CN": "调整典藏印版页四周的衬边宽度",
+              "zh-TW": "調整典藏印版頁四周的襯邊寬度",
+              "en": "Adjust border margin surrounding the archival edition sheet",
+              "en-US": "Adjust border margin surrounding the archival edition sheet",
+              "ja": "アーカイブ版画シート周囲の余白幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -170,10 +209,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示像素尺寸规格",
-              "en-US": "Show dimensions"
+              "zh-TW": "顯示像素尺寸規格",
+              "en": "Show dimensions",
+              "en-US": "Show dimensions",
+              "ja": "ピクセル寸法を表示"
             },
             "description": {
-              "zh-CN": "在印版底栏展示宽×高像素规格"
+              "zh-CN": "在印版底栏展示宽×高像素规格",
+              "zh-TW": "在印版底欄展示寬×高像素規格",
+              "en": "Show width × height pixel specs in the print sheet footer",
+              "en-US": "Show width × height pixel specs in the print sheet footer",
+              "ja": "図版シート下部に横×縦のピクセル仕様を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -183,10 +229,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏细线",
-              "en-US": "Show colophon rule"
+              "zh-TW": "顯示底欄細線",
+              "en": "Show colophon rule",
+              "en-US": "Show colophon rule",
+              "ja": "下部の極細線を表示"
             },
             "description": {
-              "zh-CN": "在图版与版权铭文间绘制 1px 分割线"
+              "zh-CN": "在图版与版权铭文间绘制 1px 分割线",
+              "zh-TW": "在圖版與版權銘文間繪製 1px 分割線",
+              "en": "Draw a 1px divider between plates and colophon statement",
+              "en-US": "Draw a 1px divider between plates and colophon statement",
+              "ja": "図版群と奥付表記の間に 1px の区切り線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -213,7 +266,226 @@
         "defaultPreset": "lockup-editorial"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "side-plaque",
+      "name": {
+        "zh-CN": "侧栏展签典藏横展版",
+        "zh-TW": "側欄展簽典藏橫展版",
+        "en": "Exhibition Wall & Side Placard",
+        "en-US": "Exhibition Wall & Side Placard",
+        "ja": "側面キャプション銘板横型展示"
+      },
+      "description": {
+        "zh-CN": "作品高清全幅居左（或右），另一侧竖立固定博物馆级金属线框展签，并置呈现像素规格、参数与手记。",
+        "zh-TW": "作品高清全幅居左（或右），另一側豎立固定博物館級金屬線框展簽，並置呈現像素規格、參數與手記。",
+        "en": "Unbordered museum wall plate alongside a structured Swiss vertical placard listing dimensions, EXIF specs, and curatorial note.",
+        "en-US": "Unbordered museum wall plate alongside a structured Swiss vertical placard listing dimensions, EXIF specs, and curatorial note.",
+        "ja": "作品を大きく横に配置し、傍らに寸法・撮影データ・解説をまとめた縦型ギャラリー銘板を据える展示形式。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/side-plaque/index.html",
+          "sha256": "d9dda322697ff4105b75a892c413edc194569beed77ccdd175ba39570d49420b",
+          "bytes": 1043
+        },
+        "css": {
+          "path": "variants/side-plaque/style.css",
+          "sha256": "4b70fb0ab54ae7a7e3c366448a964db97d8df670a0388b775cb3b30db46c8229",
+          "bytes": 4491
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-editorial",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "plaqueSide": {
+            "type": "enum",
+            "values": ["right", "left"],
+            "default": "right",
+            "title": {
+              "zh-CN": "展签栏位置",
+              "zh-TW": "展籤欄位置",
+              "en": "Placard side",
+              "en-US": "Placard side",
+              "ja": "銘板の位置"
+            },
+            "description": {
+              "zh-CN": "将竖向博物馆展签置于作品右侧或左侧",
+              "zh-TW": "將直向美術館展籤置於作品右側或左側",
+              "en": "Place the museum-style vertical spec placard to the right or left",
+              "en-US": "Place the museum-style vertical spec placard to the right or left",
+              "ja": "ギャラリー銘板を作品の右側または左側に配置します"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "plaqueAlign": {
+            "type": "enum",
+            "values": ["bottom", "top"],
+            "default": "bottom",
+            "title": {
+              "zh-CN": "展签纵向对齐",
+              "zh-TW": "展籤縱向對齊",
+              "en": "Placard alignment",
+              "en-US": "Placard alignment",
+              "ja": "銘板の縦揃え"
+            },
+            "description": {
+              "zh-CN": "控制展签卡与大型作品底缘或顶缘齐平",
+              "zh-TW": "控制展籤卡與大型作品底緣或頂緣齊平",
+              "en": "Align the vertical placard flush with bottom or top of the wall plate",
+              "en-US": "Align the vertical placard flush with bottom or top of the wall plate",
+              "ja": "銘板カードを作品の下端または上端と揃えます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showDimensions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示像素尺寸规格",
+              "zh-TW": "顯示像素尺寸規格",
+              "en": "Show dimensions",
+              "en-US": "Show dimensions",
+              "ja": "ピクセル寸法を表示"
+            },
+            "description": {
+              "zh-CN": "在印版底栏展示宽×高像素规格",
+              "zh-TW": "在印版底欄展示寬×高像素規格",
+              "en": "Show width × height pixel specs in the print sheet footer",
+              "en-US": "Show width × height pixel specs in the print sheet footer",
+              "ja": "図版シート下部に横×縦のピクセル仕様を表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photo": {
+          "capacityMode": "fixed",
+          "minItems": 1,
+          "preferredItems": 1,
+          "maxItems": 1,
+          "recommendedRange": [1, 1],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-editorial"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/side-plaque/thumb-dark.webp",
+        "thumbnailDark": "variants/side-plaque/thumb-dark.webp",
+        "thumbnailLight": "variants/side-plaque/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "c3d4269d8adc0e502bf93f555c0da1434f49c22cb57077775501dca4b923421d"
+  "digest": "ea3f9553406d0694a4d65e7a29a6f811fd3a391d2a2b41494ca0d859298085d0"
 }

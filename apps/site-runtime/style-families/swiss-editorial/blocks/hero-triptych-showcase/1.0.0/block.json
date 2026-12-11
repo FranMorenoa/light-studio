@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "三联悬幕合拢开场",
-    "en-US": "Triptych Expand Opening"
+    "zh-TW": "三聯懸幕合攏開場",
+    "en": "Triptych Expand Opening",
+    "en-US": "Triptych Expand Opening",
+    "ja": "3連カーテン開閉オープニング"
   },
   "description": {
     "zh-CN": "顶栏左标右钮配下方三联高幅悬幕，中央主幕放大突出、两侧作品对称护翼",
-    "en-US": "Split header over a three-panel hanging triptych with emphasized centerpiece plate"
+    "zh-TW": "頂欄左標右鈕配下方三聯高幅懸幕，中央主幕放大突出、兩側作品對稱護翼",
+    "en": "Split header over a three-panel hanging triptych with emphasized centerpiece plate",
+    "en-US": "Split header over a three-panel hanging triptych with emphasized centerpiece plate",
+    "ja": "左右分割ヘッダーの下に縦長3連幕を吊り下げ、中央の主役を大きく左右を対称翼として配置します"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "prominent",
             "title": {
               "zh-CN": "中幅主幕权重",
-              "en-US": "Center emphasis"
+              "zh-TW": "中幅主幕權重",
+              "en": "Center emphasis",
+              "en-US": "Center emphasis",
+              "ja": "中央主役の強調度"
             },
             "description": {
-              "zh-CN": "切换主次三联（中幅放大）或均等三栏"
+              "zh-CN": "切换主次三联（中幅放大）或均等三栏",
+              "zh-TW": "切換主次三聯（中幅放大）或均等三欄",
+              "en": "Switch between emphasized center triptych and equal 3-column panels",
+              "en-US": "Switch between emphasized center triptych and equal 3-column panels",
+              "ja": "中央強調の3連幕または均等3分割パネルを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "悬幕间距",
-              "en-US": "Panel gap"
+              "zh-TW": "懸幕間距",
+              "en": "Panel gap",
+              "en-US": "Panel gap",
+              "ja": "カーテン間の隙間"
             },
             "description": {
-              "zh-CN": "调节三联悬幕之间的留白宽度"
+              "zh-CN": "调节三联悬幕之间的留白宽度",
+              "zh-TW": "調節三聯懸幕之間的留白寬度",
+              "en": "Adjust whitespace gap between the three hanging panels",
+              "en-US": "Adjust whitespace gap between the three hanging panels",
+              "ja": "3連カーテンパネル間の余白幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の番号を表示"
             },
             "description": {
-              "zh-CN": "在三联幕墙底部展示编号与作品标题"
+              "zh-CN": "在三联幕墙底部展示编号与作品标题",
+              "zh-TW": "在三聯幕牆底部展示編號與作品標題",
+              "en": "Show index number and work title beneath the triptych bays",
+              "en-US": "Show index number and work title beneath the triptych bays",
+              "ja": "3連幕の下部に番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f804b7eb7470ecce2c1d2027c33c2f33623b7a3b35ec54f70d0270990f497839"
+  "digest": "1c36e4dff270ccb0391dbe112369689caaa0826a8d9624a21026ed80c8de387d"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 季节幕章策展入口",
-    "en-US": "03 · Seasonal Acts Exhibition Link"
+    "zh-TW": "03 · 季節幕章策展入口",
+    "en": "03 · Seasonal Acts Exhibition Link",
+    "en-US": "03 · Seasonal Acts Exhibition Link",
+    "ja": "03 · 季節のアクト展示リンク"
   },
   "description": {
     "zh-CN": "分幕陈列展览主打图组与策展题记，整块支持无嵌套直达整场系列或指定页面。",
-    "en-US": "Multi-act curatorial stage configured for whole-block navigation without nested links."
+    "zh-TW": "分幕陳列展覽主打圖組與策展題記，整塊支援無嵌套直達整場系列或指定頁面。",
+    "en": "Multi-act curatorial stage configured for whole-block navigation without nested links.",
+    "en-US": "Multi-act curatorial stage configured for whole-block navigation without nested links.",
+    "ja": "複数幕で構成するキュレーションステージ。ネストリンクを避け、ブロック全体のクリック遷移に対応します。"
   },
   "category": "curatorial",
   "provenance": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示展品题注",
-              "en-US": "Show Frame Notes"
+              "zh-TW": "顯示展品題注",
+              "en": "Show Frame Notes",
+              "en-US": "Show Frame Notes",
+              "ja": "フレーム注記を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -91,11 +103,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -104,11 +122,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +141,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -153,5 +183,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "ee2776b19f4c1796a16ba4de2ed0f6e5bea4fcad7a2c5e048dacf2afc762de11"
+  "digest": "71f0bcfb95375e31f96f23f82d7d3e567ac1e29c5bde0465029a20146ca62827"
 }

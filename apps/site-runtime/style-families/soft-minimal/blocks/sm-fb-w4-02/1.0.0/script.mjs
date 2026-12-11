@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -42,7 +61,10 @@ export function init({ root, signal }) {
     bar = tag(doc.createElement('div'));
     bar.className = 'sm-fb42-bar';
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', 'Wing focus');
+    bar.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '翼面聚焦', '翼面聚焦', 'Wing focus', 'ウィング選択'),
+    );
     const makePill = (label, idx) => {
       const btn = tag(doc.createElement('button'));
       btn.type = 'button';
@@ -53,7 +75,7 @@ export function init({ root, signal }) {
       bar.appendChild(btn);
       pills.push(btn);
     };
-    makePill('Both', -1);
+    makePill(pickLoc4(doc, '双翼全览', '雙翼全覽', 'Both', '両方表示'), -1);
     items.forEach((it, i) =>
       makePill(it.title ? `${pad2(i + 1)} · ${it.title.slice(0, 12)}` : pad2(i + 1), i),
     );
@@ -72,7 +94,10 @@ export function init({ root, signal }) {
     if (dialog) return dialog;
     dialog = tag(doc.createElement('dialog'));
     dialog.className = 'sm-lb-dialog';
-    dialog.setAttribute('aria-label', 'Lightbox');
+    dialog.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '灯箱看图', '燈箱看圖', 'Lightbox', '拡大表示'),
+    );
     const wrap = tag(doc.createElement('div'));
     wrap.className = 'sm-lb-wrap';
     const lbTop = tag(doc.createElement('div'));
@@ -84,17 +109,26 @@ export function init({ root, signal }) {
     const prevBtn = tag(doc.createElement('button'));
     prevBtn.type = 'button';
     prevBtn.className = 'sm-lb-btn';
-    prevBtn.setAttribute('aria-label', 'Previous image');
+    prevBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+    );
     prevBtn.textContent = '←';
     const nextBtn = tag(doc.createElement('button'));
     nextBtn.type = 'button';
     nextBtn.className = 'sm-lb-btn';
-    nextBtn.setAttribute('aria-label', 'Next image');
+    nextBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'),
+    );
     nextBtn.textContent = '→';
     const closeBtn = tag(doc.createElement('button'));
     closeBtn.type = 'button';
     closeBtn.className = 'sm-lb-btn';
-    closeBtn.setAttribute('aria-label', 'Close lightbox');
+    closeBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+    );
     closeBtn.textContent = '×';
     actions.append(prevBtn, nextBtn, closeBtn);
     lbTop.append(lbCount, actions);

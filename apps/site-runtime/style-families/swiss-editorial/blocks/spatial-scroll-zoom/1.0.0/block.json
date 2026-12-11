@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动穿屏纵深推镜",
-    "en-US": "Scroll-Driven Portal Dive"
+    "zh-TW": "捲動穿幕縱深推鏡",
+    "en": "Scroll-Driven Portal Dive",
+    "en-US": "Scroll-Driven Portal Dive",
+    "ja": "スクロール連動・縦深ポータルズーム"
   },
   "description": {
     "zh-CN": "电影穿屏纵深推进：吸顶视窗居中托起深境画框，聚焦时平滑推近至满屏无边大作",
-    "en-US": "Recursive cinema dive stage framing each sticky act inside a central viewfinder window that blooms outward on focus"
+    "zh-TW": "電影穿幕縱深推進：置頂視窗置中托起深境畫框，聚焦時平滑推近至滿版無邊大作",
+    "en": "Recursive cinema dive stage framing each sticky act inside a central viewfinder window that blooms outward on focus",
+    "en-US": "Recursive cinema dive stage framing each sticky act inside a central viewfinder window that blooms outward on focus",
+    "ja": "固定ファインダー窓が奥行きある枠を中央に掲げ、フォーカス時に全面フルブリードへ滑らかに迫ります"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3dfb9e2de988c686c9903be7166eef4eae20eef66fae58187e381f6554ef9f17",
       "style.css": "9a11bf0ae075ba5cc1a8df0d081bd63a0fd3b8f4a5281e8ff6e2fd1c88b84965",
-      "script.mjs": "09f7c29a0727506a86ca9fa0ffd2d45190b80af6103139352e83e056c9e67f08"
+      "script.mjs": "15f23d8603e331fb7345d6207176ee70ebc84cfa00b63ad9e11bd403dab600de"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "09f7c29a0727506a86ca9fa0ffd2d45190b80af6103139352e83e056c9e67f08",
-          "bytes": 4321
+          "sha256": "15f23d8603e331fb7345d6207176ee70ebc84cfa00b63ad9e11bd403dab600de",
+          "bytes": 4981
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -154,10 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏纵深吸顶",
-              "en-US": "Sticky dive stage"
+              "zh-TW": "全螢幕縱深置頂",
+              "en": "Sticky dive stage",
+              "en-US": "Sticky dive stage",
+              "ja": "縦深幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每幕在视口中央停留推镜；关闭则平铺"
+              "zh-CN": "开启后每幕在视口中央停留推镜；关闭则平铺",
+              "zh-TW": "開啟後每幕在視窗中央停留推鏡；關閉則平鋪",
+              "en": "Pin each act center-screen for portal dive; disable to stack flat",
+              "en-US": "Pin each act center-screen for portal dive; disable to stack flat",
+              "ja": "オンにすると中央で固定ズームし、オフでは通常の縦積みになります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -168,10 +205,17 @@
             "default": "frame",
             "title": {
               "zh-CN": "穿屏边框样式",
-              "en-US": "Portal frame"
+              "zh-TW": "穿幕邊框樣式",
+              "en": "Portal frame",
+              "en-US": "Portal frame",
+              "ja": "ポータル枠スタイル"
             },
             "description": {
-              "zh-CN": "选择带有极细建筑视窗线框或纯粹无边框推镜"
+              "zh-CN": "选择带有极细建筑视窗线框或纯粹无边框推镜",
+              "zh-TW": "選擇帶有極細建築視窗線框或純粹無邊框推鏡",
+              "en": "Choose fine architectural viewfinder border or pure frameless dive",
+              "en-US": "Choose fine architectural viewfinder border or pure frameless dive",
+              "ja": "極細の建築ファインダー枠線付きまたは枠なし純ズームを選びます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧号与图注",
-              "en-US": "Show dive HUD"
+              "zh-TW": "顯示幀號與圖註",
+              "en": "Show dive HUD",
+              "en-US": "Show dive HUD",
+              "ja": "コマ番号と注釈を表示"
             },
             "description": {
-              "zh-CN": "在幕底显示序号与说明"
+              "zh-CN": "在幕底显示序号与说明",
+              "zh-TW": "在幕底顯示序號與說明",
+              "en": "Show sequence number and caption at the bottom of the bay",
+              "en-US": "Show sequence number and caption at the bottom of the bay",
+              "ja": "幕の下端に番号と解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5dcc4bcbf04ea962c536d9bec4a6a58fe8d53349bfe6d3961b6d1c1c0098f264"
+  "digest": "2d9a438c824cf1d20ef717e5853e5156b1d842ea577a2b2d16768983ce41a4a2"
 }

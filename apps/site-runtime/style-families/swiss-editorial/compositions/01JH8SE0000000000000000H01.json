@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "瑞士编辑部首页",
-    "en-US": "Swiss Editorial Home"
+    "zh-TW": "瑞士編輯部首頁",
+    "en": "Swiss Editorial Home",
+    "en-US": "Swiss Editorial Home",
+    "ja": "スイス編集風ホーム"
   },
   "preview": "",
   "pageKinds": ["home"],
@@ -20,22 +23,46 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "主标题", "en-US": "Headline" }
+          "label": {
+            "zh-CN": "主标题",
+            "zh-TW": "主標題",
+            "en": "Headline",
+            "en-US": "Headline",
+            "ja": "メインタイトル"
+          }
         },
         "subtitle": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "副标题", "en-US": "Subtitle" }
+          "label": {
+            "zh-CN": "副标题",
+            "zh-TW": "副標題",
+            "en": "Subtitle",
+            "en-US": "Subtitle",
+            "ja": "サブタイトル"
+          }
         },
         "featured": {
           "type": "works",
           "required": true,
-          "label": { "zh-CN": "精选幕帘作品", "en-US": "Featured Works" }
+          "label": {
+            "zh-CN": "精选幕帘作品",
+            "zh-TW": "精選幕簾作品",
+            "en": "Featured Works",
+            "en-US": "Featured Works",
+            "ja": "厳選カーテン作品"
+          }
         },
         "actions": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "引导链接", "en-US": "Action Links" }
+          "label": {
+            "zh-CN": "引导链接",
+            "zh-TW": "引導連結",
+            "en": "Action Links",
+            "en-US": "Action Links",
+            "ja": "アクションリンク"
+          }
         }
       }
     },
@@ -49,12 +76,24 @@
         "chapters": {
           "type": "links",
           "required": false,
-          "label": { "zh-CN": "专题目录链接", "en-US": "Chapter Links" }
+          "label": {
+            "zh-CN": "专题目录链接",
+            "zh-TW": "專題目錄連結",
+            "en": "Chapter Links",
+            "en-US": "Chapter Links",
+            "ja": "章目次リンク"
+          }
         },
         "previews": {
           "type": "works",
           "required": false,
-          "label": { "zh-CN": "预览作品", "en-US": "Preview Works" }
+          "label": {
+            "zh-CN": "预览作品",
+            "zh-TW": "預覽作品",
+            "en": "Preview Works",
+            "en-US": "Preview Works",
+            "ja": "プレビュー作品"
+          }
         }
       }
     },
@@ -68,12 +107,24 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "策展题名", "en-US": "Statement Title" }
+          "label": {
+            "zh-CN": "策展题名",
+            "zh-TW": "策展題名",
+            "en": "Statement Title",
+            "en-US": "Statement Title",
+            "ja": "ステートメント見出し"
+          }
         },
         "body": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "前言正文", "en-US": "Statement Body" }
+          "label": {
+            "zh-CN": "前言正文",
+            "zh-TW": "前言正文",
+            "en": "Statement Body",
+            "en-US": "Statement Body",
+            "ja": "ステートメント本文"
+          }
         }
       }
     },
@@ -87,12 +138,24 @@
         "title": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "版权题记", "en-US": "Colophon Title" }
+          "label": {
+            "zh-CN": "版权题记",
+            "zh-TW": "版權題記",
+            "en": "Colophon Title",
+            "en-US": "Colophon Title",
+            "ja": "奥付タイトル"
+          }
         },
         "body": {
           "type": "text",
           "required": false,
-          "label": { "zh-CN": "编注内容", "en-US": "Colophon Body" }
+          "label": {
+            "zh-CN": "编注内容",
+            "zh-TW": "編註內容",
+            "en": "Colophon Body",
+            "en-US": "Colophon Body",
+            "ja": "奥付本文"
+          }
         }
       }
     }

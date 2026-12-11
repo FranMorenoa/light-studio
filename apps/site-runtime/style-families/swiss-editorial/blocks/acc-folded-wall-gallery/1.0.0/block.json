@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "折壁透视建筑展廊",
-    "en-US": "Folded-Wall Perspective Gallery"
+    "zh-TW": "摺壁透視建築展廊",
+    "en": "Folded-Wall Perspective Gallery",
+    "en-US": "Folded-Wall Perspective Gallery",
+    "ja": "折り壁パース建築ギャラリー"
   },
   "description": {
     "zh-CN": "五面微倾折壁透视夹护正中旋平主展墙，弱动效与窄屏自动舒平",
-    "en-US": "Architectural folded perspective wings rotating flat onto the focused wall bay"
+    "zh-TW": "五面微傾摺壁透視夾護正中旋平主展牆，弱動效與窄螢幕自動舒平",
+    "en": "Architectural folded perspective wings rotating flat onto the focused wall bay",
+    "en-US": "Architectural folded perspective wings rotating flat onto the focused wall bay",
+    "ja": "わずかに傾いた5面の折り壁が注目展示面を囲み、モーション低減設定や狭幅画面では自動で水平に開きます"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1510f7ebb083afe974aeabda1ebe81f0270d9c86744f9e5a16df4a70d7c5974f",
       "style.css": "26d326de595d2e1ddd8869b9a99fade8d60d3819fc0f282de5dd86f7ac21a3d6",
-      "script.mjs": "774bd26d952a8bfca575913f9f98ddd19662511e2c7b37ab05db6354f5a857d0"
+      "script.mjs": "283ebf6d5e81de1ec18fdcd7e2e99e1e4de67947453b422a76e195394a34911a"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "774bd26d952a8bfca575913f9f98ddd19662511e2c7b37ab05db6354f5a857d0",
-          "bytes": 6977
+          "sha256": "283ebf6d5e81de1ec18fdcd7e2e99e1e4de67947453b422a76e195394a34911a",
+          "bytes": 7624
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "architectural",
             "title": {
               "zh-CN": "折壁倾角",
-              "en-US": "Wing fold angle"
+              "zh-TW": "摺壁傾角",
+              "en": "Wing fold angle",
+              "en-US": "Wing fold angle",
+              "ja": "折り壁の角度"
             },
             "description": {
               "zh-CN": "设定侧翼墙面的三维微倾强度",
-              "en-US": "Strength of 3D perspective wing bevel"
+              "zh-TW": "設定側翼牆面的三維微傾強度",
+              "en": "Strength of 3D perspective wing bevel",
+              "en-US": "Strength of 3D perspective wing bevel",
+              "ja": "両翼の展示壁にかかる 3D 遠近傾斜の強さを設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展壁铭文",
-              "en-US": "Show wall placard"
+              "zh-TW": "顯示展壁銘文",
+              "en": "Show wall placard",
+              "en-US": "Show wall placard",
+              "ja": "壁面プレートを表示"
             },
             "description": {
               "zh-CN": "在折壁底部显示编号与作品标题",
-              "en-US": "Show piece index and caption"
+              "zh-TW": "在摺壁底部顯示編號與作品標題",
+              "en": "Show piece index and caption",
+              "en-US": "Show piece index and caption",
+              "ja": "折り壁の下部に番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4561505da627d9f4e0059c881da4ae211dcdf54cf9032d12092a1564aa5ff103"
+  "digest": "a51e8f12019477778a373361cd586af36e51f0e4c0c23d80f1b1195e25e2fd06"
 }

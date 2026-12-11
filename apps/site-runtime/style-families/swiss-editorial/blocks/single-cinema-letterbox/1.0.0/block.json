@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "院线黑边剧照单作",
-    "en-US": "Cinema Letterbox Plate"
+    "zh-TW": "院線黑邊劇照單作",
+    "en": "Cinema Letterbox Plate",
+    "en-US": "Cinema Letterbox Plate",
+    "ja": "シネマレターボックス単作"
   },
   "description": {
     "zh-CN": "上下纯黑影院边框承载片名、眉标与参数，中间 100% 原比例大作零文字压挡",
-    "en-US": "Matte cinema letterbox bands framing a completely unobstructed widescreen frame"
+    "zh-TW": "上下純黑影院邊框承載片名、眉標與參數，中間 100% 原比例大作零文字壓擋",
+    "en": "Matte cinema letterbox bands framing a completely unobstructed widescreen frame",
+    "en-US": "Matte cinema letterbox bands framing a completely unobstructed widescreen frame",
+    "ja": "上下のマットブラック帯に題名・眉見出し・データを収め、中央の元比率本編には一切の文字を重ねません"
   },
   "category": "single-photo",
   "provenance": {
@@ -64,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -88,10 +97,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "黑边留白高度",
-              "en-US": "Letterbox padding"
+              "zh-TW": "黑邊留白高度",
+              "en": "Letterbox padding",
+              "en-US": "Letterbox padding",
+              "ja": "黒帯余白の高さ"
             },
             "description": {
-              "zh-CN": "调整上下哑光黑边的视觉厚度"
+              "zh-CN": "调整上下哑光黑边的视觉厚度",
+              "zh-TW": "調整上下啞光黑邊的視覺厚度",
+              "en": "Adjust thickness of the upper and lower matte letterbox bands",
+              "en-US": "Adjust thickness of the upper and lower matte letterbox bands",
+              "ja": "上下マットブラック帯の厚み余白を調整します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -101,10 +117,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边参数",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示底邊參數",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "下端の撮影データを表示"
             },
             "description": {
-              "zh-CN": "在底缘黑边带展示图注与相机拍摄参数"
+              "zh-CN": "在底缘黑边带展示图注与相机拍摄参数",
+              "zh-TW": "在底緣黑邊帶展示圖註與相機拍攝參數",
+              "en": "Display caption and EXIF inside the lower black letterbox",
+              "en-US": "Display caption and EXIF inside the lower black letterbox",
+              "ja": "下端の黒帯内にキャプションとカメラ EXIF データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -132,5 +155,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4fcbff84ba385c1ee0d3cb0f1037b8f6057938966a55f1f1de4566f6f47b08f0"
+  "digest": "2e8660a8f32eb7332e092cc3fe754eac3ae6edd283cc9cdeeed8e3b01ee63695"
 }

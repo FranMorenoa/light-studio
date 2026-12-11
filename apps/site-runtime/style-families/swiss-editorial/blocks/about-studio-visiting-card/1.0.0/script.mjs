@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const timers = new Set();
   signal.addEventListener('abort', () => {
@@ -71,7 +86,11 @@ export function init({ root, signal }) {
   const qrsWrap = root.querySelector('.se-avc-qrs');
   if (qrsWrap && qrsWrap.querySelector('img')) {
     let zoomed = false;
-    const zoomBtn = el('button', 'se-avc-qr-btn', isZh ? '放大二维码' : 'Enlarge QR');
+    const zoomBtn = el(
+      'button',
+      'se-avc-qr-btn',
+      tr('放大二维码', '放大 QR Code', 'Enlarge QR', 'QRコードを拡大'),
+    );
     zoomBtn.type = 'button';
     setAriaState(zoomBtn, 'expanded', 'false');
     zoomBtn.addEventListener(
@@ -81,12 +100,8 @@ export function init({ root, signal }) {
         qrsWrap.setAttribute('data-qr-zoom', String(zoomed));
         setAriaState(zoomBtn, 'expanded', String(zoomed));
         zoomBtn.textContent = zoomed
-          ? isZh
-            ? '收起二维码'
-            : 'Shrink QR'
-          : isZh
-            ? '放大二维码'
-            : 'Enlarge QR';
+          ? tr('收起二维码', '收合 QR Code', 'Shrink QR', 'QRコードを縮小')
+          : tr('放大二维码', '放大 QR Code', 'Enlarge QR', 'QRコードを拡大');
       },
       { signal },
     );
@@ -117,7 +132,7 @@ export function init({ root, signal }) {
         copied = false;
       }
       if (copied) {
-        btn.textContent = isZh ? '已复制 ✓' : 'Copied ✓';
+        btn.textContent = tr('已复制 ✓', '已複製 ✓', 'Copied ✓', 'コピー済み ✓');
         fallback.hidden = true;
         const t = setTimeout(() => {
           btn.textContent = idleLabel;
@@ -125,12 +140,22 @@ export function init({ root, signal }) {
         }, 1800);
         timers.add(t);
       } else {
-        fallback.textContent = isZh ? `请手动复制：${text}` : `Copy manually: ${text}`;
+        fallback.textContent = tr(
+          `请手动复制：${text}`,
+          `請手動複製：${text}`,
+          `Copy manually: ${text}`,
+          `手動でコピー：${text}`,
+        );
         fallback.hidden = false;
       }
     };
 
-    const copyCardLabel = isZh ? '复制整张名片' : 'Copy Visiting Card';
+    const copyCardLabel = tr(
+      '复制整张名片',
+      '複製整張名片',
+      'Copy Visiting Card',
+      '名刺全体をコピー',
+    );
     const copyCardBtn = el('button', 'se-avc-copy-btn', copyCardLabel);
     copyCardBtn.type = 'button';
     copyCardBtn.addEventListener(
@@ -158,7 +183,7 @@ export function init({ root, signal }) {
     if (emailLink) {
       const val = (emailLink.getAttribute('href') || '').replace(/^(mailto:|tel:)/i, '').trim();
       if (val) {
-        const contactLabel = isZh ? '复制联系方式' : 'Copy Contact';
+        const contactLabel = tr('复制联系方式', '複製聯絡方式', 'Copy Contact', '連絡先をコピー');
         const contactBtn = el('button', 'se-avc-copy-btn', contactLabel);
         contactBtn.type = 'button';
         contactBtn.addEventListener('click', () => doCopy(val, contactBtn, contactLabel), {

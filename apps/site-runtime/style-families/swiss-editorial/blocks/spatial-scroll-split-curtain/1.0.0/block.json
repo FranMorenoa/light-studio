@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动双帘错速破幕",
-    "en-US": "Scroll-Driven Asymmetric Split Curtain"
+    "zh-TW": "捲動雙簾錯速破幕",
+    "en": "Scroll-Driven Asymmetric Split Curtain",
+    "en-US": "Scroll-Driven Asymmetric Split Curtain",
+    "ja": "スクロール連動・非対称カーテン"
   },
   "description": {
     "zh-CN": "黄金比例错速双帘：以 38:62 黄金分隔线切开建筑移门比例，奇偶幕次沿分隔轴错落呼应",
-    "en-US": "Asymmetric 38:62 golden-ratio shear curtain framing sticky acts along a crisp vertical seam line"
+    "zh-TW": "黃金比例錯速雙簾：以 38:62 黃金分隔線切開建築移門比例，奇偶幕次沿分隔軸錯落呼應",
+    "en": "Asymmetric 38:62 golden-ratio shear curtain framing sticky acts along a crisp vertical seam line",
+    "en-US": "Asymmetric 38:62 golden-ratio shear curtain framing sticky acts along a crisp vertical seam line",
+    "ja": "38:62 の黄金比で引いた垂直境界線に沿って、偶数・奇数幕が時間差で呼応する建築引き戸カーテン"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "86d8abca477f50d67e87929eadf7b5caa698f133ee5be402cc10045591e9f4c6",
       "style.css": "b4cc9fa8447558436ca852a61c7dad6cb6255b06f2d363e033a0477d9035315e",
-      "script.mjs": "5bc1e7f453d1a062225234c8799d1cf4473663ea278453ca10bfb4ec0a056443"
+      "script.mjs": "a5fdcbc245440ed23e61301eefa70f7e5a0150d0301fa863595f47014a867e3f"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5bc1e7f453d1a062225234c8799d1cf4473663ea278453ca10bfb4ec0a056443",
-          "bytes": 4574
+          "sha256": "a5fdcbc245440ed23e61301eefa70f7e5a0150d0301fa863595f47014a867e3f",
+          "bytes": 5228
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "golden",
             "title": {
               "zh-CN": "双帘分隔比例",
-              "en-US": "Seam ratio"
+              "zh-TW": "雙簾分隔比例",
+              "en": "Seam ratio",
+              "en-US": "Seam ratio",
+              "ja": "2幕の分割比"
             },
             "description": {
-              "zh-CN": "切换 38:62 黄金比例分割或 50:50 对称中线"
+              "zh-CN": "切换 38:62 黄金比例分割或 50:50 对称中线",
+              "zh-TW": "切換 38:62 黃金比例分割或 50:50 對稱中線",
+              "en": "Switch between 38:62 golden-ratio seam and 50:50 symmetric split",
+              "en-US": "Switch between 38:62 golden-ratio seam and 50:50 symmetric split",
+              "ja": "38:62 黄金比分割線または 50:50 中央対称分割を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏双帘吸顶",
-              "en-US": "Sticky curtain stage"
+              "zh-TW": "全螢幕雙簾置頂",
+              "en": "Sticky curtain stage",
+              "en-US": "Sticky curtain stage",
+              "ja": "スプリット幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕黄金双帘短暂停靠"
+              "zh-CN": "开启后每一幕黄金双帘短暂停靠",
+              "zh-TW": "開啟後每一幕黃金雙簾短暫停靠",
+              "en": "Pause each golden-ratio split curtain act cleanly in view",
+              "en-US": "Pause each golden-ratio split curtain act cleanly in view",
+              "ja": "オンにすると黄金比カーテンの各幕が画面内で一拍静止します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧号与图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示幀號與圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "コマ番号と注釈を表示"
             },
             "description": {
-              "zh-CN": "展示作品编号与说明文字"
+              "zh-CN": "展示作品编号与说明文字",
+              "zh-TW": "展示作品編號與說明文字",
+              "en": "Show work index number and descriptive caption",
+              "en-US": "Show work index number and descriptive caption",
+              "ja": "作品番号と解説テキストを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "47cf4dacdd48552c8f13b0e8456e349e95167af17a43c2d457843cfff333751c"
+  "digest": "43a86f92666bfbcb602c0ac3af4b7c26a07d65c824637783fea1b13cba2eebb5"
 }

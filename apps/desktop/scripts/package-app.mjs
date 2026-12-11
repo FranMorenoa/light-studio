@@ -63,14 +63,30 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
+const PREVIEW_SAMPLE_IMAGES = [
+  'compare-after.webp',
+  'compare-before.webp',
+  'landscape-01.webp',
+  'landscape-02.webp',
+  'portrait-01.webp',
+  'portrait-02.webp',
+  'square-01.webp',
+  'wide-01.webp',
+];
+
 // 打包后必须存在的随包资源：缺任一即构建失败（不做「先发出再说」）。
 const REQUIRED_RESOURCES = [
   join(release.dir, 'win-unpacked', 'resources', 'git', 'cmd', 'git.exe'),
   join(release.dir, 'win-unpacked', 'resources', 'git', 'LICENSE.txt'),
   join(release.dir, 'win-unpacked', 'resources', 'git', 'THIRD-PARTY-NOTICES.txt'),
   join(release.dir, 'win-unpacked', 'resources', 'kernel', 'server.mjs'),
+  ...PREVIEW_SAMPLE_IMAGES.map((fileName) =>
+    join(release.dir, 'win-unpacked', 'resources', 'kernel', 'images', fileName),
+  ),
   join(release.dir, 'win-unpacked', 'resources', 'ui', 'index.html'),
   join(release.dir, 'win-unpacked', 'resources', 'bin', 'psb.cmd'),
+  join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'three.min.js'),
+  join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'LICENSE.txt'),
 ];
 const missingResources = REQUIRED_RESOURCES.filter((file) => !existsSync(file));
 if (missingResources.length > 0) {

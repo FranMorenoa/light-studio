@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "21 · 叠压满幅跨页刊头",
-    "en-US": "21 · Overlapping Photo-Bleed Spread"
+    "zh-TW": "21 · 疊壓滿幅跨頁刊頭",
+    "en": "21 · Overlapping Photo-Bleed Spread",
+    "en-US": "21 · Overlapping Photo-Bleed Spread",
+    "ja": "21 · 重なりブリード見開き見出し"
   },
   "description": {
     "zh-CN": "上下错层叠压基座刊头，上方宽幅色域衬托下方内嵌台基与卷首标题，形成杂志跨页纵深。",
-    "en-US": "Offset plinth typographic spread overlapping a tinted broadsheet upper band."
+    "zh-TW": "上下錯層疊壓基座刊頭，上方寬幅色域襯托下方內嵌台基與卷首標題，形成雜誌跨頁縱深。",
+    "en": "Offset plinth typographic spread overlapping a tinted broadsheet upper band.",
+    "en-US": "Offset plinth typographic spread overlapping a tinted broadsheet upper band.",
+    "ja": "淡く色づいた上段の広幅帯にオフセット台座の組版ロックアップを重ね、雑誌見開きの奥行きを演出します。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7c03e71c8584bde233fddf55313d472ced55f74231bb1b74b501c93c34e99af9",
       "style.css": "13fd3199674f9f2f62c502dd4dda2947305bf5da910016fa9aa13e73feb35595",
-      "script.mjs": "dafcaeb111ce91eb1d200264bb9ea8e8b3d90aa3fb7cb92051d93140eaacca0f"
+      "script.mjs": "336e4b2e8a5fcdebe2a0b54a629834e1555158eb0298fea300ec2c0285fe0a3b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dafcaeb111ce91eb1d200264bb9ea8e8b3d90aa3fb7cb92051d93140eaacca0f",
-          "bytes": 5624
+          "sha256": "336e4b2e8a5fcdebe2a0b54a629834e1555158eb0298fea300ec2c0285fe0a3b",
+          "bytes": 6313
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "deep",
             "title": {
               "zh-CN": "叠压深度",
-              "en-US": "Overlap Depth"
+              "zh-TW": "疊壓深度",
+              "en": "Overlap Depth",
+              "en-US": "Overlap Depth",
+              "ja": "重なり深さ"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -114,7 +126,10 @@
             "default": "left",
             "title": {
               "zh-CN": "基座对齐",
-              "en-US": "Plinth Alignment"
+              "zh-TW": "基座對齊",
+              "en": "Plinth Alignment",
+              "en-US": "Plinth Alignment",
+              "ja": "台座の配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -144,5 +159,5 @@
       }
     }
   ],
-  "digest": "4ca821085ce83b6f7b2cc211d97352f0564205a7571186814257801cbb1ce2f8"
+  "digest": "a2cf494cbb44f29dcd51a18cf963f0a5cf4d598b0e0b187c4135ca9ec99f9178"
 }

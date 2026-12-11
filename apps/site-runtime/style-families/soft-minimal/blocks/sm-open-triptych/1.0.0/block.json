@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 主角与伴随联幅开场",
-    "en-US": "06 · Lead & Companion Opening"
+    "zh-TW": "06 · 主角與伴隨聯幅開場",
+    "en": "06 · Lead & Companion Opening",
+    "en-US": "06 · Lead & Companion Opening",
+    "ja": "06 · 主役＆伴走オープニング"
   },
   "description": {
     "zh-CN": "首幅为主角大图稳居左侧，其余选片以静默缩略副栏沿右侧纵列展开。",
-    "en-US": "Asymmetric lead frame paired with a quiet vertical companion strip of uncropped plates."
+    "zh-TW": "首幅為主角大圖穩居左側，其餘選片以靜默縮圖副欄沿右側縱列展開。",
+    "en": "Asymmetric lead frame paired with a quiet vertical companion strip of uncropped plates.",
+    "en-US": "Asymmetric lead frame paired with a quiet vertical companion strip of uncropped plates.",
+    "ja": "左側の主役フレームを軸に、右側の縦列へ選定作品を控えめなサイズで展開するオープニングです。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "aced58eb3b13ad91516ccdfc2d08d8d8f6b34dcba0a98bcbc907e1ddb896896e",
       "style.css": "f101e4c5475fa1bdafeae66bc49367e24a20b5f1251d12d8a544d3e5759c83fc",
-      "script.mjs": "d492f76060e48d397cb2b16f201a49a925c84b3a07cf767603c586fe9da63a0c"
+      "script.mjs": "a47d8838f8b3ba22bd5cdd4d1fbbb26f9907268eda2384591c75d35c5dfca39d"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d492f76060e48d397cb2b16f201a49a925c84b3a07cf767603c586fe9da63a0c",
-          "bytes": 6579
+          "sha256": "a47d8838f8b3ba22bd5cdd4d1fbbb26f9907268eda2384591c75d35c5dfca39d",
+          "bytes": 6888
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "narrow",
             "title": {
               "zh-CN": "伴随栏宽",
-              "en-US": "Companion Width"
+              "zh-TW": "伴隨欄寬",
+              "en": "Companion Width",
+              "en-US": "Companion Width",
+              "ja": "副列の幅"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -151,5 +166,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "f948c118163e117554d493103c6a716d49868cd53d80a6b049ad48a7957f8cf7"
+  "digest": "cd17eb219904f89c976ef03a84d1cfe846cd9958b7985bdcb3fe83d8617b3d92"
 }

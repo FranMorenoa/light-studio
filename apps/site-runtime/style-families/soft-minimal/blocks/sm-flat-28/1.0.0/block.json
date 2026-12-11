@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "28 · 按住瞬切暗房对比台",
-    "en-US": "28 · Press-and-Hold Blink Darkroom"
+    "zh-TW": "28 · 按住瞬切暗房對比台",
+    "en": "28 · Press-and-Hold Blink Darkroom",
+    "en-US": "28 · Press-and-Hold Blink Darkroom",
+    "ja": "28 · ホールド瞬時切替暗室ベンチ"
   },
   "description": {
     "zh-CN": "按住或聚焦对比台即可零渐隐瞬切底片前后影调，还原暗房放大机计时器直切校色。",
-    "en-US": "Press-and-hold or focus flat darkroom bench snapping instantaneously between paired prints."
+    "zh-TW": "按住或聚焦對比台即可零漸隱瞬切底片前後影調，還原暗房放大機計時器直切校色。",
+    "en": "Press-and-hold or focus flat darkroom bench snapping instantaneously between paired prints.",
+    "en-US": "Press-and-hold or focus flat darkroom bench snapping instantaneously between paired prints.",
+    "ja": "押下またはフォーカスでフェードなしの瞬時切替を行い、暗室タイマーのようなシビアな色調・露出比較ができます。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5448af110d06f35928320d5c7b35029de0b4adba1aec9e50be51e640270342e8",
       "style.css": "f19d1d6436be00d09b396c623f27c5e32e8a7ea4be4c2ee4c08c79301f575714",
-      "script.mjs": "e6061a8a8bd1d81eed0f4dccf298c89de4722493ed37159e80376ce5bf43668f"
+      "script.mjs": "522a8b00c769a8113bb69e3c74113d16e9e092c6e47fcfb00c4fca96a1b5bd07"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e6061a8a8bd1d81eed0f4dccf298c89de4722493ed37159e80376ce5bf43668f",
-          "bytes": 7586
+          "sha256": "522a8b00c769a8113bb69e3c74113d16e9e092c6e47fcfb00c4fca96a1b5bd07",
+          "bytes": 8119
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "instant",
             "title": {
               "zh-CN": "瞬切响应",
-              "en-US": "Blink timing"
+              "zh-TW": "瞬切響應",
+              "en": "Blink timing",
+              "en-US": "Blink timing",
+              "ja": "切替レスポンス"
             },
             "description": {
               "zh-CN": "按住切换时选择即时直切或极短暗房溶切",
-              "en-US": "Switch instant snap or brief crossfade blink"
+              "zh-TW": "按住切換時選擇即時直切或極短暗房溶切",
+              "en": "Switch instant snap or brief crossfade blink",
+              "en-US": "Switch instant snap or brief crossfade blink",
+              "ja": "長押し切替時の即座スナップまたは極短クロスフェードを選択"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示前后标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示前後標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "前後ラベルを表示"
             },
             "description": {
               "zh-CN": "在顶部显示对照标签",
-              "en-US": "Display before and after comparison tags"
+              "zh-TW": "在頂部顯示對照標籤",
+              "en": "Display before and after comparison tags",
+              "en-US": "Display before and after comparison tags",
+              "ja": "上部にビフォー・アフターの比較タグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e71ca90815b711b433a1bd6b544f75bff6f5a6f2049be20c8a321dbeb13e34dc"
+  "digest": "48e6b1dee724a1c8f3d39bbf4dacbcd8fa0998a831f13d6f8d6c0fa0eb247e42"
 }

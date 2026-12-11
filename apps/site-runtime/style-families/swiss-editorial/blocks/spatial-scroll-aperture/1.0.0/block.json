@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动扩张电影视界全屏板块",
-    "en-US": "Scroll Aperture Cinema Stage"
+    "zh-TW": "捲動擴張電影視界全螢幕板塊",
+    "en": "Scroll Aperture Cinema Stage",
+    "en-US": "Scroll Aperture Cinema Stage",
+    "ja": "スクロール拡張シネマビュー"
   },
   "description": {
     "zh-CN": "专门的全屏滚屏叙事板块：吸顶片头与逐幕满屏停驻画面，减弱动效自动静置展开",
-    "en-US": "Dedicated full-viewport scroll storytelling sequence with sticky cinema acts"
+    "zh-TW": "專門的全螢幕捲動敘事板塊：置頂片頭與逐幕滿版停駐畫面，減弱動效自動靜置展開",
+    "en": "Dedicated full-viewport scroll storytelling sequence with sticky cinema acts",
+    "en-US": "Dedicated full-viewport scroll storytelling sequence with sticky cinema acts",
+    "ja": "固定タイトルと全画面シーンが連続するスクロール物語ブロック。モーション低減時は静的に全開表示します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b6473c014d7bfae718b23981972806c592039cbf0b53722f9af38394996b6c10",
       "style.css": "0e50a2549ad7e7e15880bed55c14b31ad08d3a9ba5e3d369c23a9bb0c79aee55",
-      "script.mjs": "e524dc8e4eff32c1152adde2c8253d1a4e8f518c3f1936edf6746bd5726c7b64"
+      "script.mjs": "75e45791cda74821bb4d2cf367da7f8024f92b57901c1c985eee32bc2bf3a1dc"
     }
   },
   "preview": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -73,8 +82,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e524dc8e4eff32c1152adde2c8253d1a4e8f518c3f1936edf6746bd5726c7b64",
-          "bytes": 5744
+          "sha256": "75e45791cda74821bb4d2cf367da7f8024f92b57901c1c985eee32bc2bf3a1dc",
+          "bytes": 6376
         }
       },
       "paramsSchema": {
@@ -120,10 +129,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -134,10 +150,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -148,10 +171,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -161,10 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏幕间吸顶停靠",
-              "en-US": "Sticky full-viewport acts"
+              "zh-TW": "全螢幕幕間置頂停靠",
+              "en": "Sticky full-viewport acts",
+              "en-US": "Sticky full-viewport acts",
+              "ja": "全画面シーンの固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕画面滑入视口短暂停靠交接；关闭则平铺展开"
+              "zh-CN": "开启后每一幕画面滑入视口短暂停靠交接；关闭则平铺展开",
+              "zh-TW": "開啟後每一幕畫面滑入視窗短暫停靠交接；關閉則平鋪展開",
+              "en": "Pin each sliding act briefly in view; disable to expand flat",
+              "en-US": "Pin each sliding act briefly in view; disable to expand flat",
+              "ja": "オンにすると各シーンが固定されて切り替わり、オフでは平積み表示になります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -174,10 +211,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示幕次帧号",
-              "en-US": "Show act counter"
+              "zh-TW": "顯示幕次幀號",
+              "en": "Show act counter",
+              "en-US": "Show act counter",
+              "ja": "幕番号を表示"
             },
             "description": {
-              "zh-CN": "在全屏叙事画面角落展示序号与图注摘要"
+              "zh-CN": "在全屏叙事画面角落展示序号与图注摘要",
+              "zh-TW": "在全螢幕敘事畫面角落展示序號與圖註摘要",
+              "en": "Show sequence index and caption summary in story corners",
+              "en-US": "Show sequence index and caption summary in story corners",
+              "ja": "全画面ストーリーの各隅に番号と注釈要約を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -211,5 +255,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "96d74083e925ed49816b3b4b81d14b45dc668ad2be3c6c922073267fd91e9b64"
+  "digest": "752e1e5106d431756acd8a50ef91255099d037b4c7cf95ffc9a05e488763e848"
 }

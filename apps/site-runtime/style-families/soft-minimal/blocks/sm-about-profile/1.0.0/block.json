@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 摄影师无框档案",
-    "en-US": "01 · Cardless Photographer Profile"
+    "zh-TW": "01 · 攝影師無框檔案",
+    "en": "01 · Cardless Photographer Profile",
+    "en-US": "01 · Cardless Photographer Profile",
+    "ja": "01 · フレームレス写真家プロフィール"
   },
   "description": {
     "zh-CN": "5/7 非对称肖像与自述长文，支持加粗/斜体/站内链接与细线器材笔记。",
-    "en-US": "5/7 asymmetric portrait and rich-text biography with hairline gear notes and CTA links."
+    "zh-TW": "5/7 非對稱肖像與自述長文，支援粗體/斜體/站內連結與極細線器材筆記。",
+    "en": "5/7 asymmetric portrait and rich-text biography with hairline gear notes and CTA links.",
+    "en-US": "5/7 asymmetric portrait and rich-text biography with hairline gear notes and CTA links.",
+    "ja": "5/7 非対称の肖像写真とプロフィール長文に加え、太字・斜体・サイト内リンク・極細線の機材メモに対応します。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0e8e60f1cae06ca8cf570ede370677abd8ff075fff4bceded7a33044295b9b2d",
       "style.css": "9b647e709eecfbe9f29ea0a8bc07ccab4014512a2fa70a5f9b2aa3d66a3d2770",
-      "script.mjs": "663185513268a93d693f750e9fb400934dcf36a92a9f1b755500461d366162d7"
+      "script.mjs": "a627760cf4a8efc6cfe7b417633184f7b46a5e5778f1238e2c815cb998a6898b"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -88,7 +94,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -103,8 +112,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "663185513268a93d693f750e9fb400934dcf36a92a9f1b755500461d366162d7",
-          "bytes": 12709
+          "sha256": "a627760cf4a8efc6cfe7b417633184f7b46a5e5778f1238e2c815cb998a6898b",
+          "bytes": 13831
         }
       },
       "paramsSchema": {
@@ -117,7 +126,10 @@
             "default": "left",
             "title": {
               "zh-CN": "肖像位置",
-              "en-US": "Portrait Side"
+              "zh-TW": "肖像位置",
+              "en": "Portrait Side",
+              "en-US": "Portrait Side",
+              "ja": "肖像の位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -127,7 +139,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示肖像图注",
-              "en-US": "Show Portrait Caption"
+              "zh-TW": "顯示肖像圖注",
+              "en": "Show Portrait Caption",
+              "en-US": "Show Portrait Caption",
+              "ja": "肖像キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -157,5 +172,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "37263b60491565acb33ec9cbaa70f0900c2da8fd7cad24fa4b64d7498e40e9ee"
+  "digest": "355f0e1bfb71b01445df0dc6c551b9ae75ac55d15938ab2008d056b94e852f54"
 }

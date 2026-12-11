@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 暗室聚光无界单作",
-    "en-US": "06 · Darkroom Spotlight Single Frame"
+    "zh-TW": "06 · 暗室聚光無界單作",
+    "en": "06 · Darkroom Spotlight Single Frame",
+    "en-US": "06 · Darkroom Spotlight Single Frame",
+    "ja": "06 · 暗室スポットライト単フレーム"
   },
   "description": {
     "zh-CN": "中央温柔径向聚光烘托静立画幅，支持柔纸与深色暗室背景切换，保留干净底部注记。",
-    "en-US": "Soft radial spotlight stage focusing attention on each solitary frame across light or deep darkroom tonalities."
+    "zh-TW": "中央溫柔徑向聚光烘托靜立畫幅，支援柔紙與深色暗室背景切換，保留乾淨底部注記。",
+    "en": "Soft radial spotlight stage focusing attention on each solitary frame across light or deep darkroom tonalities.",
+    "en-US": "Soft radial spotlight stage focusing attention on each solitary frame across light or deep darkroom tonalities.",
+    "ja": "柔らかな放射スポット光で一枚絵を引き立て、淡い紙面・深い暗室の背景切替と控えめな脚注を備えます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "187ef5ca9fe29c1910733476ba4dd32743ef76517ca0069cefcce6f0527438d8",
       "style.css": "de174f9d1edb2ce8eadde795ce8cdbe2d40c7f771f339591580cf5e1c607ec9b",
-      "script.mjs": "7f76f7222811c4c40a68674bd78ec9ed792afdf229dbb6bf271b8d682f502c87"
+      "script.mjs": "ab53b74b497f9a7dcdaadfe0beb210e6c4488669739016c24bd25c5e85004cb6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7f76f7222811c4c40a68674bd78ec9ed792afdf229dbb6bf271b8d682f502c87",
-          "bytes": 6450
+          "sha256": "ab53b74b497f9a7dcdaadfe0beb210e6c4488669739016c24bd25c5e85004cb6",
+          "bytes": 7423
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "paper",
             "title": {
               "zh-CN": "暗室底调",
-              "en-US": "Backdrop Tone"
+              "zh-TW": "暗室底調",
+              "en": "Backdrop Tone",
+              "en-US": "Backdrop Tone",
+              "ja": "背景トーン"
             },
             "description": {
               "zh-CN": "暗室底调",
-              "en-US": "Backdrop Tone"
+              "zh-TW": "暗室底調",
+              "en": "Backdrop Tone",
+              "en-US": "Backdrop Tone",
+              "ja": "背景トーン"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Details"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Details",
+              "en-US": "Show Plate Details",
+              "ja": "作品詳細を表示"
             },
             "description": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Details"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Details",
+              "en-US": "Show Plate Details",
+              "ja": "作品詳細を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2ce4cec7548fc8b78cad0b5f1286f025cd5cf8fa5a97ea49ca390e8827983023"
+  "digest": "782de2d73c1a7cfd886f819b2907c1505356f9ff60bb112ed282ee5eed40a0cb"
 }

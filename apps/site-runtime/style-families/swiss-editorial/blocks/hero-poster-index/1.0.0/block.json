@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "超尺幅动态排版海报开场",
-    "en-US": "Architectural Poster & Instant Index"
+    "zh-TW": "超尺幅動態排版海報開場",
+    "en": "Architectural Poster & Instant Index",
+    "en-US": "Architectural Poster & Instant Index",
+    "ja": "大判タイポポスター＆即時インデックス"
   },
   "description": {
     "zh-CN": "瑞士建筑海报错落巨字统领上方，下分左右编目索引与右侧无框原比例展片",
-    "en-US": "Staggered Swiss architectural poster masthead above ruled index and uncropped plates"
+    "zh-TW": "瑞士建築海報錯落巨字統領上方，下分左右編目索引與右側無框原比例展片",
+    "en": "Staggered Swiss architectural poster masthead above ruled index and uncropped plates",
+    "en-US": "Staggered Swiss architectural poster masthead above ruled index and uncropped plates",
+    "ja": "段違いの大文字スイスポスター見出しの下に、罫線付き目録索引と枠なし元比率作品を配します"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2e7d468cf2ad12dc3743cbad8604c8f386f81d2dbbfd5aba86e475c7e20df34d",
       "style.css": "c406bda4df6ebe905e212d2eb4bb36623c95063feda9d163241f6bbbc74fb925",
-      "script.mjs": "bceaa5e453f36d716514483c9556134b7149e1248b97de76058c60e64b866877"
+      "script.mjs": "68402a8ba92e5b97a67f81726586ab026eed6a34727559b5eb7d3435de58cc51"
     }
   },
   "preview": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,8 +110,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bceaa5e453f36d716514483c9556134b7149e1248b97de76058c60e64b866877",
-          "bytes": 2870
+          "sha256": "68402a8ba92e5b97a67f81726586ab026eed6a34727559b5eb7d3435de58cc51",
+          "bytes": 3536
         }
       },
       "paramsSchema": {
@@ -115,10 +124,17 @@
             "default": "colossal",
             "title": {
               "zh-CN": "海报标题尺幅",
-              "en-US": "Poster type scale"
+              "zh-TW": "海報標題尺幅",
+              "en": "Poster type scale",
+              "en-US": "Poster type scale",
+              "ja": "ポスター見出し倍率"
             },
             "description": {
-              "zh-CN": "调整上方主标题的跨栏视觉张力"
+              "zh-CN": "调整上方主标题的跨栏视觉张力",
+              "zh-TW": "調整上方主標題的跨欄視覺張力",
+              "en": "Adjust visual scale of the boundary-crossing upper headline",
+              "en-US": "Adjust visual scale of the boundary-crossing upper headline",
+              "ja": "上部見出しのタイポグラフィ張力を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": "left",
             "title": {
               "zh-CN": "索引栏左右落位",
-              "en-US": "Index side"
+              "zh-TW": "索引欄左右落位",
+              "en": "Index side",
+              "en-US": "Index side",
+              "ja": "目次列の配置側"
             },
             "description": {
-              "zh-CN": "将目录导航列置放于主图左侧或右侧"
+              "zh-CN": "将目录导航列置放于主图左侧或右侧",
+              "zh-TW": "將目錄導覽列置放於主圖左側或右側",
+              "en": "Position the chapter index column to the left or right of the plate",
+              "en-US": "Position the chapter index column to the left or right of the plate",
+              "ja": "目次ナビゲーション列を主画像の左側または右側に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "控制展片底部编号与 EXIF 信息条"
+              "zh-CN": "控制展片底部编号与 EXIF 信息条",
+              "zh-TW": "控制展片底部編號與 EXIF 資訊條",
+              "en": "Toggle plate numbers and EXIF strip below exhibition frames",
+              "en-US": "Toggle plate numbers and EXIF strip below exhibition frames",
+              "ja": "展示写真下部の番号と EXIF 情報バーの表示を切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -180,5 +210,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "b6983589e7862c1f892ad68ef4ed72022688cf9a747f62b414e68c6637c42cd9"
+  "digest": "ee3a088037358600870ca0e8c7ddc5c5d8cf14bd3854ce27822f03a6f0e50ac8"
 }

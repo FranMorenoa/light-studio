@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "晨雾溶光诗意开场",
-    "en-US": "Atmospheric Mist Opening"
+    "zh-TW": "晨霧溶光詩意開場",
+    "en": "Atmospheric Mist Opening",
+    "en-US": "Atmospheric Mist Opening",
+    "ja": "朝霧ディゾルブの詩的オープニング"
   },
   "description": {
     "zh-CN": "画册专著大留白首屏配四周柔化溶边实拍视界，安静柔和融入页面底色",
-    "en-US": "Ample monograph negative space transitioning into edge-feathered atmospheric plates"
+    "zh-TW": "畫冊專著大留白首幕配四周柔化溶邊實拍視界，安靜柔和融入頁面底色",
+    "en": "Ample monograph negative space transitioning into edge-feathered atmospheric plates",
+    "en-US": "Ample monograph negative space transitioning into edge-feathered atmospheric plates",
+    "ja": "大きな余白を持つモノグラフ導入部から、四辺が背景色に溶け込む静謐な写真視界へと繋がります"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "边缘羽化溶光",
-              "en-US": "Feather dissolve"
+              "zh-TW": "邊緣羽化溶光",
+              "en": "Feather dissolve",
+              "en-US": "Feather dissolve",
+              "ja": "エッジフェザー溶暗"
             },
             "description": {
-              "zh-CN": "选择上下柔光羽化溶边或完整硬切原片边界"
+              "zh-CN": "选择上下柔光羽化溶边或完整硬切原片边界",
+              "zh-TW": "選擇上下柔光羽化溶邊或完整硬切原片邊界",
+              "en": "Choose top-bottom feathered blend or crisp unfeathered edges",
+              "en-US": "Choose top-bottom feathered blend or crisp unfeathered edges",
+              "ja": "上下の柔らかなフェザー溶け込みまたは鮮明な切り抜き端を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "center",
             "title": {
               "zh-CN": "刊头对齐方式",
-              "en-US": "Masthead alignment"
+              "zh-TW": "刊頭對齊方式",
+              "en": "Masthead alignment",
+              "en-US": "Masthead alignment",
+              "ja": "マストヘッド揃え"
             },
             "description": {
-              "zh-CN": "控制上方画册标题区居中或左齐排版"
+              "zh-CN": "控制上方画册标题区居中或左齐排版",
+              "zh-TW": "控制上方畫冊標題區置中或靠左對齊排版",
+              "en": "Align upper monograph header centered or left-aligned",
+              "en-US": "Align upper monograph header centered or left-aligned",
+              "ja": "上部の見出し領域を中央揃えまたは左揃えに切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示诗意注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示詩意註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
-              "zh-CN": "在雾幕底部保留作品图注与拍摄参数"
+              "zh-CN": "在雾幕底部保留作品图注与拍摄参数",
+              "zh-TW": "在霧幕底部保留作品圖註與拍攝參數",
+              "en": "Keep work caption and EXIF at the bottom of mist veil acts",
+              "en-US": "Keep work caption and EXIF at the bottom of mist veil acts",
+              "ja": "霧幕シーンの下部に作品キャプションと EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "d6329996b915d0fe16def898525a9e8ba18ae5549879b0a2ca6f6357eec85b62"
+  "digest": "88499e858f5ca3c64bf8c642b5b105d279bd8c9bb0513e353e9d95d84368fdf0"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动电影跟焦溶切",
-    "en-US": "Scroll-Driven Cinema Rack-Focus Dissolve"
+    "zh-TW": "捲動電影跟焦溶切",
+    "en": "Scroll-Driven Cinema Rack-Focus Dissolve",
+    "en-US": "Scroll-Driven Cinema Rack-Focus Dissolve",
+    "ja": "スクロール連動・シネマピント溶暗"
   },
   "description": {
     "zh-CN": "35mm 电影跟焦光学显影：画面由柔和浅景深焦外顺滑旋入锐利合焦状态，无几何遮罩裁切",
-    "en-US": "Optical 35mm cinema rack-focus transition moving smoothly from soft peripheral defocus into tack-sharp clarity on focus"
+    "zh-TW": "35mm 電影跟焦光學顯影：畫面由柔和淺景深焦外順滑旋入銳利合焦狀態，無幾何遮罩裁切",
+    "en": "Optical 35mm cinema rack-focus transition moving smoothly from soft peripheral defocus into tack-sharp clarity on focus",
+    "en-US": "Optical 35mm cinema rack-focus transition moving smoothly from soft peripheral defocus into tack-sharp clarity on focus",
+    "ja": "35mm 映画のピント送り表現：浅い被写界深度のボケからフォーカス時に鮮明な合焦へ滑らかに移行します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "36dfd10884a6d5a2ec36d276d7b517be875a9bab6392d4f516b1b6677ababd8e",
       "style.css": "cf5d82db631554a005f8356bfc391c03746e08bf5829251698b7f8095358d7bb",
-      "script.mjs": "7851ab379df817670265a55df92f5b8bfb70fae7f0be656f943ebb3e90c7f7dc"
+      "script.mjs": "9d04102fa46ac912aa1fbd4c86fcc5b778484017810d9dfd27af3ac0525c975e"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7851ab379df817670265a55df92f5b8bfb70fae7f0be656f943ebb3e90c7f7dc",
-          "bytes": 4359
+          "sha256": "9d04102fa46ac912aa1fbd4c86fcc5b778484017810d9dfd27af3ac0525c975e",
+          "bytes": 5007
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "焦外柔焦强度",
-              "en-US": "Defocus intensity"
+              "zh-TW": "焦外散景強度",
+              "en": "Defocus intensity",
+              "en-US": "Defocus intensity",
+              "ja": "アウトフォーカス強度"
             },
             "description": {
-              "zh-CN": "调节未合焦时的景深模糊程度"
+              "zh-CN": "调节未合焦时的景深模糊程度",
+              "zh-TW": "調節未合焦時的景深模糊程度",
+              "en": "Adjust peripheral defocus blur before racking into sharpness",
+              "en-US": "Adjust peripheral defocus blur before racking into sharpness",
+              "ja": "合焦前のアウトフォーカスぼかし強度を調整します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏跟焦吸顶",
-              "en-US": "Sticky rack-focus"
+              "zh-TW": "全螢幕跟焦置頂",
+              "en": "Sticky rack-focus",
+              "en-US": "Sticky rack-focus",
+              "ja": "ピント送り幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕画面吸顶完成合焦切换"
+              "zh-CN": "开启后每一幕画面吸顶完成合焦切换",
+              "zh-TW": "開啟後每一幕畫面置頂完成合焦切換",
+              "en": "Pin each frame in view while completing rack-focus transition",
+              "en-US": "Pin each frame in view while completing rack-focus transition",
+              "ja": "オンにすると各コマが固定された状態でピント送り遷移を行います"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示焦段与图注",
-              "en-US": "Show focus readout"
+              "zh-TW": "顯示焦段與圖註",
+              "en": "Show focus readout",
+              "en-US": "Show focus readout",
+              "ja": "焦点情報と注釈を表示"
             },
             "description": {
-              "zh-CN": "显示序号、说明与相机焦段"
+              "zh-CN": "显示序号、说明与相机焦段",
+              "zh-TW": "顯示序號、說明與相機焦段",
+              "en": "Show index number, caption, and focal length",
+              "en-US": "Show index number, caption, and focal length",
+              "ja": "番号・解説・焦点距離を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a301b2fb22d4267661da7545d7b30ebcc7e49d73b8618c2e1ee2f9b9a2d093a9"
+  "digest": "2fe6c95a9050aa9058351c83a9d3c828db2587fa4fab717a6c7571c38a619b01"
 }

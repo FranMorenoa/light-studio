@@ -1,0 +1,34 @@
+<div class="sm-blk sm-open-cinema sm-open-cinema-split">
+  <div class="sm-op3b-layout" data-psb-omit-empty>
+    <aside class="sm-op3b-rail" data-psb-omit-empty>
+      <header class="sm-op3b-head" data-psb-omit-empty>
+        <h1 class="sm-op3b-title" data-psb-omit-empty>{{text.heading}}</h1>
+        <p class="sm-op3b-sub" data-psb-omit-empty>{{text.subtitle}}</p>
+        <span class="sm-op3b-meta" data-psb-omit-empty>{{text.meta}}</span>
+      </header>
+      <div class="sm-op3b-index-slot" data-psb-omit-empty></div>
+      <div class="sm-op3b-actions" data-psb-omit-empty>
+        {{#links.cta}}<a class="psb-btn sm-btn" data-role="{{link.role}}" href="{{link.href}}"
+          >{{link.label}}</a
+        >{{/links.cta}}
+      </div>
+    </aside>
+    <div class="sm-op3b-stage-col" data-psb-omit-empty>
+      {{#items}}
+      <figure class="sm-op3b-frame">
+        <div class="sm-op3b-stage">
+          <a class="sm-op3b-link" href="{{item.href}}">
+            <img src="{{item.image}}" alt="{{item.alt}}" loading="eager" />
+          </a>
+        </div>
+        <figcaption class="sm-op3b-ledger" data-psb-omit-empty>
+          <span class="sm-op3b-code">{{item.counter}}</span>
+          <span class="sm-op3b-work" data-psb-omit-empty>{{item.title}}</span>
+          <p class="sm-op3b-cap" data-psb-omit-empty>{{item.caption}}</p>
+          <span class="sm-op3b-exif" data-psb-omit-empty>{{item.exifLine}}</span>
+        </figcaption>
+      </figure>
+      {{/items}}
+    </div>
+  </div>
+</div>

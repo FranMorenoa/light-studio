@@ -1,0 +1,315 @@
+.se-root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  overflow-x: clip;
+  color: var(--psb-ink, currentColor);
+  font-family: var(
+    --psb-font-body,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+}
+.se-root *,
+.se-root *::before,
+.se-root *::after {
+  box-sizing: border-box;
+}
+.se-meta,
+.se-counter,
+.se-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-caption {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+.se-plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--psb-radius-inner, 0px);
+}
+.se-meta:empty,
+.se-caption:empty,
+.se-exif:empty,
+.se-counter:empty {
+  display: none;
+}
+
+.se-photobook-codex {
+  padding: clamp(1.25rem, 3.5vw, 3rem) clamp(1.25rem, 5vw, 5.5rem);
+  display: grid;
+  gap: 1rem;
+}
+.se-photobook-codex > * {
+  inline-size: 100%;
+  max-inline-size: 1480px;
+  margin-inline: auto;
+}
+.se-pbc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+}
+.se-pbc-toolbar:empty {
+  display: none;
+}
+.se-pbc-views,
+.se-pbc-ctrls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-pbc-ctrls[hidden] {
+  display: none;
+}
+.se-pbc-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 38px;
+  padding: 0.28rem 0.72rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: var(--psb-bg-alt, transparent);
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.se-pbc-btn[data-pressed='true'] {
+  border-color: var(--psb-accent, currentColor);
+  background: color-mix(in srgb, var(--psb-accent, currentColor) 16%, transparent);
+}
+.se-pbc-btn:hover:not(:disabled),
+.se-pbc-btn:focus-visible:not(:disabled) {
+  border-color: var(--psb-accent, currentColor);
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+.se-pbc-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.se-pbc-codex {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+  background: linear-gradient(
+    90deg,
+    var(--psb-bg-alt) 0%,
+    var(--psb-bg-alt) 47%,
+    color-mix(in srgb, currentColor 11%, var(--psb-bg)) 50%,
+    var(--psb-bg-alt) 53%,
+    var(--psb-bg-alt) 100%
+  );
+}
+.se-pbc-codex:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 4px;
+}
+.se-pbc-codex::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block: 0.45rem;
+  inline-size: 0;
+  border-inline-start: 1px dashed var(--psb-accent, currentColor);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 3;
+}
+.se-pbc-codex[data-single-spread='true'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-pbc-codex[data-single-spread='true']::before {
+  display: none;
+}
+.se-pbc-leaf {
+  display: grid;
+  gap: 0.75rem;
+  align-content: space-between;
+  padding: clamp(1.35rem, 3.6vw, 3rem);
+  min-inline-size: 0;
+}
+.se-photobook-codex[data-psb-param-bindingdensity='tight'] .se-pbc-leaf {
+  padding: clamp(0.7rem, 1.6vw, 1.25rem);
+}
+.se-photobook-codex[data-view-mode='spread'] .se-pbc-leaf[data-in-spread='false'] {
+  display: none;
+}
+.se-photobook-codex[data-view-mode='index'] .se-pbc-codex {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2vw, 1.35rem);
+  border: 0;
+  background: transparent;
+}
+.se-photobook-codex[data-view-mode='index'] .se-pbc-codex::before {
+  display: none;
+}
+.se-photobook-codex[data-view-mode='index'] .se-pbc-leaf {
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  padding: clamp(0.65rem, 1.4vw, 0.95rem);
+}
+.se-pbc-platebtn {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: zoom-in;
+  text-align: start;
+}
+.se-pbc-platebtn:focus-visible {
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 3px;
+}
+.se-pbc-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.se-pbc-frame img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  max-block-size: min(58dvh, 560px);
+  block-size: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.se-photobook-codex[data-view-mode='index'] .se-pbc-frame img {
+  max-block-size: min(32dvh, 280px);
+}
+.se-pbc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+}
+.se-photobook-codex[data-psb-param-showplatenumbers='false'] .se-counter {
+  display: none;
+}
+
+.se-lb-dialog {
+  inline-size: min(92vw, 1140px);
+  max-inline-size: 92vw;
+  max-block-size: 90dvh;
+  margin: auto;
+  padding: clamp(0.85rem, 2vw, 1.4rem);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 24%, transparent));
+  border-radius: var(--psb-radius-card, 0px);
+  background: var(--psb-bg, var(--psb-bg-alt));
+  color: var(--psb-ink, currentColor);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+}
+.se-lb-dialog:not([open]) {
+  display: none;
+}
+.se-lb-dialog::backdrop {
+  background: color-mix(in srgb, var(--psb-bg, transparent) 84%, transparent);
+}
+.se-lb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-lb-actions {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+.se-lb-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 14rem;
+  overflow: hidden;
+}
+.se-lb-img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 68dvh;
+  object-fit: contain;
+}
+.se-lb-foot {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+
+@media (max-width: 1120px) {
+  .se-photobook-codex[data-view-mode='index'] .se-pbc-codex {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .se-pbc-codex {
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--psb-bg-alt);
+  }
+  .se-pbc-codex::before {
+    display: none;
+  }
+  .se-photobook-codex[data-view-mode='index'] .se-pbc-codex {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .se-photobook-codex[data-view-mode='index'] .se-pbc-codex {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .se-pbc-btn,
+  .se-pbc-platebtn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-root *,
+  .se-root *::before,
+  .se-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动反向双轨电影对望",
-    "en-US": "Counter-Scroll Editorial Split"
+    "zh-TW": "捲動反向雙軌電影對望",
+    "en": "Counter-Scroll Editorial Split",
+    "en-US": "Counter-Scroll Editorial Split",
+    "ja": "逆方向スクロール二分割対話"
   },
   "description": {
     "zh-CN": "双轨电影视觉对照：左右双栏奇偶交错排布并配合吸顶停靠节奏，在每一幕形成精准视觉对望",
-    "en-US": "Twin editorial split streams staggering odd and even frames across opposing sticky bands for face-to-face visual comparison"
+    "zh-TW": "雙軌電影視覺對照：左右雙欄奇偶交錯排列並配合置頂停靠節奏，在每一幕形成精準視覺對望",
+    "en": "Twin editorial split streams staggering odd and even frames across opposing sticky bands for face-to-face visual comparison",
+    "en-US": "Twin editorial split streams staggering odd and even frames across opposing sticky bands for face-to-face visual comparison",
+    "ja": "左右2列に奇数・偶数コマを互い違いに配し、固定追従のリズムで各幕ごとに向かい合う視覚対比を生みます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7cc0aa4ba67177ff963a1088daf80f3c20de48772b5d1c62e32773c3b5937b6b",
       "style.css": "0cd96157a7981669038af8b0203517aa923ce18b18d26b64542ecb6d235b1492",
-      "script.mjs": "f008ff2d1b47216257690ab827c24ea1f24b1e9d9143f1c21feb56d5caaf42b1"
+      "script.mjs": "b8f228902a8e7b931532513b3922754fd4c7d663d0a4981c448fe133ab1f0fbb"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f008ff2d1b47216257690ab827c24ea1f24b1e9d9143f1c21feb56d5caaf42b1",
-          "bytes": 3372
+          "sha256": "b8f228902a8e7b931532513b3922754fd4c7d663d0a4981c448fe133ab1f0fbb",
+          "bytes": 3995
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "even",
             "title": {
               "zh-CN": "双轨栏宽比例",
-              "en-US": "Column ratio"
+              "zh-TW": "雙軌欄寬比例",
+              "en": "Column ratio",
+              "en-US": "Column ratio",
+              "ja": "2列の幅比率"
             },
             "description": {
-              "zh-CN": "切换等宽对分或黄金分割主辅对望"
+              "zh-CN": "切换等宽对分或黄金分割主辅对望",
+              "zh-TW": "切換等寬對分或黃金分割主輔對望",
+              "en": "Switch between equal 50/50 split and golden-ratio 38/62 balance",
+              "en-US": "Switch between equal 50/50 split and golden-ratio 38/62 balance",
+              "ja": "均等50/50分割または黄金比38/62の主従バランスを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "双轨错位吸顶",
-              "en-US": "Sticky counterpoint"
+              "zh-TW": "雙軌錯位置頂",
+              "en": "Sticky counterpoint",
+              "en-US": "Sticky counterpoint",
+              "ja": "対位レーンの固定追従"
             },
             "description": {
-              "zh-CN": "开启后每对画面在滚动中短暂停靠对望"
+              "zh-CN": "开启后每对画面在滚动中短暂停靠对望",
+              "zh-TW": "開啟後每對畫面在捲動中短暫停靠對望",
+              "en": "Pause each paired spread briefly in view while scrolling",
+              "en-US": "Pause each paired spread briefly in view while scrolling",
+              "ja": "オンにするとスクロール中に各ペアが画面内で一拍静止します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "在双轨画幅下方展示序号与拍摄说明"
+              "zh-CN": "在双轨画幅下方展示序号与拍摄说明",
+              "zh-TW": "在雙軌畫幅下方展示序號與拍攝說明",
+              "en": "Show index number and notes beneath dual-track plates",
+              "en-US": "Show index number and notes beneath dual-track plates",
+              "ja": "2レーン作品の下に番号と撮影解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0feb0e1f7ab4e65c1505543187e3859833b360a4d91446025e90c9081c59f578"
+  "digest": "b6d3cc3c355c38bb583fbd3ccd42b80a860860e70a12e926d4fc970fe8fbb310"
 }

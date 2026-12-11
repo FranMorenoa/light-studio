@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 照片即导航大幕",
-    "en-US": "07 · Full-Frame Nav Curtain"
+    "zh-TW": "07 · 照片即導覽大幕",
+    "en": "07 · Full-Frame Nav Curtain",
+    "en-US": "07 · Full-Frame Nav Curtain",
+    "ja": "07 · 全画面ナビゲーションカーテン"
   },
   "description": {
     "zh-CN": "通栏深色调放映幕布叠加顶部与底缘导航条，首帧领衔宽幅入口，其余作品沿底部序列静默排布。",
-    "en-US": "Full-width darkroom curtain pairing top editorial navigation with an uncropped lead plate and bottom index strip."
+    "zh-TW": "通欄深色調放映幕布疊加上方與底緣導覽列，首幀領銜寬幅入口，其餘作品沿底部序列靜默排布。",
+    "en": "Full-width darkroom curtain pairing top editorial navigation with an uncropped lead plate and bottom index strip.",
+    "en-US": "Full-width darkroom curtain pairing top editorial navigation with an uncropped lead plate and bottom index strip.",
+    "ja": "全幅ダークルーム幕の上部にナビゲーションを配し、主図の下部に作品インデックス帯を静かに並べます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4a23c9a438d6185a9790dae2243540665b562e0c75af6929f00c2b7bd3bf9093",
       "style.css": "22760a64542e2519068c090fd88d6581af20271efe0ca9c97bf3ab8baa5e8236",
-      "script.mjs": "2f467d85139f4c6d68c84de5877a6839d448e5496e43544863a836e062e2bbf7"
+      "script.mjs": "b8b03cea33a89134eb3d4516a0bca395e0d46485a5e79fe52effee4cfdb69f95"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2f467d85139f4c6d68c84de5877a6839d448e5496e43544863a836e062e2bbf7",
-          "bytes": 7626
+          "sha256": "b8b03cea33a89134eb3d4516a0bca395e0d46485a5e79fe52effee4cfdb69f95",
+          "bytes": 7925
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "tall",
             "title": {
               "zh-CN": "幕布高度",
-              "en-US": "Curtain Height"
+              "zh-TW": "幕布高度",
+              "en": "Curtain Height",
+              "en-US": "Curtain Height",
+              "ja": "カーテン高さ"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -131,7 +146,10 @@
             "default": "balanced",
             "title": {
               "zh-CN": "暗幕浓度",
-              "en-US": "Scrim Contrast"
+              "zh-TW": "暗幕濃度",
+              "en": "Scrim Contrast",
+              "en-US": "Scrim Contrast",
+              "ja": "暗幕コントラスト"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -162,5 +180,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "83296a9a4452c81f4a5349dc0917484263d16e73f2a70f30e2cd4d843044ea3e"
+  "digest": "4a1b04ee4fb0bb0b5422ca1d1ba2082a2fe4c2d16148612c662529fb39cb1ebe"
 }

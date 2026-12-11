@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "主干分枝树状时间图谱",
-    "en-US": "Branching Tree Chronicle"
+    "zh-TW": "主幹分枝樹狀時間圖譜",
+    "en": "Branching Tree Chronicle",
+    "en-US": "Branching Tree Chronicle",
+    "ja": "樹状分岐クロニクル年表"
   },
   "description": {
     "zh-CN": "左树主干生出折角枝节连通右侧无裁切吸顶展台，层次清晰严整",
-    "en-US": "Hierarchical left tree trunk spawning crisp L-elbow branches alongside showcase plates"
+    "zh-TW": "左樹主幹生出折角枝節連通右側無裁切置頂展台，層次清晰嚴整",
+    "en": "Hierarchical left tree trunk spawning crisp L-elbow branches alongside showcase plates",
+    "en-US": "Hierarchical left tree trunk spawning crisp L-elbow branches alongside showcase plates",
+    "ja": "左の幹から伸びる直角エルボーの枝線が右側の固定無トリミング展示台を結び、階層構造を明快に示します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8c9776b3dbda5f8ccae3cdb8e192ddfeaf0d8fcefcb37a1e5f459abea40b9fa5",
       "style.css": "a8fb44fa82f94c5b12235fd431e1b9c388b763c8392e00c63d6d15b4ab1909c3",
-      "script.mjs": "e16585b2678abe6b62f41b7d3d703181f7ebfe7ccbc44dfdb32bc32668811b10"
+      "script.mjs": "30653b7b77f6c22f685be7016d08472b77f563a8ac6cd3dc3c2c6ecb21d3ee82"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e16585b2678abe6b62f41b7d3d703181f7ebfe7ccbc44dfdb32bc32668811b10",
-          "bytes": 6370
+          "sha256": "30653b7b77f6c22f685be7016d08472b77f563a8ac6cd3dc3c2c6ecb21d3ee82",
+          "bytes": 7133
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "square",
             "title": {
               "zh-CN": "树枝折角造型",
-              "en-US": "Branch elbow"
+              "zh-TW": "樹枝折角造型",
+              "en": "Branch elbow",
+              "en-US": "Branch elbow",
+              "ja": "枝線の角スタイル"
             },
             "description": {
               "zh-CN": "选择树状分枝连接肘弯的直角干练或微弧造型",
-              "en-US": "Crisp orthogonal L-elbows vs rounded branch curves"
+              "zh-TW": "選擇樹狀分枝連接肘彎的直角俐落或微弧造型",
+              "en": "Crisp orthogonal L-elbows vs rounded branch curves",
+              "en-US": "Crisp orthogonal L-elbows vs rounded branch curves",
+              "ja": "枝分かれの曲がり角を鋭い直角または丸みある曲線にします"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示枝节点注脚",
-              "en-US": "Show branch notes"
+              "zh-TW": "顯示枝節點註腳",
+              "en": "Show branch notes",
+              "en-US": "Show branch notes",
+              "ja": "枝ノード注記を表示"
             },
             "description": {
               "zh-CN": "在树枝节点展示拍摄日期与作品名称",
-              "en-US": "Show EXIF date and title at branch tip"
+              "zh-TW": "在樹枝節點展示拍攝日期與作品名稱",
+              "en": "Show EXIF date and title at branch tip",
+              "en-US": "Show EXIF date and title at branch tip",
+              "ja": "枝先のノードに撮影日時と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "66ca1cafde856d113df558cb6249620a625f3c0201670fdcd9e4ea54249d6199"
+  "digest": "9c91c2baf5eb0ec66b40a28deca97775226c0a571f5f5dc6df76fb741e942cda"
 }

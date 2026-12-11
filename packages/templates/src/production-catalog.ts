@@ -81,13 +81,14 @@ export async function loadProductionFamilyCatalog(
 
   if (refs !== undefined) {
     const blocks: ProductionBlockListing[] = [];
-    const seen = new Set<string>();
+    const seenRefs = new Set<string>();
+    const emittedBlocks = new Set<string>();
     for (const ref of refs) {
-      const key = `${ref.blockId}@${ref.version}@${ref.variantId ?? ''}`;
-      if (seen.has(key)) {
+      const refKey = `${ref.blockId}@${ref.version}@${ref.variantId ?? ''}`;
+      if (seenRefs.has(refKey)) {
         continue;
       }
-      seen.add(key);
+      seenRefs.add(refKey);
       const entry = family.value.blocks.find(
         (candidate) => candidate.id === ref.blockId && candidate.version === ref.version,
       );
@@ -101,6 +102,11 @@ export async function loadProductionFamilyCatalog(
       if (loaded.value.manifest.provenance.status !== 'approved') {
         continue;
       }
+      const blockKey = `${ref.blockId}@${ref.version}`;
+      if (emittedBlocks.has(blockKey)) {
+        continue;
+      }
+      emittedBlocks.add(blockKey);
       blocks.push({
         blockId: ref.blockId,
         version: ref.version,
@@ -122,10 +128,15 @@ export async function loadProductionFamilyCatalog(
 
   const blocks: ProductionBlockListing[] = [];
   const manifests = new Map<string, BlockManifest>();
+  const seenBlocks = new Set<string>();
   const entries = [...family.value.blocks].sort((left, right) =>
     left.id !== right.id ? (left.id < right.id ? -1 : 1) : left.version < right.version ? -1 : 1,
   );
   for (const entry of entries) {
+    const blockKey = `${entry.id}@${entry.version}`;
+    if (seenBlocks.has(blockKey)) {
+      continue;
+    }
     const loaded = await loadBlockVariants(
       source,
       { blockId: entry.id, version: entry.version },
@@ -138,7 +149,8 @@ export async function loadProductionFamilyCatalog(
     if (manifest === undefined) {
       continue;
     }
-    manifests.set(`${entry.id}@${entry.version}`, manifest);
+    seenBlocks.add(blockKey);
+    manifests.set(blockKey, manifest);
     blocks.push({ blockId: entry.id, version: entry.version, digest: entry.digest, manifest });
   }
 

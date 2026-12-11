@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -30,7 +49,13 @@ export function init({ root, signal }) {
   tickBtn.type = 'button';
   tickBtn.className = 'sm-sp32-btn';
   tickBtn.setAttribute('aria-pressed', 'false');
-  tickBtn.textContent = 'Hide Corner Ticks';
+  tickBtn.textContent = pickLoc4(
+    doc,
+    '隐藏角标',
+    '隱藏角標',
+    'Hide Corner Ticks',
+    '角マーク非表示',
+  );
   tickBtn.addEventListener(
     'click',
     () => {
@@ -38,14 +63,22 @@ export function init({ root, signal }) {
       blockRoot.classList.toggle('is-no-ticks', hideTicks);
       tickBtn.classList.toggle('is-active', hideTicks);
       tickBtn.setAttribute('aria-pressed', hideTicks ? 'true' : 'false');
-      tickBtn.textContent = hideTicks ? 'Show Corner Ticks' : 'Hide Corner Ticks';
+      tickBtn.textContent = hideTicks
+        ? pickLoc4(doc, '显示角标', '顯示角標', 'Show Corner Ticks', '角マーク表示')
+        : pickLoc4(doc, '隐藏角标', '隱藏角標', 'Hide Corner Ticks', '角マーク非表示');
     },
     { signal },
   );
   const openBtn = tag(doc.createElement('button'));
   openBtn.type = 'button';
   openBtn.className = 'sm-sp32-btn';
-  openBtn.textContent = 'Open Lightbox';
+  openBtn.textContent = pickLoc4(
+    doc,
+    '打开灯箱',
+    '開啟燈箱',
+    'Open Lightbox',
+    'ライトボックスを開く',
+  );
   bar.append(tickBtn, openBtn);
   wrap.parentNode.insertBefore(bar, wrap);
 
@@ -60,7 +93,10 @@ export function init({ root, signal }) {
     if (dialog) return dialog;
     dialog = tag(doc.createElement('dialog'));
     dialog.className = 'sm-lb-dialog';
-    dialog.setAttribute('aria-label', 'Lightbox');
+    dialog.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '灯箱看图', '燈箱看圖', 'Lightbox', '拡大表示'),
+    );
     const lbWrap = tag(doc.createElement('div'));
     lbWrap.className = 'sm-lb-wrap';
     const lbTop = tag(doc.createElement('div'));
@@ -72,17 +108,26 @@ export function init({ root, signal }) {
     const prevBtn = tag(doc.createElement('button'));
     prevBtn.type = 'button';
     prevBtn.className = 'sm-lb-btn';
-    prevBtn.setAttribute('aria-label', 'Previous image');
+    prevBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+    );
     prevBtn.textContent = '←';
     const nextBtn = tag(doc.createElement('button'));
     nextBtn.type = 'button';
     nextBtn.className = 'sm-lb-btn';
-    nextBtn.setAttribute('aria-label', 'Next image');
+    nextBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'),
+    );
     nextBtn.textContent = '→';
     const closeBtn = tag(doc.createElement('button'));
     closeBtn.type = 'button';
     closeBtn.className = 'sm-lb-btn';
-    closeBtn.setAttribute('aria-label', 'Close lightbox');
+    closeBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+    );
     closeBtn.textContent = '×';
     actions.append(prevBtn, nextBtn, closeBtn);
     lbTop.append(lbCount, actions);

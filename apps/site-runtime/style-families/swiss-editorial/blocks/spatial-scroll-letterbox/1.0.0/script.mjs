@@ -24,13 +24,33 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const breathe = (params?.aspectMode || section.dataset.psbParamAspectmode) !== 'locked';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-slb-hud');
   const readout = make('span', 'se-counter', `SCOPE 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-slb-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Letterbox acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('宽银幕幕次', '寬銀幕幕次', 'Letterbox acts', 'レターボックス場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-slb-pill', pad2(i + 1));

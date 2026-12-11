@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "纯图无框瀑布流",
-    "en-US": "Borderless Masonry Stream"
+    "zh-TW": "純圖無框瀑布流",
+    "en": "Borderless Masonry Stream",
+    "en-US": "Borderless Masonry Stream",
+    "ja": "枠なし純画像メーソンリー"
   },
   "description": {
     "zh-CN": "纯白或深暗背景上的零边框原比例瀑布流，少图自动居中收列",
-    "en-US": "Zero-border uncropped multi-column photography masonry wall"
+    "zh-TW": "純白或深暗背景上的零邊框原比例瀑布流，少圖自動置中收列",
+    "en": "Zero-border uncropped multi-column photography masonry wall",
+    "en-US": "Zero-border uncropped multi-column photography masonry wall",
+    "ja": "純白または暗調背景に枠なしで元比率のまま組むメーソンリー。少枚数時は自動で中央列に収めます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -152,10 +182,17 @@
             "default": 3,
             "title": {
               "zh-CN": "瀑布流列数",
-              "en-US": "Columns"
+              "zh-TW": "瀑布流列數",
+              "en": "Columns",
+              "en-US": "Columns",
+              "ja": "列数"
             },
             "description": {
-              "zh-CN": "桌面端作品列数（2 至 4 列），少图自动收束"
+              "zh-CN": "桌面端作品列数（2 至 4 列），少图自动收束",
+              "zh-TW": "桌面版作品列數（2 至 4 列），作品較少時自動收束",
+              "en": "Desktop column count (2 to 4), auto-collapsing when few works",
+              "en-US": "Desktop column count (2 to 4), auto-collapsing when few works",
+              "ja": "デスクトップ列数（2〜4列）。作品が少ない場合は自動で詰めます"
             },
             "uiGroup": "layout",
             "widget": "slider"
@@ -169,10 +206,17 @@
             "default": 16,
             "title": {
               "zh-CN": "列间留白",
-              "en-US": "Gap"
+              "zh-TW": "列間留白",
+              "en": "Gap",
+              "en-US": "Gap",
+              "ja": "列間ギャップ"
             },
             "description": {
-              "zh-CN": "照片之间的水平与垂直间距"
+              "zh-CN": "照片之间的水平与垂直间距",
+              "zh-TW": "照片之間的水平與垂直間距",
+              "en": "Horizontal and vertical spacing between photographs",
+              "en-US": "Horizontal and vertical spacing between photographs",
+              "ja": "写真同士の水平および垂直方向の余白間隔を設定します"
             },
             "uiGroup": "layout",
             "widget": "slider"
@@ -182,10 +226,17 @@
             "default": false,
             "title": {
               "zh-CN": "显示图外短注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖外短註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "図外ショート注記を表示"
             },
             "description": {
-              "zh-CN": "默认纯粹无字，开启后在图下显示精简图注"
+              "zh-CN": "默认纯粹无字，开启后在图下显示精简图注",
+              "zh-TW": "預設純粹無字，開啟後在圖下顯示精簡圖註",
+              "en": "Pure borderless image by default; enable for concise captions below",
+              "en-US": "Pure borderless image by default; enable for concise captions below",
+              "ja": "初期状態は文字なし、オンで写真下に簡潔な注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -214,5 +265,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "553cfa56a06bf0383c0d69b22d036e593051aa98af5fa74ea5ef7670f2df9f86"
+  "digest": "4890d0580dc196eb068245b93f339f2eb554d7812535f830e1a4ef3094605cc8"
 }

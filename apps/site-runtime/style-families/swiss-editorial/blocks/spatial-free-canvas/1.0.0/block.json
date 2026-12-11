@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "无限无边漫游展厅",
-    "en-US": "Infinite Borderless Gallery Canvas"
+    "zh-TW": "無限無邊漫遊展廳",
+    "en": "Infinite Borderless Gallery Canvas",
+    "en-US": "Infinite Borderless Gallery Canvas",
+    "ja": "無限ボーダーレス展示キャンバス"
   },
   "description": {
     "zh-CN": "四周柔羽化二维漫游展厅：突破整齐列栅，多幅原比例作品悬浮于双层自由画布供四向平移浏览",
-    "en-US": "Feathered-edge 2D pannable gallery canvas where uncropped prints float across a wide open field free of rigid grid chrome"
+    "zh-TW": "四周柔羽化二維漫遊展廳：突破整齊列柵，多幅原比例作品懸浮於雙層自由畫布供四向平移瀏覽",
+    "en": "Feathered-edge 2D pannable gallery canvas where uncropped prints float across a wide open field free of rigid grid chrome",
+    "en-US": "Feathered-edge 2D pannable gallery canvas where uncropped prints float across a wide open field free of rigid grid chrome",
+    "ja": "格子枠の制約を外した2層フリーキャンバスに元比率作品が浮かび、周囲フェザーの空間を上下左右に回遊できます"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "32d9b531d56066144b8a6833a4625c58acdcaafbdbe7dc697008fb4447a52bcc",
       "style.css": "b26a48b32bb8898f854e6f7d298a0c39192ce06db3869b2c98bc9500ea70a5d0",
-      "script.mjs": "6639f07533191a2b789fabd9178c1bd29ac0f02e015fe5ac704fb57ccc4543ef"
+      "script.mjs": "8e18c25647c5b7d487ffd62a264227563cd58ff8c269d2a329f5a8d930da7e5d"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6639f07533191a2b789fabd9178c1bd29ac0f02e015fe5ac704fb57ccc4543ef",
-          "bytes": 14123
+          "sha256": "8e18c25647c5b7d487ffd62a264227563cd58ff8c269d2a329f5a8d930da7e5d",
+          "bytes": 14878
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "画布疏密尺度",
-              "en-US": "Canvas density"
+              "zh-TW": "畫布疏密尺度",
+              "en": "Canvas density",
+              "en-US": "Canvas density",
+              "ja": "キャンバス密度"
             },
             "description": {
-              "zh-CN": "调节作品在二维画布上的散布间隔"
+              "zh-CN": "调节作品在二维画布上的散布间隔",
+              "zh-TW": "調節作品在二維畫布上的散佈間隔",
+              "en": "Adjust spacing across works on the 2D pannable canvas",
+              "en-US": "Adjust spacing across works on the 2D pannable canvas",
+              "ja": "2D キャンバス上に浮かぶ作品同士の間隔を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "边缘羽化融合",
-              "en-US": "Edge feather"
+              "zh-TW": "邊緣羽化融合",
+              "en": "Edge feather",
+              "en-US": "Edge feather",
+              "ja": "外周フェザーぼかし"
             },
             "description": {
-              "zh-CN": "控制展厅画布四周融入页面底色的柔和羽化强度"
+              "zh-CN": "控制展厅画布四周融入页面底色的柔和羽化强度",
+              "zh-TW": "控制展廳畫布四周融入頁面底色的柔和羽化強度",
+              "en": "Control edge-feathering softness blending canvas into background",
+              "en-US": "Control edge-feathering softness blending canvas into background",
+              "ja": "展示キャンバス四辺がページ背景へ溶け込むぼかし強度を制御します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品标签",
-              "en-US": "Show plate tags"
+              "zh-TW": "顯示作品標籤",
+              "en": "Show plate tags",
+              "en-US": "Show plate tags",
+              "ja": "作品タグを表示"
             },
             "description": {
-              "zh-CN": "在画幅下方显示编号与简要图注"
+              "zh-CN": "在画幅下方显示编号与简要图注",
+              "zh-TW": "在畫幅下方顯示編號與簡要圖註",
+              "en": "Display index number and brief caption below the frame",
+              "en-US": "Display index number and brief caption below the frame",
+              "ja": "フレーム下に番号と簡潔なキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e761d1ab116dd942b1a045865f7e5d28b68b5dec5ec8f1dd6d0d36e26f8d681b"
+  "digest": "1f9cde5f8f6946f28c9c3eb885195995a1ae045eb81ba33d327c1ae3ee4d8398"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨字透景穿屏开场",
-    "en-US": "Knockout-Type Portal"
+    "zh-TW": "巨字透景穿幕開場",
+    "en": "Knockout-Type Portal",
+    "en-US": "Knockout-Type Portal",
+    "ja": "切り抜きタイポ透過オープニング"
   },
   "description": {
     "zh-CN": "超尺幅巨字排版标题与横贯展窗协同透景，适配深浅双色背景的视觉冲击首屏",
-    "en-US": "Oversized typographic portal juxtaposed with full-width photographic strip"
+    "zh-TW": "超尺幅巨字排版標題與橫貫展窗協同透景，適配深淺雙色背景的視覺衝擊首幕",
+    "en": "Oversized typographic portal juxtaposed with full-width photographic strip",
+    "en-US": "Oversized typographic portal juxtaposed with full-width photographic strip",
+    "ja": "特大タイポの覗き窓と全幅写真帯が響き合う、明暗両テーマ対応のインパクトあるファーストビュー"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "monumental",
             "title": {
               "zh-CN": "巨字尺幅",
-              "en-US": "Type scale"
+              "zh-TW": "巨字尺幅",
+              "en": "Type scale",
+              "en-US": "Type scale",
+              "ja": "文字スケール"
             },
             "description": {
-              "zh-CN": "切换超尺幅海报字号或克制杂志刊头字号"
+              "zh-CN": "切换超尺幅海报字号或克制杂志刊头字号",
+              "zh-TW": "切換超尺幅海報字級或克制雜誌刊頭字級",
+              "en": "Switch between oversized poster scale and restrained magazine header",
+              "en-US": "Switch between oversized poster scale and restrained magazine header",
+              "ja": "特大ポスター見出しサイズまたは控えめな雑誌見出しサイズを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "穿屏画窗比例",
-              "en-US": "Portal window"
+              "zh-TW": "穿幕畫窗比例",
+              "en": "Portal window",
+              "en-US": "Portal window",
+              "ja": "ポータル窓比率"
             },
             "description": {
-              "zh-CN": "控制下方透景画幅的横向展窗高度"
+              "zh-CN": "控制下方透景画幅的横向展窗高度",
+              "zh-TW": "控制下方透景畫幅的橫向展窗高度",
+              "en": "Control viewport height of the lower knockout showcase strip",
+              "en-US": "Control viewport height of the lower knockout showcase strip",
+              "ja": "下部の透かしフォトウィンドウの縦幅を制御します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "控制作品编号与参数铭文显示"
+              "zh-CN": "控制作品编号与参数铭文显示",
+              "zh-TW": "控制作品編號與參數銘文顯示",
+              "en": "Toggle work numbers and metadata captions",
+              "en-US": "Toggle work numbers and metadata captions",
+              "ja": "作品番号と撮影メタ情報キャプションの表示を切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "979950e91e572fc9a23ebcc0aad6102bbb46b123d382c3ae1bd3162770b4699d"
+  "digest": "f4eee740b7ae01619acc8d97dee30170aae11493e3a8e24a9de3e167137a72aa"
 }

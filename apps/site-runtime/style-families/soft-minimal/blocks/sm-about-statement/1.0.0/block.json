@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 创作自述与履历清单",
-    "en-US": "02 · Artist Statement & Resume"
+    "zh-TW": "02 · 創作自述與履歷清單",
+    "en": "02 · Artist Statement & Resume",
+    "en-US": "02 · Artist Statement & Resume",
+    "ja": "02 · アーティストステートメント＆略歴"
   },
   "description": {
     "zh-CN": "窄版心克制排版呈现创作自述、参展/出版分段笔记及中性联络按钮，专适正文阅读。",
-    "en-US": "Editorial measure artist statement, exhibit notes, and neutral action buttons."
+    "zh-TW": "窄版心克制排版呈現創作自述、參展/出版分段筆記及中性聯絡按鈕，專適正文閱讀。",
+    "en": "Editorial measure artist statement, exhibit notes, and neutral action buttons.",
+    "en-US": "Editorial measure artist statement, exhibit notes, and neutral action buttons.",
+    "ja": "読みやすい狭めの本文幅でステートメント、展示・出版履歴、控えめな連絡ボタンを端正に組み上げます。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "8b8c749fd884159db7756ecbee0e37c6359526386d2aa47d6dfdbc2f9fee6e42",
       "style.css": "3e2e4a009f4c63797efa7228ac7273e4a6eebbf242eca8e1037baa59edc26843",
-      "script.mjs": "15a9ba5fdb4fbb2146e08faeadb3eff1674dabc72250a857aae27ce357c87f16"
+      "script.mjs": "02f23aa7267f3070c39c796c703c7a5769ef1cd4a0deac627f133490a6d82f01",
+      "variants/split-dossier/index.html": "2d2d86e86385e15d957d77ef543b173e45a0a544679a4fd8ba23592ae6418f0d",
+      "variants/split-dossier/style.css": "b98261d4c3cbdde3ee6200b30015ff2bb09dd35383fff84071262c88ffe11947",
+      "variants/split-dossier/script.mjs": "bb8814d4e384c6feac8cf29c8f97126e527165c16a788e84005a74e49a83102f"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -81,7 +90,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +108,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "15a9ba5fdb4fbb2146e08faeadb3eff1674dabc72250a857aae27ce357c87f16",
-          "bytes": 12682
+          "sha256": "02f23aa7267f3070c39c796c703c7a5769ef1cd4a0deac627f133490a6d82f01",
+          "bytes": 13804
         }
       },
       "paramsSchema": {
@@ -110,7 +122,10 @@
             "default": "narrow",
             "title": {
               "zh-CN": "栏宽尺度",
-              "en-US": "Measure Width"
+              "zh-TW": "欄寬尺度",
+              "en": "Measure Width",
+              "en-US": "Measure Width",
+              "ja": "本文幅スケール"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -125,7 +140,103 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "none"
+    },
+    {
+      "id": "split-dossier",
+      "name": {
+        "zh-CN": "02B · 左题右述双栏展签履历",
+        "zh-TW": "02B · 左題右述雙欄展簽履歷",
+        "en": "02B · Split Title & Dual-Column Dossier",
+        "en-US": "02B · Split Title & Dual-Column Dossier",
+        "ja": "02B · 左見出し・右本文の二欄履歴シート"
+      },
+      "description": {
+        "zh-CN": "左栏固定艺术家姓名、副题与联络行动按钮，右栏同时展开自述与分条履历时间清单（无需切换标签页）。",
+        "zh-TW": "左欄固定藝術家姓名、副題與聯絡行動按鈕，右欄同時展開自述與分條履歷時間清單（無需切換標籤頁）。",
+        "en": "Sticky title, subtitle, and contact CTA rail on the left beside concurrently visible statement prose and exhibit CV on the right.",
+        "en-US": "Sticky title, subtitle, and contact CTA rail on the left beside concurrently visible statement prose and exhibit CV on the right.",
+        "ja": "左に作家名・副題・連絡ボタンを固定し、右にステートメントと展示履歴をタブ切替なしで同時一覧できる構成。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/split-dossier/index.html",
+          "sha256": "2d2d86e86385e15d957d77ef543b173e45a0a544679a4fd8ba23592ae6418f0d",
+          "bytes": 904
+        },
+        "css": {
+          "path": "variants/split-dossier/style.css",
+          "sha256": "b98261d4c3cbdde3ee6200b30015ff2bb09dd35383fff84071262c88ffe11947",
+          "bytes": 5422
+        },
+        "script": {
+          "path": "variants/split-dossier/script.mjs",
+          "sha256": "bb8814d4e384c6feac8cf29c8f97126e527165c16a788e84005a74e49a83102f",
+          "bytes": 4518
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "measure": {
+            "type": "enum",
+            "values": ["narrow", "wide"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "栏宽尺度",
+              "zh-TW": "欄寬尺度",
+              "en": "Measure Width",
+              "en-US": "Measure Width",
+              "ja": "本文幅スケール"
+            },
+            "description": {
+              "zh-CN": "调节自述与履历区域的整体阅读版心宽度",
+              "zh-TW": "調節自述與履歷區域的整體閱讀版心寬度",
+              "en": "Adjust overall dossier column container width",
+              "en-US": "Adjust overall dossier column container width",
+              "ja": "ステートメント＆履歴シートの全体幅を調整"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "notesPosition": {
+            "type": "enum",
+            "values": ["below", "beside"],
+            "default": "below",
+            "title": {
+              "zh-CN": "履历位置",
+              "zh-TW": "履歷位置",
+              "en": "Notes Placement",
+              "en-US": "Notes Placement",
+              "ja": "履歴配置"
+            },
+            "description": {
+              "zh-CN": "将履历笔记接排于自述下方或并列右栏",
+              "zh-TW": "將履歷筆記接排於自述下方或並列右欄",
+              "en": "Stack CV notes beneath statement or arrange them side by side",
+              "en-US": "Stack CV notes beneath statement or arrange them side by side",
+              "ja": "略歴をステートメントの下または横に並べて表示"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          }
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none",
+      "preview": {
+        "thumbnail": "variants/split-dossier/thumb-dark.webp",
+        "thumbnailDark": "variants/split-dossier/thumb-dark.webp",
+        "thumbnailLight": "variants/split-dossier/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "c448baf1ae3cfc4b462c05aaaade8f9bee5d8a5a370057a2d1c9fe2ec8775927"
+  "digest": "85ebdfe4a6ea49fc9c4c06db29f202e27c375e6fe8437f2f624b31d7d61f26c4"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简反差双景穿梭幕",
-    "en-US": "Dual-Atmosphere Curtain Lens"
+    "zh-TW": "極簡反差雙景穿梭幕",
+    "en": "Dual-Atmosphere Curtain Lens",
+    "en-US": "Dual-Atmosphere Curtain Lens",
+    "ja": "対比二重光景ポータルレンズ"
   },
   "description": {
     "zh-CN": "反差双景穿梭光窗：两两作品以建筑光窗嵌套呼应，悬停或展开光窗即可平滑扩满视界互换内外画面",
-    "en-US": "Dual-atmosphere floating architectural portal pairing outer and inner works with smooth inset-window expansion on hover or toggle"
+    "zh-TW": "反差雙景穿梭光窗：兩兩作品以建築光窗嵌套呼應，懸停或展開光窗即可平滑擴滿視界互換內外畫面",
+    "en": "Dual-atmosphere floating architectural portal pairing outer and inner works with smooth inset-window expansion on hover or toggle",
+    "en-US": "Dual-atmosphere floating architectural portal pairing outer and inner works with smooth inset-window expansion on hover or toggle",
+    "ja": "対照的な2作品を建築の窓枠で入れ子に結び、ホバーや切替で内窓が広がって内外の画面が入れ替わります"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "75ea6e74a6e060b60b466e513fcf3564003edbfe5d83db118ffeee80bb3f1cfc",
       "style.css": "af94d7c0a43901a14e8b31274b45841074200de11f9e804cb4d8f96803954245",
-      "script.mjs": "73e366c971efded6c48f0e4d97839135479442640c5adad156c438a1f4c907c0"
+      "script.mjs": "47dbcc895f339b20f4b66519c953e09612033b766dce36c03fc77900d8cdb133"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "73e366c971efded6c48f0e4d97839135479442640c5adad156c438a1f4c907c0",
-          "bytes": 13981
+          "sha256": "47dbcc895f339b20f4b66519c953e09612033b766dce36c03fc77900d8cdb133",
+          "bytes": 14966
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "pillar",
             "title": {
               "zh-CN": "穿梭光窗形态",
-              "en-US": "Window shape"
+              "zh-TW": "穿梭光窗形態",
+              "en": "Window shape",
+              "en-US": "Window shape",
+              "ja": "窓の形状"
             },
             "description": {
-              "zh-CN": "切换竖向建筑条窗或圆形潜望光窗"
+              "zh-CN": "切换竖向建筑条窗或圆形潜望光窗",
+              "zh-TW": "切換直向建築條窗或圓形潛望光窗",
+              "en": "Switch between vertical architectural slit and circular periscope",
+              "en-US": "Switch between vertical architectural slit and circular periscope",
+              "ja": "縦長の建築スリット窓または円形の潜望鏡ウィンドウを切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "medium",
             "title": {
               "zh-CN": "默认光窗大小",
-              "en-US": "Window scale"
+              "zh-TW": "預設光窗大小",
+              "en": "Window scale",
+              "en-US": "Window scale",
+              "ja": "初期光窓サイズ"
             },
             "description": {
-              "zh-CN": "控制静止状态下内置反差光窗的占比"
+              "zh-CN": "控制静止状态下内置反差光窗的占比",
+              "zh-TW": "控制靜止狀態下內建反差光窗的佔比",
+              "en": "Control resting size ratio of the inset contrast window",
+              "en-US": "Control resting size ratio of the inset contrast window",
+              "ja": "静止時における入れ子対比ウィンドウの比率を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双景注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示雙景註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "二景キャプションを表示"
             },
             "description": {
-              "zh-CN": "展示穿梭双景的说明文字"
+              "zh-CN": "展示穿梭双景的说明文字",
+              "zh-TW": "展示穿梭雙景的說明文字",
+              "en": "Show captions for the dual nested portal scenes",
+              "en-US": "Show captions for the dual nested portal scenes",
+              "ja": "入れ子になった2作品の解説キャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3e86b30372738981e22f9943b41340493c221273de4a86869940dc3be09fa9f7"
+  "digest": "c0fba41b68d918fb08ca47418ca1a11f6b57d90f01c82106ef1b14a39a5e135e"
 }

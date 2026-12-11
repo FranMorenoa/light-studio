@@ -11,15 +11,25 @@ export function init({ root, signal }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看原图' : isJa ? '拡大表示' : 'Open Full',
-    prev: isZh ? '上一时刻' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一时刻' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    ruler: isZh ? '视界时辰标尺' : isJa ? '時間帯ルーラー' : 'Daylight time ruler',
+    inspect: pick4('查看原图', '檢視原圖', 'Open Full', '全画面表示'),
+    prev: pick4('上一时刻', '上一時刻', 'Prev', '前へ'),
+    next: pick4('下一时刻', '下一時刻', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    ruler: pick4('视界时辰标尺', '視界時辰標尺', 'Daylight time ruler', '時間帯ルーラー'),
   };
 
   const actions = blk.querySelector('.sm-op11-actions');

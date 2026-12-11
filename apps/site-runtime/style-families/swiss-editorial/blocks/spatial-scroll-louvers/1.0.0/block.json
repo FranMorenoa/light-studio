@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动百叶浪涌换幕",
-    "en-US": "Scroll-Driven Architectural Louver Sweep"
+    "zh-TW": "捲動百葉浪湧換幕",
+    "en": "Scroll-Driven Architectural Louver Sweep",
+    "en-US": "Scroll-Driven Architectural Louver Sweep",
+    "ja": "スクロール連動・建築ルーバー切替"
   },
   "description": {
     "zh-CN": "建筑光栅百叶幕帘：每幕铺设半透竖向或横向建筑百叶栅格，聚焦或展开时百叶轻盈退隐呈现纯清实拍",
-    "en-US": "Architectural louver veil overlaying each sticky photograph with subtle vertical or horizontal slats that clear smoothly on hover or focus"
+    "zh-TW": "建築光柵百葉幕簾：每幕鋪設半透直向或橫向建築百葉柵格，聚焦或展開時百葉輕盈退隱呈現純清實拍",
+    "en": "Architectural louver veil overlaying each sticky photograph with subtle vertical or horizontal slats that clear smoothly on hover or focus",
+    "en-US": "Architectural louver veil overlaying each sticky photograph with subtle vertical or horizontal slats that clear smoothly on hover or focus",
+    "ja": "半透明の縦・横建築ルーバーが写真を覆い、ホバーまたはフォーカス時にすっと開いて澄んだ原板を見せます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bdb1febe6428ca38cc8e48ae59cb1fb1ab3c6b84f69a8453c34fc89b3cae3044",
       "style.css": "01f18415c6e04ba89519bf1aca9b7124bc57592a500d8d4d8f294520068ee45b",
-      "script.mjs": "b38d940ebf642281f1c8edbaa2924b3f797f764a9c3d6db3cd105cab597abe1c"
+      "script.mjs": "c2f8d2510b2858afa3b3bf31465300e4fb2135f720f4f822348ed52f5eb65574"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b38d940ebf642281f1c8edbaa2924b3f797f764a9c3d6db3cd105cab597abe1c",
-          "bytes": 4822
+          "sha256": "c2f8d2510b2858afa3b3bf31465300e4fb2135f720f4f822348ed52f5eb65574",
+          "bytes": 5488
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "vertical",
             "title": {
               "zh-CN": "百叶光栅方向",
-              "en-US": "Louver direction"
+              "zh-TW": "百葉光柵方向",
+              "en": "Louver direction",
+              "en-US": "Louver direction",
+              "ja": "ルーバー向き"
             },
             "description": {
-              "zh-CN": "切换竖向建筑立柱光栅或横向百叶帘"
+              "zh-CN": "切换竖向建筑立柱光栅或横向百叶帘",
+              "zh-TW": "切換直向建築立柱光柵或橫向百葉簾",
+              "en": "Switch between vertical architectural louvers and horizontal slats",
+              "en-US": "Switch between vertical architectural louvers and horizontal slats",
+              "ja": "垂直の建築ルーバー列柱または横型のブラインド羽根を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏百叶吸顶",
-              "en-US": "Sticky louver acts"
+              "zh-TW": "全螢幕百葉置頂",
+              "en": "Sticky louver acts",
+              "en-US": "Sticky louver acts",
+              "ja": "ルーバー幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕百叶短暂停靠交接"
+              "zh-CN": "开启后每一幕百叶短暂停靠交接",
+              "zh-TW": "開啟後每一幕百葉短暫停靠交接",
+              "en": "Pause each louver curtain act briefly during scroll transition",
+              "en-US": "Pause each louver curtain act briefly during scroll transition",
+              "ja": "オンにすると各ルーバー幕が画面内で一拍静止して切り替わります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示帧号与图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示幀號與圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "コマ番号と注釈を表示"
             },
             "description": {
-              "zh-CN": "展示每幕百叶编号与参数"
+              "zh-CN": "展示每幕百叶编号与参数",
+              "zh-TW": "展示每幕百葉編號與參數",
+              "en": "Show index number and EXIF per louver blade",
+              "en-US": "Show index number and EXIF per louver blade",
+              "ja": "各ルーバー幕の番号と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7b42057e36a5886a3a9438e7a8a13ec1c4fa47f3116494d3b1fc3b5c72bfe5a5"
+  "digest": "6d17bbce581c8f3accc78be346e1d59ef8289c57728a63682677a24de28e2624"
 }

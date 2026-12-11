@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 十字轴线四象限纯图",
-    "en-US": "04 · Cross-Axis Architectural Quartet"
+    "zh-TW": "04 · 十字軸線四象限純圖",
+    "en": "04 · Cross-Axis Architectural Quartet",
+    "en-US": "04 · Cross-Axis Architectural Quartet",
+    "ja": "04 · 十字軸建築カルテット"
   },
   "description": {
     "zh-CN": "以中心十字隐形轴线牵引四幅选片，大小对角呼应形成安静建筑张力。",
-    "en-US": "Diagonal counterweight composition centered on an unseen architectural crosshair."
+    "zh-TW": "以中心十字隱形軸線牽引四幅選片，大小對角呼應形成安靜建築張力。",
+    "en": "Diagonal counterweight composition centered on an unseen architectural crosshair.",
+    "en-US": "Diagonal counterweight composition centered on an unseen architectural crosshair.",
+    "ja": "見えない建築的十字軸を中心に 4 枚を対角配置し、大きさの対比による静かな均衡を生み出します。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a8271b35bad43b41b70cf53811ef368589d685c027f46d9380763a35b185f8c7",
       "style.css": "346ede031c8d8e86896d4e092503101f9d00730910e68dd1f4a4c453bda311e5",
-      "script.mjs": "ec53a571ef61f57530cd59306ded90caf4c93579203e55f22675f0acbadc1441"
+      "script.mjs": "8864d648025feb8dca3ad6ab27f8cfca261a3429ebdfdc074d9950a12a399f23"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ec53a571ef61f57530cd59306ded90caf4c93579203e55f22675f0acbadc1441",
-          "bytes": 8537
+          "sha256": "8864d648025feb8dca3ad6ab27f8cfca261a3429ebdfdc074d9950a12a399f23",
+          "bytes": 9340
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e9fd515876576d7de88ed561e0354487174d4f2bf3e32f385dbb5697d4456260"
+  "digest": "ecd9a67136b3416a0329a03a9ecb036bf6efc19bcdf4ce55ed4fe053dd96fa1a"
 }

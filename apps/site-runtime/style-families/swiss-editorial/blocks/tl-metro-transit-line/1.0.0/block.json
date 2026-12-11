@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "地铁线路图式时间换乘轴",
-    "en-US": "Transit-Map Intersect Timeline"
+    "zh-TW": "捷運路線圖式時間轉乘軸",
+    "en": "Transit-Map Intersect Timeline",
+    "en-US": "Transit-Map Intersect Timeline",
+    "ja": "路線図風タイムライン交差軸"
   },
   "description": {
     "zh-CN": "瑞士交通导视图双线轨配四十五度换乘斜线与胶囊站标，直观串接时间交汇站",
-    "en-US": "Swiss transit-diagram twin rail tracks with 45-degree transfer branches and capsule station tags"
+    "zh-TW": "瑞士交通導引圖雙線軌配四十五度轉乘斜線與膠囊站標，直觀串接時間交匯站",
+    "en": "Swiss transit-diagram twin rail tracks with 45-degree transfer branches and capsule station tags",
+    "en-US": "Swiss transit-diagram twin rail tracks with 45-degree transfer branches and capsule station tags",
+    "ja": "スイス式路線図の複線レールに45度乗換線とカプセル駅ラベルを組み合わせ、時代の交差点を直感的に結びます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ae31c8140796d913da23c5f339dd63399c3cba7bdb3e852ab9ab7b3f5f9aa66e",
       "style.css": "233e6fba465c9c7f032985277ab165c9702a8e02ee5ba9292d9c638c58a46b5a",
-      "script.mjs": "e74a411dbd3339de80f3feaad6fa57cf93ec74c2aae4fff9b57dca66948d1a2f"
+      "script.mjs": "38a38cd8925d80db33cb37ffe07eef74daf7e9e05b7bd032255cf45393a32f02"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e74a411dbd3339de80f3feaad6fa57cf93ec74c2aae4fff9b57dca66948d1a2f",
-          "bytes": 8123
+          "sha256": "38a38cd8925d80db33cb37ffe07eef74daf7e9e05b7bd032255cf45393a32f02",
+          "bytes": 8886
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-band-backdrop",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "bold",
             "title": {
               "zh-CN": "交通线路线宽",
-              "en-US": "Track stroke"
+              "zh-TW": "交通線路線寬",
+              "en": "Track stroke",
+              "en-US": "Track stroke",
+              "ja": "路線図の線太さ"
             },
             "description": {
               "zh-CN": "切换瑞士导视图主副轨道的线条视觉重量",
-              "en-US": "Stroke thickness of the parallel transit map lines"
+              "zh-TW": "切換瑞士導引圖主副軌道的線條視覺重量",
+              "en": "Stroke thickness of the parallel transit map lines",
+              "en-US": "Stroke thickness of the parallel transit map lines",
+              "ja": "並行する路線図ラインの視覚的な太さを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示站标日期",
-              "en-US": "Show station metadata"
+              "zh-TW": "顯示站標日期",
+              "en": "Show station metadata",
+              "en-US": "Show station metadata",
+              "ja": "駅ラベルの日付を表示"
             },
             "description": {
               "zh-CN": "在站点胶囊框内显示时间编号与站点说明",
-              "en-US": "Display station number, date, and title"
+              "zh-TW": "在站點膠囊框內顯示時間編號與站點說明",
+              "en": "Display station number, date, and title",
+              "en-US": "Display station number, date, and title",
+              "ja": "駅カプセル内に番号・撮影日・駅タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "9e9e8651260b17eb4044f5da6882531ecb856e479805684df5b8d8f2637427f4"
+  "digest": "a724087345d7295528225eb0c5bcac56fb3fa6dbd88e490b4a5465f905761cc7"
 }

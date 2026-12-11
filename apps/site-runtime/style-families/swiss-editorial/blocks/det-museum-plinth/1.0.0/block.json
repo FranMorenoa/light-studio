@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "美术馆极简留白台详情",
-    "en-US": "Museum Plinth Detail"
+    "zh-TW": "美術館極簡留白台詳情",
+    "en": "Museum Plinth Detail",
+    "en-US": "Museum Plinth Detail",
+    "ja": "美術館ミニマル台座詳細"
   },
   "description": {
     "zh-CN": "大尺度展墙呼吸留白静静托起摄影原作，右下角收束极克制美术馆墙签",
-    "en-US": "Generous museum-wall negative space framing uncropped work with subtle wall label"
+    "zh-TW": "大尺度展牆呼吸留白靜靜托起攝影原作，右下角收束極克制美術館牆籤",
+    "en": "Generous museum-wall negative space framing uncropped work with subtle wall label",
+    "en-US": "Generous museum-wall negative space framing uncropped work with subtle wall label",
+    "ja": "ゆとりある展示壁の余白が写真作品を静かに引き立て、右下に控えめな館内キャプションを添えます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "861731618f8398bf574b2fed9a9eef2f15d15e418e630c02737101f51af1873e",
       "style.css": "e68d7557ca39b2f2f59a3f5d2e415692c874c2c06cabb2273b1e890c3c2f4c74",
-      "script.mjs": "b5283ea04970458d1821cf7ce4841f084c9e4e48a5518e43a8ef2d13d9d0fcad"
+      "script.mjs": "38200872f9ea19d79f298b6c62116faa27f70628a3cc41c97004b957e70f3f39"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b5283ea04970458d1821cf7ce4841f084c9e4e48a5518e43a8ef2d13d9d0fcad",
-          "bytes": 8587
+          "sha256": "38200872f9ea19d79f298b6c62116faa27f70628a3cc41c97004b957e70f3f39",
+          "bytes": 9376
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "expansive",
             "title": {
               "zh-CN": "墙面留白尺度",
-              "en-US": "Wall breathing room"
+              "zh-TW": "牆面留白尺度",
+              "en": "Wall breathing room",
+              "en-US": "Wall breathing room",
+              "ja": "壁面の余白スケール"
             },
             "description": {
-              "zh-CN": "控制作品周围的展墙负空间大小"
+              "zh-CN": "控制作品周围的展墙负空间大小",
+              "zh-TW": "控制作品周圍的展牆負空間大小",
+              "en": "Control museum wall negative space surrounding the work",
+              "en-US": "Control museum wall negative space surrounding the work",
+              "ja": "作品を取り囲む展示壁の余白サイズを制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "right",
             "title": {
               "zh-CN": "墙签位置",
-              "en-US": "Wall label side"
+              "zh-TW": "牆籤位置",
+              "en": "Wall label side",
+              "en-US": "Wall label side",
+              "ja": "展示ラベルの位置"
             },
             "description": {
-              "zh-CN": "将美术馆展签置放于画面下方右侧或左侧"
+              "zh-CN": "将美术馆展签置放于画面下方右侧或左侧",
+              "zh-TW": "將美術館展籤置放於畫面下方右側或左側",
+              "en": "Position the gallery wall label below the frame on the right or left",
+              "en-US": "Position the gallery wall label below the frame on the right or left",
+              "ja": "展示ラベルを作品の下の右側または左側に配置します"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -133,5 +156,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "facf74dfbc48c9d4b8c55c933eb023dcaef50c7a65ca03dc42cdbca28322ebe0"
+  "digest": "a855039928543aa1390e879aca9d1768d2df6bc7f9bdafaf778435079950e72a"
 }

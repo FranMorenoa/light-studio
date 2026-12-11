@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -24,14 +43,32 @@ export function init({ root, signal }) {
   const doc = root.ownerDocument;
   const pad2 = (n) => String(n).padStart(2, '0');
   const modes = [
-    { key: 'sharp', label: 'Edge: Clean' },
-    { key: 'soft', label: 'Edge: Vertical Feather' },
-    { key: 'mist', label: 'Edge: Side Mist' },
+    {
+      key: 'sharp',
+      label: pickLoc4(doc, '边缘: 利落直切', '邊緣: 俐落直切', 'Edge: Clean', '縁: クリーン'),
+    },
+    {
+      key: 'soft',
+      label: pickLoc4(
+        doc,
+        '边缘: 纵向羽化',
+        '邊緣: 縱向羽化',
+        'Edge: Vertical Feather',
+        '縁: 縦フェザー',
+      ),
+    },
+    {
+      key: 'mist',
+      label: pickLoc4(doc, '边缘: 侧向柔雾', '邊緣: 側向柔霧', 'Edge: Side Mist', '縁: 横ミスト'),
+    },
   ];
   const bar = tag(doc.createElement('div'));
   bar.className = 'sm-fb1-bar';
   bar.setAttribute('role', 'group');
-  bar.setAttribute('aria-label', 'Feather edge mode');
+  bar.setAttribute(
+    'aria-label',
+    pickLoc4(doc, '边缘柔化模式', '邊緣柔化模式', 'Feather edge mode', 'エッジ効果切替'),
+  );
   const pills = [];
 
   const applyMode = (idx) => {
@@ -68,7 +105,10 @@ export function init({ root, signal }) {
     if (dialog) return dialog;
     dialog = tag(doc.createElement('dialog'));
     dialog.className = 'sm-lb-dialog';
-    dialog.setAttribute('aria-label', 'Lightbox');
+    dialog.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '灯箱看图', '燈箱看圖', 'Lightbox', '拡大表示'),
+    );
     const wrap = tag(doc.createElement('div'));
     wrap.className = 'sm-lb-wrap';
     const lbTop = tag(doc.createElement('div'));
@@ -80,17 +120,26 @@ export function init({ root, signal }) {
     const prevBtn = tag(doc.createElement('button'));
     prevBtn.type = 'button';
     prevBtn.className = 'sm-lb-btn';
-    prevBtn.setAttribute('aria-label', 'Previous image');
+    prevBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+    );
     prevBtn.textContent = '←';
     const nextBtn = tag(doc.createElement('button'));
     nextBtn.type = 'button';
     nextBtn.className = 'sm-lb-btn';
-    nextBtn.setAttribute('aria-label', 'Next image');
+    nextBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'),
+    );
     nextBtn.textContent = '→';
     const closeBtn = tag(doc.createElement('button'));
     closeBtn.type = 'button';
     closeBtn.className = 'sm-lb-btn';
-    closeBtn.setAttribute('aria-label', 'Close lightbox');
+    closeBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+    );
     closeBtn.textContent = '×';
     actions.append(prevBtn, nextBtn, closeBtn);
     lbTop.append(lbCount, actions);

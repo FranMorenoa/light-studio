@@ -11,17 +11,27 @@ export function init({ root, signal }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '灯箱对照' : isJa ? '拡大比較' : 'Inspect Pair',
-    prev: isZh ? '上一张' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一张' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    pairGroup: isZh ? '切换双联组合' : isJa ? 'ペア切替' : 'Select diptych pair',
-    focusLeft: isZh ? '聚焦左幅' : isJa ? '左にフォーカス' : 'Focus Left',
-    focusRight: isZh ? '聚焦右幅' : isJa ? '右にフォーカス' : 'Focus Right',
+    inspect: pick4('灯箱对照', '燈箱對照', 'Inspect Pair', '拡大比較'),
+    prev: pick4('上一张', '上一張', 'Prev', '前へ'),
+    next: pick4('下一张', '下一張', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    pairGroup: pick4('切换双联组合', '切換雙聯組合', 'Select diptych pair', 'ペア切替'),
+    focusLeft: pick4('聚焦左幅', '聚焦左幅', 'Focus Left', '左にフォーカス'),
+    focusRight: pick4('聚焦右幅', '聚焦右幅', 'Focus Right', '右にフォーカス'),
   };
 
   const pairGrid = blk.querySelector('.sm-op4-pair');

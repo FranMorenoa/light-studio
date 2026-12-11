@@ -6,6 +6,7 @@ import { catalogBlockForInstance } from './block-editor-model.js';
  * 文字值与 DOM 文本对上后打标记；空槽注入可键盘触发的占位片。正式产物不经过本文件，
  * 访客看到的 HTML 与链接行为完全不变。ADR-0059：预览只反映构建产物，这里不改内容。
  */
+import { pickLocalizedText } from '@psb/i18n';
 import type { Binding, PageLayout } from '@psb/core-schema';
 
 import type { BindingOptions } from './BlockInspector.js';
@@ -49,7 +50,11 @@ function localized(
   locale: string,
   source: string,
 ): string {
-  return value[locale] ?? value[source] ?? '';
+  return pickLocalizedText(value, locale, {
+    sourceLocale: source,
+    allowEmpty: true,
+    fallbackToFirst: false,
+  });
 }
 
 function titleOf(
@@ -130,9 +135,83 @@ export function describeTextSlots(input: PreviewBridgeInput): readonly TextSlot[
 
 const TEXT_ELEMENTS = 'h1,h2,h3,h4,h5,h6,p,figcaption,span,strong,em,li,blockquote';
 
+const activeBridgeCleanups = new WeakMap<Document, () => void>();
+
+function asStylableElement(node: Element): HTMLElement | null {
+  const candidate = node as Partial<HTMLElement>;
+  if (
+    candidate.style === undefined ||
+    candidate.style === null ||
+    typeof candidate.style.setProperty !== 'function'
+  ) {
+    return null;
+  }
+  return node as HTMLElement;
+}
+
+/**
+ * 记住元素变更前的内联 CSSOM 属性，支持按状态覆写并在退出/清理时原样恢复（不注入 `<style>`，避开预览文档 CSP）。
+ */
+export class InlineStyleSession {
+  private readonly savedByElement = new Map<
+    HTMLElement,
+    Map<string, { readonly value: string; readonly priority: string }>
+  >();
+  private readonly cleanups: (() => void)[] = [];
+
+  set(element: Element, props: Readonly<Record<string, string | null>>): void {
+    const htmlEl = asStylableElement(element);
+    if (htmlEl === null) return;
+    let saved = this.savedByElement.get(htmlEl);
+    if (saved === undefined) {
+      saved = new Map();
+      this.savedByElement.set(htmlEl, saved);
+    }
+    for (const [prop, value] of Object.entries(props)) {
+      if (!saved.has(prop)) {
+        saved.set(prop, {
+          value: htmlEl.style.getPropertyValue(prop),
+          priority: htmlEl.style.getPropertyPriority(prop),
+        });
+      }
+      if (value === null) {
+        const orig = saved.get(prop);
+        if (orig === undefined || orig.value === '') {
+          htmlEl.style.removeProperty(prop);
+        } else {
+          htmlEl.style.setProperty(prop, orig.value, orig.priority);
+        }
+      } else {
+        htmlEl.style.setProperty(prop, value);
+      }
+    }
+  }
+
+  on(target: EventTarget, event: string, handler: EventListener): void {
+    target.addEventListener(event, handler);
+    this.cleanups.push(() => target.removeEventListener(event, handler));
+  }
+
+  restore(): void {
+    for (const cleanup of this.cleanups.splice(0)) {
+      cleanup();
+    }
+    for (const [element, saved] of this.savedByElement.entries()) {
+      for (const [prop, orig] of saved.entries()) {
+        if (orig.value === '') {
+          element.style.removeProperty(prop);
+        } else {
+          element.style.setProperty(prop, orig.value, orig.priority);
+        }
+      }
+    }
+    this.savedByElement.clear();
+  }
+}
+
 /**
  * 挂载桥。返回清理函数；iframe 因重建而 reload 时由调用方重新挂载。
- * 幂等：重复挂载会先清掉上一轮标记与占位片。
+ * 幂等：重复挂载会先清掉上一轮标记、CSSOM 样式与占位片。
  */
 export function mountPreviewTextBridge(
   frame: HTMLIFrameElement,
@@ -141,10 +220,14 @@ export function mountPreviewTextBridge(
   const doc = frame.contentDocument;
   // iframe 刚切换进 DOM 时 contentDocument 可能还没有 head/body；等 load 事件重挂。
   if (doc === null || doc.head === null || doc.body === null) return () => undefined;
+  activeBridgeCleanups.get(doc)?.();
+
   const slots = describeTextSlots(input);
   const chips: Element[] = [];
+  const styleSession = new InlineStyleSession();
 
   const clear = (): void => {
+    styleSession.restore();
     for (const element of doc.querySelectorAll('[data-psb-edit-input]')) {
       element.removeAttribute('data-psb-edit-input');
       element.removeAttribute('tabindex');
@@ -154,19 +237,9 @@ export function mountPreviewTextBridge(
       element.classList.remove('psb-preview-editable');
     }
     for (const chip of doc.querySelectorAll('[data-psb-empty-slot]')) chip.remove();
-    doc.querySelector('#psb-preview-edit-style')?.remove();
     chips.length = 0;
   };
   clear();
-
-  const style = doc.createElement('style');
-  style.id = 'psb-preview-edit-style';
-  style.textContent =
-    '.psb-preview-editable{outline:1px dashed rgba(92,156,255,0.72);outline-offset:2px;cursor:text;transition:outline-color 120ms ease}' +
-    '.psb-preview-editable:hover,.psb-preview-editable:focus{outline:2px solid #5c9cff;outline-offset:2px}' +
-    '.psb-preview-empty-slot{display:inline-block;margin:.25rem;padding:.2rem .5rem;' +
-    'border:1px dashed rgba(92,156,255,0.55);border-radius:4px;background:rgba(19,22,29,0.92);color:#e6e8ed;font:12px/1.4 sans-serif;cursor:pointer}';
-  doc.head.appendChild(style);
 
   for (const slot of slots) {
     const root = doc.querySelector(`[data-block-instance="${slot.instanceId}"]`);
@@ -184,6 +257,17 @@ export function mountPreviewTextBridge(
       chip.dataset['psbEditInput'] = slot.inputName;
       chip.textContent = input.labels.emptySlot.replace('{name}', slot.inputName);
       chip.setAttribute('aria-label', hint);
+      styleSession.set(chip, {
+        display: 'inline-block',
+        margin: '0.25rem',
+        padding: '0.2rem 0.5rem',
+        border: '1px dashed rgba(92,156,255,0.55)',
+        'border-radius': '4px',
+        background: 'rgba(19,22,29,0.92)',
+        color: '#e6e8ed',
+        font: '12px/1.4 sans-serif',
+        cursor: 'pointer',
+      });
       root.appendChild(chip);
       chips.push(chip);
       continue;
@@ -204,6 +288,34 @@ export function mountPreviewTextBridge(
     target.setAttribute('aria-label', hint);
     target.setAttribute('title', hint);
     target.classList.add('psb-preview-editable');
+    let hovered = false;
+    let focused = false;
+    const syncTargetStyle = (): void => {
+      const active = hovered || focused;
+      styleSession.set(target, {
+        outline: active ? '2px solid #5c9cff' : '1px dashed rgba(92,156,255,0.72)',
+        'outline-offset': '2px',
+        cursor: 'text',
+        transition: 'outline-color 120ms ease',
+      });
+    };
+    syncTargetStyle();
+    styleSession.on(target, 'mouseenter', () => {
+      hovered = true;
+      syncTargetStyle();
+    });
+    styleSession.on(target, 'mouseleave', () => {
+      hovered = false;
+      syncTargetStyle();
+    });
+    styleSession.on(target, 'focus', () => {
+      focused = true;
+      syncTargetStyle();
+    });
+    styleSession.on(target, 'blur', () => {
+      focused = false;
+      syncTargetStyle();
+    });
   }
 
   const activate = (event: Event): void => {
@@ -232,9 +344,17 @@ export function mountPreviewTextBridge(
   doc.addEventListener('click', onClick);
   doc.addEventListener('keydown', onKeyDown);
 
-  return () => {
+  let cleaned = false;
+  const cleanup = (): void => {
+    if (cleaned) return;
+    cleaned = true;
+    if (activeBridgeCleanups.get(doc) === cleanup) {
+      activeBridgeCleanups.delete(doc);
+    }
     doc.removeEventListener('click', onClick);
     doc.removeEventListener('keydown', onKeyDown);
     clear();
   };
+  activeBridgeCleanups.set(doc, cleanup);
+  return cleanup;
 }

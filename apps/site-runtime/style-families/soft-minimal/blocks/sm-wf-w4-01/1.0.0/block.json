@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "17 · 滚轮密排极简墙",
-    "en-US": "17 · Wheel-Density Justified Wall"
+    "zh-TW": "17 · 滾輪密排極簡牆",
+    "en": "17 · Wheel-Density Justified Wall",
+    "en-US": "17 · Wheel-Density Justified Wall",
+    "ja": "17 · ホイール密度可変ジャスティファイド壁"
   },
   "description": {
     "zh-CN": "94% 宽版心极简等高拼墙，支持疏/中/密三档比例行高切换，去按钮化纯净阅读。",
-    "en-US": "94%-measure justified uncropped gallery wall with S/M/L density scaling."
+    "zh-TW": "94% 寬版心極簡等高拼牆，支援疏/中/密三檔比例行高切換，去按鈕化純淨閱讀。",
+    "en": "94%-measure justified uncropped gallery wall with S/M/L density scaling.",
+    "en-US": "94%-measure justified uncropped gallery wall with S/M/L density scaling.",
+    "ja": "94% 幅の無トリミング等高ウォール。S/M/L の行高密度切替に対応し、余計なボタンのない純粋な閲覧体験を提供します。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "72a0a437c66a05b992eb06b0d256d57537a28931807e6f3ff2c4ba10078e0007",
       "style.css": "7e86164c1a802d3bcc1e4a52bee1ac2abccc823e9468f2fe1a1f4ff956c226fc",
-      "script.mjs": "ff858bacf4c24ce935ba31cb511b580ef1149f4b8bfedf2f31bec7595f4c86ed"
+      "script.mjs": "f9e076bb80b7c7015baebd933cf6333a9cc774f1403e0993d067a95a30ec6903"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ff858bacf4c24ce935ba31cb511b580ef1149f4b8bfedf2f31bec7595f4c86ed",
-          "bytes": 8962
+          "sha256": "f9e076bb80b7c7015baebd933cf6333a9cc774f1403e0993d067a95a30ec6903",
+          "bytes": 9931
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "m",
             "title": {
               "zh-CN": "拼墙密度",
-              "en-US": "Wall Density"
+              "zh-TW": "拼牆密度",
+              "en": "Wall Density",
+              "en-US": "Wall Density",
+              "ja": "ウォール密度"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停暗幕图注",
-              "en-US": "Hover Overlay Caption"
+              "zh-TW": "懸停暗幕圖注",
+              "en": "Hover Overlay Caption",
+              "en-US": "Hover Overlay Caption",
+              "ja": "ホバー時の幕表記"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7bde7ae27e4789f5fa434cabea5dae7e853be0f4647a9e6d39e444e441b75bb6"
+  "digest": "81ec7cd32b55e615db86b6e937c32fd005a73e98634a29fd770945b5b1d97bc9"
 }

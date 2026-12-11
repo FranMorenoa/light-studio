@@ -1,0 +1,245 @@
+.se-root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  overflow-x: clip;
+  color: var(--psb-ink, currentColor);
+  font-family: var(
+    --psb-font-body,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+}
+.se-root *,
+.se-root *::before,
+.se-root *::after {
+  box-sizing: border-box;
+}
+.se-kicker {
+  margin: 0;
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--psb-accent, currentColor);
+}
+.se-title {
+  margin: 0;
+  font-family: var(--psb-font-display, 'Noto Serif SC', Georgia, serif);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.se-subtitle {
+  margin: 0;
+  font-size: clamp(0.95rem, 0.9rem + 0.3vw, 1.125rem);
+  line-height: 1.65;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 66%, transparent));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-meta,
+.se-counter,
+.se-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-caption {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+.se-plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--psb-radius-inner, 0px);
+}
+.se-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.15rem;
+}
+.se-cta[data-psb-no-link],
+.se-cta:empty,
+.se-actions:not(:has(a[href])) {
+  display: none;
+}
+.se-kicker:empty,
+.se-title:empty,
+.se-subtitle:empty,
+.se-meta:empty,
+.se-caption:empty,
+.se-exif:empty,
+.se-counter:empty {
+  display: none;
+}
+
+.se-hero-av-diptych {
+  min-block-size: clamp(30rem, 80dvh, 56rem);
+  display: grid;
+  align-items: center;
+  padding: clamp(1.75rem, 4.5vw, 4rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-avd-inner {
+  inline-size: 100%;
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+.se-avd-masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+  gap: 1rem clamp(1.25rem, 4vw, 3.5rem);
+  align-items: end;
+  padding-bottom: clamp(1.1rem, 2.5vw, 1.8rem);
+  border-bottom: 1px solid var(--psb-line, color-mix(in srgb, currentColor 20%, transparent));
+}
+.se-avd-titlecol {
+  display: grid;
+  gap: 0.65rem;
+  min-inline-size: 0;
+}
+.se-avd-title {
+  font-size: clamp(2.1rem, 1.3rem + 3.4vw, calc(4.4rem * var(--psb-scale-mul, 1)));
+}
+.se-avd-asidecol {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.se-avd-sub {
+  max-inline-size: 42ch;
+}
+.se-avd-plinth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.4vw, 2rem);
+  align-items: end;
+}
+.se-hero-av-diptych[data-psb-param-plinthratio='even'] .se-avd-plinth {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.se-avd-plinth[data-pair-count='1'],
+.se-avd-plinth:has(> .se-avd-plate:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.se-avd-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+.se-avd-plate[hidden] {
+  display: none;
+}
+.se-avd-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.65rem, 1.6vw, 1.15rem);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 18%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  border-radius: var(--psb-radius-card, 0px);
+}
+.se-avd-frame img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  max-block-size: min(56dvh, 580px);
+  block-size: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.se-avd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.8rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 14%, transparent));
+}
+.se-hero-av-diptych[data-psb-param-showindexmarks='false'] .se-counter {
+  display: none;
+}
+.se-avd-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-avd-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.se-avd-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  border-radius: var(--psb-radius-btn, 0px);
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 5%, transparent));
+  color: var(--psb-ink, currentColor);
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.se-avd-btn:hover,
+.se-avd-btn:focus-visible {
+  border-color: var(--psb-accent, currentColor);
+  outline: 2px solid var(--psb-accent, currentColor);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .se-hero-av-diptych {
+    min-block-size: 0;
+  }
+  .se-avd-masthead,
+  .se-avd-plinth,
+  .se-hero-av-diptych[data-psb-param-plinthratio='even'] .se-avd-plinth {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .se-actions a,
+  .se-avd-btn {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-root *,
+  .se-root *::before,
+  .se-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

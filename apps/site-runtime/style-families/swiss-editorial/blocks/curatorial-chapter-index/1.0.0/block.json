@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "画册卷目与精选导览入口",
-    "en-US": "Curatorial Chapter Index"
+    "zh-TW": "畫冊卷目與精選導覽入口",
+    "en": "Curatorial Chapter Index",
+    "en-US": "Curatorial Chapter Index",
+    "ja": "写真集チャプター目次案内"
   },
   "description": {
     "zh-CN": "瑞士细线站内卷目总目录配右侧精选作品缩略预览带，兼顾高效导览与纯粹画册感",
-    "en-US": "Ruled curatorial directory paired with optional uncropped preview strip"
+    "zh-TW": "瑞士細線站內卷目總目錄配右側精選作品縮圖預覽帶，兼顧高效導覽與純粹畫冊感",
+    "en": "Ruled curatorial directory paired with optional uncropped preview strip",
+    "en-US": "Ruled curatorial directory paired with optional uncropped preview strip",
+    "ja": "極細罫線のサイト章目次一覧に右側の元比率プレビュー帯を添え、明快な案内と写真集の品格を両立します"
   },
   "category": "curatorial",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -120,10 +129,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -134,10 +150,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -148,10 +171,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -161,10 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示精选伴随缩略条",
-              "en-US": "Show preview strip"
+              "zh-TW": "顯示精選伴隨縮圖條",
+              "en": "Show preview strip",
+              "en-US": "Show preview strip",
+              "ja": "厳選プレビュー帯を表示"
             },
             "description": {
-              "zh-CN": "在卷目列表旁伴随呈现精选作品原比例缩略条"
+              "zh-CN": "在卷目列表旁伴随呈现精选作品原比例缩略条",
+              "zh-TW": "在卷目清單旁伴隨呈現精選作品原比例縮圖條",
+              "en": "Display uncropped featured thumbnail strip beside chapters",
+              "en-US": "Display uncropped featured thumbnail strip beside chapters",
+              "ja": "章目次リストの横に元比率の厳選サムネイル帯を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,10 +211,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示目录横线",
-              "en-US": "Show row dividers"
+              "zh-TW": "顯示目錄橫線",
+              "en": "Show row dividers",
+              "en-US": "Show row dividers",
+              "ja": "行間の区切り線を表示"
             },
             "description": {
-              "zh-CN": "在每条卷目入口下方绘制 1px 瑞士档案细线"
+              "zh-CN": "在每条卷目入口下方绘制 1px 瑞士档案细线",
+              "zh-TW": "在每條卷目入口下方繪製 1px 瑞士檔案細線",
+              "en": "Draw a 1px Swiss archival hairline below each chapter row",
+              "en-US": "Draw a 1px Swiss archival hairline below each chapter row",
+              "ja": "各章エントリーの下に 1px の極細アーカイブ罫線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -208,5 +252,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "d98eda9bc8a3035e4e97a2ac3a0e1805de9511e1bfd60cc8497e7b899be648d7"
+  "digest": "0f51201f0feb5cb5d181b827db26a8784029a2f6ef1fe0a4f13cd250ea281260"
 }

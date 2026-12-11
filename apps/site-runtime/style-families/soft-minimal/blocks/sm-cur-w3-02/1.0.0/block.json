@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 五联影墙直选策展幕",
-    "en-US": "07 · Five-Bay Fixed-Height Curation"
+    "zh-TW": "07 · 五聯影牆直選策展幕",
+    "en": "07 · Five-Bay Fixed-Height Curation",
+    "en-US": "07 · Five-Bay Fixed-Height Curation",
+    "ja": "07 · 5 連固定高キュレーションウォール"
   },
   "description": {
     "zh-CN": "五跨展墙以统一视线基准线水平排布多幅作品，像美术馆长廊展壁一样一眼统筹系列全貌。",
-    "en-US": "Five-bay gallery datum aligning uncropped exhibition bays across a shared museum horizon line."
+    "zh-TW": "五跨展牆以統一視線基準線水平排布多幅作品，像美術館長廊展壁一樣一眼統籌系列全貌。",
+    "en": "Five-bay gallery datum aligning uncropped exhibition bays across a shared museum horizon line.",
+    "en-US": "Five-bay gallery datum aligning uncropped exhibition bays across a shared museum horizon line.",
+    "ja": "5 つの展示ベイを共通の美術館アイレベル線に沿って揃え、シリーズ全体を俯瞰できる水平ウォールです。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "85588fe7b228b79d27af8c2648aed1686d18d24f9501db6239795b552bd0b9b8",
       "style.css": "87e1a637f0729fb7ab126ddfaba70e83af7d474664ee4ec144caaa8ecdcd06d3",
-      "script.mjs": "3fd2e29d3cc0632b909657676b706504b77d3b6d39e054e93d8fa4f17008efbf"
+      "script.mjs": "899364ab7fbe43c4ff61d88617dc2b00c6a734abc474ca5db0cf5d236911303e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3fd2e29d3cc0632b909657676b706504b77d3b6d39e054e93d8fa4f17008efbf",
-          "bytes": 6988
+          "sha256": "899364ab7fbe43c4ff61d88617dc2b00c6a734abc474ca5db0cf5d236911303e",
+          "bytes": 7756
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "center",
             "title": {
               "zh-CN": "挂画基准线",
-              "en-US": "Gallery Datum"
+              "zh-TW": "掛畫基準線",
+              "en": "Gallery Datum",
+              "en-US": "Gallery Datum",
+              "ja": "展示基準ライン"
             },
             "description": {
               "zh-CN": "挂画基准线",
-              "en-US": "Gallery Datum"
+              "zh-TW": "掛畫基準線",
+              "en": "Gallery Datum",
+              "en-US": "Gallery Datum",
+              "ja": "展示基準ライン"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示展壁签牌",
-              "en-US": "Show Wall Placards"
+              "zh-TW": "顯示展壁籤牌",
+              "en": "Show Wall Placards",
+              "en-US": "Show Wall Placards",
+              "ja": "壁キャプションを表示"
             },
             "description": {
               "zh-CN": "显示展壁签牌",
-              "en-US": "Show Wall Placards"
+              "zh-TW": "顯示展壁籤牌",
+              "en": "Show Wall Placards",
+              "en-US": "Show Wall Placards",
+              "ja": "壁キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f7b15f812cb5a4da332e1330fc9f3b5781cfee14a7b12734836f91ff726d2f4e"
+  "digest": "5bc8e3fbbce45c6688100d8459ef8831ff31ca6b63372447e7762af977abd4aa"
 }

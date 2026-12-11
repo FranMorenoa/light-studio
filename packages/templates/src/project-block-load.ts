@@ -26,8 +26,9 @@ import postcss from 'postcss';
 import valueParser from 'postcss-value-parser';
 import { z } from 'zod';
 
-import type { BlockBundle, BlockRef } from './block-load.js';
+import { validatePreviewResources, type BlockBundle, type BlockRef } from './block-load.js';
 import {
+  BlockPreviewSchema,
   ContentRequirementsSchema,
   ParamsNodeSchema,
   RuntimeAssetsSchema,
@@ -106,6 +107,8 @@ const ProjectVariantSchema = z
   .object({
     id: BlockSlugSchema,
     name: zNonEmptyLocalized,
+    description: zNonEmptyLocalized.optional(),
+    preview: BlockPreviewSchema.optional(),
     files: z
       .object({
         html: ProjectDeclaredFileSchema,
@@ -149,15 +152,7 @@ const ProjectBlockManifestSchema = z
     description: zNonEmptyLocalized.optional(),
     category: BlockSlugSchema.optional(),
     provenance: ProvenanceSchema.optional(),
-    preview: z
-      .object({
-        thumbnail: z.string().min(1).optional(),
-        thumbnailDark: z.string().min(1).optional(),
-        thumbnailLight: z.string().min(1).optional(),
-        sourceViewport: z.string().min(1).optional(),
-      })
-      .strict()
-      .optional(),
+    preview: BlockPreviewSchema.optional(),
     pageKinds: z.array(PageKindSchema).min(1),
     inputs: z.array(ProjectInputSchema).default([]),
     fonts: z.array(z.object({ id: BlockSlugSchema }).strict()).default([]),
@@ -849,6 +844,8 @@ async function readProjectBlockVariantsInternal(
     normalizedVariants.push({
       id: variant.id,
       name: variant.name,
+      ...(variant.description === undefined ? {} : { description: variant.description }),
+      ...(variant.preview === undefined ? {} : { preview: variant.preview }),
       files: {
         html: {
           path: variant.files.html.path,
@@ -938,6 +935,18 @@ async function readProjectBlockVariantsInternal(
         target: { kind: 'artifact', id: targetId },
       })),
     };
+  }
+
+  const previewError = await validatePreviewResources(
+    source,
+    rootPath,
+    versionDir,
+    targetId,
+    ref.blockId,
+    [manifest.preview, ...manifest.variants.map((variant) => variant.preview)],
+  );
+  if (previewError !== null) {
+    return { ok: false, diagnostics: [previewError] };
   }
 
   let selectedIndices = variantFileContents.map((entry) => entry.variantIndex);

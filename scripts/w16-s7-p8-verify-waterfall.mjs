@@ -16,9 +16,10 @@
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
-const REPO = 'E:/project/code/Photography/w16-s7-p8-visual-layout-repair';
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.VERIFY_BASE ?? 'http://127.0.0.1:4629';
 const OUT = path.join(REPO, 'apps/site-runtime/review-assets/w16-s7-p8-visual-layout-repair');
 const AFTER = path.join(OUT, 'screenshots', 'after');

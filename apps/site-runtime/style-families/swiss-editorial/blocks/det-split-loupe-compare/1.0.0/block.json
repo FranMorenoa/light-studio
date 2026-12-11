@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "原片 × 3× 细节分屏检片页",
-    "en-US": "Split Full & 3× Loupe View"
+    "zh-TW": "原片 × 3× 細節分割檢片頁",
+    "en": "Split Full & 3× Loupe View",
+    "en-US": "Split Full & 3× Loupe View",
+    "ja": "全体 × 3倍拡大 分割ルーペ詳細"
   },
   "description": {
     "zh-CN": "左屏展示完整构图比例，右屏并列暗房检片栏、光学注脚与微距细节检视框",
-    "en-US": "Split inspection bench pairing full composition with an adjacent detail rail"
+    "zh-TW": "左視窗展示完整構圖比例，右視窗並列暗房檢片欄、光學註腳與微距細節檢視框",
+    "en": "Split inspection bench pairing full composition with an adjacent detail rail",
+    "en-US": "Split inspection bench pairing full composition with an adjacent detail rail",
+    "ja": "左画面に全体構図、右画面に暗室チェック欄・光学注釈・マクロ拡大枠を並置した精密ルーペベンチ"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "db1694e5c21eb400f62df76d04aa2ee3fe0015552be8cf84cbce7ab41f5ae6a4",
       "style.css": "4613a46e41905f45d9849b2d7c4473dd1c40cef5733e56db1205f43229e2930c",
-      "script.mjs": "dcadb2eef69c85f0be8d123ef8d3549a976fca18d67348b9b31bc5b2f52978b2"
+      "script.mjs": "02684278b794111791c7da3beb4de6a34f4dc4beafdd5d829e02f485360a4f28"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dcadb2eef69c85f0be8d123ef8d3549a976fca18d67348b9b31bc5b2f52978b2",
-          "bytes": 12553
+          "sha256": "02684278b794111791c7da3beb4de6a34f4dc4beafdd5d829e02f485360a4f28",
+          "bytes": 13518
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "slate",
             "title": {
               "zh-CN": "右屏检片台色调",
-              "en-US": "Bench tone"
+              "zh-TW": "右視窗檢片台色調",
+              "en": "Bench tone",
+              "en-US": "Bench tone",
+              "ja": "右ルーペ台の色調"
             },
             "description": {
-              "zh-CN": "深色暗房面板或素色纸感边栏"
+              "zh-CN": "深色暗房面板或素色纸感边栏",
+              "zh-TW": "深色暗房面板或素色紙感邊欄",
+              "en": "Choose darkroom bench panel or plain paper-toned detail rail",
+              "en-US": "Choose darkroom bench panel or plain paper-toned detail rail",
+              "ja": "暗室調パネルまたは素朴な紙色トーンの詳細欄を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "center",
             "title": {
               "zh-CN": "细节观察锚点",
-              "en-US": "Loupe focal point"
+              "zh-TW": "細節觀察錨點",
+              "en": "Loupe focal point",
+              "en-US": "Loupe focal point",
+              "ja": "ルーペの基準点"
             },
             "description": {
-              "zh-CN": "悬停缩放检片时聚焦画面正中或上三分之一"
+              "zh-CN": "悬停缩放检片时聚焦画面正中或上三分之一",
+              "zh-TW": "懸停縮放檢片時聚焦畫面正中或上三分之一",
+              "en": "Center hover zoom inspection on dead center or upper third",
+              "en-US": "Center hover zoom inspection on dead center or upper third",
+              "ja": "ホバー拡大時の基点を画面中央または上3分の1に設定します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示曝光参数",
-              "en-US": "Show specs"
+              "zh-TW": "顯示曝光參數",
+              "en": "Show specs",
+              "en-US": "Show specs",
+              "ja": "露出データを表示"
             },
             "description": {
-              "zh-CN": "在检片栏下方标注机身、镜头与参数"
+              "zh-CN": "在检片栏下方标注机身、镜头与参数",
+              "zh-TW": "在檢片欄下方標註機身、鏡頭與參數",
+              "en": "Annotate camera body, lens, and exposure below bench rail",
+              "en-US": "Annotate camera body, lens, and exposure below bench rail",
+              "ja": "チェック欄の下部にカメラ機種・レンズ・露出値を表記します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9ddbd3e7ee5b56e1972df30e8c25a5a09139efd719f27cebb1b53cf38095a53d"
+  "digest": "1c3f52a7917ec1775677796078ae92a09250de676ba4b7efdb42a919db00cb60"
 }

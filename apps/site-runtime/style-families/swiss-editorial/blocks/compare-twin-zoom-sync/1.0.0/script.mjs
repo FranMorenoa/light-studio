@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !gridEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -91,9 +105,12 @@ export function init({ root, params, signal, reducedMotion }) {
     const plate = mk('div', 'se-tw-stage-plate', {
       tabindex: '0',
       role: 'group',
-      'aria-label': isZh
-        ? `第 ${idx + 1} 幅对照画面，点击或拖动选择同步放大坐标`
-        : `Plate ${idx + 1}, click or drag to target synchronized loupe`,
+      'aria-label': tr(
+        `第 ${idx + 1} 幅对照画面，点击或拖动选择同步放大坐标`,
+        `第 ${idx + 1} 幅對照畫面，點擊或拖動選擇同步放大座標`,
+        `Plate ${idx + 1}, click or drag to target synchronized loupe`,
+        `対照画面 ${idx + 1}・クリックまたはドラッグで同期拡大位置を選択`,
+      ),
     });
     const img = makeImg(items[idx], false);
     const tag = mk('span', 'se-tw-tag');
@@ -101,7 +118,12 @@ export function init({ root, params, signal, reducedMotion }) {
     const reticle = mk('div', 'se-tw-reticle', { 'aria-hidden': 'true' });
     const grip = mk('button', 'se-tw-reticle-grip', {
       type: 'button',
-      'aria-label': isZh ? '拖动同步放大准星坐标' : 'Drag synchronized loupe coordinate',
+      'aria-label': tr(
+        '拖动同步放大准星坐标',
+        '拖動同步放大準星座標',
+        'Drag synchronized loupe coordinate',
+        'ドラッグして同期拡大座標を移動',
+      ),
     });
     grip.textContent = '+';
     plate.append(img, tag, fov, reticle, grip);
@@ -115,7 +137,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-tw-bar');
   const actions = mk('div', 'se-tw-actions', {
     role: 'group',
-    'aria-label': isZh ? '同步检片控制' : 'Synchronized loupe controls',
+    'aria-label': tr(
+      '同步检片控制',
+      '同步檢片控制',
+      'Synchronized loupe controls',
+      '同期ルーペ操作',
+    ),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -123,9 +150,9 @@ export function init({ root, params, signal, reducedMotion }) {
   const btnPlus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnPlus.textContent = '+10%';
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnLock, btnPlus, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-tw-scrub');
@@ -139,7 +166,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': String(zoomPct),
-    'aria-label': isZh ? '同步放大倍率比例' : 'Synchronized magnification',
+    'aria-label': tr(
+      '同步放大倍率比例',
+      '同步放大倍率比例',
+      'Synchronized magnification',
+      '同期拡大倍率',
+    ),
   });
   scrub.append(range);
 
@@ -249,8 +281,8 @@ export function init({ root, params, signal, reducedMotion }) {
     plateB.tag.textContent = tB;
     plateA.tag.hidden = !showExif || !tA;
     plateB.tag.hidden = !showExif || !tB;
-    loupeA.title.textContent = tA || (isZh ? '局部 A' : 'LOUPE A');
-    loupeB.title.textContent = tB || (isZh ? '局部 B' : 'LOUPE B');
+    loupeA.title.textContent = tA || tr('局部 A', '局部 A', 'LOUPE A', 'ルーペ A');
+    loupeB.title.textContent = tB || tr('局部 B', '局部 B', 'LOUPE B', 'ルーペ B');
 
     const hasMeta =
       showExif &&
@@ -267,7 +299,9 @@ export function init({ root, params, signal, reducedMotion }) {
     range.value = String(pct);
     range.setAttribute('aria-valuenow', String(pct));
     readout.textContent = `${zoom.toFixed(1)}× · ${Math.round(fx)}%,${Math.round(fy)}%`;
-    btnLock.textContent = locked ? (isZh ? '已锁定' : 'Locked') : isZh ? '随动' : 'Follow';
+    btnLock.textContent = locked
+      ? tr('已锁定', '已鎖定', 'Locked', 'ロック中')
+      : tr('随动', '隨動', 'Follow', '追従');
     btnLock.setAttribute('aria-pressed', String(locked));
     btnLock.setAttribute('data-pressed', String(locked));
     btnSwap.setAttribute('aria-pressed', String(swapped));

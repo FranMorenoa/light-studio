@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 影面浮岛长文特稿",
-    "en-US": "09 · Essay Island on Full-Bleed Canvas"
+    "zh-TW": "09 · 影面浮島長文特稿",
+    "en": "09 · Essay Island on Full-Bleed Canvas",
+    "en-US": "09 · Essay Island on Full-Bleed Canvas",
+    "ja": "09 · ブリード背景・エッセイアイランド"
   },
   "description": {
     "zh-CN": "全幅背景画面下方沉着安放一块轻纸色长文浮岛与导览链接，文字与大画幅各得其所互不遮挡。",
-    "en-US": "Grounded paper essay island tucked beneath an atmospheric wide plate canvas with direct reading links."
+    "zh-TW": "全幅背景畫面下方沉著安放一塊輕紙色長文浮島與導覽連結，文字與大畫幅各得其所互不遮擋。",
+    "en": "Grounded paper essay island tucked beneath an atmospheric wide plate canvas with direct reading links.",
+    "en-US": "Grounded paper essay island tucked beneath an atmospheric wide plate canvas with direct reading links.",
+    "ja": "ワイド写真背景の下端に淡い紙色のエッセイアイランドを据え、長文と写真お互いを遮らずに共存させます。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "959de2521bbe8ea2de29c448933c398c2a84fcbedb2b459c24ee6abdca8b5d76",
       "style.css": "8fe431eae5b0cddad571b8eedcff95c96ee153006fad44bbcafb7578c2e593de",
-      "script.mjs": "986a0516485a32ce1971c0878381c08b8ab162ca6500d30d8a7a82ad756db5aa"
+      "script.mjs": "236e1cfec9910fd94248102c8894d5d2cc3635c8b329ce7396b3921e8a21c5f7"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "986a0516485a32ce1971c0878381c08b8ab162ca6500d30d8a7a82ad756db5aa",
-          "bytes": 5004
+          "sha256": "236e1cfec9910fd94248102c8894d5d2cc3635c8b329ce7396b3921e8a21c5f7",
+          "bytes": 6072
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "left",
             "title": {
               "zh-CN": "特稿浮岛位置",
-              "en-US": "Island Alignment"
+              "zh-TW": "特稿浮島位置",
+              "en": "Island Alignment",
+              "en-US": "Island Alignment",
+              "ja": "アイランド配置"
             },
             "description": {
               "zh-CN": "特稿浮岛位置",
-              "en-US": "Island Alignment"
+              "zh-TW": "特稿浮島位置",
+              "en": "Island Alignment",
+              "en-US": "Island Alignment",
+              "ja": "アイランド配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示画面题名",
-              "en-US": "Show Canvas Titles"
+              "zh-TW": "顯示畫面題名",
+              "en": "Show Canvas Titles",
+              "en-US": "Show Canvas Titles",
+              "ja": "キャンバス見出しを表示"
             },
             "description": {
               "zh-CN": "显示画面题名",
-              "en-US": "Show Canvas Titles"
+              "zh-TW": "顯示畫面題名",
+              "en": "Show Canvas Titles",
+              "en-US": "Show Canvas Titles",
+              "ja": "キャンバス見出しを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6f6b6e86445cd8bf90bc2d71b848b85a5fc100771c5291114d32f389f43733b6"
+  "digest": "20538aef0ca512ec5fbe4ae3f6d1e87d681bf471ba09336770d3fa40b9f6b3d7"
 }

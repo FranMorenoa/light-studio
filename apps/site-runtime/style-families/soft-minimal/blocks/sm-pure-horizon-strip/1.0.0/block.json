@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 中线对齐地平线胶片带",
-    "en-US": "06 · Equator Horizon Film Strip"
+    "zh-TW": "06 · 中線對齊地平線底片帶",
+    "en": "06 · Equator Horizon Film Strip",
+    "en-US": "06 · Equator Horizon Film Strip",
+    "ja": "06 · 水平線揃えフィルムストリップ"
   },
   "description": {
     "zh-CN": "多张横竖混排选片共享一条水平光学中线，无需文字即可读出时间连续感。",
-    "en-US": "Mixed landscape and portrait frames sharing an optical equator axis."
+    "zh-TW": "多張橫豎混排選片共享一條水平光學中線，無需文字即可讀出時間連續感。",
+    "en": "Mixed landscape and portrait frames sharing an optical equator axis.",
+    "en-US": "Mixed landscape and portrait frames sharing an optical equator axis.",
+    "ja": "横位置と縦位置の混在作品を 1 本の水平光学軸に揃え、言葉なしで時間の連続性を感じさせます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "759b10d08f733a553ce554a5cfbb0500f030973c0d993b89961c584a149869ae",
       "style.css": "cc5ae33a41be87d24c59c4eef49380189a3e798b1d2f7773f7d22a6af1f3f2ef",
-      "script.mjs": "7d774eb51949d2846fe712c4ebd27faea504b3d7b5ebbbcecc425cfe265c855b"
+      "script.mjs": "6ab67a6c6c1aa7a93b6edd4befd6289dbfe52625c650a16b96669e3ecd91e749"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7d774eb51949d2846fe712c4ebd27faea504b3d7b5ebbbcecc425cfe265c855b",
-          "bytes": 8539
+          "sha256": "6ab67a6c6c1aa7a93b6edd4befd6289dbfe52625c650a16b96669e3ecd91e749",
+          "bytes": 9342
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7ba164e8e6b5cbfa4ead36e473520c95c0d6885062ac0619e26dc6e6bc9e1b20"
+  "digest": "39dcf39619a315ca96641b8695351d44ab4148e8c930513d330ba4cbe64cc4a0"
 }

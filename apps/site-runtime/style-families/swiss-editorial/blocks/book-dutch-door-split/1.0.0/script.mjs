@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const bookEl = seRoot.querySelector('.se-bd-book');
   const leaves = Array.from(seRoot.querySelectorAll('.se-bd-leaf'));
   if (!bookEl || leaves.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -84,16 +100,22 @@ export function init({ root, signal, reducedMotion }) {
   const ctrls = makeEl('div', 'se-bk-ctrls');
   const topNextBtn = makeEl('button', 'se-bk-btn', '↑↓ A');
   topNextBtn.type = 'button';
-  topNextBtn.setAttribute('aria-label', 'Turn upper split leaf');
+  topNextBtn.setAttribute(
+    'aria-label',
+    tr('翻开上半页', '翻開上半頁', 'Turn upper split leaf', '上段ページをめくる'),
+  );
   const botNextBtn = makeEl('button', 'se-bk-btn', '↑↓ B');
   botNextBtn.type = 'button';
-  botNextBtn.setAttribute('aria-label', 'Turn lower split leaf');
+  botNextBtn.setAttribute(
+    'aria-label',
+    tr('翻开下半页', '翻開下半頁', 'Turn lower split leaf', '下段ページをめくる'),
+  );
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous spread');
+  prevBtn.setAttribute('aria-label', tr('上一跨页', '上一跨頁', 'Previous spread', '前の見開き'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next spread');
+  nextBtn.setAttribute('aria-label', tr('下一跨页', '下一跨頁', 'Next spread', '次の見開き'));
   if (leaves.length <= 1) {
     topNextBtn.disabled = true;
     botNextBtn.disabled = true;

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 指针光圈透视",
-    "en-US": "03 · Pointer Aperture Reveal"
+    "zh-TW": "03 · 游標光圈透視",
+    "en": "03 · Pointer Aperture Reveal",
+    "en-US": "03 · Pointer Aperture Reveal",
+    "ja": "03 · ポインター絞りリビール"
   },
   "description": {
     "zh-CN": "中央圆形光圈镜自画心逐层透视对照画面，悬停即扩开光圈检视细节。",
-    "en-US": "Centered optical aperture reveal expanding from a quiet central peephole into full-frame inspection."
+    "zh-TW": "中央圓形光圈鏡自畫心逐層透視對照畫面，懸停即擴開光圈檢視細節。",
+    "en": "Centered optical aperture reveal expanding from a quiet central peephole into full-frame inspection.",
+    "en-US": "Centered optical aperture reveal expanding from a quiet central peephole into full-frame inspection.",
+    "ja": "画面中央の円形絞り窓から別画像が覗き、ホバーで絞りが大きく開いて細部を比較できます。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2dede024cc535ce692d30df8d084594daa0e6311164b753b59e3b9f48b2a5878",
       "style.css": "b0bf8f3b5092722dc2e72216ba85a9b697cee8d39c1cf698294fcf4296623254",
-      "script.mjs": "0c3f6e3eb1a7a44972154b80fb09a52ea3315dbfd594163ed2b78f8c25af6f97"
+      "script.mjs": "e2e697831530eb81d3a175edc3e70323153130a9face7eeca1521614d31f90ea"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0c3f6e3eb1a7a44972154b80fb09a52ea3315dbfd594163ed2b78f8c25af6f97",
-          "bytes": 8002
+          "sha256": "e2e697831530eb81d3a175edc3e70323153130a9face7eeca1521614d31f90ea",
+          "bytes": 8324
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "loupe",
             "title": {
               "zh-CN": "光圈开启尺度",
-              "en-US": "Aperture span"
+              "zh-TW": "光圈開啟尺度",
+              "en": "Aperture span",
+              "en-US": "Aperture span",
+              "ja": "絞りの開き幅"
             },
             "description": {
               "zh-CN": "悬停展开时显示中心圆镜放大孔或全幅展露",
-              "en-US": "Open a focused circular loupe or expand across full frame"
+              "zh-TW": "懸停展開時顯示中心圓鏡放大孔或全幅展露",
+              "en": "Open a focused circular loupe or expand across full frame",
+              "en-US": "Open a focused circular loupe or expand across full frame",
+              "ja": "ホバー時に円形ルーペ窓を開くか全画面へ広げるか選択"
             },
             "uiGroup": "compare",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示对照标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示對照標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "比較ラベルを表示"
             },
             "description": {
               "zh-CN": "显示前后名称标签",
-              "en-US": "Display before and after tags"
+              "zh-TW": "顯示前後名稱標籤",
+              "en": "Display before and after tags",
+              "en-US": "Display before and after tags",
+              "ja": "ビフォー・アフターのラベルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "40faf1744de7bffc4ac176a112a8a0da90453ef8e03823ce968ec5c147944096"
+  "digest": "530430848ea1fd888a9770ef4d993baf0e843b201de199c8be014e5d3eba9488"
 }

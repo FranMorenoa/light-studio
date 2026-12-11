@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 纵深退景叠层叙事",
-    "en-US": "14 · Scale-Recede Stacked Layers"
+    "zh-TW": "14 · 縱深退景疊層敘事",
+    "en": "14 · Scale-Recede Stacked Layers",
+    "en-US": "14 · Scale-Recede Stacked Layers",
+    "ja": "14 · 奥行き縮小スタッキングレイヤー"
   },
   "description": {
     "zh-CN": "吸顶退景叠层叙事：连续摄影作品逐层后退缩尺沉淀在空间景深里，聚焦当前幕则清亮跃前。",
-    "en-US": "Sticky scale-receding stacked story layers where sequential photographs settle cleanly in depth."
+    "zh-TW": "吸頂退景疊層敘事：連續攝影作品逐層後退縮尺沉澱在空間景深裡，聚焦目前幕則清亮躍前。",
+    "en": "Sticky scale-receding stacked story layers where sequential photographs settle cleanly in depth.",
+    "en-US": "Sticky scale-receding stacked story layers where sequential photographs settle cleanly in depth.",
+    "ja": "スティッキー固定された各層が奥行き方向へ段階的に退きながら重なり、空間的な物語性を描きます。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8657792ffd51825a42fa4ac4f02eceb94da25ab2a743199734122b686a2ed693",
       "style.css": "539dd9149f2fad84faad8169c1e0e00a576deb6c6245b6a8f7d65b834f318765",
-      "script.mjs": "08b4027d95a8e02968fd3d0d481e6a4fed536ee78ff10ce54903247690a9c492"
+      "script.mjs": "aa4d0d0d19754642d0d5c1b49f12241137122c97ddd4d78dfc1db166ebd608e3"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "08b4027d95a8e02968fd3d0d481e6a4fed536ee78ff10ce54903247690a9c492",
-          "bytes": 10060
+          "sha256": "aa4d0d0d19754642d0d5c1b49f12241137122c97ddd4d78dfc1db166ebd608e3",
+          "bytes": 11808
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "layered",
             "title": {
               "zh-CN": "叠层退景缩放",
-              "en-US": "Layer scale step"
+              "zh-TW": "疊層退景縮放",
+              "en": "Layer scale step",
+              "en-US": "Layer scale step",
+              "ja": "奥行き縮小段階"
             },
             "description": {
               "zh-CN": "切换明显叠层退缩或轻柔景深尺度差",
-              "en-US": "Layer scale step"
+              "zh-TW": "切換明顯疊層退縮或輕柔景深尺度差",
+              "en": "Layer scale step",
+              "en-US": "Layer scale step",
+              "ja": "はっきりした奥行き縮小または控えめな段差ステップを切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "叠层吸顶堆叠",
-              "en-US": "Sticky stacked layers"
+              "zh-TW": "疊層吸頂堆疊",
+              "en": "Sticky stacked layers",
+              "en-US": "Sticky stacked layers",
+              "ja": "重ねレイヤーを固定"
             },
             "description": {
               "zh-CN": "开启后每一层画面吸顶交接呈现",
-              "en-US": "Sticky stacked layers"
+              "zh-TW": "開啟後每一層畫面吸頂交接呈現",
+              "en": "Sticky stacked layers",
+              "en-US": "Sticky stacked layers",
+              "ja": "有効にすると各レイヤーがスティッキー固定で重なり合います"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "938a25ad0ef7cd3b166a3afed4361f3b69c1e2c7406e3d78ec8aa09ac8a771cb"
+  "digest": "e7a3b4e5780252b5ca958bb52ddd53b27da82119890db4d23cb15b13f2078eb0"
 }

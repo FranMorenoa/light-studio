@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "21 · 手势平移原生全幅检视",
-    "en-US": "21 · Gesture-Pan Uncropped Plate"
+    "zh-TW": "21 · 手勢平移原生全幅檢視",
+    "en": "21 · Gesture-Pan Uncropped Plate",
+    "en-US": "21 · Gesture-Pan Uncropped Plate",
+    "ja": "21 · パン操作・原比率全幅プレート"
   },
   "description": {
     "zh-CN": "最高 86dvh 超大全幅原片直陈，极简顶部角标与底部居中发丝线注脚呈现最大画幅张力。",
-    "en-US": "Oversized up to 86dvh uncropped plate stream with minimal corner tag and hairline caption bar."
+    "zh-TW": "最高 86dvh 超大全幅原片直陳，極簡頂部角標與底部置中髮絲線註腳呈現最大畫幅張力。",
+    "en": "Oversized up to 86dvh uncropped plate stream with minimal corner tag and hairline caption bar.",
+    "en-US": "Oversized up to 86dvh uncropped plate stream with minimal corner tag and hairline caption bar.",
+    "ja": "最大 86dvh の大迫力原比率プレート列。極小の角タグと中央の極細キャプションバーだけで存在感を引き出します。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "11c28d705ec3616b37ee419b65594a40d9e704371ce6be3069811249ccb39316",
       "style.css": "20c18e4a11b6996bfb67fa8a379e3436afaa6f1e84505f6cfd71474489a7dc62",
-      "script.mjs": "3070f38daeb5841511346fe7c3347f4bd2b9cf530f343876c01c6e9096d51b7a"
+      "script.mjs": "15a6da642970a9cf3e8f720ba96854f017cb87f6258a91b18694e4aa915c5a69"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3070f38daeb5841511346fe7c3347f4bd2b9cf530f343876c01c6e9096d51b7a",
-          "bytes": 22382
+          "sha256": "15a6da642970a9cf3e8f720ba96854f017cb87f6258a91b18694e4aa915c5a69",
+          "bytes": 24048
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "full",
             "title": {
               "zh-CN": "画幅尺度",
-              "en-US": "Plate Scale"
+              "zh-TW": "畫幅尺度",
+              "en": "Plate Scale",
+              "en-US": "Plate Scale",
+              "ja": "プレートスケール"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8556b2093559fcf75dce72ac732672470fa7e4bb64c66db22892833174e2f4ff"
+  "digest": "07156e2dd095723967566726d0eb7685cb0f7a9434248e827a617e0baf0e4709"
 }

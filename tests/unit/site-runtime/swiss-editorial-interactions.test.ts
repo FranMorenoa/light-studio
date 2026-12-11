@@ -35,8 +35,6 @@ import {
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const FAMILY_ROOT = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families', 'swiss-editorial');
 const RUNTIME_VENDORS_ROOT = join(REPO_ROOT, 'apps', 'site-runtime', 'runtime-vendors');
-const FALLBACK_CHROMIUM_PATH =
-  'D:\\software\\develop\\playwright\\chromium-1248\\chrome-win64\\chrome.exe';
 
 const sha256Hex = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
 
@@ -64,9 +62,12 @@ interface MemoryServer {
 }
 
 function resolveChromiumExecutable(): string | undefined {
-  const fromEnv = process.env['PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH']?.trim();
-  if (fromEnv && existsSync(fromEnv)) return fromEnv;
-  if (existsSync(FALLBACK_CHROMIUM_PATH)) return FALLBACK_CHROMIUM_PATH;
+  for (const key of ['PW_CHROMIUM_EXECUTABLE', 'PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH'] as const) {
+    const candidate = process.env[key]?.trim();
+    if (candidate !== undefined && candidate.length > 0 && existsSync(candidate)) {
+      return candidate;
+    }
+  }
   return undefined;
 }
 

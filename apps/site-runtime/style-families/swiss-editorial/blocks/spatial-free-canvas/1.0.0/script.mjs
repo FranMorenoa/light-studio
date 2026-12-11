@@ -61,7 +61,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !viewport) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(viewport.querySelectorAll('.se-sfc-print'))
     .map((fig, idx) => {
@@ -99,9 +114,12 @@ export function init({ root, params, signal, reducedMotion }) {
     tabindex: '0',
     role: 'region',
     'data-feather': feather,
-    'aria-label': isZh
-      ? '无限二维无边漫游展厅，按住拖曳向任意方向漫游'
-      : 'Infinite 2D gallery canvas; drag in any direction to pan',
+    'aria-label': tr(
+      '无限二维无边漫游展厅，按住拖曳向任意方向漫游',
+      '無限二維無邊漫遊展廳，按住拖曳向任意方向漫遊',
+      'Infinite 2D gallery canvas; drag in any direction to pan',
+      '無限2Dギャラリーキャンバス・全方向ドラッグで移動',
+    ),
   });
 
   const nodes = rawItems.map((item, idx) => {
@@ -140,18 +158,18 @@ export function init({ root, params, signal, reducedMotion }) {
   const actsEl = el('div', 'se-sfc-acts', inst);
   const prevBtn = el('button', 'se-sfc-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一幅作品' : 'Previous work',
+    'aria-label': tr('上一幅作品', '上一幅作品', 'Previous work', '前の作品'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-sfc-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一幅作品' : 'Next work',
+    'aria-label': tr('下一幅作品', '下一幅作品', 'Next work', '次の作品'),
   });
   nextBtn.textContent = '→';
   const centerBtn = el('button', 'se-sfc-pill', inst, { type: 'button' });
-  centerBtn.textContent = isZh ? '归中初景 ↺' : 'Center View ↺';
+  centerBtn.textContent = tr('归中初景 ↺', '歸中初景 ↺', 'Center View ↺', '中央に戻す ↺');
   const detailLink = el('a', 'se-sfc-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
 
   if (rawItems.length > 1) actsEl.append(prevBtn, nextBtn);
   actsEl.append(centerBtn, detailLink);

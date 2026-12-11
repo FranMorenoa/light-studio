@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 微字索引与巨题对冲",
-    "en-US": "11 · Micro-Index vs. Monumental Title"
+    "zh-TW": "11 · 微字索引與巨題對沖",
+    "en": "11 · Micro-Index vs. Monumental Title",
+    "en-US": "11 · Micro-Index vs. Monumental Title",
+    "ja": "11 · 極小索引×巨大タイトル対比"
   },
   "description": {
     "zh-CN": "极小疏朗索引行与大尺度居中主标题形成安静张力。",
-    "en-US": "Spaced micro-index contrasted against a centered monumental title and year."
+    "zh-TW": "極小疏朗索引行與大尺度置中主標題形成安靜張力。",
+    "en": "Spaced micro-index contrasted against a centered monumental title and year.",
+    "en-US": "Spaced micro-index contrasted against a centered monumental title and year.",
+    "ja": "字間を広く取った極小インデックス行と中央の大型タイトル・年号が、静かな対比張力を生みます。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,7 +98,10 @@
             "default": "airy",
             "title": {
               "zh-CN": "索引与标题留白",
-              "en-US": "Vertical Breathing Gap"
+              "zh-TW": "索引與標題留白",
+              "en": "Vertical Breathing Gap",
+              "en-US": "Vertical Breathing Gap",
+              "ja": "縦呼吸ギャップ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -106,5 +118,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "e9ff5728b471aa1950e4e28f6b5016936b6c5f50bc275ce6ae3930050725302d"
+  "digest": "6de0a094849736e188e0273b2ab04d3f44bd715b5e495fbb92975f2e3d69a41b"
 }

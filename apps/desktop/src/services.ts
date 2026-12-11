@@ -43,6 +43,8 @@ export interface PackagedLayout {
   readonly uiDir: string;
   readonly templatesDir: string;
   readonly styleFamiliesDir: string;
+  /** 随包离线运行时厂商脚本目录（`PSB_RUNTIME_VENDORS` 指向）。 */
+  readonly runtimeVendorsDir: string;
   /** 随包 Git（MinGit）入口；安装版所有 Git 操作都由它解析，不读系统 PATH。 */
   readonly gitExecutable: string;
   /** 随包正式命令入口目录（`psb.cmd`）。 */
@@ -55,9 +57,51 @@ export function packagedLayout(resourcesPath: string): PackagedLayout {
     uiDir: join(resourcesPath, 'ui'),
     templatesDir: join(resourcesPath, 'templates'),
     styleFamiliesDir: join(resourcesPath, 'style-families'),
+    runtimeVendorsDir: join(resourcesPath, 'runtime-vendors'),
     gitExecutable: join(resourcesPath, 'git', 'cmd', 'git.exe'),
     binDir: join(resourcesPath, 'bin'),
   };
+}
+
+/**
+ * 安装包会话的预览路由 MatchPattern 列表：覆盖整站预览 `/api/preview/*`、
+ * 单板块实时预览与子资源/互动路由 `/api/blocks/preview*`，以及板块缩略图 `/api/blocks/thumb*`。
+ */
+export function previewTokenFilterUrls(apiPort: number): string[] {
+  const origin = `http://127.0.0.1:${String(apiPort)}`;
+  return [
+    `${origin}/api/preview/*`,
+    `${origin}/api/blocks/preview*`,
+    `${origin}/api/blocks/thumb*`,
+  ];
+}
+
+/**
+ * 判断请求 URL 是否属于本会话的免手写令牌预览面（由 Electron webRequest 补 `x-psb-token`）。
+ * 使用 `new URL()` 严格核对环回 origin 与规范化 pathname，拒绝错误端口、外源与路径穿越。
+ */
+export function shouldAttachPreviewToken(rawUrl: string, apiPort: number): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.origin !== `http://127.0.0.1:${String(apiPort)}`) {
+    return false;
+  }
+  const path = parsed.pathname;
+  if (/(?:%2e|%2f|%5c)/iu.test(path)) {
+    return false;
+  }
+  return (
+    path.startsWith('/api/preview/') ||
+    path === '/api/blocks/preview' ||
+    path.startsWith('/api/blocks/preview/') ||
+    path.startsWith('/api/blocks/preview-') ||
+    path === '/api/blocks/thumb' ||
+    path.startsWith('/api/blocks/thumb/')
+  );
 }
 
 /** API 就绪后从 `.studio/session.json` 读出的会话（形状见 studio-http.md §1）。 */
@@ -214,6 +258,7 @@ export async function startPackagedApi(
         INIT_CWD: projectRoot,
         PSB_BUILTIN_TEMPLATES: layout.templatesDir,
         PSB_PRODUCTION_STYLE_FAMILIES: layout.styleFamiliesDir,
+        PSB_RUNTIME_VENDORS: layout.runtimeVendorsDir,
         PSB_GIT_EXECUTABLE: layout.gitExecutable,
       },
       stdio: ['ignore', 'pipe', 'pipe'],

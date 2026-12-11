@@ -19,20 +19,43 @@ export function init({ root, signal, reducedMotion }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   track.tabIndex = 0;
   track.setAttribute('role', 'region');
-  track.setAttribute('aria-label', isZh ? '电影宽幅横向胶片卷' : 'Horizontal cinema reel');
+  track.setAttribute(
+    'aria-label',
+    tr(
+      '电影宽幅横向胶片卷',
+      '電影寬幅橫向膠片捲',
+      'Horizontal cinema reel',
+      '横スクロールシネマリール',
+    ),
+  );
 
   const controls = el('div', 'se-creel-controls');
   const nav = el('div', 'se-creel-nav');
   const prevBtn = el('button', 'se-creel-nav-btn', '‹');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', isZh ? '上一帧' : 'Previous frame');
+  prevBtn.setAttribute('aria-label', tr('上一帧', '上一幀', 'Previous frame', '前のフレーム'));
   const nextBtn = el('button', 'se-creel-nav-btn', '›');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', isZh ? '下一帧' : 'Next frame');
+  nextBtn.setAttribute('aria-label', tr('下一帧', '下一幀', 'Next frame', '次のフレーム'));
   nav.append(prevBtn, nextBtn);
 
   const progress = el('div', 'se-creel-progress');

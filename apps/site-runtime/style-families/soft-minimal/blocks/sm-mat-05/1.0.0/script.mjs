@@ -2,8 +2,23 @@ export function init({ root, params }) {
   const rootEl = root.querySelector('[data-psb-root]') || root;
   const inst = rootEl.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const isZh = (doc.documentElement?.lang || '').toLowerCase().startsWith('zh');
-  const t = (zh, en) => (isZh ? zh : en);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const t = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
   const cleanups = [];
   const rafs = new Set();
   const timers = new Set();
@@ -61,16 +76,31 @@ export function init({ root, params }) {
     }
     let cur = clamp(startIdx, 0, items.length - 1);
     const dlg = tag(doc.createElement('dialog'), 'sm-lb-dlg');
-    dlg.setAttribute('aria-label', t('作品灯箱预览', 'Lightbox preview'));
+    dlg.setAttribute(
+      'aria-label',
+      t('作品灯箱预览', '作品燈箱預覽', 'Lightbox preview', '作品ライトボックス'),
+    );
 
     const head = tag(doc.createElement('div'), 'sm-lb-head');
     const countEl = tag(doc.createElement('span'), 'sm-lb-count');
     const actions = tag(doc.createElement('div'), 'sm-lb-actions');
-    const prevBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('上一张', 'Prev'));
+    const prevBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('上一张', '上一張', 'Prev', '前へ'),
+    );
     prevBtn.type = 'button';
-    const nextBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('下一张', 'Next'));
+    const nextBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('下一张', '下一張', 'Next', '次へ'),
+    );
     nextBtn.type = 'button';
-    const closeBtn = tag(doc.createElement('button'), 'sm-lb-btn', t('关闭', 'Close'));
+    const closeBtn = tag(
+      doc.createElement('button'),
+      'sm-lb-btn',
+      t('关闭', '關閉', 'Close', '閉じる'),
+    );
     closeBtn.type = 'button';
     if (items.length > 1) actions.append(prevBtn, nextBtn);
     actions.append(closeBtn);
@@ -160,7 +190,9 @@ export function init({ root, params }) {
       const val = b.getAttribute('data-tc05-margin');
       setPressed(b, val === mode);
       b.textContent =
-        val === 'museum' ? t('美术馆大留白', 'Museum Margin') : t('标准留白', 'Standard Margin');
+        val === 'museum'
+          ? t('美术馆大留白', '美術館大留白', 'Museum Margin', '広めの余白')
+          : t('标准留白', '標準留白', 'Standard Margin', '標準の余白');
     }
   };
   setMargin(params?.marginScale === 'standard' ? 'standard' : 'museum');
@@ -169,7 +201,7 @@ export function init({ root, params }) {
     rootEl.setAttribute('data-rule-override', ruleOn ? 'true' : 'false');
     if (ruleBtn) {
       setPressed(ruleBtn, ruleOn);
-      ruleBtn.textContent = t('亚麻织纹', 'Linen Weave');
+      ruleBtn.textContent = t('亚麻织纹', '亞麻織紋', 'Linen Weave', 'リネン織り');
     }
   };
   syncRule();

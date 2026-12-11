@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双时刻拉幕对比",
-    "en-US": "Split Curtain Compare"
+    "zh-TW": "雙時刻拉幕對比",
+    "en": "Split Curtain Compare",
+    "en-US": "Split Curtain Compare",
+    "ja": "二時刻スプリットカーテン比較"
   },
   "description": {
     "zh-CN": "严格双帧同机位对比，悬停或聚焦纯 CSS 揭幕对照两幅时序光影，移动端并置降级零裁切",
-    "en-US": "Pure-CSS paired-frame reveal comparison with accessible touch fallback"
+    "zh-TW": "嚴格雙幀同機位對比，懸停或聚焦純 CSS 揭幕對照兩幅時序光影，行動裝置並列降級零裁切",
+    "en": "Pure-CSS paired-frame reveal comparison with accessible touch fallback",
+    "en-US": "Pure-CSS paired-frame reveal comparison with accessible touch fallback",
+    "ja": "同一視点の2枚を純 CSS でホバー・フォーカス比較し、モバイルでは無トリミングの並列比較へ自然に切り替わります"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "b336cd7d070385e613cb9d56595d38d6393372be9d4d775477b5e0c8d53d0cbe",
       "style.css": "b671b61b735bc1ee2a92554b9c5759187cfb796ca2611c7aec254d35ba6ccbd3",
-      "script.mjs": "713cd29d198136577291f60a2566362f071b9529c40757c76055b2037ef4bf69"
+      "script.mjs": "0ae167b41df2c782046e50f8cae6c841cb6daffeb23a544ba87434054496e8bf",
+      "variants/horizon-flicker/index.html": "42fb8b6093e54ef153b7c1d6d2807ecc42ce4d680c20babc5cc415974967ecff",
+      "variants/horizon-flicker/style.css": "2d6039971e3e34b381a3717352f96f9f9c92fc0f27f9e217b0eff421991ffc77",
+      "variants/horizon-flicker/script.mjs": "4b09dc88aa0f2914565cdfd5dd70093ece864ddbb6b7e5c7bc5ffa42cbf73fc8"
     }
   },
   "preview": {
@@ -65,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "713cd29d198136577291f60a2566362f071b9529c40757c76055b2037ef4bf69",
-          "bytes": 12793
+          "sha256": "0ae167b41df2c782046e50f8cae6c841cb6daffeb23a544ba87434054496e8bf",
+          "bytes": 13846
         }
       },
       "paramsSchema": {
@@ -127,10 +139,17 @@
             "default": "lockup-widescreen-split",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +160,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +181,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,10 +202,17 @@
             "default": "overlay-sweep",
             "title": {
               "zh-CN": "双帧对照方式",
-              "en-US": "Compare presentation"
+              "zh-TW": "雙幀對照方式",
+              "en": "Compare presentation",
+              "en-US": "Compare presentation",
+              "ja": "比較表示モード"
             },
             "description": {
-              "zh-CN": "选择叠幕扫切对比或零遮挡左右并置对比"
+              "zh-CN": "选择叠幕扫切对比或零遮挡左右并置对比",
+              "zh-TW": "選擇疊幕掃切對比或零遮擋左右並置對比",
+              "en": "Choose overlapping wipe comparison or unobstructed side-by-side",
+              "en-US": "Choose overlapping wipe comparison or unobstructed side-by-side",
+              "ja": "重ね合わせワイプ比較または遮蔽なしの左右並列比較を選びます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -182,10 +222,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时刻标签",
-              "en-US": "Show moment labels"
+              "zh-TW": "顯示時刻標籤",
+              "en": "Show moment labels",
+              "en-US": "Show moment labels",
+              "ja": "時刻ラベルを表示"
             },
             "description": {
-              "zh-CN": "显示前/后两幅照片的时刻对比标注"
+              "zh-CN": "显示前/后两幅照片的时刻对比标注",
+              "zh-TW": "顯示前／後兩幅照片的時刻對比標註",
+              "en": "Show before/after moment labels for the paired photos",
+              "en-US": "Show before/after moment labels for the paired photos",
+              "ja": "前後2枚の写真それぞれの時刻対比ラベルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -213,7 +260,211 @@
         "defaultPreset": "lockup-widescreen-split"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "horizon-flicker",
+      "name": {
+        "zh-CN": "垂直地平拉幕与A/B闪切",
+        "zh-TW": "垂直地平拉幕與A/B閃切",
+        "en": "Horizon Curtain & A/B Blink",
+        "en-US": "Horizon Curtain & A/B Blink",
+        "ja": "水平分割カーテン＆A/Bフリッカー"
+      },
+      "description": {
+        "zh-CN": "支持上下垂直拉幕与同框原位 A/B 瞬切对比，底部附两帧 EXIF 参数逐项并列对照表。",
+        "zh-TW": "支援上下垂直拉幕與同框原位 A/B 瞬切對比，底部附兩幀 EXIF 參數逐項並列對照表。",
+        "en": "Top-to-bottom horizontal curtain wipe plus instant in-place A/B flicker toggle and aligned twin-frame technical dossier.",
+        "en-US": "Top-to-bottom horizontal curtain wipe plus instant in-place A/B flicker toggle and aligned twin-frame technical dossier.",
+        "ja": "上下分割ワイプと同一位置A/B瞬間切替を備え、下部に2コマの撮影データ比較表を配置。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/horizon-flicker/index.html",
+          "sha256": "42fb8b6093e54ef153b7c1d6d2807ecc42ce4d680c20babc5cc415974967ecff",
+          "bytes": 923
+        },
+        "css": {
+          "path": "variants/horizon-flicker/style.css",
+          "sha256": "2d6039971e3e34b381a3717352f96f9f9c92fc0f27f9e217b0eff421991ffc77",
+          "bytes": 9600
+        },
+        "script": {
+          "path": "variants/horizon-flicker/script.mjs",
+          "sha256": "4b09dc88aa0f2914565cdfd5dd70093ece864ddbb6b7e5c7bc5ffa42cbf73fc8",
+          "bytes": 16706
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-widescreen-split",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "compareMode": {
+            "type": "enum",
+            "values": ["horizon-wipe", "blink-ab"],
+            "default": "horizon-wipe",
+            "title": {
+              "zh-CN": "默认对照模式",
+              "zh-TW": "預設對照模式",
+              "en": "Default mode",
+              "en-US": "Default mode",
+              "ja": "初期比較モード"
+            },
+            "description": {
+              "zh-CN": "选择上下水平拉幕对比或同位 A/B 瞬切对照",
+              "zh-TW": "選擇上下水平拉幕對比或同位 A/B 瞬切對照",
+              "en": "Start in vertical horizon curtain wipe or in-place A/B flicker comparison",
+              "en-US": "Start in vertical horizon curtain wipe or in-place A/B flicker comparison",
+              "ja": "上下水平分割ワイプまたは同一位置A/Bフリッカー比較を選びます"
+            },
+            "uiGroup": "display",
+            "widget": "segmented"
+          },
+          "showLabels": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示时刻标签",
+              "zh-TW": "顯示時刻標籤",
+              "en": "Show moment labels",
+              "en-US": "Show moment labels",
+              "ja": "時刻ラベルを表示"
+            },
+            "description": {
+              "zh-CN": "显示前/后两幅照片的时刻对比标注",
+              "zh-TW": "顯示前／後兩幅照片的時刻對比標註",
+              "en": "Show before/after moment labels for the paired photos",
+              "en-US": "Show before/after moment labels for the paired photos",
+              "ja": "前後2枚の写真それぞれの時刻対比ラベルを表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "photos": {
+          "capacityMode": "fixed",
+          "minItems": 2,
+          "preferredItems": 2,
+          "maxItems": 2,
+          "recommendedRange": [2, 2],
+          "preferredAspect": "landscape",
+          "requiresPairedCompare": true,
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-widescreen-split"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/horizon-flicker/thumb-dark.webp",
+        "thumbnailDark": "variants/horizon-flicker/thumb-dark.webp",
+        "thumbnailLight": "variants/horizon-flicker/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "5bf53d9ad0282eeb81a2902e8ea48288a60457354953a0c2b394986ba98e9038"
+  "digest": "7b11d79de70d7b7eaca86dcb736cc2ac649feafd6baabbdb0739a13402d46cc5"
 }

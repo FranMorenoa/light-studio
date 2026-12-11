@@ -24,16 +24,21 @@ import {
   type SurfaceToneId,
   type SurfaceWidthId,
 } from '@psb/core-schema';
+import { pickLocalizedText } from '@psb/i18n';
 import { SegmentedControl, Select, SideDialog, Switch, Tabs } from '@psb/ui-kit';
 import { messages, pickText, useUiLanguage, type Locale } from '../../app/messages.js';
+import type { StudioClient } from '../../data/client.js';
+import { StudioClientContext } from '../../data/context.js';
 import { ImageStoreContext, useAssetImageUrl } from '../../data/image-context.js';
 import type {
   AssetSummaryView,
   BlockFallbackView,
+  BlockPreviewTone,
   CollectionSummaryView,
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
+import { BlockThumbImage } from './BlockThumbImage.js';
 import {
   blockCatalogKey,
   catalogBlockForInstance,
@@ -346,7 +351,7 @@ export function ParamsFields(props: {
               key={key}
               id={props.id + '-' + key}
               schema={child}
-              label={friendlyFieldLabel(key, child.title, locale, key)}
+              label={friendlyFieldLabel(key, child.title, uiLang, key)}
               locale={locale}
               value={values[key] ?? child.default}
               onChange={(next) => props.onChange({ ...values, [key]: next })}
@@ -377,7 +382,7 @@ export function ParamsFields(props: {
                 key={key}
                 id={props.id + '-' + key}
                 schema={child}
-                label={friendlyFieldLabel(key, child.title, locale, key)}
+                label={friendlyFieldLabel(key, child.title, uiLang, key)}
                 locale={locale}
                 value={values[key] ?? child.default}
                 onChange={(next) => props.onChange({ ...values, [key]: next })}
@@ -775,7 +780,7 @@ function BindingField(props: {
           ? ['current-work']
           : [input.type];
 
-  const legendLabel = friendlyFieldLabel(input.name, undefined, options.locale, input.name);
+  const legendLabel = friendlyFieldLabel(input.name, undefined, uiLang, input.name);
 
   // Live advisories computation for media bindings
   const collectionResolvedIds =
@@ -1673,7 +1678,9 @@ function BindingField(props: {
                   options.blocks.some(
                     (b) => 'anchor:' + options.pageId + ':' + b.instanceId === key,
                   ) ? null : (
-                    <option value={key}>{`${boardText().missingTargetPrefix} (${key})`}</option>
+                    <option
+                      value={key}
+                    >{`${boardText(uiLang).missingTargetPrefix} (${key})`}</option>
                   )}
                   <option value="external">{text.externalLink}</option>
                   {options.pages.map((page) => (
@@ -1693,7 +1700,7 @@ function BindingField(props: {
                       block.params['headerTitle'].trim() !== ''
                         ? block.params['headerTitle'].trim()
                         : m !== undefined
-                          ? localizedName(m.manifest.name, options.locale)
+                          ? localizedName(m.manifest.name, uiLang)
                           : `${text.blocks} #${bIdx + 1}`;
                     return (
                       <option
@@ -1940,10 +1947,14 @@ export function BlockInspector(props: {
   readonly initialTab?: 'content' | 'appearance';
   readonly focusRequestNonce?: number;
   readonly fallbackDigests?: Readonly<Record<string, string>>;
+  readonly client?: StudioClient;
+  readonly previewTone?: BlockPreviewTone;
 }): ReactElement {
   const uiLang = useUiLanguage();
   const text = blockText(uiLang);
   const bt = boardText(uiLang);
+  const contextClient = useContext(StudioClientContext);
+  const activeClient = props.client ?? contextClient ?? undefined;
   const isDisabled = props.disabled === true;
   const emitChange = (next: EditableBlockInstance): void => {
     if (!isDisabled) {
@@ -1967,6 +1978,10 @@ export function BlockInspector(props: {
   );
   const currentOrigin = props.block.source === 'project' ? 'project' : 'official';
   const locale = props.options.locale;
+  const variantDescription =
+    variant?.description === undefined
+      ? ''
+      : pickLocalizedText(variant.description, uiLang, { sourceLocale: 'zh-CN' });
 
   const hasHeaderGroupInSchema =
     variant?.paramsSchema?.type === 'object' &&
@@ -2378,7 +2393,7 @@ export function BlockInspector(props: {
                     block.params['headerTitle'].trim() !== ''
                       ? block.params['headerTitle'].trim()
                       : m !== undefined
-                        ? localizedName(m.manifest.name, locale)
+                        ? localizedName(m.manifest.name, uiLang)
                         : `${text.blocks} #${bIdx + 1}`;
                   return (
                     <option
@@ -2453,7 +2468,7 @@ export function BlockInspector(props: {
                 entry.origin === 'project' ? text.originProject : text.originOfficial;
               return (
                 <option key={blockCatalogKey(entry)} value={blockCatalogKey(entry)}>
-                  {`${localizedName(entry.manifest.name, locale)} (${originLabel})`}
+                  {`${localizedName(entry.manifest.name, uiLang)} (${originLabel})`}
                 </option>
               );
             })}
@@ -2462,23 +2477,41 @@ export function BlockInspector(props: {
         {props.manifest === undefined ? (
           <p>{text.unavailable}</p>
         ) : (
-          <label className="psb-bi-select-row">
-            {text.variant}
-            <select
-              disabled={isDisabled}
-              value={props.block.variantId}
-              onChange={(event) => {
-                if (props.manifest)
-                  emitChange(replaceBlock(props.block, props.manifest, event.target.value));
-              }}
-            >
-              {props.manifest.manifest.variants.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {localizedName(entry.name, locale)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <>
+            <label className="psb-bi-select-row">
+              {text.variant}
+              <select
+                disabled={isDisabled}
+                value={props.block.variantId}
+                onChange={(event) => {
+                  if (props.manifest)
+                    emitChange(replaceBlock(props.block, props.manifest, event.target.value));
+                }}
+              >
+                {props.manifest.manifest.variants.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {localizedName(entry.name, uiLang)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {variantDescription !== '' ? (
+              <p className="psb-bi-variant-desc" data-psb="inspector-variant-description">
+                {variantDescription}
+              </p>
+            ) : null}
+            {props.manifest.manifest.variants.length > 1 && variant?.preview !== undefined ? (
+              <div className="psb-bi-variant-thumb" data-psb="inspector-variant-thumb">
+                <BlockThumbImage
+                  block={props.manifest}
+                  client={activeClient}
+                  fallback={<span className="psb-bi-variant-thumb-fallback" aria-hidden="true" />}
+                  tone={props.previewTone ?? 'dark'}
+                  variantId={props.block.variantId}
+                />
+              </div>
+            ) : null}
+          </>
         )}
       </div>
 

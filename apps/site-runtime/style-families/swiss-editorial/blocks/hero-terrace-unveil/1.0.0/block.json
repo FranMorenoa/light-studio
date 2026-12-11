@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "阶梯卷幕双幕开场",
-    "en-US": "Architectural Terrace Opening"
+    "zh-TW": "階梯捲幕雙幕開場",
+    "en": "Architectural Terrace Opening",
+    "en-US": "Architectural Terrace Opening",
+    "ja": "段差テラス二幕オープニング"
   },
   "description": {
     "zh-CN": "左上巨幅编目海报搭配阶梯式逐级错落建筑幕墙画幅，营造建筑展廊空间纵深",
-    "en-US": "Top-left monumental poster paired with descending architectural terrace columns"
+    "zh-TW": "左上巨幅編目海報搭配階梯式逐級錯落建築幕牆畫幅，營造建築展廊空間縱深",
+    "en": "Top-left monumental poster paired with descending architectural terrace columns",
+    "en-US": "Top-left monumental poster paired with descending architectural terrace columns",
+    "ja": "左上の特大ポスター見出しと階段状に下がる建築テラス列が、展示回廊のような空間奥行きを生み出します"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "steep",
             "title": {
               "zh-CN": "阶梯落差幅度",
-              "en-US": "Terrace step depth"
+              "zh-TW": "階梯落差幅度",
+              "en": "Terrace step depth",
+              "en-US": "Terrace step depth",
+              "ja": "テラス段差幅"
             },
             "description": {
-              "zh-CN": "调整右下建筑幕墙列柱的阶梯高低落差"
+              "zh-CN": "调整右下建筑幕墙列柱的阶梯高低落差",
+              "zh-TW": "調整右下建築幕牆列柱的階梯高低落差",
+              "en": "Adjust stepped height drop across descending terrace columns",
+              "en-US": "Adjust stepped height drop across descending terrace columns",
+              "ja": "右下の建築テラス列における段差の落差を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "立柱缝隙",
-              "en-US": "Column gap"
+              "zh-TW": "立柱縫隙",
+              "en": "Column gap",
+              "en-US": "Column gap",
+              "ja": "列間の隙間"
             },
             "description": {
-              "zh-CN": "切换紧邻暗房细缝或松弛建筑列距"
+              "zh-CN": "切换紧邻暗房细缝或松弛建筑列距",
+              "zh-TW": "切換緊鄰暗房細縫或鬆弛建築列距",
+              "en": "Switch between tight darkroom seams and relaxed architectural gutters",
+              "en-US": "Switch between tight darkroom seams and relaxed architectural gutters",
+              "ja": "タイトな暗室細隙間またはゆとりある建築的列間余白を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "在阶梯柱脚显示序号与图注"
+              "zh-CN": "在阶梯柱脚显示序号与图注",
+              "zh-TW": "在階梯柱腳顯示序號與圖註",
+              "en": "Show sequence index and caption at terrace column feet",
+              "en-US": "Show sequence index and caption at terrace column feet",
+              "ja": "段差列の足元に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "0d40a978b6cfd9526ca52257bb1cf4f0214f8e51d443c87a66bfac747d5463c4"
+  "digest": "3c86778d784f5affa2e9175c289848e73d443166726c33a732bd44c272bff69d"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨幅目录满屏显影",
-    "en-US": "Monumental Editorial Directory"
+    "zh-TW": "巨幅目錄滿版顯影",
+    "en": "Monumental Editorial Directory",
+    "en-US": "Monumental Editorial Directory",
+    "ja": "大判ディレクトリ全画面現像"
   },
   "description": {
     "zh-CN": "瑞士极简无缩略图文字目录：悬停行目即浮现对应实拍预览，点击展开完整大图与参数档案",
-    "en-US": "Zero-chrome Swiss typographic directory where hovering any line peeks a floating photograph and clicking unfolds the full plate"
+    "zh-TW": "瑞士極簡無縮圖文字目錄：滑鼠移至行目即浮現對應實拍預覽，點選展開完整大圖與參數檔案",
+    "en": "Zero-chrome Swiss typographic directory where hovering any line peeks a floating photograph and clicking unfolds the full plate",
+    "en-US": "Zero-chrome Swiss typographic directory where hovering any line peeks a floating photograph and clicking unfolds the full plate",
+    "ja": "サムネイルを排した極簡文字目録。行にホバーすると写真が浮かび、クリックで全幅写真と詳細資料が開きます"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a93d04c30597fd30397b48c6a9df70e0da8bbe2e2c9652e581c04ca45afd7408",
       "style.css": "b52f8d09a368b1b322facf9156d08ec070b1a55b7c41bfe68c5688025f611bbd",
-      "script.mjs": "5cec550b40877ba7e46ab373bb7d9fb8b256ced66bc47868036bc3772e24972f"
+      "script.mjs": "8877e21a10e2a904dd32a890105883ed1fcaee5e40d2429f1fe54b9777ef801f"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5cec550b40877ba7e46ab373bb7d9fb8b256ced66bc47868036bc3772e24972f",
-          "bytes": 8909
+          "sha256": "8877e21a10e2a904dd32a890105883ed1fcaee5e40d2429f1fe54b9777ef801f",
+          "bytes": 9518
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "float",
             "title": {
               "zh-CN": "预览显影方式",
-              "en-US": "Preview mode"
+              "zh-TW": "預覽顯影方式",
+              "en": "Preview mode",
+              "en-US": "Preview mode",
+              "ja": "プレビュー表示方式"
             },
             "description": {
-              "zh-CN": "悬停行目时浮现画幅小窗或展宽行内背景"
+              "zh-CN": "悬停行目时浮现画幅小窗或展宽行内背景",
+              "zh-TW": "懸停行目時浮現畫幅小窗或展寬行內背景",
+              "en": "Peek floating preview card or expand inline row background on hover",
+              "en-US": "Peek floating preview card or expand inline row background on hover",
+              "ja": "行ホバー時に浮遊プレビューを出すか行背景を広げます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "display",
             "title": {
               "zh-CN": "目录字号层级",
-              "en-US": "Directory scale"
+              "zh-TW": "目錄字級層級",
+              "en": "Directory scale",
+              "en-US": "Directory scale",
+              "ja": "目次文字サイズ"
             },
             "description": {
-              "zh-CN": "调节巨型索引文字的视觉尺度"
+              "zh-CN": "调节巨型索引文字的视觉尺度",
+              "zh-TW": "調節巨型索引文字的視覺尺度",
+              "en": "Adjust visual scale of the monumental index typography",
+              "en-US": "Adjust visual scale of the monumental index typography",
+              "ja": "巨大な目録見出し文字の視覚スケールを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "カメラ設定を表示"
             },
             "description": {
-              "zh-CN": "在索引行尾显示镜头与地点信息"
+              "zh-CN": "在索引行尾显示镜头与地点信息",
+              "zh-TW": "在索引行尾顯示鏡頭與地點資訊",
+              "en": "Show lens and location metadata at the end of index rows",
+              "en-US": "Show lens and location metadata at the end of index rows",
+              "ja": "目録行の末尾にレンズ・撮影地情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4fae79562db04a42d3712b4a5ffa4637b7ce60422abdef64fa996089664759f0"
+  "digest": "bf8f42496ee249307c9401471b4c072f7edf8cd832d5c832235cd1af63d175a1"
 }

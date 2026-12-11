@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "溶边画册封面",
-    "en-US": "Monograph Dissolved Cover"
+    "zh-TW": "溶邊畫冊封面",
+    "en": "Monograph Dissolved Cover",
+    "en-US": "Monograph Dissolved Cover",
+    "ja": "エッジ溶け込みモノグラフ表紙"
   },
   "description": {
     "zh-CN": "偏静谧画册感的左文右图错栏封面，右侧照片左底双缘羽化柔和溶入底色",
-    "en-US": "Quiet photobook cover with left-overlapping typography and edge-dissolved photography"
+    "zh-TW": "偏靜謐畫冊感的左文右圖錯欄封面，右側照片左底雙緣羽化柔和溶入底色",
+    "en": "Quiet photobook cover with left-overlapping typography and edge-dissolved photography",
+    "en-US": "Quiet photobook cover with left-overlapping typography and edge-dissolved photography",
+    "ja": "静かな写真集を思わせる左文・右図の段違い表紙。右写真の左縁・下縁が背景色へ穏やかに溶け込みます"
   },
   "category": "hero",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,10 +111,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "画面边缘溶合",
-              "en-US": "Dissolve edge"
+              "zh-TW": "畫面邊緣溶合",
+              "en": "Dissolve edge",
+              "en-US": "Dissolve edge",
+              "ja": "エッジ溶け込み"
             },
             "description": {
-              "zh-CN": "切换左侧羽化溶边画册或完整锐利原画框"
+              "zh-CN": "切换左侧羽化溶边画册或完整锐利原画框",
+              "zh-TW": "切換左側羽化溶邊畫冊或完整銳利原畫框",
+              "en": "Switch between left-feathered monograph edge and crisp full frame",
+              "en-US": "Switch between left-feathered monograph edge and crisp full frame",
+              "ja": "左縁をぼかす写真集風エッジまたは鮮明なフル枠を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +132,17 @@
             "default": "overlap",
             "title": {
               "zh-CN": "刊头跨界位置",
-              "en-US": "Typography overlap"
+              "zh-TW": "刊頭跨界位置",
+              "en": "Typography overlap",
+              "en-US": "Typography overlap",
+              "ja": "見出しの跨ぎ位置"
             },
             "description": {
-              "zh-CN": "选择跨过溶边交叠或并排左置阅读栏"
+              "zh-CN": "选择跨过溶边交叠或并排左置阅读栏",
+              "zh-TW": "選擇跨過溶邊交疊或並排左置閱讀欄",
+              "en": "Straddle the feathered edge or sit cleanly beside on the left",
+              "en-US": "Straddle the feathered edge or sit cleanly beside on the left",
+              "ja": "フェザー境界に重ねるか、左側に並べて読みやすく配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -129,10 +152,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "在画册底栏保留作品图注与拍摄参数"
+              "zh-CN": "在画册底栏保留作品图注与拍摄参数",
+              "zh-TW": "在畫冊底欄保留作品圖註與拍攝參數",
+              "en": "Keep work caption and EXIF in the photobook footer strip",
+              "en-US": "Keep work caption and EXIF in the photobook footer strip",
+              "ja": "写真集フッターにキャプションと撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -166,5 +196,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c16ee8e7ef9bf6057ed2014e343206ab9831eada54e050cc0342f27758b1c93f"
+  "digest": "01c78dd1c9ce7c6cb5d9367f16c665d6e3d5776642e6429f2734baa3743711fe"
 }

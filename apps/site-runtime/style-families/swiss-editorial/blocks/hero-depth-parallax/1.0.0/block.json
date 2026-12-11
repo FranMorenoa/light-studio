@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "景深层叠视差空间开场",
-    "en-US": "Multi-Plane Depth Space"
+    "zh-TW": "景深層疊視差空間開場",
+    "en": "Multi-Plane Depth Space",
+    "en-US": "Multi-Plane Depth Space",
+    "ja": "多層奥行きパララックス空間"
   },
   "description": {
     "zh-CN": "通透留白左栏主入口配右区远/中/近三层阶梯画幅，营造立体景深画廊感",
-    "en-US": "Whitespace left masthead paired with multi-plane staggered photographic gallery"
+    "zh-TW": "通透留白左欄主入口配右區遠／中／近三層階梯畫幅，營造立體景深藝廊感",
+    "en": "Whitespace left masthead paired with multi-plane staggered photographic gallery",
+    "en-US": "Whitespace left masthead paired with multi-plane staggered photographic gallery",
+    "ja": "透明感ある左余白の見出しと、右側の遠・中・近3層段差ギャラリーが立体的な奥行きを作り出します"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5f4c84ef92c5e87082bdd010db02e21c668492ec040c65eff505e503ba05cf3d",
       "style.css": "40a42cf619f3c03ccbed935d452188a57ac7bd2bbfcb6ec39dbd3ea969452524",
-      "script.mjs": "100da9b981c42a18289d280fcbfa56c3e4bda18fdf7dc2a7e9a8277dbcb223fe"
+      "script.mjs": "76ada64c11653726fe40b44ededf8ee12bb1dc4bd8d791598c4aa1c09c1bcde2"
     }
   },
   "preview": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +103,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "100da9b981c42a18289d280fcbfa56c3e4bda18fdf7dc2a7e9a8277dbcb223fe",
-          "bytes": 3888
+          "sha256": "76ada64c11653726fe40b44ededf8ee12bb1dc4bd8d791598c4aa1c09c1bcde2",
+          "bytes": 4593
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": "layered",
             "title": {
               "zh-CN": "景深阶梯错位",
-              "en-US": "Depth stagger"
+              "zh-TW": "景深階梯錯位",
+              "en": "Depth stagger",
+              "en-US": "Depth stagger",
+              "ja": "奥行き段差配置"
             },
             "description": {
-              "zh-CN": "切换远中近三层立体错位或齐整画廊排布"
+              "zh-CN": "切换远中近三层立体错位或齐整画廊排布",
+              "zh-TW": "切換遠中近三層立體錯位或齊整藝廊排列",
+              "en": "Switch between 3-plane depth stagger and flush gallery alignment",
+              "en-US": "Switch between 3-plane depth stagger and flush gallery alignment",
+              "ja": "遠・中・近の3層立体段差または整列ギャラリー配置を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "elevated",
             "title": {
               "zh-CN": "画幅浮影边框",
-              "en-US": "Plate elevation"
+              "zh-TW": "畫幅浮影邊框",
+              "en": "Plate elevation",
+              "en-US": "Plate elevation",
+              "ja": "図版浮き枠表現"
             },
             "description": {
-              "zh-CN": "为层级展框保留细线衬边或纯然无框悬浮"
+              "zh-CN": "为层级展框保留细线衬边或纯然无框悬浮",
+              "zh-TW": "為層級展框保留細線襯邊或純然無框懸浮",
+              "en": "Keep a fine hairline border around the plate or float frameless",
+              "en-US": "Keep a fine hairline border around the plate or float frameless",
+              "ja": "図版に極細の枠縁を残すか、枠なしで純粋に浮遊させます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の番号を表示"
             },
             "description": {
-              "zh-CN": "控制层叠展框底部的序号与图注条"
+              "zh-CN": "控制层叠展框底部的序号与图注条",
+              "zh-TW": "控制層疊展框底部的序號與圖註條",
+              "en": "Toggle index numbers and caption strip beneath stacked frames",
+              "en-US": "Toggle index numbers and caption strip beneath stacked frames",
+              "ja": "重なり表示のフレーム下部にある番号・注釈帯の表示を切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "315689025967b100cf3bd2a25f8a9ebbe740051d9edb4a4c611e5e9d3e097e77"
+  "digest": "5b7c4e3d346982eff65b53879fd7852f2465e96398576cc3bfcba9eed2a08c56"
 }

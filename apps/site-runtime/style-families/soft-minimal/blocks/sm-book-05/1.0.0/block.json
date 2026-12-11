@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 裸脊锁线平摊书叠与刷页台",
-    "en-US": "05 · Swiss-Bound Spine & Fore-Edge Thumb-Flip"
+    "zh-TW": "05 · 裸脊線裝平攤書疊與刷頁台",
+    "en": "05 · Swiss-Bound Spine & Fore-Edge Thumb-Flip",
+    "en-US": "05 · Swiss-Bound Spine & Fore-Edge Thumb-Flip",
+    "ja": "05 · コデックス装平開き＆パラパラ台"
   },
   "description": {
     "zh-CN": "平摊裸脊锁线精装大画册，中缝呈现实体棉线锁线，左右书口阶梯切口叠边刻画真实书本厚度。",
-    "en-US": "Exposed Swiss-bound flat monograph displaying woven cotton spine stitches and multi-leaf fore-edge rules."
+    "zh-TW": "平攤裸脊線裝精裝大畫冊，中縫呈現實體棉線鎖線，左右書口階梯切口疊邊刻畫真實書本厚度。",
+    "en": "Exposed Swiss-bound flat monograph displaying woven cotton spine stitches and multi-leaf fore-edge rules.",
+    "en-US": "Exposed Swiss-bound flat monograph displaying woven cotton spine stitches and multi-leaf fore-edge rules.",
+    "ja": "糸かがり背表紙を露出したコデックス装の見開き台。中央の綴じ糸と小口の重なりが実物の厚みを伝えます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "43ec012f4eea5635b431effdde93edd06fa40088807ce90ec295c6f4828c1d5d",
       "style.css": "8891bee78f0d6207f48235330da9504b13a02f729736653c777c338f98f51f1d",
-      "script.mjs": "59bf2ba5a7c8542cb121074d97dc30e00e4dc843fe451d01ab9b08af069f97ed"
+      "script.mjs": "d8f1a315d28f1d4aa126890185cdb9166d6191c98802e1648358778998e55f88"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "59bf2ba5a7c8542cb121074d97dc30e00e4dc843fe451d01ab9b08af069f97ed",
-          "bytes": 14690
+          "sha256": "d8f1a315d28f1d4aa126890185cdb9166d6191c98802e1648358778998e55f88",
+          "bytes": 15890
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "accent",
             "title": {
               "zh-CN": "棉线色泽",
-              "en-US": "Stitch thread"
+              "zh-TW": "棉線色澤",
+              "en": "Stitch thread",
+              "en-US": "Stitch thread",
+              "ja": "綴じ糸の色"
             },
             "description": {
               "zh-CN": "选择强调色锁线或原色亚麻棉线",
-              "en-US": "Pick accent or natural linen thread along exposed spine"
+              "zh-TW": "選擇強調色鎖線或原色亞麻棉線",
+              "en": "Pick accent or natural linen thread along exposed spine",
+              "en-US": "Pick accent or natural linen thread along exposed spine",
+              "ja": "露出した背表紙の綴じ糸をアクセント色または自然色リネンから選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书脚参数",
-              "en-US": "Show EXIF footnote"
+              "zh-TW": "顯示書腳參數",
+              "en": "Show EXIF footnote",
+              "en-US": "Show EXIF footnote",
+              "ja": "EXIF 脚注を表示"
             },
             "description": {
               "zh-CN": "在每页底部显示拍摄参数",
-              "en-US": "Display EXIF detail beneath pages"
+              "zh-TW": "在每頁底部顯示拍攝參數",
+              "en": "Display EXIF detail beneath pages",
+              "en-US": "Display EXIF detail beneath pages",
+              "ja": "各ページ下部に EXIF 詳細を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "20a15cd7395102bc723d6b3e36bb1c8c755322f074f0dc8cd45e76436ef7a7d7"
+  "digest": "ccc97b7454f7e840752de5bef85b24f9ae1505e4e71883472dd14eacd75550da"
 }

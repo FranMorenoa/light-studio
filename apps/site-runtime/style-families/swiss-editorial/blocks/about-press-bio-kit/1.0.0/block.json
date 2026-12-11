@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "媒体简介与策展一键取用包",
-    "en-US": "Curator & Press Bio Kit"
+    "zh-TW": "媒體簡介與策展一鍵取用包",
+    "en": "Curator & Press Bio Kit",
+    "en-US": "Curator & Press Bio Kit",
+    "ja": "プレス・キュレーター用プロフィール"
   },
   "description": {
     "zh-CN": "面向投稿报名与策展联系：含短/中两档简介、署名规范条与代表作像素规格清册",
-    "en-US": "Press & submission kit with multi-length bios, credit bar & representative plate specs"
+    "zh-TW": "面向投稿報名與策展聯絡：含短／中兩檔簡介、署名規範條與代表作像素規格清冊",
+    "en": "Press & submission kit with multi-length bios, credit bar & representative plate specs",
+    "en-US": "Press & submission kit with multi-length bios, credit bar & representative plate specs",
+    "ja": "公募やキュレーション連絡に便利な2種の長さの略歴・表記ルール・代表作画素数一覧をまとめた資料キット"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "858d56cd36b2c684731f816d937c459cbe2fc85077f08ef6cb5efce7b3bf5615",
       "style.css": "19338957cac4ec8b4350323e655bdbe02884da6597a2dee823240bb6019871f9",
-      "script.mjs": "d835f725a6955d5fbba3a1ac7275dd0c86d36129fa2de36281e8413a07e76180"
+      "script.mjs": "f96b0431a3246ec5c32c668317eb6a7b2604e43267b1bcb95526528c03892f5b"
     }
   },
   "preview": {
@@ -94,7 +100,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -109,8 +118,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d835f725a6955d5fbba3a1ac7275dd0c86d36129fa2de36281e8413a07e76180",
-          "bytes": 6710
+          "sha256": "f96b0431a3246ec5c32c668317eb6a7b2604e43267b1bcb95526528c03892f5b",
+          "bytes": 7685
         }
       },
       "paramsSchema": {
@@ -123,10 +132,17 @@
             "default": "split",
             "title": {
               "zh-CN": "资料包排版",
-              "en-US": "Kit layout"
+              "zh-TW": "資料包排版",
+              "en": "Kit layout",
+              "en-US": "Kit layout",
+              "ja": "資料キットの配置"
             },
             "description": {
-              "zh-CN": "切换左右双栏或上下堆叠资料包排版"
+              "zh-CN": "切换左右双栏或上下堆叠资料包排版",
+              "zh-TW": "切換左右雙欄或上下堆疊資料包排版",
+              "en": "Switch between 2-column press kit and stacked vertical layout",
+              "en-US": "Switch between 2-column press kit and stacked vertical layout",
+              "ja": "左右2列の資料キットまたは上下縦積みレイアウトを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -136,10 +152,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示原图尺寸规格",
-              "en-US": "Show pixel dimensions"
+              "zh-TW": "顯示原圖尺寸規格",
+              "en": "Show pixel dimensions",
+              "en-US": "Show pixel dimensions",
+              "ja": "元画像の寸法を表示"
             },
             "description": {
-              "zh-CN": "在媒体样片下方标注宽×高像素规格"
+              "zh-CN": "在媒体样片下方标注宽×高像素规格",
+              "zh-TW": "在媒體樣片下方標註寬×高像素規格",
+              "en": "Annotate pixel dimensions (width × height) under press plates",
+              "en-US": "Annotate pixel dimensions (width × height) under press plates",
+              "ja": "作例プレートの下に横×縦のピクセル解像度を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,10 +172,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示标准署名栏",
-              "en-US": "Show credit line box"
+              "zh-TW": "顯示標準署名欄",
+              "en": "Show credit line box",
+              "en-US": "Show credit line box",
+              "ja": "クレジット表記欄を表示"
             },
             "description": {
-              "zh-CN": "展示可直接摘录的标准化署名条"
+              "zh-CN": "展示可直接摘录的标准化署名条",
+              "zh-TW": "展示可直接摘錄的標準化署名條",
+              "en": "Show standardized copy-ready credit line bar",
+              "en-US": "Show standardized copy-ready credit line bar",
+              "ja": "そのまま引用しやすい定型クレジット表記バーを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +212,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "eb9ba9baedc3c65d4144b63ee51e451dbfafe3e60ce2ceaab601650b51f0a7d6"
+  "digest": "4d2921af6c6f902df9d49bbf2a018e65586e2e457ce9b08ad41f53aae3854045"
 }

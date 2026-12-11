@@ -5,6 +5,7 @@
  * 封面回落「跟随首张」（`coverAssetId: null`），支持逐张分镜说明 `sceneNotes`（纯 string）
  * 与自定义字段 `customFields` 的增量补丁计算。
  */
+import { interpolate, pickText, type Locale } from '../../app/messages.js';
 import type { WorkContentPayload } from '../../data/types.js';
 
 export interface SeriesCustomField {
@@ -318,4 +319,33 @@ export function memberLabel(
 /** 从 `GET /api/content/work/:id` 载荷读草稿的便捷入口（kind 非 series 回 null）。 */
 export function draftFromWorkContent(content: WorkContentPayload): SeriesDraft | null {
   return draftFromFrontmatter(content.frontmatter, content.body);
+}
+
+export const SERIES_RESCAN_EXIF_TEXT: Readonly<
+  Record<Locale, { readonly updated: string; readonly failed: string }>
+> = {
+  'zh-CN': {
+    updated: '已刷新拍摄参数（更新 {count} 项）',
+    failed: '刷新拍摄参数失败，请稍后再试',
+  },
+  'zh-TW': {
+    updated: '已重新整理拍攝參數（更新 {count} 項）',
+    failed: '重新整理拍攝參數失敗，請稍後再試',
+  },
+  en: {
+    updated: 'Refreshed EXIF metadata ({count} updated)',
+    failed: 'Failed to refresh EXIF metadata; please try again later',
+  },
+  ja: {
+    updated: '撮影情報を更新しました（{count} 件更新）',
+    failed: '撮影情報の更新に失敗しました。しばらくしてから再試行してください',
+  },
+};
+
+export function formatSeriesRescanExifMessage(
+  lang: Locale,
+  result: { readonly ok: true; readonly updated: number } | { readonly ok: false },
+): string {
+  const table = pickText(SERIES_RESCAN_EXIF_TEXT, lang);
+  return result.ok ? interpolate(table.updated, { count: result.updated }) : table.failed;
 }

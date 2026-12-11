@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "斜刃折幕手风琴画廊",
-    "en-US": "Diagonal-Shear Accordion Bays"
+    "zh-TW": "斜刃摺幕手風琴藝廊",
+    "en": "Diagonal-Shear Accordion Bays",
+    "en-US": "Diagonal-Shear Accordion Bays",
+    "ja": "斜めカット・アコーディオン展示"
   },
   "description": {
     "zh-CN": "八度斜缝建筑切幕配合反向校正正立原片与底栏展签",
-    "en-US": "Diagonal sheared accordion apertures housing counter-straightened upright photographs"
+    "zh-TW": "八度斜縫建築切幕配合反向校正正立原片與底欄展籤",
+    "en": "Diagonal sheared accordion apertures housing counter-straightened upright photographs",
+    "en-US": "Diagonal sheared accordion apertures housing counter-straightened upright photographs",
+    "ja": "8度傾斜の建築スリット幕の内部で写真が水平正立を保つアコーディオン展示と下部ラベル"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "edbed12e2d08820bb40202aa840dd15e5ef6738ee3a57ae61970e1a27020a4d8",
       "style.css": "d61c091ada17c93aee05353899bfc75f11f7afbc2742ee3809f3176b48a8b38e",
-      "script.mjs": "16410b56687cf8dfcc5979949a874eb17d9c942f87e00c3163d0bd83e3acb7a4"
+      "script.mjs": "d2ca19cbe0476529e71612ae991ffe1c4085382be820bb4a87600b93dc3178cc"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "16410b56687cf8dfcc5979949a874eb17d9c942f87e00c3163d0bd83e3acb7a4",
-          "bytes": 6949
+          "sha256": "d2ca19cbe0476529e71612ae991ffe1c4085382be820bb4a87600b93dc3178cc",
+          "bytes": 7596
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-diagonal-balance",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "bold",
             "title": {
               "zh-CN": "斜刃倾角",
-              "en-US": "Shear angle"
+              "zh-TW": "斜刃傾角",
+              "en": "Shear angle",
+              "en-US": "Shear angle",
+              "ja": "斜刃の傾斜角"
             },
             "description": {
               "zh-CN": "设定折幕切缝的倾斜度，内片始终保持水平正立",
-              "en-US": "Diagonal cut angle while keeping photographs optically upright"
+              "zh-TW": "設定摺幕切縫的傾斜度，內片始終保持水平正立",
+              "en": "Diagonal cut angle while keeping photographs optically upright",
+              "en-US": "Diagonal cut angle while keeping photographs optically upright",
+              "ja": "斜めスリットの角度を設定します（内部の写真は常に正立を保ちます）"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏铭文",
-              "en-US": "Show bottom bar"
+              "zh-TW": "顯示底欄銘文",
+              "en": "Show bottom bar",
+              "en-US": "Show bottom bar",
+              "ja": "下部情報バーを表示"
             },
             "description": {
               "zh-CN": "在斜幕展框下方显示编号与作品标题",
-              "en-US": "Display title and piece number below frame"
+              "zh-TW": "在斜幕展框下方顯示編號與作品標題",
+              "en": "Display title and piece number below frame",
+              "en-US": "Display title and piece number below frame",
+              "ja": "斜幕フレームの下に作品番号とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7484bf04e9a440b2aa617fb40f8f6418325a892425029a28a681189a21b0ce8b"
+  "digest": "fc1fdac16466fe9f666ae301cf2926284016d1995405235c8e3ae80fa7d3cb18"
 }

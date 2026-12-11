@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "标尺联动横向画廊卷轴",
-    "en-US": "Ruler-Synced Horizontal Reel"
+    "zh-TW": "標尺連動橫向藝廊卷軸",
+    "en": "Ruler-Synced Horizontal Reel",
+    "en-US": "Ruler-Synced Horizontal Reel",
+    "ja": "目盛り連動の横長ギャラリーリール"
   },
   "description": {
     "zh-CN": "顶部刻度标尺随水平卷轴联动推进，每格编号对应精准齿孔标线",
-    "en-US": "Architectural tick-mark ruler anchored above a horizontal scrolling film reel"
+    "zh-TW": "頂部刻度標尺隨水平卷軸連動推進，每格編號對應精準齒孔標線",
+    "en": "Architectural tick-mark ruler anchored above a horizontal scrolling film reel",
+    "en-US": "Architectural tick-mark ruler anchored above a horizontal scrolling film reel",
+    "ja": "上部の建築目盛り定規が横スクロールリールと連動して進み、各コマ番号がパーフォレーションに揃います"
   },
   "category": "gallery",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5dc9241ce07db4969872a9640720ef64eaaf5f9c9b1573b5dbee9d1e1464df0d",
       "style.css": "5a439acc493bda51a2e9cfedcf13beda3b8e7fa78e7b747b6375b79ac24bec70",
-      "script.mjs": "43a27db8a947e290c17d414b858b8fc7414810e93ecef4bc43b6b89f67ebe919"
+      "script.mjs": "ba57a98cdc328b23180390a04b916e59b9b6202479b3fe9dfba5212a0f91d3c5"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "43a27db8a947e290c17d414b858b8fc7414810e93ecef4bc43b6b89f67ebe919",
-          "bytes": 9157
+          "sha256": "ba57a98cdc328b23180390a04b916e59b9b6202479b3fe9dfba5212a0f91d3c5",
+          "bytes": 9735
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "fine",
             "title": {
               "zh-CN": "标尺刻线密度",
-              "en-US": "Ruler ticks"
+              "zh-TW": "標尺刻線密度",
+              "en": "Ruler ticks",
+              "en-US": "Ruler ticks",
+              "ja": "定規目盛り密度"
             },
             "description": {
-              "zh-CN": "细密暗房底片刻线或宽距画册页码刻线"
+              "zh-CN": "细密暗房底片刻线或宽距画册页码刻线",
+              "zh-TW": "細密暗房底片刻線或寬距畫冊頁碼刻線",
+              "en": "Choose dense film-reel ticks or spaced monograph page ticks",
+              "en-US": "Choose dense film-reel ticks or spaced monograph page ticks",
+              "ja": "細かな暗室フィルム目盛りまたはゆったりした書籍ページ目盛りを選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "editorial",
             "title": {
               "zh-CN": "画幅尺寸级别",
-              "en-US": "Frame scale"
+              "zh-TW": "畫幅尺寸級別",
+              "en": "Frame scale",
+              "en-US": "Frame scale",
+              "ja": "フレームサイズ"
             },
             "description": {
-              "zh-CN": "单幅在横向滑轨中所占宽度"
+              "zh-CN": "单幅在横向滑轨中所占宽度",
+              "zh-TW": "單幅在橫向滑軌中所佔寬度",
+              "en": "Width occupied by each plate along the horizontal rail",
+              "en-US": "Width occupied by each plate along the horizontal rail",
+              "ja": "横スクロールレール内で1点あたりが占める幅を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示标尺签注",
-              "en-US": "Show reel metadata"
+              "zh-TW": "顯示標尺籤註",
+              "en": "Show reel metadata",
+              "en-US": "Show reel metadata",
+              "ja": "リール注釈を表示"
             },
             "description": {
-              "zh-CN": "保留编号、标题与拍摄参数行"
+              "zh-CN": "保留编号、标题与拍摄参数行",
+              "zh-TW": "保留編號、標題與拍攝參數行",
+              "en": "Keep index number, title, and EXIF metadata line",
+              "en-US": "Keep index number, title, and EXIF metadata line",
+              "ja": "番号・タイトル・撮影データ行を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -218,5 +269,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "6622e45df573eac68a3568fc9391c5f76c2cda3541efd0e820452d1f52869f7b"
+  "digest": "d80a2056322d418f057169c3acb84ef64d82a4ee3aa2ca0727964eb1776711ac"
 }

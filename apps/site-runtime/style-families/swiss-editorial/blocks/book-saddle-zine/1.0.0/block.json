@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "骑马钉摄影杂志跨页",
-    "en-US": "Saddle-Stitch Photo Zine"
+    "zh-TW": "騎馬釘攝影雜誌跨頁",
+    "en": "Saddle-Stitch Photo Zine",
+    "en-US": "Saddle-Stitch Photo Zine",
+    "ja": "中綴じ写真 ZINE 見開き"
   },
   "description": {
     "zh-CN": "双针骑马钉装订中缝与纸谷投影，还原独立摄影杂志翻阅质感",
-    "en-US": "Facing zine monograph spreads bound along a shaded central wire-stitched spine"
+    "zh-TW": "雙針騎馬釘裝訂中縫與紙谷投影，還原獨立攝影雜誌翻閱質感",
+    "en": "Facing zine monograph spreads bound along a shaded central wire-stitched spine",
+    "en-US": "Facing zine monograph spreads bound along a shaded central wire-stitched spine",
+    "ja": "ホチキス中綴じの綴じ目と紙の陰影を再現し、インディペンデント写真 ZINE をめくる質感を届けます"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "412001308b127cbea29efd784278e8389359f53d7ae79adf6447123946c44603",
       "style.css": "cbc278095ee72ec12b427cc47831deecde5f87c98b4f7b3953429f5ae89ea559",
-      "script.mjs": "4ef80ade9138b8b98893322c2f17aba7f2bb7bd38e23ddd2a619124b69830cd5"
+      "script.mjs": "fd5ed96ba3ee9e5237b47441d0dc0cc9d067399fb4875ed73faefec6dc0f4c8c"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4ef80ade9138b8b98893322c2f17aba7f2bb7bd38e23ddd2a619124b69830cd5",
-          "bytes": 6189
+          "sha256": "fd5ed96ba3ee9e5237b47441d0dc0cc9d067399fb4875ed73faefec6dc0f4c8c",
+          "bytes": 6866
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "中缝书谷阴影",
-              "en-US": "Spine crease"
+              "zh-TW": "中縫書谷陰影",
+              "en": "Spine crease",
+              "en-US": "Spine crease",
+              "ja": "綴じ目の谷影"
             },
             "description": {
               "zh-CN": "调整骑马钉中央折痕投影的浓淡",
-              "en-US": "Depth of center gutter shadow along wire staples"
+              "zh-TW": "調整騎馬釘中央摺痕投影的濃淡",
+              "en": "Depth of center gutter shadow along wire staples",
+              "en-US": "Depth of center gutter shadow along wire staples",
+              "ja": "中綴じホチキス綴じ目に落ちる中央谷影の濃さを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书页注脚",
-              "en-US": "Show page footnotes"
+              "zh-TW": "顯示書頁註腳",
+              "en": "Show page footnotes",
+              "en-US": "Show page footnotes",
+              "ja": "ページ脚注を表示"
             },
             "description": {
               "zh-CN": "在杂志对页下沿显示版号与说明",
-              "en-US": "Display folio number and plate caption"
+              "zh-TW": "在雜誌對頁下沿顯示版號與說明",
+              "en": "Display folio number and plate caption",
+              "en-US": "Display folio number and plate caption",
+              "ja": "雑誌見開きの下縁にページ番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9528ad87671e7eb6b7ee0f1089e7c390f77632083018e0a9ab62a55adb406053"
+  "digest": "9816675255b28cb6d26235e3eac33a5dd743f7bfd64185cd369c5f8661d0c423"
 }

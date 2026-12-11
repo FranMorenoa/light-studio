@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "经典自适应详情",
-    "en-US": "Classic Adaptive Detail"
+    "zh-TW": "經典自適應詳情",
+    "en": "Classic Adaptive Detail",
+    "en-US": "Classic Adaptive Detail",
+    "ja": "クラシック適応詳細"
   },
   "description": {
     "zh-CN": "兼顾横幅风光与竖幅肖像的稳妥单品详情，简洁题眉与平衡对齐版心",
-    "en-US": "Balanced universal detail layout gracefully accommodating horizontal and vertical frames"
+    "zh-TW": "兼顧橫幅風光與直幅肖像的穩妥單品詳情，簡潔題眉與平衡對齊版心",
+    "en": "Balanced universal detail layout gracefully accommodating horizontal and vertical frames",
+    "en-US": "Balanced universal detail layout gracefully accommodating horizontal and vertical frames",
+    "ja": "横位置の風景も縦位置の人物も破綻なく受け止める、簡潔な見出しと均衡ある汎用詳細レイアウト"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8061c820f72511e0f56135073c05b9ec8a978223a3c4a47051277e850346f831",
       "style.css": "6c30744f572cb0790641940c2ffb47522b1ccefea3fee5b84749526e8638f43b",
-      "script.mjs": "94b5f51859e983d265849be16a93b6b8bc4d49130eca3dd5e9aab18a059d707d"
+      "script.mjs": "e4866fc837aa8eabb09a12cac5a3379b87509b008368e69a391bf983286c5cfc"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "94b5f51859e983d265849be16a93b6b8bc4d49130eca3dd5e9aab18a059d707d",
-          "bytes": 7904
+          "sha256": "e4866fc837aa8eabb09a12cac5a3379b87509b008368e69a391bf983286c5cfc",
+          "bytes": 8672
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "viewport-fit",
             "title": {
               "zh-CN": "竖片适配模式",
-              "en-US": "Frame containment"
+              "zh-TW": "直片適配模式",
+              "en": "Frame containment",
+              "en-US": "Frame containment",
+              "ja": "縦写真の収め方"
             },
             "description": {
-              "zh-CN": "一屏收尽全片或按原图比例自由撑开"
+              "zh-CN": "一屏收尽全片或按原图比例自由撑开",
+              "zh-TW": "一螢幕收盡全片或依原圖比例自由撐開",
+              "en": "Fit full frame within viewport or expand at natural aspect",
+              "en-US": "Fit full frame within viewport or expand at natural aspect",
+              "ja": "画面内に全体を収めるか、元比率のまま自然に伸ばします"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "split-bar",
             "title": {
               "zh-CN": "题眉排版方式",
-              "en-US": "Header alignment"
+              "zh-TW": "題眉排版方式",
+              "en": "Header alignment",
+              "en-US": "Header alignment",
+              "ja": "見出し配置"
             },
             "description": {
-              "zh-CN": "左右分栏题眉或垂直居上排列"
+              "zh-CN": "左右分栏题眉或垂直居上排列",
+              "zh-TW": "左右分欄題眉或垂直居上排列",
+              "en": "Place header side-by-side in split columns or stacked on top",
+              "en-US": "Place header side-by-side in split columns or stacked on top",
+              "ja": "見出しを左右2列に並べるか、上部に縦積み配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片信息",
-              "en-US": "Show frame metadata"
+              "zh-TW": "顯示底片資訊",
+              "en": "Show frame metadata",
+              "en-US": "Show frame metadata",
+              "ja": "コマ情報を表示"
             },
             "description": {
-              "zh-CN": "保留编号、说明与技术参数行"
+              "zh-CN": "保留编号、说明与技术参数行",
+              "zh-TW": "保留編號、說明與技術參數行",
+              "en": "Keep index number, caption, and technical specs line",
+              "en-US": "Keep index number, caption, and technical specs line",
+              "ja": "番号・解説・撮影技術データ行を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "602ccc89cbb5771716bd72071e6c6216eb62a0ef411055e2ca862f7d508dfe31"
+  "digest": "c016a2b9aa20c7d6a0e82f3a65a78dc5a7a963e546f8eae14158b67935d36770"
 }

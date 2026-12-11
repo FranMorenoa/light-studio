@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "整页吸顶年号竖向编年史",
-    "en-US": "Sticky Spine Chronicle Timeline"
+    "zh-TW": "整頁置頂年號直向編年史",
+    "en": "Sticky Spine Chronicle Timeline",
+    "en-US": "Sticky Spine Chronicle Timeline",
+    "ja": "固定年号付き縦型編年史"
   },
   "description": {
     "zh-CN": "左栏吸顶编年脊线标注时期概览，右栏随拍摄日期垂直顺延展陈原比例作品编目",
-    "en-US": "Sticky chronological spine rail paired with vertical timeline entries & EXIF"
+    "zh-TW": "左欄置頂編年脊線標註時期概覽，右欄隨拍攝日期垂直順延展陳原比例作品編目",
+    "en": "Sticky chronological spine rail paired with vertical timeline entries & EXIF",
+    "en-US": "Sticky chronological spine rail paired with vertical timeline entries & EXIF",
+    "ja": "左の固定編年軸に時期概要を示し、右列で撮影日順に元比率作品の目録と EXIF を縦に展開します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "43b615a942ccb5d3c272da6d6fe5238fa9de705cce3abed9f92b3f0f5253aa10",
       "style.css": "7150fd29e6b00979f1011473307dcc017e9dcf0311534951933f3cb0ce381ec5",
-      "script.mjs": "f71dfe3a06c3c77edf6e30dd161bb456f7d755221016b7583757dec47909f87e"
+      "script.mjs": "6fa0eff28383642f44c167a7733a8158d00d296431381a6040083092c4899c83"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f71dfe3a06c3c77edf6e30dd161bb456f7d755221016b7583757dec47909f87e",
-          "bytes": 6379
+          "sha256": "6fa0eff28383642f44c167a7733a8158d00d296431381a6040083092c4899c83",
+          "bytes": 7142
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -168,10 +198,17 @@
             "default": true,
             "title": {
               "zh-CN": "左侧编年柱吸顶",
-              "en-US": "Sticky timeline spine"
+              "zh-TW": "左側編年柱置頂",
+              "en": "Sticky timeline spine",
+              "en-US": "Sticky timeline spine",
+              "ja": "左タイムライン軸を固定"
             },
             "description": {
-              "zh-CN": "浏览长编年史时保持左侧时代标识固定在视口顶部"
+              "zh-CN": "浏览长编年史时保持左侧时代标识固定在视口顶部",
+              "zh-TW": "瀏覽長編年史時保持左側時代標識固定在視窗頂部",
+              "en": "Pin the left era index at top while scrolling long chronicles",
+              "en-US": "Pin the left era index at top while scrolling long chronicles",
+              "ja": "長い年表をスクロール中も左の年代インデックスを上部に固定します"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -181,10 +218,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时间轴刻度点",
-              "en-US": "Show timeline dots"
+              "zh-TW": "顯示時間軸刻度點",
+              "en": "Show timeline dots",
+              "en-US": "Show timeline dots",
+              "ja": "タイムライン点を表示"
             },
             "description": {
-              "zh-CN": "在每个时期节点处展示瑞士几何节点圆点"
+              "zh-CN": "在每个时期节点处展示瑞士几何节点圆点",
+              "zh-TW": "在每個時期節點處展示瑞士幾何節點圓點",
+              "en": "Show Swiss geometric milestone dots at each period node",
+              "en-US": "Show Swiss geometric milestone dots at each period node",
+              "ja": "各時代の節目にスイス式幾何ドット記号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "c5ad0c0b103c5f3d1538021469f897dcd1285f7eea7b717de6dcc6b4f97ba7b4"
+  "digest": "1d256045b305080e4d930fcfc65d598134b61a28954748ffb615f6a80e286da0"
 }

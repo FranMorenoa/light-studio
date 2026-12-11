@@ -12,9 +12,11 @@ import type { Diagnostic } from '@psb/core-schema';
 
 import {
   BlockManifestSchema,
+  collectPreviewPaths,
   validateBlockManifestStructure,
   validateParamsValue,
   type BlockManifest,
+  type BlockPreview,
   type ParamsNode,
 } from './block-manifest.js';
 import { diagnostic } from './diagnostics.js';
@@ -102,6 +104,45 @@ function decodeUtf8(bytes: Uint8Array): string | null {
   } catch {
     return null;
   }
+}
+
+/** 校验块级与变体级可选 preview 缩略图路径：相对路径合法性 + 若磁盘存在则禁符号链接越界。 */
+export async function validatePreviewResources(
+  source: ResourceSource,
+  rootPath: string,
+  versionDir: string,
+  manifestPath: string,
+  blockId: string,
+  previews: readonly (BlockPreview | undefined)[],
+): Promise<Diagnostic | null> {
+  const seen = new Set<string>();
+  for (const preview of previews) {
+    for (const candidate of collectPreviewPaths(preview)) {
+      if (seen.has(candidate)) {
+        continue;
+      }
+      seen.add(candidate);
+      if (validateRelativePath(candidate) !== null) {
+        return blockResource(manifestPath, blockId, candidate, 'invalid-path');
+      }
+      const fullPath = `${versionDir}/${candidate}`;
+      if (validateRelativePath(fullPath) !== null) {
+        return blockResource(manifestPath, blockId, candidate, 'invalid-path');
+      }
+      const fileStat = await source.statFile(fullPath);
+      if (fileStat === null) {
+        continue;
+      }
+      if (fileStat !== 'file') {
+        return blockResource(manifestPath, blockId, candidate, 'not-file');
+      }
+      const fileResolved = await source.realpath(fullPath);
+      if (fileResolved === null || !isWithinRoot(rootPath, fileResolved)) {
+        return blockResource(manifestPath, blockId, candidate, 'escape');
+      }
+    }
+  }
+  return null;
 }
 
 /** 加载一个板块；族清单无效时整单失败（族错误是块可加载的前提）。 */
@@ -373,6 +414,18 @@ async function readBlockBundles(
   }
 
   const rootPath = await source.rootPath();
+  const previewError = await validatePreviewResources(
+    source,
+    rootPath,
+    versionDir,
+    manifestPath,
+    ref.blockId,
+    [manifest.preview, ...manifest.variants.map((variant) => variant.preview)],
+  );
+  if (previewError !== null) {
+    return { ok: false, diagnostics: [previewError] };
+  }
+
   const bundles: BlockBundle[] = [];
   for (const variant of variants) {
     const files: { path: string; bytes: number; sha256: string }[] = [];

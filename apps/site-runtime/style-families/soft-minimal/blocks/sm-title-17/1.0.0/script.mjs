@@ -11,8 +11,23 @@ function makeEl(doc, tag, cls, inst, text) {
   return setInstAttr(el, inst);
 }
 
-function isEnDoc(root) {
-  return (root.ownerDocument?.documentElement?.lang || '').toLowerCase().startsWith('en');
+function pickLocale4(root, zh, tw, enVal, ja) {
+  const lang = (
+    root?.ownerDocument?.documentElement?.getAttribute?.('lang') ||
+    root?.ownerDocument?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return enVal;
+  return zh;
 }
 
 function collectMedia(root, sel) {
@@ -33,9 +48,12 @@ function collectMedia(root, sel) {
 
 function createLightbox(root, inst, signal) {
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const dlg = makeEl(doc, 'dialog', 'sm-psb-dlg', inst);
-  dlg.setAttribute('aria-label', en ? 'Frame inspection' : '图版灯箱检视');
+  dlg.setAttribute(
+    'aria-label',
+    loc4('图版灯箱检视', '圖版燈箱檢視', 'Frame inspection', '図版拡大表示'),
+  );
 
   const bar = makeEl(doc, 'div', 'sm-psb-dlg-bar', inst);
   const meta = makeEl(doc, 'div', 'sm-psb-dlg-meta', inst);
@@ -43,16 +61,34 @@ function createLightbox(root, inst, signal) {
   const titleEl = makeEl(doc, 'p', 'sm-psb-dlg-title', inst, '');
   meta.append(countEl, titleEl);
 
-  const closeBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Close' : '关闭');
+  const closeBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('关闭', '關閉', 'Close', '閉じる'),
+  );
   closeBtn.type = 'button';
   bar.append(meta, closeBtn);
 
   const stage = makeEl(doc, 'div', 'sm-psb-dlg-stage', inst);
-  const prevBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Prev' : '上一张');
+  const prevBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('上一张', '上一張', 'Prev', '前へ'),
+  );
   prevBtn.type = 'button';
   const pic = makeEl(doc, 'img', 'sm-psb-dlg-img', inst);
   pic.alt = '';
-  const nextBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Next' : '下一张');
+  const nextBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('下一张', '下一張', 'Next', '次へ'),
+  );
   nextBtn.type = 'button';
   stage.append(prevBtn, pic, nextBtn);
 

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "18 · 定高纵向百叶窗展架",
-    "en-US": "18 · Fixed-Height Vertical Louver Accordion"
+    "zh-TW": "18 · 定高縱向百葉窗展架",
+    "en": "18 · Fixed-Height Vertical Louver Accordion",
+    "en-US": "18 · Fixed-Height Vertical Louver Accordion",
+    "ja": "18 · 固定高・縦ルーバーアコーディオン"
   },
   "description": {
     "zh-CN": "建筑竖窗棂分隔的定高百叶展架，窗扇启闭如百叶转轴平滑舒展。",
-    "en-US": "Architectural vertical louver bays partitioned by clean mullions, pivoting smoothly open inside a locked frame."
+    "zh-TW": "建築豎窗欞分隔的定高百葉展架，窗扇啟閉如百葉轉軸平滑舒展。",
+    "en": "Architectural vertical louver bays partitioned by clean mullions, pivoting smoothly open inside a locked frame.",
+    "en-US": "Architectural vertical louver bays partitioned by clean mullions, pivoting smoothly open inside a locked frame.",
+    "ja": "細桟のマリオンで区切られた縦ルーバー枠内で、窓羽根のように各作品が滑らかに開閉します。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0d78838ae718ff05ebae7edd56a7122f4cbbc93456b3a68bd1e28d766d01e5ca",
       "style.css": "188ad476f42d5718b204a221ccc67bfea28fcd2046f4d83178aa0d4223cf4ede",
-      "script.mjs": "b869dc98d294ded1bfc7398d2672c95abe689efc8a511fd89d76562b547b67a3"
+      "script.mjs": "59b5033485f34cf91557f470809e1159a788ec2477ae8887a8468f2a26d8eda1"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b869dc98d294ded1bfc7398d2672c95abe689efc8a511fd89d76562b547b67a3",
-          "bytes": 14770
+          "sha256": "59b5033485f34cf91557f470809e1159a788ec2477ae8887a8468f2a26d8eda1",
+          "bytes": 15449
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "mullion",
             "title": {
               "zh-CN": "窗棂线格",
-              "en-US": "Mullion style"
+              "zh-TW": "窗欞線格",
+              "en": "Mullion style",
+              "en-US": "Mullion style",
+              "ja": "窓桟スタイル"
             },
             "description": {
               "zh-CN": "切换细线窗框或双线建筑窗棂",
-              "en-US": "Switch hairline or dual architectural mullions"
+              "zh-TW": "切換細線窗框或雙線建築窗欞",
+              "en": "Switch hairline or dual architectural mullions",
+              "en-US": "Switch hairline or dual architectural mullions",
+              "ja": "極細線マリオンまたは二重建築窓桟を切り替え"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示百叶脚注",
-              "en-US": "Show EXIF footnote"
+              "zh-TW": "顯示百葉腳註",
+              "en": "Show EXIF footnote",
+              "en-US": "Show EXIF footnote",
+              "ja": "EXIF 脚注を表示"
             },
             "description": {
               "zh-CN": "显示编号与相机参数",
-              "en-US": "Display EXIF line inside louvers"
+              "zh-TW": "顯示編號與相機參數",
+              "en": "Display EXIF line inside louvers",
+              "en-US": "Display EXIF line inside louvers",
+              "ja": "ルーバー内に EXIF 情報を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "07daa981a185ea76c6f2151f9e7dee436123391830d1afd05499439e20be64f7"
+  "digest": "431de950db88eda8d021d1974b07439b20a4a4b3ee41f394b7b10a02907f2357"
 }

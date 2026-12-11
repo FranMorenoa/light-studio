@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 暗幕透景标题视窗",
-    "en-US": "10 · Lateral Mist Reading Stage"
+    "zh-TW": "10 · 暗幕透景標題視窗",
+    "en": "10 · Lateral Mist Reading Stage",
+    "en-US": "10 · Lateral Mist Reading Stage",
+    "ja": "10 · サイドミスト読書ステージ"
   },
   "description": {
     "zh-CN": "左侧柔雾阅读区自然衔接入右方全幅影像，展呈长文、导览链接而不与核心视觉主体争抢焦点。",
-    "en-US": "Lateral reading lane draped cleanly in a paper-mist zone beside luminous full-height exhibition plates."
+    "zh-TW": "左側柔霧閱讀區自然銜接入右方全幅影像，展呈長文、導覽連結而不與核心視覺主體爭搶焦點。",
+    "en": "Lateral reading lane draped cleanly in a paper-mist zone beside luminous full-height exhibition plates.",
+    "en-US": "Lateral reading lane draped cleanly in a paper-mist zone beside luminous full-height exhibition plates.",
+    "ja": "左側の紙霧リーディングレーンから右側の発光するような全高プレートへ自然につながり、文章と写真を両立します。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "062f07ce355f5aacde28b92626d57f9714d441eafeba6ae84b088abb90647f8d",
       "style.css": "b95986a1e3a95322acaa9625e704e50e64bd19b91bd334a4b80f3bd5cfa6bcff",
-      "script.mjs": "70605661abe3f6b4009c9f28c7c25b68ba8fe47361abc73000376f8aa4274ae4"
+      "script.mjs": "b7352c7749677eaa39187d195ff6026c6701fbbf339e7e5298f98ed042e0be98"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "70605661abe3f6b4009c9f28c7c25b68ba8fe47361abc73000376f8aa4274ae4",
-          "bytes": 2298
+          "sha256": "b7352c7749677eaa39187d195ff6026c6701fbbf339e7e5298f98ed042e0be98",
+          "bytes": 2934
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "paper",
             "title": {
               "zh-CN": "阅读雾幕",
-              "en-US": "Mist Tone"
+              "zh-TW": "閱讀霧幕",
+              "en": "Mist Tone",
+              "en-US": "Mist Tone",
+              "ja": "ミストトーン"
             },
             "description": {
               "zh-CN": "阅读雾幕",
-              "en-US": "Mist Tone"
+              "zh-TW": "閱讀霧幕",
+              "en": "Mist Tone",
+              "en-US": "Mist Tone",
+              "ja": "ミストトーン"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示右侧注记",
-              "en-US": "Show Plate Footnote"
+              "zh-TW": "顯示右側註記",
+              "en": "Show Plate Footnote",
+              "en-US": "Show Plate Footnote",
+              "ja": "図版脚注を表示"
             },
             "description": {
               "zh-CN": "显示右侧注记",
-              "en-US": "Show Plate Footnote"
+              "zh-TW": "顯示右側註記",
+              "en": "Show Plate Footnote",
+              "en-US": "Show Plate Footnote",
+              "ja": "図版脚注を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "7b518ef0ce187d3cc0d152c67e19ae13170dd99b9ca3206d35a931ee53b8ba8f"
+  "digest": "6131482d113caa52a649bd1dbf5d254ce3efc1fd8fd71c2c9349a54c5ff33d62"
 }

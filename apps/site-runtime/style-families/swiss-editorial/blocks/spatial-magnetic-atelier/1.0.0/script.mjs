@@ -52,7 +52,22 @@ export function init({ root, params, signal, reducedMotion }) {
   const stepBtns = Array.from(root.querySelectorAll('[data-sma-step]'));
   if (!rootEl || !fieldEl || plateEls.length === 0) return;
 
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const contrast =
     params?.proximityContrast || rootEl.getAttribute('data-psb-param-proximitycontrast') || 'calm';
   const spread =
@@ -62,8 +77,16 @@ export function init({ root, params, signal, reducedMotion }) {
       ? Boolean(params.showCaptions)
       : rootEl.getAttribute('data-psb-param-showcaptions') !== 'false';
 
-  if (stepBtns[0]) stepBtns[0].setAttribute('aria-label', isZh ? '上一幅作品' : 'Previous plate');
-  if (stepBtns[1]) stepBtns[1].setAttribute('aria-label', isZh ? '下一幅作品' : 'Next plate');
+  if (stepBtns[0])
+    stepBtns[0].setAttribute(
+      'aria-label',
+      tr('上一幅作品', '上一幅作品', 'Previous plate', '前の作品'),
+    );
+  if (stepBtns[1])
+    stepBtns[1].setAttribute(
+      'aria-label',
+      tr('下一幅作品', '下一幅作品', 'Next plate', '次の作品'),
+    );
 
   const n = plateEls.length;
   const balancedSlots = getBalancedSlots(n);

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双栏宽松画册流",
-    "en-US": "Monograph Duo Stream"
+    "zh-TW": "雙欄寬鬆畫冊流",
+    "en": "Monograph Duo Stream",
+    "en-US": "Monograph Duo Stream",
+    "ja": "ゆったり2列モノグラフフロー"
   },
   "description": {
     "zh-CN": "大留白双栏错位下沉摄影书画廊，克制平衡且支持少图居中收束",
-    "en-US": "Generous-whitespace staggered two-column photobook stream"
+    "zh-TW": "大留白雙欄錯位下沉攝影書藝廊，克制平衡且支援少圖置中收束",
+    "en": "Generous-whitespace staggered two-column photobook stream",
+    "en-US": "Generous-whitespace staggered two-column photobook stream",
+    "ja": "大きな余白と段差で組む2列写真集ギャラリー。少枚数でも均衡を保ち中央に収めます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 48,
             "title": {
               "zh-CN": "章头眉标",
-              "en-US": "Header kicker"
+              "zh-TW": "章頭眉標",
+              "en": "Header kicker",
+              "en-US": "Header kicker",
+              "ja": "セクションキッカー"
             },
             "description": {
-              "zh-CN": "可选短索引眉标，留空自动折叠不占位"
+              "zh-CN": "可选短索引眉标，留空自动折叠不占位",
+              "zh-TW": "選用短索引眉標，留空自動摺疊不佔位",
+              "en": "Optional short kicker label; collapses cleanly when empty",
+              "en-US": "Optional short kicker label; collapses cleanly when empty",
+              "ja": "任意の短いキッカーラベル。空欄にすると余白を取らず非表示になります"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -162,10 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "双栏错落下沉",
-              "en-US": "Stagger right column"
+              "zh-TW": "雙欄錯落下沉",
+              "en": "Stagger right column",
+              "en-US": "Stagger right column",
+              "ja": "右列の段差下げ"
             },
             "description": {
-              "zh-CN": "右栏微微下沉形成画册跨页呼吸感"
+              "zh-CN": "右栏微微下沉形成画册跨页呼吸感",
+              "zh-TW": "右欄微微下沉形成畫冊跨頁呼吸感",
+              "en": "Drop the right column slightly for editorial spread cadence",
+              "en-US": "Drop the right column slightly for editorial spread cadence",
+              "ja": "右列をわずかに下げて見開き写真集のような呼吸感を出します"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -175,10 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注与参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註與參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と撮影情報を表示"
             },
             "description": {
-              "zh-CN": "在画册每幅图下显示作品说明与 EXIF 摘要"
+              "zh-CN": "在画册每幅图下显示作品说明与 EXIF 摘要",
+              "zh-TW": "在畫冊每幅圖下顯示作品說明與 EXIF 摘要",
+              "en": "Show description and EXIF summary below each book plate",
+              "en-US": "Show description and EXIF summary below each book plate",
+              "ja": "写真集の各図版下に解説と EXIF 要約を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -207,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "336f859a569edd0b0f10c7c802ccee4ac0f412ec2dcd34c65b6b96d4f21c2010"
+  "digest": "f1bbeee100233c2561df826c24fa2778707f6608b6dd8e4e447d0d718baa87a9"
 }

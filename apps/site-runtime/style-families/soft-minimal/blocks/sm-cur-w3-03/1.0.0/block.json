@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 双片策展对话视界",
-    "en-US": "08 · Diptych Dialogue Stage"
+    "zh-TW": "08 · 雙片策展對話視界",
+    "en": "08 · Diptych Dialogue Stage",
+    "en-US": "08 · Diptych Dialogue Stage",
+    "ja": "08 · 二連作ダイアログステージ"
   },
   "description": {
     "zh-CN": "双片隔空白呼吸渠道隔岸对话，左侧展签左齐、右侧展签右齐，建立静默展览对位张力。",
-    "en-US": "Curatorial dialogue pairs separated by generous breathing channel with mirrored left/right placard alignments."
+    "zh-TW": "雙片隔空白呼吸渠道隔岸對話，左側展籤左齊、右側展籤右齊，建立靜默展覽對位張力。",
+    "en": "Curatorial dialogue pairs separated by generous breathing channel with mirrored left/right placard alignments.",
+    "en-US": "Curatorial dialogue pairs separated by generous breathing channel with mirrored left/right placard alignments.",
+    "ja": "ゆったりした余白の溝を挟んで 2 枚を対峙させ、左右対称の壁キャプション配置で静かな緊張感を生みます。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "366564d1a806b950f88ee3514e5be6fc25af6e84877e411ec89c03822aab1199",
       "style.css": "fb956ee808655d7e7c2c509d25f30a421ef47001d29b2bdebb1287d03a57ce05",
-      "script.mjs": "34092f843352c737441f97a54645e04a9bfe4e36b96fe7096e563308a0c0ec5c"
+      "script.mjs": "a1f7375844d4d845ea50dd8e2e0389a36865d06cea83b17211a5310d6d6a599d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "34092f843352c737441f97a54645e04a9bfe4e36b96fe7096e563308a0c0ec5c",
-          "bytes": 6533
+          "sha256": "a1f7375844d4d845ea50dd8e2e0389a36865d06cea83b17211a5310d6d6a599d",
+          "bytes": 7423
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "对话留白",
-              "en-US": "Dialogue Channel"
+              "zh-TW": "對話留白",
+              "en": "Dialogue Channel",
+              "en-US": "Dialogue Channel",
+              "ja": "対話チャネル余白"
             },
             "description": {
               "zh-CN": "对话留白",
-              "en-US": "Dialogue Channel"
+              "zh-TW": "對話留白",
+              "en": "Dialogue Channel",
+              "en-US": "Dialogue Channel",
+              "ja": "対話チャネル余白"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示对话展签",
-              "en-US": "Show Dialogue Placards"
+              "zh-TW": "顯示對話展籤",
+              "en": "Show Dialogue Placards",
+              "en-US": "Show Dialogue Placards",
+              "ja": "対話プレート表記を表示"
             },
             "description": {
               "zh-CN": "显示对话展签",
-              "en-US": "Show Dialogue Placards"
+              "zh-TW": "顯示對話展籤",
+              "en": "Show Dialogue Placards",
+              "en-US": "Show Dialogue Placards",
+              "ja": "対話プレート表記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "45ac2c32467908e80541b5faf8d6e080109ddc7b212565d90fd2ebf1df5755ee"
+  "digest": "6f42942471bc6dd03db0966c0af39564b8f32c9a06110bfaa1ce5352fae788bc"
 }

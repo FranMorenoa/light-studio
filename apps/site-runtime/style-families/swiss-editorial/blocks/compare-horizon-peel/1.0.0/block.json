@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "水平天际线上下卷幕对比",
-    "en-US": "Horizontal Horizon-Line Peel"
+    "zh-TW": "水平天際線上下捲幕對比",
+    "en": "Horizontal Horizon-Line Peel",
+    "en-US": "Horizontal Horizon-Line Peel",
+    "ja": "水平線上下カーテン比較"
   },
   "description": {
     "zh-CN": "沿水平地平轴线上下卷帘拼接对比双片，配侧边建筑标高刻度尺",
-    "en-US": "Horizontal top-to-bottom horizon curtain peel bordered by side elevation ticks"
+    "zh-TW": "沿水平地平軸線上下捲簾拼接對比雙片，配側邊建築標高校準尺",
+    "en": "Horizontal top-to-bottom horizon curtain peel bordered by side elevation ticks",
+    "en-US": "Horizontal top-to-bottom horizon curtain peel bordered by side elevation ticks",
+    "ja": "水平軸に沿って上下カーテン状に2枚を重ねて比較し、側面の建築標高目盛りで位置を示します"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "724dcfe49258508f241525959dca913d307bf18b04d8390e793a9dae81c09746",
       "style.css": "eebea190391135236b23a41245567e05f7e2445d0e2e391c7c27e1f062cfa97b",
-      "script.mjs": "c232340e7cc39b963afd93567b0f8dba6da2f7c316c250697b2773f5167f862e"
+      "script.mjs": "61fdf14fb3068cce5649a52214e66c03d2e44d1b5421e24f3dbd74c3df21ff90"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c232340e7cc39b963afd93567b0f8dba6da2f7c316c250697b2773f5167f862e",
-          "bytes": 12287
+          "sha256": "61fdf14fb3068cce5649a52214e66c03d2e44d1b5421e24f3dbd74c3df21ff90",
+          "bytes": 13287
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-capsule-horizon",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "midpoint",
             "title": {
               "zh-CN": "水平切线基准",
-              "en-US": "Horizon baseline"
+              "zh-TW": "水平切線基準",
+              "en": "Horizon baseline",
+              "en-US": "Horizon baseline",
+              "ja": "水平境界線の基準"
             },
             "description": {
               "zh-CN": "设定静态初始水平卷帘切线高度位置",
-              "en-US": "Initial vertical split proportion along horizon line"
+              "zh-TW": "設定靜態初始水平捲簾切線高度位置",
+              "en": "Initial vertical split proportion along horizon line",
+              "en-US": "Initial vertical split proportion along horizon line",
+              "ja": "静止状態における水平カーテン境界線の高さ位置を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示标高与题签",
-              "en-US": "Show meta strip"
+              "zh-TW": "顯示標高與題籤",
+              "en": "Show meta strip",
+              "en-US": "Show meta strip",
+              "ja": "標高とメタ情報を表示"
             },
             "description": {
               "zh-CN": "在底栏与顶栏显示前后标签和相机参数",
-              "en-US": "Show paired tags and EXIF line"
+              "zh-TW": "在底欄與頂欄顯示前後標籤和相機參數",
+              "en": "Show paired tags and EXIF line",
+              "en-US": "Show paired tags and EXIF line",
+              "ja": "上部・下部に比較前後タグとカメラデータを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "73c782eee4ffbaac2e1790c0a5480a9c7865f0e84e64b4134ca7881d4bdd68e6"
+  "digest": "1e1d881cf585bc5b2c08865bdec370523afebed60a8843cef5b795012c96ae32"
 }

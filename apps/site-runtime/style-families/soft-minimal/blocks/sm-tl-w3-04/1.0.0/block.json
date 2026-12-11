@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 里程碑影带纵向编年",
-    "en-US": "09 · Milestone Stacked Film-Bands"
+    "zh-TW": "09 · 里程碑影帶縱向編年",
+    "en": "09 · Milestone Stacked Film-Bands",
+    "en-US": "09 · Milestone Stacked Film-Bands",
+    "ja": "09 · マイルストーン積み重ねフィルム帯"
   },
   "description": {
     "zh-CN": "以水平里程碑影带纵向层叠编年，上方标出时序标题与地点日期，下方铺开原生横竖画幅。",
-    "en-US": "Stacked horizontal milestone film-bands aligning chronological entries along clean hairline chapter dividers."
+    "zh-TW": "以水平里程碑影帶縱向層疊編年，上方標出時序標題與地點日期，下方鋪開原生橫豎畫幅。",
+    "en": "Stacked horizontal milestone film-bands aligning chronological entries along clean hairline chapter dividers.",
+    "en-US": "Stacked horizontal milestone film-bands aligning chronological entries along clean hairline chapter dividers.",
+    "ja": "極細の章仕切りに沿って水平フィルム帯を縦に積み重ね、見出し・日時・場所と共に元比率画像を展開します。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fc9cdee32db0deecf620c4623cd39c8a0f1e552b2995a9d76715b3606810a726",
       "style.css": "c22b0e249050f14cf372578e60ab2cd194ea0a32ad54c78c552bd91e11028856",
-      "script.mjs": "7899edd1792a570bed39ad339fc4d8e466396bf17553f9c531f97eb4f6e6b6ba"
+      "script.mjs": "05b8f67193b3e6623712296c50d90fa9f45f808175c3375f48e78e5d173de9df"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7899edd1792a570bed39ad339fc4d8e466396bf17553f9c531f97eb4f6e6b6ba",
-          "bytes": 8649
+          "sha256": "05b8f67193b3e6623712296c50d90fa9f45f808175c3375f48e78e5d173de9df",
+          "bytes": 8803
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "里程碑带距",
-              "en-US": "Band spacing"
+              "zh-TW": "里程碑帶距",
+              "en": "Band spacing",
+              "en-US": "Band spacing",
+              "ja": "帯の間隔"
             },
             "description": {
               "zh-CN": "调整各里程碑条带之间的纵向呼吸间隔",
-              "en-US": "Band spacing"
+              "zh-TW": "調整各里程碑條帶之間的縱向呼吸間隔",
+              "en": "Band spacing",
+              "en-US": "Band spacing",
+              "ja": "各マイルストーン帯間の縦余白間隔を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖注說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在每条影带下方保留图片图注",
-              "en-US": "Show captions"
+              "zh-TW": "在每條影帶下方保留圖片圖注",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "各フィルム帯の下部に写真キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示地点与日期参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示地點與日期參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点与 EXIF 日期参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點與 EXIF 日期參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地と EXIF 日付メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "78d044deb0e46e874dbf783bffaaf620ac36dc37a9a562ac7dac76f6aa635627"
+  "digest": "907845234f63732687e8a5879776af85820329fdb9285ba5b1949ddd2ee34da3"
 }

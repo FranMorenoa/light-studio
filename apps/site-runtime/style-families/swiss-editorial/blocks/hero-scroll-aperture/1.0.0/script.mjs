@@ -17,6 +17,22 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
 
@@ -32,7 +48,15 @@ export function init({ root, params, signal, reducedMotion }) {
     rail = document.createElement('div');
     rail.className = 'se-ap-rail';
     rail.setAttribute('role', 'group');
-    rail.setAttribute('aria-label', '切换开场银幕幕次');
+    rail.setAttribute(
+      'aria-label',
+      tr(
+        '切换开场银幕幕次',
+        '切換開場銀幕幕次',
+        'Switch aperture act',
+        'オープニング場面を切り替え',
+      ),
+    );
     plates.forEach((_, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';

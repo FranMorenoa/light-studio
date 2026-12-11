@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "精装画册左文右图对页详情",
-    "en-US": "Facing-Page Monograph Detail"
+    "zh-TW": "精裝畫冊左文右圖對頁詳情",
+    "en": "Facing-Page Monograph Detail",
+    "en-US": "Facing-Page Monograph Detail",
+    "ja": "写真集見開き対向詳細"
   },
   "description": {
     "zh-CN": "左右 50/50 摊开为精装摄影画册对页，中间带书脊压痕阴影，营造书香翻阅感",
-    "en-US": "Open photobook facing spread with subtle central gutter fold separating text & plate"
+    "zh-TW": "左右 50/50 攤開為精裝攝影畫冊對頁，中間帶書脊壓痕陰影，營造書香翻閱感",
+    "en": "Open photobook facing spread with subtle central gutter fold separating text & plate",
+    "en-US": "Open photobook facing spread with subtle central gutter fold separating text & plate",
+    "ja": "50/50 に見開いたハードカバー写真集の対向ページ。中央の綴じ溝の陰影が書籍らしい手触りを生みます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "990db5be765e98b91212df2e00a793d2313094b7ef8d7d8523db3fc65fe831c7",
       "style.css": "44a6d0daebda27fabe83efa16f7be67768720964acc72ff5499002fcc931398d",
-      "script.mjs": "3fc644a99d20c0113520e5045d3afb94b2cf4a9f8b3b3f6c66294e36cb081cca"
+      "script.mjs": "6af3c4e7df45fa178a9b3c3ff523acd50109818ea867ae22703af12ec9689550"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3fc644a99d20c0113520e5045d3afb94b2cf4a9f8b3b3f6c66294e36cb081cca",
-          "bytes": 8230
+          "sha256": "6af3c4e7df45fa178a9b3c3ff523acd50109818ea867ae22703af12ec9689550",
+          "bytes": 9028
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "warm-folio",
             "title": {
               "zh-CN": "画册纸张底色",
-              "en-US": "Paper tint"
+              "zh-TW": "畫冊紙張底色",
+              "en": "Paper tint",
+              "en-US": "Paper tint",
+              "ja": "紙面の地色"
             },
             "description": {
-              "zh-CN": "带微黄胶版纸质感或冷白铜版纸底"
+              "zh-CN": "带微黄胶版纸质感或冷白铜版纸底",
+              "zh-TW": "帶微黃膠版紙質感或冷白銅版紙底",
+              "en": "Choose subtly warm offset paper tint or cool white coated stock",
+              "en-US": "Choose subtly warm offset paper tint or cool white coated stock",
+              "ja": "温かみのあるオフセット紙調またはクールな白紙調を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "creased",
             "title": {
               "zh-CN": "书脊中缝压痕",
-              "en-US": "Gutter crease"
+              "zh-TW": "書脊中縫壓痕",
+              "en": "Gutter crease",
+              "en-US": "Gutter crease",
+              "ja": "綴じ目の陰影深さ"
             },
             "description": {
-              "zh-CN": "展示中轴翻页压痕或平展无影双页"
+              "zh-CN": "展示中轴翻页压痕或平展无影双页",
+              "zh-TW": "展示中軸翻頁壓痕或平展無影雙頁",
+              "en": "Show center spine crease shadow or lay flat without shadow",
+              "en-US": "Show center spine crease shadow or lay flat without shadow",
+              "ja": "中央の綴じ影を表示するか、影のない平らな見開きにします"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书页页码角标",
-              "en-US": "Show page folios"
+              "zh-TW": "顯示書頁頁碼角標",
+              "en": "Show page folios",
+              "en-US": "Show page folios",
+              "ja": "ページ番号を表示"
             },
             "description": {
-              "zh-CN": "在右侧图像下方标注页码编号"
+              "zh-CN": "在右侧图像下方标注页码编号",
+              "zh-TW": "在右側圖像下方標註頁碼編號",
+              "en": "Show folio page number beneath the right-hand plate",
+              "en-US": "Show folio page number beneath the right-hand plate",
+              "ja": "右側の図版下にページ番号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ebbbea224c11f82885b3cd6767d91836274f5c5fca6dc3cde97352b5ead60fb9"
+  "digest": "90bb9208dc6635ff2c2e848efb6527a54c8ec97ca5b4f4740ad219ae9a24948c"
 }

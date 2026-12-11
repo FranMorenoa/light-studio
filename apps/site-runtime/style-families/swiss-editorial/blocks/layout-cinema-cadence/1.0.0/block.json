@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "宽幅静默叙事序列",
-    "en-US": "Widescreen Cadence"
+    "zh-TW": "寬幅靜默敘事序列",
+    "en": "Widescreen Cadence",
+    "en-US": "Widescreen Cadence",
+    "ja": "ワイドスクリーン静謐リズム"
   },
   "description": {
     "zh-CN": "多幅宽画幅按满栏、侧偏留白、居中收束三拍纵向排列，让银幕比例在留白中静默推进",
-    "en-US": "Stacked widescreen plates alternating full-measure, indented margin & centered silence"
+    "zh-TW": "多幅寬畫幅依滿欄、側偏留白、置中收束三拍縱向排列，讓銀幕比例在留白中靜默推進",
+    "en": "Stacked widescreen plates alternating full-measure, indented margin & centered silence",
+    "en-US": "Stacked widescreen plates alternating full-measure, indented margin & centered silence",
+    "ja": "ワイド画角の作品を全幅・片側余白・中央収束の3拍子で縦に積み、余白の中で静かに展開します"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "节拍垂直呼吸",
-              "en-US": "Cadence spacing"
+              "zh-TW": "節拍垂直呼吸",
+              "en": "Cadence spacing",
+              "en-US": "Cadence spacing",
+              "ja": "縦方向のリズム余白"
             },
             "description": {
-              "zh-CN": "调整三拍纵列作品之间的负空间跨度"
+              "zh-CN": "调整三拍纵列作品之间的负空间跨度",
+              "zh-TW": "調整三拍縱列作品之間的負空間跨度",
+              "en": "Adjust negative-space interval across the three vertical beats",
+              "en-US": "Adjust negative-space interval across the three vertical beats",
+              "ja": "縦3拍子リズムにおける作品間の余白幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "right",
             "title": {
               "zh-CN": "第二拍偏置方向",
-              "en-US": "Offset side"
+              "zh-TW": "第二拍偏置方向",
+              "en": "Offset side",
+              "en-US": "Offset side",
+              "ja": "オフセット方向"
             },
             "description": {
-              "zh-CN": "选择缩进偏置作品向右侧或左侧对齐"
+              "zh-CN": "选择缩进偏置作品向右侧或左侧对齐",
+              "zh-TW": "選擇縮排偏置作品向右側或左側對齊",
+              "en": "Align the offset secondary plate toward the right or left",
+              "en-US": "Align the offset secondary plate toward the right or left",
+              "ja": "オフセット配置する副作を右寄せまたは左寄せに揃えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示序列图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示序列圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "一連の注釈を表示"
             },
             "description": {
-              "zh-CN": "在每幅宽银幕底部显示编号、图注与 EXIF"
+              "zh-CN": "在每幅宽银幕底部显示编号、图注与 EXIF",
+              "zh-TW": "在每幅寬銀幕底部顯示編號、圖註與 EXIF",
+              "en": "Show index, caption, and EXIF below each widescreen frame",
+              "en-US": "Show index, caption, and EXIF below each widescreen frame",
+              "ja": "各ワイドシネマ枠の下に番号・注釈・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4d560ab2857ab6b4571b3986e337640e98741084e4d035c7e1fdd4eddfcba86c"
+  "digest": "e1d73a6b8c420f8b15470fa160cc0b29289c877da5fe9c1cb6919f9472812408"
 }

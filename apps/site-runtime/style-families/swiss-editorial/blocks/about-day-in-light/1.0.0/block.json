@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "一日光线作息与拍摄时刻表",
-    "en-US": "24-Hour Light & Shooting Rhythm"
+    "zh-TW": "一日光線作息與拍攝時刻表",
+    "en": "24-Hour Light & Shooting Rhythm",
+    "en-US": "24-Hour Light & Shooting Rhythm",
+    "ja": "一日の光線リズム＆撮影時刻表"
   },
   "description": {
     "zh-CN": "按清晨、午后、黄昏、入夜的光线作息介绍个人观看节奏，结合作息文字与时段实拍",
-    "en-US": "Diurnal light rhythm profile pairing time-of-day shooting notes with uncropped plates"
+    "zh-TW": "依清晨、午後、黃昏、入夜的光線作息介紹個人觀看節奏，結合作息文字與時段實拍",
+    "en": "Diurnal light rhythm profile pairing time-of-day shooting notes with uncropped plates",
+    "en-US": "Diurnal light rhythm profile pairing time-of-day shooting notes with uncropped plates",
+    "ja": "早朝・午後・黄昏・夜の光線リズムに沿って作家のまなざしを紐解く時間帯別プロフィール"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f322ac9846b57d79231c194630e6a7005c4fa42923ee0a86282bd940e1876904",
       "style.css": "4e92d5a5c4f60f2e1b4216fe856d5e7d0263036de76d1550a7e010bf87468605",
-      "script.mjs": "8bc36824932939cf96e0e2eb08d6165079e48d2611e88caf9bab93b3ea6f9439"
+      "script.mjs": "c8b9e253d6fd05818537530b729aea9cfc454f2ed74ce156d1654708d72ecea2"
     }
   },
   "preview": {
@@ -87,7 +93,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,8 +111,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8bc36824932939cf96e0e2eb08d6165079e48d2611e88caf9bab93b3ea6f9439",
-          "bytes": 4584
+          "sha256": "c8b9e253d6fd05818537530b729aea9cfc454f2ed74ce156d1654708d72ecea2",
+          "bytes": 5114
         }
       },
       "paramsSchema": {
@@ -116,10 +125,17 @@
             "default": "columns",
             "title": {
               "zh-CN": "时段编排视图",
-              "en-US": "Rhythm view"
+              "zh-TW": "時段編排檢視",
+              "en": "Rhythm view",
+              "en-US": "Rhythm view",
+              "ja": "時間帯レイアウト"
             },
             "description": {
-              "zh-CN": "选择四栏昼夜网格或纵向连续作息带"
+              "zh-CN": "选择四栏昼夜网格或纵向连续作息带",
+              "zh-TW": "選擇四欄晝夜網格或縱向連續作息帶",
+              "en": "Choose 4-column diurnal grid or continuous vertical rhythm track",
+              "en-US": "Choose 4-column diurnal grid or continuous vertical rhythm track",
+              "ja": "昼夜4列グリッドまたは縦方向の連続時間帯リストを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -130,10 +146,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "画面留白密度",
-              "en-US": "Plate spacing"
+              "zh-TW": "畫面留白密度",
+              "en": "Plate spacing",
+              "en-US": "Plate spacing",
+              "ja": "作品間余白密度"
             },
             "description": {
-              "zh-CN": "调整昼夜作品卡片之间的呼吸留白"
+              "zh-CN": "调整昼夜作品卡片之间的呼吸留白",
+              "zh-TW": "調整晝夜作品卡片之間的呼吸留白",
+              "en": "Adjust breathing spacing between time-of-day work cards",
+              "en-US": "Adjust breathing spacing between time-of-day work cards",
+              "ja": "時間帯別作品カード間の余白密度を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -143,10 +166,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示光时刻度带",
-              "en-US": "Show light dial"
+              "zh-TW": "顯示光時刻度帶",
+              "en": "Show light dial",
+              "en-US": "Show light dial",
+              "ja": "時刻スケール帯を表示"
             },
             "description": {
-              "zh-CN": "在引言下方绘制四段光线时刻索引带"
+              "zh-CN": "在引言下方绘制四段光线时刻索引带",
+              "zh-TW": "在引言下方繪製四段光線時刻索引帶",
+              "en": "Draw a four-part light rhythm index band below intro",
+              "en-US": "Draw a four-part light rhythm index band below intro",
+              "ja": "導入文の下に4時間帯の光線インデックス帯を描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -176,5 +206,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "4179eb4e546de185422138dfbd14a520f01ad2b725ec4735072b13c616426adb"
+  "digest": "546a33400fc842dcdb779414647fb3a789c445fe6dcf0141c5dfe17692b54050"
 }

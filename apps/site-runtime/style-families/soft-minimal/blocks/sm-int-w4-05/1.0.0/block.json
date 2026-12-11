@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 滚轮光学放大检视镜",
-    "en-US": "15 · Wheel-Driven Optical Loupe"
+    "zh-TW": "15 · 滾輪光學放大檢視鏡",
+    "en": "15 · Wheel-Driven Optical Loupe",
+    "en-US": "15 · Wheel-Driven Optical Loupe",
+    "ja": "15 · ホイール駆動光学ルーペ"
   },
   "description": {
     "zh-CN": "多幅组照光学检视台，支持选择 1.25x 至 1.55x 放大倍率与校焦十字准星，悬停即可顺滑推近检片。",
-    "en-US": "Multi-plate optical inspection bench with selectable magnification powers and calibrated crosshair loupe ring."
+    "zh-TW": "多幅組照光學檢視台，支援選擇 1.25x 至 1.55x 放大倍率與校焦十字準星，懸停即可順滑推近檢片。",
+    "en": "Multi-plate optical inspection bench with selectable magnification powers and calibrated crosshair loupe ring.",
+    "en-US": "Multi-plate optical inspection bench with selectable magnification powers and calibrated crosshair loupe ring.",
+    "ja": "1.25x〜1.55x の拡大倍率と十字レチクルを選択でき、ホバーで滑らかに寄って検証できる多面光学台です。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "62e3d2cdf5607301ec86b5c8e55d770362227385b25eb57d6c3dfccbeff14821",
       "style.css": "3335479b69e6208ed19dc02bb4d63113a6a67143339399c9b34bd11e6d6b3922",
-      "script.mjs": "60d9e2235aa46601eba62140b9bbd3e798c4e5beb1ad195f23e9a40d643a349b"
+      "script.mjs": "fe2e85765e98f2e56d719b3a6bc6b95f5123b2a1d6f7266ebb7421563ef279fc"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "60d9e2235aa46601eba62140b9bbd3e798c4e5beb1ad195f23e9a40d643a349b",
-          "bytes": 7229
+          "sha256": "fe2e85765e98f2e56d719b3a6bc6b95f5123b2a1d6f7266ebb7421563ef279fc",
+          "bytes": 7383
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "1.25x",
             "title": {
               "zh-CN": "光学放大倍率",
-              "en-US": "Loupe power"
+              "zh-TW": "光學放大倍率",
+              "en": "Loupe power",
+              "en-US": "Loupe power",
+              "ja": "ルーペ倍率"
             },
             "description": {
               "zh-CN": "切换悬停检片时的放大倍率",
-              "en-US": "Loupe power"
+              "zh-TW": "切換懸停檢片時的放大倍率",
+              "en": "Loupe power",
+              "en-US": "Loupe power",
+              "ja": "ホバー検査時の拡大倍率を切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "crosshair",
             "title": {
               "zh-CN": "放大镜准星框",
-              "en-US": "Loupe bezel"
+              "zh-TW": "放大鏡準星框",
+              "en": "Loupe bezel",
+              "en-US": "Loupe bezel",
+              "ja": "ルーペ枠スタイル"
             },
             "description": {
               "zh-CN": "切换纯圆环或带十字准星的光学环",
-              "en-US": "Loupe bezel"
+              "zh-TW": "切換純圓環或帶十字準星的光學環",
+              "en": "Loupe bezel",
+              "en-US": "Loupe bezel",
+              "ja": "単純な円環枠または十字レチクル付き光学枠を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示细部参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示細部參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "826dda82889dfb7ffc8dc0d0f93c14780704cc92c1755dcb50e0b42488d2d7ac"
+  "digest": "ed3d55c1cae0027a2bdd998731339da9b4b55f2684a7923c8aab70ca6e66e61d"
 }

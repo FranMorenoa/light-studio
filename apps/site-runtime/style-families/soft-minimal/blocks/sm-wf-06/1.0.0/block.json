@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 电影宽幅等高密排流",
-    "en-US": "06 · Widescreen Justified Cinema Wall"
+    "zh-TW": "06 · 電影寬幅等高密排流",
+    "en": "06 · Widescreen Justified Cinema Wall",
+    "en-US": "06 · Widescreen Justified Cinema Wall",
+    "ja": "06 · ワイド等高ジャスティファイド壁"
   },
   "description": {
     "zh-CN": "按照片原始纵横比等高排布的电影宽幅密排展墙，悬停单帧时其余温和退让，末行不畸变拉伸。",
-    "en-US": "Equal-height widescreen justified cinema rows with subtle sibling dimming on fine-pointer hover."
+    "zh-TW": "按照片原始縱橫比等高排布的電影寬幅密排展牆，懸停單幀時其餘溫和退讓，末行不畸變拉伸。",
+    "en": "Equal-height widescreen justified cinema rows with subtle sibling dimming on fine-pointer hover.",
+    "en-US": "Equal-height widescreen justified cinema rows with subtle sibling dimming on fine-pointer hover.",
+    "ja": "元比率を保ったまま高さを揃えて並べるワイド映画風ウォール。ホバー時以外は控えめに引き、最終行も崩れません。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "be1fb519da2633db417ed9f3a94475aebb2b1a7d3b2e9208a5d7687ad573f115",
       "style.css": "7fc3656aa1531b6bbe3d2b0002bff8df5a88c8443119cf52d1be9108e2c56647",
-      "script.mjs": "5a7d5ecdd995a91370eb56d7ae89fedd64d7067316052ab821a5888aa7c61311"
+      "script.mjs": "4ffc36ed06a20ff8c9618d6e5b910bee4411e05e68c249d6f6b5236073e9d0c0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5a7d5ecdd995a91370eb56d7ae89fedd64d7067316052ab821a5888aa7c61311",
-          "bytes": 7774
+          "sha256": "4ffc36ed06a20ff8c9618d6e5b910bee4411e05e68c249d6f6b5236073e9d0c0",
+          "bytes": 8480
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "standard",
             "title": {
               "zh-CN": "行高尺度",
-              "en-US": "Row Height"
+              "zh-TW": "行高尺度",
+              "en": "Row Height",
+              "en-US": "Row Height",
+              "ja": "行の高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停暗退邻片",
-              "en-US": "Hover Focus Dim"
+              "zh-TW": "懸停暗退鄰片",
+              "en": "Hover Focus Dim",
+              "en-US": "Hover Focus Dim",
+              "ja": "ホバー時に他を減光"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ed7b1dcf15034f5edd15ab6d469a2de35707402cf454a7b2fa3ece00e70e521b"
+  "digest": "2ec8f7e079755d68bad94c59173157dc6123dcc6766a4958f9a52b37c8a79325"
 }

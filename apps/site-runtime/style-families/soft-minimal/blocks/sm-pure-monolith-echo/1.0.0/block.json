@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 主幅与远景回声纯图",
-    "en-US": "02 · Monolith & Far Echo"
+    "zh-TW": "02 · 主幅與遠景回聲純圖",
+    "en": "02 · Monolith & Far Echo",
+    "en-US": "02 · Monolith & Far Echo",
+    "ja": "02 · 主板と遠景の残響"
   },
   "description": {
     "zh-CN": "重磅主画幅搭配远端缩微回声与底边偏移宽幅，靠纯空间张力建立叙事。",
-    "en-US": "Anchored large plate with distant echo and right-shifted horizontal sweep."
+    "zh-TW": "重磅主畫幅搭配遠端縮微回聲與底邊偏移寬幅，靠純空間張力建立敘事。",
+    "en": "Anchored large plate with distant echo and right-shifted horizontal sweep.",
+    "en-US": "Anchored large plate with distant echo and right-shifted horizontal sweep.",
+    "ja": "軸となる大型作品に遠方の小さな反響と右寄せ横幅図を組み合わせ、純粋な空間の張力で語ります。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8e0baa2a78b9a01a28decd0afaa80a94254e31a350e349d48bd832565d459f28",
       "style.css": "2effb010c376f8a3f6f8baecca468b3db72736c81f1a302d29a8c0430a269001",
-      "script.mjs": "51da7b6dfb8f5b1967c077e6dd0a42868764c1cebe214f311a914d0615271d34"
+      "script.mjs": "95d6e59f758a4fc4879b0bbe18681d47acdd1478d8d01d1bdd8d4dbbdcbf7acc"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "51da7b6dfb8f5b1967c077e6dd0a42868764c1cebe214f311a914d0615271d34",
-          "bytes": 8540
+          "sha256": "95d6e59f758a4fc4879b0bbe18681d47acdd1478d8d01d1bdd8d4dbbdcbf7acc",
+          "bytes": 9343
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -112,5 +124,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f81f436ca5edee78e7270bd82e6487c8039adff5e96e8538b720f32ac6d21869"
+  "digest": "855c02ef2863f14a41838fe69aedc5d18743d2fd2202564e792c24d5cd2bf3ef"
 }

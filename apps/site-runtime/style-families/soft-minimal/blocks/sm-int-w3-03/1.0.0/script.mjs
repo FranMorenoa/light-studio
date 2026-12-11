@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -143,10 +151,10 @@ export function init({ root, params, signal }) {
   if (!blk || !bench || !items.length) return () => {};
 
   const TONES = [
-    { key: 'orig', zh: '原片', en: 'Original' },
-    { key: 'silver', zh: '银盐灰', en: 'Silver' },
-    { key: 'selenium', zh: '硒调暖褐', en: 'Selenium' },
-    { key: 'cyanotype', zh: '蓝晒冷调', en: 'Cyanotype' },
+    { key: 'orig', zh: '原片', en: 'Original', tw: '原片', ja: 'オリジナル' },
+    { key: 'silver', zh: '银盐灰', en: 'Silver', tw: '銀鹽灰', ja: 'シルバー' },
+    { key: 'selenium', zh: '硒调暖褐', en: 'Selenium', tw: '硒調暖褐', ja: 'セレン調' },
+    { key: 'cyanotype', zh: '蓝晒冷调', en: 'Cyanotype', tw: '藍曬冷調', ja: 'サイアノタイプ' },
   ];
   let tone = params?.printTone === 'selenium' ? 'selenium' : 'orig';
 
@@ -154,7 +162,7 @@ export function init({ root, params, signal }) {
   const readout = t.mk('span', 'sm-int-readout');
   const grp = t.mk('div', 'sm-int-group');
   const btns = TONES.map((o) => {
-    const b = t.mk('button', 'sm-int-pill', t.t(o.zh, o.en));
+    const b = t.mk('button', 'sm-int-pill', t.t(o.zh, o.en, o.tw, o.ja));
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -182,7 +190,9 @@ export function init({ root, params, signal }) {
       })(b, String(TONES[i].key === tone)),
     );
     const found = TONES.find((o) => o.key === tone) || TONES[0];
-    readout.textContent = t.t('显影影调 · ', 'Print Tone · ') + t.t(found.zh, found.en);
+    readout.textContent =
+      t.t('显影影调 · ', 'Print Tone · ', '顯影影調 · ', '調色トーン · ') +
+      t.t(found.zh, found.en, found.tw, found.ja);
   };
 
   items.forEach((it, i) => {

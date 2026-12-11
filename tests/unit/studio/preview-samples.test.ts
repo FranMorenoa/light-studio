@@ -169,7 +169,7 @@ describe('apps/studio/src/server/preview-samples', () => {
     }
   });
 
-  it('resolves and renders ALL 597 real blocks across swiss-editorial (270) and soft-minimal (327) to ready with zero empty/missing/insufficient errors', async () => {
+  it('resolves and renders ALL 616 variants (597 default + 19 non-default) across swiss-editorial (270) and soft-minimal (327) with 4 locales and dark/light tones', async () => {
     const families = [
       { id: 'swiss-editorial', expectedCount: 270 },
       { id: 'soft-minimal', expectedCount: 327 },
@@ -179,6 +179,8 @@ describe('apps/studio/src/server/preview-samples', () => {
       join(REPO_ROOT, 'apps', 'site-runtime', 'runtime-vendors'),
     ]);
     let totalBlocks = 0;
+    let totalVariantBundles = 0;
+    let nonDefaultVariants = 0;
     const failures: string[] = [];
 
     for (const fam of families) {
@@ -193,109 +195,146 @@ describe('apps/studio/src/server/preview-samples', () => {
 
       for (const entry of family.blocks) {
         totalBlocks += 1;
-        const loaded = await loadBlock(source, {
+        const baseLoaded = await loadBlock(source, {
           blockId: entry.id,
           version: entry.version,
           variantId: 'default',
         });
-        if (!loaded.ok) {
-          failures.push(`${fam.id}/${entry.id}: loadBlock failed`);
+        if (!baseLoaded.ok) {
+          failures.push(`${fam.id}/${entry.id}@default: loadBlock failed`);
           continue;
         }
 
-        const bundle = loaded.value;
-        const resource = blockResourceView(bundle, {
-          admission: 'production-approved',
-          familyDigest: family.digest,
-          adapterVersion: bundle.manifest.provenance.adapted?.adapterVersion ?? 'native',
-        });
+        const variants = baseLoaded.value.manifest.variants;
+        for (const variant of variants) {
+          totalVariantBundles += 1;
+          if (variant.id !== 'default') {
+            nonDefaultVariants += 1;
+          }
+          const tag = `${fam.id}/${entry.id}@${variant.id}`;
+          const loaded =
+            variant.id === baseLoaded.value.variant.id
+              ? baseLoaded
+              : await loadBlock(source, {
+                  blockId: entry.id,
+                  version: entry.version,
+                  variantId: variant.id,
+                });
+          if (!loaded.ok) {
+            failures.push(`${tag}: loadBlock failed`);
+            continue;
+          }
 
-        // Verify previewTargetFromManifest stays consistent with BlockResourceView
-        const targetFromManifest = previewTargetFromManifest(
-          bundle.manifest,
-          bundle.variant.id,
-          family.digest,
-        );
-        expect(targetFromManifest.blockId).toBe(resource.blockId);
-
-        const assembled = assembleBlockPreviewSample(resource, {
-          locale: 'zh-CN',
-          tone: totalBlocks % 2 === 0 ? 'light' : 'dark',
-        });
-
-        const snapshot = createBlockSourceSnapshot(assembled.snapshot);
-        const resolved = resolvePageBlocks(assembled.page, snapshot, {
-          locale: assembled.locale,
-          ...(assembled.currentWorkId === undefined
-            ? {}
-            : { currentWorkId: assembled.currentWorkId }),
-          purpose: 'review',
-          sha256Hex,
-        });
-
-        const block = resolved.blocks[0];
-        if (!resolved.contentReady || block === undefined || block.state !== 'ready') {
-          failures.push(
-            `${fam.id}/${entry.id}: state=${String(block?.state)} diagnostics=${JSON.stringify(resolved.diagnostics)}`,
-          );
-          continue;
-        }
-
-        for (const [inputName, resolvedInput] of Object.entries(block.inputs)) {
-          if (
-            resolvedInput.status === 'missing' ||
-            resolvedInput.status === 'empty' ||
-            resolvedInput.status === 'insufficient' ||
-            resolvedInput.status === 'overflow'
-          ) {
+          const bundle = loaded.value;
+          const requiredParams = (
+            bundle.variant.paramsSchema as { readonly required?: readonly string[] } | undefined
+          )?.required;
+          if (requiredParams !== undefined && requiredParams.length > 0) {
             failures.push(
-              `${fam.id}/${entry.id}: input "${inputName}" status=${resolvedInput.status} count=${String(resolvedInput.count)}`,
+              `${tag}: paramsSchema declares required=${JSON.stringify(requiredParams)}`,
             );
           }
-        }
 
-        const pageView = createBlockPageView(snapshot, resolved);
-        const scriptFile = bundle.variant.files.script;
-        const enhancement =
-          bundle.script !== undefined && scriptFile !== undefined
-            ? {
-                source: bundle.script,
-                sha256: scriptFile.sha256,
-                admission: 'host-reviewed' as const,
-                motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
-              }
-            : undefined;
-        const renderBundle: BlockRenderBundle = {
-          bundle,
-          resource,
-          ...(enhancement === undefined ? {} : { enhancement }),
-        };
-        const rendered = renderBlockPage({
-          page: pageView,
-          bundles: [renderBundle],
-          purpose: 'review',
-          sha256Hex,
-          runtimeVendors,
-        });
-        if (!rendered.ok) {
-          failures.push(
-            `${fam.id}/${entry.id}: renderBlockPage failed ${JSON.stringify(rendered.diagnostics)}`,
+          const resource = blockResourceView(bundle, {
+            admission: 'production-approved',
+            familyDigest: family.digest,
+            adapterVersion: bundle.manifest.provenance.adapted?.adapterVersion ?? 'native',
+          });
+          if (!resource.resolveParams({}).ok) {
+            failures.push(`${tag}: resolveParams({}) failed`);
+          }
+
+          // Verify previewTargetFromManifest stays consistent with BlockResourceView and variantId
+          const targetFromManifest = previewTargetFromManifest(
+            bundle.manifest,
+            bundle.variant.id,
+            family.digest,
           );
-          continue;
-        }
-        if (rendered.value.rendered.html.includes('psb-neutral-state')) {
-          failures.push(`${fam.id}/${entry.id}: rendered degraded neutral state`);
-          continue;
-        }
-        for (const imagePath of rendered.value.imagePaths) {
-          if (!assembled.mediaFiles.has(imagePath)) {
-            failures.push(`${fam.id}/${entry.id}: unresolved preview image path ${imagePath}`);
+          expect(targetFromManifest.blockId).toBe(resource.blockId);
+          expect(targetFromManifest.variantId).toBe(variant.id);
+
+          const locale = PREVIEW_LOCALES[(totalVariantBundles - 1) % PREVIEW_LOCALES.length]!;
+          const tone = totalVariantBundles % 2 === 0 ? 'light' : 'dark';
+          const assembled = assembleBlockPreviewSample(resource, { locale, tone });
+
+          const snapshot = createBlockSourceSnapshot(assembled.snapshot);
+          const resolved = resolvePageBlocks(assembled.page, snapshot, {
+            locale: assembled.locale,
+            ...(assembled.currentWorkId === undefined
+              ? {}
+              : { currentWorkId: assembled.currentWorkId }),
+            purpose: 'review',
+            sha256Hex,
+          });
+
+          const block = resolved.blocks[0];
+          if (!resolved.contentReady || block === undefined || block.state !== 'ready') {
+            failures.push(
+              `${tag} (${locale}/${tone}): state=${String(block?.state)} diagnostics=${JSON.stringify(resolved.diagnostics)}`,
+            );
+            continue;
+          }
+
+          for (const [inputName, resolvedInput] of Object.entries(block.inputs)) {
+            if (
+              resolvedInput.status === 'missing' ||
+              resolvedInput.status === 'empty' ||
+              resolvedInput.status === 'insufficient' ||
+              resolvedInput.status === 'overflow'
+            ) {
+              failures.push(
+                `${tag} (${locale}/${tone}): input "${inputName}" status=${resolvedInput.status} count=${String(resolvedInput.count)}`,
+              );
+            }
+          }
+
+          const pageView = createBlockPageView(snapshot, resolved);
+          const scriptFile = bundle.variant.files.script;
+          const enhancement =
+            bundle.script !== undefined && scriptFile !== undefined
+              ? {
+                  source: bundle.script,
+                  sha256: scriptFile.sha256,
+                  admission: 'host-reviewed' as const,
+                  motion: Boolean(bundle.variant.layoutBehavior?.viewportEffects),
+                }
+              : undefined;
+          const renderBundle: BlockRenderBundle = {
+            bundle,
+            resource,
+            ...(enhancement === undefined ? {} : { enhancement }),
+          };
+          const rendered = renderBlockPage({
+            page: pageView,
+            bundles: [renderBundle],
+            purpose: 'review',
+            sha256Hex,
+            runtimeVendors,
+          });
+          if (!rendered.ok) {
+            failures.push(
+              `${tag} (${locale}/${tone}): renderBlockPage failed ${JSON.stringify(rendered.diagnostics)}`,
+            );
+            continue;
+          }
+          if (rendered.value.rendered.html.includes('psb-neutral-state')) {
+            failures.push(`${tag} (${locale}/${tone}): rendered degraded neutral state`);
+            continue;
+          }
+          for (const imagePath of rendered.value.imagePaths) {
+            if (!assembled.mediaFiles.has(imagePath)) {
+              failures.push(
+                `${tag} (${locale}/${tone}): unresolved preview image path ${imagePath}`,
+              );
+            }
           }
         }
       }
     }
 
     expect(totalBlocks).toBe(597);
+    expect(totalVariantBundles).toBe(616);
+    expect(nonDefaultVariants).toBe(19);
     expect(failures).toEqual([]);
-  }, 60_000);
+  }, 90_000);
 });

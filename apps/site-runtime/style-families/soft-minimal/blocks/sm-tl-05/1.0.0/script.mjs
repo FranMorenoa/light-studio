@@ -1,10 +1,18 @@
 function createTlTools(root, inputs, signal, reducedMotion) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -169,11 +177,11 @@ export function init({ root, inputs, signal, reducedMotion }) {
   if (!blk || !entries.length) return () => {};
 
   const SEASONS = [
-    { key: 'all', zh: '四季全览', en: 'All' },
-    { key: 'winter', zh: '冬 · 凛光', en: 'Winter' },
-    { key: 'spring', zh: '春 · 清明', en: 'Spring' },
-    { key: 'summer', zh: '夏 · 浓荫', en: 'Summer' },
-    { key: 'autumn', zh: '秋 · 余晖', en: 'Autumn' },
+    { key: 'all', zh: '四季全览', en: 'All', tw: '四季全覽', ja: 'すべて' },
+    { key: 'winter', zh: '冬 · 凛光', en: 'Winter', tw: '冬 · 凜光', ja: '冬 · 凛光' },
+    { key: 'spring', zh: '春 · 清明', en: 'Spring', tw: '春 · 清明', ja: '春 · 清明' },
+    { key: 'summer', zh: '夏 · 浓荫', en: 'Summer', tw: '夏 · 濃蔭', ja: '夏 · 濃緑' },
+    { key: 'autumn', zh: '秋 · 余晖', en: 'Autumn', tw: '秋 · 餘暉', ja: '秋 · 余韻' },
   ];
   let cur = 'all';
   let active = 0;
@@ -182,7 +190,7 @@ export function init({ root, inputs, signal, reducedMotion }) {
   const readout = tl.mk('span', 'sm-tl-readout');
   const grp = tl.mk('div', 'sm-tl-grp');
   const btns = SEASONS.map((s) => {
-    const b = tl.mk('button', 'sm-tl-pill', tl.t(s.zh, s.en));
+    const b = tl.mk('button', 'sm-tl-pill', tl.t(s.zh, s.en, s.tw, s.ja));
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -215,7 +223,8 @@ export function init({ root, inputs, signal, reducedMotion }) {
         __e.classList.toggle('is-on', __v === 'true');
       })(b, String(SEASONS[i].key === cur)),
     );
-    readout.textContent = tl.t('时令序列 · ', 'Season · ') + vis + ' / ' + entries.length;
+    readout.textContent =
+      tl.t('时令序列 · ', 'Season · ', '時令序列 · ', '季節順 · ') + vis + ' / ' + entries.length;
   }
 
   entries.forEach((e, i) => {

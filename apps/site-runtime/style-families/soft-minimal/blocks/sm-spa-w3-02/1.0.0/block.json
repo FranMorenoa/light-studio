@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "07 · 隧道景深穿行视界",
-    "en-US": "07 · Depth-Tunnel Step Corridor"
+    "zh-TW": "07 · 隧道景深穿行視界",
+    "en": "07 · Depth-Tunnel Step Corridor",
+    "en-US": "07 · Depth-Tunnel Step Corridor",
+    "ja": "07 · 奥行きトンネル歩行回廊"
   },
   "description": {
     "zh-CN": "同心景深穿行隧道视界：作品呈阶梯式渐远嵌套透视排列，悬停任意一帧即刻推近占满视野中央。",
-    "en-US": "Sticky concentric depth-tunnel corridor scaling sequential frames steadily along a central focal axis."
+    "zh-TW": "同心景深穿行隧道視界：作品呈階梯式漸遠嵌套透視排列，懸停任意一幀即刻推近佔滿視野中央。",
+    "en": "Sticky concentric depth-tunnel corridor scaling sequential frames steadily along a central focal axis.",
+    "en-US": "Sticky concentric depth-tunnel corridor scaling sequential frames steadily along a central focal axis.",
+    "ja": "中央焦点軸に沿って遠近感ある同心層が連なるトンネル回廊。段階的に奥行きの変化を演出します。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4173560a13cd5e97aa47d519a644426eb6f5ed99ce9246f7ce633353409ed1eb",
       "style.css": "a39676ee64237a4fb1f6dd5ab863ca1d74dba65261952368ad77d242169217bf",
-      "script.mjs": "4eb67588f4dd53f3e8eb9adfc8ab38ba7e150ab3fb9760739430544595630618"
+      "script.mjs": "0171639c1ec3a07466c86b1c093937fc5dc124a76eda1ad8b92a5f8190cb5bac"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4eb67588f4dd53f3e8eb9adfc8ab38ba7e150ab3fb9760739430544595630618",
-          "bytes": 8803
+          "sha256": "0171639c1ec3a07466c86b1c093937fc5dc124a76eda1ad8b92a5f8190cb5bac",
+          "bytes": 9408
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "gradual",
             "title": {
               "zh-CN": "隧道阶梯缩尺",
-              "en-US": "Tunnel step"
+              "zh-TW": "隧道階梯縮尺",
+              "en": "Tunnel step",
+              "en-US": "Tunnel step",
+              "ja": "トンネル段階幅"
             },
             "description": {
               "zh-CN": "调节每层画幅之间的景深尺度落差",
-              "en-US": "Tunnel step"
+              "zh-TW": "調節每層畫幅之間的景深尺度落差",
+              "en": "Tunnel step",
+              "en-US": "Tunnel step",
+              "ja": "各層のフレーム間に生じる奥行きスケール差を調整"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "隧道幕间吸顶",
-              "en-US": "Sticky tunnel stages"
+              "zh-TW": "隧道幕間吸頂",
+              "en": "Sticky tunnel stages",
+              "en-US": "Sticky tunnel stages",
+              "ja": "トンネル幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕隧道在视口中央顺畅停靠",
-              "en-US": "Sticky tunnel stages"
+              "zh-TW": "開啟後每一幕隧道在視口中央順暢停靠",
+              "en": "Sticky tunnel stages",
+              "en-US": "Sticky tunnel stages",
+              "ja": "有効にすると各トンネル段階がビューポート中央に固定されます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示穿行参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示穿行參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -190,5 +235,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ff56c4d276407a8b8bd578ec73f4a8316ab957da7982ad86dc9d619ebc588e4f"
+  "digest": "63c2dd81a262406937b4b474a13137db8a242b1647d0ff72d7c1baf444ea4146"
 }

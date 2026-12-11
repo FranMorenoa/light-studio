@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗房光晕单图聚焦",
-    "en-US": "Darkroom Spotlight Vignette"
+    "zh-TW": "暗房光暈單圖聚焦",
+    "en": "Darkroom Spotlight Vignette",
+    "en-US": "Darkroom Spotlight Vignette",
+    "ja": "暗室スポットライト単作ステージ"
   },
   "description": {
     "zh-CN": "椭圆径向柔光遮罩消融照片四边硬框，让焦点影像从画布中央静谧浮现",
-    "en-US": "Elliptical radial alpha mask dissolving all four borders cleanly into the canvas"
+    "zh-TW": "橢圓徑向柔光遮罩消融照片四邊硬框，讓焦點影像從畫布中央靜謐浮現",
+    "en": "Elliptical radial alpha mask dissolving all four borders cleanly into the canvas",
+    "en-US": "Elliptical radial alpha mask dissolving all four borders cleanly into the canvas",
+    "ja": "楕円形の放射ソフトマスクが四辺の枠を溶かし、中心の被写体がキャンバスから静かに立ち上がります"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "椭圆光晕范围",
-              "en-US": "Vignette spread"
+              "zh-TW": "橢圓光暈範圍",
+              "en": "Vignette spread",
+              "en-US": "Vignette spread",
+              "ja": "ビネット広がり範囲"
             },
             "description": {
-              "zh-CN": "调整径向渐隐遮罩向外消融的过渡幅度"
+              "zh-CN": "调整径向渐隐遮罩向外消融的过渡幅度",
+              "zh-TW": "調整徑向漸隱遮罩向外消融的過渡幅度",
+              "en": "Adjust transition spread of the radial vignette fade",
+              "en-US": "Adjust transition spread of the radial vignette fade",
+              "ja": "放射状フェードマスクのぼかし広がり幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "center",
             "title": {
               "zh-CN": "说明文字布局",
-              "en-US": "Caption layout"
+              "zh-TW": "說明文字版型",
+              "en": "Caption layout",
+              "en-US": "Caption layout",
+              "ja": "解説文の配置"
             },
             "description": {
-              "zh-CN": "选择画幅下方居中或右侧并排文字"
+              "zh-CN": "选择画幅下方居中或右侧并排文字",
+              "zh-TW": "選擇畫幅下方置中或右側並排文字",
+              "en": "Place caption copy centered below or alongside on the right",
+              "en-US": "Place caption copy centered below or alongside on the right",
+              "ja": "解説文を写真下の中央または右横に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示摄影参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示攝影參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "撮影パラメーターを表示"
             },
             "description": {
-              "zh-CN": "保留图注与 EXIF 参数记录"
+              "zh-CN": "保留图注与 EXIF 参数记录",
+              "zh-TW": "保留圖註與 EXIF 參數記錄",
+              "en": "Keep photo captions and EXIF metadata records",
+              "en-US": "Keep photo captions and EXIF metadata records",
+              "ja": "キャプションと EXIF 撮影記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a126a197730adfe882e6f47f7fa7010d1191045dc5f8d037f48c0eb554d81a79"
+  "digest": "2f57884c932af731e04d41a8d3c66b170049a90d38364320441003903579bfc5"
 }

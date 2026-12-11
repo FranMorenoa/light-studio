@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "18 · 滚轮步进胶片检视台",
-    "en-US": "18 · Wheel-Stepping Filmstrip Detail"
+    "zh-TW": "18 · 滾輪步進膠片檢視台",
+    "en": "18 · Wheel-Stepping Filmstrip Detail",
+    "en-US": "18 · Wheel-Stepping Filmstrip Detail",
+    "ja": "18 · ホイール送りフィルムストリップ詳細"
   },
   "description": {
     "zh-CN": "横向滚动的宽幅胶片步进台，等高呈现组照全序列与底片编号刻度，保留原片完整比例。",
-    "en-US": "Horizontal wheel-scroll filmstrip bench presenting sequence frames with mono ticks."
+    "zh-TW": "橫向滾動的寬幅膠片步進台，等高呈現組照全序列與底片編號刻度，保留原片完整比例。",
+    "en": "Horizontal wheel-scroll filmstrip bench presenting sequence frames with mono ticks.",
+    "en-US": "Horizontal wheel-scroll filmstrip bench presenting sequence frames with mono ticks.",
+    "ja": "横ホイール操作で巡るフィルムストリップ台。等幅フォントの目盛りと共に元比率のまま全コマを並べます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f00162cd404d9bca8ee861e4f2cf42f2dd365555cbe8593a0f5efc34053857dd",
       "style.css": "cc7501d90e861ded8e5780cdb117353e04c111567d9397c02e52ae14dfcf92e9",
-      "script.mjs": "2c7e66b075880076a78e2802d7233ed1e7e591f06500c22b86f702a67fb90536"
+      "script.mjs": "6747ef94bd1510315d83cf9563b44f2c8afac4c8f91c7849ad5d0474b5ca41a4"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2c7e66b075880076a78e2802d7233ed1e7e591f06500c22b86f702a67fb90536",
-          "bytes": 22384
+          "sha256": "6747ef94bd1510315d83cf9563b44f2c8afac4c8f91c7849ad5d0474b5ca41a4",
+          "bytes": 24050
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "large",
             "title": {
               "zh-CN": "胶片高度",
-              "en-US": "Filmstrip Height"
+              "zh-TW": "底片高度",
+              "en": "Filmstrip Height",
+              "en-US": "Filmstrip Height",
+              "ja": "フィルムストリップ高"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "36d8f45b2ceffe89e30ea8f448ced09ffa8bdf7acdba698883614bcd8709ea2f"
+  "digest": "ae55345b3e6da2a2f27c8c2f5f1463b83c21c445b743157bea283e9d34eabd13"
 }

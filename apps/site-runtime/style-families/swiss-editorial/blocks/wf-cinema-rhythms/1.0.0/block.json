@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "电影画幅交替巨幅流",
-    "en-US": "Cinema Rhythms Stream"
+    "zh-TW": "電影畫幅交替巨幅流",
+    "en": "Cinema Rhythms Stream",
+    "en-US": "Cinema Rhythms Stream",
+    "ja": "シネマ画角交差ワイドストリーム"
   },
   "description": {
     "zh-CN": "居中宽幅主幕与对称双联交替推进，呈现电影专著长片般的观看节奏",
-    "en-US": "Alternating cinema centerpiece plates and twin pairings in a continuous stream"
+    "zh-TW": "置中寬幅主幕與對稱雙聯交替推進，呈現電影專著長片般的觀看節奏",
+    "en": "Alternating cinema centerpiece plates and twin pairings in a continuous stream",
+    "en-US": "Alternating cinema centerpiece plates and twin pairings in a continuous stream",
+    "ja": "中央の大判シネマ幕と対称2枚組を交互に繰り出し、長編映画モノグラフのような鑑賞リズムを生みます"
   },
   "category": "gallery",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-widescreen-split",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 48,
             "title": {
               "zh-CN": "章头眉标",
-              "en-US": "Header kicker"
+              "zh-TW": "章頭眉標",
+              "en": "Header kicker",
+              "en-US": "Header kicker",
+              "ja": "セクションキッカー"
             },
             "description": {
-              "zh-CN": "可选短索引眉标，留空自动折叠不占位"
+              "zh-CN": "可选短索引眉标，留空自动折叠不占位",
+              "zh-TW": "選用短索引眉標，留空自動摺疊不佔位",
+              "en": "Optional short kicker label; collapses cleanly when empty",
+              "en-US": "Optional short kicker label; collapses cleanly when empty",
+              "ja": "任意の短いキッカーラベル。空欄にすると余白を取らず非表示になります"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -162,10 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏铭文",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄銘文",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部キャプションを表示"
             },
             "description": {
-              "zh-CN": "在宽银幕底缘显示作品标题与参数信息"
+              "zh-CN": "在宽银幕底缘显示作品标题与参数信息",
+              "zh-TW": "在寬銀幕底緣顯示作品標題與參數資訊",
+              "en": "Show title and EXIF metadata along the cinema bottom edge",
+              "en-US": "Show title and EXIF metadata along the cinema bottom edge",
+              "ja": "ワイドシネマ下縁に作品タイトルと撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -176,10 +220,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "幕间呼吸间距",
-              "en-US": "Vertical cadence"
+              "zh-TW": "幕間呼吸間距",
+              "en": "Vertical cadence",
+              "en-US": "Vertical cadence",
+              "ja": "幕間の縦余白"
             },
             "description": {
-              "zh-CN": "控制宽幕作品组之间的纵向留白"
+              "zh-CN": "控制宽幕作品组之间的纵向留白",
+              "zh-TW": "控制寬幕作品組之間的縱向留白",
+              "en": "Control vertical whitespace between widescreen plate groups",
+              "en-US": "Control vertical whitespace between widescreen plate groups",
+              "ja": "ワイド作品グループ間の縦余白を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -208,5 +259,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "adc354c9107c0bc4838e0ddcb04ff61ad031a8063c0ab7816178b38cd26abd55"
+  "digest": "91fb0025a76b7ccb2fe45ead5c0441921af78c0eb21dc3ca1134965b38ecd51e"
 }

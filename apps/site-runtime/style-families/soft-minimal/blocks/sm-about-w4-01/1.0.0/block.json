@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 留白版记宣言",
-    "en-US": "12 · Minimalist Photographer Colophon"
+    "zh-TW": "12 · 留白版記宣言",
+    "en": "12 · Minimalist Photographer Colophon",
+    "en-US": "12 · Minimalist Photographer Colophon",
+    "ja": "12 · 余白コロフォン宣言"
   },
   "description": {
     "zh-CN": "0.78:1.22 非对称底齐留白宣言，左侧呈现摄影自述与工作室要点，右侧展示大方原幅样片。",
-    "en-US": "0.78:1.22 bottom-aligned colophon statement paired with a generous uncropped studio plate."
+    "zh-TW": "0.78:1.22 非對稱底齊留白宣言，左側呈現攝影自述與工作室要點，右側展示大方原幅樣片。",
+    "en": "0.78:1.22 bottom-aligned colophon statement paired with a generous uncropped studio plate.",
+    "en-US": "0.78:1.22 bottom-aligned colophon statement paired with a generous uncropped studio plate.",
+    "ja": "0.78:1.22 の非対称下端揃えレイアウトで、左にステートメントと拠点情報、右に原比率の代表作品を配します。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "16b72175417960576aa6bee53be2dcf7e09afc8933466194d8183afaa463abf0",
       "style.css": "96e4d73d67fea4c05bcf616e8186e059e84f18148a1c51438838b1f2d4df93a4",
-      "script.mjs": "55b8330c8c3d4788ca3be8f64d9d54db6e9d607beda42161fd67538197adf225"
+      "script.mjs": "3632a9fdd4f1254232fd418b775c86adabd8bff5bdc1d921d9d0dfea6b8e8c48"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "55b8330c8c3d4788ca3be8f64d9d54db6e9d607beda42161fd67538197adf225",
-          "bytes": 12741
+          "sha256": "3632a9fdd4f1254232fd418b775c86adabd8bff5bdc1d921d9d0dfea6b8e8c48",
+          "bytes": 13863
         }
       },
       "paramsSchema": {
@@ -109,7 +118,10 @@
             "default": true,
             "title": {
               "zh-CN": "底线对齐",
-              "en-US": "Align Bottom Baseline"
+              "zh-TW": "底線對齊",
+              "en": "Align Bottom Baseline",
+              "en-US": "Align Bottom Baseline",
+              "ja": "下端ベースライン揃え"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -119,7 +131,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Plate Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Plate Caption",
+              "en-US": "Show Plate Caption",
+              "ja": "作品キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +164,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "304b135d5eb368aac6fd37bffa97a29d3025a2028247c402c634fee9a1bf08e7"
+  "digest": "7b14264286f7223e6b752ec00a625b51fc7ebd9e3970c410a7e4cd09cb749946"
 }

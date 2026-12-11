@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "建筑模数呼吸矩阵",
-    "en-US": "Architectural Fluid-Grid Expansion"
+    "zh-TW": "建築模數呼吸矩陣",
+    "en": "Architectural Fluid-Grid Expansion",
+    "en-US": "Architectural Fluid-Grid Expansion",
+    "ja": "建築モジュラー拡張グリッド"
   },
   "description": {
     "zh-CN": "建筑细缝拼合矩阵：多幅作品以极细砂浆线拼成严谨模数网格，悬停或聚焦即向外弹性舒展推成焦点主角",
-    "en-US": "Architectural 3x2 grid meeting across razor-sharp mortar hairlines that blooms any hovered or focused cell smoothly into center prominence"
+    "zh-TW": "建築細縫拼合矩陣：多幅作品以極細砂漿線拼成嚴謹模數網格，懸停或聚焦即向外彈性舒展推成焦點主角",
+    "en": "Architectural 3x2 grid meeting across razor-sharp mortar hairlines that blooms any hovered or focused cell smoothly into center prominence",
+    "en-US": "Architectural 3x2 grid meeting across razor-sharp mortar hairlines that blooms any hovered or focused cell smoothly into center prominence",
+    "ja": "極細の目地線で組んだ厳格な建築 3×2 グリッド。ホバーやフォーカスした枠が弾力的に主役へと広がります"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4a25964c8f84b892db2a4f77103adda2d990c78ebd6c093c32ac57555353f3fa",
       "style.css": "d32bbbadb10601973407c142bfc69016c9a610aec6a35ea4366efa75f1d3a02b",
-      "script.mjs": "0fe4a5d608684bbeab8993529671ec79a63812193c643f9e30c92b5d3113bfc0"
+      "script.mjs": "024e0effb032f6a597dfa298110c336e40c04766c938ebe40c47299deb256eb6"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0fe4a5d608684bbeab8993529671ec79a63812193c643f9e30c92b5d3113bfc0",
-          "bytes": 8964
+          "sha256": "024e0effb032f6a597dfa298110c336e40c04766c938ebe40c47299deb256eb6",
+          "bytes": 9706
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "模数细缝宽度",
-              "en-US": "Mortar hairline"
+              "zh-TW": "模數細縫寬度",
+              "en": "Mortar hairline",
+              "en-US": "Mortar hairline",
+              "ja": "目地細線の幅"
             },
             "description": {
-              "zh-CN": "切换极细 2 像素建筑拼缝或宽留白模数格"
+              "zh-CN": "切换极细 2 像素建筑拼缝或宽留白模数格",
+              "zh-TW": "切換極細 2 像素建築拼縫或寬留白模數格",
+              "en": "Switch between 2px mortar hairlines and generous modular spacing",
+              "en-US": "Switch between 2px mortar hairlines and generous modular spacing",
+              "ja": "2px の極細目地線またはゆとりあるモジュラー余白を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "dramatic",
             "title": {
               "zh-CN": "矩阵呼吸张力",
-              "en-US": "Bloom tension"
+              "zh-TW": "矩陣呼吸張力",
+              "en": "Bloom tension",
+              "en-US": "Bloom tension",
+              "ja": "拡張テンション"
             },
             "description": {
-              "zh-CN": "控制悬停单格时的弹性放大夸张度"
+              "zh-CN": "控制悬停单格时的弹性放大夸张度",
+              "zh-TW": "控制懸停單格時的彈性放大誇張度",
+              "en": "Control elastic expansion tension on hovered matrix cells",
+              "en-US": "Control elastic expansion tension on hovered matrix cells",
+              "ja": "セルにホバーした際の弾性拡大テンションを制御します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "在模数矩阵下缘展示作品序号与说明"
+              "zh-CN": "在模数矩阵下缘展示作品序号与说明",
+              "zh-TW": "在模數矩陣下緣展示作品序號與說明",
+              "en": "Show index number and note along modular matrix bottom edge",
+              "en-US": "Show index number and note along modular matrix bottom edge",
+              "ja": "モジュラー枠の下縁に作品番号と解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "687b15c404a2ccb0c9edd9909ca01288247be7c6299c49538c3851b2f4a8085d"
+  "digest": "58d6836217d90686a406d6748af4a4b6f3266412fda22aa140597e1c86bf4c79"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 纵向影幕折叠剧场",
-    "en-US": "14 · Fixed-Height Vertical Film Blinds"
+    "zh-TW": "14 · 縱向影幕折疊劇場",
+    "en": "14 · Fixed-Height Vertical Film Blinds",
+    "en-US": "14 · Fixed-Height Vertical Film Blinds",
+    "ja": "14 · 固定高・縦型フィルムブラインド"
   },
   "description": {
     "zh-CN": "固定总高五条横向影幕，光标直接纵向滑过画面即平滑拉开对应银幕，点击已展开银幕进灯箱。",
-    "en-US": "Fixed-height horizontal cinema blind slats parting vertically upon pointer entry."
+    "zh-TW": "固定總高五條橫向影幕，游標直接縱向滑過畫面即平滑拉開對應銀幕，點擊已展開銀幕進燈箱。",
+    "en": "Fixed-height horizontal cinema blind slats parting vertically upon pointer entry.",
+    "en-US": "Fixed-height horizontal cinema blind slats parting vertically upon pointer entry.",
+    "ja": "固定高に収めた 5 本の横型フィルムブラインド。縦のポインター移動で幕が開き、クリックでライトボックスを開きます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c3b3bf4a37450227d0fa9c4db7fec541fb898fd4d1d696609d4bd7d2be13cb0d",
       "style.css": "db46aa27448c02544a18be03d2e82473b2c7ebf24a99218616a5f464aef3288b",
-      "script.mjs": "47e88d0350c1bb53174ed5b2d425d51936851c0ccf99fdfeab9a3c1224d48c28"
+      "script.mjs": "ddc2f9141b02facbf51cc08b69d1e9fa1cb9c329659cedb0d0310f961a70c35b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "47e88d0350c1bb53174ed5b2d425d51936851c0ccf99fdfeab9a3c1224d48c28",
-          "bytes": 13916
+          "sha256": "ddc2f9141b02facbf51cc08b69d1e9fa1cb9c329659cedb0d0310f961a70c35b",
+          "bytes": 14595
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "影幕区总高",
-              "en-US": "Blinds height"
+              "zh-TW": "影幕區總高",
+              "en": "Blinds height",
+              "en-US": "Blinds height",
+              "ja": "ブラインド全体高さ"
             },
             "description": {
               "zh-CN": "调节纵向叠幕剧场固定总高度",
-              "en-US": "Set locked vertical cinema blind height"
+              "zh-TW": "調節縱向疊幕劇場固定總高度",
+              "en": "Set locked vertical cinema blind height",
+              "en-US": "Set locked vertical cinema blind height",
+              "ja": "縦型シネマブラインドの固定全体高を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示银幕左下角标",
-              "en-US": "Show blind label"
+              "zh-TW": "顯示銀幕左下角標",
+              "en": "Show blind label",
+              "en-US": "Show blind label",
+              "ja": "ブラインド角ラベルを表示"
             },
             "description": {
               "zh-CN": "显示作品编号与说明",
-              "en-US": "Show index and caption inside slat"
+              "zh-TW": "顯示作品編號與說明",
+              "en": "Show index and caption inside slat",
+              "en-US": "Show index and caption inside slat",
+              "ja": "スラット内に番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9a890765273ec1613ded7331d721a595bddf4d142f7786ba0290643a6c645b31"
+  "digest": "fdba8400fe1c53202dc577b6afb51a735e01806b826c8669ec771203a3e6048f"
 }

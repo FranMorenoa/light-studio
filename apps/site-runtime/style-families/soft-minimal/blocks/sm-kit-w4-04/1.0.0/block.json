@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 滚轮步进印版计数与复制胶囊",
-    "en-US": "14 · Wheel-Stepped Plate Counter & Copy Pill"
+    "zh-TW": "14 · 滾輪步進印版計數與複製膠囊",
+    "en": "14 · Wheel-Stepped Plate Counter & Copy Pill",
+    "en-US": "14 · Wheel-Stepped Plate Counter & Copy Pill",
+    "ja": "14 · ホイール送りプレート計数＆コピーピル"
   },
   "description": {
     "zh-CN": "滚轮与滑屏步进切换印版计数，底栏带参数图注一键复制胶囊与即时视觉反馈。",
-    "en-US": "Wheel and swipe stepped plate counter with one-click EXIF & caption copy pill and lightbox."
+    "zh-TW": "滾輪與滑屏步進切換印版計數，底欄帶參數圖注一鍵複製膠囊與即時視覺回饋。",
+    "en": "Wheel and swipe stepped plate counter with one-click EXIF & caption copy pill and lightbox.",
+    "en-US": "Wheel and swipe stepped plate counter with one-click EXIF & caption copy pill and lightbox.",
+    "ja": "ホイールやスワイプでプレートを送り、下部ピルから EXIF とキャプションをワンクリック複製・確認できます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "60b1b10023ade3e2256a26a5e6da371d25eb761cb556a9ace6c197871d09cfa0",
       "style.css": "e2285bd82999d7ea74aa54b0c5ec4ff55005471c6cc432c45878582df8d28e87",
-      "script.mjs": "460fccacd2318629da55f43718f62587edaa7ad5db536ca909f2541a3d7248fe"
+      "script.mjs": "8f34d7da2b4693c5bafdce0fc9c4cbe390c18044c7bc33fd15cf84941fb86cde"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "460fccacd2318629da55f43718f62587edaa7ad5db536ca909f2541a3d7248fe",
-          "bytes": 9373
+          "sha256": "8f34d7da2b4693c5bafdce0fc9c4cbe390c18044c7bc33fd15cf84941fb86cde",
+          "bytes": 9527
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,7 +150,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示拍攝參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -133,7 +163,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示复制胶囊按钮",
-              "en-US": "Show Copy Pill"
+              "zh-TW": "顯示複製膠囊按鈕",
+              "en": "Show Copy Pill",
+              "en-US": "Show Copy Pill",
+              "ja": "コピーピルボタンを表示"
             },
             "uiGroup": "interactive",
             "widget": "toggle"
@@ -164,5 +197,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "57f454973baafdf2ca3176919b82b60325240c8c58267796032fc76c8733becc"
+  "digest": "14d5972ebb9dd6196eb0d681070c9aba52fd10e5239de96d6c61043bfe46e8c0"
 }

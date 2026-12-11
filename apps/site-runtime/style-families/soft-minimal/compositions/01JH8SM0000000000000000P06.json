@@ -5,7 +5,10 @@
   "styleFamilyId": "soft-minimal",
   "name": {
     "zh-CN": "柔弧纯图呼吸画廊页",
-    "en-US": "Soft Minimal Pure-Photo Breathing Page"
+    "zh-TW": "柔弧純圖呼吸畫廊頁",
+    "en": "Soft Minimal Pure-Photo Breathing Page",
+    "en-US": "Soft Minimal Pure-Photo Breathing Page",
+    "ja": "ソフトミニマル・純写真ギャラリー"
   },
   "preview": "",
   "pageKinds": ["custom"],
@@ -22,7 +25,10 @@
           "required": false,
           "label": {
             "zh-CN": "极窄缝全幅作品",
-            "en-US": "Monumental Wall Works"
+            "zh-TW": "極窄縫全幅作品",
+            "en": "Monumental Wall Works",
+            "en-US": "Monumental Wall Works",
+            "ja": "極細目地・大判展示作品"
           }
         }
       }
@@ -39,7 +45,10 @@
           "required": false,
           "label": {
             "zh-CN": "错层叠景双幅",
-            "en-US": "Layered Diptych Works"
+            "zh-TW": "錯層疊景雙幅",
+            "en": "Layered Diptych Works",
+            "en-US": "Layered Diptych Works",
+            "ja": "レイヤード二連作"
           }
         }
       }

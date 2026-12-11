@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 角落铰链建筑扇门",
-    "en-US": "13 · Corner-Hinged Folio Fan"
+    "zh-TW": "13 · 角落鉸鏈建築扇門",
+    "en": "13 · Corner-Hinged Folio Fan",
+    "en-US": "13 · Corner-Hinged Folio Fan",
+    "ja": "13 · 隅ヒンジ・フォリオファン"
   },
   "description": {
     "zh-CN": "卡面共同铰接于右下角建筑折角，如散页活页画夹逐页旋开于桌案之上。",
-    "en-US": "Bottom-right corner-hinged architectural folio deck swinging cleanly open leftward."
+    "zh-TW": "卡面共同鉸接於右下角建築折角，如散頁活頁畫夾逐頁旋開於桌案之上。",
+    "en": "Bottom-right corner-hinged architectural folio deck swinging cleanly open leftward.",
+    "en-US": "Bottom-right corner-hinged architectural folio deck swinging cleanly open leftward.",
+    "ja": "右下隅のヒンジを共有し、卓上のバラ綴じファイルを開くように左側へと滑らかに展開します。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8df3297c3bd72be068f86070939cdaf240349d80eb444bab7c6da53f24aaf343",
       "style.css": "e64c563379aadcd1a574d67b7c1f9459861c33a629112154650d3df9a50eef40",
-      "script.mjs": "77468cd370dbe0b1018f14ef43258a7d69783c08b19828eb91036fa499b8955a"
+      "script.mjs": "1743aa7eed0c4308db1a1a7c98fce050644b8c8bd0b5df05907715a6712b2f8a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "77468cd370dbe0b1018f14ef43258a7d69783c08b19828eb91036fa499b8955a",
-          "bytes": 15647
+          "sha256": "1743aa7eed0c4308db1a1a7c98fce050644b8c8bd0b5df05907715a6712b2f8a",
+          "bytes": 16326
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "compact",
             "title": {
               "zh-CN": "角枢开幅",
-              "en-US": "Corner sweep"
+              "zh-TW": "角樞開幅",
+              "en": "Corner sweep",
+              "en-US": "Corner sweep",
+              "ja": "隅ヒンジ開き幅"
             },
             "description": {
               "zh-CN": "设定右下角铰链的旋转张开跨度",
-              "en-US": "Adjust angular spread from bottom-right corner hinge"
+              "zh-TW": "設定右下角鉸鏈的旋轉張開跨度",
+              "en": "Adjust angular spread from bottom-right corner hinge",
+              "en-US": "Adjust angular spread from bottom-right corner hinge",
+              "ja": "右下隅ヒンジからの扇開き角度を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示角签说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示角籤說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示卡底作品编号与名称",
-              "en-US": "Display title and index"
+              "zh-TW": "顯示卡底作品編號與名稱",
+              "en": "Display title and index",
+              "en-US": "Display title and index",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0852c5fbe55c6fa370971acd5b0d1b968f236d751153ed9c215ad063847ebd9d"
+  "digest": "a23dec5bb90ddf73975e3dd5a4bf2a3d0ea181ac0f59e6051db7f0b8b946c839"
 }

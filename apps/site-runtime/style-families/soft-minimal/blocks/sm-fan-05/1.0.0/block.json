@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 纸面轻散相片叠",
-    "en-US": "05 · Tabletop Scattered Prints"
+    "zh-TW": "05 · 紙面輕散相片疊",
+    "en": "05 · Tabletop Scattered Prints",
+    "en-US": "05 · Tabletop Scattered Prints",
+    "ja": "05 · 卓上散らしプリントデッキ"
   },
   "description": {
     "zh-CN": "暗房纸片般散落桌面并微呈自然转角，悬停挑出即端正平视。",
-    "en-US": "Archival tabletop scatter of paper-bordered contact prints leveling upright smoothly when inspected."
+    "zh-TW": "暗房紙片般散落桌面並微呈自然轉角，懸停挑出即端正平視。",
+    "en": "Archival tabletop scatter of paper-bordered contact prints leveling upright smoothly when inspected.",
+    "en-US": "Archival tabletop scatter of paper-bordered contact prints leveling upright smoothly when inspected.",
+    "ja": "暗室の卓上に紙焼きプリントを散らしたような自然な傾きで並び、ホバーした 1 枚が正対します。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "906414beca6cc388cf373e52a8bbac8d57dec6ec8e71071101168d6acfea7445",
       "style.css": "b7570a85e54cf31eba4e5a378040b8ffc1da2dd00bbad089f81719e559afa769",
-      "script.mjs": "b9b4363bc9540012a6d070dc51fd778d03412b51276e6fd17d09be91d2b7a2c8"
+      "script.mjs": "6af4a882eb8ce049298c84a04394c251569a90fb4adee78f9f0aa8c91251b144"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b9b4363bc9540012a6d070dc51fd778d03412b51276e6fd17d09be91d2b7a2c8",
-          "bytes": 12821
+          "sha256": "6af4a882eb8ce049298c84a04394c251569a90fb4adee78f9f0aa8c91251b144",
+          "bytes": 13500
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "gallery",
             "title": {
               "zh-CN": "纸边留白",
-              "en-US": "Print mat"
+              "zh-TW": "紙邊留白",
+              "en": "Print mat",
+              "en-US": "Print mat",
+              "ja": "プリントマット余白"
             },
             "description": {
               "zh-CN": "设定手工相片白边宽窄",
-              "en-US": "Set thin or gallery paper margin around print"
+              "zh-TW": "設定手工相片白邊寬窄",
+              "en": "Set thin or gallery paper margin around print",
+              "en-US": "Set thin or gallery paper margin around print",
+              "ja": "プリント周囲の余白幅を細め・展示マットから選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示手工铅笔签",
-              "en-US": "Show caption notes"
+              "zh-TW": "顯示手工鉛筆籤",
+              "en": "Show caption notes",
+              "en-US": "Show caption notes",
+              "ja": "鉛筆メモ風注釈を表示"
             },
             "description": {
               "zh-CN": "在白边下方显示编号与名称",
-              "en-US": "Show title and counter inside paper border"
+              "zh-TW": "在白邊下方顯示編號與名稱",
+              "en": "Show title and counter inside paper border",
+              "en-US": "Show title and counter inside paper border",
+              "ja": "紙枠内にタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bfc7539ff915f8e8c11b6ddd33cfcd6d602c33f8d72ca1d4e6e55f2ac066e9bf"
+  "digest": "cc404ef5e6775b31f5ef075818eded8704ea4fce5ea4eb0eae617427489e4906"
 }

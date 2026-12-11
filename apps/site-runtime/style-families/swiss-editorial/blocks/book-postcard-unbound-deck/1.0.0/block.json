@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "散页明信片收藏盒翻阅台",
-    "en-US": "Unbound Postcard Folio Deck"
+    "zh-TW": "散頁明信片收藏盒翻閱台",
+    "en": "Unbound Postcard Folio Deck",
+    "en-US": "Unbound Postcard Folio Deck",
+    "ja": "ポストカード函めくりデッキ"
   },
   "description": {
     "zh-CN": "厚卡纸叠影托起无装订散页明信片，配极简邮政分栏格与索引戳记",
-    "en-US": "Unbound heavy cardstock postcard deck with layered stack shadows and postal rule lines"
+    "zh-TW": "厚卡紙疊影托起無裝訂散頁明信片，配極簡郵政分欄格與索引戳記",
+    "en": "Unbound heavy cardstock postcard deck with layered stack shadows and postal rule lines",
+    "en-US": "Unbound heavy cardstock postcard deck with layered stack shadows and postal rule lines",
+    "ja": "厚手カードを重ねた影の上に綴じなしの絵葉書を並べ、郵便欄風の極簡罫線と消印風索引を添えます"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "02282ed98ba64ab5d4da7434ee5ec975f4987c27222fc79df3b1d85365b5a2ac",
       "style.css": "ac35277e3839364ce2e3f840f51375eb8c5c185d8562edb08f150a105b2767bf",
-      "script.mjs": "b9977bf68bdd4a145126d170df1480143800c2efc9bbacc962be7eb2c825a506"
+      "script.mjs": "578850361a693dbe16cc95c7cbd1440a67b535226b38a5d905acddc772ccedea"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b9977bf68bdd4a145126d170df1480143800c2efc9bbacc962be7eb2c825a506",
-          "bytes": 5271
+          "sha256": "578850361a693dbe16cc95c7cbd1440a67b535226b38a5d905acddc772ccedea",
+          "bytes": 5985
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-catalog-band",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "matted",
             "title": {
               "zh-CN": "明信片白边",
-              "en-US": "Card border"
+              "zh-TW": "明信片白邊",
+              "en": "Card border",
+              "en-US": "Card border",
+              "ja": "ポストカード白縁"
             },
             "description": {
               "zh-CN": "切换厚卡纸白边留框或出血平贴样式",
-              "en-US": "White archival cardstock mat vs edge-to-edge card"
+              "zh-TW": "切換厚卡紙白邊留框或出血平貼樣式",
+              "en": "White archival cardstock mat vs edge-to-edge card",
+              "en-US": "White archival cardstock mat vs edge-to-edge card",
+              "ja": "厚手アーカイブ台紙の白縁付きか、フチなし全面表示かを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示卡背戳记注脚",
-              "en-US": "Show postcard note"
+              "zh-TW": "顯示卡背戳記註腳",
+              "en": "Show postcard note",
+              "en-US": "Show postcard note",
+              "ja": "葉書スタンプ注記を表示"
             },
             "description": {
               "zh-CN": "在明信片卡底显示邮政分栏编号与图注",
-              "en-US": "Display postal rule index and caption"
+              "zh-TW": "在明信片卡底顯示郵政分欄編號與圖註",
+              "en": "Display postal rule index and caption",
+              "en-US": "Display postal rule index and caption",
+              "ja": "絵葉書カード下部に郵便欄風番号と注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "04873493dbb03206be45c60aa1d79598b710fbcc5ee808841d4e6e4263496914"
+  "digest": "b4aacf1f2ab4cce8d2bbc0390a272f4dda89ec5c153e73172860de30559770e3"
 }

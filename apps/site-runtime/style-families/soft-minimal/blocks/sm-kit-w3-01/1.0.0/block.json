@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 照片悬浮毛玻璃控件条",
-    "en-US": "06 · Photo-Overlay Glass Control Bar"
+    "zh-TW": "06 · 照片懸浮霧面玻璃控制列",
+    "en": "06 · Photo-Overlay Glass Control Bar",
+    "en-US": "06 · Photo-Overlay Glass Control Bar",
+    "ja": "06 · 写真オーバーレイ・フロスト操作バー"
   },
   "description": {
     "zh-CN": "照片叠加毛玻璃控件条，支持纯净/检视模式切换、三分线/坐标/图注开关及灯箱放大。",
-    "en-US": "Photo-overlay glass control bar with clean/inspect presets, thirds, coordinates, caption toggles, and lightbox."
+    "zh-TW": "照片疊加霧面玻璃控制列，支援純淨/檢視模式切換、三分線/座標/圖注開關及燈箱放大。",
+    "en": "Photo-overlay glass control bar with clean/inspect presets, thirds, coordinates, caption toggles, and lightbox.",
+    "en-US": "Photo-overlay glass control bar with clean/inspect presets, thirds, coordinates, caption toggles, and lightbox.",
+    "ja": "写真上のフロストガラス操作バーで、純粋・検査モード、三分割線、座標、キャプション、ライトボックスを切り替えます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1dc73364f6770cff3cd3cd581c3c5525bdfaabe183eb4f2e972d2f5e837fbacd",
       "style.css": "783c08fe66a1b9733556bbf618aa4d4c80a6003d53af1a862880a18cfe9578c8",
-      "script.mjs": "b84f877f6494ed12a319f9edc27facd89b26b2dedb1d2f2fd41ca39b1ef7d783"
+      "script.mjs": "2384334af3ed8d35c81994785256b1e0c70c90a18ac82b70c784ee70a1d3774d"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b84f877f6494ed12a319f9edc27facd89b26b2dedb1d2f2fd41ca39b1ef7d783",
-          "bytes": 9997
+          "sha256": "2384334af3ed8d35c81994785256b1e0c70c90a18ac82b70c784ee70a1d3774d",
+          "bytes": 10259
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "inspect",
             "title": {
               "zh-CN": "默认浮层模式",
-              "en-US": "Default Overlay Preset"
+              "zh-TW": "預設浮層模式",
+              "en": "Default Overlay Preset",
+              "en-US": "Default Overlay Preset",
+              "ja": "既定オーバーレイモード"
             },
             "uiGroup": "interactive",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": false,
             "title": {
               "zh-CN": "默认显示三分线",
-              "en-US": "Show Rule of Thirds"
+              "zh-TW": "預設顯示三分線",
+              "en": "Show Rule of Thirds",
+              "en-US": "Show Rule of Thirds",
+              "ja": "三分割ガイドを表示"
             },
             "uiGroup": "optical",
             "widget": "toggle"
@@ -144,7 +177,10 @@
             "default": false,
             "title": {
               "zh-CN": "默认显示坐标信息",
-              "en-US": "Show Coordinates"
+              "zh-TW": "預設顯示座標資訊",
+              "en": "Show Coordinates",
+              "en-US": "Show Coordinates",
+              "ja": "座標情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -175,5 +211,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "61e7bb59939cec8dca928f720f1986440b404f565757f453f39fb345c8665e4b"
+  "digest": "dd37d164e5ded91326f37ffe1893df5df678a6497084160e186183f8bb8dd5ae"
 }

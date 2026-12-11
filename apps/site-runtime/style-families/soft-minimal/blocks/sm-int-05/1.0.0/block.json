@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 画幅光点图谱",
-    "en-US": "05 · Exposure Constellation"
+    "zh-TW": "05 · 畫幅光點圖譜",
+    "en": "05 · Exposure Constellation",
+    "en-US": "05 · Exposure Constellation",
+    "ja": "05 · 露出コンステレーション"
   },
   "description": {
     "zh-CN": "无框坐标平面上呈现作品曝光光点，悬停浮现原比例预览与图注，坐标十字线可选开关。",
-    "en-US": "Open coordinate plane plotting works along hairline calibration axes with clean hover expansion."
+    "zh-TW": "無框座標平面上呈現作品曝光光點，懸停浮現原比例預覽與圖注，座標十字線可選開關。",
+    "en": "Open coordinate plane plotting works along hairline calibration axes with clean hover expansion.",
+    "en-US": "Open coordinate plane plotting works along hairline calibration axes with clean hover expansion.",
+    "ja": "極細目盛りの座標平面上に作品を点在させ、ホバーで元比率プレビューと注釈を浮かび上がらせます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8c004c3ef249cf9bdac5526ab3b039d3b2cbf0b293282dae0b72217c5a508e12",
       "style.css": "2abb5a4c9edba6942f4581a0e2bd6b384c664dddb88ed38b35959ebb0bd5b41e",
-      "script.mjs": "07c419aa8c89e04e6c765739bfe5e797889f42bbd3a7dbfca2c32de05bf0a899"
+      "script.mjs": "a9e489b6fd0752c0414eb140c0f18cf5685557aa7a2dc8076f19b55099bf0a17"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "07c419aa8c89e04e6c765739bfe5e797889f42bbd3a7dbfca2c32de05bf0a899",
-          "bytes": 7447
+          "sha256": "a9e489b6fd0752c0414eb140c0f18cf5685557aa7a2dc8076f19b55099bf0a17",
+          "bytes": 7601
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "open",
             "title": {
               "zh-CN": "星座散布幅度",
-              "en-US": "Plane spread"
+              "zh-TW": "星座散佈幅度",
+              "en": "Plane spread",
+              "en-US": "Plane spread",
+              "ja": "平面の広がり"
             },
             "description": {
               "zh-CN": "调整作品在坐标平面上的错落散布间距",
-              "en-US": "Plane spread"
+              "zh-TW": "調整作品在座標平面上的錯落散佈間距",
+              "en": "Plane spread",
+              "en-US": "Plane spread",
+              "ja": "座標平面上における作品の配置間隔を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示坐标轴发丝线",
-              "en-US": "Show coordinate axes"
+              "zh-TW": "顯示座標軸髮絲線",
+              "en": "Show coordinate axes",
+              "en-US": "Show coordinate axes",
+              "ja": "座標軸ラインを表示"
             },
             "description": {
               "zh-CN": "在平面中央显示极细横纵参考轴线",
-              "en-US": "Show coordinate axes"
+              "zh-TW": "在平面中央顯示極細橫縱參考軸線",
+              "en": "Show coordinate axes",
+              "en-US": "Show coordinate axes",
+              "ja": "平面中央に極細の縦横座標軸線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示坐标图注",
-              "en-US": "Show node labels"
+              "zh-TW": "顯示座標圖注",
+              "en": "Show node labels",
+              "en-US": "Show node labels",
+              "ja": "ノードラベルを表示"
             },
             "description": {
               "zh-CN": "显示每张作品的编号与说明文字",
-              "en-US": "Show node labels"
+              "zh-TW": "顯示每張作品的編號與說明文字",
+              "en": "Show node labels",
+              "en-US": "Show node labels",
+              "ja": "各作品カードの番号とラベルを表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "66b7007614f0f8843b889f54c66b0013bd2fad588265b0a1cf5c48e63557e45a"
+  "digest": "39ec0935d825d5cf73dc71e609562a530f30b1211d72620ded4475f26e8a5e6d"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "荷兰门上下分裁翻页画册",
-    "en-US": "Dutch-Door Split-Cut Photobook"
+    "zh-TW": "荷蘭門上下分裁翻頁畫冊",
+    "en": "Dutch-Door Split-Cut Photobook",
+    "en-US": "Dutch-Door Split-Cut Photobook",
+    "ja": "上下分割ダッチドア写真集"
   },
   "description": {
     "zh-CN": "上下分裁虚线切缝隔开两层独立书页区间，便于跨行并置对比浏览",
-    "en-US": "Perforated horizontal Dutch-door split cuts pairing upper and lower plate registers"
+    "zh-TW": "上下分裁虛線切縫隔開兩層獨立書頁區間，便於跨行並置對比瀏覽",
+    "en": "Perforated horizontal Dutch-door split cuts pairing upper and lower plate registers",
+    "en-US": "Perforated horizontal Dutch-door split cuts pairing upper and lower plate registers",
+    "ja": "ミシン目風の水平分割スリットが上下2層のページ領域を分け、段を跨いだ並列対比鑑賞を可能にします"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6cc9b11c059f97cb4906aab82db0ca6185ad592494d3a11ee3994b505e07ed51",
       "style.css": "f2ff4b54becc75cdf61fe7a398c1ff766fe958ea554acdb3b3e0d1a75e674ccb",
-      "script.mjs": "f2768f3cdc24f1dd71238685725be8fce7d5795806f2b96c8d0c93d1856551e3"
+      "script.mjs": "410cf672e03c8bc59a2c168abf8fd40ae250bb2f2043e1985adb8db71b4071e2"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f2768f3cdc24f1dd71238685725be8fce7d5795806f2b96c8d0c93d1856551e3",
-          "bytes": 6366
+          "sha256": "410cf672e03c8bc59a2c168abf8fd40ae250bb2f2043e1985adb8db71b4071e2",
+          "bytes": 7215
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-split-folio-serif",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "perforated",
             "title": {
               "zh-CN": "分裁刀线样式",
-              "en-US": "Cut line style"
+              "zh-TW": "分裁刀線樣式",
+              "en": "Cut line style",
+              "en-US": "Cut line style",
+              "ja": "分割線スタイル"
             },
             "description": {
               "zh-CN": "选择上下切分线的虚线齿孔或极细实线样式",
-              "en-US": "Perforated dashed cut vs clean solid hairline divider"
+              "zh-TW": "選擇上下切分線的虛線齒孔或極細實線樣式",
+              "en": "Perforated dashed cut vs clean solid hairline divider",
+              "en-US": "Perforated dashed cut vs clean solid hairline divider",
+              "ja": "上下分割線をミシン目風破線にするか極細実線にするか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示分区注脚",
-              "en-US": "Show split captions"
+              "zh-TW": "顯示分區註腳",
+              "en": "Show split captions",
+              "en-US": "Show split captions",
+              "ja": "上下キャプションを表示"
             },
             "description": {
               "zh-CN": "在分裁页脚显示编号与作品标题",
-              "en-US": "Display folio number and title"
+              "zh-TW": "在分裁頁尾顯示編號與作品標題",
+              "en": "Display folio number and title",
+              "en-US": "Display folio number and title",
+              "ja": "分割フッターに番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5892a496da4703242e1dfbb39fb45de46db2c4d30ca8fa1aeae71ab01cff2fe0"
+  "digest": "f9ceda48c5cc3d3226532fab3c55e368e951520066e62402ac3b44ad34aa514b"
 }

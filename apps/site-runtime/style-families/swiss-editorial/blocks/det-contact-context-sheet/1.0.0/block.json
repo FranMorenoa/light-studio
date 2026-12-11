@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "主片 × 同卷四邻帧脉络页",
-    "en-US": "Hero + 4 Neighbor Context Sheet"
+    "zh-TW": "主片 × 同卷四鄰幀脈絡頁",
+    "en": "Hero + 4 Neighbor Context Sheet",
+    "en-US": "Hero + 4 Neighbor Context Sheet",
+    "ja": "主作＋前後4コマ文脈シート"
   },
   "description": {
     "zh-CN": "主印片居上，同卷其余片段化身虚线齿孔底片印样列队排在下方以明出处",
-    "en-US": "Selected hero enlargement anchored above a perforated darkroom contact sheet row"
+    "zh-TW": "主印片居上，同卷其餘片段化身虛線齒孔底片印樣列隊排在下方以明出處",
+    "en": "Selected hero enlargement anchored above a perforated darkroom contact sheet row",
+    "en-US": "Selected hero enlargement anchored above a perforated darkroom contact sheet row",
+    "ja": "主役の引き伸ばしプリントの下に、同じフィルムの前後コマをパーフォレーション付き印画帯として連ねます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e8ce8d61d7d85d31360bde1c016549d18a61835c5de70c08bb68208a5c834292",
       "style.css": "98c22f10916b3ea8102b29a8e93fe2392f36ea9d5d2755070d72984ce410fc2a",
-      "script.mjs": "7a2c7a2ef95e68bccc22a101b47538b16f8383ac55f779d0a2590a280cde7814"
+      "script.mjs": "cc44385c5b80c970ee8088c78bbb226c329968ea8aa3332f98219e453933a652"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7a2c7a2ef95e68bccc22a101b47538b16f8383ac55f779d0a2590a280cde7814",
-          "bytes": 10235
+          "sha256": "cc44385c5b80c970ee8088c78bbb226c329968ea8aa3332f98219e453933a652",
+          "bytes": 11042
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "dark-acetate",
             "title": {
               "zh-CN": "印样底片托盘色调",
-              "en-US": "Contact sheet tone"
+              "zh-TW": "印樣底片托盤色調",
+              "en": "Contact sheet tone",
+              "en-US": "Contact sheet tone",
+              "ja": "トレイ背景の色調"
             },
             "description": {
-              "zh-CN": "深灰暗房片基托底或浅色试印台"
+              "zh-CN": "深灰暗房片基托底或浅色试印台",
+              "zh-TW": "深灰暗房片基托底或淺色試印台",
+              "en": "Choose dark acetate film-tray ground or light archival proof table",
+              "en-US": "Choose dark acetate film-tray ground or light archival proof table",
+              "ja": "ダークな暗室フィルム地または明るいテストプリント台から選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示胶片齿孔虚线",
-              "en-US": "Show sprocket borders"
+              "zh-TW": "顯示底片齒孔虛線",
+              "en": "Show sprocket borders",
+              "en-US": "Show sprocket borders",
+              "ja": "パーフォレーション線を表示"
             },
             "description": {
-              "zh-CN": "在印样邻帧区上下保留虚线齿孔边"
+              "zh-CN": "在印样邻帧区上下保留虚线齿孔边",
+              "zh-TW": "在印樣鄰幀區上下保留虛線齒孔邊",
+              "en": "Keep dashed sprocket perforations around neighbor frames",
+              "en-US": "Keep dashed sprocket perforations around neighbor frames",
+              "ja": "前後コマ帯の上下に破線パーフォレーション縁を残します"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -115,10 +138,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片帧标号",
-              "en-US": "Show frame counters"
+              "zh-TW": "顯示底片幀標號",
+              "en": "Show frame counters",
+              "en-US": "Show frame counters",
+              "ja": "コマ番号を表示"
             },
             "description": {
-              "zh-CN": "在每格印样边角标记等宽数字序号"
+              "zh-CN": "在每格印样边角标记等宽数字序号",
+              "zh-TW": "在每格印樣邊角標記等寬數字序號",
+              "en": "Stamp monospace frame numbers on contact-sheet corners",
+              "en-US": "Stamp monospace frame numbers on contact-sheet corners",
+              "ja": "各コンタクトコマの隅に等幅番号スタンプを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -148,5 +178,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "61dac1a67be4552c6c3988831f9779da1ef82b9e2ba5710e93c21a68600abf6b"
+  "digest": "9b85c7bdbd2a69a0d097c60405bfc70d886d60917da7655b66346240aea33e6f"
 }

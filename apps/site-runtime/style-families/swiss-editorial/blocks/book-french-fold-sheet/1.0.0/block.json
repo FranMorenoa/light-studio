@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "法式筒子页双面书页",
-    "en-US": "French-Fold Monograph Sheet"
+    "zh-TW": "法式筒子頁雙面書頁",
+    "en": "French-Fold Monograph Sheet",
+    "en-US": "French-Fold Monograph Sheet",
+    "ja": "袋綴じフレンチフォールド紙面"
   },
   "description": {
     "zh-CN": "未裁切双层法式筒子页外缘叠边效果，配侧边阶梯章节书口",
-    "en-US": "Uncut double-sheet French-fold pages with layered fore-edge trim and stepped tab lines"
+    "zh-TW": "未裁切雙層法式筒子頁外緣疊邊效果，配側邊階梯章節書口",
+    "en": "Uncut double-sheet French-fold pages with layered fore-edge trim and stepped tab lines",
+    "en-US": "Uncut double-sheet French-fold pages with layered fore-edge trim and stepped tab lines",
+    "ja": "断ち切り前の二重袋綴じページが持つ小口の重なりと、側面の段階的な章見出しラインを再現します"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "be803000415dcc7d746558f95e20e46fbbbf8b4995adeabfccd42d0a0103aee7",
       "style.css": "513f525deeb8fafb72c845aaea2b5d44343c5db7fd502afddd358189edb9e390",
-      "script.mjs": "9003c12ca076085d254937562a39d2f9e9df290f52fd12bd08748b767a52922e"
+      "script.mjs": "890b0e64dd04e30afba2499960ec2f4d7e747488cbf29e058724efcd8cc9662c"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9003c12ca076085d254937562a39d2f9e9df290f52fd12bd08748b767a52922e",
-          "bytes": 6545
+          "sha256": "890b0e64dd04e30afba2499960ec2f4d7e747488cbf29e058724efcd8cc9662c",
+          "bytes": 7259
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-right-flush-monograph",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "layered",
             "title": {
               "zh-CN": "筒子折边层数",
-              "en-US": "Fore-edge loop"
+              "zh-TW": "筒子摺邊層數",
+              "en": "Fore-edge loop",
+              "en-US": "Fore-edge loop",
+              "ja": "小口の折り重なり"
             },
             "description": {
               "zh-CN": "控制书页外侧法式折叠双层纸边的层次效果",
-              "en-US": "Visual thickness of uncut outer folded sheets"
+              "zh-TW": "控制書頁外側法式摺疊雙層紙邊的層次效果",
+              "en": "Visual thickness of uncut outer folded sheets",
+              "en-US": "Visual thickness of uncut outer folded sheets",
+              "ja": "未裁断の袋綴じ小口に見せる二重紙厚の層表現を制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书口题注",
-              "en-US": "Show fore-edge label"
+              "zh-TW": "顯示書口題註",
+              "en": "Show fore-edge label",
+              "en-US": "Show fore-edge label",
+              "ja": "小口ラベルを表示"
             },
             "description": {
               "zh-CN": "在折页底部显示页码与作品标题",
-              "en-US": "Show page counter and caption"
+              "zh-TW": "在摺頁底部顯示頁碼與作品標題",
+              "en": "Show page counter and caption",
+              "en-US": "Show page counter and caption",
+              "ja": "折り頁の下部にページ番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "78878e79d1844a2f124c17e451245ce1e9a64282956a822255bc3577db45fef9"
+  "digest": "a396ce9527cfecba32df67a37e9bb325b9e0100e50ea48350968ed7fb0e7799b"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "30 · 全卷雷达与邻帧检视",
-    "en-US": "30 · Filmstrip Radar & Context Inspect"
+    "zh-TW": "30 · 全卷雷達與鄰幀檢視",
+    "en": "30 · Filmstrip Radar & Context Inspect",
+    "en-US": "30 · Filmstrip Radar & Context Inspect",
+    "ja": "30 · フィルムレーダー＆前後コマ検査"
   },
   "description": {
     "zh-CN": "全卷缩略雷达带配合多帧检视流，清晰定位当前帧在组照中的位置与诚实拍摄参数。",
-    "en-US": "Filmstrip radar and context sequence showing frame placement alongside honest EXIF."
+    "zh-TW": "全卷縮圖雷達帶配合多幀檢視流，清晰定位目前幀在組照中的位置與誠實拍攝參數。",
+    "en": "Filmstrip radar and context sequence showing frame placement alongside honest EXIF.",
+    "en-US": "Filmstrip radar and context sequence showing frame placement alongside honest EXIF.",
+    "ja": "フィルム全体のサムネイルレーダー帯とコマ検査列を連動させ、組写真内の現在地と EXIF を明快に表示します。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0c612b990da8f5d9ce39eb2ad0307f9b51774962e9abd7182b7f86a7295c463a",
       "style.css": "20104eb9c562a8fdaac91ab22f4442f4118f79cafc95fd32746310ac443307d0",
-      "script.mjs": "424f6075d799d68deb5bbd0c04bae3b0ec5dfc1e0764e79e5f3374dbaee85b35"
+      "script.mjs": "1b22c29b93a5931937a230d951a7965d92f2cdd26a0a3a5d4d973a21613a3b8a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "424f6075d799d68deb5bbd0c04bae3b0ec5dfc1e0764e79e5f3374dbaee85b35",
-          "bytes": 22384
+          "sha256": "1b22c29b93a5931937a230d951a7965d92f2cdd26a0a3a5d4d973a21613a3b8a",
+          "bytes": 24050
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "radar",
             "title": {
               "zh-CN": "检视模式",
-              "en-US": "Inspect Mode"
+              "zh-TW": "檢視模式",
+              "en": "Inspect Mode",
+              "en-US": "Inspect Mode",
+              "ja": "検査モード"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示相机参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示相機參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6cea58671ed841e16a21c62cbb6c0d071f81a16726bf7ca9ce16fef807f3e0cc"
+  "digest": "1c39ad59154f366578dd6ac6480023e698e3f3f885fdb0d72fd1da7baacc1efa"
 }

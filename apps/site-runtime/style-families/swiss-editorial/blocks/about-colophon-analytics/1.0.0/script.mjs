@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const ledger = root.querySelector('.se-aco-ledger');
   const specsBox = root.querySelector('.se-aco-specs');
@@ -79,7 +94,7 @@ export function init({ root, signal }) {
 
   const filters = el('div', 'se-aco-filters');
   const entries = [
-    { key: 'all', label: isZh ? '全部抽样' : 'All Samples' },
+    { key: 'all', label: tr('全部抽样', '全部抽樣', 'All Samples', 'すべてのサンプル') },
     ...(tokens.length >= 2
       ? tokens.map((tok, i) => ({
           key: `t-${i}`,

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 整幅无界悬停幕",
-    "en-US": "12 · Full-Bleed Edge-Hover Curtain"
+    "zh-TW": "12 · 整幅無界懸停幕",
+    "en": "12 · Full-Bleed Edge-Hover Curtain",
+    "en-US": "12 · Full-Bleed Edge-Hover Curtain",
+    "ja": "12 · フルブリード縁ホバーカーテン"
   },
   "description": {
     "zh-CN": "96% 宽幅深色大银幕开场，左下角静置无边框标题浮层与右下角分帧刻条，点击直开原图。",
-    "en-US": "96%-measure darkroom cinema curtain with bottom corner HUD copy and indicator ticks."
+    "zh-TW": "96% 寬幅深色大銀幕開場，左下角靜置無邊框標題浮層與右下角分幀刻條，點擊直開原圖。",
+    "en": "96%-measure darkroom cinema curtain with bottom corner HUD copy and indicator ticks.",
+    "en-US": "96%-measure darkroom cinema curtain with bottom corner HUD copy and indicator ticks.",
+    "ja": "96% 幅の暗室シネマ幕。左下に枠なし HUD 見出し、右下にコマ目盛りを配し、クリックで原寸表示へ開きます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4e2a97ae6b7c70672a2d4e78bef26d3115789f275845b2200c39d775390ef7f9",
       "style.css": "8bbf88920eada96b6a131dc288a90ef10a1c286c2362982cc0cb09936293146e",
-      "script.mjs": "7a3e4f2cd54ac809739c9c61c3e2190e09ba687a94d99f48d249651c8753cc24"
+      "script.mjs": "c5fd37f244a4a82d0db67f8d4d28344f127c26f7dc88d55a3265468409b06913"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7a3e4f2cd54ac809739c9c61c3e2190e09ba687a94d99f48d249651c8753cc24",
-          "bytes": 7906
+          "sha256": "c5fd37f244a4a82d0db67f8d4d28344f127c26f7dc88d55a3265468409b06913",
+          "bytes": 8208
         }
       },
       "paramsSchema": {
@@ -109,7 +118,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示角标浮层",
-              "en-US": "Show HUD Overlay"
+              "zh-TW": "顯示角標浮層",
+              "en": "Show HUD Overlay",
+              "en-US": "Show HUD Overlay",
+              "ja": "HUD オーバーレイを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -119,7 +131,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": "wide",
             "title": {
               "zh-CN": "舞台纵深",
-              "en-US": "Stage Scale"
+              "zh-TW": "舞台縱深",
+              "en": "Stage Scale",
+              "en-US": "Stage Scale",
+              "ja": "ステージ幅スケール"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -161,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bf34108cbb28a2c145a09b9a3a937bb228822fac288b43835051cee23ed24929"
+  "digest": "fc770ab78cb289cf01760b69bcbe573380fa5b3e31457a18132d64d0b61fbea4"
 }

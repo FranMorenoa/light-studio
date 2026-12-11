@@ -9,6 +9,22 @@ export function init({ root, signal, reducedMotion }) {
   const trayEl = seRoot.querySelector('.se-bsl-tray');
   const pulls = Array.from(seRoot.querySelectorAll('.se-bsl-pull'));
   if (!deskEl || !trayEl || pulls.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -87,7 +103,7 @@ export function init({ root, signal, reducedMotion }) {
   metaGroup.append(counterEl, titleEl);
 
   const ctrls = makeEl('div', 'se-bk-ctrls');
-  const slipBtn = makeEl('button', 'se-bk-btn', 'SLIPCASE');
+  const slipBtn = makeEl('button', 'se-bk-btn', tr('函套', '函套', 'SLIPCASE', 'ケース'));
   slipBtn.type = 'button';
   setPressed(slipBtn, 'true');
   const dotsWrap = makeEl('div', 'se-bk-dots');
@@ -109,10 +125,10 @@ export function init({ root, signal, reducedMotion }) {
   });
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous plate');
+  prevBtn.setAttribute('aria-label', tr('上一幅', '上一幅', 'Previous plate', '前の作品'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next plate');
+  nextBtn.setAttribute('aria-label', tr('下一幅', '下一幅', 'Next plate', '次の作品'));
   if (pulls.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

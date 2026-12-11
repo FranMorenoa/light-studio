@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "瑞士空间长廊与画册展陈页",
-    "en-US": "Swiss Spatial & Photobook Gallery"
+    "zh-TW": "瑞士空間長廊與畫冊展陳頁",
+    "en": "Swiss Spatial & Photobook Gallery",
+    "en-US": "Swiss Spatial & Photobook Gallery",
+    "ja": "スイス空間ギャラリー＆写真集展示"
   },
   "preview": "",
   "pageKinds": ["gallery"],
@@ -22,7 +25,10 @@
           "required": true,
           "label": {
             "zh-CN": "空间展陈合集",
-            "en-US": "Spatial Collection"
+            "zh-TW": "空間展陳合集",
+            "en": "Spatial Collection",
+            "en-US": "Spatial Collection",
+            "ja": "空間展示コレクション"
           }
         }
       }
@@ -39,7 +45,10 @@
           "required": true,
           "label": {
             "zh-CN": "画册跨页作品",
-            "en-US": "Photobook Works"
+            "zh-TW": "畫冊跨頁作品",
+            "en": "Photobook Works",
+            "en-US": "Photobook Works",
+            "ja": "写真集見開き作品"
           }
         }
       }

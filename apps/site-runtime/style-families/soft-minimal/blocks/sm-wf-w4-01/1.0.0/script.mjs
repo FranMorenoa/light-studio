@@ -11,9 +11,23 @@ function makeEl(doc, tag, cls, inst, text) {
   return setInstAttr(el, inst);
 }
 
-function isEnDoc(root) {
-  const lang = (root.ownerDocument?.documentElement?.lang || '').toLowerCase();
-  return lang.startsWith('en');
+function pickLocale4(root, zh, tw, enVal, ja) {
+  const lang = (
+    root?.ownerDocument?.documentElement?.getAttribute?.('lang') ||
+    root?.ownerDocument?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return enVal;
+  return zh;
 }
 
 function collectDomItems(root, itemSelector) {
@@ -43,9 +57,12 @@ function collectDomItems(root, itemSelector) {
 
 function createLightbox(root, inst, signal) {
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const dlg = makeEl(doc, 'dialog', 'sm-psb-dlg', inst);
-  dlg.setAttribute('aria-label', en ? 'Image inspection' : '图片灯箱检视');
+  dlg.setAttribute(
+    'aria-label',
+    loc4('图片灯箱检视', '圖片燈箱檢視', 'Image inspection', 'ライトボックス表示'),
+  );
 
   const bar = makeEl(doc, 'div', 'sm-psb-dlg-bar', inst);
   const meta = makeEl(doc, 'div', 'sm-psb-dlg-meta', inst);
@@ -53,20 +70,41 @@ function createLightbox(root, inst, signal) {
   const titleEl = makeEl(doc, 'p', 'sm-psb-dlg-title', inst, '');
   meta.append(countEl, titleEl);
 
-  const closeBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Close' : '关闭');
+  const closeBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('关闭', '關閉', 'Close', '閉じる'),
+  );
   closeBtn.type = 'button';
-  closeBtn.setAttribute('aria-label', en ? 'Close lightbox' : '关闭灯箱');
+  closeBtn.setAttribute(
+    'aria-label',
+    loc4('关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+  );
   bar.append(meta, closeBtn);
 
   const stage = makeEl(doc, 'div', 'sm-psb-dlg-stage', inst);
-  const prevBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Prev' : '上一张');
+  const prevBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('上一张', '上一張', 'Prev', '前へ'),
+  );
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', en ? 'Previous frame' : '上一张');
+  prevBtn.setAttribute('aria-label', loc4('上一张', '上一張', 'Previous frame', '前のコマへ'));
   const pic = makeEl(doc, 'img', 'sm-psb-dlg-img', inst);
   pic.alt = '';
-  const nextBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Next' : '下一张');
+  const nextBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('下一张', '下一張', 'Next', '次へ'),
+  );
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', en ? 'Next frame' : '下一张');
+  nextBtn.setAttribute('aria-label', loc4('下一张', '下一張', 'Next frame', '次のコマへ'));
   stage.append(prevBtn, pic, nextBtn);
 
   const footEl = makeEl(doc, 'p', 'sm-psb-dlg-foot', inst, '');
@@ -151,7 +189,7 @@ export function init({ root, signal, params }) {
   const rootEl = root.querySelector('[data-psb-root]');
   const inst = rootEl?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const items = collectDomItems(root, '.sm-wfm41-cell');
   const lightbox = createLightbox(root, inst, localSig);
   cleanups.push(() => lightbox.destroy());
@@ -196,9 +234,9 @@ export function init({ root, signal, params }) {
     if (wall && items.length > 0) {
       const modes = ['s', 'm', 'l'];
       const labels = {
-        s: en ? 'Dense (S)' : '密排 (S)',
-        m: en ? 'Balanced (M)' : '标准 (M)',
-        l: en ? 'Open (L)' : '舒展 (L)',
+        s: loc4('密排 (S)', '密排 (S)', 'Dense (S)', '密 (S)'),
+        m: loc4('标准 (M)', '標準 (M)', 'Balanced (M)', '標準 (M)'),
+        l: loc4('舒展 (L)', '舒展 (L)', 'Open (L)', '広 (L)'),
       };
       let idx = modes.indexOf(
         String(rootEl?.getAttribute('data-psb-param-density') || params?.density || 'm'),
@@ -211,7 +249,12 @@ export function init({ root, signal, params }) {
         'sm-psb-ctrl-meta',
         inst,
         String(items.length).padStart(2, '0') +
-          (en ? ' frames · [ / ] or scroll' : ' 帧 · [ / ] 或滚轮调密'),
+          loc4(
+            ' 帧 · [ / ] 或滚轮调密',
+            ' 幀 · [ / ] 或滾輪調密',
+            ' frames · [ / ] or scroll',
+            ' 枚 · [ / ] またはホイール調整',
+          ),
       );
       const cycleBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, labels[modes[idx]]);
       cycleBtn.type = 'button';

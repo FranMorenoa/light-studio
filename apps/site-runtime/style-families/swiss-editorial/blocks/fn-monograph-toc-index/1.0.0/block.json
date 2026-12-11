@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "精装画册目录索引条",
-    "en-US": "Monograph Chapter Index"
+    "zh-TW": "精裝畫冊目錄索引條",
+    "en": "Monograph Chapter Index",
+    "en-US": "Monograph Chapter Index",
+    "ja": "モノグラフ章目次インデックス"
   },
   "description": {
     "zh-CN": "左置章节名称经点状引导线直连右齐入口箭头，打造精装摄影画册目录页体验",
-    "en-US": "Art-book dotted-leader table of contents connecting chapter titles to links"
+    "zh-TW": "左置章節名稱經點狀引導線直連右齊入口箭頭，打造精裝攝影畫冊目錄頁體驗",
+    "en": "Art-book dotted-leader table of contents connecting chapter titles to links",
+    "en-US": "Art-book dotted-leader table of contents connecting chapter titles to links",
+    "ja": "左の章名から点線リーダーが右端の矢印へと続き、美術写真集の目次ページを開く体験をもたらします"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -70,7 +76,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -93,10 +102,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示点状引导线",
-              "en-US": "Show dotted leaders"
+              "zh-TW": "顯示點狀引導線",
+              "en": "Show dotted leaders",
+              "en-US": "Show dotted leaders",
+              "ja": "点線リーダーを表示"
             },
             "description": {
-              "zh-CN": "在章节标题与右侧箭头之间填充纤细点状引导线"
+              "zh-CN": "在章节标题与右侧箭头之间填充纤细点状引导线",
+              "zh-TW": "在章節標題與右側箭頭之間填充纖細點狀引導線",
+              "en": "Fill slender dotted leaders between chapter titles and arrows",
+              "en-US": "Fill slender dotted leaders between chapter titles and arrows",
+              "ja": "章タイトルと右矢印の間に極細の点線リーダーを引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -107,10 +123,17 @@
             "default": "narrow",
             "title": {
               "zh-CN": "目录宽度",
-              "en-US": "Index width"
+              "zh-TW": "目錄寬度",
+              "en": "Index width",
+              "en-US": "Index width",
+              "ja": "目次幅"
             },
             "description": {
-              "zh-CN": "切换精装内页窄宽目录或阔幅全览索引"
+              "zh-CN": "切换精装内页窄宽目录或阔幅全览索引",
+              "zh-TW": "切換精裝內頁窄寬目錄或闊幅全覽索引",
+              "en": "Switch between narrow book-page index and wide overview directory",
+              "en-US": "Switch between narrow book-page index and wide overview directory",
+              "ja": "書籍風の細幅目次または広幅の一覧ディレクトリを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -132,5 +155,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "ef1136b8489add468bbdf08d2758459ea4b814cce3aea9e924d6121847c69838"
+  "digest": "942ddbb29147d2d6b164fa9e6f27d84f2481e4016b2f46145b57de4d953474c3"
 }

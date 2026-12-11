@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !arcEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -71,7 +85,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const stage = mk('div', 'se-frb-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '丝带弧轨展台，支持拖拽、方向键或点选切换' : 'Ribbon parabolic fan stage',
+    'aria-label': tr(
+      '丝带弧轨展台，支持拖拽、方向键或点选切换',
+      '絲帶弧軌展台，支援拖曳、方向鍵或點選切換',
+      'Ribbon parabolic fan stage',
+      'リボン弧軌ステージ',
+    ),
   });
 
   const cards = items.map((item, idx) => {
@@ -79,7 +98,8 @@ export function init({ root, params, signal, reducedMotion }) {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': item.caption || item.title || `${isZh ? '画幅' : 'Plate'} ${pad2(idx + 1)}`,
+      'aria-label':
+        item.caption || item.title || `${tr('画幅', '畫幅', 'Plate', '作品')} ${pad2(idx + 1)}`,
     });
     setProp(btn, '--ar', item.ar.toFixed(3));
     const no = mk('span', 'se-frb-card-no');
@@ -117,14 +137,19 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-frb-bar');
   const dotsWrap = mk('div', 'se-frb-dots', {
     role: 'group',
-    'aria-label': isZh ? '丝带展台画幅索引' : 'Plate index',
+    'aria-label': tr('丝带展台画幅索引', '絲帶展台畫幅索引', 'Plate index', 'リボン作品索引'),
   });
   const dotBtns = items.map((_, idx) => {
     const d = mk('button', 'se-frb-dot', {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': isZh ? `切换到第 ${idx + 1} 幅` : `Focus plate ${idx + 1}`,
+      'aria-label': tr(
+        `切换到第 ${idx + 1} 幅`,
+        `切換到第 ${idx + 1} 幅`,
+        `Focus plate ${idx + 1}`,
+        `作品 ${idx + 1} に切り替え`,
+      ),
     });
     d.textContent = pad2(idx + 1);
     dotsWrap.append(d);
@@ -133,17 +158,17 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const navWrap = mk('div', 'se-frb-nav');
   const detailLink = mk('a', 'psb-mini-btn', {});
-  detailLink.textContent = isZh ? '详情 ↗' : 'Detail ↗';
+  detailLink.textContent = tr('详情 ↗', '詳情 ↗', 'Detail ↗', '詳細 ↗');
   const prevBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '上一张' : 'Previous',
+    'aria-label': tr('上一张', '上一張', 'Previous', '前へ'),
   });
-  prevBtn.textContent = isZh ? '← 上一张' : '← Prev';
+  prevBtn.textContent = tr('← 上一张', '← 上一張', '← Prev', '← 前へ');
   const nextBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '下一张' : 'Next',
+    'aria-label': tr('下一张', '下一張', 'Next', '次へ'),
   });
-  nextBtn.textContent = isZh ? '下一张 →' : 'Next →';
+  nextBtn.textContent = tr('下一张 →', '下一張 →', 'Next →', '次へ →');
   navWrap.append(detailLink, prevBtn, nextBtn);
 
   bar.append(dotsWrap, navWrap);

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 暗房印章联络幕",
-    "en-US": "11 · Imprint Contact Full-Bleed"
+    "zh-TW": "11 · 暗房印章聯絡幕",
+    "en": "11 · Imprint Contact Full-Bleed",
+    "en-US": "11 · Imprint Contact Full-Bleed",
+    "ja": "11 · 暗室インプリント連絡幕"
   },
   "description": {
     "zh-CN": "全幅深调影幕左上角放置工作室印章，底部渐暗区承接约拍说明与联络入口按钮。",
-    "en-US": "Full-bleed darkroom imprint curtain pairing top-left studio seal with bottom contact links."
+    "zh-TW": "全幅深調影幕左上角放置工作室印章，底部漸暗區承接約拍說明與聯絡入口按鈕。",
+    "en": "Full-bleed darkroom imprint curtain pairing top-left studio seal with bottom contact links.",
+    "en-US": "Full-bleed darkroom imprint curtain pairing top-left studio seal with bottom contact links.",
+    "ja": "全幅ダークトーンの幕にスタジオ印章を左上に配し、下部の暗幕エリアに依頼案内と連絡リンクを収めます。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3e45318dea4b1f24f52fb1c734afeb0a61500667c08876a58286753bdd2abf0e",
       "style.css": "2b554af2d2a0322cc87fe7e5da37f1c995bcd359be5d07d4109815ab6305cb1f",
-      "script.mjs": "03472040452022121b79ca6c4eb3e0d96da66a31252f0c963937341a11b63e96"
+      "script.mjs": "17546a5daa9f2bbaefe9028e9ccedaf171ac67f92e42d3d89edad15286b439c7"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "03472040452022121b79ca6c4eb3e0d96da66a31252f0c963937341a11b63e96",
-          "bytes": 12741
+          "sha256": "17546a5daa9f2bbaefe9028e9ccedaf171ac67f92e42d3d89edad15286b439c7",
+          "bytes": 13863
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "left",
             "title": {
               "zh-CN": "印章对齐",
-              "en-US": "Imprint Alignment"
+              "zh-TW": "印章對齊",
+              "en": "Imprint Alignment",
+              "en-US": "Imprint Alignment",
+              "ja": "印章の配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底图图注",
-              "en-US": "Show Image Caption"
+              "zh-TW": "顯示底圖圖注",
+              "en": "Show Image Caption",
+              "en-US": "Show Image Caption",
+              "ja": "背景画像の注釈を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "8b2ca554903d537e9040e3fb35de0bbe577c0f1b875593dacae53ffbcabaf541"
+  "digest": "0e17fff2226e3b31fb89ebd49f4471ce3eaf98e84453d19ca455bcf0dc2c5f2c"
 }

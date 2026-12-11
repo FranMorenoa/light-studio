@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "18 · 非对称双栏错落流",
-    "en-US": "18 · Asymmetric Editorial Drift Stream"
+    "zh-TW": "18 · 非對稱雙欄錯落流",
+    "en": "18 · Asymmetric Editorial Drift Stream",
+    "en-US": "18 · Asymmetric Editorial Drift Stream",
+    "ja": "18 · 非対称 2 列ドリフトストリーム"
   },
   "description": {
     "zh-CN": "1.32:1 非对称双栏杂志错落流，右栏自然下沉错位，为原比例作品创造呼吸落差。",
-    "en-US": "Asymmetric 1.32:1 two-column drift gallery with staggered vertical offset on alternating frames."
+    "zh-TW": "1.32:1 非對稱雙欄雜誌錯落流，右欄自然下沉錯位，為原比例作品創造呼吸落差。",
+    "en": "Asymmetric 1.32:1 two-column drift gallery with staggered vertical offset on alternating frames.",
+    "en-US": "Asymmetric 1.32:1 two-column drift gallery with staggered vertical offset on alternating frames.",
+    "ja": "1.32:1 の非対称 2 列ギャラリー。交互に縦オフセットをずらし、元比率作品に心地よい余白の段差を作ります。"
   },
   "category": "waterfall",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7e48ee5a97eb3c77d2eaad7d99cdb8185d2155d38078c5b7fd6d8c2550f1c79e",
       "style.css": "9f4bdca4f276a6ca5b4577ba30c193db427c701731ac7698509e28a701dd5c65",
-      "script.mjs": "fff6938cb9d5a036a6e15802c358e65ee604172d2c26765527615a3c4d3a78c6"
+      "script.mjs": "0e03769fa3a1b602692c6f8ab278291971ccb6be003a33fce58a56d54c939b90"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "fff6938cb9d5a036a6e15802c358e65ee604172d2c26765527615a3c4d3a78c6",
-          "bytes": 7956
+          "sha256": "0e03769fa3a1b602692c6f8ab278291971ccb6be003a33fce58a56d54c939b90",
+          "bytes": 8662
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "132-100",
             "title": {
               "zh-CN": "双栏比例",
-              "en-US": "Column Balance"
+              "zh-TW": "雙欄比例",
+              "en": "Column Balance",
+              "en-US": "Column Balance",
+              "ja": "列バランス"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "悬停暗幕图注",
-              "en-US": "Hover Overlay Caption"
+              "zh-TW": "懸停暗幕圖注",
+              "en": "Hover Overlay Caption",
+              "en-US": "Hover Overlay Caption",
+              "ja": "ホバー時の幕表記"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5e6ca668757a128857476988093c130628d4c4538e470b65f4d996167439c4cf"
+  "digest": "a556c15e614ba07af1446cbfe19e094bed7ed60a96b7383c6bf38ca26473a015"
 }

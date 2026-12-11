@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "阶梯折页画廊",
-    "en-US": "Stepped Folio Gallery"
+    "zh-TW": "階梯摺頁畫廊",
+    "en": "Stepped Folio Gallery",
+    "en-US": "Stepped Folio Gallery",
+    "ja": "段差フォリオギャラリー"
   },
   "description": {
     "zh-CN": "按序列高度渐降退让形成建筑阶梯，焦点悬停平齐舒展",
-    "en-US": "Terraced accordion columns descending rhythmically like architectural steps"
+    "zh-TW": "依序列高度漸降退讓形成建築階梯，焦點懸停平齊舒展",
+    "en": "Terraced accordion columns descending rhythmically like architectural steps",
+    "en-US": "Terraced accordion columns descending rhythmically like architectural steps",
+    "ja": "順番に高さが段階的に下がる建築テラス状アコーディオン。ホバーで水平に揃って広がります"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "783193cf7b7cc7384477ac43f4fd27a2d216deee69c9da32e0fb586149377467",
       "style.css": "2c4cc7ec303846c0439331506ec660d0697b201a97803dfd12d2db04ff1e5882",
-      "script.mjs": "ed98d69f24995b5c165a48623ec37aa1eebe0751c566211bbe8acb83146e7174"
+      "script.mjs": "bac20e9694890c9cd8f989ec7cc6e0da54fce759d3511b50c8302012f86ea77a"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ed98d69f24995b5c165a48623ec37aa1eebe0751c566211bbe8acb83146e7174",
-          "bytes": 7871
+          "sha256": "bac20e9694890c9cd8f989ec7cc6e0da54fce759d3511b50c8302012f86ea77a",
+          "bytes": 8576
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-superscript-index",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "steep",
             "title": {
               "zh-CN": "阶梯落差",
-              "en-US": "Step drop"
+              "zh-TW": "階梯落差",
+              "en": "Step drop",
+              "en-US": "Step drop",
+              "ja": "段差の大きさ"
             },
             "description": {
               "zh-CN": "调节相邻折页的梯级落差高度",
-              "en-US": "Vertical elevation offset across stepped bays"
+              "zh-TW": "調節相鄰摺頁的梯級落差高度",
+              "en": "Vertical elevation offset across stepped bays",
+              "en-US": "Vertical elevation offset across stepped bays",
+              "ja": "段差状に並ぶ隣接パネルの高低オフセット量を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底脚说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底腳說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "フッター説明を表示"
             },
             "description": {
               "zh-CN": "在阶梯折页底脚显示编号与作品标题",
-              "en-US": "Show footer index and caption"
+              "zh-TW": "在階梯摺頁底腳顯示編號與作品標題",
+              "en": "Show footer index and caption",
+              "en-US": "Show footer index and caption",
+              "ja": "段差フォリオのフッターに番号とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7e2bcbf1b620e3066680ac1a2f8ca45ff88c92d72935020f295da60b54e2e1c4"
+  "digest": "805b29099039b4d8a7e0a7661a6529148068c2b953d6a22e57bcf35deedd34a3"
 }

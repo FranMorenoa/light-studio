@@ -239,6 +239,7 @@ export async function handleRequest(
         familyId,
         blockId,
         version,
+        variant: url.searchParams.get('variant'),
         tone: url.searchParams.get('tone'),
         origin: url.searchParams.get('origin'),
         productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,

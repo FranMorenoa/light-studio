@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "沉浸大作与同卷微缩画廊详情",
-    "en-US": "Full Stage + Series Ribbon"
+    "zh-TW": "沉浸大作與同卷微縮藝廊詳情",
+    "en": "Full Stage + Series Ribbon",
+    "en-US": "Full Stage + Series Ribbon",
+    "ja": "主作ステージ＋同シリーズ小帯詳細"
   },
   "description": {
     "zh-CN": "首幅领衔大图居中坐镇，同卷其余帧排布成底部紧凑横带方便联读叙事",
-    "en-US": "Dominant lead photograph elevated above a rhythmic series thumbnail ribbon"
+    "zh-TW": "首幅領銜大圖置中坐鎮，同卷其餘幀排列成底部緊湊橫帶方便聯讀敘事",
+    "en": "Dominant lead photograph elevated above a rhythmic series thumbnail ribbon",
+    "en-US": "Dominant lead photograph elevated above a rhythmic series thumbnail ribbon",
+    "ja": "主役となる1枚を中央上部に大きく据え、同じ組写真の残りコマを下端の横帯に連ねて物語を辿れます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "27206e50e5e7773e830dc95983c4fcd521ee39f5d817195dd3fc237826b70c5a",
       "style.css": "80120e44ca53ded75d422cc5f9621d887c3cc2a1a15533317af6efd4e7010580",
-      "script.mjs": "e00c066e5f9cb6dad781f317270412ee89c433b35bd49b4f53c4b3e3ce635819"
+      "script.mjs": "fc88d24e60be7c51e373390e81be962589a5e7e709ad9e2d88593321ad2abc4c"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e00c066e5f9cb6dad781f317270412ee89c433b35bd49b4f53c4b3e3ce635819",
-          "bytes": 9487
+          "sha256": "fc88d24e60be7c51e373390e81be962589a5e7e709ad9e2d88593321ad2abc4c",
+          "bytes": 10203
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "four",
             "title": {
               "zh-CN": "副帧横带列数",
-              "en-US": "Ribbon columns"
+              "zh-TW": "副幀橫帶列數",
+              "en": "Ribbon columns",
+              "en-US": "Ribbon columns",
+              "ja": "補助帯の列数"
             },
             "description": {
-              "zh-CN": "后续组图帧在下方横带中的分列密度"
+              "zh-CN": "后续组图帧在下方横带中的分列密度",
+              "zh-TW": "後續組圖幀在下方橫帶中的分列密度",
+              "en": "Column density for series frames in the lower thumbnail ribbon",
+              "en-US": "Column density for series frames in the lower thumbnail ribbon",
+              "ja": "下部サムネイル帯における後続コマの列数密度を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "elevated",
             "title": {
               "zh-CN": "主舞台底衬",
-              "en-US": "Lead backdrop"
+              "zh-TW": "主舞台底襯",
+              "en": "Lead backdrop",
+              "en-US": "Lead backdrop",
+              "ja": "主ステージの背景"
             },
             "description": {
-              "zh-CN": "浅底沉框烘托或纯白无边界呈现"
+              "zh-CN": "浅底沉框烘托或纯白无边界呈现",
+              "zh-TW": "淺底沉框烘托或純白無邊界呈現",
+              "en": "Choose subtle recessed backdrop tray or pure borderless presentation",
+              "en-US": "Choose subtle recessed backdrop tray or pure borderless presentation",
+              "ja": "淡い沈み込みトレイ背景または境界なし純表示を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边说明与序号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底邊說明與序號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部の解説と番号を表示"
             },
             "description": {
-              "zh-CN": "在主图及副帧下保留帧号与图注"
+              "zh-CN": "在主图及副帧下保留帧号与图注",
+              "zh-TW": "在主圖及副幀下保留幀號與圖註",
+              "en": "Keep frame numbers and captions below lead and ribbon plates",
+              "en-US": "Keep frame numbers and captions below lead and ribbon plates",
+              "ja": "主写真と補助コマの下に番号とキャプションを残します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "15fbb46f1b36ee6641573f03f31da37ec405ce97169876a866aaa4a504ca02f3"
+  "digest": "85065c131cf81e9577f216bbb637933812e9821ce0247f2ede4eeaf46e7d4cc8"
 }

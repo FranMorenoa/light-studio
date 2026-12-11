@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "弹性错层画廊书架",
-    "en-US": "Elastic Staggered Contact Rail"
+    "zh-TW": "彈性錯層藝廊書架",
+    "en": "Elastic Staggered Contact Rail",
+    "en-US": "Elastic Staggered Contact Rail",
+    "ja": "弾性スタッガード展示レール"
   },
   "description": {
     "zh-CN": "建筑基线陈列搁架：原比例实拍立于 1 像素基线之上，悬停即泛起放大波峰且左右邻片柔和过渡",
-    "en-US": "Museum reading ledge along a 1px architectural baseline where hovering triggers a smooth wave magnification across adjacent frames"
+    "zh-TW": "建築基線陳列擱架：原比例實拍立於 1 像素基線之上，懸停即泛起放大波峰且左右鄰片柔和過渡",
+    "en": "Museum reading ledge along a 1px architectural baseline where hovering triggers a smooth wave magnification across adjacent frames",
+    "en-US": "Museum reading ledge along a 1px architectural baseline where hovering triggers a smooth wave magnification across adjacent frames",
+    "ja": "1px の建築ベースライン上に元比率写真を並べ、ホバーで波のように滑らかな拡大が隣作品へ波及します"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3e973b73ffdad739180d29e9ecfc69d4498093d819e147919d838a0a86d1c626",
       "style.css": "5c718ed47773da7270c5f05565455105209dede9f8a89e6b63110f5e6ba08c60",
-      "script.mjs": "54e205b44593d3bcfa50e032a19d4a3be4bf1dce1e19eadef9df2716ac4c3836"
+      "script.mjs": "954c36d027864aaac7b9136a343ee2b2fd07e8ba058fe5be30a8a542021e3b8b"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "54e205b44593d3bcfa50e032a19d4a3be4bf1dce1e19eadef9df2716ac4c3836",
-          "bytes": 9666
+          "sha256": "954c36d027864aaac7b9136a343ee2b2fd07e8ba058fe5be30a8a542021e3b8b",
+          "bytes": 10383
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "baseline",
             "title": {
               "zh-CN": "搁架对齐基线",
-              "en-US": "Shelf alignment"
+              "zh-TW": "擱架對齊基線",
+              "en": "Shelf alignment",
+              "en-US": "Shelf alignment",
+              "ja": "棚の揃え基準"
             },
             "description": {
-              "zh-CN": "选择底缘基线对齐或中轴水平对齐"
+              "zh-CN": "选择底缘基线对齐或中轴水平对齐",
+              "zh-TW": "選擇底緣基線對齊或中軸水平對齊",
+              "en": "Align plates along the bottom shelf baseline or center axis",
+              "en-US": "Align plates along the bottom shelf baseline or center axis",
+              "ja": "棚の下端ベースライン揃えまたは水平中央揃えを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "grand",
             "title": {
               "zh-CN": "波峰放大倍率",
-              "en-US": "Magnification wave"
+              "zh-TW": "波峰放大倍率",
+              "en": "Magnification wave",
+              "en-US": "Magnification wave",
+              "ja": "ホバー拡大波倍率"
             },
             "description": {
-              "zh-CN": "调整聚焦单帧时的弹出放大倍率"
+              "zh-CN": "调整聚焦单帧时的弹出放大倍率",
+              "zh-TW": "調整聚焦單幀時的彈出放大倍率",
+              "en": "Adjust pop-up magnification when focusing a single frame",
+              "en-US": "Adjust pop-up magnification when focusing a single frame",
+              "ja": "作品ホバー時の波状拡大倍率を調整します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "在基线下方展示序号与图注"
+              "zh-CN": "在基线下方展示序号与图注",
+              "zh-TW": "在基線下方展示序號與圖註",
+              "en": "Display index number and caption beneath the baseline rule",
+              "en-US": "Display index number and caption beneath the baseline rule",
+              "ja": "ベースラインの下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "782cbc6c928197ad822f0da1a8d2dbfe7e61191f4460c079de7221975dc913fd"
+  "digest": "18e6ca55cc0546c252e27591707d34ca48fe055efe855b0b9cdd07617798e0f3"
 }

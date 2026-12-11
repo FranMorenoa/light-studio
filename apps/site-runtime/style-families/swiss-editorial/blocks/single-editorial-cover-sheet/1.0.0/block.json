@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "独立摄影志封面单作",
-    "en-US": "Independent Zine Cover Plate"
+    "zh-TW": "獨立攝影誌封面單作",
+    "en": "Independent Zine Cover Plate",
+    "en-US": "Independent Zine Cover Plate",
+    "ja": "インディペンデント写真誌カバー"
   },
   "description": {
     "zh-CN": "杂志双栏刊头标线压阵巨幅原比例封面大作，配底部安静编目与随笔栏",
-    "en-US": "Swiss independent zine dual-column masthead rule above a full uncropped cover plate"
+    "zh-TW": "雜誌雙欄刊頭標線壓陣巨幅原比例封面大作，配底部安靜編目與隨筆欄",
+    "en": "Swiss independent zine dual-column masthead rule above a full uncropped cover plate",
+    "en-US": "Swiss independent zine dual-column masthead rule above a full uncropped cover plate",
+    "ja": "2段マストヘッド罫線の下に元比率のカバー大作を堂々と据え、下部に静かな目録とエッセイ欄を添えます"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "serif",
             "title": {
               "zh-CN": "刊头字体气质",
-              "en-US": "Masthead voice"
+              "zh-TW": "刊頭字型氣質",
+              "en": "Masthead voice",
+              "en-US": "Masthead voice",
+              "ja": "見出し書体トーン"
             },
             "description": {
-              "zh-CN": "切换现代无衬线刊头或传统画册衬线刊头"
+              "zh-CN": "切换现代无衬线刊头或传统画册衬线刊头",
+              "zh-TW": "切換現代無襯線刊頭或傳統畫冊襯線刊頭",
+              "en": "Switch between modern sans masthead and classic serif book title",
+              "en-US": "Switch between modern sans masthead and classic serif book title",
+              "ja": "現代的なサンセリフ見出しまたはクラシックなセリフ体マストヘッドを選びます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -170,10 +207,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示刊头粗线框",
-              "en-US": "Show masthead rules"
+              "zh-TW": "顯示刊頭粗線框",
+              "en": "Show masthead rules",
+              "en-US": "Show masthead rules",
+              "ja": "マストヘッド太罫線を表示"
             },
             "description": {
-              "zh-CN": "在刊头标题上下保留杂志版粗细标线"
+              "zh-CN": "在刊头标题上下保留杂志版粗细标线",
+              "zh-TW": "在刊頭標題上下保留雜誌版粗細標線",
+              "en": "Keep editorial thick-thin rules above and below masthead",
+              "en-US": "Keep editorial thick-thin rules above and below masthead",
+              "ja": "マストヘッド見出しの上下に雑誌風の太細罫線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -183,10 +227,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏参数",
-              "en-US": "Show EXIF strip"
+              "zh-TW": "顯示底欄參數",
+              "en": "Show EXIF strip",
+              "en-US": "Show EXIF strip",
+              "ja": "下部バーの EXIF を表示"
             },
             "description": {
-              "zh-CN": "在封面页底部显示拍摄与器材记录"
+              "zh-CN": "在封面页底部显示拍摄与器材记录",
+              "zh-TW": "在封面頁底部顯示拍攝與器材記錄",
+              "en": "Show capture and equipment metadata at the cover bottom",
+              "en-US": "Show capture and equipment metadata at the cover bottom",
+              "ja": "カバーページ下部に撮影と機材の記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -215,5 +266,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6b192450d81cd67cac2b0809620a72ac51bee3b4fae8433707f2ddfed0a2957c"
+  "digest": "b7bae0cd73ee25f368665f019baa9ea817e7e40e8dc621e83613d2d81ca392c3"
 }

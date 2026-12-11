@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 底部基线对齐章节头",
-    "en-US": "10 · Baseline-Anchored Header"
+    "zh-TW": "10 · 底部基線對齊章節頭",
+    "en": "10 · Baseline-Anchored Header",
+    "en-US": "10 · Baseline-Anchored Header",
+    "ja": "10 · 下端ベースライン揃え章見出し"
   },
   "description": {
     "zh-CN": "大标题与右侧等宽元信息共落在一条底线之上的克制章节头。",
-    "en-US": "Display chapter title baseline-aligned with right-hand monospace metadata above a 1px hairline."
+    "zh-TW": "大標題與右側等寬元資訊共落在一條底線之上的克制章節頭。",
+    "en": "Display chapter title baseline-aligned with right-hand monospace metadata above a 1px hairline.",
+    "en-US": "Display chapter title baseline-aligned with right-hand monospace metadata above a 1px hairline.",
+    "ja": "1px 極細線の上で章タイトルと右側の等幅メタ情報を同じベースラインに揃えた控えめなヘッダーです。"
   },
   "category": "titles",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,7 +90,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部分割细线",
-              "en-US": "Show Bottom Hairline"
+              "zh-TW": "顯示底部分割細線",
+              "en": "Show Bottom Hairline",
+              "en-US": "Show Bottom Hairline",
+              "ja": "下部極細線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -98,5 +110,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "a888ad8d62f18e33750a99f11a4857b8a25740d2711f443824f0a763b10521ad"
+  "digest": "aed289fb4849043650958a5f2375a226d6a3fcd2d79501984899da87d4670619"
 }

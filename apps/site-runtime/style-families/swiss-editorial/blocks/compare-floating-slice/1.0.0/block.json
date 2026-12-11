@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "游动光带切片对比",
-    "en-US": "Gliding Optical Ribbon Compare"
+    "zh-TW": "游動光帶切片對比",
+    "en": "Gliding Optical Ribbon Compare",
+    "en-US": "Gliding Optical Ribbon Compare",
+    "ja": "浮遊光学スライス比較リボン"
   },
   "description": {
     "zh-CN": "一道狭长光学切片光带嵌入底片中段并随交互游移扫查，极富画廊仪式感",
-    "en-US": "Narrow optical slice ribbon inset over the base frame sweeping gently on interaction"
+    "zh-TW": "一道狹長光學切片光帶嵌入底片中段並隨互動游移掃查，極富畫廊儀式感",
+    "en": "Narrow optical slice ribbon inset over the base frame sweeping gently on interaction",
+    "en-US": "Narrow optical slice ribbon inset over the base frame sweeping gently on interaction",
+    "ja": "原板の中段に細い光学スライス帯を差し込み、操作に応じて滑らかに走査する展示室らしい比較表現です"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4738e8af6ca7a2b92ce5e6023af774303951f74a4e9b390d80186ddc66b90baf",
       "style.css": "35dcaf67bda202d226937b52e109aa9af565efae651e7dafda0d57d0327b69ad",
-      "script.mjs": "879c6c8cd117df90418072c1a627c2adb1b68c8d537fed8c449722e1ba848d82"
+      "script.mjs": "074198c5a8755c42ccb338fcb1c4feccc6ac69b439347ea8234ae0520b27b6a1"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "879c6c8cd117df90418072c1a627c2adb1b68c8d537fed8c449722e1ba848d82",
-          "bytes": 12861
+          "sha256": "074198c5a8755c42ccb338fcb1c4feccc6ac69b439347ea8234ae0520b27b6a1",
+          "bytes": 13717
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-duotone-stroke",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "narrow",
             "title": {
               "zh-CN": "切片光带宽度",
-              "en-US": "Ribbon slice width"
+              "zh-TW": "切片光帶寬度",
+              "en": "Ribbon slice width",
+              "en-US": "Ribbon slice width",
+              "ja": "スライス帯の幅"
             },
             "description": {
               "zh-CN": "调节游动光学切片带的左右透视跨度",
-              "en-US": "Width of the embedded optical comparison ribbon"
+              "zh-TW": "調節游動光學切片帶的左右透視跨度",
+              "en": "Width of the embedded optical comparison ribbon",
+              "en-US": "Width of the embedded optical comparison ribbon",
+              "ja": "埋め込まれた光学比較リボンの表示幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏铭文",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄銘文",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部キャプションを表示"
             },
             "description": {
               "zh-CN": "在对比画框下方展示两幅作品的说明与参数",
-              "en-US": "Display paired titles and EXIF details"
+              "zh-TW": "在對比畫框下方展示兩幅作品的說明與參數",
+              "en": "Display paired titles and EXIF details",
+              "en-US": "Display paired titles and EXIF details",
+              "ja": "比較フレームの下に2作品のタイトルと撮影詳細を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "72afc058ee67e0657361d6f40cc00784d1f9daf39614ffdb5d7041ffc489e223"
+  "digest": "9b7537da2399b47139643d3d1527dc24252e8c6277618450729ef22d804f28b9"
 }

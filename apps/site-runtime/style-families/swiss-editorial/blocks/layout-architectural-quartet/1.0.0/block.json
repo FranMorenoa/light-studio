@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "建筑感四幅错落拼版",
-    "en-US": "Architectural Quartet"
+    "zh-TW": "建築感四幅錯落拼版",
+    "en": "Architectural Quartet",
+    "en-US": "Architectural Quartet",
+    "ja": "建築的カルテット組版"
   },
   "description": {
     "zh-CN": "12 栏错落咬合四幅展版配 L 形呼吸负空间，少图时自动退格居中不留黑洞",
-    "en-US": "12-column interlocking architectural quartet with L-shaped breathing negative space"
+    "zh-TW": "12 欄錯落咬合四幅展版配 L 形呼吸負空間，少圖時自動退格置中不留黑洞",
+    "en": "12-column interlocking architectural quartet with L-shaped breathing negative space",
+    "en-US": "12-column interlocking architectural quartet with L-shaped breathing negative space",
+    "ja": "12列グリッドに噛み合う4点の展示版と L 字型の余白設計。枚数が少ない場合も空白なく中央に整列します"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -50,7 +56,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +116,17 @@
             "default": "lockup-stagger",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +137,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +158,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +179,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "咬合间距尺度",
-              "en-US": "Interlock spacing"
+              "zh-TW": "咬合間距尺度",
+              "en": "Interlock spacing",
+              "en-US": "Interlock spacing",
+              "ja": "グリッド余白間隔"
             },
             "description": {
-              "zh-CN": "切换四幅作品之间的建筑留白尺度"
+              "zh-CN": "切换四幅作品之间的建筑留白尺度",
+              "zh-TW": "切換四幅作品之間的建築留白尺度",
+              "en": "Switch architectural spacing scale across the four plates",
+              "en-US": "Switch architectural spacing scale across the four plates",
+              "ja": "4点の作品間に設ける建築的な余白スケールを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -162,10 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
-              "zh-CN": "在各幅作品下方显示序号与图注"
+              "zh-CN": "在各幅作品下方显示序号与图注",
+              "zh-TW": "在各幅作品下方顯示序號與圖註",
+              "en": "Display index number and caption below each work",
+              "en-US": "Display index number and caption below each work",
+              "ja": "各作品の下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -194,5 +238,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d72957f24df1650da7cb4608e5339c8fe8fb57f08e5de4e88d333306499f4a58"
+  "digest": "00cfc75421ae9b4a4dc44f47d305a07dc979357ad45d7cf78bb8068c855ecd4b"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "满屏视差过场隔断",
-    "en-US": "Editorial Interlude Divider"
+    "zh-TW": "滿版視差過場隔斷",
+    "en": "Editorial Interlude Divider",
+    "en-US": "Editorial Interlude Divider",
+    "ja": "全画面パララックス幕間区切り"
   },
   "description": {
     "zh-CN": "章节过渡用的全宽羽化沉浸隔断幕，支持整区直达跳转与减弱动效零延迟降级",
-    "en-US": "Full-width interlude divider band supporting clean whole-block link action"
+    "zh-TW": "章節過渡用的全寬羽化沉浸隔斷幕，支援整區直達跳轉與減弱動效零延遲降級",
+    "en": "Full-width interlude divider band supporting clean whole-block link action",
+    "en-US": "Full-width interlude divider band supporting clean whole-block link action",
+    "ja": "章の切り替えに用いる全幅フェザーの幕間バンド。ブロック全体のリンク遷移とモーション低減に完全対応します"
   },
   "category": "curatorial",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,10 +103,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "过场幕高度",
-              "en-US": "Divider height"
+              "zh-TW": "過場幕高度",
+              "en": "Divider height",
+              "en-US": "Divider height",
+              "ja": "幕間帯の高さ"
             },
             "description": {
-              "zh-CN": "控制全宽过场横带的视口垂直高度"
+              "zh-CN": "控制全宽过场横带的视口垂直高度",
+              "zh-TW": "控制全寬過場橫帶的視窗垂直高度",
+              "en": "Control viewport vertical height of the full-width interlude band",
+              "en-US": "Control viewport vertical height of the full-width interlude band",
+              "ja": "全幅幕間バンドのビューポート縦高さを制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -107,10 +123,17 @@
             "default": true,
             "title": {
               "zh-CN": "启用字底柔暗护层",
-              "en-US": "Show scrim"
+              "zh-TW": "啟用字底柔暗護層",
+              "en": "Show scrim",
+              "en-US": "Show scrim",
+              "ja": "文字下の暗幕を有効化"
             },
             "description": {
-              "zh-CN": "在过场题词下方叠加柔和渐暗保护文字对比度"
+              "zh-CN": "在过场题词下方叠加柔和渐暗保护文字对比度",
+              "zh-TW": "在過場題詞下方疊加柔和漸暗保護文字對比度",
+              "en": "Add a subtle dark gradient scrim behind interlude typography",
+              "en-US": "Add a subtle dark gradient scrim behind interlude typography",
+              "ja": "幕間見出しの背後に文字視認性を保つ柔らかな暗幕を重ねます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,5 +165,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "ad2a08d200bcec422731a03cfdf031ad42b7127bacac1de23a47283b8990dcba"
+  "digest": "264838f279ef85aed54025018035686f40596a0de33272006d336052ac6b7035"
 }

@@ -23,6 +23,23 @@ export function init({ root, signal, reducedMotion }) {
   if (!track || cards.length < 2 || reducedMotion) return;
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const sticky = make('div', 'se-ssh-sticky');
@@ -38,7 +55,10 @@ export function init({ root, signal, reducedMotion }) {
 
   const pillsWrap = make('div', 'se-ssh-pills');
   pillsWrap.setAttribute('role', 'group');
-  pillsWrap.setAttribute('aria-label', 'Horizontal plates');
+  pillsWrap.setAttribute(
+    'aria-label',
+    tr('横向画幅切换', '橫向畫幅切換', 'Horizontal plates', '横スクロール作品'),
+  );
 
   const pills = cards.map((_, i) => {
     const btn = make('button', 'se-ssh-pill', pad2(i + 1));

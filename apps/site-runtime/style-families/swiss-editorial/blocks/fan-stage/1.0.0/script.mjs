@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !trackEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -69,7 +83,9 @@ export function init({ root, params, signal, reducedMotion }) {
   let activeIdx = total >= 3 ? Math.floor((total - 1) / 2) : 0;
 
   const layout = mk('div', 'se-fs-layout');
-  const rail = mk('aside', 'se-fs-rail', { 'aria-label': isZh ? '专题进度' : 'Series progress' });
+  const rail = mk('aside', 'se-fs-rail', {
+    'aria-label': tr('专题进度', '專題進度', 'Series progress', 'シリーズ進捗'),
+  });
   const railNum = mk('strong', 'se-fs-rail-num');
   const railTotal = mk('span', 'se-fs-rail-total');
   railTotal.textContent = `/ ${pad2(total)}`;
@@ -83,7 +99,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const stage = mk('div', 'se-fs-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '扇形选片舞台，支持拖拽、点击或方向键切牌' : 'Fanned photo stage',
+    'aria-label': tr(
+      '扇形选片舞台，支持拖拽、点击或方向键切牌',
+      '扇形選片舞台，支援拖曳、點擊或方向鍵切牌',
+      'Fanned photo stage',
+      '扇型セレクトステージ',
+    ),
   });
 
   const cardBtns = items.map((item, idx) => {
@@ -91,7 +112,8 @@ export function init({ root, params, signal, reducedMotion }) {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': item.caption || item.title || `${isZh ? '作品' : 'Frame'} ${pad2(idx + 1)}`,
+      'aria-label':
+        item.caption || item.title || `${tr('作品', '作品', 'Frame', '作品')} ${pad2(idx + 1)}`,
     });
     setProp(btn, '--ar', item.ar.toFixed(3));
     const no = mk('span', 'se-fs-card-no');
@@ -124,14 +146,19 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-fs-bar');
   const dotsWrap = mk('div', 'se-fs-dots', {
     role: 'group',
-    'aria-label': isZh ? '画幅索引' : 'Plate index',
+    'aria-label': tr('画幅索引', '畫幅索引', 'Plate index', '作品索引'),
   });
   const dotBtns = items.map((_, idx) => {
     const d = mk('button', 'se-fs-dot', {
       type: 'button',
       'aria-pressed': 'false',
       'data-pressed': 'false',
-      'aria-label': isZh ? `第 ${idx + 1} 幅` : `Plate ${idx + 1}`,
+      'aria-label': tr(
+        `第 ${idx + 1} 幅`,
+        `第 ${idx + 1} 幅`,
+        `Plate ${idx + 1}`,
+        `作品 ${idx + 1}`,
+      ),
     });
     d.textContent = pad2(idx + 1);
     dotsWrap.append(d);
@@ -140,17 +167,17 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const navWrap = mk('div', 'se-fs-nav');
   const detailLink = mk('a', 'psb-mini-btn', {});
-  detailLink.textContent = isZh ? '详情 ↗' : 'Detail ↗';
+  detailLink.textContent = tr('详情 ↗', '詳情 ↗', 'Detail ↗', '詳細 ↗');
   const prevBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '上一张' : 'Previous',
+    'aria-label': tr('上一张', '上一張', 'Previous', '前へ'),
   });
-  prevBtn.textContent = isZh ? '← 上一张' : '← Prev';
+  prevBtn.textContent = tr('← 上一张', '← 上一張', '← Prev', '← 前へ');
   const nextBtn = mk('button', 'psb-mini-btn', {
     type: 'button',
-    'aria-label': isZh ? '下一张' : 'Next',
+    'aria-label': tr('下一张', '下一張', 'Next', '次へ'),
   });
-  nextBtn.textContent = isZh ? '下一张 →' : 'Next →';
+  nextBtn.textContent = tr('下一张 →', '下一張 →', 'Next →', '次へ →');
   navWrap.append(detailLink, prevBtn, nextBtn);
 
   bar.append(dotsWrap, navWrap);

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 全屏光标坐标摄影地图",
-    "en-US": "06 · 3×2 Spatial Coordinate Atlas"
+    "zh-TW": "06 · 全螢幕游標座標攝影地圖",
+    "en": "06 · 3×2 Spatial Coordinate Atlas",
+    "en-US": "06 · 3×2 Spatial Coordinate Atlas",
+    "ja": "06 · 3×2 空間座標フォトアトラス"
   },
   "description": {
     "zh-CN": "以经纬发丝坐标线划分 3×2 空间坐标地图，悬停任意坐标分区时周围自动淡退凸显聚焦象限。",
-    "en-US": "3x2 spatial coordinate atlas framing uncropped photographs inside fine cartographic crosshair partitions."
+    "zh-TW": "以經緯髮絲座標線劃分 3×2 空間座標地圖，懸停任意座標分區時周圍自動淡退凸顯聚焦象限。",
+    "en": "3x2 spatial coordinate atlas framing uncropped photographs inside fine cartographic crosshair partitions.",
+    "en-US": "3x2 spatial coordinate atlas framing uncropped photographs inside fine cartographic crosshair partitions.",
+    "ja": "地図の経緯線のような極細十字仕切りで組む 3×2 空間アトラス。注目象限を際立たせる洗練された構成です。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4aee01854e9b02e108a341ac5a5e26d90d1f65e1cb6c522cdc51fb108f388bd5",
       "style.css": "216cd22cff8475757b5620840d1cd6a5a290a9121ad24ed6f9bcc79d215799b7",
-      "script.mjs": "596260f5e16704437d40091a53df8e7c076dc4e0908f947029b8de5c776983d6"
+      "script.mjs": "26283e201d4d238015da3dc595ddb1733b3262bcb8cf3ebd381bf638d24809e0"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "596260f5e16704437d40091a53df8e7c076dc4e0908f947029b8de5c776983d6",
-          "bytes": 7827
+          "sha256": "26283e201d4d238015da3dc595ddb1733b3262bcb8cf3ebd381bf638d24809e0",
+          "bytes": 8557
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "3",
             "title": {
               "zh-CN": "坐标分栏列数",
-              "en-US": "Atlas columns"
+              "zh-TW": "座標分欄列數",
+              "en": "Atlas columns",
+              "en-US": "Atlas columns",
+              "ja": "アトラス列数"
             },
             "description": {
               "zh-CN": "切换桌面端 3×2 全景地图或双栏分图",
-              "en-US": "Atlas columns"
+              "zh-TW": "切換桌面版 3×2 全景地圖或雙欄分圖",
+              "en": "Atlas columns",
+              "en-US": "Atlas columns",
+              "ja": "デスクトップ時の 3×2 座標図または 2 列構成を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示地图经纬细线",
-              "en-US": "Show coordinate rules"
+              "zh-TW": "顯示地圖經緯細線",
+              "en": "Show coordinate rules",
+              "en-US": "Show coordinate rules",
+              "ja": "座標罫線を表示"
             },
             "description": {
               "zh-CN": "在各分区之间绘制极细地图经纬标尺线",
-              "en-US": "Show coordinate rules"
+              "zh-TW": "在各分區之間繪製極細地圖經緯標尺線",
+              "en": "Show coordinate rules",
+              "en-US": "Show coordinate rules",
+              "ja": "各座標区画の間に極細の経緯線ルールを描画"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示坐标注脚",
-              "en-US": "Show coordinate labels"
+              "zh-TW": "顯示座標註腳",
+              "en": "Show coordinate labels",
+              "en-US": "Show coordinate labels",
+              "ja": "座標ラベルを表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄地点参数",
-              "en-US": "Show coordinate labels"
+              "zh-TW": "展示序號、圖注與拍攝地點參數",
+              "en": "Show coordinate labels",
+              "en-US": "Show coordinate labels",
+              "ja": "番号・キャプション・撮影地ラベルを表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d7599abcbddbdf357f71e0c250b6c0cd39ba7f27a2f8641fffd4d5e9473cc178"
+  "digest": "062a30ce62d883cbe0b0c46c5c64ebae34fbde26577e5e5f4a6a0a957c6161f8"
 }

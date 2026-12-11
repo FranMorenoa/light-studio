@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨瞳光圈旋启开场",
-    "en-US": "Iris Aperture Masthead Hero"
+    "zh-TW": "巨瞳光圈旋啟開場",
+    "en": "Iris Aperture Masthead Hero",
+    "en-US": "Iris Aperture Masthead Hero",
+    "ja": "絞りアイリス開幕カバー"
   },
   "description": {
     "zh-CN": "左右对称巨字夹护正中八叶光圈/圆瞳视窗，凝练摄影光学仪感",
-    "en-US": "Symmetrical Swiss masthead framing a centered octagonal or circular optical iris"
+    "zh-TW": "左右對稱巨字夾護正中八葉光圈／圓瞳視窗，凝練攝影光學儀感",
+    "en": "Symmetrical Swiss masthead framing a centered octagonal or circular optical iris",
+    "en-US": "Symmetrical Swiss masthead framing a centered octagonal or circular optical iris",
+    "ja": "左右対称の大見出しが中央の8枚羽根・円形絞り窓を挟み、カメラの精密な光学美を凝縮します"
   },
   "category": "hero",
   "provenance": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "octagon",
             "title": {
               "zh-CN": "光圈叶片形状",
-              "en-US": "Iris blade shape"
+              "zh-TW": "光圈葉片形狀",
+              "en": "Iris blade shape",
+              "en-US": "Iris blade shape",
+              "ja": "絞り羽根タイプ"
             },
             "description": {
-              "zh-CN": "切换八角机械光圈、圆形瞳窗或完整矩形画幅"
+              "zh-CN": "切换八角机械光圈、圆形瞳窗或完整矩形画幅",
+              "zh-TW": "切換八角機械光圈、圓形瞳窗或完整矩形畫幅",
+              "en": "Switch among octagonal blade iris, circular pupil, or full frame",
+              "en-US": "Switch among octagonal blade iris, circular pupil, or full frame",
+              "ja": "8角形絞り・円形アイリス・全面矩形フレームを切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示光学铭文注脚",
-              "en-US": "Show optical caption"
+              "zh-TW": "顯示光學銘文註腳",
+              "en": "Show optical caption",
+              "en-US": "Show optical caption",
+              "ja": "光学注釈を表示"
             },
             "description": {
-              "zh-CN": "在光圈视窗下方保留图注与 EXIF 光圈快门信息"
+              "zh-CN": "在光圈视窗下方保留图注与 EXIF 光圈快门信息",
+              "zh-TW": "在光圈視窗下方保留圖註與 EXIF 光圈快門資訊",
+              "en": "Keep caption and EXIF aperture/shutter info below the iris",
+              "en-US": "Keep caption and EXIF aperture/shutter info below the iris",
+              "ja": "絞りウィンドウの下に注釈と絞り・シャッター情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -166,5 +189,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f09a7fff500eed284f0f87fb6dd120136ccd5e838bd4d3ffda4bb3bbadd7f1f3"
+  "digest": "95397601ae4aca26019feaf396c4a243bc3dac7fddf5936578b3bfb67cf33efb"
 }

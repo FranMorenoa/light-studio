@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "19 · 竖向叠页翻阅扇",
-    "en-US": "19 · Vertical Stacked-Sheet Riffle"
+    "zh-TW": "19 · 豎向疊頁翻閱扇",
+    "en": "19 · Vertical Stacked-Sheet Riffle",
+    "en-US": "19 · Vertical Stacked-Sheet Riffle",
+    "ja": "19 · 縦積みリフルシート扇"
   },
   "description": {
     "zh-CN": "卡面沿纵向逐层交错叠压，悬停任意一页即舒展竖距并横向侧移露出完整图幅。",
-    "en-US": "Vertical stacked-sheet cascade riffled into view with smooth vertical spacing expansion on hover."
+    "zh-TW": "卡面沿縱向逐層交錯疊壓，懸停任意一頁即舒展豎距並橫向側移露出完整圖幅。",
+    "en": "Vertical stacked-sheet cascade riffled into view with smooth vertical spacing expansion on hover.",
+    "en-US": "Vertical stacked-sheet cascade riffled into view with smooth vertical spacing expansion on hover.",
+    "ja": "縦方向に重なり合うシート束から、ホバーで上下間隔を広げつつ滑らかにページを繰り出せます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6db573140680be72c6c516086e4e4f853eae64a9a8f2ca31ff8ccc7da505c167",
       "style.css": "77083f8c546636d917713725f64f2fd47da07ea29148f84346834e3a4a880d2c",
-      "script.mjs": "8571def6236442879c4867d09490291819168c46f152116f3ab695ab7a0cd525"
+      "script.mjs": "cdcdcb44baf434c1e01d63547ce2625c1697e8c2cbe56cf033f4c74c69ee15c7"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8571def6236442879c4867d09490291819168c46f152116f3ab695ab7a0cd525",
-          "bytes": 15757
+          "sha256": "cdcdcb44baf434c1e01d63547ce2625c1697e8c2cbe56cf033f4c74c69ee15c7",
+          "bytes": 16436
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "叠页重合度",
-              "en-US": "Sheet overlap"
+              "zh-TW": "疊頁重合度",
+              "en": "Sheet overlap",
+              "en-US": "Sheet overlap",
+              "ja": "シート重なり度"
             },
             "description": {
               "zh-CN": "调节纵向翻阅叠页的默认重合间距",
-              "en-US": "Adjust vertical overlap distance across stacked sheets"
+              "zh-TW": "調節縱向翻閱疊頁的預設重合間距",
+              "en": "Adjust vertical overlap distance across stacked sheets",
+              "en-US": "Adjust vertical overlap distance across stacked sheets",
+              "ja": "重なりシート間の縦オーバーラップ量を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示侧边页签",
-              "en-US": "Show side captions"
+              "zh-TW": "顯示側邊頁籤",
+              "en": "Show side captions",
+              "en-US": "Show side captions",
+              "ja": "サイド注釈を表示"
             },
             "description": {
               "zh-CN": "在页片右侧展示编号与名称",
-              "en-US": "Display title and counter beside sheet"
+              "zh-TW": "在頁片右側展示編號與名稱",
+              "en": "Display title and counter beside sheet",
+              "en-US": "Display title and counter beside sheet",
+              "ja": "シートの横にタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "712849f2498322324e81140551a51d3896f477ed496c6ed2d3f706a2fd47f986"
+  "digest": "445493ec1c3fd7aa5888a47ae929db960238a4ca4b0ea3e09c3db13fa8172653"
 }

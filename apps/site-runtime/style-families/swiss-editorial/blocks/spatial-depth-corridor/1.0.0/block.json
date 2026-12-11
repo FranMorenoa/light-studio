@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "无界纵深美术馆长廊",
-    "en-US": "Infinite Depth-Field Gallery Walk"
+    "zh-TW": "無界縱深美術館長廊",
+    "en": "Infinite Depth-Field Gallery Walk",
+    "en-US": "Infinite Depth-Field Gallery Walk",
+    "ja": "無境界奥行き美術館回廊"
   },
   "description": {
     "zh-CN": "透视三维美术馆空间：双翼展墙沿纵深斜向悬置（或切换环廊），悬停任意作品即迎面转向平视锐利合焦",
-    "en-US": "Borderless 3D perspective architectural gallery corridor or rotunda where angled plates swing face-on into sharp focus on hover or focus"
+    "zh-TW": "透視三維美術館空間：雙翼展牆沿縱深斜向懸置（或切換環廊），懸停任意作品即迎面轉向平視銳利合焦",
+    "en": "Borderless 3D perspective architectural gallery corridor or rotunda where angled plates swing face-on into sharp focus on hover or focus",
+    "en-US": "Borderless 3D perspective architectural gallery corridor or rotunda where angled plates swing face-on into sharp focus on hover or focus",
+    "ja": "奥行きの斜め両壁（または円廊）に並んだ作品が、ホバーやフォーカス時に正面へ向き直ってシャープに合焦します"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ca447d6ff5c0e0e85021e0bbeee3c0d5416e2f005678a9624734572babc7c06b",
       "style.css": "55b79fd420e3865307caa42e925dd3cbaa2a8d1f88cb5cd20eecb46edd09f987",
-      "script.mjs": "9095b7acf8cad719cb197a30bc2384b9395ccd25a9751c410a626f0fffe48a12"
+      "script.mjs": "6cc0a5b63cc3086e0547faadb57470fbfa04c3b044747084d5784f5e968a43b6"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9095b7acf8cad719cb197a30bc2384b9395ccd25a9751c410a626f0fffe48a12",
-          "bytes": 15273
+          "sha256": "6cc0a5b63cc3086e0547faadb57470fbfa04c3b044747084d5784f5e968a43b6",
+          "bytes": 16135
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "corridor",
             "title": {
               "zh-CN": "空间拓扑",
-              "en-US": "Space topology"
+              "zh-TW": "空間拓撲",
+              "en": "Space topology",
+              "en-US": "Space topology",
+              "ja": "空間レイアウト構造"
             },
             "description": {
-              "zh-CN": "选择双翼纵深走廊或弧形环廊透视"
+              "zh-CN": "选择双翼纵深走廊或弧形环廊透视",
+              "zh-TW": "選擇雙翼縱深走廊或弧形環廊透視",
+              "en": "Choose twin perspective corridor wings or curved rotunda arc",
+              "en-US": "Choose twin perspective corridor wings or curved rotunda arc",
+              "ja": "両翼の遠近回廊または円形ロタンダ空間のパースを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "透视景深强度",
-              "en-US": "Perspective depth"
+              "zh-TW": "透視景深強度",
+              "en": "Perspective depth",
+              "en-US": "Perspective depth",
+              "ja": "遠近感の深さ"
             },
             "description": {
-              "zh-CN": "调整立体展墙的偏转角度"
+              "zh-CN": "调整立体展墙的偏转角度",
+              "zh-TW": "調整立體展牆的偏轉角度",
+              "en": "Adjust perspective angle of the 3D gallery corridor wings",
+              "en-US": "Adjust perspective angle of the 3D gallery corridor wings",
+              "ja": "3D 回廊壁面の奥行き傾斜角度を調整します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展品说明",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展品說明",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品説明を表示"
             },
             "description": {
-              "zh-CN": "在透视画框下方呈现作品编号与拍摄记录"
+              "zh-CN": "在透视画框下方呈现作品编号与拍摄记录",
+              "zh-TW": "在透視畫框下方呈現作品編號與拍攝記錄",
+              "en": "Show work index and capture notes below perspective frames",
+              "en-US": "Show work index and capture notes below perspective frames",
+              "ja": "透視フレームの下に作品番号と撮影記録を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6a4fe5568a3593608478be77afbcd00b3f004cf17c5474f640db100d6b337fca"
+  "digest": "03e5c3be5adbfca9a0a64f16fe4b3850eb5a4af764819b77e5d64be42cd8b168"
 }

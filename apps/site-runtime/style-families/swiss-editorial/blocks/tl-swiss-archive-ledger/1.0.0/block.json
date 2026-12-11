@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "瑞士编年清册时间轴",
-    "en-US": "Swiss Archive Ledger Timeline"
+    "zh-TW": "瑞士編年清冊時間軸",
+    "en": "Swiss Archive Ledger Timeline",
+    "en-US": "Swiss Archive Ledger Timeline",
+    "ja": "スイス編年台帳タイムライン"
   },
   "description": {
     "zh-CN": "博物馆编年档案清册，按拍摄时间顺序逐条呈递编号、诚实 EXIF/地点与右栏原片",
-    "en-US": "Swiss museum archive ledger ordering works chronologically with EXIF & location"
+    "zh-TW": "博物館編年檔案清冊，依拍攝時間順序逐條呈遞編號、誠實 EXIF／地點與右欄原片",
+    "en": "Swiss museum archive ledger ordering works chronologically with EXIF & location",
+    "en-US": "Swiss museum archive ledger ordering works chronologically with EXIF & location",
+    "ja": "撮影日時に沿って番号・EXIF・撮影地と右列原板を整然と記録する美術館編年アーカイブ台帳"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "60079d1b3930929d0747cffab03917f03373b1393a9596c8487c6afca4e24c13",
       "style.css": "78f057477f1af985001a56fd2815289d0507fcdc2a95cf3e6d23609a91d47e21",
-      "script.mjs": "c09448a074f3b939e0ced544d7f40bd7c006d489cdf9563fb0053cddcfe34734"
+      "script.mjs": "e29ad3eecb922a4bb647c94ea3174f7c7532e7d6a4bb4760bf8738570b1bb6e6"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c09448a074f3b939e0ced544d7f40bd7c006d489cdf9563fb0053cddcfe34734",
-          "bytes": 7529
+          "sha256": "e29ad3eecb922a4bb647c94ea3174f7c7532e7d6a4bb4760bf8738570b1bb6e6",
+          "bytes": 8292
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "comfortable",
             "title": {
               "zh-CN": "清册条目密度",
-              "en-US": "Ledger density"
+              "zh-TW": "清冊條目密度",
+              "en": "Ledger density",
+              "en-US": "Ledger density",
+              "ja": "台帳行の密度"
             },
             "description": {
-              "zh-CN": "切换高效率紧凑档案条或舒展阅读间距"
+              "zh-CN": "切换高效率紧凑档案条或舒展阅读间距",
+              "zh-TW": "切換高效率緊湊檔案條或舒展閱讀間距",
+              "en": "Switch between compact archive rows and spacious reading rhythm",
+              "en-US": "Switch between compact archive rows and spacious reading rhythm",
+              "ja": "高効率なコンパクト台帳行またはゆったりとした閲覧間隔を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示右侧实拍图版",
-              "en-US": "Show right plate"
+              "zh-TW": "顯示右側實拍圖版",
+              "en": "Show right plate",
+              "en-US": "Show right plate",
+              "ja": "右側の実写図版を表示"
             },
             "description": {
-              "zh-CN": "控制清册右侧是否展示对应摄影作品原图"
+              "zh-CN": "控制清册右侧是否展示对应摄影作品原图",
+              "zh-TW": "控制清冊右側是否展示對應攝影作品原圖",
+              "en": "Toggle uncropped reference photography on the right of the ledger",
+              "en-US": "Toggle uncropped reference photography on the right of the ledger",
+              "ja": "台帳右側に元比率の作品画像を表示するかを切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -201,5 +245,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "84945af6df9e2f4969cf9fcb767babbd2d14c8089640023b0796083fd22004c0"
+  "digest": "010a79a098219ff0993e92823365bffb483d2549ed1bc368830988a327ed2dae"
 }

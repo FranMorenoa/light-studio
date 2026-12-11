@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 线装拉页对开画册",
-    "en-US": "15 · Stab-Bound Gatefold Spread"
+    "zh-TW": "15 · 線裝拉頁對開畫冊",
+    "en": "15 · Stab-Bound Gatefold Spread",
+    "en-US": "15 · Stab-Bound Gatefold Spread",
+    "ja": "15 · 四ツ目綴じ観音開き見開き画集"
   },
   "description": {
     "zh-CN": "左侧四孔线装书脊固定对开封翼，细线孔距考究且悬停可平稳展开阅读长卷。",
-    "en-US": "Japanese four-hole stab-bound spine rail anchoring a clean multi-page gatefold folio."
+    "zh-TW": "左側四孔線裝書脊固定對開封翼，細線孔距考究且懸停可平穩展開閱讀長卷。",
+    "en": "Japanese four-hole stab-bound spine rail anchoring a clean multi-page gatefold folio.",
+    "en-US": "Japanese four-hole stab-bound spine rail anchoring a clean multi-page gatefold folio.",
+    "ja": "左側の四ツ目綴じ背表紙に綴じられた和綴じ観音開きフォリオが、ホバーで穏やかに展開します。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6de3810259a4989894dde80444cb151ccd8b9edb6ba7db16ccf7975e1ee91015",
       "style.css": "5ba21a5ab06e079dd29355b700441fc3923d2f1f4ad53d385c563c7c3a876f74",
-      "script.mjs": "d243ffa2ebc1b0f71aa23ccf96f506573dc05e9a4c6a41854af14346eb3970c6"
+      "script.mjs": "5b43f4e73f380fd5869bcf5c01dfff05a6afe68ff4caf16742f0d80b1c7f0ad6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d243ffa2ebc1b0f71aa23ccf96f506573dc05e9a4c6a41854af14346eb3970c6",
-          "bytes": 14697
+          "sha256": "5b43f4e73f380fd5869bcf5c01dfff05a6afe68ff4caf16742f0d80b1c7f0ad6",
+          "bytes": 15897
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "accent",
             "title": {
               "zh-CN": "线装绳色",
-              "en-US": "Stab cord tone"
+              "zh-TW": "線裝繩色",
+              "en": "Stab cord tone",
+              "en-US": "Stab cord tone",
+              "ja": "綴じ紐の色調"
             },
             "description": {
               "zh-CN": "切换四孔穿线与主墨线或主题点缀色",
-              "en-US": "Choose accent or ink thread for four-hole stab spine"
+              "zh-TW": "切換四孔穿線與主墨線或主題點綴色",
+              "en": "Choose accent or ink thread for four-hole stab spine",
+              "en-US": "Choose accent or ink thread for four-hole stab spine",
+              "ja": "四ツ目綴じの綴じ紐に墨色またはアクセント色を選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书页落款",
-              "en-US": "Show captions"
+              "zh-TW": "顯示書頁落款",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示编号与图注",
-              "en-US": "Show index and caption under bound leaves"
+              "zh-TW": "顯示編號與圖注",
+              "en": "Show index and caption under bound leaves",
+              "en-US": "Show index and caption under bound leaves",
+              "ja": "和綴じ葉の下部に番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9e54644a43572dcd197abbc6cba9125eba4b1ead12ff24d24ddb319e804ac3b0"
+  "digest": "421b7cb19d2fef54348a377e5d02d78f99672504553ca18ba142bff1fcf0e64f"
 }

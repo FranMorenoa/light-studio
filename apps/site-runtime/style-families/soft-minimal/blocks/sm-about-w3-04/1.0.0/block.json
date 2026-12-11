@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 器材铭牌光影台",
-    "en-US": "10 · Optical Rig Hotspot Stage"
+    "zh-TW": "10 · 器材銘牌光影台",
+    "en": "10 · Optical Rig Hotspot Stage",
+    "en-US": "10 · Optical Rig Hotspot Stage",
+    "ja": "10 · 機材仕様ホットスポットステージ"
   },
   "description": {
     "zh-CN": "全景工作台图幅内嵌左下角器材与工艺铭牌卡片，直观交待机身镜头、介质与输出标准。",
-    "en-US": "Wide optical rig plate hosting an anchored specification card for camera, lens, and print notes."
+    "zh-TW": "全景工作台圖幅內嵌左下角器材與工藝銘牌卡片，直觀交代機身鏡頭、介質與輸出標準。",
+    "en": "Wide optical rig plate hosting an anchored specification card for camera, lens, and print notes.",
+    "en-US": "Wide optical rig plate hosting an anchored specification card for camera, lens, and print notes.",
+    "ja": "ワイドな制作風景プレートの左下にカメラ・レンズ・プリント仕様の銘板カードを組み込みます。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e34c494d1b6955eab56f5a3571f44a0c3b16f4b2338943fc65c821c587fd758a",
       "style.css": "38621385934f9e64fdb228f57c683741c4dbb6db5abd22af8f0cd4b23c2db0a9",
-      "script.mjs": "392055d523fb579ce38792188aa5dafe1d41931f4d681cc68ef8aa591c8ba08f"
+      "script.mjs": "0cbadc7c4ba75a97a448feb2fa169dd4205ab4ec46286ac6312c2b38c42b9878"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "392055d523fb579ce38792188aa5dafe1d41931f4d681cc68ef8aa591c8ba08f",
-          "bytes": 12713
+          "sha256": "0cbadc7c4ba75a97a448feb2fa169dd4205ab4ec46286ac6312c2b38c42b9878",
+          "bytes": 13835
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "overlay",
             "title": {
               "zh-CN": "铭牌位置",
-              "en-US": "Spec Card Position"
+              "zh-TW": "銘牌位置",
+              "en": "Spec Card Position",
+              "en-US": "Spec Card Position",
+              "ja": "仕様カード位置"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示微标点",
-              "en-US": "Show Pin Accent"
+              "zh-TW": "顯示微標點",
+              "en": "Show Pin Accent",
+              "en-US": "Show Pin Accent",
+              "ja": "ピンアクセントを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f746e9c5869a59e51cd5481828d718757e4e134863e349ac08dd9ab5d00f5f18"
+  "digest": "ebb2f5b6f10b540e68aa1c2d2f673aea503eb45cfe328c271590f6a95aecbe4c"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 暗房样片扇形抽选台",
-    "en-US": "11 · Darkroom Proof Hand-Fan"
+    "zh-TW": "11 · 暗房樣片扇形抽選台",
+    "en": "11 · Darkroom Proof Hand-Fan",
+    "en-US": "11 · Darkroom Proof Hand-Fan",
+    "ja": "11 · 暗室プルーフ手扇台"
   },
   "description": {
     "zh-CN": "左下指捏轴点如手托样片向右上扇形展开，悬停即抽离检视整幅细节。",
-    "en-US": "Bottom-left thumb-anchored darkroom proof fan sweeping outward so hovered prints pull forward crisp and level."
+    "zh-TW": "左下指捏軸點如手托樣片向右上扇形展開，懸停即抽離檢視整幅細節。",
+    "en": "Bottom-left thumb-anchored darkroom proof fan sweeping outward so hovered prints pull forward crisp and level.",
+    "en-US": "Bottom-left thumb-anchored darkroom proof fan sweeping outward so hovered prints pull forward crisp and level.",
+    "ja": "左下の指先を支点に扇形へ開いたプルーフ束から、ホバーしたプリントがすっと手前に引き出されます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "21c813fd147c01ddc4155246ddef4a759c18adc13aaed1dd9d6894d21139b728",
       "style.css": "6a67d389b9d7c3277bc53421f01998a1568d3a03b471802121b270598754c0f1",
-      "script.mjs": "745f579a39a79dd28d1c7da1586b240b1de6ecb07cbafbe0aac02987e8c48105"
+      "script.mjs": "aa746e3ee758a0710fcfaa4f48d38d7138928f233caed455cc0c61fa7f321e56"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "745f579a39a79dd28d1c7da1586b240b1de6ecb07cbafbe0aac02987e8c48105",
-          "bytes": 15822
+          "sha256": "aa746e3ee758a0710fcfaa4f48d38d7138928f233caed455cc0c61fa7f321e56",
+          "bytes": 16501
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "annotated",
             "title": {
               "zh-CN": "样片签记",
-              "en-US": "Proof annotation"
+              "zh-TW": "樣片籤記",
+              "en": "Proof annotation",
+              "en-US": "Proof annotation",
+              "ja": "プルーフ注記様式"
             },
             "description": {
               "zh-CN": "选择纯白样片卡面或带暗房参数签边",
-              "en-US": "Show clean matte or darkroom border rule"
+              "zh-TW": "選擇純白樣片卡面或帶暗房參數籤邊",
+              "en": "Show clean matte or darkroom border rule",
+              "en-US": "Show clean matte or darkroom border rule",
+              "ja": "無地マット枠または暗室罫線枠を選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示暗房参数",
-              "en-US": "Show EXIF notes"
+              "zh-TW": "顯示暗房參數",
+              "en": "Show EXIF notes",
+              "en-US": "Show EXIF notes",
+              "ja": "EXIF 注記を表示"
             },
             "description": {
               "zh-CN": "显示底缘编号与参数",
-              "en-US": "Display EXIF detail inside proof cards"
+              "zh-TW": "顯示底緣編號與參數",
+              "en": "Display EXIF detail inside proof cards",
+              "en-US": "Display EXIF detail inside proof cards",
+              "ja": "プルーフカード内に EXIF 詳細を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b561a7e0a0ebc67e93a776f0953e152ee060ccdf68cc19c987bd5ea0a328de2f"
+  "digest": "af429b1a7c19c3057de2c038f6ed3a673b8cf21a7b927a90fbfc3d660ef1ac57"
 }

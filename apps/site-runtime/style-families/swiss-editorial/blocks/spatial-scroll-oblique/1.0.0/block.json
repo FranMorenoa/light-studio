@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动斜切光幕转场",
-    "en-US": "Scroll-Driven Diagonal Guillotine Sweep"
+    "zh-TW": "捲動斜切光幕轉場",
+    "en": "Scroll-Driven Diagonal Guillotine Sweep",
+    "en-US": "Scroll-Driven Diagonal Guillotine Sweep",
+    "ja": "スクロール連動・斜刃スウィープ"
   },
   "description": {
     "zh-CN": "建筑斜刃光幕裁切：锐利斜切轮廓或对角斜向通道划过每幕画幅，聚焦即刻展开完整全屏",
-    "en-US": "Architectural diagonal sweep slicing each sticky act with sharp slanted guillotine geometry that clears edge-to-edge on focus"
+    "zh-TW": "建築斜刃光幕裁切：銳利斜切輪廓或對角斜向通道劃過每幕畫幅，聚焦即刻展開完整全螢幕",
+    "en": "Architectural diagonal sweep slicing each sticky act with sharp slanted guillotine geometry that clears edge-to-edge on focus",
+    "en-US": "Architectural diagonal sweep slicing each sticky act with sharp slanted guillotine geometry that clears edge-to-edge on focus",
+    "ja": "鋭利な斜めカットや対角線の光の帯が各シーンを切り取り、フォーカス時に全画面へ鮮やかに開きます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0ec7207092ff218812131ea149b0fde90aac733fe72e807f13e5402bd98ea6fa",
       "style.css": "31fc90899b414b98ca1f9a7e7c583162b8ecbd3d2408137eee25be33d5f75090",
-      "script.mjs": "c921d755e082d343972f2fda6375a63c0e8268c0bb5567101550282382750ac7"
+      "script.mjs": "e8d7f50560dc69ebd773754056ac834379754b8997ce22435509163e8734f7ba"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c921d755e082d343972f2fda6375a63c0e8268c0bb5567101550282382750ac7",
-          "bytes": 4418
+          "sha256": "e8d7f50560dc69ebd773754056ac834379754b8997ce22435509163e8734f7ba",
+          "bytes": 5038
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "slanted",
             "title": {
               "zh-CN": "斜刃切面方向",
-              "en-US": "Diagonal blade"
+              "zh-TW": "斜刃切面方向",
+              "en": "Diagonal blade",
+              "en-US": "Diagonal blade",
+              "ja": "斜刃の向き"
             },
             "description": {
-              "zh-CN": "切换单刃平行斜切或对角八字光廊"
+              "zh-CN": "切换单刃平行斜切或对角八字光廊",
+              "zh-TW": "切換單刃平行斜切或對角八字光廊",
+              "en": "Switch between parallel single-angle blades and opposing V-cut slats",
+              "en-US": "Switch between parallel single-angle blades and opposing V-cut slats",
+              "ja": "平行な斜めブレードまたは対角V字カットの向きを切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "全屏斜幕吸顶",
-              "en-US": "Sticky oblique stage"
+              "zh-TW": "全螢幕斜幕置頂",
+              "en": "Sticky oblique stage",
+              "en-US": "Sticky oblique stage",
+              "ja": "斜め幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕斜切画幅短暂停靠"
+              "zh-CN": "开启后每一幕斜切画幅短暂停靠",
+              "zh-TW": "開啟後每一幕斜切畫幅短暫停靠",
+              "en": "Pause each diagonal guillotine act briefly inside the viewport",
+              "en-US": "Pause each diagonal guillotine act briefly inside the viewport",
+              "ja": "オンにすると各斜めカット幕が画面内で一拍静止します"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示斜幕标注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示斜幕標註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "斜幕キャプションを表示"
             },
             "description": {
-              "zh-CN": "展示序号与拍摄说明"
+              "zh-CN": "展示序号与拍摄说明",
+              "zh-TW": "展示序號與拍攝說明",
+              "en": "Show index number and shooting note",
+              "en-US": "Show index number and shooting note",
+              "ja": "番号と撮影ノートを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7764f87dc7469452deed5630c8b7620a0a331adace4295c1ce277ebac96baedb"
+  "digest": "57ae8b78589254c2c3cd56d431c06e61ec7c6f2640edbf573ca07c67ab7aa0df"
 }

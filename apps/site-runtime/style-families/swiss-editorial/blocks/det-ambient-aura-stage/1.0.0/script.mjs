@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const section = root.querySelector('.se-det-ambient-aura-stage');
   const platesWrap = root.querySelector('.se-daas-plates');
@@ -91,17 +106,24 @@ export function init({ root, signal }) {
   const dockWrap = el('div', 'se-daas-dockwrap');
   const dock = el('div', 'se-daas-dock');
   dock.setAttribute('role', 'toolbar');
-  dock.setAttribute('aria-label', isZh ? '沉浸看图控制条' : 'Ambient Stage Controls');
+  dock.setAttribute(
+    'aria-label',
+    tr('沉浸看图控制条', '沉浸看圖控制列', 'Ambient Stage Controls', '鑑賞ステージ操作'),
+  );
 
-  const zoomBtn = el('button', 'se-daas-btn', isZh ? '2400px 放大' : '2400px Zoom');
+  const zoomBtn = el(
+    'button',
+    'se-daas-btn',
+    tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大'),
+  );
   zoomBtn.type = 'button';
   setAriaState(zoomBtn, 'pressed', 'false');
   dock.append(zoomBtn);
 
   const auraBtns = [
-    ['theme', isZh ? '默认光晕' : 'Default Aura'],
-    ['amber', isZh ? '暖琥珀' : 'Amber Dusk'],
-    ['mist', isZh ? '中性雾' : 'Neutral Mist'],
+    ['theme', tr('默认光晕', '預設光暈', 'Default Aura', 'デフォルト')],
+    ['amber', tr('暖琥珀', '暖琥珀', 'Amber Dusk', 'アンバー')],
+    ['mist', tr('中性雾', '中性霧', 'Neutral Mist', 'ニュートラル')],
   ].map(([id, label]) => {
     const b = el('button', 'se-daas-btn', label);
     b.type = 'button';
@@ -127,7 +149,7 @@ export function init({ root, signal }) {
   if (foot && hasNote) {
     let drawerOpen = false;
     foot.hidden = true;
-    const noteBtn = el('button', 'se-daas-btn', isZh ? '参数档案' : 'Notes');
+    const noteBtn = el('button', 'se-daas-btn', tr('参数档案', '參數檔案', 'Notes', '記録メモ'));
     noteBtn.type = 'button';
     setAriaState(noteBtn, 'expanded', 'false');
     noteBtn.addEventListener(
@@ -137,12 +159,8 @@ export function init({ root, signal }) {
         foot.hidden = !drawerOpen;
         setAriaState(noteBtn, 'expanded', String(drawerOpen));
         noteBtn.textContent = drawerOpen
-          ? isZh
-            ? '收起档案'
-            : 'Hide Notes'
-          : isZh
-            ? '参数档案'
-            : 'Notes';
+          ? tr('收起档案', '收合檔案', 'Hide Notes', '記録を閉じる')
+          : tr('参数档案', '參數檔案', 'Notes', '記録メモ');
       },
       { signal },
     );
@@ -158,12 +176,8 @@ export function init({ root, signal }) {
     if (halo) halo.setAttribute('data-zoom', String(zoomed));
     setAriaState(zoomBtn, 'pressed', String(zoomed));
     zoomBtn.textContent = zoomed
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '2400px 放大'
-        : '2400px Zoom';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('2400px 放大', '2400px 放大', '2400px Zoom', '2400px 拡大');
     if (img && zoomed) {
       const hi = bestSrc(img);
       if (hi) img.src = hi;
@@ -212,16 +226,19 @@ export function init({ root, signal }) {
   );
 
   if (plates.length > 1) {
-    const prevBtn = el('button', 'se-daas-btn', isZh ? '← 上一帧' : '← Prev');
+    const prevBtn = el('button', 'se-daas-btn', tr('← 上一帧', '← 上一幀', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-daas-btn', isZh ? '下一帧 →' : 'Next →');
+    const nextBtn = el('button', 'se-daas-btn', tr('下一帧 →', '下一幀 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     dock.prepend(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-daas-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '同专题缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('同专题缩略图', '同專題縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const img = p.querySelector('img');

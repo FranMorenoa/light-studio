@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 棱角光泽跟随画台",
-    "en-US": "03 · Angled Sheen Gallery Table"
+    "zh-TW": "03 · 稜角光澤跟隨畫台",
+    "en": "03 · Angled Sheen Gallery Table",
+    "en-US": "03 · Angled Sheen Gallery Table",
+    "ja": "03 · 角度光沢ギャラリーテーブル"
   },
   "description": {
     "zh-CN": "展台玻璃面掠过一道斜向高光光泽带，悬停时高光轻扫退让，显露细腻无反光的画幅质感。",
-    "en-US": "Gallery inspection table featuring an angled glass specular sheen band across uncropped plates."
+    "zh-TW": "展台玻璃面掠過一道斜向高光光澤帶，懸停時高光輕掃退讓，顯露細膩無反光的畫幅質感。",
+    "en": "Gallery inspection table featuring an angled glass specular sheen band across uncropped plates.",
+    "en-US": "Gallery inspection table featuring an angled glass specular sheen band across uncropped plates.",
+    "ja": "ガラス面の斜め反射光沢が展示テーブルを横切り、ホバーで光沢が引いて無反射の細やかな質感を見せます。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5eb6534b8c6bb68b55147559faff22037ec8696e42df950bd37e11f8b93b0f4a",
       "style.css": "47efa7e35a5a1e32573dd35c0cf12a9c6c2b71990dfdb5fbd931158cac052d18",
-      "script.mjs": "c8238fe50470792ebab8777150477168a091096e4646ed2c7dbe7d57ce173a0a"
+      "script.mjs": "7a1f27336f0ea8fb5f766e478091f97a3cb4abbbf9fd99338f4b285018ebc48b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c8238fe50470792ebab8777150477168a091096e4646ed2c7dbe7d57ce173a0a",
-          "bytes": 8473
+          "sha256": "7a1f27336f0ea8fb5f766e478091f97a3cb4abbbf9fd99338f4b285018ebc48b",
+          "bytes": 9013
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "124deg",
             "title": {
               "zh-CN": "斜向光泽角度",
-              "en-US": "Sheen direction"
+              "zh-TW": "斜向光澤角度",
+              "en": "Sheen direction",
+              "en-US": "Sheen direction",
+              "ja": "光沢の角度"
             },
             "description": {
               "zh-CN": "切换左上斜向或右上斜向的玻璃反光带角度",
-              "en-US": "Sheen direction"
+              "zh-TW": "切換左上斜向或右上斜向的玻璃反光帶角度",
+              "en": "Sheen direction",
+              "en-US": "Sheen direction",
+              "ja": "左上または右上からのガラス反射光帯の向きを切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "satin",
             "title": {
               "zh-CN": "玻璃表面质感",
-              "en-US": "Surface finish"
+              "zh-TW": "玻璃表面質感",
+              "en": "Surface finish",
+              "en-US": "Surface finish",
+              "ja": "表面の質感"
             },
             "description": {
               "zh-CN": "切换柔哑光或缎面高光反光强度",
-              "en-US": "Surface finish"
+              "zh-TW": "切換柔啞光或緞面高光反光強度",
+              "en": "Surface finish",
+              "en-US": "Surface finish",
+              "ja": "ソフトマットまたはサテン光沢の反射強度を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "顯示作品參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "EXIF 行を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF line"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF line",
+              "en-US": "Show EXIF line",
+              "ja": "番号・キャプション・EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "43b155783eda1a9b8a0c70064fe6d3cf073744982d65968fa9d1e0e3a20250ae"
+  "digest": "fc34980c6379f9e25b7b1e863b2fd909f8acb07f61d9d32257741383bbf4fc78"
 }

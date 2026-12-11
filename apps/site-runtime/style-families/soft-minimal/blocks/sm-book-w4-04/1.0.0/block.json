@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 粗麻布函套抽拉单行本",
-    "en-US": "14 · Linen Slipcase Pull-Out Monograph"
+    "zh-TW": "14 · 粗麻布函套抽拉單行本",
+    "en": "14 · Linen Slipcase Pull-Out Monograph",
+    "en-US": "14 · Linen Slipcase Pull-Out Monograph",
+    "ja": "14 · 粗麻リネン函入り引き出しモノグラフ"
   },
   "description": {
     "zh-CN": "粗麻织纹函套匣并排收纳多册单行本，悬停单册即向右滑抽突出展阅。",
-    "en-US": "Woven coarse-linen slipcase housing tiered monograph volumes that glide rightward cleanly out of their shelf rails."
+    "zh-TW": "粗麻織紋函套匣並排收納多冊單行本，懸停單冊即向右滑抽突出展閱。",
+    "en": "Woven coarse-linen slipcase housing tiered monograph volumes that glide rightward cleanly out of their shelf rails.",
+    "en-US": "Woven coarse-linen slipcase housing tiered monograph volumes that glide rightward cleanly out of their shelf rails.",
+    "ja": "粗織りリネンの函に収めた複数巻から、ホバーした一冊が右側のレールに沿って滑らかにせり出します。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3b3c3b1e8878cad63b8624b28ffcbb1022437ac6354e9fba18e64df8a3443c28",
       "style.css": "407f7977cb7c2e887fe1295a19f82f0ce92b6e5bb8fae472a51915490960d5bd",
-      "script.mjs": "15df27130da8f7b42be0646b857696d63697b322ec8d5e458c1986218765429b"
+      "script.mjs": "2ab1f66a76a2632074fb7c8cb3e38cdc76f6703e87d95edb4846383421fa47ae"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "15df27130da8f7b42be0646b857696d63697b322ec8d5e458c1986218765429b",
-          "bytes": 14693
+          "sha256": "2ab1f66a76a2632074fb7c8cb3e38cdc76f6703e87d95edb4846383421fa47ae",
+          "bytes": 15893
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "抽出距离",
-              "en-US": "Pull distance"
+              "zh-TW": "抽出距離",
+              "en": "Pull distance",
+              "en-US": "Pull distance",
+              "ja": "引き出し距離"
             },
             "description": {
               "zh-CN": "设定单行本向右抽拉的偏移长度",
-              "en-US": "Control horizontal pull-out offset per monograph"
+              "zh-TW": "設定單行本向右抽拉的偏移長度",
+              "en": "Control horizontal pull-out offset per monograph",
+              "en-US": "Control horizontal pull-out offset per monograph",
+              "ja": "モノグラフごとの横引き出しオフセット量を設定"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书册参数",
-              "en-US": "Show EXIF footnote"
+              "zh-TW": "顯示書冊參數",
+              "en": "Show EXIF footnote",
+              "en-US": "Show EXIF footnote",
+              "ja": "EXIF 脚注を表示"
             },
             "description": {
               "zh-CN": "展示单册编号与拍摄参数",
-              "en-US": "Show counter and EXIF notes inside volumes"
+              "zh-TW": "展示單冊編號與拍攝參數",
+              "en": "Show counter and EXIF notes inside volumes",
+              "en-US": "Show counter and EXIF notes inside volumes",
+              "ja": "各巻の中に番号と EXIF 注記を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1edde2d7543fcc06f9c3e2903a047ed220047c5e1966cf0f3ae5b802a3f22737"
+  "digest": "2177377e045023d933e3708571ad8b1e2bae514999266d5125deee6ea640c957"
 }

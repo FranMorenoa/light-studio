@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 自由拖拽策展工作台",
-    "en-US": "13 · Free-Drag Curatorial Desk"
+    "zh-TW": "13 · 自由拖曳策展工作台",
+    "en": "13 · Free-Drag Curatorial Desk",
+    "en-US": "13 · Free-Drag Curatorial Desk",
+    "ja": "13 · 自由ドラッグキュレーションデスク"
   },
   "description": {
     "zh-CN": "策展选片工作台：多幅不同比例照片呈自由偏移序列并置，悬停聚焦即跃升前层并显露完整编号签。",
-    "en-US": "Curatorial drafting desk staggering mixed-ratio prints across an asymmetric spatial layout."
+    "zh-TW": "策展選片工作台：多幅不同比例照片呈自由偏移序列並置，懸停聚焦即躍升前層並顯露完整編號籤。",
+    "en": "Curatorial drafting desk staggering mixed-ratio prints across an asymmetric spatial layout.",
+    "en-US": "Curatorial drafting desk staggering mixed-ratio prints across an asymmetric spatial layout.",
+    "ja": "異なる比率のプリントを非対称空間に並べたキュレーション机。ホバーした 1 枚が前面へ浮かび上がります。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9194615ebc817af26455b07c2edc74b3958bc2db1d08e17cfcda22e178ff630a",
       "style.css": "ccc248091e24eae9457eb65457db8a53efb013e3627bf2541d530e3009b33472",
-      "script.mjs": "75ecdbacc5bc9f9ece6fc3b9cc1730d40265f2d5c89fdb6205dfe5934961775c"
+      "script.mjs": "ce8638df39f3f347726d88b524c0cbcdabcebb65515828cce41bd9fcd7fa3c6d"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "75ecdbacc5bc9f9ece6fc3b9cc1730d40265f2d5c89fdb6205dfe5934961775c",
-          "bytes": 10583
+          "sha256": "ce8638df39f3f347726d88b524c0cbcdabcebb65515828cce41bd9fcd7fa3c6d",
+          "bytes": 11367
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "editorial",
             "title": {
               "zh-CN": "工作台编排密度",
-              "en-US": "Desk spread"
+              "zh-TW": "工作台編排密度",
+              "en": "Desk spread",
+              "en-US": "Desk spread",
+              "ja": "デスク展開密度"
             },
             "description": {
               "zh-CN": "切换错落编排风格或规整对齐工作台",
-              "en-US": "Desk spread"
+              "zh-TW": "切換錯落編排風格或規整對齊工作台",
+              "en": "Desk spread",
+              "en-US": "Desk spread",
+              "ja": "自由なオフセット配置または整然とした整列デスクを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示台面索引分割线",
-              "en-US": "Show desk dividers"
+              "zh-TW": "顯示台面索引分割線",
+              "en": "Show desk dividers",
+              "en-US": "Show desk dividers",
+              "ja": "デスク仕切り線を表示"
             },
             "description": {
               "zh-CN": "保留工作台分格极细发丝标线",
-              "en-US": "Show desk dividers"
+              "zh-TW": "保留工作台分格極細髮絲標線",
+              "en": "Show desk dividers",
+              "en-US": "Show desk dividers",
+              "ja": "作業台区画を分ける極細の仕切り線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "24bd112f5992e2f268605e25c6c21332e12170cb896b0e31fef306e88390c5e2"
+  "digest": "9c4c051df5ac01efad663756e17af5ac63b6bfa1c8989864309f9f0cb19fd6c0"
 }

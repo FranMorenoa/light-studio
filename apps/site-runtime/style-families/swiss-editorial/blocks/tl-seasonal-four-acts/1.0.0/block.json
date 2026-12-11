@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "四季光影循环时间带",
-    "en-US": "Four-Act Seasonal Cycle Timeline"
+    "zh-TW": "四季光影循環時間帶",
+    "en": "Four-Act Seasonal Cycle Timeline",
+    "en-US": "Four-Act Seasonal Cycle Timeline",
+    "ja": "四季光影サイクル・タイムライン"
   },
   "description": {
     "zh-CN": "以四幕循环韵律重排摄影时间带，呈现季节更替与光影轮回结构",
-    "en-US": "Four-act cyclical cadence timeline organizing chronological plates by recurring seasons"
+    "zh-TW": "以四幕循環韻律重排攝影時間帶，呈現季節更替與光影輪迴結構",
+    "en": "Four-act cyclical cadence timeline organizing chronological plates by recurring seasons",
+    "en-US": "Four-act cyclical cadence timeline organizing chronological plates by recurring seasons",
+    "ja": "季節の巡りと光影の循環に合わせて時間軸を4幕のサイクルとして再構成したタイムライン"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "804da1931b9aa49ba419216fe19ed82e1ce5c11957967d66511a36c656834224",
       "style.css": "4eca1aa682687d94b8886b1decf9546df71b542a64622bbba44bfeb6dd1c2c3a",
-      "script.mjs": "1d6b810d7f098ed605fc0612d4c69dd1a3478de7deb3a89cf6109e75b6042755"
+      "script.mjs": "bcbd01e868a7916f0f1929855c270786f7bc8562956be203fbc66a48d437d4bb"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1d6b810d7f098ed605fc0612d4c69dd1a3478de7deb3a89cf6109e75b6042755",
-          "bytes": 5778
+          "sha256": "bcbd01e868a7916f0f1929855c270786f7bc8562956be203fbc66a48d437d4bb",
+          "bytes": 6541
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-catalog-band",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "banded",
             "title": {
               "zh-CN": "四幕季候色阶线",
-              "en-US": "Cycle top band"
+              "zh-TW": "四幕季候色階線",
+              "en": "Cycle top band",
+              "en-US": "Cycle top band",
+              "ja": "季節サイクル上帯"
             },
             "description": {
               "zh-CN": "切换四幕顶部季候明暗节奏条或纯细线分隔",
-              "en-US": "Graduated seasonal act bar rules vs crisp uniform hairlines"
+              "zh-TW": "切換四幕頂部季候明暗節奏條或純細線分隔",
+              "en": "Graduated seasonal act bar rules vs crisp uniform hairlines",
+              "en-US": "Graduated seasonal act bar rules vs crisp uniform hairlines",
+              "ja": "季節幕ごとの明暗グラデーション帯または均一な極細罫線を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示季候时间签",
-              "en-US": "Show seasonal meta"
+              "zh-TW": "顯示季候時間籤",
+              "en": "Show seasonal meta",
+              "en-US": "Show seasonal meta",
+              "ja": "季節ラベルを表示"
             },
             "description": {
               "zh-CN": "在四幕循环作品底缘显示日期与作品标题",
-              "en-US": "Display EXIF date and title beneath each plate"
+              "zh-TW": "在四幕循環作品底緣顯示日期與作品標題",
+              "en": "Display EXIF date and title beneath each plate",
+              "en-US": "Display EXIF date and title beneath each plate",
+              "ja": "4幕サイクル各作品の下縁に撮影日時と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "3564f78e8901c7419f8e221cb134f50b679bdf2a68a8591cf58de7b80ab9c106"
+  "digest": "b4baf7a0f39ae697775d33d09e5d7a4452e34c4c65c19351e51d1602733e314f"
 }

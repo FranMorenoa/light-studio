@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 中心视窗双向展门",
-    "en-US": "15 · Dual-Gate Sliding Portal"
+    "zh-TW": "15 · 中心視窗雙向展門",
+    "en": "15 · Dual-Gate Sliding Portal",
+    "en-US": "15 · Dual-Gate Sliding Portal",
+    "ja": "15 · 両開きスライドポータル"
   },
   "description": {
     "zh-CN": "鼠标进入照片门幕即平滑向两侧开启、离开时合拢，轻点门内画面即可直接进入灯箱看图。",
-    "en-US": "Twin sliding portal doors parting symmetrically to the edges when hovered or focused, keeping plates unobstructed."
+    "zh-TW": "滑鼠進入照片門幕即平滑向兩側開啟、離開時合攏，輕點門內畫面即可直接進入燈箱看圖。",
+    "en": "Twin sliding portal doors parting symmetrically to the edges when hovered or focused, keeping plates unobstructed.",
+    "en-US": "Twin sliding portal doors parting symmetrically to the edges when hovered or focused, keeping plates unobstructed.",
+    "ja": "ホバーやフォーカスで両開き扉が左右へ滑らかに開き、遮りのない作品画面へ直接導きます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "132415eece855e387726d8fb8bb449a5ee2f604ceec1abace2d9af0f89488c04",
       "style.css": "f8c0e2919edd095c5f6cda218addb048f829e3ce3e1f63840474f24d5f5bd948",
-      "script.mjs": "0ad1b04ab8cc27103f1ec8f9c7c8075e339924bb725bdebedebb1ff9bab6ec66"
+      "script.mjs": "aa50510689a7e0d66ea7ca90b0d33e86a3a7e5d74b36474e893674df6cef3efb"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0ad1b04ab8cc27103f1ec8f9c7c8075e339924bb725bdebedebb1ff9bab6ec66",
-          "bytes": 13707
+          "sha256": "aa50510689a7e0d66ea7ca90b0d33e86a3a7e5d74b36474e893674df6cef3efb",
+          "bytes": 14386
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "paper",
             "title": {
               "zh-CN": "门扇底色",
-              "en-US": "Portal finish"
+              "zh-TW": "門扇底色",
+              "en": "Portal finish",
+              "en-US": "Portal finish",
+              "ja": "扉の仕上げトーン"
             },
             "description": {
               "zh-CN": "选择柔白主底或浅灰微对比门扇",
-              "en-US": "Choose paper or subtle alt surface on portal doors"
+              "zh-TW": "選擇柔白主底或淺灰微對比門扇",
+              "en": "Choose paper or subtle alt surface on portal doors",
+              "en-US": "Choose paper or subtle alt surface on portal doors",
+              "ja": "扉面に柔らかい紙白または控えめな対比色の仕上げを選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "peek",
             "title": {
               "zh-CN": "静息门缝",
-              "en-US": "Resting aperture"
+              "zh-TW": "靜息門縫",
+              "en": "Resting aperture",
+              "en-US": "Resting aperture",
+              "ja": "静止時の開き幅"
             },
             "description": {
               "zh-CN": "门扇闭合时中央保留透景缝或全合",
-              "en-US": "Keep a center preview slit or closed portal at rest"
+              "zh-TW": "門扇閉合時中央保留透景縫或完全閉合",
+              "en": "Keep a center preview slit or closed portal at rest",
+              "en-US": "Keep a center preview slit or closed portal at rest",
+              "ja": "静止時に中央の覗き隙間を残すか完全に閉じるかを選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示门底图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示門底圖注",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示作品名与参数",
-              "en-US": "Display caption bar beneath portal"
+              "zh-TW": "顯示作品名與參數",
+              "en": "Display caption bar beneath portal",
+              "en-US": "Display caption bar beneath portal",
+              "ja": "ポータル下部にキャプションバーを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +234,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "30904ee1c088f388f4f86702051d50d7485f1b01c83d66665a74d2c052dfef65"
+  "digest": "22f1b26e0eb6a7c3e112a4cd82a588c95d3143f7879fcd619f1654e6a62ea0f1"
 }

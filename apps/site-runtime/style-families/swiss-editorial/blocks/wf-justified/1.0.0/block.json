@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "等高齐边横排流",
-    "en-US": "Justified Equal-Height Stream"
+    "zh-TW": "等高齊邊橫排流",
+    "en": "Justified Equal-Height Stream",
+    "en-US": "Justified Equal-Height Stream",
+    "ja": "等高ジャスティファイド横並び"
   },
   "description": {
     "zh-CN": "行高齐整的连续摄影瀑布流，末行自带封尾防拉伸守卫，兼顾少图居中收束",
-    "en-US": "Equal-height justified photography rows with anti-stretch tail guard"
+    "zh-TW": "行高齊整的連續攝影瀑布流，末行自帶封尾防拉伸守衛，兼顧少圖置中收束",
+    "en": "Equal-height justified photography rows with anti-stretch tail guard",
+    "en-US": "Equal-height justified photography rows with anti-stretch tail guard",
+    "ja": "行高を揃えたジャスティファイド写真行。最終行の不自然な引き伸ばしを防ぎ、少枚数時は中央に整います"
   },
   "category": "gallery",
   "provenance": {
@@ -24,7 +30,10 @@
     },
     "sourceSha256": {
       "index.html": "eafd603cabd3a943bbbf6d163ffab0c1c511725e65b78b40a933f868079edce9",
-      "style.css": "38b96c59c9408503655be327fce357b7a5006a586a2f15ca58bb1fced66d4325"
+      "style.css": "38b96c59c9408503655be327fce357b7a5006a586a2f15ca58bb1fced66d4325",
+      "variants/contact-sheet/index.html": "0c0437cf7eb5fc06e6b5ec10140cc16ce720b374d5c8a5b92f6428f984246bfb",
+      "variants/contact-sheet/style.css": "fa2c5c93383ac7a947aa2c152ee389eee978a3e38c12bab83bb08fc6fb7acd04",
+      "variants/contact-sheet/script.mjs": "efaf19ad06da53635b82c571e77556cf947dde8baf9cb8a414040eec9f15de47"
     }
   },
   "preview": {
@@ -50,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -107,10 +119,17 @@
             "default": "lockup-baseline",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -121,10 +140,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -135,10 +161,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +182,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "行高尺度",
-              "en-US": "Row height"
+              "zh-TW": "行高尺度",
+              "en": "Row height",
+              "en-US": "Row height",
+              "ja": "行の高さ"
             },
             "description": {
-              "zh-CN": "控制横排每行作品的基准高度"
+              "zh-CN": "控制横排每行作品的基准高度",
+              "zh-TW": "控制橫排每行作品的基準高度",
+              "en": "Control baseline row height for justified photography rows",
+              "en-US": "Control baseline row height for justified photography rows",
+              "ja": "等高ジャスティファイド行における1行あたりの基準高さを制御します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -166,10 +206,17 @@
             "default": 10,
             "title": {
               "zh-CN": "图间留白",
-              "en-US": "Grid gap"
+              "zh-TW": "圖間留白",
+              "en": "Grid gap",
+              "en-US": "Grid gap",
+              "ja": "画像間の余白"
             },
             "description": {
-              "zh-CN": "调整照片之间的缝隙宽度（像素）"
+              "zh-CN": "调整照片之间的缝隙宽度（像素）",
+              "zh-TW": "調整照片之間的縫隙寬度（像素）",
+              "en": "Adjust spacing gap between photos in pixels",
+              "en-US": "Adjust spacing gap between photos in pixels",
+              "ja": "写真同士の隙間幅（ピクセル）を調整します"
             },
             "uiGroup": "layout",
             "widget": "slider"
@@ -179,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注与参数",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註與參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と撮影情報を表示"
             },
             "description": {
-              "zh-CN": "在照片下方展示精简图注与拍摄参数，缺项自动折叠"
+              "zh-CN": "在照片下方展示精简图注与拍摄参数，缺项自动折叠",
+              "zh-TW": "在照片下方展示精簡圖註與拍攝參數，缺項自動摺疊",
+              "en": "Show concise caption and EXIF below photos; empty fields collapse",
+              "en-US": "Show concise caption and EXIF below photos; empty fields collapse",
+              "ja": "写真下に注釈と撮影情報を表示します（未入力項目は畳まれます）"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -209,7 +263,231 @@
         "defaultPreset": "lockup-baseline"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "contact-sheet",
+      "name": {
+        "zh-CN": "暗房印相印样表格",
+        "zh-TW": "暗房印相印樣表格",
+        "en": "Darkroom Contact Sheet",
+        "en-US": "Darkroom Contact Sheet",
+        "ja": "コンタクトシート格子"
+      },
+      "description": {
+        "zh-CN": "等列网格呈现完整原比例印样卡片，配底片编号边框、拍摄参数栏及一键点击灯箱检视。",
+        "zh-TW": "等列網格呈現完整原比例印樣卡片，配底片編號邊框、拍攝參數欄及一鍵點擊燈箱檢視。",
+        "en": "Uniform multi-column contact sheet grid preserving uncropped proportions, sprocket index numbering, and lightbox inspection.",
+        "en-US": "Uniform multi-column contact sheet grid preserving uncropped proportions, sprocket index numbering, and lightbox inspection.",
+        "ja": "トリミングなしで原寸比率を保つ均等グリッドのコンタクトシート。コマ番号・EXIF欄とライトボックス拡大対応。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/contact-sheet/index.html",
+          "sha256": "0c0437cf7eb5fc06e6b5ec10140cc16ce720b374d5c8a5b92f6428f984246bfb",
+          "bytes": 978
+        },
+        "css": {
+          "path": "variants/contact-sheet/style.css",
+          "sha256": "fa2c5c93383ac7a947aa2c152ee389eee978a3e38c12bab83bb08fc6fb7acd04",
+          "bytes": 6507
+        },
+        "script": {
+          "path": "variants/contact-sheet/script.mjs",
+          "sha256": "efaf19ad06da53635b82c571e77556cf947dde8baf9cb8a414040eec9f15de47",
+          "bytes": 6250
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "headerPreset": {
+            "type": "enum",
+            "values": [
+              "light-subtitle-clean",
+              "light-section-tag",
+              "light-micro-footnote",
+              "lockup-minimal-stair",
+              "lockup-capsule-horizon",
+              "lockup-baseline",
+              "lockup-editorial",
+              "lockup-stagger",
+              "lockup-split",
+              "lockup-watermark",
+              "lockup-index-rail",
+              "lockup-monograph-folio",
+              "lockup-catalog-band",
+              "lockup-gallery-plinth",
+              "lockup-cinema-credit",
+              "lockup-asymmetric-folio",
+              "lockup-editorial-mast",
+              "lockup-duotone-stroke",
+              "lockup-superscript-index",
+              "lockup-diagonal-balance",
+              "lockup-band-backdrop",
+              "lockup-giant-scale-clash",
+              "lockup-kinetic-cascade",
+              "lockup-right-flush-monograph",
+              "lockup-crosshair-folio",
+              "lockup-inverted-slab",
+              "lockup-split-folio-serif",
+              "lockup-floating-index-tag",
+              "lockup-kunsthalle-poster",
+              "lockup-ledger-sheet",
+              "lockup-bookplate-hanging",
+              "lockup-widescreen-split"
+            ],
+            "default": "lockup-baseline",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
+            },
+            "description": {
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "default": "",
+            "maxLength": 100,
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "default": "",
+            "maxLength": 200,
+            "title": {
+              "zh-CN": "章头副题说明",
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
+            },
+            "description": {
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "columns": {
+            "type": "enum",
+            "values": ["2", "3", "4"],
+            "default": "3",
+            "title": {
+              "zh-CN": "桌面端印样列数",
+              "zh-TW": "桌面版印樣列數",
+              "en": "Sheet columns",
+              "en-US": "Sheet columns",
+              "ja": "列数"
+            },
+            "description": {
+              "zh-CN": "设定桌面视窗每行并排的印样卡片数量",
+              "zh-TW": "設定桌面視窗每行並排的印樣卡片數量",
+              "en": "Set number of contact sheet frames per row on desktop viewports",
+              "en-US": "Set number of contact sheet frames per row on desktop viewports",
+              "ja": "デスクトップ表示におけるコンタクトシートの横列数を設定します"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "frameAspect": {
+            "type": "enum",
+            "values": ["auto", "4-3", "1-1"],
+            "default": "4-3",
+            "title": {
+              "zh-CN": "框格画幅比例",
+              "zh-TW": "框格畫幅比例",
+              "en": "Frame box ratio",
+              "en-US": "Frame box ratio",
+              "ja": "枠の比率"
+            },
+            "description": {
+              "zh-CN": "选择自适应原片高度或统一规整印样框格比例（均零裁切）",
+              "zh-TW": "選擇自適應原片高度或統一規整印樣框格比例（均零裁切）",
+              "en": "Choose natural plate height or uniform specimen frame ratio without cropping",
+              "en-US": "Choose natural plate height or uniform specimen frame ratio without cropping",
+              "ja": "自然比率または均一な枠比率を選択します（いずれもトリミングなし）"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示图注与参数",
+              "zh-TW": "顯示圖註與參數",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "注釈と撮影情報を表示"
+            },
+            "description": {
+              "zh-CN": "在照片下方展示精简图注与拍摄参数，缺项自动折叠",
+              "zh-TW": "在照片下方展示精簡圖註與拍攝參數，缺項自動摺疊",
+              "en": "Show concise caption and EXIF below photos; empty fields collapse",
+              "en-US": "Show concise caption and EXIF below photos; empty fields collapse",
+              "ja": "写真下に注釈と撮影情報を表示します（未入力項目は畳まれます）"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "stream",
+          "minItems": 1,
+          "preferredItems": 12,
+          "recommendedRange": [6, 60],
+          "allowUserLimit": true,
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "lockup-baseline"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/contact-sheet/thumb-dark.webp",
+        "thumbnailDark": "variants/contact-sheet/thumb-dark.webp",
+        "thumbnailLight": "variants/contact-sheet/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "feb25abb96a4cd65a03226bc3678c74f2c071b3819b3e8a120af3a4fc1ab0980"
+  "digest": "f2b958ba52ae790f31617b07514b14cd68401ca0028cd420590127d4217d52d9"
 }

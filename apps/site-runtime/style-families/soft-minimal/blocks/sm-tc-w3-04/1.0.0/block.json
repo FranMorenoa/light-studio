@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 亚麻折痕立体浮雕幕",
-    "en-US": "09 · Four-Fold Linen Relief Plate"
+    "zh-TW": "09 · 亞麻折痕立體浮雕幕",
+    "en": "09 · Four-Fold Linen Relief Plate",
+    "en-US": "09 · Four-Fold Linen Relief Plate",
+    "ja": "09 · 4 つ折りリネンレリーフプレート"
   },
   "description": {
     "zh-CN": "四折亚麻宣纸立体折痕浮雕叠加于画幅表面，悬停或聚焦即展平压痕，呈现平整原比例影像。",
-    "en-US": "Four-panel linen paper crease relief and subtle 3D tilt over full-bleed plates that flatten crisp on focus."
+    "zh-TW": "四折亞麻宣紙立體折痕浮雕疊加於畫幅表面，懸停或聚焦即展平壓痕，呈現平整原比例影像。",
+    "en": "Four-panel linen paper crease relief and subtle 3D tilt over full-bleed plates that flatten crisp on focus.",
+    "en-US": "Four-panel linen paper crease relief and subtle 3D tilt over full-bleed plates that flatten crisp on focus.",
+    "ja": "4 面折りのリネン紙の折り目レリーフとわずかな立体傾きを作品面に重ね、フォーカスで平らに伸ばします。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fd8cf5cf302f51338cd8362596df92fc0cb99dfeb969cba5c5105080abfc88cd",
       "style.css": "a01ae8e173e754cb9c79a767c21e1f4ea095ee1c581f8ee2d8124672a6090a6c",
-      "script.mjs": "358d1c403a1530925d9a24a39d5d857ecbe72a612975150d47f7dcb94b079530"
+      "script.mjs": "1d9a94944f8fcc4cd85bd7fba612ead1b21a8e74d97641ad3ff18ac15e77fdec"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "358d1c403a1530925d9a24a39d5d857ecbe72a612975150d47f7dcb94b079530",
-          "bytes": 8014
+          "sha256": "1d9a94944f8fcc4cd85bd7fba612ead1b21a8e74d97641ad3ff18ac15e77fdec",
+          "bytes": 8631
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "folded",
             "title": {
               "zh-CN": "亚麻折痕立体感",
-              "en-US": "Crease relief"
+              "zh-TW": "亞麻摺痕立體感",
+              "en": "Crease relief",
+              "en-US": "Crease relief",
+              "ja": "折り目の立体感"
             },
             "description": {
               "zh-CN": "切换四折立面浮雕状态或平摊无折状态",
-              "en-US": "Crease relief"
+              "zh-TW": "切換四折立面浮雕狀態或平攤無折狀態",
+              "en": "Crease relief",
+              "en-US": "Crease relief",
+              "ja": "4 面折りレリーフ状態または平らに開いた状態を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "折痕明暗力度",
-              "en-US": "Crease shading"
+              "zh-TW": "摺痕明暗力度",
+              "en": "Crease shading",
+              "en-US": "Crease shading",
+              "ja": "折り目陰影コントラスト"
             },
             "description": {
               "zh-CN": "调整四等分纸折线的反光与阴影层次",
-              "en-US": "Crease shading"
+              "zh-TW": "調整四等分紙折線的反光與陰影層次",
+              "en": "Crease shading",
+              "en-US": "Crease shading",
+              "ja": "4 分割の折り目に落ちる光と影の階調を調整"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "25afc39902052b1cac0d27c00a559a26f2b51fe11bc92b26ecd1f9626bbedd58"
+  "digest": "240258bc4123f658b3be0fbeae3a85b9459eeeea05d629fea79d214b14da3d8a"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 全幅影面侧滑抽屉详情",
-    "en-US": "12 · Photo Surface Slide-Drawer Detail"
+    "zh-TW": "12 · 全幅影面側滑抽屜詳情",
+    "en": "12 · Photo Surface Slide-Drawer Detail",
+    "en-US": "12 · Photo Surface Slide-Drawer Detail",
+    "ja": "12 · 全面画面スライドドロワー詳細"
   },
   "description": {
     "zh-CN": "全幅暗场舞台右缘内置毛玻璃参数侧抽屉，展示原比例大图与摄影笔记及 EXIF 表。",
-    "en-US": "Full-stage darkroom viewer with frosted right-edge metadata drawer beside the photograph."
+    "zh-TW": "全幅暗場舞台右緣內置霧面玻璃參數側抽屜，展示原比例大圖與攝影筆記及 EXIF 表。",
+    "en": "Full-stage darkroom viewer with frosted right-edge metadata drawer beside the photograph.",
+    "en-US": "Full-stage darkroom viewer with frosted right-edge metadata drawer beside the photograph.",
+    "ja": "全幅暗室ビューアーの右端にフロストガラスの仕様ドロワーを備え、作品鑑賞と EXIF 確認を両立します。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "37aaa8364b471d8b8121310db1db5132ce20e48a6a9888f4133e4fb427b5838f",
       "style.css": "3a4e8a287f321a2e7067c852af065da6a130f80c5f39b7629d01f3ca2e1ab24c",
-      "script.mjs": "69d7bf87148f29fa20db26dfaeb756f7ff62415dce7285e6f9730ac060d1b0a7"
+      "script.mjs": "225300371caba3ad7ff9a0607b63b166b11e8153810d42983a962599c187bc63"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "69d7bf87148f29fa20db26dfaeb756f7ff62415dce7285e6f9730ac060d1b0a7",
-          "bytes": 22450
+          "sha256": "225300371caba3ad7ff9a0607b63b166b11e8153810d42983a962599c187bc63",
+          "bytes": 24116
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "pinned",
             "title": {
               "zh-CN": "抽屉显示",
-              "en-US": "Drawer Mode"
+              "zh-TW": "抽屜顯示",
+              "en": "Drawer Mode",
+              "en-US": "Drawer Mode",
+              "ja": "ドロワー表示"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8d547b14d8ec87e108a9b137e9ad40972fb8043f1d817e3f57a9c40b9b98b111"
+  "digest": "2c9ceb62502d01e251c33bc33fa41b7647f744bf26c0eda8480e5d79c8613ce1"
 }

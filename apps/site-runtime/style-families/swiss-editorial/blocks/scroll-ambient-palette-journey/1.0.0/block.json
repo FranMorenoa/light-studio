@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏色温光影情绪迁徙",
-    "en-US": "Chromatic Color-Temperature Scroll Journey"
+    "zh-TW": "捲動色溫光影情緒遷徙",
+    "en": "Chromatic Color-Temperature Scroll Journey",
+    "en-US": "Chromatic Color-Temperature Scroll Journey",
+    "ja": "色温度トーン遷移スクロール"
   },
   "description": {
     "zh-CN": "以摄影色温串起叙事章节：吸顶色温光谱标尺配合逐章由暖金流向冷蓝（或回暖）的柔和氛围底晕",
-    "en-US": "Chromatic Kelvin light-temperature scroll journey pairing a sticky spectrum rail with subtle warm-to-cool atmospheric chapter washes"
+    "zh-TW": "以攝影色溫串起敘事章節：置頂色溫光譜標尺配合逐章由暖金流向冷藍（或回暖）的柔和氛圍底暈",
+    "en": "Chromatic Kelvin light-temperature scroll journey pairing a sticky spectrum rail with subtle warm-to-cool atmospheric chapter washes",
+    "en-US": "Chromatic Kelvin light-temperature scroll journey pairing a sticky spectrum rail with subtle warm-to-cool atmospheric chapter washes",
+    "ja": "固定色温度スペクトル尺に呼応し、章ごとに暖色から寒色（または逆）へと背景光が移ろう色温度紀行"
   },
   "category": "scroll-story",
   "provenance": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "warm-to-cool",
             "title": {
               "zh-CN": "色温流向轴线",
-              "en-US": "Temperature arc"
+              "zh-TW": "色溫流向軸線",
+              "en": "Temperature arc",
+              "en-US": "Temperature arc",
+              "ja": "色温度の変化方向"
             },
             "description": {
-              "zh-CN": "切换暖金流向寒蓝或寒蓝回暖至暖金"
+              "zh-CN": "切换暖金流向寒蓝或寒蓝回暖至暖金",
+              "zh-TW": "切換暖金流向寒藍或寒藍回暖至暖金",
+              "en": "Switch Kelvin flow from warm gold to cool blue or reverse",
+              "en-US": "Switch Kelvin flow from warm gold to cool blue or reverse",
+              "ja": "暖色から寒色への推移、または寒色から暖色への回帰を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "氛围染晕浓度",
-              "en-US": "Wash intensity"
+              "zh-TW": "氛圍染暈濃度",
+              "en": "Wash intensity",
+              "en-US": "Wash intensity",
+              "ja": "色調ウォッシュ濃度"
             },
             "description": {
-              "zh-CN": "调整章节底色光晕的柔和浓淡度"
+              "zh-CN": "调整章节底色光晕的柔和浓淡度",
+              "zh-TW": "調整章節底色光暈的柔和濃淡度",
+              "en": "Adjust intensity of the atmospheric chapter wash",
+              "en-US": "Adjust intensity of the atmospheric chapter wash",
+              "ja": "各章背景に広がる色温度グラデーションの濃さを調整します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示色温章注",
-              "en-US": "Show chapter captions"
+              "zh-TW": "顯示色溫章註",
+              "en": "Show chapter captions",
+              "en-US": "Show chapter captions",
+              "ja": "章キャプションを表示"
             },
             "description": {
-              "zh-CN": "在每章作品下方展示编号、图注与 EXIF"
+              "zh-CN": "在每章作品下方展示编号、图注与 EXIF",
+              "zh-TW": "在每章作品下方展示編號、圖註與 EXIF",
+              "en": "Show index, caption, and EXIF under each chapter plate",
+              "en-US": "Show index, caption, and EXIF under each chapter plate",
+              "ja": "各章作品の下に番号・キャプション・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4dd3d4cb51b7e11f75c2a07580de0439d8bf39046ed02c0cbb04087182dfc83f"
+  "digest": "aec5cfe7f754a8e6117b2f8a242a41b30fddee0f3df342f4d25883750fb66cf3"
 }

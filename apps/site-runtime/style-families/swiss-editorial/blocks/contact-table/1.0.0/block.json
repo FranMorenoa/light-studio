@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "冲印样片散落工作台",
-    "en-US": "Contact Print Table"
+    "zh-TW": "沖印樣片散落工作台",
+    "en": "Contact Print Table",
+    "en-US": "Contact Print Table",
+    "ja": "プリント散らしライトテーブル"
   },
   "description": {
     "zh-CN": "看片桌自由散落与正交对齐双模式，悬停或聚焦任意样片即平稳摆正并浮起精看",
-    "en-US": "Studio light-table prints with scattered tilt or aligned grid & focus-lift inspection"
+    "zh-TW": "看片桌自由散落與正交對齊雙模式，懸停或聚焦任意樣片即平穩擺正並浮起精看",
+    "en": "Studio light-table prints with scattered tilt or aligned grid & focus-lift inspection",
+    "en-US": "Studio light-table prints with scattered tilt or aligned grid & focus-lift inspection",
+    "ja": "自由な散らし配置と整列グリッドを切り替えられるライトテーブル。注目したプリントが水平に整い浮かび上がります"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a822367712478021360d835d58d9885d4aa240bab95d0245df4d31701d8896a9",
       "style.css": "d25ca98905d0e8bf135cd171f81fe223fcd7930082be0ef3493531b7a6130106",
-      "script.mjs": "8992b827078b38782062634c62f4ded67b1975ec9a2cd524ae4e1913fe14a329"
+      "script.mjs": "9e991c57cc27262e98aef2480b8ab940608173ce01f9020b1aa8d7496ccacdf7"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8992b827078b38782062634c62f4ded67b1975ec9a2cd524ae4e1913fe14a329",
-          "bytes": 8538
+          "sha256": "9e991c57cc27262e98aef2480b8ab940608173ce01f9020b1aa8d7496ccacdf7",
+          "bytes": 9160
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-gallery-plinth",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "scattered",
             "title": {
               "zh-CN": "工作台排布方式",
-              "en-US": "Table arrangement"
+              "zh-TW": "工作台排列方式",
+              "en": "Table arrangement",
+              "en-US": "Table arrangement",
+              "ja": "テーブル配列モード"
             },
             "description": {
-              "zh-CN": "切换自由错落散铺或正交对齐排列"
+              "zh-CN": "切换自由错落散铺或正交对齐排列",
+              "zh-TW": "切換自由錯落散鋪或正交對齊排列",
+              "en": "Switch between organic contact table scatter and aligned grid",
+              "en-US": "Switch between organic contact table scatter and aligned grid",
+              "ja": "自由な散らし配置または整列した直交グリッドを切り替えます"
             },
             "uiGroup": "interaction",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "framed",
             "title": {
               "zh-CN": "相纸白边装裱",
-              "en-US": "Print margin"
+              "zh-TW": "相紙白邊裝裱",
+              "en": "Print margin",
+              "en-US": "Print margin",
+              "ja": "印画紙マージン"
             },
             "description": {
-              "zh-CN": "在每张样片四周保留相纸细边或全出血无框"
+              "zh-CN": "在每张样片四周保留相纸细边或全出血无框",
+              "zh-TW": "在每張樣片四周保留相紙細邊或全出血無框",
+              "en": "Keep fine paper borders around proof prints or bleed frameless",
+              "en-US": "Keep fine paper borders around proof prints or bleed frameless",
+              "ja": "各プリント周囲に印画紙白縁を残すか全面枠なしにします"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示样片题注",
-              "en-US": "Show print captions"
+              "zh-TW": "顯示樣片題註",
+              "en": "Show print captions",
+              "en-US": "Show print captions",
+              "ja": "プリント題名を表示"
             },
             "description": {
-              "zh-CN": "在工作台相片下方显示番号与简短图注"
+              "zh-CN": "在工作台相片下方显示番号与简短图注",
+              "zh-TW": "在工作台相片下方顯示番號與簡短圖註",
+              "en": "Show plate code and brief caption below tabletop prints",
+              "en-US": "Show plate code and brief caption below tabletop prints",
+              "ja": "卓上プリントの下に番号と簡潔な注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7d196558ea0037d95d07c6807117ef31314c6a0cc6a1882c18fff0c243a9378b"
+  "digest": "7593143eb8864ce8c487f84f906696625e1e478191007bec5d97f2924f8fba4d"
 }

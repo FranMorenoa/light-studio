@@ -35,7 +35,14 @@ export type ParamsWidgetView = NonNullable<ParamsNodeView['widget']>;
 export type BlockInputView = ProductionBlockListing['manifest']['inputs'][number];
 export type BlockVariantView = Pick<
   ProductionBlockListing['manifest']['variants'][number],
-  'id' | 'name' | 'paramsSchema' | 'header' | 'defaultClickAction' | 'contentRequirements'
+  | 'id'
+  | 'name'
+  | 'description'
+  | 'preview'
+  | 'paramsSchema'
+  | 'header'
+  | 'defaultClickAction'
+  | 'contentRequirements'
 >;
 export type VariantHeaderView = NonNullable<BlockVariantView['header']>;
 export type BlockContentRequirementView = NonNullable<

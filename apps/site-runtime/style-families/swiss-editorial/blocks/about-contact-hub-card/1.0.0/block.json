@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "多渠道联络与双码名片页",
-    "en-US": "Contact Hub & Dual QR Card"
+    "zh-TW": "多管道聯絡與雙碼名片頁",
+    "en": "Contact Hub & Dual QR Card",
+    "en-US": "Contact Hub & Dual QR Card",
+    "ja": "マルチ連絡窓口＆デュアル QR 名刺"
   },
   "description": {
     "zh-CN": "左栏集中展示邮箱、电话与社媒直达入口，右栏承载 1～2 枚本地二维码图片及说明",
-    "en-US": "Direct email, social channels & optional dual QR code studio visiting card"
+    "zh-TW": "左欄集中展示信箱、電話與社群直達入口，右欄承載 1～2 張本機 QR Code 圖片與說明",
+    "en": "Direct email, social channels & optional dual QR code studio visiting card",
+    "en-US": "Direct email, social channels & optional dual QR code studio visiting card",
+    "ja": "左列にメール・電話・SNS リンクを集約し、右列に1〜2点のローカル QR コード画像と案内文を収めます"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bd72635b5c5c7c6afdf8cc5f5f043f3ff0ad536eb80a1207a74d848b63191c83",
       "style.css": "c92365696c53c9bd1c2499aca56c08b14ab5bf72831d3837b8a53c39ac3c022c",
-      "script.mjs": "2411c189c25efc58dabe08565599af5f5186496709621b7957e74b4e76d6db0c"
+      "script.mjs": "6cda690802417e7f39c223e75c922c6ee406645cf172e733133da02d0604531a"
     }
   },
   "preview": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,8 +110,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2411c189c25efc58dabe08565599af5f5186496709621b7957e74b4e76d6db0c",
-          "bytes": 5623
+          "sha256": "6cda690802417e7f39c223e75c922c6ee406645cf172e733133da02d0604531a",
+          "bytes": 6314
         }
       },
       "paramsSchema": {
@@ -115,10 +124,17 @@
             "default": "bordered",
             "title": {
               "zh-CN": "名片框线样式",
-              "en-US": "Card border style"
+              "zh-TW": "名片框線樣式",
+              "en": "Card border style",
+              "en-US": "Card border style",
+              "ja": "カード枠線様式"
             },
             "description": {
-              "zh-CN": "切换带微隆起细框卡片或极简无框分割布局"
+              "zh-CN": "切换带微隆起细框卡片或极简无框分割布局",
+              "zh-TW": "切換帶微隆起細框卡片或極簡無框分割版型",
+              "en": "Switch between raised hairline cards and minimal borderless rules",
+              "en-US": "Switch between raised hairline cards and minimal borderless rules",
+              "ja": "微立体感の極細枠カードまたは枠なし分割レイアウトを切り替えます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示扫码说明",
-              "en-US": "Show QR caption"
+              "zh-TW": "顯示掃碼說明",
+              "en": "Show QR caption",
+              "en-US": "Show QR caption",
+              "ja": "QR コードの案内文を表示"
             },
             "description": {
-              "zh-CN": "在右侧二维码下方显示联络提示说明"
+              "zh-CN": "在右侧二维码下方显示联络提示说明",
+              "zh-TW": "在右側 QR Code 下方顯示聯絡提示說明",
+              "en": "Display contact note below the QR code on the right",
+              "en-US": "Display contact note below the QR code on the right",
+              "ja": "右側の QR コード下に連絡案内メッセージを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +184,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "5ff2348774fb8ec73b9e6a4255c4e602325c919ee93ff4330802becca8cec343"
+  "digest": "8214edee0d0abb32769bf7ea83720d17951a7379dd8b6cf6c6ccb1d7ecd748bf"
 }

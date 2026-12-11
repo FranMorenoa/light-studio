@@ -64,7 +64,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   let ribStyle = params?.ribPitch === 'broad' ? 'wide' : 'fine';
   let veilMode = params?.veilMode === 'full' ? 'full' : 'split';
   let activeIdx = 0;
@@ -75,9 +90,12 @@ export function init({ root, params, signal, reducedMotion }) {
   stageEl.setAttribute('data-veil', veilMode);
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '长虹压花玻璃光学折射舞台，拖动或点击按钮推开玻璃帘查看原片'
-      : 'Fluted glass optical refraction stage; drag or toggle to inspect sharp image',
+    tr(
+      '长虹压花玻璃光学折射舞台，拖动或点击按钮推开玻璃帘查看原片',
+      '長虹壓花玻璃光學折射舞台，拖動或點擊按鈕推開玻璃簾查看原片',
+      'Fluted glass optical refraction stage; drag or toggle to inspect sharp image',
+      'リブガラス光学屈折ステージ・ドラッグまたはボタンで原版を検視',
+    ),
   );
   const canvasEl = mk('canvas', 'se-3d-canvas');
   stageEl.append(canvasEl);
@@ -115,7 +133,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const ctrls = mk('div', 'se-3d-ctrls');
   const tabsWrap = mk('div', 'se-3d-tabs');
   tabsWrap.setAttribute('role', 'group');
-  tabsWrap.setAttribute('aria-label', isZh ? '选择画幅' : 'Select frame');
+  tabsWrap.setAttribute('aria-label', tr('选择画幅', '選擇畫幅', 'Select frame', '作品を選択'));
 
   const tabBtns = items.map((it, idx) => {
     const btn = mk('button', 'psb-mini-btn');
@@ -123,7 +141,7 @@ export function init({ root, params, signal, reducedMotion }) {
     btn.textContent = String(idx + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(idx === 0));
     btn.classList.toggle('is-active', idx === 0);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '第' : 'Plate '}${idx + 1}`);
+    btn.setAttribute('aria-label', it.caption || `${tr('第', '第', 'Plate ', '作品 ')}${idx + 1}`);
     tabsWrap.append(btn);
     return btn;
   });
@@ -132,17 +150,28 @@ export function init({ root, params, signal, reducedMotion }) {
   const toggleBtn = mk('button', 'psb-btn');
   toggleBtn.type = 'button';
 
-  const styleLabels = isZh
-    ? [
-        ['fine', '细密长虹'],
-        ['wide', '宽棱压花'],
-        ['frosted', '微雾亚克力'],
-      ]
-    : [
-        ['fine', 'Fine Reeds'],
-        ['wide', 'Wide Reeds'],
-        ['frosted', 'Frosted'],
-      ];
+  const styleLabels = tr(
+    [
+      ['fine', '细密长虹'],
+      ['wide', '宽棱压花'],
+      ['frosted', '微雾亚克力'],
+    ],
+    [
+      ['fine', '細密長虹'],
+      ['wide', '寬稜壓花'],
+      ['frosted', '微霧壓克力'],
+    ],
+    [
+      ['fine', 'Fine Reeds'],
+      ['wide', 'Wide Reeds'],
+      ['frosted', 'Frosted'],
+    ],
+    [
+      ['fine', '細縦リブ'],
+      ['wide', '広縦リブ'],
+      ['frosted', 'すりガラス調'],
+    ],
+  );
   const styleBtns = styleLabels.map(([key, label]) => {
     const btn = mk('button', 'psb-mini-btn');
     btn.type = 'button';
@@ -157,12 +186,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const prevBtn = mk('button', 'psb-mini-btn');
   prevBtn.type = 'button';
   prevBtn.textContent = '←';
-  prevBtn.setAttribute('aria-label', isZh ? '上一张' : 'Previous');
+  prevBtn.setAttribute('aria-label', tr('上一张', '上一張', 'Previous', '前へ'));
 
   const nextBtn = mk('button', 'psb-mini-btn');
   nextBtn.type = 'button';
   nextBtn.textContent = '→';
-  nextBtn.setAttribute('aria-label', isZh ? '下一张' : 'Next');
+  nextBtn.setAttribute('aria-label', tr('下一张', '下一張', 'Next', '次へ'));
 
   if (items.length > 1) {
     actsWrap.append(prevBtn, nextBtn);
@@ -325,17 +354,13 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const syncToggleLabel = () => {
     if (veilMode === 'full') {
-      toggleBtn.textContent = isZh ? '切换切幕模式' : 'Split Mode';
+      toggleBtn.textContent = tr('切换切幕模式', '切換切幕模式', 'Split Mode', '分割モード切替');
       return;
     }
     const hiddenNow = targetSplit < 0.08;
     toggleBtn.textContent = hiddenNow
-      ? isZh
-        ? '覆上长虹玻璃'
-        : 'Cover with Glass'
-      : isZh
-        ? '推开玻璃帘'
-        : 'Slide Glass Away';
+      ? tr('覆上长虹玻璃', '覆上長虹玻璃', 'Cover with Glass', 'ガラスを戻す')
+      : tr('推开玻璃帘', '推開玻璃簾', 'Slide Glass Away', 'ガラスを開く');
   };
 
   const syncMeta = (idx) => {

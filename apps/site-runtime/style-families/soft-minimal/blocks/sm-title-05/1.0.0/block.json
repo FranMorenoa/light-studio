@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 编目索引横带",
-    "en-US": "05 · Swiss Catalog Index Band"
+    "zh-TW": "05 · 編目索引橫帶",
+    "en": "05 · Swiss Catalog Index Band",
+    "en-US": "05 · Swiss Catalog Index Band",
+    "ja": "05 · スイス目録インデックス帯"
   },
   "description": {
     "zh-CN": "上下双细线横带配合左侧等宽卷号，清晰归档作品卷宗章节。",
-    "en-US": "Top-and-bottom hairline catalog band with monospace numeral column."
+    "zh-TW": "上下雙細線橫帶配合左側等寬卷號，清晰歸檔作品卷宗章節。",
+    "en": "Top-and-bottom hairline catalog band with monospace numeral column.",
+    "en-US": "Top-and-bottom hairline catalog band with monospace numeral column.",
+    "ja": "上下の極細罫線と左側の等幅番号列を組み合わせ、作品のアーカイブ章立てを明快に整理します。"
   },
   "category": "titles",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,7 +111,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示上下细线",
-              "en-US": "Show Band Borders"
+              "zh-TW": "顯示上下細線",
+              "en": "Show Band Borders",
+              "en-US": "Show Band Borders",
+              "ja": "帯の上下罫線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -113,7 +125,10 @@
             "default": "standard",
             "title": {
               "zh-CN": "序号尺度",
-              "en-US": "Numeral Scale"
+              "zh-TW": "序號尺度",
+              "en": "Numeral Scale",
+              "en-US": "Numeral Scale",
+              "ja": "番号サイズ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -130,5 +145,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "ffbd4e932b158db72d770932467c8dc0b7ccf9ec3402d93669d46ad71f4ba737"
+  "digest": "273b76bf83b0e172b3e2fa8646d1e7852a22c7f34a744e7f09cbd2a4d29d8643"
 }

@@ -58,7 +58,22 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (items.length === 0) return;
 
-  const isZh = /^(?:zh|cmn)/i.test(document.documentElement?.lang || 'zh-CN');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const zoomChoices = [2.0, 3.0, 4.5];
   let zoom = params?.zoomScale === 'gentle' ? 2.0 : 3.0;
   let activeIdx = 0;
@@ -70,7 +85,10 @@ export function init({ root, params, signal, reducedMotion }) {
   const toolbar = mk('div', 'se-ol-toolbar');
   const itemGroup = mk('div', 'se-ol-group');
   itemGroup.setAttribute('role', 'group');
-  itemGroup.setAttribute('aria-label', isZh ? '选择检片样张' : 'Select frame');
+  itemGroup.setAttribute(
+    'aria-label',
+    tr('选择检片样张', '選擇檢片樣張', 'Select frame', '作品を選択'),
+  );
 
   const itemBtns = items.map((it, i) => {
     const btn = mk('button', 'psb-mini-btn');
@@ -78,14 +96,17 @@ export function init({ root, params, signal, reducedMotion }) {
     btn.textContent = String(i + 1).padStart(2, '0');
     btn.setAttribute('aria-pressed', String(i === 0));
     btn.classList.toggle('is-active', i === 0);
-    btn.setAttribute('aria-label', it.caption || `${isZh ? '样张' : 'Frame '} ${i + 1}`);
+    btn.setAttribute(
+      'aria-label',
+      it.caption || `${tr('样张 ', '樣張 ', 'Frame ', '作品 ')} ${i + 1}`,
+    );
     itemGroup.append(btn);
     return btn;
   });
 
   const zoomGroup = mk('div', 'se-ol-group');
   zoomGroup.setAttribute('role', 'group');
-  zoomGroup.setAttribute('aria-label', isZh ? '放大倍率' : 'Zoom scale');
+  zoomGroup.setAttribute('aria-label', tr('放大倍率', '放大倍率', 'Zoom scale', '拡大倍率'));
   const zoomBtns = zoomChoices.map((z) => {
     const btn = mk('button', 'psb-mini-btn');
     btn.type = 'button';
@@ -103,9 +124,12 @@ export function init({ root, params, signal, reducedMotion }) {
   canvas.tabIndex = 0;
   canvas.setAttribute(
     'aria-label',
-    isZh
-      ? '光学放大镜检片台，移动指针或点按锁定以检视高清细节'
-      : 'Optical loupe inspector; move pointer or toggle lock to inspect high-res detail',
+    tr(
+      '光学放大镜检片台，移动指针或点按锁定以检视高清细节',
+      '光學放大鏡檢片台，移動指標或點按鎖定以檢視高畫質細節',
+      'Optical loupe inspector; move pointer or toggle lock to inspect high-res detail',
+      '光学ルーペ検視台・ポインタ移動またはクリック固定で細部を確認',
+    ),
   );
 
   const baseImg = mk('img', 'se-ol-base');
@@ -184,12 +208,8 @@ export function init({ root, params, signal, reducedMotion }) {
     pinBtn.setAttribute('aria-pressed', String(pinned));
     pinBtn.classList.toggle('is-active', pinned);
     pinBtn.textContent = pinned
-      ? isZh
-        ? '取消锁定放大镜'
-        : 'Unlock Loupe'
-      : isZh
-        ? '锁定放大镜'
-        : 'Lock Loupe';
+      ? tr('取消锁定放大镜', '取消鎖定放大鏡', 'Unlock Loupe', 'ルーペ固定を解除')
+      : tr('锁定放大镜', '鎖定放大鏡', 'Lock Loupe', 'ルーペを固定');
     applyLoupeGeometry();
   };
 
@@ -236,7 +256,12 @@ export function init({ root, params, signal, reducedMotion }) {
       if (e.pointerType === 'touch') {
         pinned = true;
         pinBtn.setAttribute('aria-pressed', 'true');
-        pinBtn.textContent = isZh ? '取消锁定放大镜' : 'Unlock Loupe';
+        pinBtn.textContent = tr(
+          '取消锁定放大镜',
+          '取消鎖定放大鏡',
+          'Unlock Loupe',
+          'ルーペ固定を解除',
+        );
       }
       canvas.classList.add('is-active');
       moveToClient(e.clientX, e.clientY);

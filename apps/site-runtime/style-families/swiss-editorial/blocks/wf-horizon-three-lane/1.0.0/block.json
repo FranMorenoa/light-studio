@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "三行异速错落横向长卷",
-    "en-US": "Triple-Lane Horizontal Panorama"
+    "zh-TW": "三行異速錯落橫向長卷",
+    "en": "Triple-Lane Horizontal Panorama",
+    "en-US": "Triple-Lane Horizontal Panorama",
+    "ja": "3段異速横スクロールパノラマ"
   },
   "description": {
     "zh-CN": "三行平行横向流交错排布，中行与底行带轻度水平起跳偏移，营造长卷视差节奏",
-    "en-US": "Three simultaneous horizontal film strips staggered along alternating phase lines"
+    "zh-TW": "三行平行橫向流交錯排列，中行與底行帶輕度水平起跳偏移，營造長卷視差節奏",
+    "en": "Three simultaneous horizontal film strips staggered along alternating phase lines",
+    "en-US": "Three simultaneous horizontal film strips staggered along alternating phase lines",
+    "ja": "並行する3本の横ロールが位相をずらして進み、長巻のような奥行きと視差リズムを生み出します"
   },
   "category": "gallery",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "88ad681532b1c710d51d74162906f1a1637c38135efe1d2083f73296091cf8bc",
       "style.css": "cf09c0b98331705ab0c56bb8060d4bfb701fdcfa6a270718cc298f7995d73777",
-      "script.mjs": "90a15b2a68823a516d63ceb8d39548c4c4cb2df9cc62d70eae57740ee16bf1c6"
+      "script.mjs": "9b08c5e109fffb6098e7e43e525d9e094431aa9f2791de1d8a72b1fe9df34753"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "90a15b2a68823a516d63ceb8d39548c4c4cb2df9cc62d70eae57740ee16bf1c6",
-          "bytes": 12168
+          "sha256": "9b08c5e109fffb6098e7e43e525d9e094431aa9f2791de1d8a72b1fe9df34753",
+          "bytes": 12922
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-capsule-horizon",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "三行轨道间距",
-              "en-US": "Lane gap"
+              "zh-TW": "三行軌道間距",
+              "en": "Lane gap",
+              "en-US": "Lane gap",
+              "ja": "3段レーン間隔"
             },
             "description": {
-              "zh-CN": "三条横向画带之间的间距松紧"
+              "zh-CN": "三条横向画带之间的间距松紧",
+              "zh-TW": "三條橫向畫帶之間的間距鬆緊",
+              "en": "Spacing tightness across the three horizontal cinema strips",
+              "en-US": "Spacing tightness across the three horizontal cinema strips",
+              "ja": "3段の横長フォトストリップ間の余白間隔を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "offset",
             "title": {
               "zh-CN": "轨道水平错位",
-              "en-US": "Lane phase"
+              "zh-TW": "軌道水平錯位",
+              "en": "Lane phase",
+              "en-US": "Lane phase",
+              "ja": "レーン位相ずれ"
             },
             "description": {
-              "zh-CN": "各行错开半格或齐平列阵"
+              "zh-CN": "各行错开半格或齐平列阵",
+              "zh-TW": "各行錯開半格或齊平列陣",
+              "en": "Stagger rows by half a step or align columns flush",
+              "en-US": "Stagger rows by half a step or align columns flush",
+              "ja": "各段を半コマずらすか、縦横ぴったり揃えて並べます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示微标标题",
-              "en-US": "Show captions"
+              "zh-TW": "顯示微標標題",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "小見出しを表示"
             },
             "description": {
-              "zh-CN": "在每幅缩微图底部显示编号和题名"
+              "zh-CN": "在每幅缩微图底部显示编号和题名",
+              "zh-TW": "在每幅縮微圖底部顯示編號和題名",
+              "en": "Show number and title beneath each thumbnail plate",
+              "en-US": "Show number and title beneath each thumbnail plate",
+              "ja": "各縮小サムネイルの下に番号と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -218,5 +269,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0be3424a349cac424925e6b9b8d8fc763b9f7ced8cb10839bc03a16ebc311195"
+  "digest": "f70f2500880fae31f810f4d86279ccd168171df71b4828b7bbf9132059218887"
 }

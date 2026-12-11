@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 三幕双联序列",
-    "en-US": "15 · Three-Act Diptych Sequence"
+    "zh-TW": "15 · 三幕雙聯序列",
+    "en": "15 · Three-Act Diptych Sequence",
+    "en-US": "15 · Three-Act Diptych Sequence",
+    "ja": "15 · 三幕ディプティク連作"
   },
   "description": {
     "zh-CN": "双联成对循序推进：首幕左偏轻合、次幕右偏对位、末幕全幅收束，全篇无一字冗余。",
-    "en-US": "Sequential paired diptych acts shifting from left-anchored 78% span to right-anchored span and full width."
+    "zh-TW": "雙聯成對循序推進：首幕左偏輕合、次幕右偏對位、末幕全幅收束，全篇無一字冗餘。",
+    "en": "Sequential paired diptych acts shifting from left-anchored 78% span to right-anchored span and full width.",
+    "en-US": "Sequential paired diptych acts shifting from left-anchored 78% span to right-anchored span and full width.",
+    "ja": "左 78%・右寄せ・全幅へと展開する文字なしの二連作シリーズで、純粋な空間変化のみを味わえます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f2bbe11a690b6c70facd97d5196a3576cfcff2bc1e36a633de7a44cef2177dbe",
       "style.css": "befba89df0aad6457a48b9f64a6b1097bea35a27b79c5579b292a8f4f1f506d5",
-      "script.mjs": "ddeb1658ee019036f2e2531373baadc3dc772c9404909e7b06560e385a557db0"
+      "script.mjs": "3c9612ea0bf9dbbb299874ad9a2a56a99527901ef1a5f84c0d2e4720c1b63011"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ddeb1658ee019036f2e2531373baadc3dc772c9404909e7b06560e385a557db0",
-          "bytes": 8564
+          "sha256": "3c9612ea0bf9dbbb299874ad9a2a56a99527901ef1a5f84c0d2e4720c1b63011",
+          "bytes": 9367
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "幕间间距",
-              "en-US": "Act Spacing"
+              "zh-TW": "幕間間距",
+              "en": "Act Spacing",
+              "en-US": "Act Spacing",
+              "ja": "幕間の間隔"
             },
             "description": {
               "zh-CN": "幕间间距",
-              "en-US": "Act Spacing"
+              "zh-TW": "幕間間距",
+              "en": "Act Spacing",
+              "en-US": "Act Spacing",
+              "ja": "幕間の間隔"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f062c0aaea34c1c51d111b739d337b835c18d79fcdf75c6f984650a458d73134"
+  "digest": "ca29cc572fb4b2f90999f67d8eac9bc5379b92d5fb9a7a19ac094c7b4473909c"
 }

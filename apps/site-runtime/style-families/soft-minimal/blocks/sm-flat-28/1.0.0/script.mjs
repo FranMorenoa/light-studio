@@ -1,10 +1,18 @@
 function createCmpTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -142,9 +150,17 @@ export function init({ root, signal }) {
   const bar = t.mk('div', 'sm-cmp-bar');
   const readout = t.mk('span', 'sm-cmp-readout');
   const grp = t.mk('div', 'sm-cmp-grp');
-  const holdBtn = t.mk('button', 'sm-cmp-pill', t.t('按住瞬切对比', 'Hold to Blink'));
+  const holdBtn = t.mk(
+    'button',
+    'sm-cmp-pill',
+    t.t('按住瞬切对比', 'Hold to Blink', '按住瞬切對比', '長押しで比較'),
+  );
   holdBtn.type = 'button';
-  const toggleBtn = t.mk('button', 'sm-cmp-pill', t.t('切换 A / B', 'Swap A / B'));
+  const toggleBtn = t.mk(
+    'button',
+    'sm-cmp-pill',
+    t.t('切换 A / B', 'Swap A / B', '切換 A / B', 'A / B 切替'),
+  );
   toggleBtn.type = 'button';
   toggleBtn.setAttribute('role', 'slider');
   toggleBtn.setAttribute(
@@ -171,8 +187,18 @@ export function init({ root, signal }) {
     })(toggleBtn, String(op >= 50));
     readout.textContent =
       op >= 50
-        ? t.t('当前帧 02 · 按住/点击切回', 'Frame 02 · Swap')
-        : t.t('当前帧 01 · 按住瞬切 02', 'Frame 01 · Hold to Blink');
+        ? t.t(
+            '当前帧 02 · 按住/点击切回',
+            'Frame 02 · Swap',
+            '目前影格 02 · 按住/點選切回',
+            'コマ 02 · タップで切替',
+          )
+        : t.t(
+            '当前帧 01 · 按住瞬切 02',
+            'Frame 01 · Hold to Blink',
+            '目前影格 01 · 按住瞬切 02',
+            'コマ 01 · 長押しで 02',
+          );
   }
 
   const down = () => {

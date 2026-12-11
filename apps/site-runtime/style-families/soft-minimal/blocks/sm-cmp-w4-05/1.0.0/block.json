@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 双幅同步 2400px 微距镜",
-    "en-US": "15 · Twin Synchronized 2400px Loupe"
+    "zh-TW": "15 · 雙幅同步 2400px 微距鏡",
+    "en": "15 · Twin Synchronized 2400px Loupe",
+    "en-US": "15 · Twin Synchronized 2400px Loupe",
+    "ja": "15 · 2 枚同期 2400px ルーペ"
   },
   "description": {
     "zh-CN": "并排双视窗以同频倍率放大检视像素锐度、暗部质感与构图微差。",
-    "en-US": "Side-by-side optical viewports applying synchronized loupe magnification simultaneously across both prints."
+    "zh-TW": "並排雙視窗以同頻倍率放大檢視像素銳度、暗部質感與構圖微差。",
+    "en": "Side-by-side optical viewports applying synchronized loupe magnification simultaneously across both prints.",
+    "en-US": "Side-by-side optical viewports applying synchronized loupe magnification simultaneously across both prints.",
+    "ja": "左右に並んだ 2 つのビューポートで、同一倍率のルーペ拡大を同期させて細部や暗部階調を比較します。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "04bc7c213541f9e4879de88532d3b42e4ac1275154475c06c45e0d98c088ba82",
       "style.css": "2e01dff0220d55c981655760fe3eb1c77563afd50b4a479d0683991f676d2800",
-      "script.mjs": "3461a364ba3255a7b910143aa01029a41b97f42072a578b818088b8ff605b4c4"
+      "script.mjs": "43a03aa43fb8596bdf3c3d227697e4cd7158a16aeba8992890372fd20e966bbd"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3461a364ba3255a7b910143aa01029a41b97f42072a578b818088b8ff605b4c4",
-          "bytes": 7707
+          "sha256": "43a03aa43fb8596bdf3c3d227697e4cd7158a16aeba8992890372fd20e966bbd",
+          "bytes": 7910
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "微距倍率",
-              "en-US": "Loupe magnification"
+              "zh-TW": "微距倍率",
+              "en": "Loupe magnification",
+              "en-US": "Loupe magnification",
+              "ja": "ルーペ拡大倍率"
             },
             "description": {
               "zh-CN": "悬停时同步放大 1.12 倍或 1.24 倍检视细节",
-              "en-US": "Select 1.12x or 1.24x synchronized optical loupe zoom"
+              "zh-TW": "懸停時同步放大 1.12 倍或 1.24 倍檢視細節",
+              "en": "Select 1.12x or 1.24x synchronized optical loupe zoom",
+              "en-US": "Select 1.12x or 1.24x synchronized optical loupe zoom",
+              "ja": "ホバー時に 1.12 倍または 1.24 倍の同期光学ルーペ拡大を選択"
             },
             "uiGroup": "compare",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示双幅标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示雙幅標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "二面ラベルを表示"
             },
             "description": {
               "zh-CN": "显示左右视窗对照名称",
-              "en-US": "Display before and after tags above frames"
+              "zh-TW": "顯示左右視窗對照名稱",
+              "en": "Display before and after tags above frames",
+              "en-US": "Display before and after tags above frames",
+              "ja": "フレーム上部にビフォー・アフターのタグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5089d99ec983034adf91990acb2339a24aa06451d2307c2b60206b6b48835055"
+  "digest": "c1e225139342939176076b8fae50436c3a5d2984194e8d6bbe99b1fc09c7dd01"
 }

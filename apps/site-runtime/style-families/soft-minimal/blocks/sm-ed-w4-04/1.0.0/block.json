@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 瑞士索引静置悬停展台",
-    "en-US": "14 · Swiss Index & Stationary Preview"
+    "zh-TW": "14 · 瑞士索引靜置懸停展台",
+    "en": "14 · Swiss Index & Stationary Preview",
+    "en-US": "14 · Swiss Index & Stationary Preview",
+    "ja": "14 · スイス目次＆静止プレビュー"
   },
   "description": {
     "zh-CN": "瑞士排版编号目录行与右侧静态作品陈列同步呼应，清晰梳理拍摄地点、标题与技术细目。",
-    "en-US": "Swiss numbered index rows aligned cleanly alongside stationary uncropped gallery plates and locations."
+    "zh-TW": "瑞士排版編號目錄行與右側靜態作品陳列同步呼應，清晰梳理拍攝地點、標題與技術細目。",
+    "en": "Swiss numbered index rows aligned cleanly alongside stationary uncropped gallery plates and locations.",
+    "en-US": "Swiss numbered index rows aligned cleanly alongside stationary uncropped gallery plates and locations.",
+    "ja": "スイスタイポグラフィの番号目次行と右側の静止プレビューを連動させ、撮影地と仕様を明快に整理します。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "28adbc7266a8364ddc69d4d251c6a40e08d35f499164700247f4e4bd20c03dde",
       "style.css": "c923ca4712a7655bb3ad60c643de52243a58da2c1948c92875556f1cae12b155",
-      "script.mjs": "8049be65333d9142c10b19a2ca85fd45d72eaf3d33287f788072a38035827de4"
+      "script.mjs": "d1505cd3f59f7202b9704c23ad4ad5bbd27be41d265eac2593dce598e92ebea9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8049be65333d9142c10b19a2ca85fd45d72eaf3d33287f788072a38035827de4",
-          "bytes": 2718
+          "sha256": "d1505cd3f59f7202b9704c23ad4ad5bbd27be41d265eac2593dce598e92ebea9",
+          "bytes": 3249
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "目录行距",
-              "en-US": "Ledger Density"
+              "zh-TW": "目錄行距",
+              "en": "Ledger Density",
+              "en-US": "Ledger Density",
+              "ja": "台帳の行密度"
             },
             "description": {
               "zh-CN": "目录行距",
-              "en-US": "Ledger Density"
+              "zh-TW": "目錄行距",
+              "en": "Ledger Density",
+              "en-US": "Ledger Density",
+              "ja": "台帳の行密度"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示地点与参数",
-              "en-US": "Show Location & EXIF"
+              "zh-TW": "顯示地點與參數",
+              "en": "Show Location & EXIF",
+              "en-US": "Show Location & EXIF",
+              "ja": "撮影地と EXIF を表示"
             },
             "description": {
               "zh-CN": "显示地点与参数",
-              "en-US": "Show Location & EXIF"
+              "zh-TW": "顯示地點與參數",
+              "en": "Show Location & EXIF",
+              "en-US": "Show Location & EXIF",
+              "ja": "撮影地と EXIF を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "3db48b0143d43e4e996a4054bc5306fc72fa4122f1689819bb778bbfbf8b5d07"
+  "digest": "6fa361d104b9f3e1dba3211c2c4a9a6b5a8a62d778abb19705ccfd3d658a6ba0"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "纵卷百叶画廊",
-    "en-US": "Vertical Blinds Gallery"
+    "zh-TW": "縱捲百葉藝廊",
+    "en": "Vertical Blinds Gallery",
+    "en-US": "Vertical Blinds Gallery",
+    "ja": "縦型ブラインドギャラリー"
   },
   "description": {
     "zh-CN": "满宽横向切片纵向叠合百叶展开，建筑尺度分明",
-    "en-US": "Full-width horizontal louver slats stacking and expanding vertically on focus"
+    "zh-TW": "滿寬橫向切片縱向疊合百葉展開，建築尺度分明",
+    "en": "Full-width horizontal louver slats stacking and expanding vertically on focus",
+    "en-US": "Full-width horizontal louver slats stacking and expanding vertically on focus",
+    "ja": "全幅の横長スラットが縦に重なり、フォーカス時に建築的スケール感をもって上下に開くギャラリー"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2e6ed2d69de4f83ded7cc5bd8d798935bc61bd139f8f92edf1f0bd8f41387a99",
       "style.css": "e9b9583aee16899fa6396ca116a3b05f343a90af6c9922dfb6d9c9d93d5aa0cf",
-      "script.mjs": "b85a61d635e128a867533f814c89a72c3aec791b7c489c7d5c6f38b58828191c"
+      "script.mjs": "a130f7972dc02b464f0854ecaac83a21bb12e6dfa1a072b7a5d61beb701e977b"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b85a61d635e128a867533f814c89a72c3aec791b7c489c7d5c6f38b58828191c",
-          "bytes": 6947
+          "sha256": "a130f7972dc02b464f0854ecaac83a21bb12e6dfa1a072b7a5d61beb701e977b",
+          "bytes": 7594
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-minimal-stair",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "展开片高",
-              "en-US": "Expanded slat height"
+              "zh-TW": "展開片高",
+              "en": "Expanded slat height",
+              "en-US": "Expanded slat height",
+              "ja": "展開時のパネル高さ"
             },
             "description": {
               "zh-CN": "控制展开焦点百叶的纵向画幅高度",
-              "en-US": "Height of the expanded active louver blade"
+              "zh-TW": "控制展開焦點百葉的縱向畫幅高度",
+              "en": "Height of the expanded active louver blade",
+              "en-US": "Height of the expanded active louver blade",
+              "ja": "展開した注目ルーバーパネルの縦方向サイズを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在百叶右侧显示作品标题与参数",
-              "en-US": "Display caption and camera data"
+              "zh-TW": "在百葉右側顯示作品標題與參數",
+              "en": "Display caption and camera data",
+              "en-US": "Display caption and camera data",
+              "ja": "ルーバー右側に作品タイトルとカメラデータを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "93ee1f549191c7ec7797ee4fff6e37dbb2c52ec32e558857a007cdd91ceaa87b"
+  "digest": "f43d7ca7bead98bcd25034baf944344d016e2a1e53d3e80dac2138e505b59a35"
 }

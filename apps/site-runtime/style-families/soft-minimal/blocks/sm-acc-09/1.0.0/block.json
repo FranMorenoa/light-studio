@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 折壁透视建筑展廊",
-    "en-US": "09 · Folded-Wall Perspective Gallery"
+    "zh-TW": "09 · 折壁透視建築展廊",
+    "en": "09 · Folded-Wall Perspective Gallery",
+    "en-US": "09 · Folded-Wall Perspective Gallery",
+    "ja": "09 · 折り壁パースペクティブギャラリー"
   },
   "description": {
     "zh-CN": "奇偶展板如折叠建筑屏风微倾对向折合，悬停时面向观者展平并向两侧舒展宽度。",
-    "en-US": "Architectural zig-zag screen panels folding across depth and flattening head-on into open view on hover."
+    "zh-TW": "奇偶展板如摺疊建築屏風微傾對向折合，懸停時面向觀者展平並向兩側舒展寬度。",
+    "en": "Architectural zig-zag screen panels folding across depth and flattening head-on into open view on hover.",
+    "en-US": "Architectural zig-zag screen panels folding across depth and flattening head-on into open view on hover.",
+    "ja": "建築の折り屏風のように傾き合うパネルが、ホバーで正面に平らに開いて幅を広げます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "86aa126ad50f0d470743ef69f3b7df4d18994c4ca9f21f5cfbfc096262352193",
       "style.css": "3146bceb447176f483e0f4e2d92462f211450a2e394f23f675f40d57ab645a01",
-      "script.mjs": "35114954df1b1ccb850a335fcb9e06696b52c93e2fc9378cac570de92837b80c"
+      "script.mjs": "4b624ce666d4236f67b84d24cd6d6cdf579f68074eb75b7c08d7bb276350c5d9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "35114954df1b1ccb850a335fcb9e06696b52c93e2fc9378cac570de92837b80c",
-          "bytes": 13787
+          "sha256": "4b624ce666d4236f67b84d24cd6d6cdf579f68074eb75b7c08d7bb276350c5d9",
+          "bytes": 14466
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "折壁透视角",
-              "en-US": "Fold depth"
+              "zh-TW": "折壁透視角",
+              "en": "Fold depth",
+              "en-US": "Fold depth",
+              "ja": "折り深さ"
             },
             "description": {
               "zh-CN": "控制静息状态折壁倾角",
-              "en-US": "Set resting perspective fold angle"
+              "zh-TW": "控制靜息狀態折壁傾角",
+              "en": "Set resting perspective fold angle",
+              "en-US": "Set resting perspective fold angle",
+              "ja": "静止状態における折り壁の遠近傾斜角度を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展壁标签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展壁標籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示编号与作品标题",
-              "en-US": "Display index and title at wall footer"
+              "zh-TW": "展示編號與作品標題",
+              "en": "Display index and title at wall footer",
+              "en-US": "Display index and title at wall footer",
+              "ja": "壁面フッターに番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "558239337044a5dbdbcfb420b09ee798f9f3a9063d01b53b06445db658ee01ce"
+  "digest": "699c4359b810a2e9701d607740ef65d596405c4403f3972d90640b4b502288bb"
 }

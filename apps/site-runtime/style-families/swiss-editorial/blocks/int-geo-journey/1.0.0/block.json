@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "城市足迹与地标轨迹图",
-    "en-US": "Location Footprint Atlas"
+    "zh-TW": "城市足跡與地標軌跡圖",
+    "en": "Location Footprint Atlas",
+    "en-US": "Location Footprint Atlas",
+    "ja": "撮影地フットプリント＆軌跡マップ"
   },
   "description": {
     "zh-CN": "纯本地矢量经纬网格与路线图谱，直接读取作品自带地点名、图注与拍摄参数串联轨迹",
-    "en-US": "Offline SVG graticule & trajectory atlas linked dynamically to work location metadata"
+    "zh-TW": "純本機向量經緯網格與路線圖譜，直接讀取作品自帶地點名、圖註與拍攝參數串聯軌跡",
+    "en": "Offline SVG graticule & trajectory atlas linked dynamically to work location metadata",
+    "en-US": "Offline SVG graticule & trajectory atlas linked dynamically to work location metadata",
+    "ja": "作品に記録された撮影地・キャプション・撮影情報から軌跡を結ぶオフライン SVG 経線アトラス"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "85f33a378ab64f8fdefcfca1ff36003aa9f53fa6693f5991e1222d50e4371ae9",
       "style.css": "b750acb715ef01d88a77d5dc5ed9574736a81ba4cbbf457498db8ee6f4cececf",
-      "script.mjs": "0068b3c37e9c6022ab394c18d4ded76125cb941e5b0e9891096238425bf3d8ef"
+      "script.mjs": "8f6a0eb57603f9c6fc439c6701e8b02d4ad3bd272e6c8ef289d8d58c7287f800"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0068b3c37e9c6022ab394c18d4ded76125cb941e5b0e9891096238425bf3d8ef",
-          "bytes": 11062
+          "sha256": "8f6a0eb57603f9c6fc439c6701e8b02d4ad3bd272e6c8ef289d8d58c7287f800",
+          "bytes": 11779
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "graticule",
             "title": {
               "zh-CN": "图谱底纹样式",
-              "en-US": "Atlas grid"
+              "zh-TW": "圖譜底紋樣式",
+              "en": "Atlas grid",
+              "en-US": "Atlas grid",
+              "ja": "地図の背景罫線"
             },
             "description": {
-              "zh-CN": "切换经纬坐标网或极简等高线底纹"
+              "zh-CN": "切换经纬坐标网或极简等高线底纹",
+              "zh-TW": "切換經緯座標網或極簡等高線底紋",
+              "en": "Switch between graticule coordinates and minimal contour lines",
+              "en-US": "Switch between graticule coordinates and minimal contour lines",
+              "ja": "経緯線グリッドまたはミニマルな等高線背景パターンを切り替えます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "split",
             "title": {
               "zh-CN": "轨迹与画面排布",
-              "en-US": "Atlas layout"
+              "zh-TW": "軌跡與畫面排列",
+              "en": "Atlas layout",
+              "en-US": "Atlas layout",
+              "ja": "地図と作品の配置"
             },
             "description": {
-              "zh-CN": "切换左图谱右站点或上下排布"
+              "zh-CN": "切换左图谱右站点或上下排布",
+              "zh-TW": "切換左圖譜右站點或上下排列",
+              "en": "Switch between side-by-side map and index or vertical stacking",
+              "en-US": "Switch between side-by-side map and index or vertical stacking",
+              "ja": "左地図・右リストの横並びまたは上下縦並びを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示地点与参数",
-              "en-US": "Show location & EXIF"
+              "zh-TW": "顯示地點與參數",
+              "en": "Show location & EXIF",
+              "en-US": "Show location & EXIF",
+              "ja": "撮影地と EXIF を表示"
             },
             "description": {
-              "zh-CN": "在每个足迹站点下方显示拍摄地点与 EXIF 参数"
+              "zh-CN": "在每个足迹站点下方显示拍摄地点与 EXIF 参数",
+              "zh-TW": "在每個足跡站點下方顯示拍攝地點與 EXIF 參數",
+              "en": "Show location name and EXIF beneath each atlas waypoint",
+              "en-US": "Show location name and EXIF beneath each atlas waypoint",
+              "ja": "各地点マーカーの下に撮影地と EXIF データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -222,5 +273,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "05032a7bea32380a675363a5acaf420d4f714d91fb006e2c8b74ed3993f40028"
+  "digest": "1428b5fa05c3f5b6c082c3a2cbb31631a04feda79010aa8d2e7f9d9dae7a77be"
 }

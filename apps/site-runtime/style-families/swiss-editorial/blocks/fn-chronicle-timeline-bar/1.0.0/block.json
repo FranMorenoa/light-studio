@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "编年时间轴文字标尺块",
-    "en-US": "Chronological Milestone Bar"
+    "zh-TW": "編年時間軸文字標尺塊",
+    "en": "Chronological Milestone Bar",
+    "en-US": "Chronological Milestone Bar",
+    "ja": "編年タイムライン文字スケールバー"
   },
   "description": {
     "zh-CN": "顶部通栏时间轨道配实心圆点节点与年份标章，清晰承接创作阶段手记",
-    "en-US": "Horizontal milestone timeline rail with period stamp and stemmed prose"
+    "zh-TW": "頂部通欄時間軌道配實心圓點節點與年份標章，清晰承接創作階段手記",
+    "en": "Horizontal milestone timeline rail with period stamp and stemmed prose",
+    "en-US": "Horizontal milestone timeline rail with period stamp and stemmed prose",
+    "ja": "全幅の水平タイムライン軌道に丸点ノードと年号バッジを配し、制作期ごとの手記へと導きます"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,10 +110,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时间圆点节点",
-              "en-US": "Show milestone dot"
+              "zh-TW": "顯示時間圓點節點",
+              "en": "Show milestone dot",
+              "en-US": "Show milestone dot",
+              "ja": "ノードの丸点を表示"
             },
             "description": {
-              "zh-CN": "在顶部水平轨道转折处绘制实心时间刻度圆点"
+              "zh-CN": "在顶部水平轨道转折处绘制实心时间刻度圆点",
+              "zh-TW": "在頂部水平軌道轉折處繪製實心時間刻度圓點",
+              "en": "Draw solid milestone dots along the upper horizontal track",
+              "en-US": "Draw solid milestone dots along the upper horizontal track",
+              "ja": "上部水平レールの節目に塗りつぶしの時間軸丸点を描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -114,10 +130,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示垂直引导线",
-              "en-US": "Show stem line"
+              "zh-TW": "顯示垂直引導線",
+              "en": "Show stem line",
+              "en-US": "Show stem line",
+              "ja": "縦のガイド線を表示"
             },
             "description": {
-              "zh-CN": "显示节点下方顺延至叙事文字的竖向细线"
+              "zh-CN": "显示节点下方顺延至叙事文字的竖向细线",
+              "zh-TW": "顯示節點下方順延至敘事文字的豎向細線",
+              "en": "Show vertical stem rule dropping from node to narrative copy",
+              "en-US": "Show vertical stem rule dropping from node to narrative copy",
+              "ja": "ノード下から解説テキストへ伸びる縦細線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,5 +157,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "02df11bae3ae13eadc1ce54340b12a77c6da9d1482cf726cdab11b586b1163cc"
+  "digest": "0b063adbc2a0f36c125de8e600ca93a67cf3f9bf00b4694f528d3392ecdb044c"
 }

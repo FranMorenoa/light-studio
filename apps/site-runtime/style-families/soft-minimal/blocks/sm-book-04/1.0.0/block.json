@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "04 · 硫酸纸护页翻折画册",
-    "en-US": "04 · Translucent Vellum Guard Monograph"
+    "zh-TW": "04 · 描圖紙護頁翻折畫冊",
+    "en": "04 · Translucent Vellum Guard Monograph",
+    "en-US": "04 · Translucent Vellum Guard Monograph",
+    "ja": "04 · 半透明ベラム保護紙モノグラフ"
   },
   "description": {
     "zh-CN": "手工摄影画册特有的半透明硫酸纸保护页结构，悬停或聚焦即绕装订书脊向侧翻开显露清晰原图。",
-    "en-US": "Handmade monograph with a translucent vellum guard sheet that swings smoothly aside around the binding spine."
+    "zh-TW": "手工攝影畫冊特有的半透明描圖紙保護頁結構，懸停或聚焦即繞裝訂書脊向側翻開顯露清晰原圖。",
+    "en": "Handmade monograph with a translucent vellum guard sheet that swings smoothly aside around the binding spine.",
+    "en-US": "Handmade monograph with a translucent vellum guard sheet that swings smoothly aside around the binding spine.",
+    "ja": "手製写真集の半透明ベラム保護紙を再現し、ホバーやフォーカスで背表紙を軸にめくれて原画が現れます。"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "7313bad7d27197ed0b5a312100162d64902d90173c323dc7f53a47707e9f5c67",
       "style.css": "75da84e08c72003ea3b5ba7aefc4cf8b0d9ae1c6ce57f4a996acc5c0d6183fce",
-      "script.mjs": "9e532ef164d88fbe9511b2b98729e42388f41838a5444cc1144bcb91ec07b092"
+      "script.mjs": "a5af4c1097ad2854238dbe278553799a8080606ea3c4b1e1edb07b28d850b431"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9e532ef164d88fbe9511b2b98729e42388f41838a5444cc1144bcb91ec07b092",
-          "bytes": 14719
+          "sha256": "a5af4c1097ad2854238dbe278553799a8080606ea3c4b1e1edb07b28d850b431",
+          "bytes": 15919
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "frosted",
             "title": {
               "zh-CN": "硫酸纸透度",
-              "en-US": "Vellum tint"
+              "zh-TW": "描圖紙透度",
+              "en": "Vellum tint",
+              "en-US": "Vellum tint",
+              "ja": "ベラム紙の透明度"
             },
             "description": {
               "zh-CN": "调整硫酸纸保护页的半透磨砂浓度",
-              "en-US": "Adjust translucent vellum frost density"
+              "zh-TW": "調整描圖紙保護頁的半透明霧化濃度",
+              "en": "Adjust translucent vellum frost density",
+              "en-US": "Adjust translucent vellum frost density",
+              "ja": "半透明ベラム保護紙の曇り濃さを調整"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示护页下题签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示護頁下題籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示页码编号与图注",
-              "en-US": "Display folio index and caption"
+              "zh-TW": "展示頁碼編號與圖注",
+              "en": "Display folio index and caption",
+              "en-US": "Display folio index and caption",
+              "ja": "フォリオ番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -182,5 +221,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1d8659474af2f9ce7b624461988a2ae4ba11c0cfcfe9f1ba84ba00364de5e28d"
+  "digest": "7e4c62c538e7187d3c68614b5c08d542e5302190df56daf1523586c431cd99f7"
 }

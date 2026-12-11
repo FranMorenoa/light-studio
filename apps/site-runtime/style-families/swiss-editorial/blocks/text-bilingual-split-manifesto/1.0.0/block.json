@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双语对照宣言排版块",
-    "en-US": "Bilingual Parallel Manifesto"
+    "zh-TW": "雙語對照宣言排版塊",
+    "en": "Bilingual Parallel Manifesto",
+    "en-US": "Bilingual Parallel Manifesto",
+    "ja": "2言語対訳マニフェスト"
   },
   "description": {
     "zh-CN": "50/50 竖向细线等分双栏平行宣言，适合双语摄影展主旨与声明呈现",
-    "en-US": "Balanced 50/50 bilingual manifesto split by a crisp vertical hairline"
+    "zh-TW": "50/50 縱向細線等分雙欄平行宣言，適合雙語攝影展主旨與聲明呈現",
+    "en": "Balanced 50/50 bilingual manifesto split by a crisp vertical hairline",
+    "en-US": "Balanced 50/50 bilingual manifesto split by a crisp vertical hairline",
+    "ja": "50/50 の極細縦線で均等分割した2言語並列ステートメント。展示趣旨の対訳に最適です"
   },
   "category": "editorial-text",
   "provenance": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -109,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示中轴竖线",
-              "en-US": "Show center divider"
+              "zh-TW": "顯示中軸豎線",
+              "en": "Show center divider",
+              "en-US": "Show center divider",
+              "ja": "中央の縦区切り線を表示"
             },
             "description": {
-              "zh-CN": "在双语两栏正中显示 1px 瑞士竖向分隔线"
+              "zh-CN": "在双语两栏正中显示 1px 瑞士竖向分隔线",
+              "zh-TW": "在雙語兩欄正中顯示 1px 瑞士垂直分隔線",
+              "en": "Show a 1px Swiss vertical hairline between bilingual columns",
+              "en-US": "Show a 1px Swiss vertical hairline between bilingual columns",
+              "ja": "2言語2列の中央に 1px の垂直区切り線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -122,10 +138,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示上下收边线",
-              "en-US": "Show frame rules"
+              "zh-TW": "顯示上下收邊線",
+              "en": "Show frame rules",
+              "en-US": "Show frame rules",
+              "ja": "上下の枠線を表示"
             },
             "description": {
-              "zh-CN": "在双语宣言顶部与底部绘制细框线"
+              "zh-CN": "在双语宣言顶部与底部绘制细框线",
+              "zh-TW": "在雙語宣言頂部與底部繪製細框線",
+              "en": "Draw hairline borders at the top and bottom of manifesto",
+              "en-US": "Draw hairline borders at the top and bottom of manifesto",
+              "ja": "マニフェストの上下に極細の境界線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -142,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c6303afd87b7a24ab961d7eaffca9fef4b619f4a19f36cb2c6c183ca4aee3f32"
+  "digest": "9e4ec56cd9cff3e2b503e4800a4a72d9d0b8635892ef99e0279a1434cb95c4ff"
 }

@@ -185,6 +185,31 @@ async function cleanupAfterChild(
 }
 
 describe('桌面打包资源闭包', () => {
+  it('build-kernel 与 package-app 把单块实时预览 8 张内置样本图放进 resources/kernel/images', () => {
+    const sampleImages = readdirSync(
+      join(ROOT, 'apps', 'studio', 'src', 'server', 'preview-samples', 'images'),
+    )
+      .filter((name) => name.endsWith('.webp'))
+      .sort();
+    expect(sampleImages).toHaveLength(8);
+
+    const buildKernelSrc = readFileSync(
+      join(ROOT, 'apps', 'desktop', 'scripts', 'build-kernel.mjs'),
+      'utf8',
+    );
+    expect(buildKernelSrc).toContain('preview-samples');
+    expect(buildKernelSrc).toContain("join(outDir, 'images')");
+
+    const packageAppSrc = readFileSync(
+      join(ROOT, 'apps', 'desktop', 'scripts', 'package-app.mjs'),
+      'utf8',
+    );
+    for (const fileName of sampleImages) {
+      expect(packageAppSrc).toContain(fileName);
+    }
+    expect(packageAppSrc).toContain("'kernel', 'images'");
+  });
+
   it('extraResources 覆盖内核/界面/模板/生产风格族/随包 Git/正式入口/图标，且内核不进 asar', () => {
     expect(extra('.')?.from).toBe('dist');
     expect(extra('.')?.filter).toEqual(
@@ -193,6 +218,7 @@ describe('桌面打包资源闭包', () => {
     expect(extra('ui')?.from).toBe('../../apps/studio/dist');
     expect(extra('templates')?.from).toBe('../../apps/site-runtime/templates');
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');
+    expect(extra('runtime-vendors')?.from).toBe('../../apps/site-runtime/runtime-vendors');
     expect(extra('git')?.from).toBe('build/git');
     expect(extra('bin')?.from).toBe('resources/bin');
     expect(extra('icon.png')?.from).toBe('build/icon.png');
@@ -204,19 +230,20 @@ describe('桌面打包资源闭包', () => {
     expect(builderConfig.asarUnpack).toEqual(expect.arrayContaining(['**/*.node']));
   });
 
-  it('packagedLayout 的六个入口与 extraResources 的终点一一对应', () => {
+  it('packagedLayout 的七个入口与 extraResources 的终点一一对应', () => {
     const resources = join('C:', 'fake', 'resources');
     expect(packagedLayout(resources)).toEqual({
       kernelEntry: join(resources, 'kernel', 'server.mjs'),
       uiDir: join(resources, 'ui'),
       templatesDir: join(resources, 'templates'),
       styleFamiliesDir: join(resources, 'style-families'),
+      runtimeVendorsDir: join(resources, 'runtime-vendors'),
       gitExecutable: join(resources, 'git', 'cmd', 'git.exe'),
       binDir: join(resources, 'bin'),
     });
   });
 
-  it('生产启动把内核/UI/模板/风格族从 resourcesPath 注入，而不是仓库路径', async () => {
+  it('生产启动把内核/UI/模板/风格族/运行时厂商脚本从 resourcesPath 注入，而不是仓库路径', async () => {
     const sandbox = await mkdtemp(join(tmpdir(), 'psb-resource-closure-'));
     const resources = join(sandbox, 'resources');
     const project = join(sandbox, 'project');
@@ -225,6 +252,7 @@ describe('桌面打包资源闭包', () => {
     await mkdir(join(resources, 'ui'), { recursive: true });
     await mkdir(join(resources, 'templates'), { recursive: true });
     await mkdir(join(resources, 'style-families'), { recursive: true });
+    await mkdir(join(resources, 'runtime-vendors'), { recursive: true });
     await mkdir(project, { recursive: true });
     // 假内核：按真实内核的握手契约写出 session.json，并把 argv/env 留证。
     await writeFile(
@@ -240,6 +268,7 @@ describe('桌面打包资源闭包', () => {
         '  env: {',
         '    templates: process.env.PSB_BUILTIN_TEMPLATES,',
         '    families: process.env.PSB_PRODUCTION_STYLE_FAMILIES,',
+        '    runtimeVendors: process.env.PSB_RUNTIME_VENDORS,',
         '    initCwd: process.env.INIT_CWD,',
         '    runAsNode: process.env.ELECTRON_RUN_AS_NODE,',
         '  },',
@@ -271,6 +300,7 @@ describe('桌面打包资源闭包', () => {
       expect(record.argv).toEqual(['--project', project, '--ui-dir', join(resources, 'ui')]);
       expect(record.env.templates).toBe(join(resources, 'templates'));
       expect(record.env.families).toBe(join(resources, 'style-families'));
+      expect(record.env.runtimeVendors).toBe(join(resources, 'runtime-vendors'));
       expect(record.env.initCwd).toBe(project);
       expect(record.env.runAsNode).toBe('1');
     } catch (error) {

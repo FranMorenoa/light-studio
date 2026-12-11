@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "左图右档案清册详情",
-    "en-US": "Archive Dossier Detail"
+    "zh-TW": "左圖右檔案清冊詳情",
+    "en": "Archive Dossier Detail",
+    "en-US": "Archive Dossier Detail",
+    "ja": "左写真・右アーカイブ台帳詳細"
   },
   "description": {
     "zh-CN": "64/36 建筑感分屏详情，左侧吸顶无裁切原片、右侧瑞士细线编目清册与手记",
-    "en-US": "64/36 sticky-stage plate paired with scrolling Swiss archival dossier rail"
+    "zh-TW": "64/36 建築感分割畫面詳情，左側置頂無裁切原片、右側瑞士細線編目清冊與手記",
+    "en": "64/36 sticky-stage plate paired with scrolling Swiss archival dossier rail",
+    "en-US": "64/36 sticky-stage plate paired with scrolling Swiss archival dossier rail",
+    "ja": "64/36 の建築的分割詳細。左にスクロール追従の無トリミング原板、右に細線台帳と手記を配置します"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "52892831baf2e6a239a67ca29b8dc2e7a30f61d2d1d0983684076e4b09170aac",
       "style.css": "3443f5351ffde10ff6b367d89eae9e83c53a7aa023c0ba307c21c71e3c473c0c",
-      "script.mjs": "01ff043af4dc95107a21a83f96d668939cceee572ee69a5cc8d6d6d473eff208"
+      "script.mjs": "a8f42ccffc1f973a4db08de194fd38119d90a42cdf9b3f828cac28d60394c6af"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "01ff043af4dc95107a21a83f96d668939cceee572ee69a5cc8d6d6d473eff208",
-          "bytes": 8174
+          "sha256": "a8f42ccffc1f973a4db08de194fd38119d90a42cdf9b3f828cac28d60394c6af",
+          "bytes": 8945
         }
       },
       "paramsSchema": {
@@ -88,10 +97,17 @@
             "default": true,
             "title": {
               "zh-CN": "左侧大图随屏吸顶",
-              "en-US": "Sticky image stage"
+              "zh-TW": "左側大圖隨畫面置頂",
+              "en": "Sticky image stage",
+              "en-US": "Sticky image stage",
+              "ja": "左の主画像を固定追従"
             },
             "description": {
-              "zh-CN": "在长档案或组照滚动阅览时保持左侧作品固定"
+              "zh-CN": "在长档案或组照滚动阅览时保持左侧作品固定",
+              "zh-TW": "在長檔案或組照捲動閱覽時保持左側作品固定",
+              "en": "Keep the left photograph pinned while scrolling long dossiers",
+              "en-US": "Keep the left photograph pinned while scrolling long dossiers",
+              "ja": "長い資料や解説をスクロール中も左側の写真を固定します"
             },
             "uiGroup": "layout",
             "widget": "toggle"
@@ -101,10 +117,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片帧号",
-              "en-US": "Show frame index"
+              "zh-TW": "顯示底片幀號",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "フィルム番号を表示"
             },
             "description": {
-              "zh-CN": "在每幅作品的编目行前显示自动等宽序号"
+              "zh-CN": "在每幅作品的编目行前显示自动等宽序号",
+              "zh-TW": "在每幅作品的編目行前顯示自動等寬序號",
+              "en": "Show automatic monospace index before each catalog row",
+              "en-US": "Show automatic monospace index before each catalog row",
+              "ja": "各目録行の先頭に等幅の自動通し番号を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,5 +157,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "bd6239d68337ca4c2921dcde82f7622ac8c9616b1d7ff79ec9ec2538ac537d22"
+  "digest": "da97c63859dd3226ca717fed41cdd9c63f44f77c1043890eb80c007cb67a6b01"
 }

@@ -255,10 +255,22 @@ export const RuntimeAssetsSchema = z.array(RuntimeAssetIdSchema).superRefine((it
   }
 });
 
+export const BlockPreviewSchema = z
+  .object({
+    thumbnail: z.string().min(1).optional(),
+    thumbnailDark: z.string().min(1).optional(),
+    thumbnailLight: z.string().min(1).optional(),
+    sourceViewport: z.string().min(1).optional(),
+  })
+  .strict();
+export type BlockPreview = z.infer<typeof BlockPreviewSchema>;
+
 const VariantSchema = z
   .object({
     id: BlockSlugSchema,
     name: zNonEmptyLocalized,
+    description: zNonEmptyLocalized.optional(),
+    preview: BlockPreviewSchema.optional(),
     files: z
       .object({
         html: DeclaredFileSchema,
@@ -305,15 +317,7 @@ export const BlockManifestSchema = z
     description: zNonEmptyLocalized.optional(),
     category: BlockSlugSchema,
     provenance: ProvenanceSchema,
-    preview: z
-      .object({
-        thumbnail: z.string().min(1).optional(),
-        thumbnailDark: z.string().min(1).optional(),
-        thumbnailLight: z.string().min(1).optional(),
-        sourceViewport: z.string().min(1).optional(),
-      })
-      .strict()
-      .optional(),
+    preview: BlockPreviewSchema.optional(),
     pageKinds: z.array(PageKindSchema).min(1),
     inputs: z.array(InputSchema),
     fonts: z.array(z.object({ id: BlockSlugSchema }).strict()),
@@ -400,6 +404,20 @@ function hasDefaultMismatch(node: ParamsNode, depth = 0): boolean {
   return false;
 }
 
+/** 收集预览配置中声明的缩略图相对路径。 */
+export function collectPreviewPaths(preview: BlockPreview | undefined): readonly string[] {
+  if (preview === undefined) {
+    return [];
+  }
+  const paths: string[] = [];
+  for (const candidate of [preview.thumbnail, preview.thumbnailDark, preview.thumbnailLight]) {
+    if (candidate !== undefined) {
+      paths.push(candidate);
+    }
+  }
+  return paths;
+}
+
 /** 结构反例清单（block.invalid_manifest）；路径字节级问题归加载器（block.resource_invalid）。 */
 export function validateBlockManifestStructure(manifest: BlockManifest): Diagnostic[] {
   const target = { kind: 'artifact', id: `${manifest.id}/${BLOCK_MANIFEST_FILE}` } as const;
@@ -447,6 +465,36 @@ export function validateBlockManifestStructure(manifest: BlockManifest): Diagnos
         declaredByLowerKey.set(key, declared);
       }
     }
+  }
+  // 块级与变体级 preview 缩略图路径大小写碰撞校验：同路径完全一致允许复用，大小写冲突拒绝。
+  const previewByLowerKey = new Map<string, string>();
+  let hasPreviewCaseCollision = false;
+  for (const preview of [
+    manifest.preview,
+    ...manifest.variants.map((variant) => variant.preview),
+  ]) {
+    for (const previewPath of collectPreviewPaths(preview)) {
+      const key = previewPath.toLowerCase();
+      const fileConflict = declaredByLowerKey.get(key);
+      if (fileConflict !== undefined && fileConflict.path !== previewPath) {
+        hasPreviewCaseCollision = true;
+        break;
+      }
+      const previous = previewByLowerKey.get(key);
+      if (previous !== undefined && previous !== previewPath) {
+        hasPreviewCaseCollision = true;
+        break;
+      }
+      if (previous === undefined) {
+        previewByLowerKey.set(key, previewPath);
+      }
+    }
+    if (hasPreviewCaseCollision) {
+      break;
+    }
+  }
+  if (hasPreviewCaseCollision) {
+    push('preview', 'case-collision');
   }
   for (const variant of manifest.variants) {
     const requirements = variant.contentRequirements ?? {};

@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -196,7 +204,7 @@ export function init({ root, params, signal }) {
       curTone === 'amber'
         ? t.t('琥珀框线', 'Amber', '琥珀框線', 'アンバー')
         : t.t('亮白框线', 'Bright', '亮白框線', 'ブライト');
-    readout.textContent = t.t('焦段取景框 ', 'Reticle ') + curFocal;
+    readout.textContent = t.t('焦段取景框 ', 'Reticle ', '焦段取景框 ', 'フレーム枠 ') + curFocal;
   };
 
   items.forEach((it, i) => {

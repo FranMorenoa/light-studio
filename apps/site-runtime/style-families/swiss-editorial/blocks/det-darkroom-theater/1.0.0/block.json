@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗房极黑沉浸详情",
-    "en-US": "Darkroom Theater Detail"
+    "zh-TW": "暗房極黑沉浸詳情",
+    "en": "Darkroom Theater Detail",
+    "en-US": "Darkroom Theater Detail",
+    "ja": "暗室シアター没入詳細"
   },
   "description": {
     "zh-CN": "零干扰居中原比例大作舞台，原生可折叠档案抽屉承载说明与诚实 EXIF 参数",
-    "en-US": "Zero-distraction centered darkroom stage with collapsible dossier & EXIF drawer"
+    "zh-TW": "零干擾置中原比例大作舞台，原生可摺疊檔案抽屜承載說明與誠實 EXIF 參數",
+    "en": "Zero-distraction centered darkroom stage with collapsible dossier & EXIF drawer",
+    "en-US": "Zero-distraction centered darkroom stage with collapsible dossier & EXIF drawer",
+    "ja": "邪魔な装飾を削ぎ落とした中央配置の原板舞台。折りたたみ式の資料ドロワーで解説と EXIF を確認できます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6a398e43bc59b1167721135790ab5c2ab30b108fc7277e0e9501bad4d9d174c7",
       "style.css": "07d7bbd29ae0cb7c61b9ea1dec9fb611b502a22d11c0723309ebac15a78e73a2",
-      "script.mjs": "671648952eef46664e4f0d958dd32ce6efacc1337f115bb42a350876cd2f9201"
+      "script.mjs": "2627ade9a730f8428baeac7e311e24ef578e5f6366de36f1f46d96226ea9c179"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "671648952eef46664e4f0d958dd32ce6efacc1337f115bb42a350876cd2f9201",
-          "bytes": 8175
+          "sha256": "2627ade9a730f8428baeac7e311e24ef578e5f6366de36f1f46d96226ea9c179",
+          "bytes": 8907
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "darkroom",
             "title": {
               "zh-CN": "暗房舞台底色",
-              "en-US": "Stage tone"
+              "zh-TW": "暗房舞台底色",
+              "en": "Stage tone",
+              "en-US": "Stage tone",
+              "ja": "暗室ステージ背景色"
             },
             "description": {
-              "zh-CN": "选择跟随全站配色或固定使用深炭暗房舞台"
+              "zh-CN": "选择跟随全站配色或固定使用深炭暗房舞台",
+              "zh-TW": "選擇跟隨全站配色或固定使用深炭暗房舞台",
+              "en": "Follow site palette or force deep charcoal darkroom stage",
+              "en-US": "Follow site palette or force deep charcoal darkroom stage",
+              "ja": "サイト配色に従うか、暗室チャコール舞台に固定します"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -102,10 +118,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示档案与参数抽屉",
-              "en-US": "Show dossier drawer"
+              "zh-TW": "顯示檔案與參數抽屜",
+              "en": "Show dossier drawer",
+              "en-US": "Show dossier drawer",
+              "ja": "資料・撮影データドロワーを表示"
             },
             "description": {
-              "zh-CN": "控制底部可展开的作品叙事与相机参数抽屉"
+              "zh-CN": "控制底部可展开的作品叙事与相机参数抽屉",
+              "zh-TW": "控制底部可展開的作品敘事與相機參數抽屜",
+              "en": "Toggle expandable bottom narrative and camera EXIF drawer",
+              "en-US": "Toggle expandable bottom narrative and camera EXIF drawer",
+              "ja": "下部の展開式・作品解説＆カメラデータドロワーの表示を切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -116,10 +139,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "舞台视口限高",
-              "en-US": "Stage height"
+              "zh-TW": "舞台視窗限高",
+              "en": "Stage height",
+              "en-US": "Stage height",
+              "ja": "ステージ最大高さ"
             },
             "description": {
-              "zh-CN": "约束单幅作品在桌面屏上的最大视觉高度"
+              "zh-CN": "约束单幅作品在桌面屏上的最大视觉高度",
+              "zh-TW": "約束單幅作品在桌面螢幕上的最大視覺高度",
+              "en": "Constrain maximum desktop viewport height for single plates",
+              "en-US": "Constrain maximum desktop viewport height for single plates",
+              "ja": "デスクトップ画面における単作表示の最大視覚高さを制限します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9150e0f014cedfc5fdd658940badbf07502fe9d0bce81bd7868408cad7c7792c"
+  "digest": "36350804575c941d2d9cf99002fce44a0044c705167cdddfb90d87bd3caf148c"
 }

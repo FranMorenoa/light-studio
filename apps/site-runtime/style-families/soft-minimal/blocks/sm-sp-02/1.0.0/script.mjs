@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal, reducedMotion }) {
   const blockRoot = root.querySelector('[data-psb-root]');
   const inst =
@@ -35,14 +54,22 @@ export function init({ root, signal, reducedMotion }) {
   loupeBtn.type = 'button';
   loupeBtn.className = 'sm-sp02-toggle is-active';
   loupeBtn.setAttribute('aria-pressed', 'true');
-  loupeBtn.textContent = 'Loupe: 2.4x';
+  loupeBtn.textContent = pickLoc4(
+    doc,
+    '放大镜: 2.4×',
+    '放大鏡: 2.4×',
+    'Loupe: 2.4x',
+    'ルーペ: 2.4×',
+  );
   loupeBtn.addEventListener(
     'click',
     () => {
       loupeOn = !loupeOn;
       loupeBtn.classList.toggle('is-active', loupeOn);
       loupeBtn.setAttribute('aria-pressed', loupeOn ? 'true' : 'false');
-      loupeBtn.textContent = loupeOn ? 'Loupe: 2.4x' : 'Loupe: Off';
+      loupeBtn.textContent = loupeOn
+        ? pickLoc4(doc, '放大镜: 2.4×', '放大鏡: 2.4×', 'Loupe: 2.4x', 'ルーペ: 2.4×')
+        : pickLoc4(doc, '放大镜: 关', '放大鏡: 關', 'Loupe: Off', 'ルーペ: オフ');
       items.forEach((it) => {
         if (!it.img) return;
         setLocalVar(it.img, 'sp02-s', loupeOn ? '1' : '1');
@@ -93,7 +120,10 @@ export function init({ root, signal, reducedMotion }) {
     if (dialog) return dialog;
     dialog = tag(doc.createElement('dialog'));
     dialog.className = 'sm-lb-dialog';
-    dialog.setAttribute('aria-label', 'Lightbox');
+    dialog.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '灯箱看图', '燈箱看圖', 'Lightbox', '拡大表示'),
+    );
     const wrap = tag(doc.createElement('div'));
     wrap.className = 'sm-lb-wrap';
     const lbTop = tag(doc.createElement('div'));
@@ -105,17 +135,26 @@ export function init({ root, signal, reducedMotion }) {
     const prevBtn = tag(doc.createElement('button'));
     prevBtn.type = 'button';
     prevBtn.className = 'sm-lb-btn';
-    prevBtn.setAttribute('aria-label', 'Previous image');
+    prevBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '上一张', '上一張', 'Previous image', '前の画像へ'),
+    );
     prevBtn.textContent = '←';
     const nextBtn = tag(doc.createElement('button'));
     nextBtn.type = 'button';
     nextBtn.className = 'sm-lb-btn';
-    nextBtn.setAttribute('aria-label', 'Next image');
+    nextBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '下一张', '下一張', 'Next image', '次の画像へ'),
+    );
     nextBtn.textContent = '→';
     const closeBtn = tag(doc.createElement('button'));
     closeBtn.type = 'button';
     closeBtn.className = 'sm-lb-btn';
-    closeBtn.setAttribute('aria-label', 'Close lightbox');
+    closeBtn.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+    );
     closeBtn.textContent = '×';
     actions.append(prevBtn, nextBtn, closeBtn);
     lbTop.append(lbCount, actions);

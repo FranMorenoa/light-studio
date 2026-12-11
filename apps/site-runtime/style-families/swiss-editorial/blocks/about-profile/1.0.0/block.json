@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "摄影师档案与器材志",
-    "en-US": "Photographer Profile"
+    "zh-TW": "攝影師檔案與器材誌",
+    "en": "Photographer Profile",
+    "en-US": "Photographer Profile",
+    "ja": "写真家プロフィール＆機材録"
   },
   "description": {
     "zh-CN": "经典非对称关于开本：可选竖幅人像配个人陈述、器材清册与联系入口",
-    "en-US": "Classic asymmetric portrait spread with bio statement, gear list & contact links"
+    "zh-TW": "經典非對稱關於開本：選用直幅人像配個人陳述、器材清冊與聯絡入口",
+    "en": "Classic asymmetric portrait spread with bio statement, gear list & contact links",
+    "en-US": "Classic asymmetric portrait spread with bio statement, gear list & contact links",
+    "ja": "縦位置ポートレート（任意）に略歴・使用機材リスト・連絡先を組み合わせた定番の非対称プロフィール見開き"
   },
   "category": "about",
   "provenance": {
@@ -85,7 +91,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -109,10 +118,17 @@
             "default": "left",
             "title": {
               "zh-CN": "人像栏位位置",
-              "en-US": "Portrait side"
+              "zh-TW": "人像欄位位置",
+              "en": "Portrait side",
+              "en-US": "Portrait side",
+              "ja": "ポートレート配置側"
             },
             "description": {
-              "zh-CN": "切换人像照片在左或右"
+              "zh-CN": "切换人像照片在左或右",
+              "zh-TW": "切換人像照片在左或右",
+              "en": "Place the portrait photograph on the left or right",
+              "en-US": "Place the portrait photograph on the left or right",
+              "ja": "ポートレート写真の配置を左側または右側に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示器材分隔线",
-              "en-US": "Show list dividers"
+              "zh-TW": "顯示器材分隔線",
+              "en": "Show list dividers",
+              "en-US": "Show list dividers",
+              "ja": "機材リストの罫線を表示"
             },
             "description": {
-              "zh-CN": "在器材清单条目之间绘制 1px 细线"
+              "zh-CN": "在器材清单条目之间绘制 1px 细线",
+              "zh-TW": "在器材清單條目之間繪製 1px 細線",
+              "en": "Draw 1px hairlines between equipment list entries",
+              "en-US": "Draw 1px hairlines between equipment list entries",
+              "ja": "機材リスト各項目の間に 1px の区切り細線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -135,10 +158,17 @@
             "default": false,
             "title": {
               "zh-CN": "紧凑边距模式",
-              "en-US": "Compact spacing"
+              "zh-TW": "緊湊邊距模式",
+              "en": "Compact spacing",
+              "en-US": "Compact spacing",
+              "ja": "コンパクト余白"
             },
             "description": {
-              "zh-CN": "收紧模块上下垂直留白"
+              "zh-CN": "收紧模块上下垂直留白",
+              "zh-TW": "收緊模組上下垂直留白",
+              "en": "Tighten vertical padding above and below the module",
+              "en-US": "Tighten vertical padding above and below the module",
+              "ja": "ブロック上下の余白をコンパクトに引き締めます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -168,5 +198,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "4a96f20bdea8aa0b7339ac7a3825a2ee68ca0b91247ec23e084fdcc8675bb04c"
+  "digest": "acdbf683f40397ac31a221c3b0a9ca84a148537795af2d3e0b1ae2f9ee45ee56"
 }

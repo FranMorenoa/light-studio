@@ -36,8 +36,23 @@ export function init({ root, signal, reducedMotion }) {
   const created = [];
   let destroyed = false;
 
-  const isEn = (doc.documentElement.lang || '').toLowerCase().startsWith('en');
-  const L = (zh, en) => (isEn ? en : zh);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const L = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
 
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);
@@ -114,17 +129,20 @@ export function init({ root, signal, reducedMotion }) {
     closeDialog();
     let lbIdx = ((startIdx % pages.length) + pages.length) % pages.length;
     const dlg = el('dialog', 'sm-lb-dialog');
-    dlg.setAttribute('aria-label', L('画册页检视', 'Book plate view'));
+    dlg.setAttribute(
+      'aria-label',
+      L('画册页检视', '畫冊頁檢視', 'Book plate view', '画集ページプレビュー'),
+    );
 
     const wrap = el('div', 'sm-lb-wrap');
     const head = el('div', 'sm-lb-head');
     const countEl = el('span', 'sm-ui-readout');
     const navGroup = el('div', 'sm-ui-group');
-    const prevBtn = el('button', 'sm-ui-btn', '← ' + L('上一页', 'Prev'));
+    const prevBtn = el('button', 'sm-ui-btn', '← ' + L('上一页', '上一頁', 'Prev', '前のページ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'sm-ui-btn', L('下一页', 'Next') + ' →');
+    const nextBtn = el('button', 'sm-ui-btn', L('下一页', '下一頁', 'Next', '次のページ') + ' →');
     nextBtn.type = 'button';
-    const closeBtn = el('button', 'sm-ui-btn', L('关闭', 'Close'));
+    const closeBtn = el('button', 'sm-ui-btn', L('关闭', '關閉', 'Close', '閉じる'));
     closeBtn.type = 'button';
     if (pages.length <= 1) {
       prevBtn.hidden = true;
@@ -189,9 +207,17 @@ export function init({ root, signal, reducedMotion }) {
   const rightGroup = el('div', 'sm-ui-group');
 
   const counterEl = el('span', 'sm-ui-readout');
-  const prevBtn = el('button', 'sm-ui-btn', '← ' + L('上翻页', 'Prev Spread'));
+  const prevBtn = el(
+    'button',
+    'sm-ui-btn',
+    '← ' + L('上翻页', '上翻頁', 'Prev Spread', '前の見開き'),
+  );
   prevBtn.type = 'button';
-  const nextBtn = el('button', 'sm-ui-btn', L('下翻页', 'Next Spread') + ' →');
+  const nextBtn = el(
+    'button',
+    'sm-ui-btn',
+    L('下翻页', '下翻頁', 'Next Spread', '次の見開き') + ' →',
+  );
   nextBtn.type = 'button';
   leftGroup.append(counterEl, prevBtn, nextBtn);
 
@@ -222,7 +248,7 @@ export function init({ root, signal, reducedMotion }) {
   }
 
   if (totalSpreads > 1) {
-    const allBtn = el('button', 'sm-ui-btn', L('全览', 'All Pages'));
+    const allBtn = el('button', 'sm-ui-btn', L('全览', '全覽', 'All Pages', '全ページ'));
     allBtn.type = 'button';
     setBtnState(allBtn, 'aria-pressed', false);
     rightGroup.append(allBtn);
@@ -236,7 +262,11 @@ export function init({ root, signal, reducedMotion }) {
   // Mode-specific physical book controls
   if (CFG.mode === 'pull') {
     let pulled = false;
-    const pullBtn = el('button', 'sm-ui-btn', L('抽拉出函', 'Pull Spine'));
+    const pullBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('抽拉出函', '抽拉出函', 'Pull Spine', '函を引き出す'),
+    );
     pullBtn.type = 'button';
     setBtnState(pullBtn, 'aria-pressed', false);
     rightGroup.append(pullBtn);
@@ -252,14 +282,20 @@ export function init({ root, signal, reducedMotion }) {
   if (CFG.mode === 'vellum') {
     let lifted = false;
     const vellumEl = CFG.vellumSel ? blk.querySelector(CFG.vellumSel) : null;
-    const vBtn = el('button', 'sm-ui-btn', L('掀开硫酸纸', 'Lift Vellum'));
+    const vBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('掀开硫酸纸', '掀開硫酸紙', 'Lift Vellum', 'グラシン紙をめくる'),
+    );
     vBtn.type = 'button';
     setBtnState(vBtn, 'aria-pressed', false);
     rightGroup.append(vBtn);
     on(vBtn, 'click', () => {
       lifted = !lifted;
       setBtnState(vBtn, 'aria-pressed', lifted);
-      vBtn.textContent = lifted ? L('盖回护页', 'Lower Vellum') : L('掀开硫酸纸', 'Lift Vellum');
+      vBtn.textContent = lifted
+        ? L('盖回护页', '蓋回護頁', 'Lower Vellum', 'グラシン紙を戻す')
+        : L('掀开硫酸纸', '掀開硫酸紙', 'Lift Vellum', 'グラシン紙をめくる');
       if (vellumEl) vellumEl.classList.toggle('sm-book-vellum-lifted', lifted);
     });
     cleanups.push(() => vellumEl?.classList.remove('sm-book-vellum-lifted'));
@@ -267,13 +303,19 @@ export function init({ root, signal, reducedMotion }) {
 
   if (CFG.mode === 'leporello') {
     let flat = false;
-    const foldBtn = el('button', 'sm-ui-btn', L('展平经折', 'Flatten Fold'));
+    const foldBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('展平经折', '展平經摺', 'Flatten Fold', '蛇腹を平らにする'),
+    );
     foldBtn.type = 'button';
     setBtnState(foldBtn, 'aria-pressed', false);
     rightGroup.append(foldBtn);
     const applyFold = () => {
       setBtnState(foldBtn, 'aria-pressed', flat);
-      foldBtn.textContent = flat ? L('恢复折角', 'Pleat Fold') : L('展平经折', 'Flatten Fold');
+      foldBtn.textContent = flat
+        ? L('恢复折角', '恢復摺角', 'Pleat Fold', '蛇腹折り')
+        : L('展平经折', '展平經摺', 'Flatten Fold', '蛇腹を平らにする');
       pages.forEach((pg, i) => {
         const deg = flat ? 0 : i % 2 === 0 ? 12 : -12;
         setVar(pg.pageEl, '--sm-fold', deg + 'deg');
@@ -292,7 +334,11 @@ export function init({ root, signal, reducedMotion }) {
 
   if (CFG.mode === 'gatefold') {
     let unfolded = false;
-    const gateBtn = el('button', 'sm-ui-btn', L('展开拉页', 'Unfold Gatefold'));
+    const gateBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('展开拉页', '展開拉頁', 'Unfold Gatefold', '観音開きを開く'),
+    );
     gateBtn.type = 'button';
     setBtnState(gateBtn, 'aria-pressed', false);
     rightGroup.append(gateBtn);
@@ -300,8 +346,8 @@ export function init({ root, signal, reducedMotion }) {
       unfolded = !unfolded;
       setBtnState(gateBtn, 'aria-pressed', unfolded);
       gateBtn.textContent = unfolded
-        ? L('收拢对开', 'Fold Wings')
-        : L('展开拉页', 'Unfold Gatefold');
+        ? L('收拢对开', '收攏對開', 'Fold Wings', '観音開きを閉じる')
+        : L('展开拉页', '展開拉頁', 'Unfold Gatefold', '観音開きを開く');
       spreadEl.classList.toggle('sm-book-gatefold-open', unfolded);
       if (unfolded) {
         showAll = true;
@@ -314,7 +360,7 @@ export function init({ root, signal, reducedMotion }) {
     cleanups.push(() => spreadEl.classList.remove('sm-book-gatefold-open'));
   }
 
-  const lbBtn = el('button', 'sm-ui-btn', L('大图检视', 'Inspect Plate'));
+  const lbBtn = el('button', 'sm-ui-btn', L('大图检视', '大圖檢視', 'Inspect Plate', '拡大表示'));
   lbBtn.type = 'button';
   rightGroup.append(lbBtn);
   on(lbBtn, 'click', () => openLightbox(activePageIdx));

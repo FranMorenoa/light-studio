@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 全屏建筑阶梯叠幕",
-    "en-US": "05 · Stepped Veil Rise"
+    "zh-TW": "05 · 全螢幕建築階梯疊幕",
+    "en": "05 · Stepped Veil Rise",
+    "en-US": "05 · Stepped Veil Rise",
+    "ja": "05 · 段差ベールライズ"
   },
   "description": {
     "zh-CN": "建筑五阶梯级叠幕叙事：各幕画面按梯级横向缩进错位入场，悬停或聚焦即展开至完整通栏幅宽。",
-    "en-US": "Stepped architectural veil narrative staggering sequential acts across graduated horizontal inset widths."
+    "zh-TW": "建築五階梯級疊幕敘事：各幕畫面按梯級橫向縮進錯位入場，懸停或聚焦即展開至完整通欄幅寬。",
+    "en": "Stepped architectural veil narrative staggering sequential acts across graduated horizontal inset widths.",
+    "en-US": "Stepped architectural veil narrative staggering sequential acts across graduated horizontal inset widths.",
+    "ja": "段階的な横インセット幅で各幕をずらして配置し、ホバーやフォーカスで全幅へ開く建築的ストーリーです。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "aa9bd32ce1d946eb91c6dca8342a52bda70e8c80dac3efa380f1efd568f1d400",
       "style.css": "a28143a9ac210fabe59cda066a7f58cbc344c33fce3fb32cc94e80eebc580c9f",
-      "script.mjs": "96bf28b8006eec1fbea2ad80041e4943c0fcc6fbf043bed590aec317cd37c810"
+      "script.mjs": "57f4dc510dc91adc8709fdda3fbc53fc8fdd9bbf357c8c6921e858ef7c6f52ad"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "96bf28b8006eec1fbea2ad80041e4943c0fcc6fbf043bed590aec317cd37c810",
-          "bytes": 8932
+          "sha256": "57f4dc510dc91adc8709fdda3fbc53fc8fdd9bbf357c8c6921e858ef7c6f52ad",
+          "bytes": 9231
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "ascending",
             "title": {
               "zh-CN": "阶梯错落律动",
-              "en-US": "Step cadence"
+              "zh-TW": "階梯錯落律動",
+              "en": "Step cadence",
+              "en-US": "Step cadence",
+              "ja": "段差リズム"
             },
             "description": {
               "zh-CN": "切换逐级加宽上升或左右交替阶梯缩进",
-              "en-US": "Step cadence"
+              "zh-TW": "切換逐級加寬上升或左右交替階梯縮進",
+              "en": "Step cadence",
+              "en-US": "Step cadence",
+              "ja": "段階拡幅または左右交互インデントのリズムを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "阶梯幕间吸顶",
-              "en-US": "Sticky stepped acts"
+              "zh-TW": "階梯幕間吸頂",
+              "en": "Sticky stepped acts",
+              "en-US": "Sticky stepped acts",
+              "ja": "段差幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一阶梯作品顺畅吸顶衔接",
-              "en-US": "Sticky stepped acts"
+              "zh-TW": "開啟後每一階梯作品順暢吸頂銜接",
+              "en": "Sticky stepped acts",
+              "en-US": "Sticky stepped acts",
+              "ja": "有効にすると各段差シーンがスティッキーに引き継がれます"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示阶梯注脚",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示階梯註腳",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4fb67e1d4ca8bb7076aec5d06058c004a91d9542c3902ab972a146ba6d1fead5"
+  "digest": "7d6604029bfc818fcd49ffc67cac4ba29109475f8e4eb9fbb715ffa461e4e102"
 }

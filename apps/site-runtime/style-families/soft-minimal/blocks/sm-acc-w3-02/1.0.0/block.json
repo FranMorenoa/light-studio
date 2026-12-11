@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 照片即导航抽屉竖琴",
-    "en-US": "13 · Fixed-Height Grid Harp Wall"
+    "zh-TW": "13 · 照片即導覽抽屜豎琴",
+    "en": "13 · Fixed-Height Grid Harp Wall",
+    "en-US": "13 · Fixed-Height Grid Harp Wall",
+    "ja": "13 · 固定高グリッドハープウォール"
   },
   "description": {
     "zh-CN": "五栏 2:3 竖向长图直接在照片表面悬浮展开与切换，无外围按钮条，总高绝对恒定。",
-    "en-US": "Five vertical photo strings acting directly as navigation tabs at locked container height."
+    "zh-TW": "五欄 2:3 直向長圖直接在照片表面懸浮展開與切換，無外圍按鈕列，總高絕對恆定。",
+    "en": "Five vertical photo strings acting directly as navigation tabs at locked container height.",
+    "en-US": "Five vertical photo strings acting directly as navigation tabs at locked container height.",
+    "ja": "5 列の縦長写真そのものをタブとして使い、固定高のままホバーで滑らかに展開・切替します。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a65661ca5f056ec30d23ef62e41a1bf1fb5dc746b90ac1955c677d873c9efdd7",
       "style.css": "c3a38f4fb05ed925f383b7709a604c0fbd701078661f0b9644faed9de8b5ca77",
-      "script.mjs": "e41107f478d019296e168d4827ff31b22157471dde6e3b16c87728707f96f28a"
+      "script.mjs": "b58829b5ce3cd96ec0b5400128e47a394f87f7687e725c744dbfa547bca73b14"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e41107f478d019296e168d4827ff31b22157471dde6e3b16c87728707f96f28a",
-          "bytes": 13918
+          "sha256": "b58829b5ce3cd96ec0b5400128e47a394f87f7687e725c744dbfa547bca73b14",
+          "bytes": 14597
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "medium",
             "title": {
               "zh-CN": "竖琴高度",
-              "en-US": "Harp height"
+              "zh-TW": "豎琴高度",
+              "en": "Harp height",
+              "en-US": "Harp height",
+              "ja": "ハープ高さ"
             },
             "description": {
               "zh-CN": "设定竖向琴弦展陈区锁定高度",
-              "en-US": "Set locked vertical harp height"
+              "zh-TW": "設定直向琴弦展陳區鎖定高度",
+              "en": "Set locked vertical harp height",
+              "en-US": "Set locked vertical harp height",
+              "ja": "縦型ハープ展示エリアの固定高を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏题签",
-              "en-US": "Show bar labels"
+              "zh-TW": "顯示底欄題籤",
+              "en": "Show bar labels",
+              "en-US": "Show bar labels",
+              "ja": "バーラベルを表示"
             },
             "description": {
               "zh-CN": "在琴弦底部展示图注条目",
-              "en-US": "Show bottom bar labels"
+              "zh-TW": "在琴弦底部展示圖注條目",
+              "en": "Show bottom bar labels",
+              "en-US": "Show bottom bar labels",
+              "ja": "下部バーにキャプションラベルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4bd981ee3c7e672773bddeb96eb8cb961b94151fd42b954822c0e86da095e11d"
+  "digest": "1108f6917ae60837e2363058dee159561f39d95ceaa01f242622df04722aca12"
 }

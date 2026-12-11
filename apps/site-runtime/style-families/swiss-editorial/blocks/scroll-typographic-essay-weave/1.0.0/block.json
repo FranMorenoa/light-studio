@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏逐句点亮诗意图文织锦",
-    "en-US": "Scroll-Lit Poetic Typography & Inline Plates"
+    "zh-TW": "捲動逐句點亮詩意圖文織錦",
+    "en": "Scroll-Lit Poetic Typography & Inline Plates",
+    "en-US": "Scroll-Lit Poetic Typography & Inline Plates",
+    "ja": "スクロール発光・詩的タイポ＆挿絵"
   },
   "description": {
     "zh-CN": "摄影专著序言织锦：宽尺幅大字序言居中呈现，原比例实拍如光窗穿插其间并收束于全宽终章大作",
-    "en-US": "Monograph poetic essay spread weaving inline uncropped photographic plates with generous reading typography and a closing hero plate"
+    "zh-TW": "攝影專著序言織錦：寬尺幅大字序言置中呈現，原比例實拍如光窗穿插其間並收束於全寬終章大作",
+    "en": "Monograph poetic essay spread weaving inline uncropped photographic plates with generous reading typography and a closing hero plate",
+    "en-US": "Monograph poetic essay spread weaving inline uncropped photographic plates with generous reading typography and a closing hero plate",
+    "ja": "大判の序文タイポを中央に据え、元比率の実写プレートを窓のように織り込みながら全幅の終章へと結びます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "序言阅读栏宽",
-              "en-US": "Reading measure"
+              "zh-TW": "序言閱讀欄寬",
+              "en": "Reading measure",
+              "en-US": "Reading measure",
+              "ja": "序文の読み幅"
             },
             "description": {
-              "zh-CN": "切换宽行距专著序言或紧凑诗意中栏"
+              "zh-CN": "切换宽行距专著序言或紧凑诗意中栏",
+              "zh-TW": "切換寬行距專著序言或緊湊詩意中欄",
+              "en": "Switch between wide monograph essay measure and compact poetic column",
+              "en-US": "Switch between wide monograph essay measure and compact poetic column",
+              "ja": "広めのモノグラフ序文幅または引き締まった詩的中央コラムを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "window",
             "title": {
               "zh-CN": "行间光窗尺度",
-              "en-US": "Plate rhythm"
+              "zh-TW": "行間光窗尺度",
+              "en": "Plate rhythm",
+              "en-US": "Plate rhythm",
+              "ja": "行間プレート幅"
             },
             "description": {
-              "zh-CN": "控制编织图片窗格的比例大小"
+              "zh-CN": "控制编织图片窗格的比例大小",
+              "zh-TW": "控制編織圖片窗格的比例大小",
+              "en": "Control relative scale of inline woven photographic frames",
+              "en-US": "Control relative scale of inline woven photographic frames",
+              "ja": "文章内に織り込まれる写真枠の相対サイズを制御します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示光窗图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示光窗圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "光窓の注釈を表示"
             },
             "description": {
-              "zh-CN": "在嵌入作品窗下方展示图注与参数"
+              "zh-CN": "在嵌入作品窗下方展示图注与参数",
+              "zh-TW": "在嵌入作品窗下方展示圖註與參數",
+              "en": "Show caption and EXIF beneath embedded inline plates",
+              "en-US": "Show caption and EXIF beneath embedded inline plates",
+              "ja": "文中の埋め込み写真枠の下に注釈と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "add27888d40e01d654f4bba190f11bfd3b26e9ea41cbe6c560c0b8778b926998"
+  "digest": "8aa415c6a4f1ecf92ce1324c7a217ddfb936691881aa7d4d6792e7388107bfc6"
 }

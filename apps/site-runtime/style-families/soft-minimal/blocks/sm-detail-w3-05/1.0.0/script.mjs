@@ -39,8 +39,23 @@ export function init({ root, params, signal, reducedMotion }) {
   const created = [];
   let destroyed = false;
 
-  const isEn = (doc.documentElement.lang || '').toLowerCase().startsWith('en');
-  const L = (zh, en) => (isEn ? en : zh);
+  const _lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const _loc =
+    _lang.startsWith('zh-tw') ||
+    _lang.startsWith('zh-hant') ||
+    _lang.startsWith('zh-hk') ||
+    _lang.startsWith('zh-mo')
+      ? 1
+      : _lang.startsWith('ja')
+        ? 3
+        : _lang.startsWith('en')
+          ? 2
+          : 0;
+  const L = (zh, tw, en, ja) => [zh, tw, en, ja][_loc];
 
   const el = (tag, cls, text) => {
     const n = doc.createElement(tag);
@@ -118,17 +133,17 @@ export function init({ root, params, signal, reducedMotion }) {
     closeDialog();
     let lbIdx = ((startIdx % imgs.length) + imgs.length) % imgs.length;
     const dlg = el('dialog', 'sm-lb-dialog');
-    dlg.setAttribute('aria-label', L('大图检视', 'Plate inspection'));
+    dlg.setAttribute('aria-label', L('大图检视', '大圖檢視', 'Plate inspection', '図版プレビュー'));
 
     const wrap = el('div', 'sm-lb-wrap');
     const head = el('div', 'sm-lb-head');
     const countEl = el('span', 'sm-ui-readout');
     const navGroup = el('div', 'sm-ui-group');
-    const prevBtn = el('button', 'sm-ui-btn', '← ' + L('上一幅', 'Prev'));
+    const prevBtn = el('button', 'sm-ui-btn', '← ' + L('上一幅', '上一幅', 'Prev', '前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'sm-ui-btn', L('下一幅', 'Next') + ' →');
+    const nextBtn = el('button', 'sm-ui-btn', L('下一幅', '下一幅', 'Next', '次へ') + ' →');
     nextBtn.type = 'button';
-    const closeBtn = el('button', 'sm-ui-btn', L('关闭', 'Close'));
+    const closeBtn = el('button', 'sm-ui-btn', L('关闭', '關閉', 'Close', '閉じる'));
     closeBtn.type = 'button';
 
     if (imgs.length <= 1) {
@@ -206,10 +221,10 @@ export function init({ root, params, signal, reducedMotion }) {
   if (imgs.length > 1) {
     prevFrameBtn = el('button', 'sm-ui-btn', '←');
     prevFrameBtn.type = 'button';
-    prevFrameBtn.setAttribute('aria-label', L('上一幅', 'Previous plate'));
+    prevFrameBtn.setAttribute('aria-label', L('上一幅', '上一幅', 'Previous plate', '前の図版へ'));
     nextFrameBtn = el('button', 'sm-ui-btn', '→');
     nextFrameBtn.type = 'button';
-    nextFrameBtn.setAttribute('aria-label', L('下一幅', 'Next plate'));
+    nextFrameBtn.setAttribute('aria-label', L('下一幅', '下一幅', 'Next plate', '次の図版へ'));
     leftGroup.append(prevFrameBtn, nextFrameBtn);
 
     if (imgs.length <= 8) {
@@ -223,7 +238,11 @@ export function init({ root, params, signal, reducedMotion }) {
     }
   }
 
-  const lbOpenBtn = el('button', 'sm-ui-btn', L('大图检视', 'Inspect Plate'));
+  const lbOpenBtn = el(
+    'button',
+    'sm-ui-btn',
+    L('大图检视', '大圖檢視', 'Inspect Plate', '拡大表示'),
+  );
   lbOpenBtn.type = 'button';
   rightGroup.append(lbOpenBtn);
 
@@ -231,7 +250,7 @@ export function init({ root, params, signal, reducedMotion }) {
   let exifVisible = params?.showExif !== false;
   let exifToggleBtn = null;
   if (hasAnyExif) {
-    exifToggleBtn = el('button', 'sm-ui-btn', L('拍摄参数', 'EXIF'));
+    exifToggleBtn = el('button', 'sm-ui-btn', L('拍摄参数', '拍攝參數', 'EXIF', '撮影データ'));
     exifToggleBtn.type = 'button';
     setBtnState(exifToggleBtn, 'aria-pressed', exifVisible);
     rightGroup.append(exifToggleBtn);
@@ -250,7 +269,11 @@ export function init({ root, params, signal, reducedMotion }) {
   }
 
   if (CFG.copyBtn && hasAnyExif) {
-    const copyBtn = el('button', 'sm-ui-btn', L('复制参数', 'Copy Specs'));
+    const copyBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('复制参数', '複製參數', 'Copy Specs', '仕様をコピー'),
+    );
     copyBtn.type = 'button';
     const copyStatus = el('span', 'sm-ui-status', '');
     copyStatus.setAttribute('role', 'status');
@@ -281,7 +304,9 @@ export function init({ root, params, signal, reducedMotion }) {
           ok = false;
         }
       }
-      copyStatus.textContent = ok ? L('已复制', 'Copied') : L('请手动复制', 'Select to copy');
+      copyStatus.textContent = ok
+        ? L('已复制', '已複製', 'Copied', 'コピー済')
+        : L('请手动复制', '請手動複製', 'Select to copy', '手動でコピー');
       if (copyTimer) clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
         if (!destroyed) copyStatus.textContent = '';
@@ -295,7 +320,11 @@ export function init({ root, params, signal, reducedMotion }) {
   const loupeLenses = [];
 
   if (CFG.mode === 'loupe-exif') {
-    loupeBtn = el('button', 'sm-ui-btn', L('放大镜 2.4×', 'Loupe 2.4×'));
+    loupeBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('放大镜 2.4×', '放大鏡 2.4×', 'Loupe 2.4×', 'ルーペ 2.4×'),
+    );
     loupeBtn.type = 'button';
     setBtnState(loupeBtn, 'aria-pressed', false);
     coordsReadout = el('span', 'sm-ui-readout', 'X 50% · Y 50%');
@@ -366,7 +395,11 @@ export function init({ root, params, signal, reducedMotion }) {
 
   if (CFG.mode === 'drawer') {
     let drawerOpen = CFG.defaultOpen !== false;
-    const drawerBtn = el('button', 'sm-ui-btn', L('档案注记', 'Archive Notes'));
+    const drawerBtn = el(
+      'button',
+      'sm-ui-btn',
+      L('档案注记', '檔案註記', 'Archive Notes', 'アーカイブノート'),
+    );
     drawerBtn.type = 'button';
     setBtnState(drawerBtn, 'aria-expanded', drawerOpen);
     rightGroup.append(drawerBtn);
@@ -392,27 +425,43 @@ export function init({ root, params, signal, reducedMotion }) {
       {
         x: 26,
         y: 38,
-        tag: L('高光调', 'Highlights'),
+        tag: L('高光调', '高光調', 'Highlights', 'ハイライト'),
         note: L(
           '高光层次保留与亮部过渡检视点。',
+          '高光層次保留與亮部過渡檢視點。',
           'Highlight roll-off and tonal preservation zone.',
+          'ハイライト階調と明部のつながりを確認する領域。',
         ),
       },
       {
         x: 52,
         y: 50,
-        tag: L('中心焦平面', 'Focal Plane'),
-        note: L('主体反差与镜头中心锐度核查点。', 'Primary focal plane and edge micro-contrast.'),
+        tag: L('中心焦平面', '中心焦平面', 'Focal Plane', '焦点面'),
+        note: L(
+          '主体反差与镜头中心锐度核查点。',
+          '主體反差與鏡頭中心銳度核查點。',
+          'Primary focal plane and edge micro-contrast.',
+          '主題のコントラストとレンズ中心解像を確認する領域。',
+        ),
       },
       {
         x: 68,
         y: 54,
-        tag: L('暗部层次', 'Shadows'),
-        note: L('暗部细节与底片颗粒保留观察区。', 'Shadow density and grain structure zone.'),
+        tag: L('暗部层次', '暗部層次', 'Shadows', 'シャドウ'),
+        note: L(
+          '暗部细节与底片颗粒保留观察区。',
+          '暗部細節與底片顆粒保留觀察區。',
+          'Shadow density and grain structure zone.',
+          '暗部の階調再現と粒状性を確認する領域。',
+        ),
       },
     ];
     let markersOn = params?.showMarkers !== false;
-    const markerToggle = el('button', 'sm-ui-btn', L('光学热区', 'Hotspots'));
+    const markerToggle = el(
+      'button',
+      'sm-ui-btn',
+      L('光学热区', '光學熱區', 'Hotspots', '注目エリア'),
+    );
     markerToggle.type = 'button';
     setBtnState(markerToggle, 'aria-pressed', markersOn);
     rightGroup.append(markerToggle);
@@ -467,9 +516,9 @@ export function init({ root, params, signal, reducedMotion }) {
   if (CFG.mode === 'guides') {
     const guideCycle = ['none', 'thirds', 'golden'];
     const guideLabels = {
-      none: L('构图线: 关', 'Grid: Off'),
-      thirds: L('构图线: 三分', 'Grid: Thirds'),
-      golden: L('构图线: 黄金', 'Grid: Golden'),
+      none: L('构图线: 关', '構圖線: 關', 'Grid: Off', 'ガイド線: オフ'),
+      thirds: L('构图线: 三分', '構圖線: 三分', 'Grid: Thirds', 'ガイド線: 三分割'),
+      golden: L('构图线: 黄金', '構圖線: 黃金', 'Grid: Golden', 'ガイド線: 黄金比'),
     };
     let gIdx = Math.max(0, guideCycle.indexOf(String(params?.guideGrid || 'none')));
     const guideBtn = el('button', 'sm-ui-btn', guideLabels[guideCycle[gIdx]]);
@@ -508,7 +557,7 @@ export function init({ root, params, signal, reducedMotion }) {
     let panY = 0;
     const zoomBtn = el('button', 'sm-ui-btn', '1.0×');
     zoomBtn.type = 'button';
-    const resetBtn = el('button', 'sm-ui-btn', L('复位', 'Reset'));
+    const resetBtn = el('button', 'sm-ui-btn', L('复位', '復位', 'Reset', 'リセット'));
     resetBtn.type = 'button';
     resetBtn.disabled = true;
     rightGroup.append(zoomBtn, resetBtn);

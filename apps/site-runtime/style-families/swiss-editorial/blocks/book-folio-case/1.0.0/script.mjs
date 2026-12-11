@@ -9,6 +9,22 @@ export function init({ root, signal, reducedMotion }) {
   const wellEl = seRoot.querySelector('.se-bfc-well');
   const prints = Array.from(seRoot.querySelectorAll('.se-bfc-print'));
   if (!boxEl || !wellEl || prints.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -88,7 +104,7 @@ export function init({ root, signal, reducedMotion }) {
   metaGroup.append(counterEl, titleEl);
 
   const ctrls = makeEl('div', 'se-bk-ctrls');
-  const lidBtn = makeEl('button', 'se-bk-btn', 'LID');
+  const lidBtn = makeEl('button', 'se-bk-btn', tr('盒盖', '盒蓋', 'LID', 'フタ'));
   lidBtn.type = 'button';
   setPressed(lidBtn, 'false');
   const dotsWrap = makeEl('div', 'se-bk-dots');
@@ -102,10 +118,10 @@ export function init({ root, signal, reducedMotion }) {
   });
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous plate');
+  prevBtn.setAttribute('aria-label', tr('上一幅', '上一幅', 'Previous plate', '前の作品'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next plate');
+  nextBtn.setAttribute('aria-label', tr('下一幅', '下一幅', 'Next plate', '次の作品'));
   if (prints.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

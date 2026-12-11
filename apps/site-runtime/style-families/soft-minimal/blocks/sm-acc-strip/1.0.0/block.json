@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "01 · 柔弧水平展开手风琴画廊",
-    "en-US": "01 · Quiet Expand Accordion Strip"
+    "zh-TW": "01 · 柔弧水平展開手風琴畫廊",
+    "en": "01 · Quiet Expand Accordion Strip",
+    "en-US": "01 · Quiet Expand Accordion Strip",
+    "ja": "01 · 柔弧・水平アコーディオンストリップ"
   },
   "description": {
     "zh-CN": "零脚本纯样式水平手风琴序列：悬停温和舒展对应画幅且严格保持原比例零裁切。",
-    "en-US": "Pure CSS horizontal accordion gallery expanding focused frames while keeping native proportions."
+    "zh-TW": "零腳本純樣式水平手風琴序列：懸停溫和舒展對應畫幅且嚴格保持原比例零裁切。",
+    "en": "Pure CSS horizontal accordion gallery expanding focused frames while keeping native proportions.",
+    "en-US": "Pure CSS horizontal accordion gallery expanding focused frames while keeping native proportions.",
+    "ja": "スクリプト不要の純 CSS 水平アコーディオン。ホバーで元比率を保ったまま対象フレームが穏やかに広がります。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "cfe926bdc87dcfdd57d5c6bf3fd537c33df1d7bbc67b0badb46674165ce6607d",
       "style.css": "e78cc1a49edb7df20247d60b7bae2318b388ff58a95af57ae7ed848c37440c80",
-      "script.mjs": "445d00585506b9a2505c7ec8508286f9fce17874d56131e490bcf897065f21f8"
+      "script.mjs": "0ccc413fe3fd90f7317b68a3d17f945d0d6379e93e2999a7f122512eabf05dc6"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "445d00585506b9a2505c7ec8508286f9fce17874d56131e490bcf897065f21f8",
-          "bytes": 13790
+          "sha256": "0ccc413fe3fd90f7317b68a3d17f945d0d6379e93e2999a7f122512eabf05dc6",
+          "bytes": 14469
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示条带序号标题",
-              "en-US": "Show Strip Titles"
+              "zh-TW": "顯示條帶序號標題",
+              "en": "Show Strip Titles",
+              "en-US": "Show Strip Titles",
+              "ja": "帯番号・タイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -90,11 +102,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +121,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -116,11 +140,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -152,5 +182,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "417828c5cfc1fab21ffde9dd0a8f509e35821cff89f8f168a5da875c56335b77"
+  "digest": "0e3a85ca851df0dc40f4cfd5424110b71b28fe17ab675af8514941c584b777e9"
 }

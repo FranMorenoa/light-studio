@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨标排印主导展墙详情",
-    "en-US": "Monumental Type-Led Detail"
+    "zh-TW": "巨標排印主導展牆詳情",
+    "en": "Monumental Type-Led Detail",
+    "en-US": "Monumental Type-Led Detail",
+    "ja": "大見出し主導展示ウォール詳細"
   },
   "description": {
     "zh-CN": "雕塑级超大展示字体直贯画面顶部，极简摄影作品在其下方安静落座",
-    "en-US": "Monumental architectural typography anchoring calm, minimal photographic plates"
+    "zh-TW": "雕塑級超大展示字型直貫畫面頂部，極簡攝影作品在其下方安靜落座",
+    "en": "Monumental architectural typography anchoring calm, minimal photographic plates",
+    "en-US": "Monumental architectural typography anchoring calm, minimal photographic plates",
+    "ja": "彫刻的な特大ディスプレイ書体が画面上部に君臨し、その下に静かな写真作品が端正に並びます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3a3ab52f54ce0ae3f164c859293333e84f906c2ae95ac45204f22fbc6e5eccfc",
       "style.css": "898e3f2c521bb7bf52103a18dbd328f371a532cbae5327f1481248aa8513a974",
-      "script.mjs": "d308700cc8300ff0ad8659c0c99045302aaf2f5b2b0d42f39462a6a0e22663c4"
+      "script.mjs": "75195b025a7bb94bda726b187108f3b2a59e10241153aa48c9c7cc096a599daa"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d308700cc8300ff0ad8659c0c99045302aaf2f5b2b0d42f39462a6a0e22663c4",
-          "bytes": 8242
+          "sha256": "75195b025a7bb94bda726b187108f3b2a59e10241153aa48c9c7cc096a599daa",
+          "bytes": 9031
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "monumental",
             "title": {
               "zh-CN": "巨标字体尺度",
-              "en-US": "Display scale"
+              "zh-TW": "巨標字型尺度",
+              "en": "Display scale",
+              "en-US": "Display scale",
+              "ja": "見出し文字スケール"
             },
             "description": {
-              "zh-CN": "海报式超大压缩标题或精致书刊字号"
+              "zh-CN": "海报式超大压缩标题或精致书刊字号",
+              "zh-TW": "海報式超大壓縮標題或精緻書刊字級",
+              "en": "Choose monumental compressed poster display type or refined book scale",
+              "en-US": "Choose monumental compressed poster display type or refined book scale",
+              "ja": "特大ポスター風見出しまたは端正な書籍見出しサイズを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "right-weighted",
             "title": {
               "zh-CN": "图版排布重心",
-              "en-US": "Plate alignment"
+              "zh-TW": "圖版排列重心",
+              "en": "Plate alignment",
+              "en-US": "Plate alignment",
+              "ja": "図版の配置基準"
             },
             "description": {
-              "zh-CN": "画框右偏留下左栏留白或水平居中"
+              "zh-CN": "画框右偏留下左栏留白或水平居中",
+              "zh-TW": "畫框右偏留下左欄留白或水平置中",
+              "en": "Offset plate right to leave left negative space or center horizontally",
+              "en-US": "Offset plate right to leave left negative space or center horizontally",
+              "ja": "左余白を残して右寄せにするか、水平中央に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边签注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底邊籤註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下端注記を表示"
             },
             "description": {
-              "zh-CN": "保留编号、图注及参数"
+              "zh-CN": "保留编号、图注及参数",
+              "zh-TW": "保留編號、圖註及參數",
+              "en": "Keep index number, caption, and EXIF metadata",
+              "en-US": "Keep index number, caption, and EXIF metadata",
+              "ja": "番号・キャプション・撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "325eac3620ed6d3875985286e24441dd2fb36812e15eef3ed6839eac4c243941"
+  "digest": "e530d35763e6b2057f4860a1153967d9b3af82968a58855e93db0730e54662c7"
 }

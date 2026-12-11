@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 环形视窗辐射展盘",
-    "en-US": "14 · Radial Rim Fan Stage"
+    "zh-TW": "14 · 環形視窗輻射展盤",
+    "en": "14 · Radial Rim Fan Stage",
+    "en-US": "14 · Radial Rim Fan Stage",
+    "ja": "14 · 放射リム・ファンステージ"
   },
   "description": {
     "zh-CN": "沿极细圆环导轨辐射排列样片卡，构成精准的弧面展盘秩序。",
-    "en-US": "Curved upper-rim gallery stage fanning plates radially along a hairline orbital guide."
+    "zh-TW": "沿極細圓環導軌輻射排列樣片卡，構成精準的弧面展盤秩序。",
+    "en": "Curved upper-rim gallery stage fanning plates radially along a hairline orbital guide.",
+    "en-US": "Curved upper-rim gallery stage fanning plates radially along a hairline orbital guide.",
+    "ja": "極細の円弧軌道ガイドに沿ってプリントを放射状に配列し、精密な弧面展示ステージを形づくります。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5758e086163f67fe5b180c3df2a7a232515b3d95ff0f8bc1b154534abaf8365f",
       "style.css": "8526ba47766f2f5b9a058b97b7cc185e4192b8949f44a3f118bed115995f02fd",
-      "script.mjs": "43097aebee0726c86ccd35847f3c5ec2cfe43266cf42a46a4de772b0c9e90f46"
+      "script.mjs": "aee01d9b935cf8a9c671d87d36ea115f4b4804ee1f3853f5be22abd56049028c"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "43097aebee0726c86ccd35847f3c5ec2cfe43266cf42a46a4de772b0c9e90f46",
-          "bytes": 15770
+          "sha256": "aee01d9b935cf8a9c671d87d36ea115f4b4804ee1f3853f5be22abd56049028c",
+          "bytes": 16449
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "visible",
             "title": {
               "zh-CN": "圆环轨线",
-              "en-US": "Rim guide"
+              "zh-TW": "圓環軌線",
+              "en": "Rim guide",
+              "en-US": "Rim guide",
+              "ja": "リムガイド線"
             },
             "description": {
               "zh-CN": "选择可见圆环参考边框或极简留白",
-              "en-US": "Show subtle circular orbital hairline border or keep minimal"
+              "zh-TW": "選擇可見圓環參考邊框或極簡留白",
+              "en": "Show subtle circular orbital hairline border or keep minimal",
+              "en-US": "Show subtle circular orbital hairline border or keep minimal",
+              "ja": "円弧軌道の極細ボーダー表示または無枠余白を選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示弧盘标注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示弧盤標註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底缘编号与题签",
-              "en-US": "Show counter and title"
+              "zh-TW": "展示底緣編號與題籤",
+              "en": "Show counter and title",
+              "en-US": "Show counter and title",
+              "ja": "番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "6a413796ac03262bfc09d4a8d155e0abd19087c8bca3d51122d07fa257abdc9a"
+  "digest": "d5043059f1617372d1ebafadec12cbc714cb8618e882cfc2c880f0fb6ca6ad32"
 }

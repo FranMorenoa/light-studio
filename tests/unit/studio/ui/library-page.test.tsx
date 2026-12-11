@@ -261,6 +261,10 @@ describe('filterAssets 过滤规则（纯函数）', () => {
     );
     expect(failed.every((row) => row.value === '未知')).toBe(true);
     expect(pickLocalizedText({ 'zh-CN': '上海外滩' }, 'zh-CN')).toBe('上海外滩');
+    expect(pickLocalizedText({ 'en-US': '  The Bund  ' }, 'en')).toBe('The Bund');
+    expect(pickLocalizedText({ 'ja-JP': '外灘' }, 'ja')).toBe('外灘');
+    expect(pickLocalizedText({ 'zh-Hant': '上海外灘' }, 'zh-TW')).toBe('上海外灘');
+    expect(pickLocalizedText({ 'zh-Hans': '外滩' }, 'zh-CN')).toBe('外滩');
   });
 });
 

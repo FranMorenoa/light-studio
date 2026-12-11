@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "水平无缝电影长卷连看详情",
-    "en-US": "Horizontal Continuous Roll Viewer"
+    "zh-TW": "水平無縫電影長卷連看詳情",
+    "en": "Horizontal Continuous Roll Viewer",
+    "en-US": "Horizontal Continuous Roll Viewer",
+    "ja": "水平連続シネマロール詳細"
   },
   "description": {
     "zh-CN": "将组图连续横向展平在一条水平影院卷轴上，以电影胶片连映方式滑看全套",
-    "en-US": "Continuous horizontal cinema reel allowing fluid left-to-right frame sequencing"
+    "zh-TW": "將組圖連續橫向展平在一條水平影院卷軸上，以電影底片連映方式滑看全套",
+    "en": "Continuous horizontal cinema reel allowing fluid left-to-right frame sequencing",
+    "en-US": "Continuous horizontal cinema reel allowing fluid left-to-right frame sequencing",
+    "ja": "シリーズ作品を1本の水平シネマフィルム状に展開し、左から右へ映写するように連続鑑賞できます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3bded1e6c2b0c3c19d470bf28bc6e9beeeadcc45b4f07439b915ac2d463efc29",
       "style.css": "cf65656648c81c911d6ff82dd949827f986a1dcc888ca2b2ece1b07270b530de",
-      "script.mjs": "f926925eae75ea8fe0ed9f056995e796fa0b456fd42f177f66d3f142e9e11a12"
+      "script.mjs": "64ec5eb6b0f49586f7e5d7e30c3195e7c9f692cf1c404ab3933a96a454dbfbf6"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f926925eae75ea8fe0ed9f056995e796fa0b456fd42f177f66d3f142e9e11a12",
-          "bytes": 8640
+          "sha256": "64ec5eb6b0f49586f7e5d7e30c3195e7c9f692cf1c404ab3933a96a454dbfbf6",
+          "bytes": 9408
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "filmstrip",
             "title": {
               "zh-CN": "胶片连帧缝隙",
-              "en-US": "Roll gap"
+              "zh-TW": "底片連幀縫隙",
+              "en": "Roll gap",
+              "en-US": "Roll gap",
+              "ja": "コマ間ギャップ"
             },
             "description": {
-              "zh-CN": "窄暗边紧连或保留展陈呼吸间距"
+              "zh-CN": "窄暗边紧连或保留展陈呼吸间距",
+              "zh-TW": "窄暗邊緊連或保留展陳呼吸間距",
+              "en": "Join frames across tight dark gutters or leave breathing gaps",
+              "en-US": "Join frames across tight dark gutters or leave breathing gaps",
+              "ja": "細い暗線枠で密に繋ぐか、展示用の余白間隔を残します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "卷轴画面高度",
-              "en-US": "Roll height"
+              "zh-TW": "捲軸畫面高度",
+              "en": "Roll height",
+              "en-US": "Roll height",
+              "ja": "ロール画面高さ"
             },
             "description": {
-              "zh-CN": "巨幕连看高度或适中书刊横卷高度"
+              "zh-CN": "巨幕连看高度或适中书刊横卷高度",
+              "zh-TW": "巨幕連看高度或適中書刊橫卷高度",
+              "en": "Choose tall cinema stage height or moderate editorial roll height",
+              "en-US": "Choose tall cinema stage height or moderate editorial roll height",
+              "ja": "シネマ級の高さまたは落ち着いた書籍横ロール高さを選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边帧标与参数",
-              "en-US": "Show frame index"
+              "zh-TW": "顯示底邊幀標與參數",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "下端のコマ番号を表示"
             },
             "description": {
-              "zh-CN": "每帧底缘标注卷号与曝光信息"
+              "zh-CN": "每帧底缘标注卷号与曝光信息",
+              "zh-TW": "每幀底緣標註卷號與曝光資訊",
+              "en": "Annotate each frame bottom with roll index and exposure data",
+              "en-US": "Annotate each frame bottom with roll index and exposure data",
+              "ja": "各コマ下縁にロール番号と露出情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a731abff27443fc4c1fe1a524db290a2fe8a9d5b97b2d3de21513189c61582e6"
+  "digest": "1476f60d9520706d142dd89fc2993941f17dcbf59f8f17ae832d3cbdd60d2968"
 }

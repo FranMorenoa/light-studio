@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 照片直分区热区控件",
-    "en-US": "08 · Direct Photo Hit-Zone Controls"
+    "zh-TW": "08 · 照片直分區熱區控制項",
+    "en": "08 · Direct Photo Hit-Zone Controls",
+    "en-US": "08 · Direct Photo Hit-Zone Controls",
+    "ja": "08 · 写真直分区ヒットゾーン操作"
   },
   "description": {
     "zh-CN": "画面左/中/右三分区隐形热区直接触发上一张、灯箱放大与下一张，底部附半透明压暗说明条。",
-    "en-US": "Three-column direct photo hit zones (prev, lightbox zoom, next) with subtle bottom scrim metadata."
+    "zh-TW": "畫面左/中/右三分區隱形熱區直接觸發上一張、燈箱放大與下一張，底部附半透明壓暗說明條。",
+    "en": "Three-column direct photo hit zones (prev, lightbox zoom, next) with subtle bottom scrim metadata.",
+    "en-US": "Three-column direct photo hit zones (prev, lightbox zoom, next) with subtle bottom scrim metadata.",
+    "ja": "画面の左・中央・右の直感的な 3 ゾーン操作で前後切替とライトボックス起動を行い、下部に半透明メタ情報を添えます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c75a17297b0919be55cd7f46d1bd3ca7c2a831797554749598783858902b495c",
       "style.css": "d0d589b553e016b188f952c9b55bc93a32e8cfa1d24311fab7b7b4a8aa8235a6",
-      "script.mjs": "d34127a8586fc5d28bb0bda48bc83b3e660f6513b949049a4343876162f50421"
+      "script.mjs": "0b8be1a266d1f70328a904c6d88ebc0ea12b722c2626882e10778fb07594ba4d"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d34127a8586fc5d28bb0bda48bc83b3e660f6513b949049a4343876162f50421",
-          "bytes": 7831
+          "sha256": "0b8be1a266d1f70328a904c6d88ebc0ea12b722c2626882e10778fb07594ba4d",
+          "bytes": 7985
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "subtle",
             "title": {
               "zh-CN": "热区提示显隐",
-              "en-US": "Zone Cue Visibility"
+              "zh-TW": "熱區提示顯隱",
+              "en": "Zone Cue Visibility",
+              "en-US": "Zone Cue Visibility",
+              "ja": "操作ゾーンヒント表示"
             },
             "uiGroup": "interactive",
             "widget": "segmented"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示序号与参数",
-              "en-US": "Show Index & EXIF"
+              "zh-TW": "顯示序號與參數",
+              "en": "Show Index & EXIF",
+              "en-US": "Show Index & EXIF",
+              "ja": "番号と EXIF を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b575befc651ed074c4ed68e83f480a3cf65fb080188ec956dec66d573d2b4b63"
+  "digest": "e842418225108d1038417295dd5c6de6b8a2f1e61b8e15e31b6028fb92a5e55f"
 }

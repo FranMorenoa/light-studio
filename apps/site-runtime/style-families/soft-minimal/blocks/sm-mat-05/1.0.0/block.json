@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 大幅留白策展双页",
-    "en-US": "05 · Wide-Margin Linen Spread"
+    "zh-TW": "05 · 大幅留白策展雙頁",
+    "en": "05 · Wide-Margin Linen Spread",
+    "en-US": "05 · Wide-Margin Linen Spread",
+    "ja": "05 · 広余白リネン見開き"
   },
   "description": {
     "zh-CN": "大留白亚麻双页画册陈列，极细发丝装订线分隔左右跨页，赋予每组画面克制的书卷呼吸感。",
-    "en-US": "Wide-margin linen folio spread separating paired plates with crisp hairline binding seams."
+    "zh-TW": "大留白亞麻雙頁畫冊陳列，極細髮絲裝訂線分隔左右跨頁，賦予每組畫面克制的書卷呼吸感。",
+    "en": "Wide-margin linen folio spread separating paired plates with crisp hairline binding seams.",
+    "en-US": "Wide-margin linen folio spread separating paired plates with crisp hairline binding seams.",
+    "ja": "広い余白を持つリネン見開き画集。極細の綴じ線が左右の図版を分け、端正な書物らしい呼吸をもたらします。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f88e353e05c4e5b2d7cdf5a4b700d99cb67dc63e34e60b529aa67a9aca54ec07",
       "style.css": "72d6d3ec862ded16052dce9947c6bcf60fe3404e281092822e0263c3a1f16c35",
-      "script.mjs": "2792869bfb93bd44bca8a4152f444aed532a4b6a8212072215e6713a5f1958ad"
+      "script.mjs": "023a8745d4866976df0a822e1b2b840e4224a34805c520ff038fec251141f7d6"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2792869bfb93bd44bca8a4152f444aed532a4b6a8212072215e6713a5f1958ad",
-          "bytes": 6833
+          "sha256": "023a8745d4866976df0a822e1b2b840e4224a34805c520ff038fec251141f7d6",
+          "bytes": 7504
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "museum",
             "title": {
               "zh-CN": "页边距尺度",
-              "en-US": "Margin scale"
+              "zh-TW": "頁邊距尺度",
+              "en": "Margin scale",
+              "en-US": "Margin scale",
+              "ja": "余白スケール"
             },
             "description": {
               "zh-CN": "切换美术馆宽留白或标准双页留白",
-              "en-US": "Margin scale"
+              "zh-TW": "切換美術館寬留白或標準雙頁留白",
+              "en": "Margin scale",
+              "en-US": "Margin scale",
+              "ja": "美術館風の広い余白または標準見開き余白を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示亚麻装订线",
-              "en-US": "Show linen seam rule"
+              "zh-TW": "顯示亞麻裝訂線",
+              "en": "Show linen seam rule",
+              "en-US": "Show linen seam rule",
+              "ja": "中央綴じ細線を表示"
             },
             "description": {
               "zh-CN": "保留双页上下缘与中缝极细发丝装订线",
-              "en-US": "Show linen seam rule"
+              "zh-TW": "保留雙頁上下緣與中縫極細髮絲裝訂線",
+              "en": "Show linen seam rule",
+              "en-US": "Show linen seam rule",
+              "ja": "見開き上下縁と中央ノドの極細リネン綴じ線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示页码参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示頁碼參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fea4d2da7ad1781c6a0d54081e28efda2cb43277977e87882a8cf1da7ee33de7"
+  "digest": "5ad8e418e7fe80d6f2548db17bea55997525c52dbb66287de5fccac1472b9d67"
 }

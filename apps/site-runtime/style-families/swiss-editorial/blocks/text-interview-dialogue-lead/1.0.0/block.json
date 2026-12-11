@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "对谈问答引言排版块",
-    "en-US": "Interview Q&A Dialogue Lead"
+    "zh-TW": "對談問答引言排版塊",
+    "en": "Interview Q&A Dialogue Lead",
+    "en-US": "Interview Q&A Dialogue Lead",
+    "ja": "対談インタビュー Q&A リード"
   },
   "description": {
     "zh-CN": "双声部对谈设计，细线 Q 方章标识提问主句，左轨缩进承载富文本回答与出处",
-    "en-US": "Two-voice editorial Q&A pairing Q-badged prompt with indented left-rule response"
+    "zh-TW": "雙聲部對談設計，細線 Q 方章標識提問主句，左軌縮排承載富文本回答與出處",
+    "en": "Two-voice editorial Q&A pairing Q-badged prompt with indented left-rule response",
+    "en-US": "Two-voice editorial Q&A pairing Q-badged prompt with indented left-rule response",
+    "ja": "極細線の Q バッジで問いを示し、左罫線付きの字下げ段落でリッチテキストの回答と出典を綴る対談組版"
   },
   "category": "editorial-text",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,10 +110,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示 Q 细线角标",
-              "en-US": "Show Q badge"
+              "zh-TW": "顯示 Q 細線角標",
+              "en": "Show Q badge",
+              "en-US": "Show Q badge",
+              "ja": "Q 細線バッジを表示"
             },
             "description": {
-              "zh-CN": "在提问句子左侧显示极简等宽 Q 标识章"
+              "zh-CN": "在提问句子左侧显示极简等宽 Q 标识章",
+              "zh-TW": "在提問句子左側顯示極簡等寬 Q 標識章",
+              "en": "Show a minimal monospace Q badge left of each prompt",
+              "en-US": "Show a minimal monospace Q badge left of each prompt",
+              "ja": "質問文の左側にミニマルな等幅 Q バッジを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -114,10 +130,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示回答左轨线",
-              "en-US": "Show response rail"
+              "zh-TW": "顯示回答左軌線",
+              "en": "Show response rail",
+              "en-US": "Show response rail",
+              "ja": "回答の左罫線を表示"
             },
             "description": {
-              "zh-CN": "在回答段落左侧绘制 1.5px 瑞士导读竖线"
+              "zh-CN": "在回答段落左侧绘制 1.5px 瑞士导读竖线",
+              "zh-TW": "在回答段落左側繪製 1.5px 瑞士導讀豎線",
+              "en": "Draw a 1.5px Swiss guide rule left of each answer block",
+              "en-US": "Draw a 1.5px Swiss guide rule left of each answer block",
+              "ja": "回答ブロックの左縁に 1.5px のガイド縦線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,5 +157,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "1745ef9672bf7a1457bc22417616a15697983931aaa79369c1faff415c207b2f"
+  "digest": "3f4db09b23cc4bab5b8270f692ce5cca2914423bbf5e9a3655dad674053b8035"
 }

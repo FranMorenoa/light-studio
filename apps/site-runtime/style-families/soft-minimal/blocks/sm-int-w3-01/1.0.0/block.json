@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 照片直触坐标测光仪",
-    "en-US": "06 · Direct Surface Spot Meter"
+    "zh-TW": "06 · 照片直觸座標測光儀",
+    "en": "06 · Direct Surface Spot Meter",
+    "en-US": "06 · Direct Surface Spot Meter",
+    "ja": "06 · 画面直結スポット露出計"
   },
   "description": {
     "zh-CN": "在全幅照片表面呈现光学点测光准星与坐标线，悬停或聚焦时收束点亮测光区域。",
-    "en-US": "Full-width optical spot-meter reticle stage highlighting local exposure zones cleanly on focus."
+    "zh-TW": "在全幅照片表面呈現光學點測光準星與座標線，懸停或聚焦時收束點亮測光區域。",
+    "en": "Full-width optical spot-meter reticle stage highlighting local exposure zones cleanly on focus.",
+    "en-US": "Full-width optical spot-meter reticle stage highlighting local exposure zones cleanly on focus.",
+    "ja": "全幅写真の上にスポット露出計レチクルと座標線を重ね、フォーカスに合わせて測光エリアを明るく際立たせます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2fa4050e23703b9d030e5a514470b72f00a9952c9d4676c561728e3122a1da13",
       "style.css": "40533e3b790fe3af10d0d30d04e957f07fc863bb9116c14407b58a3283998d7d",
-      "script.mjs": "cd99b40fbd014fa2dd17a86a1db66a007ef3b26305a557d15f35d5193a6da30a"
+      "script.mjs": "03ed341d16442c9f30bae9fbd086d673afda99fdd7c624133dfc1995fd29086e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "cd99b40fbd014fa2dd17a86a1db66a007ef3b26305a557d15f35d5193a6da30a",
-          "bytes": 7289
+          "sha256": "03ed341d16442c9f30bae9fbd086d673afda99fdd7c624133dfc1995fd29086e",
+          "bytes": 7525
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "spot",
             "title": {
               "zh-CN": "测光准星形态",
-              "en-US": "Meter reticle"
+              "zh-TW": "測光準星形態",
+              "en": "Meter reticle",
+              "en-US": "Meter reticle",
+              "ja": "露出レチクル形状"
             },
             "description": {
               "zh-CN": "切换中心点测光环或宽域中央重点测光框",
-              "en-US": "Meter reticle"
+              "zh-TW": "切換中心點測光環或寬域中央重點測光框",
+              "en": "Meter reticle",
+              "en-US": "Meter reticle",
+              "ja": "スポット測光環または中央重点測光フレームを切り替え"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": false,
             "title": {
               "zh-CN": "压暗周缘衬托测光点",
-              "en-US": "Dim periphery"
+              "zh-TW": "壓暗周緣襯托測光點",
+              "en": "Dim periphery",
+              "en-US": "Dim periphery",
+              "ja": "周囲を減光して強調"
             },
             "description": {
               "zh-CN": "微幅压暗画面四周，凸显中央测光区",
-              "en-US": "Dim periphery"
+              "zh-TW": "微幅壓暗畫面四周，凸顯中央測光區",
+              "en": "Dim periphery",
+              "en-US": "Dim periphery",
+              "ja": "画面周囲をわずかに減光し、中央の測光エリアを引き立てる"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示测光参数行",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示測光參數行",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "在画面下方显示图注与实拍曝光参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "在畫面下方顯示圖注與實拍曝光參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "画面下部にキャプションと露出 EXIF 情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ca7c69d3bfa8e3b62ff91b2a269575bb975100bb8afb6005739af5c497880a5f"
+  "digest": "0644c1a446c9a1ee0172ca436029fd6c478949ec08e45233e3d8cc0be1558e3d"
 }

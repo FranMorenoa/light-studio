@@ -12,7 +12,22 @@ export function init({ root, params, signal }) {
   const win = doc?.defaultView;
   if (!win) return;
 
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -45,9 +60,12 @@ export function init({ root, params, signal }) {
   stage.setAttribute('role', 'application');
   stage.setAttribute(
     'aria-label',
-    isZh
-      ? '点击或拖拽画面移动放大检视位置，方向键微调'
-      : 'Click or drag across frame to move detail strip focus; arrow keys nudge',
+    tr(
+      '点击或拖拽画面移动放大检视位置，方向键微调',
+      '點擊或拖曳畫面移動放大檢視位置，方向鍵微調',
+      'Click or drag across frame to move detail strip focus; arrow keys nudge',
+      'クリック・ドラッグで拡大領域を移動、矢印キーで微調整',
+    ),
   );
 
   const dot = mk('span', 'se-sls-reticle-dot');
@@ -62,13 +80,18 @@ export function init({ root, params, signal }) {
   const hintEl = mk(
     'span',
     'se-sls-hint',
-    isZh ? '点击 / 拖拽主图移动放大视窗' : 'Click or drag plate to pan detail strip',
+    tr(
+      '点击 / 拖拽主图移动放大视窗',
+      '點擊／拖曳主圖移動放大視窗',
+      'Click or drag plate to pan detail strip',
+      'メイン画像をクリック・ドラッグして拡大枠を移動',
+    ),
   );
 
   const presets = [
-    { label: isZh ? '中心焦点' : 'Center', x: 0.5, y: 0.48 },
-    { label: isZh ? '左上构图' : 'Upper Left', x: 0.32, y: 0.36 },
-    { label: isZh ? '右下细节' : 'Lower Right', x: 0.68, y: 0.62 },
+    { label: tr('中心焦点', '中心焦點', 'Center', '中央'), x: 0.5, y: 0.48 },
+    { label: tr('左上构图', '左上構圖', 'Upper Left', '左上'), x: 0.32, y: 0.36 },
+    { label: tr('右下细节', '右下細節', 'Lower Right', '右下'), x: 0.68, y: 0.62 },
   ];
   const chips = mk('div', 'se-sls-chips');
   const chipBtns = presets.map((p) => {

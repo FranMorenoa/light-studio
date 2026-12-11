@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "硬壳函套抽拉画册台",
-    "en-US": "Architectural Slipcase Pull-Out"
+    "zh-TW": "硬殼函套抽拉畫冊台",
+    "en": "Architectural Slipcase Pull-Out",
+    "en-US": "Architectural Slipcase Pull-Out",
+    "ja": "函入り引き出し写真集ステージ"
   },
   "description": {
     "zh-CN": "左侧深色压纹硬壳书函配拇指半圆缺口，向右抽出典藏画册图版",
-    "en-US": "Rigid left slipcase box with semicircular thumb notch cradling pull-out folio plates"
+    "zh-TW": "左側深色壓紋硬殼書函配拇指半圓缺口，向右抽出典藏畫冊圖版",
+    "en": "Rigid left slipcase box with semicircular thumb notch cradling pull-out folio plates",
+    "en-US": "Rigid left slipcase box with semicircular thumb notch cradling pull-out folio plates",
+    "ja": "半円形の指掛け切り欠きを持つ左側の型押し函ケースから、図版プレートを右へ引き出して見せます"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1f32e6bf806eed82a05cba81f0a90be4d4300b9ebeab9fa1ee097f3ca140e381",
       "style.css": "b703267047f7018d3bca285a058a4581692f6ab39745b0c3d34cc84ca1f344e1",
-      "script.mjs": "f6955ef41d306bbb68d50ff51734eab70508b9e67aa65bd650c6f7fa6c30a939"
+      "script.mjs": "628ddec691a8ad7601ca738fdc6121aaa7f26111723f4e905dcdaf093c69034a"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f6955ef41d306bbb68d50ff51734eab70508b9e67aa65bd650c6f7fa6c30a939",
-          "bytes": 5151
+          "sha256": "628ddec691a8ad7601ca738fdc6121aaa7f26111723f4e905dcdaf093c69034a",
+          "bytes": 5847
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-inverted-slab",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "函套抽拉偏移",
-              "en-US": "Pull-out glide"
+              "zh-TW": "函套抽拉偏移",
+              "en": "Pull-out glide",
+              "en-US": "Pull-out glide",
+              "ja": "引き出し移動幅"
             },
             "description": {
               "zh-CN": "设定悬停抽拉散页画册时的横向位移力度",
-              "en-US": "Horizontal pull-out translation when inspecting each plate"
+              "zh-TW": "設定懸停抽拉散頁畫冊時的橫向位移力度",
+              "en": "Horizontal pull-out translation when inspecting each plate",
+              "en-US": "Horizontal pull-out translation when inspecting each plate",
+              "ja": "ホバー時に図版を引き出す横方向のスライド距離を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示版权与题名",
-              "en-US": "Show plate captions"
+              "zh-TW": "顯示版權與題名",
+              "en": "Show plate captions",
+              "en-US": "Show plate captions",
+              "ja": "図版タイトルと注記を表示"
             },
             "description": {
               "zh-CN": "在抽拉画片底边展示版次编号与题名",
-              "en-US": "Display folio number and title"
+              "zh-TW": "在抽拉畫片底邊展示版次編號與題名",
+              "en": "Display folio number and title",
+              "en-US": "Display folio number and title",
+              "ja": "引き出した図版の下縁に版次番号と題名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b096a9a1c618e7927e30cdf30edbab81e3791ed8b61b83b18a7c87ef399444e0"
+  "digest": "3a4bff88cd50a2ec045eabd0aab7a86a9d341d24559dde6a50b49d80d4e53cee"
 }

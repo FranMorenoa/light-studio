@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 静默档案策展室",
-    "en-US": "15 · Silent Archive Room"
+    "zh-TW": "15 · 靜默檔案策展室",
+    "en": "15 · Silent Archive Room",
+    "en-US": "15 · Silent Archive Room",
+    "ja": "15 · 静謐アーカイブ展示室"
   },
   "description": {
     "zh-CN": "低对比度的静态档案陈列室，极轻细线区隔每件藏品的馆藏号、标题与大画幅原影。",
-    "en-US": "Tranquil archival reading room separating numbered holdings, location lines, and full plates by thin hairlines."
+    "zh-TW": "低對比度的靜態檔案陳列室，極輕細線區隔每件藏品的館藏號、標題與大畫幅原影。",
+    "en": "Tranquil archival reading room separating numbered holdings, location lines, and full plates by thin hairlines.",
+    "en-US": "Tranquil archival reading room separating numbered holdings, location lines, and full plates by thin hairlines.",
+    "ja": "極細線で収蔵番号・撮影地・大判プレートを静かに仕切る、落ち着いたアーカイブ閲覧室です。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "496380e0525c21b7e867c1e760a864b440c04ca6130f3d39705d0f40e92cb3e0",
       "style.css": "eb5c540daf85e00a5622437941fe6c7ef5e10f75e26dd8d9ee51f2083f54a890",
-      "script.mjs": "364597d36e7692f672b9e3eaa2c0ae2c6682beed43adc06b32f5b23876190268"
+      "script.mjs": "bcfc869c4d3be0ba225b94f854bc251c1c31bf69a947593277370d4304b881fe"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "364597d36e7692f672b9e3eaa2c0ae2c6682beed43adc06b32f5b23876190268",
-          "bytes": 3011
+          "sha256": "bcfc869c4d3be0ba225b94f854bc251c1c31bf69a947593277370d4304b881fe",
+          "bytes": 3801
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "paper",
             "title": {
               "zh-CN": "档案室纸调",
-              "en-US": "Archive Paper"
+              "zh-TW": "檔案室紙調",
+              "en": "Archive Paper",
+              "en-US": "Archive Paper",
+              "ja": "アーカイブ紙面トーン"
             },
             "description": {
               "zh-CN": "档案室纸调",
-              "en-US": "Archive Paper"
+              "zh-TW": "檔案室紙調",
+              "en": "Archive Paper",
+              "en-US": "Archive Paper",
+              "ja": "アーカイブ紙面トーン"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示档案注记",
-              "en-US": "Show Archive Notes"
+              "zh-TW": "顯示檔案註記",
+              "en": "Show Archive Notes",
+              "en-US": "Show Archive Notes",
+              "ja": "アーカイブ注記を表示"
             },
             "description": {
               "zh-CN": "显示档案注记",
-              "en-US": "Show Archive Notes"
+              "zh-TW": "顯示檔案註記",
+              "en": "Show Archive Notes",
+              "en-US": "Show Archive Notes",
+              "ja": "アーカイブ注記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "53fa6ccfc217435ecbfb2bf5595966e90d3a3264ffe5faa4099e05551b55ef15"
+  "digest": "ef7848e3bf35cd8660905196aad4c3252ce3916934b3151ad96d5af725638fdd"
 }

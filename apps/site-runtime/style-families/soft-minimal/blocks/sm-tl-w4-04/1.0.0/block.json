@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 四季滚轮日晷时间环",
-    "en-US": "14 · Seasonal Wheel Dial"
+    "zh-TW": "14 · 四季滾輪日晷時間環",
+    "en": "14 · Seasonal Wheel Dial",
+    "en-US": "14 · Seasonal Wheel Dial",
+    "ja": "14 · 季節ホイール日時計ダイヤル"
   },
   "description": {
     "zh-CN": "沿着大圆弧表盘轨道排列四季时间作品，左侧弧形发丝圆规引导视线按季序弧线游走。",
-    "en-US": "Radial sundial chronology staggering plates along a subtle curved orbital arc guide."
+    "zh-TW": "沿著大圓弧錶盤軌道排列四季時間作品，左側弧形髮絲圓規引導視線按季序弧線遊走。",
+    "en": "Radial sundial chronology staggering plates along a subtle curved orbital arc guide.",
+    "en-US": "Radial sundial chronology staggering plates along a subtle curved orbital arc guide.",
+    "ja": "左側の繊細な円弧コンパスガイドに沿って季節ごとの作品を段違いに配した、日時計状の時間構成です。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "78a01c84e25e7d758520b734ea9e653c9cd78c0afa4e72c8906565fda882e2c3",
       "style.css": "cc8b979a1fcd6d88d2cd5440ffd9c4c010fac0939bffb81105b57cbf08a94957",
-      "script.mjs": "3a8545038725c541ddafa5a4e7ff4c70fc90dbb564d2bb8bc65ff779a9cecde5"
+      "script.mjs": "5f47a09d261c849fc1de62260ee76bd88af5946de1eb10da03006884a3283335"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3a8545038725c541ddafa5a4e7ff4c70fc90dbb564d2bb8bc65ff779a9cecde5",
-          "bytes": 7698
+          "sha256": "5f47a09d261c849fc1de62260ee76bd88af5946de1eb10da03006884a3283335",
+          "bytes": 8112
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "arc",
             "title": {
               "zh-CN": "弧轨弯曲跨度",
-              "en-US": "Dial arc sweep"
+              "zh-TW": "弧軌彎曲跨度",
+              "en": "Dial arc sweep",
+              "en-US": "Dial arc sweep",
+              "ja": "円弧スウィープ幅"
             },
             "description": {
               "zh-CN": "切换大弧度弧线漂移或温和弧轨排列",
-              "en-US": "Dial arc sweep"
+              "zh-TW": "切換大弧度弧線漂移或溫和弧軌排列",
+              "en": "Dial arc sweep",
+              "en-US": "Dial arc sweep",
+              "ja": "大きな円弧シフトまたは緩やかな軌道配列を切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示左侧日晷圆弧线",
-              "en-US": "Show orbital arc rule"
+              "zh-TW": "顯示左側日晷圓弧線",
+              "en": "Show orbital arc rule",
+              "en-US": "Show orbital arc rule",
+              "ja": "円弧ガイド線を表示"
             },
             "description": {
               "zh-CN": "在左侧显示极细圆弧表盘引导线",
-              "en-US": "Show orbital arc rule"
+              "zh-TW": "在左側顯示極細圓弧錶盤引導線",
+              "en": "Show orbital arc rule",
+              "en-US": "Show orbital arc rule",
+              "ja": "左側に日時計風の極細円弧ガイド線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示季节参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示季節參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示拍摄地点、日期与相机参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示拍攝地點、日期與相機參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "撮影地・撮影日・カメラ EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b80c153067cc635387e2359f3d705907cdf848209c8a1612c9d4b76a2d0e2af1"
+  "digest": "d17a94f9e204c56cdfa51d1cca24157d1a3cc441af595f2a2507beb8cf616437"
 }

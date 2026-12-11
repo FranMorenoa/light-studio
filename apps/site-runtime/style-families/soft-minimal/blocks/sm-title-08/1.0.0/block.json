@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 巨号数字卷首扉页",
-    "en-US": "08 · Monumental Numeral Frontispiece"
+    "zh-TW": "08 · 巨號數字卷首扉頁",
+    "en": "08 · Monumental Numeral Frontispiece",
+    "en-US": "08 · Monumental Numeral Frontispiece",
+    "ja": "08 · 大数字フロントページ扉"
   },
   "description": {
     "zh-CN": "超大等宽章节数字与主标题基线对齐，适合摄影专著卷首扉页。",
-    "en-US": "Monumental monospace chapter numeral aligned to baseline beside title and catalog note."
+    "zh-TW": "超大等寬章節數字與主標題基線對齊，適合攝影專著卷首扉頁。",
+    "en": "Monumental monospace chapter numeral aligned to baseline beside title and catalog note.",
+    "en-US": "Monumental monospace chapter numeral aligned to baseline beside title and catalog note.",
+    "ja": "巨大な等幅フォントの章番号をタイトルとベースライン揃えで並べ、モノグラフの巻頭扉に映えます。"
   },
   "category": "titles",
   "provenance": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,7 +98,10 @@
             "default": "baseline",
             "title": {
               "zh-CN": "数字对齐基线",
-              "en-US": "Numeral Alignment"
+              "zh-TW": "數字對齊基線",
+              "en": "Numeral Alignment",
+              "en-US": "Numeral Alignment",
+              "ja": "数字の配置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -106,5 +118,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "6aee784d799b70977dbf5d2141cb2df18dd49e625d2b934017f39fceb68b116a"
+  "digest": "447d2c048380fcbb8731c1b8b13604abfce49fa726d6f32a66f883e1a2d03f04"
 }

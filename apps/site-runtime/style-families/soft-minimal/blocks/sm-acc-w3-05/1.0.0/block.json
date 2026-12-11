@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "16 · 阶梯剪影景深手风琴",
-    "en-US": "16 · Diagonal Clip-Blade Accordion"
+    "zh-TW": "16 · 階梯剪影景深手風琴",
+    "en": "16 · Diagonal Clip-Blade Accordion",
+    "en-US": "16 · Diagonal Clip-Blade Accordion",
+    "ja": "16 · 斜めクリップブレード・アコーディオン"
   },
   "description": {
     "zh-CN": "五张 16:9 画面以斜切景深无缝铺满全宽，光标直接悬停斜切叶片即精准展开对应照片。",
-    "en-US": "Five overlapping diagonal clip-blade strips filling a 16:9 canvas seamlessly and expanding cleanly on hover."
+    "zh-TW": "五張 16:9 畫面以斜切景深無縫鋪滿全寬，游標直接懸停斜切葉片即精準展開對應照片。",
+    "en": "Five overlapping diagonal clip-blade strips filling a 16:9 canvas seamlessly and expanding cleanly on hover.",
+    "en-US": "Five overlapping diagonal clip-blade strips filling a 16:9 canvas seamlessly and expanding cleanly on hover.",
+    "ja": "16:9 キャンバスを斜めブレードで隙間なく満たし、ホバーした葉片だけが精密に展開します。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1229c7c322cf7d4cfa83e5ce187781b4b1f33055f69feb612c4d12ca3e214edb",
       "style.css": "d55d39e6a1476f421897b55a1cba0f4222279ce7b12f0002d975c10c57f2539c",
-      "script.mjs": "1644457f15737c9e4ef934b6d445535cc4cb853c172f4ee13602994871965f63"
+      "script.mjs": "c688750bd03dbf938329b7c3c69190a8cdfc7d23ef3fbf53034e08ffbc26aa1e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1644457f15737c9e4ef934b6d445535cc4cb853c172f4ee13602994871965f63",
-          "bytes": 15216
+          "sha256": "c688750bd03dbf938329b7c3c69190a8cdfc7d23ef3fbf53034e08ffbc26aa1e",
+          "bytes": 15895
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "斜切锋度",
-              "en-US": "Blade shear"
+              "zh-TW": "斜切鋒度",
+              "en": "Blade shear",
+              "en-US": "Blade shear",
+              "ja": "ブレード斜度"
             },
             "description": {
               "zh-CN": "选择温和斜切或锐利对角切线",
-              "en-US": "Set diagonal blade overlap angle"
+              "zh-TW": "選擇溫和斜切或銳利對角切線",
+              "en": "Set diagonal blade overlap angle",
+              "en-US": "Set diagonal blade overlap angle",
+              "ja": "斜めブレードの重なり傾斜角を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示叶片图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示葉片圖注",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底层作品名与编号",
-              "en-US": "Show item title and index below blades"
+              "zh-TW": "展示底層作品名與編號",
+              "en": "Show item title and index below blades",
+              "en-US": "Show item title and index below blades",
+              "ja": "ブレード下部にタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c05079954865b603168ff4ba6385308c4876f652f981958de1d9dfdc4874eede"
+  "digest": "4c457c44b7937882195f26f188af3dc74af26ece313420e93edce331b4d7a2ad"
 }

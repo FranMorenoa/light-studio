@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "无肖像态度名片",
-    "en-US": "Minimal Manifesto Card"
+    "zh-TW": "無肖像態度名片",
+    "en": "Minimal Manifesto Card",
+    "en-US": "Minimal Manifesto Card",
+    "ja": "ポートレートなし宣言カード"
   },
   "description": {
     "zh-CN": "不放自拍照与干瘪履历，以一句大字宣言、富文本自述、可选作品带与联络按钮一屏定调",
-    "en-US": "Typographic artist manifesto with rich statement, optional sample strip & links"
+    "zh-TW": "不放自拍照與制式履歷，以一句大字宣言、富文本自述、選用作品帶與聯絡按鈕一畫面定調",
+    "en": "Typographic artist manifesto with rich statement, optional sample strip & links",
+    "en-US": "Typographic artist manifesto with rich statement, optional sample strip & links",
+    "ja": "自画像や型通りの経歴を排し、大見出し宣言・自述・作品小帯・連絡ボタンで一目で世界観を示します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "dfb7c3a03963de4156976de4de4aa97a7789031b8bed4db98ce4300979a262c3",
       "style.css": "b3bdef0d6a7f97275dc485607167949dbe7c59a5ecc148d856037987380f4042",
-      "script.mjs": "19d18613d291aa8ee809b4a154ed7e51398ade8af1500f249426b80f01c44af6"
+      "script.mjs": "bc2926e4d81ba584073e1fd59be2ee970a79ddd0366d26263491a2ccf2315243"
     }
   },
   "preview": {
@@ -80,7 +86,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -95,8 +104,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "19d18613d291aa8ee809b4a154ed7e51398ade8af1500f249426b80f01c44af6",
-          "bytes": 5006
+          "sha256": "bc2926e4d81ba584073e1fd59be2ee970a79ddd0366d26263491a2ccf2315243",
+          "bytes": 5752
         }
       },
       "paramsSchema": {
@@ -109,10 +118,17 @@
             "default": "left",
             "title": {
               "zh-CN": "排版对齐方式",
-              "en-US": "Alignment"
+              "zh-TW": "排版對齊方式",
+              "en": "Alignment",
+              "en-US": "Alignment",
+              "ja": "文字揃え"
             },
             "description": {
-              "zh-CN": "切换宣言文字居左编排或居中对称陈列"
+              "zh-CN": "切换宣言文字居左编排或居中对称陈列",
+              "zh-TW": "切換宣言文字靠左編排或置中對稱陳列",
+              "en": "Align manifesto copy left-flush or symmetrically centered",
+              "en-US": "Align manifesto copy left-flush or symmetrically centered",
+              "ja": "ステートメント本文を左揃えにするか中央対称揃えにするか選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘色带作品条",
-              "en-US": "Show sample photo band"
+              "zh-TW": "顯示底緣色帶作品條",
+              "en": "Show sample photo band",
+              "en-US": "Show sample photo band",
+              "ja": "作例フォト帯を表示"
             },
             "description": {
-              "zh-CN": "在宣言下方横排展示最多 6 幅代表作切片"
+              "zh-CN": "在宣言下方横排展示最多 6 幅代表作切片",
+              "zh-TW": "在宣言下方橫排展示最多 6 幅代表作切片",
+              "en": "Display up to 6 representative strip plates below manifesto",
+              "en-US": "Display up to 6 representative strip plates below manifesto",
+              "ja": "宣言の下に最大6点の代表作を横一列の帯で表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -155,5 +178,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "19823c19a9b2f88caf613e9b2000cbe3e6ffc64d065a67e5fda2393e452a9fdb"
+  "digest": "f8d27861a3de0b3493e58b5ca28b0fe9a566738a921897e4409bba05acdba9cb"
 }

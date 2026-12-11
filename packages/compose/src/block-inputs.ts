@@ -32,12 +32,106 @@ export interface BlockInputContext {
   readonly diagnostics: Diagnostic[];
 }
 
+interface ComposeLocalizedEntry {
+  readonly normKey: string;
+  readonly value: string;
+}
+
+function isComposeTraditionalZh(norm: string): boolean {
+  return (
+    norm === 'zh-tw' ||
+    norm === 'zh-hk' ||
+    norm === 'zh-mo' ||
+    norm === 'zh-hant' ||
+    norm.startsWith('zh-hant-')
+  );
+}
+
+function matchComposeTag(
+  entries: readonly ComposeLocalizedEntry[],
+  rawTag: string,
+): string | undefined {
+  const normTag = rawTag.trim().replace(/_/g, '-').toLowerCase();
+  if (normTag === '') {
+    return undefined;
+  }
+  const exact = entries.find((entry) => entry.normKey === normTag);
+  if (exact !== undefined) {
+    return exact.value;
+  }
+  const findKey = (key: string): string | undefined =>
+    entries.find((entry) => entry.normKey === key)?.value;
+  const findSorted = (predicate: (normKey: string) => boolean): string | undefined =>
+    entries
+      .filter((entry) => predicate(entry.normKey))
+      .sort((a, b) => a.normKey.localeCompare(b.normKey))[0]?.value;
+
+  if (normTag === 'en' || normTag.startsWith('en-')) {
+    return findKey('en') ?? findKey('en-us') ?? findSorted((key) => key.startsWith('en-'));
+  }
+  if (normTag === 'ja' || normTag.startsWith('ja-')) {
+    return findKey('ja') ?? findKey('ja-jp') ?? findSorted((key) => key.startsWith('ja-'));
+  }
+  if (isComposeTraditionalZh(normTag)) {
+    return (
+      findKey('zh-tw') ??
+      findKey('zh-hant') ??
+      findKey('zh-hant-tw') ??
+      findSorted((key) => key.startsWith('zh-hant-')) ??
+      findKey('zh-hk') ??
+      findKey('zh-mo')
+    );
+  }
+  if (normTag === 'zh' || normTag.startsWith('zh-')) {
+    return (
+      findKey('zh-cn') ??
+      findKey('zh-hans') ??
+      findKey('zh-hans-cn') ??
+      findSorted((key) => key.startsWith('zh-hans-')) ??
+      findKey('zh') ??
+      findKey('zh-sg') ??
+      findSorted((key) => key.startsWith('zh-') && !isComposeTraditionalZh(key))
+    );
+  }
+  const base = normTag.split('-')[0] ?? normTag;
+  return (
+    (base !== '' && base !== normTag ? findKey(base) : undefined) ??
+    (base !== '' ? findSorted((key) => key.startsWith(`${base}-`)) : undefined)
+  );
+}
+
 export function localized(
   value: Readonly<Record<string, string | undefined>>,
   locale: string,
   sourceLocale: string,
 ): string {
-  return value[locale] ?? value[sourceLocale] ?? '';
+  const direct = Object.prototype.hasOwnProperty.call(value, locale) ? value[locale] : undefined;
+  if (typeof direct === 'string') {
+    return direct;
+  }
+  const entries: ComposeLocalizedEntry[] = [];
+  for (const [rawKey, rawVal] of Object.entries(value)) {
+    if (typeof rawVal === 'string') {
+      entries.push({
+        normKey: rawKey.trim().replace(/_/g, '-').toLowerCase(),
+        value: rawVal,
+      });
+    }
+  }
+  if (entries.length === 0) {
+    return '';
+  }
+  const targetHit = matchComposeTag(entries, locale);
+  if (targetHit !== undefined) {
+    return targetHit;
+  }
+  const sourceDirect = Object.prototype.hasOwnProperty.call(value, sourceLocale)
+    ? value[sourceLocale]
+    : undefined;
+  if (typeof sourceDirect === 'string') {
+    return sourceDirect;
+  }
+  return matchComposeTag(entries, sourceLocale) ?? '';
 }
 
 function missing(context: BlockInputContext, kind: string, entityId: string): void {

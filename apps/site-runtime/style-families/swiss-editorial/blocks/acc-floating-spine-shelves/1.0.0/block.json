@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "书脊拉抽式作品展架",
-    "en-US": "Folio-Spine Pull-Out Shelf"
+    "zh-TW": "書脊拉抽式作品展架",
+    "en": "Folio-Spine Pull-Out Shelf",
+    "en-US": "Folio-Spine Pull-Out Shelf",
+    "ja": "背表紙引き出し式フォリオ棚"
   },
   "description": {
     "zh-CN": "编号直立图录书脊陈列于下沉展架轨，推拉抽阅原比例图版与墙签",
-    "en-US": "Standing folio spines resting on a lower shelf rail sliding open to reveal prints"
+    "zh-TW": "編號直立圖錄書脊陳列於下沉展架軌，推拉抽閱原比例圖版與牆籤",
+    "en": "Standing folio spines resting on a lower shelf rail sliding open to reveal prints",
+    "en-US": "Standing folio spines resting on a lower shelf rail sliding open to reveal prints",
+    "ja": "番号付きの直立背表紙が棚レールに並び、スライド開閉して元比率図版と壁面ラベルを見せます"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "359d3eb850eef3944f4ea978353abd4bf3c9258cfdf6a1d24c3e65cdc670e7d9",
       "style.css": "6a73551d2ec82bc36f69c62619c6d568fd73d653852c7fe0d954a506b833f35e",
-      "script.mjs": "9d32e43520de3cf0f750e1fd10adb5ba209ecb6b943a650c75c29b2ccc5bb17c"
+      "script.mjs": "3f034d0c12d54381943f3d0b7d82a6cb2d0e9163b0f6e5bc4fb079663c340d34"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9d32e43520de3cf0f750e1fd10adb5ba209ecb6b943a650c75c29b2ccc5bb17c",
-          "bytes": 6949
+          "sha256": "3f034d0c12d54381943f3d0b7d82a6cb2d0e9163b0f6e5bc4fb079663c340d34",
+          "bytes": 7596
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-monograph-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "gallery",
             "title": {
               "zh-CN": "书架底衬",
-              "en-US": "Shelf surface"
+              "zh-TW": "書架底襯",
+              "en": "Shelf surface",
+              "en-US": "Shelf surface",
+              "ja": "棚の背景トーン"
             },
             "description": {
               "zh-CN": "切换书脊未展开时的展架底面明暗",
-              "en-US": "Tone of the bookend spine columns"
+              "zh-TW": "切換書脊未展開時的展架底面明暗",
+              "en": "Tone of the bookend spine columns",
+              "en-US": "Tone of the bookend spine columns",
+              "ja": "閉じている時の背表紙列のトーン（明・暗）を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示书脊编号与题名",
-              "en-US": "Show spine titles"
+              "zh-TW": "顯示書脊編號與題名",
+              "en": "Show spine titles",
+              "en-US": "Show spine titles",
+              "ja": "背表紙タイトルを表示"
             },
             "description": {
               "zh-CN": "展示直立书脊题名及拉抽墙签说明",
-              "en-US": "Display rotated spine label and pull-out card"
+              "zh-TW": "展示直立書脊題名及拉抽牆籤說明",
+              "en": "Display rotated spine label and pull-out card",
+              "en-US": "Display rotated spine label and pull-out card",
+              "ja": "縦書きの背表紙タイトルと引き出しキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e904868b633f09fdacdf72cb1171164fb9a13794da7cab6e94fb8ee46440ce5f"
+  "digest": "357708abe02add96e9549da91c1950da0397bbb2ca644a1e53dcfdc1ec7e393e"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 暮色纸面渐变遮罩幕",
-    "en-US": "15 · Twilight-to-Paper Mask Plate"
+    "zh-TW": "15 · 暮色紙面漸層遮罩幕",
+    "en": "15 · Twilight-to-Paper Mask Plate",
+    "en-US": "15 · Twilight-to-Paper Mask Plate",
+    "ja": "15 · トワイライト紙面マスクプレート"
   },
   "description": {
     "zh-CN": "从浅暖底纸到微醺暮色的自然渐层铺底，承载导言与链接并顺滑引出通栏高光摄影。",
-    "en-US": "Twilight-to-paper horizontal gradient sweep supporting intro copy and directional links beside full-bleed work."
+    "zh-TW": "從淺暖底紙到微醺暮色的自然漸層鋪底，承載導言與連結並順滑引出通欄高光攝影。",
+    "en": "Twilight-to-paper horizontal gradient sweep supporting intro copy and directional links beside full-bleed work.",
+    "en-US": "Twilight-to-paper horizontal gradient sweep supporting intro copy and directional links beside full-bleed work.",
+    "ja": "黄昏から紙面へと移ろう水平グラデーションの上に導入文とリンクを載せ、全幅の代表作へ導きます。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d5bd7228200086f60ba7c67594ac78e2e50c69cac98bcfecf1b4915783eee8ae",
       "style.css": "00cf8f31196e718006c8c74a5beb9b600e27a59837a36d803b518798a7316f6c",
-      "script.mjs": "865103030180ace520101a03317689c7dd619faac615cd92a7994c6c038a2c07"
+      "script.mjs": "add8ca3282d024992630aef7709f173d1211e269056e2412b802d3a3739b3119"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "865103030180ace520101a03317689c7dd619faac615cd92a7994c6c038a2c07",
-          "bytes": 6060
+          "sha256": "add8ca3282d024992630aef7709f173d1211e269056e2412b802d3a3739b3119",
+          "bytes": 7057
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "paper-top",
             "title": {
               "zh-CN": "渐变方向",
-              "en-US": "Gradient Sweep"
+              "zh-TW": "漸層方向",
+              "en": "Gradient Sweep",
+              "en-US": "Gradient Sweep",
+              "ja": "グラデーション方向"
             },
             "description": {
               "zh-CN": "渐变方向",
-              "en-US": "Gradient Sweep"
+              "zh-TW": "漸層方向",
+              "en": "Gradient Sweep",
+              "en-US": "Gradient Sweep",
+              "ja": "グラデーション方向"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Caption"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Caption",
+              "en-US": "Show Plate Caption",
+              "ja": "作品キャプションを表示"
             },
             "description": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Caption"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Caption",
+              "en-US": "Show Plate Caption",
+              "ja": "作品キャプションを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "85d0d6e738880f3b59b6025142249aaeec0f75763e74730396b9cbf09a94988b"
+  "digest": "aa951f0c7ac4ce0c656f33bc759fa43e28a90e26abcea4669581d1e59e1dea5d"
 }

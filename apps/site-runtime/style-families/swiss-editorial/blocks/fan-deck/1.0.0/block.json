@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗房片叠抽选台",
-    "en-US": "Tactile Darkroom Print Stack"
+    "zh-TW": "暗房片疊抽選台",
+    "en": "Tactile Darkroom Print Stack",
+    "en-US": "Tactile Darkroom Print Stack",
+    "ja": "暗室プリント束ファンデッキ"
   },
   "description": {
     "zh-CN": "模拟暗房工作台散落片叠与微错位边角，悬停逐张拨散显露墙签",
-    "en-US": "Tactile angled darkroom print deck fanning cleanly outward on hover and focus"
+    "zh-TW": "模擬暗房工作台散落片疊與微錯位邊角，懸停逐張撥散顯露牆籤",
+    "en": "Tactile angled darkroom print deck fanning cleanly outward on hover and focus",
+    "en-US": "Tactile angled darkroom print deck fanning cleanly outward on hover and focus",
+    "ja": "暗室作業台に軽くずらして重ねたプリント束を模し、ホバー時に扇状に広げて壁面ラベルを見せます"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "909f313116566dee37ec1770478b11256eeb4ca6e1bf7d64eb9e81796e751baa",
       "style.css": "521641a188e5db16b53381e16ed1e9858241e1b92f8e04fb6ed43548b3d9809c",
-      "script.mjs": "81084bf09b178869b9bddd97a21e25813f496b30680a4c69df1fa4fbbff1cbde"
+      "script.mjs": "b94f9701ae8dca87c9e0e1aa6bc5ad824f336e00833b1a1f1c3847b6b2df1cf2"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "81084bf09b178869b9bddd97a21e25813f496b30680a4c69df1fa4fbbff1cbde",
-          "bytes": 11931
+          "sha256": "b94f9701ae8dca87c9e0e1aa6bc5ad824f336e00833b1a1f1c3847b6b2df1cf2",
+          "bytes": 12777
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-floating-index-tag",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "fanned",
             "title": {
               "zh-CN": "片叠散开度",
-              "en-US": "Stack splay"
+              "zh-TW": "片疊散開度",
+              "en": "Stack splay",
+              "en-US": "Stack splay",
+              "ja": "プリント束の開き角"
             },
             "description": {
               "zh-CN": "调节桌面片叠的错落角度与散开张力",
-              "en-US": "Angular splay across the print deck cards"
+              "zh-TW": "調節桌面片疊的錯落角度與散開張力",
+              "en": "Angular splay across the print deck cards",
+              "en-US": "Angular splay across the print deck cards",
+              "ja": "卓上に重ねたプリント束の開き角度を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示暗房墙签",
-              "en-US": "Show deck placard"
+              "zh-TW": "顯示暗房牆籤",
+              "en": "Show deck placard",
+              "en-US": "Show deck placard",
+              "ja": "暗室ラベルを表示"
             },
             "description": {
               "zh-CN": "在每张暗房散片底部保留编号与铭文",
-              "en-US": "Show index and caption under each stacked plate"
+              "zh-TW": "在每張暗房散片底部保留編號與銘文",
+              "en": "Show index and caption under each stacked plate",
+              "en-US": "Show index and caption under each stacked plate",
+              "ja": "重なった各暗室プリントの下に番号と注釈を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c4d2c792ecb183be4e2a0787693b71cb6698dba4b86b616a3afe6993148495de"
+  "digest": "283ed1ecf28e903af609e40558379da02b565aeb4323dfd959913d2147a28fd4"
 }

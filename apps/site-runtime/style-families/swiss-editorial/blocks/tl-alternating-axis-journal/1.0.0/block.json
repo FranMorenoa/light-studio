@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "中轴双翼错落视觉日志",
-    "en-US": "Alternating Axis Visual Journal"
+    "zh-TW": "中軸雙翼錯落視覺日誌",
+    "en": "Alternating Axis Visual Journal",
+    "en-US": "Alternating Axis Visual Journal",
+    "ja": "中央軸交互ビジュアル日誌"
   },
   "description": {
     "zh-CN": "中轴细竖线左右交替展开图文随笔日志，兼具私密笔记与年表温度",
-    "en-US": "Central vertical journal axis alternating left and right entries with quiet editorial cadence"
+    "zh-TW": "中軸細豎線左右交替展開圖文隨筆日誌，兼具私密筆記與年表溫度",
+    "en": "Central vertical journal axis alternating left and right entries with quiet editorial cadence",
+    "en-US": "Central vertical journal axis alternating left and right entries with quiet editorial cadence",
+    "ja": "中央の極細縦軸を挟んで画像と随想を左右交互に配し、私的な日記と編年表の温もりを両立します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b6c77ceb1118b4249038d0f78665ef251800ee103c2a192acb5cc65955bea1bb",
       "style.css": "7d675fffedf6e30d58c60f32bbe295391ee1ab4d00ee83f1a2751951a9afe7db",
-      "script.mjs": "36c3c05d18ea0f6c8469511a1bcd1e925d5a61b8fba28e3d24d94fa6a7bbc51b"
+      "script.mjs": "78dcc6acd1d421ccded9c620f5db4d9a6ff8c0b56269db3feb95ddd8ce9bf90c"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "36c3c05d18ea0f6c8469511a1bcd1e925d5a61b8fba28e3d24d94fa6a7bbc51b",
-          "bytes": 6952
+          "sha256": "78dcc6acd1d421ccded9c620f5db4d9a6ff8c0b56269db3feb95ddd8ce9bf90c",
+          "bytes": 7869
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "framed",
             "title": {
               "zh-CN": "日志卡片框线",
-              "en-US": "Entry framing"
+              "zh-TW": "日誌卡片框線",
+              "en": "Entry framing",
+              "en-US": "Entry framing",
+              "ja": "日誌カードの枠表現"
             },
             "description": {
               "zh-CN": "切换素雅白纸无底色或卡片轻底衬日志质感",
-              "en-US": "Paper-flush entries vs framed editorial note cards"
+              "zh-TW": "切換素雅白紙無底色或卡片輕底襯日誌質感",
+              "en": "Paper-flush entries vs framed editorial note cards",
+              "en-US": "Paper-flush entries vs framed editorial note cards",
+              "ja": "紙面に馴染むフラットな日誌または枠付きのノートカードを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示日志随笔注记",
-              "en-US": "Show journal notes"
+              "zh-TW": "顯示日誌隨筆註記",
+              "en": "Show journal notes",
+              "en-US": "Show journal notes",
+              "ja": "日誌メモを表示"
             },
             "description": {
               "zh-CN": "在照片下方保留日记随想与日期参数",
-              "en-US": "Show EXIF timestamp, title, and scene note"
+              "zh-TW": "在照片下方保留日記隨想與日期參數",
+              "en": "Show EXIF timestamp, title, and scene note",
+              "en-US": "Show EXIF timestamp, title, and scene note",
+              "ja": "写真の下に日記メモと撮影日時データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "994445a3a85dcaca0266889bbda5c1a9c360c00d9975f6524bf866a3584e3ff6"
+  "digest": "30d2f67b405f2cdef5719a263930bc4228bf2d74fd0b273f10632960ea0173fc"
 }

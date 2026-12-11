@@ -11,15 +11,25 @@ export function init({ root, signal }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看原图' : isJa ? '拡大表示' : 'Inspect',
-    prev: isZh ? '上一张' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一张' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    group: isZh ? '切换并置立幅' : isJa ? '縦構図切替' : 'Select diptych focus',
+    inspect: pick4('查看原图', '檢視原圖', 'Inspect', '拡大表示'),
+    prev: pick4('上一张', '上一張', 'Prev', '前へ'),
+    next: pick4('下一张', '下一張', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    group: pick4('切换并置立幅', '切換並置立幅', 'Select diptych focus', '縦構図切替'),
   };
 
   const typo = blk.querySelector('.sm-op14-typo');

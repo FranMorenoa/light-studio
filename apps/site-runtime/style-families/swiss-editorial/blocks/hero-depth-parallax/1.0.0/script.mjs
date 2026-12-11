@@ -14,6 +14,22 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
@@ -72,7 +88,12 @@ export function init({ root, params, signal, reducedMotion }) {
       const swapBtn = document.createElement('button');
       swapBtn.type = 'button';
       swapBtn.className = 'se-hdp-swap';
-      swapBtn.textContent = '轮换主展画幅 ↻';
+      swapBtn.textContent = tr(
+        '轮换主展画幅 ↻',
+        '輪換主展畫幅 ↻',
+        'Rotate featured plate ↻',
+        'メイン作品を切り替え ↻',
+      );
       swapBtn.addEventListener('click', () => setMain(mainIdx + 1), { signal });
       stamp(swapBtn);
       copy.append(swapBtn);

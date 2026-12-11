@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "留白悬浮画廊开场",
-    "en-US": "Kinetic Floating Gallery Hero"
+    "zh-TW": "留白懸浮藝廊開場",
+    "en": "Kinetic Floating Gallery Hero",
+    "en-US": "Kinetic Floating Gallery Hero",
+    "ja": "余白浮遊ギャラリー開幕"
   },
   "description": {
     "zh-CN": "高定画廊留白舞台，居中大字主标题呼应四周悬浮展出的多幅原比例实拍",
-    "en-US": "Centered gallery display title flanked by floating uncropped photographic plates"
+    "zh-TW": "高定藝廊留白舞台，置中大字主標題呼應四周懸浮展出的多幅原比例實拍",
+    "en": "Centered gallery display title flanked by floating uncropped photographic plates",
+    "en-US": "Centered gallery display title flanked by floating uncropped photographic plates",
+    "ja": "余白を生かした中央の大見出しを囲み、周囲に元比率の実写プレートが浮遊する展示空間ステージ"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "2449214c3e4350d59c956c2b15c81f37ac44f58ae57947c241d074c7dcca0544",
       "style.css": "58ca344cf045ea2814fa8aca42cbd44874def1605f5768efa1809178eb6dd8c1",
-      "script.mjs": "b15a3431c0b722e098f214b187d4477d3d0f01375c084e399988ad6f35e724ca"
+      "script.mjs": "2ee4eacaf869dab5fce433fe72afee205a9931eb4f725e7ddfbd158a57a744cf"
     }
   },
   "preview": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +103,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b15a3431c0b722e098f214b187d4477d3d0f01375c084e399988ad6f35e724ca",
-          "bytes": 3704
+          "sha256": "2ee4eacaf869dab5fce433fe72afee205a9931eb4f725e7ddfbd158a57a744cf",
+          "bytes": 4343
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": "expansive",
             "title": {
               "zh-CN": "悬浮留白尺度",
-              "en-US": "Gallery spread"
+              "zh-TW": "懸浮留白尺度",
+              "en": "Gallery spread",
+              "en-US": "Gallery spread",
+              "ja": "浮遊配置の広がり"
             },
             "description": {
-              "zh-CN": "控制四周悬浮画幅之间的负空间松紧程度"
+              "zh-CN": "控制四周悬浮画幅之间的负空间松紧程度",
+              "zh-TW": "控制四周懸浮畫幅之間的負空間鬆緊程度",
+              "en": "Control negative-space spread around floating plates",
+              "en-US": "Control negative-space spread around floating plates",
+              "ja": "周囲に浮遊する作品プレート間の余白の広がりを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -121,10 +137,17 @@
             "default": false,
             "title": {
               "zh-CN": "显示图注序号",
-              "en-US": "Show frame index"
+              "zh-TW": "顯示圖註序號",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "番号と注釈を表示"
             },
             "description": {
-              "zh-CN": "默认纯净无字，开启后在图下显示编号与图注"
+              "zh-CN": "默认纯净无字，开启后在图下显示编号与图注",
+              "zh-TW": "預設純淨無字，開啟後在圖下顯示編號與圖註",
+              "en": "Pure image by default; enable to show numbers and captions below",
+              "en-US": "Pure image by default; enable to show numbers and captions below",
+              "ja": "初期状態は純画像のみ、オンで番号と注釈を下部に表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -159,5 +182,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "516b0227f5767da1d01a2a9db06fc3753ae97d035aa1e6844b636d972386052f"
+  "digest": "99b42abe00e27ce233591caacd2c99ec7285bb7193d4b0276b81206a8ea78319"
 }

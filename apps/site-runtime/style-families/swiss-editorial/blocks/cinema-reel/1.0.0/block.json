@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "满屏无框电影横卷",
-    "en-US": "Horizontal Cinema Reel"
+    "zh-TW": "滿版無框電影橫卷",
+    "en": "Horizontal Cinema Reel",
+    "en-US": "Horizontal Cinema Reel",
+    "ja": "枠なしシネマ横ロール"
   },
   "description": {
     "zh-CN": "2.35 电影宽幅横卷轨道，支持横向滑行、自然捕捉聚焦与边缘晕影渐隐",
-    "en-US": "Anamorphic horizontal scroll-snap reel with soft edge vignettes & plate counters"
+    "zh-TW": "2.35 電影寬幅橫卷軌道，支援橫向滑行、自然捕捉聚焦與邊緣暈影漸隱",
+    "en": "Anamorphic horizontal scroll-snap reel with soft edge vignettes & plate counters",
+    "en-US": "Anamorphic horizontal scroll-snap reel with soft edge vignettes & plate counters",
+    "ja": "2.35:1 シネマ横長ロール軌道。横スナップ操作と端部の柔らかなフェードアウトを備えています"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6e1c26da347e32b82299859819f0c604fea8f4e56da0cf89311900737424744e",
       "style.css": "73a72fb5920da49d61d9633160dd2cec97bffcde87f391615e2ddfbe8643b6e9",
-      "script.mjs": "97c33cbff7394c7bb4c9500cf108eb89a0ff85d97dcbbbf3a0628562aa005a37"
+      "script.mjs": "7b34069c9861fd8b0714a92105c0fae270cf0f0578a430f9f3313b9fc874f385"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "97c33cbff7394c7bb4c9500cf108eb89a0ff85d97dcbbbf3a0628562aa005a37",
-          "bytes": 4542
+          "sha256": "7b34069c9861fd8b0714a92105c0fae270cf0f0578a430f9f3313b9fc874f385",
+          "bytes": 5173
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "anamorphic",
             "title": {
               "zh-CN": "银幕画幅比例",
-              "en-US": "Frame aspect"
+              "zh-TW": "銀幕畫幅比例",
+              "en": "Frame aspect",
+              "en-US": "Frame aspect",
+              "ja": "シネマ枠比率"
             },
             "description": {
-              "zh-CN": "切换 2.35:1 银幕裁切或原片自然长宽比"
+              "zh-CN": "切换 2.35:1 银幕裁切或原片自然长宽比",
+              "zh-TW": "切換 2.35:1 銀幕裁切或原片自然長寬比",
+              "en": "Switch between 2.35:1 cinema framing and natural aspect ratio",
+              "en-US": "Switch between 2.35:1 cinema framing and natural aspect ratio",
+              "ja": "2.35:1 シネマ枠または写真本来の縦横比を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,10 +214,17 @@
             "default": "mandatory",
             "title": {
               "zh-CN": "滚动捕捉吸附",
-              "en-US": "Scroll snap"
+              "zh-TW": "捲動捕捉吸附",
+              "en": "Scroll snap",
+              "en-US": "Scroll snap",
+              "ja": "スクロールスナップ"
             },
             "description": {
-              "zh-CN": "切换逐帧居中吸附或自由平顺横滑"
+              "zh-CN": "切换逐帧居中吸附或自由平顺横滑",
+              "zh-TW": "切換逐幀置中吸附或自由平順橫滑",
+              "en": "Switch between centered frame snap and free smooth horizontal glide",
+              "en-US": "Switch between centered frame snap and free smooth horizontal glide",
+              "ja": "1コマごとの中央スナップまたは自由で滑らかな横スクロールを選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -190,10 +234,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片格铭文",
-              "en-US": "Show frame meta"
+              "zh-TW": "顯示片格銘文",
+              "en": "Show frame meta",
+              "en-US": "Show frame meta",
+              "ja": "コマ注釈を表示"
             },
             "description": {
-              "zh-CN": "在银幕画幅下方展示序号、图注与参数"
+              "zh-CN": "在银幕画幅下方展示序号、图注与参数",
+              "zh-TW": "在銀幕畫幅下方展示序號、圖註與參數",
+              "en": "Display index, caption, and EXIF below the cinema frame",
+              "en-US": "Display index, caption, and EXIF below the cinema frame",
+              "ja": "シネマ画面の下に番号・注釈・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -225,5 +276,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "61321d7c455c5bbfaeaded2c850dcc358e57fa9d75899373ac77cb375e6fec77"
+  "digest": "cc96a9d9a8b51acdd4dc9a73e46f62ba02d7e4c9545d19588e0a5991bccb05b2"
 }

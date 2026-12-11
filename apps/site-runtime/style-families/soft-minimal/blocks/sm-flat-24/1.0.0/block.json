@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "24 · 暗房印样选片桌",
-    "en-US": "24 · Contact Sheet Selection Story"
+    "zh-TW": "24 · 暗房印樣選片桌",
+    "en": "24 · Contact Sheet Selection Story",
+    "en-US": "24 · Contact Sheet Selection Story",
+    "ja": "24 · コンタクトシート選別テーブル"
   },
   "description": {
     "zh-CN": "模拟暗房放大机下的接触印样看片桌，自动标出重点选片格并可切换彩铅选框色与列数。",
-    "en-US": "Darkroom proof contact-sheet table highlighting primary picks with grease-pencil frame rings and clean archival indices."
+    "zh-TW": "模擬暗房放大機下的接觸印樣看片桌，自動標出重點選片格並可切換彩鉛選框色與列數。",
+    "en": "Darkroom proof contact-sheet table highlighting primary picks with grease-pencil frame rings and clean archival indices.",
+    "en-US": "Darkroom proof contact-sheet table highlighting primary picks with grease-pencil frame rings and clean archival indices.",
+    "ja": "暗室引伸機下のコンタクトシート台を再現。グリースペンシル風の選択枠色や列数を切り替えられます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "fdef6853c7b8d1064347ca85c29d30a31624bae4c2deb9096df0b8c3542c9835",
       "style.css": "e9dc0ef942c2c407494798bd1f0927ff5c808252758620149174b47f6ef0dae1",
-      "script.mjs": "9ea48ded45f0e1fbbc9fe4a51e61a0accbec11bde277b4a43de766d59da0c3ca"
+      "script.mjs": "4877eb99964ec2b5ea81ecabd4c9fcd478d75c5a4f79079125c51a9f61cf3d50"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9ea48ded45f0e1fbbc9fe4a51e61a0accbec11bde277b4a43de766d59da0c3ca",
-          "bytes": 7396
+          "sha256": "4877eb99964ec2b5ea81ecabd4c9fcd478d75c5a4f79079125c51a9f61cf3d50",
+          "bytes": 7613
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "4",
             "title": {
               "zh-CN": "印样每行列数",
-              "en-US": "Sheet columns"
+              "zh-TW": "印樣每行列數",
+              "en": "Sheet columns",
+              "en-US": "Sheet columns",
+              "ja": "シート列数"
             },
             "description": {
               "zh-CN": "切换桌面端每行印样格数",
-              "en-US": "Set desktop contact sheet column density"
+              "zh-TW": "切換桌面版每行印樣格數",
+              "en": "Set desktop contact sheet column density",
+              "en-US": "Set desktop contact sheet column density",
+              "ja": "デスクトップ時のコンタクトシート 1 行あたりの列数を設定"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "amber",
             "title": {
               "zh-CN": "选片标记色",
-              "en-US": "Mark color"
+              "zh-TW": "選片標記色",
+              "en": "Mark color",
+              "en-US": "Mark color",
+              "ja": "セレクト枠の色"
             },
             "description": {
               "zh-CN": "切换琥珀彩铅或高对比墨色选框",
-              "en-US": "Choose amber grease-pencil or graphite mark outline"
+              "zh-TW": "切換琥珀彩鉛或高對比墨色選框",
+              "en": "Choose amber grease-pencil or graphite mark outline",
+              "en-US": "Choose amber grease-pencil or graphite mark outline",
+              "ja": "アンバー色のダーマト枠または黒鉛枠を選択"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示底片參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "在每格印样下方显示编号与拍摄参数",
-              "en-US": "Display frame index and EXIF below each proof"
+              "zh-TW": "在每格印樣下方顯示編號與拍攝參數",
+              "en": "Display frame index and EXIF below each proof",
+              "en-US": "Display frame index and EXIF below each proof",
+              "ja": "各プルーフコマの下に番号と EXIF 情報を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ce498f435d26d0c2bc77696232bdb2e22bd514692d29eabdff314e4f4916fbd4"
+  "digest": "140dd446c79cd02b535f71354cffefcdb965411d5147af447d6d33b95a0dc963"
 }

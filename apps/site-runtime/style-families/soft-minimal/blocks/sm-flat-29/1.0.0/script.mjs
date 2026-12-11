@@ -1,10 +1,18 @@
 function createTools(root, signal) {
   const inst = root.querySelector('[data-psb-root]')?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const lang = (doc.documentElement.lang || 'zh-CN').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    'zh-CN'
+  ).toLowerCase();
   const isEn = lang.startsWith('en');
   const isJa = lang.startsWith('ja');
-  const isTw = lang === 'zh-tw' || lang === 'zh-hk';
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const t = (zh, en, tw, ja) => (isEn ? en : isJa ? ja || en : isTw ? tw || zh : zh);
 
   const stamp = (el) => {
@@ -142,9 +150,33 @@ export function init({ root, params, signal }) {
   if (!items.length || !container) return () => {};
 
   const SIZES = [
-    { key: 'tabletop', zh: '桌面 30cm', en: 'Tabletop 30cm', scale: '0.86', cm: 30 },
-    { key: 'collector', zh: '典藏 60cm', en: 'Collector 60cm', scale: '1', cm: 60 },
-    { key: 'museum', zh: '展墙 110cm', en: 'Museum 110cm', scale: '1.08', cm: 110 },
+    {
+      key: 'tabletop',
+      zh: '桌面 30cm',
+      en: 'Tabletop 30cm',
+      tw: '桌面 30cm',
+      ja: '卓上 30cm',
+      scale: '0.86',
+      cm: 30,
+    },
+    {
+      key: 'collector',
+      zh: '典藏 60cm',
+      en: 'Collector 60cm',
+      tw: '典藏 60cm',
+      ja: 'コレクション 60cm',
+      scale: '1',
+      cm: 60,
+    },
+    {
+      key: 'museum',
+      zh: '展墙 110cm',
+      en: 'Museum 110cm',
+      tw: '展牆 110cm',
+      ja: '展示壁 110cm',
+      scale: '1.08',
+      cm: 110,
+    },
   ];
   const bar = t.mk('div', 'sm-int-bar');
   const grp = t.mk('div', 'sm-int-group');
@@ -153,7 +185,7 @@ export function init({ root, params, signal }) {
   let sizeIdx = params?.editionScale === 'museum' ? 2 : 1;
 
   const btns = SIZES.map((s, i) => {
-    const b = t.mk('button', 'sm-int-pill', t.t(s.zh, s.en));
+    const b = t.mk('button', 'sm-int-pill', t.t(s.zh, s.en, s.tw, s.ja));
     b.type = 'button';
     b.addEventListener(
       'click',
@@ -185,7 +217,13 @@ export function init({ root, params, signal }) {
     const hCm = Math.round(s.cm * ratio);
     const dist = ((Math.hypot(s.cm, hCm) * 1.7) / 100).toFixed(2);
     readout.textContent =
-      s.cm + ' × ' + hCm + ' cm · ' + t.t('推荐观距 ', 'Viewing ') + dist + ' m';
+      s.cm +
+      ' × ' +
+      hCm +
+      ' cm · ' +
+      t.t('推荐观距 ', 'Viewing ', '建議觀距 ', '推奨観賞距離 ') +
+      dist +
+      ' m';
     items.forEach((it) => t.setVar(it.el, 'i29-scale', s.scale));
   };
 

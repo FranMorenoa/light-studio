@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 沉静影院邻帧详情页",
-    "en-US": "09 · Quiet Cinema Neighbor-Strip Detail"
+    "zh-TW": "09 · 沉靜影院鄰幀詳情頁",
+    "en": "09 · Quiet Cinema Neighbor-Strip Detail",
+    "en-US": "09 · Quiet Cinema Neighbor-Strip Detail",
+    "ja": "09 · クワイエットシネマ隣接コマ詳細"
   },
   "description": {
     "zh-CN": "首幅宽银幕居中主导视野，其余同组邻帧化作底部缩略胶片索引带，适合观影式通览。",
-    "en-US": "Centered widescreen lead plate crowned above a calm thumbnail neighbor strip."
+    "zh-TW": "首幅寬銀幕置中主導視野，其餘同組鄰幀化作底部縮圖底片索引帶，適合觀影式通覽。",
+    "en": "Centered widescreen lead plate crowned above a calm thumbnail neighbor strip.",
+    "en-US": "Centered widescreen lead plate crowned above a calm thumbnail neighbor strip.",
+    "ja": "中央にワイドな主図を大きく据え、同シリーズの他のコマを下部の落ち着いたフィルムストリップ帯に並べます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "53cff4a4490a7ffcf7de8fdf96b1a153955d5840a25277c46b07d451e48f6482",
       "style.css": "511e92e5c699cac96a491d5235ecf5d7ddb01310c7832a418314a4fc81c61013",
-      "script.mjs": "6d2bf7ba18603cbebfb3b1760af980381251b51f8805c632d3833091477dd3e7"
+      "script.mjs": "4ebf5d46d2ae1f4b202549427466f601cec2ac5577741c77f3d3b8c1a060bb52"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6d2bf7ba18603cbebfb3b1760af980381251b51f8805c632d3833091477dd3e7",
-          "bytes": 22383
+          "sha256": "4ebf5d46d2ae1f4b202549427466f601cec2ac5577741c77f3d3b8c1a060bb52",
+          "bytes": 24049
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "compact",
             "title": {
               "zh-CN": "邻帧列宽",
-              "en-US": "Strip Column Size"
+              "zh-TW": "鄰幀列寬",
+              "en": "Strip Column Size",
+              "en-US": "Strip Column Size",
+              "ja": "ストリップ列サイズ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a764c5af193400bfe0c3e2000357bf81baf768fd94cec7584ae57aeafd72a054"
+  "digest": "bce41bc3454c68e8d7dec8707c96f2974e7e6c22245cb42938e16ea79cf0e7a4"
 }

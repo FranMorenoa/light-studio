@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const trayEl = seRoot.querySelector('.se-bpc-tray');
   const cards = Array.from(seRoot.querySelectorAll('.se-bpc-card'));
   if (!trayEl || cards.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -86,7 +102,7 @@ export function init({ root, signal, reducedMotion }) {
   metaGroup.append(counterEl, titleEl);
 
   const ctrls = makeEl('div', 'se-bk-ctrls');
-  const flipBtn = makeEl('button', 'se-bk-btn', 'FLIP');
+  const flipBtn = makeEl('button', 'se-bk-btn', tr('翻面', '翻面', 'FLIP', '裏返す'));
   flipBtn.type = 'button';
   setPressed(flipBtn, 'false');
   const dotsWrap = makeEl('div', 'se-bk-dots');
@@ -107,10 +123,10 @@ export function init({ root, signal, reducedMotion }) {
   });
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous card');
+  prevBtn.setAttribute('aria-label', tr('上一张卡', '上一張卡', 'Previous card', '前のカード'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next card');
+  nextBtn.setAttribute('aria-label', tr('下一张卡', '下一張卡', 'Next card', '次のカード'));
   if (cards.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

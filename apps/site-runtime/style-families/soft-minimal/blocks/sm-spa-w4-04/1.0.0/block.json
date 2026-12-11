@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "14 · 惯性斜切横向底片带",
-    "en-US": "14 · Velocity-Skew Horizontal Filmstrip"
+    "zh-TW": "14 · 慣性斜切橫向底片帶",
+    "en": "14 · Velocity-Skew Horizontal Filmstrip",
+    "en-US": "14 · Velocity-Skew Horizontal Filmstrip",
+    "ja": "14 · 速度スキュー水平フィルムストリップ"
   },
   "description": {
     "zh-CN": "横向滚动吸附的斜切底片卷轴，静止时呈轻微动势斜切排列，悬停任意底片即摆正平直供端详。",
-    "en-US": "Horizontal scroll-snap filmstrip styling frames with subtle kinetic slant that levels crisp on focus."
+    "zh-TW": "橫向捲動吸附的斜切底片卷軸，靜止時呈輕微動勢斜切排列，懸停任意底片即擺正平直供端詳。",
+    "en": "Horizontal scroll-snap filmstrip styling frames with subtle kinetic slant that levels crisp on focus.",
+    "en-US": "Horizontal scroll-snap filmstrip styling frames with subtle kinetic slant that levels crisp on focus.",
+    "ja": "わずかな運動感ある傾きを帯びた横スナップ式フィルムストリップ。フォーカスすると水平に戻り鑑賞しやすくなります。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "11b77d45145369f988721e7bf11712c4f1ef0fdf329e173fd3f02c400ac67804",
       "style.css": "8238cbb984bbfe0a92f63b4381418485916ab7e0487b9fb9c22a4142925cc632",
-      "script.mjs": "8c7f935696151b02af910ea50125300cf5711bdd4fd5bb8194432ac56a11caa3"
+      "script.mjs": "7a4601258f389bc0ac45c7b51ed0ff7fa3072170cf1d660fe08e76b2f2a498c1"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "8c7f935696151b02af910ea50125300cf5711bdd4fd5bb8194432ac56a11caa3",
-          "bytes": 9720
+          "sha256": "7a4601258f389bc0ac45c7b51ed0ff7fa3072170cf1d660fe08e76b2f2a498c1",
+          "bytes": 10344
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "kinetic",
             "title": {
               "zh-CN": "底片带动态斜切",
-              "en-US": "Filmstrip slant"
+              "zh-TW": "底片帶動態斜切",
+              "en": "Filmstrip slant",
+              "en-US": "Filmstrip slant",
+              "ja": "フィルム帯スキュー角"
             },
             "description": {
               "zh-CN": "切换动感斜切姿态或垂直正交胶片带",
-              "en-US": "Filmstrip slant"
+              "zh-TW": "切換動感斜切姿態或垂直正交底片帶",
+              "en": "Filmstrip slant",
+              "en-US": "Filmstrip slant",
+              "ja": "運動感ある斜め傾きまたは正対するフィルムストリップを切り替え"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "cinema",
             "title": {
               "zh-CN": "底片高度尺度",
-              "en-US": "Strip height"
+              "zh-TW": "底片高度尺度",
+              "en": "Strip height",
+              "en-US": "Strip height",
+              "ja": "ストリップ高さ"
             },
             "description": {
               "zh-CN": "调整横向胶片带在屏幕上的高度比例",
-              "en-US": "Strip height"
+              "zh-TW": "調整橫向底片帶在螢幕上的高度比例",
+              "en": "Strip height",
+              "en-US": "Strip height",
+              "ja": "画面上の横型フィルムストリップ高さ比率を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片边参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示片邊參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示底片序号、标题与参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示底片序號、標題與參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "コマ番号・タイトル・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -191,5 +236,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d46a6be6adc9dd8b6db04aa4b617ebd2ed24828ea6223efe250fdaf9b5c7703b"
+  "digest": "c23728fd98e92feabdf9b56682fbefc873893b9fc05f39125c3e87a9e3e06a7a"
 }

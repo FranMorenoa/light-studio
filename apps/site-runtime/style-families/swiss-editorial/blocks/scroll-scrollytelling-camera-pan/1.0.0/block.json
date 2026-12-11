@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏画幅微距漫游解构",
-    "en-US": "Guided Macro-Tour Photo Essay"
+    "zh-TW": "捲動畫幅微距漫遊解構",
+    "en": "Guided Macro-Tour Photo Essay",
+    "en-US": "Guided Macro-Tour Photo Essay",
+    "ja": "マクロ巡回フォトエッセイ"
   },
   "description": {
     "zh-CN": "吸顶取景视窗与随文解构节拍：主视窗附十字准星供悬停推近检视，另一侧随页面呈现深度图文手记",
-    "en-US": "Sticky viewfinder stage with optical reticle paired alongside scrolling essay beats and inspection captions"
+    "zh-TW": "置頂取景視窗與隨文解構節拍：主視窗附十字準星供懸停推近檢視，另一側隨頁面呈現深度圖文手記",
+    "en": "Sticky viewfinder stage with optical reticle paired alongside scrolling essay beats and inspection captions",
+    "en-US": "Sticky viewfinder stage with optical reticle paired alongside scrolling essay beats and inspection captions",
+    "ja": "十字照準付きの固定ファインダー窓でホバー拡大しつつ、反対側でスクロールに合わせて解説手記を読み進めます"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9e69420d13cb699b59af912378d984baab7915e84890340d560b551f54d76fd1",
       "style.css": "240e3db930ac8861a82269626cd73553f96005d61192af6cf5e3dbac4391eea3",
-      "script.mjs": "1dd51c2192b4c5695e661541e9ea1e4e62b85fa5f7cd8805ee1b2fda86566c37"
+      "script.mjs": "1a53df20dfb9a7b7427a9a8d9353b032fdedf6135db9be7ddb260a77908a22e4"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1dd51c2192b4c5695e661541e9ea1e4e62b85fa5f7cd8805ee1b2fda86566c37",
-          "bytes": 4941
+          "sha256": "1a53df20dfb9a7b7427a9a8d9353b032fdedf6135db9be7ddb260a77908a22e4",
+          "bytes": 5601
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "right",
             "title": {
               "zh-CN": "手记栏侧位",
-              "en-US": "Essay side"
+              "zh-TW": "手記欄側位",
+              "en": "Essay side",
+              "en-US": "Essay side",
+              "ja": "エッセイ欄の側位"
             },
             "description": {
-              "zh-CN": "切换长文手记置于右侧或左侧栏"
+              "zh-CN": "切换长文手记置于右侧或左侧栏",
+              "zh-TW": "切換長文手記置於右側或左側欄",
+              "en": "Place the curatorial essay column on the right or left",
+              "en-US": "Place the curatorial essay column on the right or left",
+              "ja": "解説手記コラムを右側または左側に配置します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "取景中心十字准星",
-              "en-US": "Viewfinder crosshair"
+              "zh-TW": "取景中心十字準星",
+              "en": "Viewfinder crosshair",
+              "en-US": "Viewfinder crosshair",
+              "ja": "ファインダー十字線"
             },
             "description": {
-              "zh-CN": "在画框中央叠加极细光学十字准星线"
+              "zh-CN": "在画框中央叠加极细光学十字准星线",
+              "zh-TW": "在畫框中央疊加極細光學十字準星線",
+              "en": "Overlay delicate optical crosshair lines across frame center",
+              "en-US": "Overlay delicate optical crosshair lines across frame center",
+              "ja": "フレーム中央に極細の光学十字レチクルを重ねます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,10 +233,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示细节手记注脚",
-              "en-US": "Show beat notes"
+              "zh-TW": "顯示細節手記註腳",
+              "en": "Show beat notes",
+              "en-US": "Show beat notes",
+              "ja": "詳細ノートを表示"
             },
             "description": {
-              "zh-CN": "显示每帧编号、随图说明与 EXIF"
+              "zh-CN": "显示每帧编号、随图说明与 EXIF",
+              "zh-TW": "顯示每幀編號、隨圖說明與 EXIF",
+              "en": "Show frame number, caption, and EXIF metadata",
+              "en-US": "Show frame number, caption, and EXIF metadata",
+              "ja": "各コマの番号・解説キャプション・EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -224,5 +275,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4af7af21d35da3dcadd8a611b642da1e40bd6465b6cf209b39c58d2c0187da12"
+  "digest": "9f78aa0d43a1a429769e4574431fa1411a7139f2d5b939c2656527ae5e1cd757"
 }

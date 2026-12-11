@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "原片细节双视图检片页",
-    "en-US": "Dual-View Loupe Inspection"
+    "zh-TW": "原片細節雙欄檢片頁",
+    "en": "Dual-View Loupe Inspection",
+    "en-US": "Dual-View Loupe Inspection",
+    "ja": "原板＆拡大デュアルビュー詳細"
   },
   "description": {
     "zh-CN": "带检片放大镜准星与渐进微距推近视效，附带可展开暗房检片清单",
-    "en-US": "Optical loupe stage with smooth macro zoom inspection and expandable sheet"
+    "zh-TW": "帶檢片放大鏡準星與漸進微距推近視效，附帶可展開暗房檢片清單",
+    "en": "Optical loupe stage with smooth macro zoom inspection and expandable sheet",
+    "en-US": "Optical loupe stage with smooth macro zoom inspection and expandable sheet",
+    "ja": "光学ルーペの照準と滑らかなマクロ拡大を備え、折りたたみ式の暗室チェックシートも付帯します"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "f724f0acc03fdafbc0bd0b6224a3ae5c58d2bca977e54946a40b20b8ecda9e52",
       "style.css": "99d875ffeecffa87d5eb4f4916ac0347e93fd167dfb23d9c13bcccbfde9320d9",
-      "script.mjs": "9e777dc88a9eeb544c04c62542a7e9af6351c181737e02e84f79a0c8ea4d2211"
+      "script.mjs": "db9fc178cc24a2209e31feb47a93e42a55873e5e2143ee4a2e3438559a17b123",
+      "variants/filmstrip-monograph/index.html": "c3d0a54db6266fafc280b4846931760d5fdd6d838dd9222a2558618ffbf6a45d",
+      "variants/filmstrip-monograph/style.css": "8a2c28871f89003e0fdfb66fd4c7a2cee48cd69ee28eba8a38ab67bd1652e686",
+      "variants/filmstrip-monograph/script.mjs": "9284dd6bc9fc9230889635b7a224baf61f9b0fbfd67a630b40e5b5f95d508e83"
     }
   },
   "preview": {
@@ -60,7 +69,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +87,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9e777dc88a9eeb544c04c62542a7e9af6351c181737e02e84f79a0c8ea4d2211",
-          "bytes": 13754
+          "sha256": "db9fc178cc24a2209e31feb47a93e42a55873e5e2143ee4a2e3438559a17b123",
+          "bytes": 14879
         }
       },
       "paramsSchema": {
@@ -89,10 +101,17 @@
             "default": "strong",
             "title": {
               "zh-CN": "悬停检片倍率",
-              "en-US": "Loupe zoom"
+              "zh-TW": "懸停檢片倍率",
+              "en": "Loupe zoom",
+              "en-US": "Loupe zoom",
+              "ja": "ホバー拡大倍率"
             },
             "description": {
-              "zh-CN": "鼠标悬停在图面时的微观纹理放大力度"
+              "zh-CN": "鼠标悬停在图面时的微观纹理放大力度",
+              "zh-TW": "滑鼠懸停在圖面時的微觀紋理放大力度",
+              "en": "Optical magnification strength when inspecting surface on hover",
+              "en-US": "Optical magnification strength when inspecting surface on hover",
+              "ja": "画像上にマウスを合わせた際の表面テクスチャ拡大倍率を設定します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +122,17 @@
             "default": "reticle",
             "title": {
               "zh-CN": "暗房准星角标",
-              "en-US": "Corner reticle"
+              "zh-TW": "暗房準星角標",
+              "en": "Corner reticle",
+              "en-US": "Corner reticle",
+              "ja": "暗室コーナー照準"
             },
             "description": {
-              "zh-CN": "检片台四角显示光学定位准星线"
+              "zh-CN": "检片台四角显示光学定位准星线",
+              "zh-TW": "檢片台四角顯示光學定位準星線",
+              "en": "Display optical corner registration ticks on the light table",
+              "en-US": "Display optical corner registration ticks on the light table",
+              "ja": "ライトテーブル四隅に光学合わせ目盛りマークを表示します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +142,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片信息栏",
-              "en-US": "Show film specs"
+              "zh-TW": "顯示底片資訊欄",
+              "en": "Show film specs",
+              "en-US": "Show film specs",
+              "ja": "フィルム仕様欄を表示"
             },
             "description": {
-              "zh-CN": "展示卷号、图注及光学曝光参数"
+              "zh-CN": "展示卷号、图注及光学曝光参数",
+              "zh-TW": "展示卷號、圖註及光學曝光參數",
+              "en": "Show roll index, caption, and optical exposure specs",
+              "en-US": "Show roll index, caption, and optical exposure specs",
+              "ja": "ロール番号・注釈・露出パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -147,7 +180,136 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "filmstrip-monograph",
+      "name": {
+        "zh-CN": "主舞台胶片条全幅检片页",
+        "zh-TW": "主舞台膠片條全幅檢片頁",
+        "en": "Main-Stage Filmstrip Monograph",
+        "en-US": "Main-Stage Filmstrip Monograph",
+        "ja": "フィルムストリップ主舞台詳細"
+      },
+      "description": {
+        "zh-CN": "单幅巨幕居上、底部横向胶片缩略选片条与左侧常驻策展文字/暗房参数栏，专适长文细读与多图系列切换。",
+        "zh-TW": "單幅巨幕居上、底部橫向膠片縮略選片條與左側常駐策展文字/暗房參數欄，專適長文細讀與多圖系列切換。",
+        "en": "Expansive primary plate stage over a horizontal filmstrip selector paired with an always-open monograph editorial & specs column.",
+        "en-US": "Expansive primary plate stage over a horizontal filmstrip selector paired with an always-open monograph editorial & specs column.",
+        "ja": "大型ステージ下部にフィルムストリップ選片帯を配し、常時展開の作品解説と仕様欄でじっくり読める詳細レイアウト。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/filmstrip-monograph/index.html",
+          "sha256": "c3d0a54db6266fafc280b4846931760d5fdd6d838dd9222a2558618ffbf6a45d",
+          "bytes": 1544
+        },
+        "css": {
+          "path": "variants/filmstrip-monograph/style.css",
+          "sha256": "8a2c28871f89003e0fdfb66fd4c7a2cee48cd69ee28eba8a38ab67bd1652e686",
+          "bytes": 8107
+        },
+        "script": {
+          "path": "variants/filmstrip-monograph/script.mjs",
+          "sha256": "9284dd6bc9fc9230889635b7a224baf61f9b0fbfd67a630b40e5b5f95d508e83",
+          "bytes": 10024
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sidebarSide": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "策展文字栏位置",
+              "zh-TW": "策展文字欄位置",
+              "en": "Editorial column side",
+              "en-US": "Editorial column side",
+              "ja": "解説欄の位置"
+            },
+            "description": {
+              "zh-CN": "设定常驻作品手记与参数栏在左侧或右侧",
+              "zh-TW": "設定常駐作品手記與參數欄在左側或右側",
+              "en": "Position the sticky monograph editorial & EXIF column left or right",
+              "en-US": "Position the sticky monograph editorial & EXIF column left or right",
+              "ja": "常時展開する作品解説と仕様欄を左右どちら側に配置するか選びます"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "stageHeight": {
+            "type": "enum",
+            "values": ["balanced", "tall"],
+            "default": "balanced",
+            "title": {
+              "zh-CN": "主展台视窗高度",
+              "zh-TW": "主展台視窗高度",
+              "en": "Stage height",
+              "en-US": "Stage height",
+              "ja": "主ステージ高さ"
+            },
+            "description": {
+              "zh-CN": "调节主展示摄影作品的最大视口高度",
+              "zh-TW": "調節主展示攝影作品的最大視窗高度",
+              "en": "Adjust maximum viewport height of the primary exhibition stage",
+              "en-US": "Adjust maximum viewport height of the primary exhibition stage",
+              "ja": "主ステージに表示する作品の最大高さを調整します"
+            },
+            "uiGroup": "framing",
+            "widget": "segmented"
+          },
+          "showMeta": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底片信息栏",
+              "zh-TW": "顯示底片資訊欄",
+              "en": "Show film specs",
+              "en-US": "Show film specs",
+              "ja": "フィルム仕様欄を表示"
+            },
+            "description": {
+              "zh-CN": "展示卷号、图注及光学曝光参数",
+              "zh-TW": "展示卷號、圖註及光學曝光參數",
+              "en": "Show roll index, caption, and optical exposure specs",
+              "en-US": "Show roll index, caption, and optical exposure specs",
+              "ja": "ロール番号・注釈・露出パラメーターを表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "work": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 1,
+          "recommendedRange": [1, 12],
+          "preferredAspect": "any",
+          "insufficient": "neutral-insufficient"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "76dvh"
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/filmstrip-monograph/thumb-dark.webp",
+        "thumbnailDark": "variants/filmstrip-monograph/thumb-dark.webp",
+        "thumbnailLight": "variants/filmstrip-monograph/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "6c41a8e7bff58826a8206c5f42d34f72c925ffb4fe5954be07d85514ad7065bc"
+  "digest": "fd8c450247f1bf7a48d3c2c515f41f547dbd048539601339d79f5ef92c8bc122"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "12 · 全幅底图联动扇选台",
-    "en-US": "12 · Ambient Backdrop Proof Fan"
+    "zh-TW": "12 · 全幅底圖聯動扇選台",
+    "en": "12 · Ambient Backdrop Proof Fan",
+    "en-US": "12 · Ambient Backdrop Proof Fan",
+    "ja": "12 · 背景連動プルーフファン"
   },
   "description": {
     "zh-CN": "建筑基底框面配以细线内衬托举样片扇，悬停选片平直展开并突显画幅边缘。",
-    "en-US": "Architectural framed stage plinth hosting an overlapping proof fan that opens level upon hover."
+    "zh-TW": "建築基底框面配以細線內襯托舉樣片扇，懸停選片平直展開並突顯畫幅邊緣。",
+    "en": "Architectural framed stage plinth hosting an overlapping proof fan that opens level upon hover.",
+    "en-US": "Architectural framed stage plinth hosting an overlapping proof fan that opens level upon hover.",
+    "ja": "建築的な舞台台座の内側に極細線ライナーを備え、ホバーした印画紙が水平に開いて輪郭を際立たせます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c1a9daf22478ef4c4eab56760ae9a09cacf1c679c00b9db0a78179da70adcc91",
       "style.css": "0ed313cd1723c32cec4cd2d96bf75c0d4138d259daf01b7ac3f0849b6b515393",
-      "script.mjs": "e17f9dd16eca6c17f494085857b5ca46c9f6c54c0ce17f5ae3fe9d12f707a5fd"
+      "script.mjs": "ad8ed2378e14984d7d98b1a2f5826beca818fa821c96e630e281703f359572a9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e17f9dd16eca6c17f494085857b5ca46c9f6c54c0ce17f5ae3fe9d12f707a5fd",
-          "bytes": 15827
+          "sha256": "ad8ed2378e14984d7d98b1a2f5826beca818fa821c96e630e281703f359572a9",
+          "bytes": 16506
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "alt",
             "title": {
               "zh-CN": "底台衬色",
-              "en-US": "Stage plinth"
+              "zh-TW": "底台襯色",
+              "en": "Stage plinth",
+              "en-US": "Stage plinth",
+              "ja": "ステージ台座色"
             },
             "description": {
               "zh-CN": "选择浅纸换底或高反差框台衬托样片",
-              "en-US": "Set framed stage surface tone behind fan cards"
+              "zh-TW": "選擇淺紙換底或高反差框台襯托樣片",
+              "en": "Set framed stage surface tone behind fan cards",
+              "en-US": "Set framed stage surface tone behind fan cards",
+              "ja": "ファンカード背後のステージ台座トーンを設定"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底台注解",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底台註解",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示底缘编号与标题",
-              "en-US": "Display title and counter"
+              "zh-TW": "展示底緣編號與標題",
+              "en": "Display title and counter",
+              "en-US": "Display title and counter",
+              "ja": "タイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "dc2dbf4cff8b5c5065da42f1ae94b6169b8fd4887e06cdef3c81740aba3e44f9"
+  "digest": "b81eb06a7252b68a1fce72b32ab4df15de2e86119d43320c2a6be31189584688"
 }

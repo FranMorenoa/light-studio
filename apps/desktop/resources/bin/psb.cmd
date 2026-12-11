@@ -21,6 +21,7 @@ set "ELECTRON_RUN_AS_NODE=1"
 set "PSB_GIT_EXECUTABLE=%PSB_RESOURCES%\git\cmd\git.exe"
 set "PSB_BUILTIN_TEMPLATES=%PSB_RESOURCES%\templates"
 set "PSB_PRODUCTION_STYLE_FAMILIES=%PSB_RESOURCES%\style-families"
+set "PSB_RUNTIME_VENDORS=%PSB_RESOURCES%\runtime-vendors"
 "%PSB_APP%" "%PSB_RESOURCES%\kernel\server.mjs" --cli-mode %*
 set "PSB_EXIT=%ERRORLEVEL%"
 endlocal & exit /b %PSB_EXIT%

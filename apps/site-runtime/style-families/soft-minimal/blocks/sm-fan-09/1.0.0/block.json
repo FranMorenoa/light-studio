@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 钟摆弧线轻摆扇",
-    "en-US": "09 · Pendulum Arc Fan"
+    "zh-TW": "09 · 鐘擺弧線輕擺扇",
+    "en": "09 · Pendulum Arc Fan",
+    "en-US": "09 · Pendulum Arc Fan",
+    "ja": "09 · 振り子アークファン"
   },
   "description": {
     "zh-CN": "卡片如悬挂钟摆自顶轴弧线垂落展开，悬停即归位垂正并清晰对焦。",
-    "en-US": "Top-hinged pendulum deck swaying gently along an inverted ceiling arc before snapping vertical on hover."
+    "zh-TW": "卡片如懸掛鐘擺自頂軸弧線垂落展開，懸停即歸位垂正並清晰對焦。",
+    "en": "Top-hinged pendulum deck swaying gently along an inverted ceiling arc before snapping vertical on hover.",
+    "en-US": "Top-hinged pendulum deck swaying gently along an inverted ceiling arc before snapping vertical on hover.",
+    "ja": "上部支点から吊り下げられた振り子のように弧を描いて揺らぎ、ホバーで垂直にピタリと収まります。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "55d57b5514c67c0c162b3063f7c77a77e386229dbbb236fbecaf39498b6dbee5",
       "style.css": "1e2db156ada0417c060a4bf8018222925cadd8b62f851a966e04ec49040976e4",
-      "script.mjs": "7bb002e8576634065b3dcd852a28b92796a5320a9e5e66c964f3c28a4e0d233d"
+      "script.mjs": "f6d0b9e8b2feff709516a5b436fa3b0c7134b067969f0173928cfa11b18a05d3"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7bb002e8576634065b3dcd852a28b92796a5320a9e5e66c964f3c28a4e0d233d",
-          "bytes": 15660
+          "sha256": "f6d0b9e8b2feff709516a5b436fa3b0c7134b067969f0173928cfa11b18a05d3",
+          "bytes": 16339
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "subtle",
             "title": {
               "zh-CN": "摆动开度",
-              "en-US": "Swing arc"
+              "zh-TW": "擺動開度",
+              "en": "Swing arc",
+              "en-US": "Swing arc",
+              "ja": "振り子スイング角"
             },
             "description": {
               "zh-CN": "调节顶部悬轴下方的摆角开度",
-              "en-US": "Control pendulum arc angle width"
+              "zh-TW": "調節頂部懸軸下方的擺角開度",
+              "en": "Control pendulum arc angle width",
+              "en-US": "Control pendulum arc angle width",
+              "ja": "振り子アークの開き幅を調整"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示作品序号与名称",
-              "en-US": "Display index and title below frame"
+              "zh-TW": "展示作品序號與名稱",
+              "en": "Display index and title below frame",
+              "en-US": "Display index and title below frame",
+              "ja": "フレーム下部に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9dfe5d9ab36d1b38f68634600da67bb6f0c0b13f225d5c6effba03162d7c2146"
+  "digest": "f3c62714e49bac069c84569707612d6619e4441ea9f8e3b49ca1d7e6094ff816"
 }

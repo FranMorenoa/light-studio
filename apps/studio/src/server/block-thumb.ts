@@ -32,6 +32,7 @@ export interface ReadBlockThumbOptions {
   readonly familyId: string;
   readonly blockId: string;
   readonly version: string;
+  readonly variant?: string | null | undefined;
   readonly tone?: string | null | undefined;
   readonly origin?: string | null | undefined;
   readonly productionStyleFamilyRoots: readonly string[];
@@ -80,14 +81,38 @@ function parseOrigin(raw: string | null | undefined): BlockThumbOrigin | null {
   return null;
 }
 
+interface ThumbPreviewFields {
+  readonly thumbnail?: string | undefined;
+  readonly thumbnailDark?: string | undefined;
+  readonly thumbnailLight?: string | undefined;
+}
+
+/** 缺省变体时从 block.json 解析首变体 id，避免多变体板块触发 variant-ambiguous。 */
+export async function resolveManifestVariantId(
+  readManifest: () => Promise<Uint8Array | null>,
+  explicitVariantId: string | undefined,
+): Promise<{ readonly ok: true; readonly variantId: string | undefined } | { readonly ok: false }> {
+  if (explicitVariantId !== undefined) {
+    return { ok: true, variantId: explicitVariantId };
+  }
+  const rawBytes = await readManifest();
+  if (rawBytes === null) {
+    return { ok: true, variantId: undefined };
+  }
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(rawBytes).replace(/^\uFEFF/u, '')) as {
+      variants?: Array<{ id?: unknown }>;
+    };
+    const firstId = parsed.variants?.[0]?.id;
+    return { ok: true, variantId: typeof firstId === 'string' ? firstId : undefined };
+  } catch {
+    return { ok: false };
+  }
+}
+
 function candidateThumbPaths(
-  preview:
-    | {
-        readonly thumbnail?: string | undefined;
-        readonly thumbnailDark?: string | undefined;
-        readonly thumbnailLight?: string | undefined;
-      }
-    | undefined,
+  variantPreview: ThumbPreviewFields | undefined,
+  manifestPreview: ThumbPreviewFields | undefined,
   tone: BlockThumbTone,
 ): readonly string[] {
   const ordered: string[] = [];
@@ -97,12 +122,16 @@ function candidateThumbPaths(
     }
   };
   if (tone === 'light') {
-    push(preview?.thumbnailLight);
-    push(preview?.thumbnail);
+    push(variantPreview?.thumbnailLight);
+    push(variantPreview?.thumbnail);
+    push(manifestPreview?.thumbnailLight);
+    push(manifestPreview?.thumbnail);
     push('thumb-light.webp');
   } else {
-    push(preview?.thumbnailDark);
-    push(preview?.thumbnail);
+    push(variantPreview?.thumbnailDark);
+    push(variantPreview?.thumbnail);
+    push(manifestPreview?.thumbnailDark);
+    push(manifestPreview?.thumbnail);
     push('thumb-dark.webp');
   }
   return ordered;
@@ -176,24 +205,49 @@ export async function readBlockThumb(options: ReadBlockThumbOptions): Promise<Bl
     return notFoundThumb(`${options.familyId}/${options.blockId}/${options.version}`);
   }
 
+  let variantId: string | undefined;
+  if (options.variant !== undefined && options.variant !== null && options.variant !== '') {
+    if (!BlockSlugSchema.safeParse(options.variant).success) {
+      return badQuery('variant', 'BlockSlug', options.variant);
+    }
+    variantId = options.variant;
+  }
+
   if (origin === 'project') {
     if (options.projectRoot === null) {
       return notFoundThumb(`blocks/${options.blockId}/${options.version}`);
     }
     const officialBlockIds = await collectOfficialBlockIds(options.productionStyleFamilyRoots);
     const reader = createProjectBlocksReader(options.projectRoot);
+    const resolvedVariant = await resolveManifestVariantId(
+      () => reader.readFile(`${options.blockId}/${options.version}/block.json`),
+      variantId,
+    );
+    if (!resolvedVariant.ok) {
+      return notFoundThumb(`blocks/${options.blockId}/${options.version}`);
+    }
     const loaded = await loadProjectBlock(
       reader,
-      { blockId: options.blockId, version: options.version },
+      {
+        blockId: options.blockId,
+        version: options.version,
+        ...(resolvedVariant.variantId === undefined
+          ? {}
+          : { variantId: resolvedVariant.variantId }),
+      },
       { officialBlockIds },
     );
-    const preview = loaded.ok ? loaded.value.bundle.manifest.preview : undefined;
+    if (!loaded.ok) {
+      return notFoundThumb(`blocks/${options.blockId}/${options.version}`);
+    }
+    const manifestPreview = loaded.value.bundle.manifest.preview;
+    const variantPreview = loaded.value.bundle.variant.preview;
     const blocksBoundary = join(options.projectRoot, 'blocks');
     const versionDir = join(blocksBoundary, options.blockId, options.version);
     const bytes = await readSafeWebp(
       blocksBoundary,
       versionDir,
-      candidateThumbPaths(preview, tone),
+      candidateThumbPaths(variantPreview, manifestPreview, tone),
     );
     if (bytes === null) {
       return notFoundThumb(`blocks/${options.blockId}/${options.version}`);
@@ -224,13 +278,29 @@ export async function readBlockThumb(options: ReadBlockThumbOptions): Promise<Bl
     if (entry === undefined) {
       return notFoundThumb(`${options.familyId}/${options.blockId}/${options.version}`);
     }
+    const resolvedVariant = await resolveManifestVariantId(
+      () => source.readFile(`blocks/${options.blockId}/${options.version}/block.json`),
+      variantId,
+    );
+    if (!resolvedVariant.ok) {
+      return notFoundThumb(`${options.familyId}/${options.blockId}/${options.version}`);
+    }
     const loaded = await loadBlock(source, {
       blockId: options.blockId,
       version: options.version,
+      ...(resolvedVariant.variantId === undefined ? {} : { variantId: resolvedVariant.variantId }),
     });
-    const preview = loaded.ok ? loaded.value.manifest.preview : undefined;
+    if (!loaded.ok) {
+      return notFoundThumb(`${options.familyId}/${options.blockId}/${options.version}`);
+    }
+    const manifestPreview = loaded.value.manifest.preview;
+    const variantPreview = loaded.value.variant.preview;
     const versionDir = join(familyRoot, 'blocks', options.blockId, options.version);
-    const bytes = await readSafeWebp(familyRoot, versionDir, candidateThumbPaths(preview, tone));
+    const bytes = await readSafeWebp(
+      familyRoot,
+      versionDir,
+      candidateThumbPaths(variantPreview, manifestPreview, tone),
+    );
     if (bytes === null) {
       return notFoundThumb(`${options.familyId}/${options.blockId}/${options.version}`);
     }

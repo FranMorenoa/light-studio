@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双翼门折全景画册",
-    "en-US": "Twin-Gatefold Panorama Folio"
+    "zh-TW": "雙翼門摺全景畫冊",
+    "en": "Twin-Gatefold Panorama Folio",
+    "en-US": "Twin-Gatefold Panorama Folio",
+    "ja": "両開きゲートフォールド写真集"
   },
   "description": {
     "zh-CN": "三折门折画册两侧内折翼板夹护宽幅中央主跨页，呈对称建筑折痕节奏",
-    "en-US": "Triptych gatefold spread with flanking wing plates framing a central panoramic page"
+    "zh-TW": "三摺門摺畫冊兩側內摺翼板夾護寬幅中央主跨頁，呈對稱建築摺痕節奏",
+    "en": "Triptych gatefold spread with flanking wing plates framing a central panoramic page",
+    "en-US": "Triptych gatefold spread with flanking wing plates framing a central panoramic page",
+    "ja": "両側の内折りウイング頁が中央のパノラマ見開きを抱え込む、対称的な折り目リズムの三つ折り画集"
   },
   "category": "book",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "a8f3d1a10256cbd721f715f0495aaa569df7dc37e5be567dd9f4ea3a2071a47d",
       "style.css": "bf2be81341d5536f3ac412b9fed94293b5878a306e38a869e48a3107d6daafaf",
-      "script.mjs": "ce7d50422f95619e5b58b58c68b3d0940dc5b4dbe6624a6cd904e45079195605"
+      "script.mjs": "1b0b442eef17bdde1a21885b58da119491c4ec27b5174baf4a62e1d5b95ca972"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ce7d50422f95619e5b58b58c68b3d0940dc5b4dbe6624a6cd904e45079195605",
-          "bytes": 5227
+          "sha256": "1b0b442eef17bdde1a21885b58da119491c4ec27b5174baf4a62e1d5b95ca972",
+          "bytes": 5963
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-bookplate-hanging",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,11 +193,17 @@
             "default": "creased",
             "title": {
               "zh-CN": "折痕明暗",
-              "en-US": "Fold seam depth"
+              "zh-TW": "摺痕明暗",
+              "en": "Fold seam depth",
+              "en-US": "Fold seam depth",
+              "ja": "折り目の濃淡"
             },
             "description": {
               "zh-CN": "调整双翼门折线位置的立体纸折阴影",
-              "en-US": "Intensity of vertical fold-seam gradients"
+              "zh-TW": "調整雙翼門摺線位置的立體紙摺陰影",
+              "en": "Intensity of vertical fold-seam gradients",
+              "en-US": "Intensity of vertical fold-seam gradients",
+              "ja": "両開きゲート折り目部分の陰影グラデーション強度を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -177,11 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示折页图签",
-              "en-US": "Show wing captions"
+              "zh-TW": "顯示摺頁圖籤",
+              "en": "Show wing captions",
+              "en-US": "Show wing captions",
+              "ja": "折り頁ラベルを表示"
             },
             "description": {
               "zh-CN": "在三折画页下方显示编号与作品标题",
-              "en-US": "Show folio index and title"
+              "zh-TW": "在三摺畫頁下方顯示編號與作品標題",
+              "en": "Show folio index and title",
+              "en-US": "Show folio index and title",
+              "ja": "三つ折り見開きの下に図版番号とタイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -210,5 +252,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0cf3af149cd695b9d1f61a48f7e72fec591357f0103df1b4a4cab95f1de54417"
+  "digest": "80a741ca35178a3a42944888ec086a79fb306911f44856958d35047d8d534efc"
 }

@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-adl-wrap');
   const dial = root.querySelector('.se-adl-dial');
@@ -75,10 +90,13 @@ export function init({ root, signal }) {
   dial.setAttribute('data-enhanced', 'true');
   const tablist = el('div', 'se-adl-tablist');
   tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-label', isZh ? '光线时段切换' : 'Daylight phases');
+  tablist.setAttribute(
+    'aria-label',
+    tr('光线时段切换', '光線時段切換', 'Daylight phases', '時間帯切替'),
+  );
 
   const entries = [
-    { id: 'all', label: isZh ? '全天节奏' : 'FULL DAY' },
+    { id: 'all', label: tr('全天节奏', '全天節奏', 'FULL DAY', '終日') },
     ...phaseLabels.map((lbl, idx) => ({ id: String(idx), label: lbl })),
   ];
 

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 居中安静作品详情预设",
-    "en-US": "02 · Centered Monograph Detail"
+    "zh-TW": "02 · 置中安靜作品詳情預設",
+    "en": "02 · Centered Monograph Detail",
+    "en-US": "02 · Centered Monograph Detail",
+    "ja": "02 · 中央静観モノグラフ詳細"
   },
   "description": {
     "zh-CN": "居中大画幅原比例作品序列，顶部极简作品标题与阐述，无 EXIF 时诚实折叠。",
-    "en-US": "Centered spacious monograph detail with vertical sequence and honest EXIF folding."
+    "zh-TW": "置中大畫幅原比例作品序列，頂部極簡作品標題與闡述，無 EXIF 時誠實摺疊。",
+    "en": "Centered spacious monograph detail with vertical sequence and honest EXIF folding.",
+    "en-US": "Centered spacious monograph detail with vertical sequence and honest EXIF folding.",
+    "ja": "中央に余白たっぷりで元比率作品を縦に並べ、EXIF が無い場合は空欄を出さず誠実に折り畳みます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1cf56dd72eb1c9235773c6cff2d094c258202b11f06f573834fd4eaaf24eb975",
       "style.css": "67432f2507a869ef393a375139b8d597f4b5f416fcc7ff230e4bde3bbfcbdad1",
-      "script.mjs": "72d1e5c9af8a48aa2b28feb31d4ce997aa68284c39fbf76b0fd415aaf60c75f8"
+      "script.mjs": "fa043ba2a89bd031b3f997ddbced1f61136140f867009296e3724140f0acd879"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "72d1e5c9af8a48aa2b28feb31d4ce997aa68284c39fbf76b0fd415aaf60c75f8",
-          "bytes": 22397
+          "sha256": "fa043ba2a89bd031b3f997ddbced1f61136140f867009296e3724140f0acd879",
+          "bytes": 24063
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数行",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示拍攝參數行",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -92,7 +104,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄地",
-              "en-US": "Show Location"
+              "zh-TW": "顯示拍攝地",
+              "en": "Show Location",
+              "en-US": "Show Location",
+              "ja": "撮影地を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -122,5 +137,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "794a3b92c6703d4481631d5f76b0a1792bef2c2d2e1ea035f5dbe6b632d6596d"
+  "digest": "63167e14346e7a92b068b610f8e1398541f0117fdbc4b4ba7081b11c53fcdcd2"
 }

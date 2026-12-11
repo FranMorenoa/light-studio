@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双轨平行时间轴",
-    "en-US": "Dual-Track Parallel Timeline"
+    "zh-TW": "雙軌平行時間軸",
+    "en": "Dual-Track Parallel Timeline",
+    "en-US": "Dual-Track Parallel Timeline",
+    "ja": "2都市並列タイムラインレーン"
   },
   "description": {
     "zh-CN": "共享中央时间脊轴并置两条创作地理轨迹，诚实呈现阶段分布与留白",
-    "en-US": "Dual parallel track lanes aligned symmetrically along a shared chronological center spine"
+    "zh-TW": "共享中央時間脊軸並置兩條創作地理軌跡，誠實呈現階段分佈與留白",
+    "en": "Dual parallel track lanes aligned symmetrically along a shared chronological center spine",
+    "en-US": "Dual parallel track lanes aligned symmetrically along a shared chronological center spine",
+    "ja": "中央の時系列背骨を挟んで2つの制作拠点や軌跡を並列し、時期ごとの分布と余白をありのまま描きます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ed3da923defc3014cea701cb499a2452f3d5ea81991c11fb61cfcf2db23e8413",
       "style.css": "b9ef082dcda64b245a7eeb818648e4d981a6d25db74661d9057d9b30ed278d61",
-      "script.mjs": "4162368422dac3883071bcb33d98e128a8d2fd8bb818317b0725b7e055f89089"
+      "script.mjs": "a950dc1968d0feba640aa7651c646690de8d38992a52b520e4f35d3ac069ad26"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4162368422dac3883071bcb33d98e128a8d2fd8bb818317b0725b7e055f89089",
-          "bytes": 7116
+          "sha256": "a950dc1968d0feba640aa7651c646690de8d38992a52b520e4f35d3ac069ad26",
+          "bytes": 8036
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-split",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "wide",
             "title": {
               "zh-CN": "双轨疏密",
-              "en-US": "Lane separation"
+              "zh-TW": "雙軌疏密",
+              "en": "Lane separation",
+              "en-US": "Lane separation",
+              "ja": "レーン間の余白"
             },
             "description": {
               "zh-CN": "调节中轴两侧双轨错位卡片的纵向间距",
-              "en-US": "Vertical breathing spacing between alternating dual-lane cards"
+              "zh-TW": "調節中軸兩側雙軌錯位卡片的縱向間距",
+              "en": "Vertical breathing spacing between alternating dual-lane cards",
+              "en-US": "Vertical breathing spacing between alternating dual-lane cards",
+              "ja": "中央軸を挟む2レーンカードの縦方向余白を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示轨迹日期与注记",
-              "en-US": "Show lane notes"
+              "zh-TW": "顯示軌跡日期與註記",
+              "en": "Show lane notes",
+              "en-US": "Show lane notes",
+              "ja": "軌跡の日時と注記を表示"
             },
             "description": {
               "zh-CN": "在轨道节点展示拍摄地点与参数日期",
-              "en-US": "Display EXIF date and track captions"
+              "zh-TW": "在軌道節點展示拍攝地點與參數日期",
+              "en": "Display EXIF date and track captions",
+              "en-US": "Display EXIF date and track captions",
+              "ja": "軌道ノードに撮影地と撮影日時データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "443945b5870f5ca4a6c8e0579302c8f7e5597e9b19f5f75af6485cb8431fd842"
+  "digest": "121d7f86c0f1e24dee0ee67f9c46ec58e0a20a31664983e449e87bdc7636a818"
 }

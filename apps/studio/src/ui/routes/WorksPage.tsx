@@ -61,6 +61,8 @@ interface WorksExtraText {
   readonly removeWork: string;
   readonly deleteProtectedHint: string;
   readonly deleteBlockedMsg: string;
+  readonly addedToCollection: string;
+  readonly workTrashed: string;
 }
 
 const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
@@ -87,6 +89,8 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     removeWork: '移出作品',
     deleteProtectedHint: '该作品正被页面引用，请先到对应页面移除引用后再移出作品。',
     deleteBlockedMsg: '无法移出：作品仍被以下页面引用：',
+    addedToCollection: '已加入合集「{name}」',
+    workTrashed: '作品已移入项目回收区，照片原图安全保留。',
   },
   'zh-TW': {
     worksTab: '作品',
@@ -111,6 +115,8 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     removeWork: '移出作品',
     deleteProtectedHint: '該作品正被頁面引用，請先到對應頁面移除引用後再移出作品。',
     deleteBlockedMsg: '無法移出：作品仍被以下頁面引用：',
+    addedToCollection: '已加入合集「{name}」',
+    workTrashed: '作品已移入專案垃圾桶，照片原圖安全保留。',
   },
   en: {
     worksTab: 'Works',
@@ -135,6 +141,8 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     removeWork: 'Remove work',
     deleteProtectedHint: 'Referenced by pages. Remove those page references first before removing.',
     deleteBlockedMsg: 'Cannot remove while referenced by:',
+    addedToCollection: 'Added to collection “{name}”',
+    workTrashed: 'Work moved to project trash; original photos remain untouched.',
   },
   ja: {
     worksTab: '作品',
@@ -160,6 +168,8 @@ const WORKS_EXTRA_TEXT: Readonly<Record<StudioLang, WorksExtraText>> = {
     deleteProtectedHint:
       'ページから参照されているため、先に対象ページで参照を外してから削除してください。',
     deleteBlockedMsg: '外せません：次のページから参照されています：',
+    addedToCollection: 'コレクション「{name}」に追加しました',
+    workTrashed: '作品をゴミ箱に移動しました。元写真は安全に保持されます。',
   },
 };
 
@@ -183,6 +193,8 @@ const EMPTY_INDEX: LibraryIndex = { seriesCounts: {}, usageByAssetId: {} };
 
 export function WorksPage(props: WorksPageProps): ReactElement {
   const { client, focusWorkId, onFocused, onChanged, onOpenWork } = props;
+  const activeUiLang = useUiLanguage();
+  const extraText = pickText(WORKS_EXTRA_TEXT, activeUiLang);
   const { locked: readOnly } = useReadOnlyLock(client);
   const [index, setIndex] = useState<LibraryIndex>(EMPTY_INDEX);
   const [collections, setCollections] = useState<readonly CollectionSummaryView[]>([]);
@@ -358,7 +370,10 @@ export function WorksPage(props: WorksPageProps): ReactElement {
       return;
     }
     setCollectionModalWorkId(null);
-    setNotice({ tone: 'ok', text: `已加入合集「${col.name}」` });
+    setNotice({
+      tone: 'ok',
+      text: interpolate(extraText.addedToCollection, { name: col.name }),
+    });
     await refreshData();
     onChanged?.();
   };
@@ -382,7 +397,7 @@ export function WorksPage(props: WorksPageProps): ReactElement {
     }
     setDeleteWorkId(null);
     setDeleteBlockedPaths([]);
-    setNotice({ tone: 'ok', text: '作品已移入项目回收区，照片原图安全保留。' });
+    setNotice({ tone: 'ok', text: extraText.workTrashed });
     await refreshData();
     onChanged?.();
   };

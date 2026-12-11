@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "多画幅影展放映厅首屏",
-    "en-US": "Multi-Aspect Screening Stage"
+    "zh-TW": "多畫幅影展放映廳首幕",
+    "en": "Multi-Aspect Screening Stage",
+    "en-US": "Multi-Aspect Screening Stage",
+    "ja": "マルチ画角スクリーニング開幕"
   },
   "description": {
     "zh-CN": "影展放映厅首屏架构，可在参数中切换自然原比例与 2.35:1/3:2/1:1 银幕框型",
-    "en-US": "Film-festival screening hero supporting natural, 2.35:1, 3:2, and 1:1 viewports"
+    "zh-TW": "影展放映廳首幕架構，可在參數中切換自然原比例與 2.35:1/3:2/1:1 銀幕框型",
+    "en": "Film-festival screening hero supporting natural, 2.35:1, 3:2, and 1:1 viewports",
+    "en-US": "Film-festival screening hero supporting natural, 2.35:1, 3:2, and 1:1 viewports",
+    "ja": "映画祭上映室風のファーストビュー。パラメーターで元比率・2.35:1・3:2・1:1 のフレーム比を切替できます"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c49f45b2a7437e28e6bde7dc0d6a06fba2bff3605e096385ecdf9d72ae3e7c56",
       "style.css": "6ff42a58997461f212d6b6688065b2064e335957984e387c3a395ad783a881a6",
-      "script.mjs": "9d959dd0e1e2c968c6f009a808b47aa4cc6024a83eb7c89b0a8e76236b66949e"
+      "script.mjs": "610d7941bd45d8409d867f131a2794dd0af9fdae8b93fae901f5978d267b39cb"
     }
   },
   "preview": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +103,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "9d959dd0e1e2c968c6f009a808b47aa4cc6024a83eb7c89b0a8e76236b66949e",
-          "bytes": 4211
+          "sha256": "610d7941bd45d8409d867f131a2794dd0af9fdae8b93fae901f5978d267b39cb",
+          "bytes": 5034
         }
       },
       "paramsSchema": {
@@ -108,10 +117,17 @@
             "default": "natural",
             "title": {
               "zh-CN": "放映画幅框型",
-              "en-US": "Aspect viewport"
+              "zh-TW": "放映畫幅框型",
+              "en": "Aspect viewport",
+              "en-US": "Aspect viewport",
+              "ja": "上映アスペクト枠"
             },
             "description": {
-              "zh-CN": "切换原比例零裁切放映或经典电影银幕画幅框"
+              "zh-CN": "切换原比例零裁切放映或经典电影银幕画幅框",
+              "zh-TW": "切換原比例零裁切放映或經典電影銀幕畫幅框",
+              "en": "Switch between uncropped native aspect and classic cinema frame",
+              "en-US": "Switch between uncropped native aspect and classic cinema frame",
+              "ja": "元比率無トリミング映写またはシネマ定型フレームを切り替えます"
             },
             "uiGroup": "framing",
             "widget": "select"
@@ -121,10 +137,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示放映框细线",
-              "en-US": "Show stage hairline"
+              "zh-TW": "顯示放映框細線",
+              "en": "Show stage hairline",
+              "en-US": "Show stage hairline",
+              "ja": "映写枠の細線を表示"
             },
             "description": {
-              "zh-CN": "在主展屏与底栏信息带之间绘制分隔细线"
+              "zh-CN": "在主展屏与底栏信息带之间绘制分隔细线",
+              "zh-TW": "在主展屏與底欄資訊帶之間繪製分隔細線",
+              "en": "Draw a hairline divider between main stage and bottom bar",
+              "en-US": "Draw a hairline divider between main stage and bottom bar",
+              "ja": "メイン画面と下部情報バーの間に極細の境界線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,10 +157,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示放映铭牌",
-              "en-US": "Show screening info"
+              "zh-TW": "顯示放映銘牌",
+              "en": "Show screening info",
+              "en-US": "Show screening info",
+              "ja": "上映情報を表示"
             },
             "description": {
-              "zh-CN": "在放映舞台下方保留编号、图注与拍摄参数"
+              "zh-CN": "在放映舞台下方保留编号、图注与拍摄参数",
+              "zh-TW": "在放映舞台下方保留編號、圖註與拍攝參數",
+              "en": "Keep index, caption, and EXIF below the screening stage",
+              "en-US": "Keep index, caption, and EXIF below the screening stage",
+              "ja": "上映ステージの下部に番号・注釈・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -172,5 +202,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "01c5c005a96660aa8271987eaded7b6f5a35b711d1db916461bf696b00b1907c"
+  "digest": "8ab00f1cb42a573c2a445c987521d1e316cb0053675ac740533bccf107932f40"
 }

@@ -11,8 +11,23 @@ function makeEl(doc, tag, cls, inst, text) {
   return setInstAttr(el, inst);
 }
 
-function isEnDoc(root) {
-  return (root.ownerDocument?.documentElement?.lang || '').toLowerCase().startsWith('en');
+function pickLocale4(root, zh, tw, enVal, ja) {
+  const lang = (
+    root?.ownerDocument?.documentElement?.getAttribute?.('lang') ||
+    root?.ownerDocument?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return enVal;
+  return zh;
 }
 
 export function init({ root, signal, params }) {
@@ -25,7 +40,7 @@ export function init({ root, signal, params }) {
   const rootEl = root.querySelector('[data-psb-root]');
   const inst = rootEl?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const cont = root.querySelector('.sm-p12-brick');
   const figs = [...root.querySelectorAll('.sm-p12-tile')];
 
@@ -48,7 +63,10 @@ export function init({ root, signal, params }) {
   if (cont && items.length > 0) {
     // Native <dialog> frame inspect
     const dlg = makeEl(doc, 'dialog', 'sm-psb-dlg', inst);
-    dlg.setAttribute('aria-label', en ? 'Frame inspect' : '原幅灯箱检视');
+    dlg.setAttribute(
+      'aria-label',
+      loc4('原幅灯箱检视', '原幅燈箱檢視', 'Frame inspect', 'オリジナル拡大表示'),
+    );
 
     const bar = makeEl(doc, 'div', 'sm-psb-dlg-bar', inst);
     const meta = makeEl(doc, 'div', 'sm-psb-dlg-meta', inst);
@@ -62,20 +80,38 @@ export function init({ root, signal, params }) {
       'a',
       'sm-psb-ctrl-btn sm-psb-dlg-link',
       inst,
-      en ? 'Details' : '作品详情',
+      loc4('作品详情', '作品詳情', 'Details', '作品詳細'),
     );
     workLink.hidden = true;
-    const closeBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Close' : '关闭');
+    const closeBtn = makeEl(
+      doc,
+      'button',
+      'sm-psb-ctrl-btn',
+      inst,
+      loc4('关闭', '關閉', 'Close', '閉じる'),
+    );
     closeBtn.type = 'button';
     actions.append(workLink, closeBtn);
     bar.append(meta, actions);
 
     const stage = makeEl(doc, 'div', 'sm-psb-dlg-stage', inst);
-    const prevBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Prev' : '上一张');
+    const prevBtn = makeEl(
+      doc,
+      'button',
+      'sm-psb-ctrl-btn',
+      inst,
+      loc4('上一张', '上一張', 'Prev', '前へ'),
+    );
     prevBtn.type = 'button';
     const pic = makeEl(doc, 'img', 'sm-psb-dlg-img', inst);
     pic.alt = '';
-    const nextBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Next' : '下一张');
+    const nextBtn = makeEl(
+      doc,
+      'button',
+      'sm-psb-ctrl-btn',
+      inst,
+      loc4('下一张', '下一張', 'Next', '次へ'),
+    );
     nextBtn.type = 'button';
     stage.append(prevBtn, pic, nextBtn);
 
@@ -151,7 +187,13 @@ export function init({ root, signal, params }) {
     let showIdx = idxInit;
     let showRuler = false;
 
-    const idxBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Index' : '编号');
+    const idxBtn = makeEl(
+      doc,
+      'button',
+      'sm-psb-ctrl-btn',
+      inst,
+      loc4('编号', '編號', 'Index', '番号'),
+    );
     idxBtn.type = 'button';
     ((el, on) => {
       el.setAttribute('aria-pressed', String(on));
@@ -170,7 +212,13 @@ export function init({ root, signal, params }) {
       { signal: localSig },
     );
 
-    const rulerBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Ruler' : '标尺线');
+    const rulerBtn = makeEl(
+      doc,
+      'button',
+      'sm-psb-ctrl-btn',
+      inst,
+      loc4('标尺线', '標尺線', 'Ruler', 'ルーラー'),
+    );
     rulerBtn.type = 'button';
     ((el, on) => {
       el.setAttribute('aria-pressed', String(on));

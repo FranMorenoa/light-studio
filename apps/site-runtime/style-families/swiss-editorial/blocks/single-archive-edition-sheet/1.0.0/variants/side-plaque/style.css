@@ -1,0 +1,191 @@
+.se-root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  overflow-x: clip;
+  color: var(--psb-ink, currentColor);
+  font-family: var(
+    --psb-font-body,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+}
+.se-root *,
+.se-root *::before,
+.se-root *::after {
+  box-sizing: border-box;
+}
+.se-prose {
+  font-size: clamp(0.95rem, 0.92rem + 0.2vw, 1.05rem);
+  line-height: 1.78;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-prose p {
+  margin: 0 0 1em;
+}
+.se-prose p:last-child {
+  margin-bottom: 0;
+}
+.se-prose a {
+  color: var(--psb-accent, currentColor);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.se-meta,
+.se-counter,
+.se-exif {
+  font-family: var(--psb-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--psb-muted, color-mix(in srgb, currentColor 64%, transparent));
+  overflow-wrap: anywhere;
+}
+.se-caption {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--psb-ink, currentColor);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.se-plate {
+  margin: 0;
+  min-inline-size: 0;
+}
+.se-plate img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--psb-radius-inner, 0px);
+}
+.se-prose:empty,
+.se-meta:empty,
+.se-caption:empty,
+.se-exif:empty,
+.se-counter:empty {
+  display: none;
+}
+
+.se-single-plaque {
+  padding: clamp(1.5rem, 4vw, 3.5rem) clamp(1.25rem, 5vw, 5.5rem);
+}
+.se-spl-wall {
+  max-inline-size: 1480px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.65fr);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  align-items: end;
+}
+.se-single-plaque[data-psb-param-plaquealign='top'] .se-spl-wall {
+  align-items: start;
+}
+.se-single-plaque[data-psb-param-plaqueside='left'] .se-spl-wall {
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.55fr);
+}
+.se-single-plaque[data-psb-param-plaqueside='left'] .se-spl-placard {
+  order: -1;
+}
+.se-spl-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.se-spl-imgbox {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.se-spl-stage img {
+  inline-size: auto;
+  max-inline-size: 100%;
+  max-block-size: min(74dvh, 760px);
+  block-size: auto;
+  object-fit: contain;
+  margin-inline: auto;
+}
+.se-spl-placard {
+  display: grid;
+  gap: 0.9rem;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  border: 1px solid var(--psb-line, color-mix(in srgb, currentColor 22%, transparent));
+  background: var(--psb-bg-alt, color-mix(in srgb, currentColor 4%, transparent));
+  border-radius: var(--psb-radius-card, 0px);
+  min-inline-size: 0;
+}
+.se-spl-placard:not(:has(:not(:empty))) {
+  display: none;
+}
+.se-spl-head {
+  display: grid;
+  gap: 0.35rem;
+}
+.se-spl-head:not(:has(span:not(:empty))) {
+  display: none;
+}
+.se-spl-specs {
+  display: grid;
+  gap: 0.35rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-spl-specs:not(:has(span:not(:empty))) {
+  display: none;
+}
+.se-spl-w:not(:empty) + .se-spl-h:not(:empty)::before {
+  content: ' × ';
+}
+.se-spl-h:not(:empty)::after {
+  content: ' PX';
+}
+.se-single-plaque[data-psb-param-showdimensions='false'] .se-spl-dims {
+  display: none;
+}
+.se-spl-note {
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--psb-line, color-mix(in srgb, currentColor 16%, transparent));
+}
+.se-spl-note:empty {
+  display: none;
+}
+
+@media (max-width: 1120px) {
+  .se-spl-wall {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  }
+  .se-single-plaque[data-psb-param-plaqueside='left'] .se-spl-wall {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  }
+}
+@media (max-width: 767px) {
+  .se-spl-wall,
+  .se-single-plaque[data-psb-param-plaqueside='left'] .se-spl-wall {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .se-single-plaque[data-psb-param-plaqueside='left'] .se-spl-placard {
+    order: 0;
+  }
+}
+@media (pointer: coarse) {
+  .se-prose a {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .se-root *,
+  .se-root *::before,
+  .se-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

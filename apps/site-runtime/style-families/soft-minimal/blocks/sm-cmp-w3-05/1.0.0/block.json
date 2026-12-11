@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 暗房双屏瞬切叠印仪",
-    "en-US": "10 · Hold-Blink & Double-Exposure Bench"
+    "zh-TW": "10 · 暗房雙屏瞬切疊印儀",
+    "en": "10 · Hold-Blink & Double-Exposure Bench",
+    "en-US": "10 · Hold-Blink & Double-Exposure Bench",
+    "ja": "10 · 瞬時切替＆二重露光ベンチ"
   },
   "description": {
     "zh-CN": "静息半透重曝叠加展现两底片构图偏移，悬停或按住即落位纯片对比检视。",
-    "en-US": "Double-exposure optical bench resting in half-blend ghost alignment before snapping solid on hover or press."
+    "zh-TW": "靜息半透重曝疊加展現兩底片構圖偏移，懸停或按住即落位純片對比檢視。",
+    "en": "Double-exposure optical bench resting in half-blend ghost alignment before snapping solid on hover or press.",
+    "en-US": "Double-exposure optical bench resting in half-blend ghost alignment before snapping solid on hover or press.",
+    "ja": "静止時は二重露光のように半透明で重なり合い、ホバーや押下で単一プレートへくっきり切り替わります。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e5db4e0b1fb3ca3f67884e0f420859fa535ff881af4ac3aa75c99ce5544c9ab6",
       "style.css": "cb397e84787a9522f0f9db68ba9250d1665f0db41d9ee55ba8923aafe0125893",
-      "script.mjs": "51753ebbf29a0eeb7198a21fc5b7e0f6eccd2a654ae38781da15715d03b5b91d"
+      "script.mjs": "e8112226b8214bf44a7f1c2d3edba073b6c22a6e8b30f4b59a5b75a408100e5b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "51753ebbf29a0eeb7198a21fc5b7e0f6eccd2a654ae38781da15715d03b5b91d",
-          "bytes": 7587
+          "sha256": "e8112226b8214bf44a7f1c2d3edba073b6c22a6e8b30f4b59a5b75a408100e5b",
+          "bytes": 8120
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "ghost",
             "title": {
               "zh-CN": "静息叠印态",
-              "en-US": "Resting blend"
+              "zh-TW": "靜息疊印態",
+              "en": "Resting blend",
+              "en-US": "Resting blend",
+              "ja": "静止時の重なり度"
             },
             "description": {
               "zh-CN": "静息呈半透双曝重影或仅显前幅原片",
-              "en-US": "Hold translucent double-exposure ghost or clean base print at rest"
+              "zh-TW": "靜息呈半透雙曝重影或僅顯前幅原片",
+              "en": "Hold translucent double-exposure ghost or clean base print at rest",
+              "en-US": "Hold translucent double-exposure ghost or clean base print at rest",
+              "ja": "静止時に二重露光ゴーストを残すか基準写真のみ表示するか選択"
             },
             "uiGroup": "compare",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示前后标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示前後標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "前後ラベルを表示"
             },
             "description": {
               "zh-CN": "显示叠印对照标签",
-              "en-US": "Display before and after tags"
+              "zh-TW": "顯示疊印對照標籤",
+              "en": "Display before and after tags",
+              "en-US": "Display before and after tags",
+              "ja": "ビフォー・アフターのタグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fbc1960b6bb8a626974544af76a8480181aec91f22b8e267099d88f216550df6"
+  "digest": "2b84d7df30fb56aec4359fb77554c5711721da572f2d55f017b55f37e2bb023f"
 }

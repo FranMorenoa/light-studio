@@ -31,8 +31,6 @@ import {
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 const FAMILY_ROOT = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families', 'soft-minimal');
-const FALLBACK_CHROMIUM_PATH =
-  'D:\\software\\develop\\playwright\\chromium-1248\\chrome-win64\\chrome.exe';
 
 const CONTENT_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -128,9 +126,12 @@ const ALL_TARGET_BLOCKS = [
 ] as const;
 
 function resolveChromiumExecutable(): string | undefined {
-  const fromEnv = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH?.trim();
-  if (fromEnv && existsSync(fromEnv)) return fromEnv;
-  if (existsSync(FALLBACK_CHROMIUM_PATH)) return FALLBACK_CHROMIUM_PATH;
+  for (const key of ['PW_CHROMIUM_EXECUTABLE', 'PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH'] as const) {
+    const candidate = process.env[key]?.trim();
+    if (candidate !== undefined && candidate.length > 0 && existsSync(candidate)) {
+      return candidate;
+    }
+  }
   return undefined;
 }
 
@@ -159,7 +160,7 @@ describe('soft-minimal 真实浏览器交互、无坍塌与双底色验收（Pla
     family = famRes.value;
 
     for (const blockId of ALL_TARGET_BLOCKS) {
-      const loaded = await loadBlock(source, { blockId, version: '1.0.0' });
+      const loaded = await loadBlock(source, { blockId, version: '1.0.0', variantId: 'default' });
       if (!loaded.ok) throw new Error(`loadBlock(${blockId}) failed`);
       bundleCache.set(blockId, loaded.value);
     }

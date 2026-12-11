@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动压叠大画幅幕墙",
-    "en-US": "Sticky Depth-Curtain Stack"
+    "zh-TW": "捲動壓疊大畫幅幕牆",
+    "en": "Sticky Depth-Curtain Stack",
+    "en-US": "Sticky Depth-Curtain Stack",
+    "ja": "スクロール重ね大判カーテン壁"
   },
   "description": {
     "zh-CN": "建筑幕墙压叠滚屏：每一幅新幕随页面下滚自底部吸顶升起，逐层覆盖并配机械编号角标",
-    "en-US": "Rising sticky gallery curtain stack where each incoming plate glides smoothly upward over the previous frame with a crisp mechanical plate index"
+    "zh-TW": "建築幕牆壓疊捲動：每一幅新幕隨頁面下捲自底部置頂升起，逐層覆蓋並配機械編號角標",
+    "en": "Rising sticky gallery curtain stack where each incoming plate glides smoothly upward over the previous frame with a crisp mechanical plate index",
+    "en-US": "Rising sticky gallery curtain stack where each incoming plate glides smoothly upward over the previous frame with a crisp mechanical plate index",
+    "ja": "スクロールに合わせて新しい幕が下から滑らかに重なり上がり、機械式番号タグ付きで層を成します"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "40b997e56d02ba9357cdc07a30d8315973efc2204553603a4a999697b8b4becb",
       "style.css": "e7961565b525ca9dfb09ab778d31140efe9c67acc0f5bf922fbfdf869f9f0a9d",
-      "script.mjs": "b3311144964efb5be51a73805ecf70f56f84c799477801f08fd90ad0548215ff"
+      "script.mjs": "29d58e52ae3035ad53f073f60e736f9b1e6c29addab9c83aad7831e857db25f9"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b3311144964efb5be51a73805ecf70f56f84c799477801f08fd90ad0548215ff",
-          "bytes": 3623
+          "sha256": "29d58e52ae3035ad53f073f60e736f9b1e6c29addab9c83aad7831e857db25f9",
+          "bytes": 4292
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -154,10 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "启用压叠吸顶",
-              "en-US": "Sticky stack"
+              "zh-TW": "啟用壓疊置頂",
+              "en": "Sticky stack",
+              "en-US": "Sticky stack",
+              "ja": "重ね幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后新幕自底部逐层压叠覆盖；关闭则平铺展示"
+              "zh-CN": "开启后新幕自底部逐层压叠覆盖；关闭则平铺展示",
+              "zh-TW": "開啟後新幕自底部逐層壓疊覆蓋；關閉則平鋪展示",
+              "en": "Stack incoming plates from the bottom; disable for flat flow",
+              "en-US": "Stack incoming plates from the bottom; disable for flat flow",
+              "ja": "オンにすると新しい幕が下から重なり、オフでは通常の縦並びになります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -168,10 +205,17 @@
             "default": "recede",
             "title": {
               "zh-CN": "幕墙压叠阴影",
-              "en-US": "Curtain depth"
+              "zh-TW": "幕牆壓疊陰影",
+              "en": "Curtain depth",
+              "en-US": "Curtain depth",
+              "ja": "重ね幕の影深さ"
             },
             "description": {
-              "zh-CN": "控制压叠幕墙顶缘的景深阴影对比度"
+              "zh-CN": "控制压叠幕墙顶缘的景深阴影对比度",
+              "zh-TW": "控制壓疊幕牆頂緣的景深陰影對比度",
+              "en": "Control drop-shadow depth along incoming overlapping curtain tops",
+              "en-US": "Control drop-shadow depth along incoming overlapping curtain tops",
+              "ja": "重なり上がるカーテン幕の上端に落ちる立体影の濃さを制御します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示机械帧号与图注",
-              "en-US": "Show mechanical HUD"
+              "zh-TW": "顯示機械幀號與圖註",
+              "en": "Show mechanical HUD",
+              "en-US": "Show mechanical HUD",
+              "ja": "機械番号と注釈を表示"
             },
             "description": {
-              "zh-CN": "展示左上角机械帧号与作品说明"
+              "zh-CN": "展示左上角机械帧号与作品说明",
+              "zh-TW": "展示左上角機械幀號與作品說明",
+              "en": "Show mechanical frame index and caption at top-left",
+              "en-US": "Show mechanical frame index and caption at top-left",
+              "ja": "左上に機械式コマ番号と作品解説を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "50a913ca8b92657cdf812819629b6364523e0f361771097a43cd76f9b03a0bc5"
+  "digest": "b0ebf146b0145387a604b5513ad6ac90e495d1dc2acca704033aa8b199a78ea0"
 }

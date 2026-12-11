@@ -19,6 +19,22 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
 
@@ -51,7 +67,10 @@ export function init({ root, params, signal, reducedMotion }) {
     const nav = document.createElement('div');
     nav.className = 'se-hpp-pills';
     nav.setAttribute('role', 'group');
-    nav.setAttribute('aria-label', '切换菱窗作品');
+    nav.setAttribute(
+      'aria-label',
+      tr('切换菱窗作品', '切換菱窗作品', 'Switch prism plate', 'プリズム作品を切り替え'),
+    );
     plates.forEach((_, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨幅引语金句块",
-    "en-US": "Editorial Pull-Quote Block"
+    "zh-TW": "巨幅引語金句塊",
+    "en": "Editorial Pull-Quote Block",
+    "en-US": "Editorial Pull-Quote Block",
+    "ja": "大判エディトリアル引用句"
   },
   "description": {
     "zh-CN": "柔和巨号衬线引号衬托大字引文、静谧对译副行与右移破折号出处署名",
-    "en-US": "Monumental serif opening quote mark framing an editorial pull quote & attribution"
+    "zh-TW": "柔和巨號襯線引號襯托大字引文、靜謐對譯副行與右移破折號出處署名",
+    "en": "Monumental serif opening quote mark framing an editorial pull quote & attribution",
+    "en-US": "Monumental serif opening quote mark framing an editorial pull quote & attribution",
+    "ja": "大きなセリフ体引用符が主引用句を引き立て、静かな対訳行と字下げダッシュ付き出典署名を添えます"
   },
   "category": "editorial-text",
   "provenance": {
@@ -70,7 +76,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -93,10 +102,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示巨幅衬线引号",
-              "en-US": "Show oversized quote mark"
+              "zh-TW": "顯示巨幅襯線引號",
+              "en": "Show oversized quote mark",
+              "en-US": "Show oversized quote mark",
+              "ja": "特大引用符を表示"
             },
             "description": {
-              "zh-CN": "在引文左上角展示淡灰巨幅衬线前引号作为装饰韵脚"
+              "zh-CN": "在引文左上角展示淡灰巨幅衬线前引号作为装饰韵脚",
+              "zh-TW": "在引文左上角展示淡灰巨幅襯線前引號作為裝飾韻腳",
+              "en": "Display a muted giant serif opening quote mark at top-left",
+              "en-US": "Display a muted giant serif opening quote mark at top-left",
+              "ja": "引用文の左上に淡いグレーの特大セリフ引用符を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -107,10 +123,17 @@
             "default": "display",
             "title": {
               "zh-CN": "引文字号尺度",
-              "en-US": "Quote scale"
+              "zh-TW": "引文字級尺度",
+              "en": "Quote scale",
+              "en-US": "Quote scale",
+              "ja": "引用文の文字倍率"
             },
             "description": {
-              "zh-CN": "选择适中正文字号或巨幅展墙引语尺度"
+              "zh-CN": "选择适中正文字号或巨幅展墙引语尺度",
+              "zh-TW": "選擇適中正文字級或巨幅展牆引語尺度",
+              "en": "Choose balanced prose scale or monumental wall-quote scale",
+              "en-US": "Choose balanced prose scale or monumental wall-quote scale",
+              "ja": "落ち着いた本文サイズまたは展示壁級の特大引用サイズを選びます"
             },
             "uiGroup": "typography",
             "widget": "segmented"
@@ -127,5 +150,5 @@
       "defaultClickAction": "link"
     }
   ],
-  "digest": "b0e98fd1544c941e052d933603749496fd34c96cfdde14292c295add8a975ea4"
+  "digest": "64425177c1d55238798000b8c0451a40527d2959c3d5bbc0c152a4f34019fe87"
 }

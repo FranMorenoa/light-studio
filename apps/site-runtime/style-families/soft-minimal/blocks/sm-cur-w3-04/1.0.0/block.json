@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 全幅时间轴策展目录",
-    "en-US": "09 · Full-Canvas Curatorial Ledger"
+    "zh-TW": "09 · 全幅時間軸策展目錄",
+    "en": "09 · Full-Canvas Curatorial Ledger",
+    "en-US": "09 · Full-Canvas Curatorial Ledger",
+    "ja": "09 · 全幅タイムライン展示台帳"
   },
   "description": {
     "zh-CN": "贯穿纵深的时间轴细线串联起每件参展作品的地点、序码与大画幅展台，兼顾档案梳理与观看沉浸感。",
-    "en-US": "Chronological vertical rail linking curatorial entries, location markers, and generous gallery plates."
+    "zh-TW": "貫穿縱深的時間軸細線串聯起每件參展作品的地點、序碼與大畫幅展台，兼顧檔案梳理與觀看沉浸感。",
+    "en": "Chronological vertical rail linking curatorial entries, location markers, and generous gallery plates.",
+    "en-US": "Chronological vertical rail linking curatorial entries, location markers, and generous gallery plates.",
+    "ja": "縦の年表レールで展示順・撮影地・大判プレートを結び、アーカイブ整理と鑑賞没入感を両立します。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "60423098d9601bb3537b112f1d469de23bd732857c153623a6b4ed39957ce76f",
       "style.css": "3bc394fa3a3c1e3d37773773aa54dd628170624d603c6f16f179be474851cbed",
-      "script.mjs": "07759bf81db4ff5635a84c5ca832c90b95893951045fd6979be5e92b6625128b"
+      "script.mjs": "358cdf839a1c13935a767265f1df73236e7c6e96acc7c839e869f6ae5e964caf"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "07759bf81db4ff5635a84c5ca832c90b95893951045fd6979be5e92b6625128b",
-          "bytes": 2621
+          "sha256": "358cdf839a1c13935a767265f1df73236e7c6e96acc7c839e869f6ae5e964caf",
+          "bytes": 3143
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -130,11 +157,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示时间轴纵线",
-              "en-US": "Show Timeline Spine"
+              "zh-TW": "顯示時間軸縱線",
+              "en": "Show Timeline Spine",
+              "en-US": "Show Timeline Spine",
+              "ja": "タイムライン背線を表示"
             },
             "description": {
               "zh-CN": "显示时间轴纵线",
-              "en-US": "Show Timeline Spine"
+              "zh-TW": "顯示時間軸縱線",
+              "en": "Show Timeline Spine",
+              "en-US": "Show Timeline Spine",
+              "ja": "タイムライン背線を表示"
             },
             "default": true,
             "uiGroup": "style",
@@ -144,11 +177,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示档案地点参数",
-              "en-US": "Show Archive Location & EXIF"
+              "zh-TW": "顯示檔案地點參數",
+              "en": "Show Archive Location & EXIF",
+              "en-US": "Show Archive Location & EXIF",
+              "ja": "撮影地と EXIF を表示"
             },
             "description": {
               "zh-CN": "显示档案地点参数",
-              "en-US": "Show Archive Location & EXIF"
+              "zh-TW": "顯示檔案地點參數",
+              "en": "Show Archive Location & EXIF",
+              "en-US": "Show Archive Location & EXIF",
+              "ja": "撮影地と EXIF を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -178,5 +217,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "456e7bb00237e9f71580a2a5ba5aa261cb2b074b09e971c4f60dfaecb324cadd"
+  "digest": "6702c9dcdb0b612b187591d2d7ddcc40e0377a985ff91715f702ef1934dea2ed"
 }

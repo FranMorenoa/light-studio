@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双帧并置精细对照台",
-    "en-US": "Twin Plate Compare"
+    "zh-TW": "雙幀並置精細對照台",
+    "en": "Twin Plate Compare",
+    "en-US": "Twin Plate Compare",
+    "ja": "2枚並列プレシジョン比較台"
   },
   "description": {
     "zh-CN": "左右无遮挡完整并置同机位摄影对，支持两帧独立时刻标签与底缘 EXIF 参数并读",
-    "en-US": "Unobstructed side-by-side paired plate stage with synchronized captions & EXIF"
+    "zh-TW": "左右無遮擋完整並置同機位攝影對，支援兩幀獨立時刻標籤與底緣 EXIF 參數並讀",
+    "en": "Unobstructed side-by-side paired plate stage with synchronized captions & EXIF",
+    "en-US": "Unobstructed side-by-side paired plate stage with synchronized captions & EXIF",
+    "ja": "遮蔽物のない左右並列で同地点の2枚を並べ、各コマの時刻ラベルと下部 EXIF データを同時に読み比べられます"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "de4ed152e0083d670c134a42edd632a485ce322cdf004f42bde9f288466891bf",
       "style.css": "6d7a8578e78dde2bd525d8ca659dfcc1c35ace5a01e6158e6bc04d7f7af15a23",
-      "script.mjs": "269acd968404a88704fa17d2c8931091fb14497a71ecfb7ec8e5d63fb0b672d1"
+      "script.mjs": "7be9f227e665f6f68ba1432f70f236906963ec5e005dbcd9ce71717967ef0be6"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "269acd968404a88704fa17d2c8931091fb14497a71ecfb7ec8e5d63fb0b672d1",
-          "bytes": 14807
+          "sha256": "7be9f227e665f6f68ba1432f70f236906963ec5e005dbcd9ce71717967ef0be6",
+          "bytes": 15838
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-catalog-band",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -172,10 +202,17 @@
             "default": 16,
             "title": {
               "zh-CN": "双帧间距",
-              "en-US": "Pair gap"
+              "zh-TW": "雙幀間距",
+              "en": "Pair gap",
+              "en-US": "Pair gap",
+              "ja": "ペア間の余白"
             },
             "description": {
-              "zh-CN": "调节两幅对照照片之间的中缝宽度（0px 为无缝贴合）"
+              "zh-CN": "调节两幅对照照片之间的中缝宽度（0px 为无缝贴合）",
+              "zh-TW": "調節兩幅對照照片之間的中縫寬度（0px 為無縫貼合）",
+              "en": "Adjust seam gap between paired photos (0px for seamless join)",
+              "en-US": "Adjust seam gap between paired photos (0px for seamless join)",
+              "ja": "対比する2枚の写真の隙間幅を調整します（0px で隙間なし）"
             },
             "uiGroup": "layout",
             "widget": "slider"
@@ -185,10 +222,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄参数对比",
-              "en-US": "Show EXIF readout"
+              "zh-TW": "顯示拍攝參數對比",
+              "en": "Show EXIF readout",
+              "en-US": "Show EXIF readout",
+              "ja": "撮影データ比較を表示"
             },
             "description": {
-              "zh-CN": "在每幅画面下方显示并列 EXIF 拍摄信息"
+              "zh-CN": "在每幅画面下方显示并列 EXIF 拍摄信息",
+              "zh-TW": "在每幅畫面下方顯示並列 EXIF 拍攝資訊",
+              "en": "Show side-by-side EXIF metadata below each frame",
+              "en-US": "Show side-by-side EXIF metadata below each frame",
+              "ja": "各画面の下に並列の EXIF 撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -218,5 +262,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d6e9dcdb234e6fa3e880292d277b47c1343ce0921655399567be667bac98ba72"
+  "digest": "8a968b7b8dde367899f480567cfc2f5a86c22f5dc33cfa64e3c5dca3c7d0087a"
 }

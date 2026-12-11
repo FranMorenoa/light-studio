@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "胶片片门推进开场",
-    "en-US": "Film-Gate Premiere"
+    "zh-TW": "底片片門推進開場",
+    "en": "Film-Gate Premiere",
+    "en-US": "Film-Gate Premiere",
+    "ja": "フィルムゲート開幕ステージ"
   },
   "description": {
     "zh-CN": "90% 居中放映片门左文右图首映框，配胶片齿孔刻度线营造暗房放映仪式感",
-    "en-US": "90% centered projector film-gate split card with optical registration ticks"
+    "zh-TW": "90% 置中放映片門左文右圖首映框，配底片齒孔刻度線營造暗房放映儀式感",
+    "en": "90% centered projector film-gate split card with optical registration ticks",
+    "en-US": "90% centered projector film-gate split card with optical registration ticks",
+    "ja": "90% 幅の中央フィルムゲート枠に左文・右図を収め、パーフォレーション目盛りで暗室映写を演出します"
   },
   "category": "hero",
   "provenance": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "darkroom",
             "title": {
               "zh-CN": "片门放映底色",
-              "en-US": "Gate tone"
+              "zh-TW": "片門放映底色",
+              "en": "Gate tone",
+              "en-US": "Gate tone",
+              "ja": "フィルムゲート背景"
             },
             "description": {
-              "zh-CN": "选择深炭暗房放映框或跟随全站主题配色"
+              "zh-CN": "选择深炭暗房放映框或跟随全站主题配色",
+              "zh-TW": "選擇深炭暗房放映框或跟隨全站主題配色",
+              "en": "Choose deep charcoal screening gate or follow site palette",
+              "en-US": "Choose deep charcoal screening gate or follow site palette",
+              "ja": "深炭黒の暗室映写枠にするか、サイト配色に従うか選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片门刻度线",
-              "en-US": "Show gate ticks"
+              "zh-TW": "顯示片門刻度線",
+              "en": "Show gate ticks",
+              "en-US": "Show gate ticks",
+              "ja": "ゲート目盛りを表示"
             },
             "description": {
-              "zh-CN": "在放映框上下缘保留中心准星刻度"
+              "zh-CN": "在放映框上下缘保留中心准星刻度",
+              "zh-TW": "在放映框上下緣保留中心準星刻度",
+              "en": "Keep optical center registration ticks on the film-gate frame",
+              "en-US": "Keep optical center registration ticks on the film-gate frame",
+              "ja": "映写枠の上下縁にセンター合わせ目盛り線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -141,10 +164,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示片尾铭文",
-              "en-US": "Show captions"
+              "zh-TW": "顯示片尾銘文",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "フッター注釈を表示"
             },
             "description": {
-              "zh-CN": "在首映框右侧照片下保留作品图注与 EXIF"
+              "zh-CN": "在首映框右侧照片下保留作品图注与 EXIF",
+              "zh-TW": "在首映框右側照片下保留作品圖註與 EXIF",
+              "en": "Keep caption and EXIF beneath the right-hand premiere plate",
+              "en-US": "Keep caption and EXIF beneath the right-hand premiere plate",
+              "ja": "プレミア枠右側の写真下に注釈と EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -179,5 +209,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f70682a30aa11305a2547cbfc4adbc880c5c5b9ea411213c7079728a29aa7755"
+  "digest": "34b71afcf5698a02f4e978acc43c9fc369df80a2af7e17d0def5d7d215e098e5"
 }

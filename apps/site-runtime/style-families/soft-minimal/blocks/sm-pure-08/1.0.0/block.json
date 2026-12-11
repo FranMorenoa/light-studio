@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 错层叠景双幅画室",
-    "en-US": "08 · Layered Overlap Diptych"
+    "zh-TW": "08 · 錯層疊景雙幅畫室",
+    "en": "08 · Layered Overlap Diptych",
+    "en-US": "08 · Layered Overlap Diptych",
+    "ja": "08 · レイヤー重なり二連作"
   },
   "description": {
     "zh-CN": "双片错层轻叠构图，主副画面保持各自完整画幅比例，以微细纸面轮廓分隔交叠边缘。",
-    "en-US": "Staggered overlapping diptych layout where paired uncropped photographs cross slightly with a thin paper halo."
+    "zh-TW": "雙片錯層輕疊構圖，主副畫面保持各自完整畫幅比例，以微細紙面輪廓分隔交疊邊緣。",
+    "en": "Staggered overlapping diptych layout where paired uncropped photographs cross slightly with a thin paper halo.",
+    "en-US": "Staggered overlapping diptych layout where paired uncropped photographs cross slightly with a thin paper halo.",
+    "ja": "元の画幅を保った 2 枚をわずかに段違いに重ね、薄い紙色の縁取りで重なり面を上品に区切ります。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "71c803232152710b570cd6fabfb71b04344a54a3d02d9c4e5679594849b75cac",
       "style.css": "4d8e04f57472a4cceb496acd14c8ceeacefca9f70e01db1a301d4e7201c03a8d",
-      "script.mjs": "a55a83a2b4b0eac83459bb1df7702616d5acea63d95c90e78d5297d90fd6abfb"
+      "script.mjs": "65decaa377292bb753cc13d99148935738937acb0b821c89dee4de7e2cfa476f"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a55a83a2b4b0eac83459bb1df7702616d5acea63d95c90e78d5297d90fd6abfb",
-          "bytes": 8566
+          "sha256": "65decaa377292bb753cc13d99148935738937acb0b821c89dee4de7e2cfa476f",
+          "bytes": 9369
         }
       },
       "paramsSchema": {
@@ -82,11 +91,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "交叠幅度",
-              "en-US": "Overlap Depth"
+              "zh-TW": "交疊幅度",
+              "en": "Overlap Depth",
+              "en-US": "Overlap Depth",
+              "ja": "重なり深さ"
             },
             "description": {
               "zh-CN": "交叠幅度",
-              "en-US": "Overlap Depth"
+              "zh-TW": "交疊幅度",
+              "en": "Overlap Depth",
+              "en-US": "Overlap Depth",
+              "ja": "重なり深さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -95,11 +110,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "description": {
               "zh-CN": "显示角标序号",
-              "en-US": "Show Index Markers"
+              "zh-TW": "顯示角標序號",
+              "en": "Show Index Markers",
+              "en-US": "Show Index Markers",
+              "ja": "インデックス記号を表示"
             },
             "default": false,
             "uiGroup": "display",
@@ -128,5 +149,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0cc093782ef551120a0c5f0a7a0b90fb98e8770fdb06ba1b9560174a9b73f23c"
+  "digest": "1590f627f77a35f9cf253de14bcfa6b2646398a5f3e44aa005949c1b1f412b21"
 }

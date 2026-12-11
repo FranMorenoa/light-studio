@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 纵深牌列推叠扇",
-    "en-US": "08 · Perspective Deck Cascade"
+    "zh-TW": "08 · 縱深牌列推疊扇",
+    "en": "08 · Perspective Deck Cascade",
+    "en-US": "08 · Perspective Deck Cascade",
+    "ja": "08 · 奥行きデッキカスケード"
   },
   "description": {
     "zh-CN": "卡面沿纵深透视轴斜列堆叠，悬停牌面立即转向正面并拉宽前后间距。",
-    "en-US": "Perspective card cascade angled along the depth axis, turning front-facing smoothly upon selection."
+    "zh-TW": "卡面沿縱深透視軸斜列堆疊，懸停牌面立即轉向正面並拉寬前後間距。",
+    "en": "Perspective card cascade angled along the depth axis, turning front-facing smoothly upon selection.",
+    "en-US": "Perspective card cascade angled along the depth axis, turning front-facing smoothly upon selection.",
+    "ja": "奥行きパース軸に沿って斜めに連なったデッキが、ホバーで正面を向き前後の間合いを広げます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "57fe51f5a20c0068fef937f229cd36ef9acdc34ddd6f0c47e5ab0efc27a1c032",
       "style.css": "9cb0ee7c4ae6bef64b0666f3f4c45f06f6fe645f3b837111ac82ef9420d99d55",
-      "script.mjs": "318d6fe071ddeeb139d93851e3702abe2389e8dbccc86f1c729d45c963e52b62"
+      "script.mjs": "61eb7a74abaa4b9376316777bfc19d8d05544999a32c3de45007f853f3cda2be"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "318d6fe071ddeeb139d93851e3702abe2389e8dbccc86f1c729d45c963e52b62",
-          "bytes": 15671
+          "sha256": "61eb7a74abaa4b9376316777bfc19d8d05544999a32c3de45007f853f3cda2be",
+          "bytes": 16350
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "透视景深",
-              "en-US": "Perspective depth"
+              "zh-TW": "透視景深",
+              "en": "Perspective depth",
+              "en-US": "Perspective depth",
+              "ja": "パース奥行き"
             },
             "description": {
               "zh-CN": "设定牌列纵深偏转强度",
-              "en-US": "Choose shallow or deep perspective yaw angle"
+              "zh-TW": "設定牌列縱深偏轉強度",
+              "en": "Choose shallow or deep perspective yaw angle",
+              "en-US": "Choose shallow or deep perspective yaw angle",
+              "ja": "奥行きヨー回転の浅め・深めを選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示牌脚注解",
-              "en-US": "Show captions"
+              "zh-TW": "顯示牌腳註解",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在卡底展示编号与题签",
-              "en-US": "Show card title and index"
+              "zh-TW": "在卡底展示編號與題籤",
+              "en": "Show card title and index",
+              "en-US": "Show card title and index",
+              "ja": "カードタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9ca53bee1168e58d2f8436b4bc06b26f007e1fff1ed177abe7d2093ffbe1637a"
+  "digest": "6ffd257ad50c3dbda75b2989c5082255a6546f146794470e5eca71a995d11672"
 }

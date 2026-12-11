@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "阶梯折线递进时间展台",
-    "en-US": "Stepped Terraces Wire Timeline"
+    "zh-TW": "階梯折線遞進時間展台",
+    "en": "Stepped Terraces Wire Timeline",
+    "en-US": "Stepped Terraces Wire Timeline",
+    "ja": "階段折れ線タイムライン展示"
   },
   "description": {
     "zh-CN": "包豪斯四阶直角折线逐级右移递进，构建理性几何平面节奏感",
-    "en-US": "Bauhaus four-step orthogonal staircase brackets escalating sequentially down the timeline"
+    "zh-TW": "包浩斯四階直角折線逐級右移遞進，建構理性幾何平面節奏感",
+    "en": "Bauhaus four-step orthogonal staircase brackets escalating sequentially down the timeline",
+    "en-US": "Bauhaus four-step orthogonal staircase brackets escalating sequentially down the timeline",
+    "ja": "バウハウス風の4段階直角ブラケットが右へ順次ずれながら進み、理知的な幾何リズムを作ります"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "67113b747540121169b2e105f75e2a9b456c90c9986a24c6bd5136e55a78e78a",
       "style.css": "3b7f0ece85d178977ed504bcd048a07e41112ee608a546559feff690480ff158",
-      "script.mjs": "bf5f7ad4d085d5fe9adbdbd0ccd734d898a17683864a99ab03cdc2afa598b1cd"
+      "script.mjs": "f81963012099a57debcdd42b83c7447979c7a5274713eff3f7d9987adefaf082"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bf5f7ad4d085d5fe9adbdbd0ccd734d898a17683864a99ab03cdc2afa598b1cd",
-          "bytes": 6365
+          "sha256": "f81963012099a57debcdd42b83c7447979c7a5274713eff3f7d9987adefaf082",
+          "bytes": 7128
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-minimal-stair",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "bauhaus",
             "title": {
               "zh-CN": "阶梯缩进幅度",
-              "en-US": "Terrace offset"
+              "zh-TW": "階梯縮排幅度",
+              "en": "Terrace offset",
+              "en-US": "Terrace offset",
+              "ja": "階段インデント幅"
             },
             "description": {
               "zh-CN": "设定四级阶梯向右渐进错落的建筑缩进深度",
-              "en-US": "Horizontal stair offset across the four-step cycle"
+              "zh-TW": "設定四級階梯向右漸進錯落的建築縮排深度",
+              "en": "Horizontal stair offset across the four-step cycle",
+              "en-US": "Horizontal stair offset across the four-step cycle",
+              "ja": "4段階段差の右方向インデントの深さを設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示阶台信息",
-              "en-US": "Show terrace notes"
+              "zh-TW": "顯示階台資訊",
+              "en": "Show terrace notes",
+              "en-US": "Show terrace notes",
+              "ja": "段差ステージ注記を表示"
             },
             "description": {
               "zh-CN": "在每一级展台下方显示日期记录与作品题注",
-              "en-US": "Display EXIF date and title beneath each terrace"
+              "zh-TW": "在每一級展台下方顯示日期記錄與作品題註",
+              "en": "Display EXIF date and title beneath each terrace",
+              "en-US": "Display EXIF date and title beneath each terrace",
+              "ja": "各テラス段の下に撮影日付記録と作品名を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "26d522126ec34c2c15638cb85c2aefe5b3536d4c9cb99911dadc8a62fcbad939"
+  "digest": "611957b6e9348f817fa0ba8d17e876e827f19f0f5b50ce2c5e6b37a08fa1c780"
 }

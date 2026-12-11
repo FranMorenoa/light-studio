@@ -20,6 +20,7 @@ import {
   computeBoardCurvePath,
   computeDefaultBoardPositions,
   computePageLinkGraph,
+  extractBlockNamesFromCatalog,
   extractOutgoingLinksFromFrontmatter,
   linkPageFrontmatterTarget,
   orderPagesAsTree,
@@ -693,5 +694,74 @@ describe('Stage 6 M2 门禁回归修复', () => {
       }),
     );
     expect(withHomeHtml).toMatch(/<button[^>]*aria-label="上移 专题内页"[^>]*disabled=""/u);
+  });
+
+  it('extractBlockNamesFromCatalog 与 extractOutgoingLinksFromFrontmatter 按 BCP-47 同源回退解析名称与链接标签', () => {
+    const catalogPayload = {
+      families: [
+        {
+          blocks: [
+            {
+              blockId: 'hero',
+              manifest: {
+                name: { 'en-US': 'Hero US', 'ja-JP': 'ヒーロー', 'zh-Hant': '主視覺繁體' },
+              },
+            },
+          ],
+        },
+      ],
+      projectBlocks: [
+        {
+          blockId: 'custom-card',
+          manifest: {
+            name: { 'zh-Hans': '自定义卡片' },
+          },
+        },
+      ],
+    };
+    expect(extractBlockNamesFromCatalog(catalogPayload, 'en')).toEqual({
+      hero: 'Hero US',
+      'custom-card': '自定义卡片',
+    });
+    expect(extractBlockNamesFromCatalog(catalogPayload, 'ja')).toEqual({
+      hero: 'ヒーロー',
+      'custom-card': '自定义卡片',
+    });
+    expect(extractBlockNamesFromCatalog(catalogPayload, 'zh-TW')).toEqual({
+      hero: '主視覺繁體',
+      'custom-card': '自定义卡片',
+    });
+    expect(extractBlockNamesFromCatalog(catalogPayload, 'zh-CN')['custom-card']).toBe('自定义卡片');
+
+    const linkFm: Record<string, unknown> = {
+      layout: {
+        mode: 'blocks',
+        blocks: [
+          {
+            instanceId: 'B1',
+            blockId: 'hero',
+            params: {},
+            bindings: {
+              cta: {
+                type: 'links',
+                entries: [
+                  {
+                    label: { 'en-US': 'Open US', 'ja-JP': '開く', 'zh-Hant': '前往頁面' },
+                    target: { type: 'page', pageId: 'P_GALLERY' },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    };
+    expect(extractOutgoingLinksFromFrontmatter(linkFm, PAGES, WORKS, 'en')[0]?.label).toBe(
+      'Open US',
+    );
+    expect(extractOutgoingLinksFromFrontmatter(linkFm, PAGES, WORKS, 'ja')[0]?.label).toBe('開く');
+    expect(extractOutgoingLinksFromFrontmatter(linkFm, PAGES, WORKS, 'zh-TW')[0]?.label).toBe(
+      '前往頁面',
+    );
   });
 });

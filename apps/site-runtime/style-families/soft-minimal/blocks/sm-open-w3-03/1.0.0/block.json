@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 取景器全屏开场",
-    "en-US": "09 · Optical Finder Opening"
+    "zh-TW": "09 · 觀景窗全螢幕開場",
+    "en": "09 · Optical Finder Opening",
+    "en-US": "09 · Optical Finder Opening",
+    "ja": "09 · 光学ファインダーオープニング"
   },
   "description": {
     "zh-CN": "旁轴取景框线与四角光学定位标记包裹未裁切大片，底部承接图注与参数条，轻触直开灯箱。",
-    "en-US": "Rangefinder corner brackets and center reticle framing uncropped frames with clean HUD EXIF readout."
+    "zh-TW": "旁軸取景框線與四角光學定位標記包裹未裁切大片，底部承接圖注與參數條，輕觸直開燈箱。",
+    "en": "Rangefinder corner brackets and center reticle framing uncropped frames with clean HUD EXIF readout.",
+    "en-US": "Rangefinder corner brackets and center reticle framing uncropped frames with clean HUD EXIF readout.",
+    "ja": "レンジファインダー風の四隅枠と中央レチクルで無トリミング大判を囲み、下部に HUD 仕様表示を備えます。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "26f38efab3257a5672d79dd8dc9b58e30cc193695e21515c6b0b6532fe55f666",
       "style.css": "fe88d4f348609f52e98594dfc004895e0f2ed1a3a7962b0f7dfc051c86829676",
-      "script.mjs": "f6fdd56c917c36fe9c53571628d9dccb8f61329d9d4dcdd0aba01bd1b7cae282"
+      "script.mjs": "76ebe8b92c9a649f51824949ff210a5c69d3751365711311ba1eb641da75ce60"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f6fdd56c917c36fe9c53571628d9dccb8f61329d9d4dcdd0aba01bd1b7cae282",
-          "bytes": 9034
+          "sha256": "76ebe8b92c9a649f51824949ff210a5c69d3751365711311ba1eb641da75ce60",
+          "bytes": 9336
         }
       },
       "paramsSchema": {
@@ -109,7 +118,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示取景框线",
-              "en-US": "Show Finder Frame"
+              "zh-TW": "顯示取景框線",
+              "en": "Show Finder Frame",
+              "en-US": "Show Finder Frame",
+              "ja": "ファインダー枠を表示"
             },
             "uiGroup": "framing",
             "widget": "toggle"
@@ -119,7 +131,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数条",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數條",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": "darkroom",
             "title": {
               "zh-CN": "视窗底色",
-              "en-US": "Finder Ground"
+              "zh-TW": "視窗底色",
+              "en": "Finder Ground",
+              "en-US": "Finder Ground",
+              "ja": "ファインダー背景"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -161,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fd5f82a3daef71b3d34c98054b1cf3658b3c51c9ebd4d019b17369c4579424da"
+  "digest": "1383d0648fef34ef327a333fd8c43c945e3546ead0d812f34e32a112182a51ca"
 }

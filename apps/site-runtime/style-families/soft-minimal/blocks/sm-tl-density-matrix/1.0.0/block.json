@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 年月样本编年矩阵",
-    "en-US": "02 · Chronological Density Matrix"
+    "zh-TW": "02 · 年月樣本編年矩陣",
+    "en": "02 · Chronological Density Matrix",
+    "en-US": "02 · Chronological Density Matrix",
+    "ja": "02 · 年月密度マトリックス"
   },
   "description": {
     "zh-CN": "三栏时序标本归档陈列，顶部细线分隔每帧时间坐标，兼顾概览效率与留白呼吸感。",
-    "en-US": "Three-column chronological specimen grid highlighting capture metadata cleanly."
+    "zh-TW": "三欄時序標本歸檔陳列，頂部細線分隔每幀時間座標，兼顧概覽效率與留白呼吸感。",
+    "en": "Three-column chronological specimen grid highlighting capture metadata cleanly.",
+    "en-US": "Three-column chronological specimen grid highlighting capture metadata cleanly.",
+    "ja": "3 列の時系列標本グリッドで各コマの撮影日時メタデータを明快に整理し、一覧性と余白を両立します。"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e0396a0e8aae088daf2e2770cebb879c99bad47e1cd0b864631bb81ae10df851",
       "style.css": "2c146b5d6d2fcd60b7ffc80980a363fca8ee8d152351723a85cda589ce727a11",
-      "script.mjs": "7a956f3e7483df67a183e79b1ca059db1d84c4a4a678b2da506906002cfe4b70"
+      "script.mjs": "c03e2515ca8429fa7e8e95e3da2cf877656ba08fdf701410d3e9945e1739aa2d"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7a956f3e7483df67a183e79b1ca059db1d84c4a4a678b2da506906002cfe4b70",
-          "bytes": 7461
+          "sha256": "c03e2515ca8429fa7e8e95e3da2cf877656ba08fdf701410d3e9945e1739aa2d",
+          "bytes": 7682
         }
       },
       "paramsSchema": {
@@ -81,7 +90,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示拍摄时间与参数",
-              "en-US": "Show EXIF & Date"
+              "zh-TW": "顯示拍攝時間與參數",
+              "en": "Show EXIF & Date",
+              "en-US": "Show EXIF & Date",
+              "ja": "EXIF と撮影日を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -90,11 +102,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +121,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -116,11 +140,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -152,5 +182,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e2704344aaa81cf64d059980bb89ce7b24c401f575a0c9d22c757f16f87c2d8b"
+  "digest": "3af374cb40a31f540bc13171c1daf9e6a9dee1f649acaf8125d0bebe7591af91"
 }

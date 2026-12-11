@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 独幅与侧栏短记对话",
-    "en-US": "02 · Single Plate & Aside Dialogue"
+    "zh-TW": "02 · 獨幅與側欄短記對話",
+    "en": "02 · Single Plate & Aside Dialogue",
+    "en-US": "02 · Single Plate & Aside Dialogue",
+    "ja": "02 · 単板＆サイドノート対話"
   },
   "description": {
     "zh-CN": "68/32 非对称构图，让一张关键摄影作品与一段静谧笔记并肩展开对话。",
-    "en-US": "Asymmetric 68/32 stage pairing one key frame with a reflective note."
+    "zh-TW": "68/32 非對稱構圖，讓一張關鍵攝影作品與一段靜謐筆記並肩展開對話。",
+    "en": "Asymmetric 68/32 stage pairing one key frame with a reflective note.",
+    "en-US": "Asymmetric 68/32 stage pairing one key frame with a reflective note.",
+    "ja": "68/32 の非対称配置で、決定的な 1 枚の写真と静かな随想メモを肩を並べて対話させます。"
   },
   "category": "single-photo",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "937c16b4feb538f0703b225eabf3b2131a678937b22c2b7fe83766ecad47a5e7",
       "style.css": "d74cb2f48db1fc041f8c3cec03f34e6911f572df7216c4e76b10bbd570e61db4",
-      "script.mjs": "f5f7154de4e84e29f0598c44f09098edb94816d509499b83a3e2850aa8a6d018"
+      "script.mjs": "f7922beb39cde48678df70a60f3901e2f27cdca4c5a1d3f74ab01fb631618d78",
+      "variants/framed-letterpress/index.html": "206e700bf0a93dface523e7bab1a98c11ff5f05282666e8ae3bdd46534d48720",
+      "variants/framed-letterpress/style.css": "b555d64c990bf77e3bb8e3681a396d5b02e02c8e14daf245e7a3f054d2caab9f",
+      "variants/framed-letterpress/script.mjs": "03286fe01aede7e0bbec5d6d27662965b3eae3c4c13b89843b3955602a65b7e0"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -61,7 +70,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +88,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f5f7154de4e84e29f0598c44f09098edb94816d509499b83a3e2850aa8a6d018",
-          "bytes": 5595
+          "sha256": "f7922beb39cde48678df70a60f3901e2f27cdca4c5a1d3f74ab01fb631618d78",
+          "bytes": 6354
         }
       },
       "paramsSchema": {
@@ -90,7 +102,10 @@
             "default": "left",
             "title": {
               "zh-CN": "主图位置",
-              "en-US": "Image Position"
+              "zh-TW": "主圖位置",
+              "en": "Image Position",
+              "en-US": "Image Position",
+              "ja": "画像の位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -99,11 +114,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -112,11 +133,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -125,11 +152,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -159,7 +192,154 @@
         "defaultPreset": "light-subtitle-clean"
       },
       "defaultClickAction": "lightbox"
+    },
+    {
+      "id": "framed-letterpress",
+      "name": {
+        "zh-CN": "02B · 居中巨幅与下沉双栏短简",
+        "zh-TW": "02B · 置中巨幅與下沉雙欄短簡",
+        "en": "02B · Centered Plate & Dual-Column Postscript",
+        "en-US": "02B · Centered Plate & Dual-Column Postscript",
+        "ja": "02B · 中央大判作品＋下部二段後書き"
+      },
+      "description": {
+        "zh-CN": "作品居中占满宽幅呼吸空间，下方由一道极细分隔线引出左标题铭文、右长篇对谈笔记的双栏活版脚注。",
+        "zh-TW": "作品置中佔滿寬幅呼吸空間，下方由一道極細分隔線引出左標題銘文、右長篇對談筆記的雙欄活版腳註。",
+        "en": "Wide centered frame above a hairline letterpress colophon splitting plate metadata on the left from the reflective note on the right.",
+        "en-US": "Wide centered frame above a hairline letterpress colophon splitting plate metadata on the left from the reflective note on the right.",
+        "ja": "中央に大判作品をゆったり据え、細線下の左に作品メタ、右に対話ノートを配した活版印刷調二段構成。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/framed-letterpress/index.html",
+          "sha256": "206e700bf0a93dface523e7bab1a98c11ff5f05282666e8ae3bdd46534d48720",
+          "bytes": 906
+        },
+        "css": {
+          "path": "variants/framed-letterpress/style.css",
+          "sha256": "b555d64c990bf77e3bb8e3681a396d5b02e02c8e14daf245e7a3f054d2caab9f",
+          "bytes": 4875
+        },
+        "script": {
+          "path": "variants/framed-letterpress/script.mjs",
+          "sha256": "03286fe01aede7e0bbec5d6d27662965b3eae3c4c13b89843b3955602a65b7e0",
+          "bytes": 6383
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stageWidth": {
+            "type": "enum",
+            "values": ["wide", "intimate"],
+            "default": "wide",
+            "title": {
+              "zh-CN": "画幅尺度",
+              "zh-TW": "畫幅尺度",
+              "en": "Stage Width",
+              "en-US": "Stage Width",
+              "ja": "ステージ幅"
+            },
+            "description": {
+              "zh-CN": "在宽敞大画幅或紧凑书页尺度之间切换",
+              "zh-TW": "在寬敞大畫幅或緊湊書頁尺度之間切換",
+              "en": "Choose wide exhibition span or intimate reading plate",
+              "en-US": "Choose wide exhibition span or intimate reading plate",
+              "ja": "ワイド展示幅またはコンパクト幅を選択"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "headerPreset": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头排版样式",
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
+            },
+            "description": {
+              "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
+            },
+            "uiGroup": "header",
+            "widget": "header-preset"
+          },
+          "headerTitle": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头主标题",
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          },
+          "headerSub": {
+            "type": "string",
+            "title": {
+              "zh-CN": "章头副标题",
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
+            },
+            "description": {
+              "zh-CN": "可选板块导语，留空自动折叠",
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
+            },
+            "uiGroup": "header",
+            "widget": "text"
+          }
+        }
+      },
+      "contentRequirements": {
+        "works": {
+          "capacityMode": "flexible",
+          "minItems": 0,
+          "preferredItems": 1,
+          "maxItems": 2,
+          "recommendedRange": [1, 1],
+          "allowUserLimit": false,
+          "crop": {
+            "mode": "none"
+          },
+          "preferredAspect": "any"
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "header": {
+        "suppressesPageHeading": false,
+        "hasHeadingSlot": true,
+        "defaultPreset": "light-subtitle-clean"
+      },
+      "defaultClickAction": "lightbox",
+      "preview": {
+        "thumbnail": "variants/framed-letterpress/thumb-dark.webp",
+        "thumbnailDark": "variants/framed-letterpress/thumb-dark.webp",
+        "thumbnailLight": "variants/framed-letterpress/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "d3338f01c2d18ec9b7ffff439504c1886b968c5fc186c4a0ac32154e75523803"
+  "digest": "db5313b4d8a4ce9bcefda4cf592fc6e3fa223654118b16f26d05762bea30ee03"
 }

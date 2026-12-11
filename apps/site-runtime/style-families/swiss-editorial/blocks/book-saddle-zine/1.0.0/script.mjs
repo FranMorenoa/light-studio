@@ -8,6 +8,22 @@ export function init({ root, signal, reducedMotion }) {
   const stageEl = seRoot.querySelector('.se-bz-spread');
   const pages = Array.from(seRoot.querySelectorAll('.se-bz-page'));
   if (!stageEl || pages.length === 0) return;
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   seRoot.dataset.enhanced = 'true';
   if (reducedMotion) seRoot.dataset.reducedMotion = 'true';
@@ -103,10 +119,10 @@ export function init({ root, signal, reducedMotion }) {
   });
   const prevBtn = makeEl('button', 'se-bk-btn', '←');
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', 'Previous spread');
+  prevBtn.setAttribute('aria-label', tr('上一跨页', '上一跨頁', 'Previous spread', '前の見開き'));
   const nextBtn = makeEl('button', 'se-bk-btn', '→');
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', 'Next spread');
+  nextBtn.setAttribute('aria-label', tr('下一跨页', '下一跨頁', 'Next spread', '次の見開き'));
   if (spreads.length <= 1) {
     prevBtn.disabled = true;
     nextBtn.disabled = true;

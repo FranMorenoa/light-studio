@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "竖向线点折叠抽屉时间轴",
-    "en-US": "Accordion Node Drawer Timeline"
+    "zh-TW": "直向線點摺疊抽屜時間軸",
+    "en": "Accordion Node Drawer Timeline",
+    "en-US": "Accordion Node Drawer Timeline",
+    "ja": "縦軸ノード折りたたみタイムライン"
   },
   "description": {
     "zh-CN": "左线圆点索引目录自带可折叠抽屉，点开从侧轨展开完整摄影图版",
-    "en-US": "Compact vertical node-spine index drawers expanding directly from the timeline axis"
+    "zh-TW": "左線圓點索引目錄自帶可摺疊抽屜，點開從側軌展開完整攝影圖版",
+    "en": "Compact vertical node-spine index drawers expanding directly from the timeline axis",
+    "en-US": "Compact vertical node-spine index drawers expanding directly from the timeline axis",
+    "ja": "縦軸ノードの折りたたみ目録から側面の引き出しを開き、その場で完全な写真図版を展開できます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bbfa83c09514d32f0c04ec51c70fbb83cf83c8b161c22f83bf7f7d37cd42adde",
       "style.css": "97a5174b00613d24e73b05d39c68e5abfa71c66aa19ef77619e85d4f77a4b801",
-      "script.mjs": "74c1e8ca1ddf99678b7d79c203b6611f56a284e9610ccc575a8dd4e3240f9cbd"
+      "script.mjs": "07eb5317248e2715df6aa6fe16a64fed70c79c3528a9d50091abe2f579c4c71d"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "74c1e8ca1ddf99678b7d79c203b6611f56a284e9610ccc575a8dd4e3240f9cbd",
-          "bytes": 4419
+          "sha256": "07eb5317248e2715df6aa6fe16a64fed70c79c3528a9d50091abe2f579c4c71d",
+          "bytes": 5133
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-index-rail",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "dashed",
             "title": {
               "zh-CN": "分支连接线型",
-              "en-US": "Branch stroke"
+              "zh-TW": "分支連接線型",
+              "en": "Branch stroke",
+              "en-US": "Branch stroke",
+              "ja": "分岐線の種類"
             },
             "description": {
               "zh-CN": "选择从主轴连向折叠抽屉的水平支线样式",
-              "en-US": "Solid vs dashed horizontal connector beside spine nodes"
+              "zh-TW": "選擇從主軸連向摺疊抽屜的水平支線樣式",
+              "en": "Solid vs dashed horizontal connector beside spine nodes",
+              "en-US": "Solid vs dashed horizontal connector beside spine nodes",
+              "ja": "主軸から折りたたみドロワーへ伸びる水平線の種類を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示日期摘要",
-              "en-US": "Show drawer metadata"
+              "zh-TW": "顯示日期摘要",
+              "en": "Show drawer metadata",
+              "en-US": "Show drawer metadata",
+              "ja": "日付サマリーを表示"
             },
             "description": {
               "zh-CN": "在折叠行头部及展开体展示拍摄日期与备注",
-              "en-US": "Display EXIF timestamp and notes inside drawers"
+              "zh-TW": "在摺疊行頭部及展開體展示拍攝日期與備註",
+              "en": "Display EXIF timestamp and notes inside drawers",
+              "en-US": "Display EXIF timestamp and notes inside drawers",
+              "ja": "折りたたみ行の見出しと展開欄に撮影日時と備考を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +258,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "a74d93e3322dc8ac0f6662bdf6038ac0c0258afb2dfded135a7a6f11bfccdc4f"
+  "digest": "4c2c98db7553d0bb08d81b3e3e2676aaaa975ce62b63783da5bf0dd0cde23ef2"
 }

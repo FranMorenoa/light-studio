@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "裱框白边预览台",
-    "en-US": "Gallery Mat & Wall Label"
+    "zh-TW": "裱框白邊預覽台",
+    "en": "Gallery Mat & Wall Label",
+    "en-US": "Gallery Mat & Wall Label",
+    "ja": "マット台紙額装プレビュー＆展示ラベル"
   },
   "description": {
     "zh-CN": "深切斜口无酸卡纸裱框白边配右侧博物馆静态展签牌，还原实景装裱阅读",
-    "en-US": "Archival bevel-cut museum window mat beside an exhibition wall label"
+    "zh-TW": "深切斜口無酸卡紙裱框白邊配右側博物館靜態展籤牌，還原實景裝裱閱讀",
+    "en": "Archival bevel-cut museum window mat beside an exhibition wall label",
+    "en-US": "Archival bevel-cut museum window mat beside an exhibition wall label",
+    "ja": "斜め断面の無酸マット額縁と右側の館内展示ラベルを組み合わせ、実物額装の鑑賞感を再現します"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "35ca2a2612cacccf9ace68b72d4fa5080a952fefb94e8917b2739b7151d52c9b",
       "style.css": "6a668946ccea92ae0ae4a48d5e81779e39511d3f5ac3466c746f9be5436cb0f2",
-      "script.mjs": "115f8b6ba4e2bfe809e8240cd98a73042a44d0e8fb6f62a3e764b5dcc58b645b"
+      "script.mjs": "0d6d42d6249b244bf8eb383794c4f70bc41061786d75d1297c96cb4d98c2f303"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "115f8b6ba4e2bfe809e8240cd98a73042a44d0e8fb6f62a3e764b5dcc58b645b",
-          "bytes": 8048
+          "sha256": "0d6d42d6249b244bf8eb383794c4f70bc41061786d75d1297c96cb4d98c2f303",
+          "bytes": 8873
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "conservation-cream",
             "title": {
               "zh-CN": "卡纸装裱色泽",
-              "en-US": "Mat board tone"
+              "zh-TW": "卡紙裝裱色澤",
+              "en": "Mat board tone",
+              "en-US": "Mat board tone",
+              "ja": "マット台紙の色調"
             },
             "description": {
-              "zh-CN": "博物馆无酸米白、纯白卡纸或深炭黑卡纸"
+              "zh-CN": "博物馆无酸米白、纯白卡纸或深炭黑卡纸",
+              "zh-TW": "博物館無酸米白、純白卡紙或深炭黑卡紙",
+              "en": "Choose conservation cream, crisp white, or deep charcoal mat board",
+              "en-US": "Choose conservation cream, crisp white, or deep charcoal mat board",
+              "ja": "無酸クリーム・純白・深炭黒のマット台紙から選択できます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "白边衬垫宽度",
-              "en-US": "Mat depth"
+              "zh-TW": "白邊襯墊寬度",
+              "en": "Mat depth",
+              "en-US": "Mat depth",
+              "ja": "マット台紙幅"
             },
             "description": {
-              "zh-CN": "宽幅博物馆留白框或标准画幅框边"
+              "zh-CN": "宽幅博物馆留白框或标准画幅框边",
+              "zh-TW": "寬幅博物館留白框或標準畫幅框邊",
+              "en": "Choose wide museum mat margins or standard frame borders",
+              "en-US": "Choose wide museum mat margins or standard frame borders",
+              "ja": "広めの美術館余白または標準的な額装余白から選べます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示壁面展签",
-              "en-US": "Show wall label"
+              "zh-TW": "顯示壁面展籤",
+              "en": "Show wall label",
+              "en-US": "Show wall label",
+              "ja": "壁面ラベルを表示"
             },
             "description": {
-              "zh-CN": "在裱框旁侧显示作品标题与策展说明"
+              "zh-CN": "在裱框旁侧显示作品标题与策展说明",
+              "zh-TW": "在裱框旁側顯示作品標題與策展說明",
+              "en": "Display work title and curatorial note beside the mat frame",
+              "en-US": "Display work title and curatorial note beside the mat frame",
+              "ja": "マット額縁の横に作品タイトルと解説ラベルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7a9afd940ce5fb63e5343f3fa4adfb3a840bdae330a7ed8c34f9ddb4b56fcbe1"
+  "digest": "9df61450a46929306a788ff4ff5380383d05fc9472cbfd5d66431ea11afbfee4"
 }

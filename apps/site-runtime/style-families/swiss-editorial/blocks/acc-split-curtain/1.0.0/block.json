@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "中轴双开帘幕展廊",
-    "en-US": "Center-Split Curtain Accordion"
+    "zh-TW": "中軸雙開簾幕展廊",
+    "en": "Center-Split Curtain Accordion",
+    "en-US": "Center-Split Curtain Accordion",
+    "ja": "中央両開きカーテン展示室"
   },
   "description": {
     "zh-CN": "自中轴向两侧对称舒展帘幕展墙，开合比例优雅从容",
-    "en-US": "Vertical curtain bays parting symmetrically around a center hairline axis"
+    "zh-TW": "自中軸向兩側對稱舒展簾幕展牆，開合比例優雅從容",
+    "en": "Vertical curtain bays parting symmetrically around a center hairline axis",
+    "en-US": "Vertical curtain bays parting symmetrically around a center hairline axis",
+    "ja": "中央の極細縦軸から左右対称にカーテンが開くように展開し、品格ある間合いで作品を提示します"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6a5d6ea223f5960cd7150416e7f67a4600d7cf359a29a1604255827f77a000a6",
       "style.css": "65536d0be99663df804551cc7afb5dcdfcc243d34a31ae77b07dd4a4feded327",
-      "script.mjs": "b7c41fd7f6127a1298e2a2a7bd74f6dcb85a6eb0466ccda0d0f05b9a2d45145f"
+      "script.mjs": "5c3bf087760f80a6d7e8b871595836bb653eb02b75ceeeb6a00ad18ec8db315f"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b7c41fd7f6127a1298e2a2a7bd74f6dcb85a6eb0466ccda0d0f05b9a2d45145f",
-          "bytes": 7276
+          "sha256": "5c3bf087760f80a6d7e8b871595836bb653eb02b75ceeeb6a00ad18ec8db315f",
+          "bytes": 7923
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-split",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "开合张力",
-              "en-US": "Curtain ratio"
+              "zh-TW": "開合張力",
+              "en": "Curtain ratio",
+              "en-US": "Curtain ratio",
+              "ja": "カーテン展開比"
             },
             "description": {
               "zh-CN": "调整焦点幕布相对侧翼帘条的展开宽度",
-              "en-US": "Width contrast between active bay and flanking bays"
+              "zh-TW": "調整焦點幕布相對側翼簾條的展開寬度",
+              "en": "Width contrast between active bay and flanking bays",
+              "en-US": "Width contrast between active bay and flanking bays",
+              "ja": "注目幕と両脇パネル間の展開幅コントラストを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底栏铭文",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底欄銘文",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下部キャプションを表示"
             },
             "description": {
               "zh-CN": "在帘幕底部显示作品标题与计数",
-              "en-US": "Display title and counter strip"
+              "zh-TW": "在簾幕底部顯示作品標題與計數",
+              "en": "Display title and counter strip",
+              "en-US": "Display title and counter strip",
+              "ja": "カーテン下部に作品タイトルと枚数表示を出します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -202,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "3f5acce6b8f50f2f69f918e8737505ca03fe9f6430af7c612c044ca3d23962eb"
+  "digest": "c205db33a34ea064ad3b042ec6224394cf3249c9a70a065ddcd17f99910de36d"
 }

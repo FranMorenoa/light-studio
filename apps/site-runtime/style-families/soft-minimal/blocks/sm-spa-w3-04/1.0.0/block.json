@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 三维建筑折墙画廊",
-    "en-US": "09 · Folded-Corner Architectural Gallery"
+    "zh-TW": "09 · 立體建築折牆畫廊",
+    "en": "09 · Folded-Corner Architectural Gallery",
+    "en-US": "09 · Folded-Corner Architectural Gallery",
+    "ja": "09 · 折り角建築ギャラリー"
   },
   "description": {
     "zh-CN": "建筑转角内折展墙结构，左右墙面呈对称立体折角汇聚于中缝，悬停时墙面向正前方舒展归平。",
-    "en-US": "Folded architectural gallery corner angling left and right exhibition walls inward around a central corner seam."
+    "zh-TW": "建築轉角內折展牆結構，左右牆面呈對稱立體折角匯聚於中縫，懸停時牆面向正前方舒展歸平。",
+    "en": "Folded architectural gallery corner angling left and right exhibition walls inward around a central corner seam.",
+    "en-US": "Folded architectural gallery corner angling left and right exhibition walls inward around a central corner seam.",
+    "ja": "中央のコーナー目地へ向かって左右の壁面が立体的に内折れし、ホバー時に正面へ平らに広がる展示空間です。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "42281db39f078ca6c7016aeb4c56690f760189e81cc98b640368bbfe68a2b2a1",
       "style.css": "65d50778bdce616befcb81b3980ac6ae752060ad9037c72757f67f95c709e630",
-      "script.mjs": "b0164ac579068668023f827e324b79658e37a5430a49e2160ab4ce9c7f85ca90"
+      "script.mjs": "685b5cb209797eb3490c1aed585ba29ef74c216576ac49e4d025c45316346a73"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b0164ac579068668023f827e324b79658e37a5430a49e2160ab4ce9c7f85ca90",
-          "bytes": 8017
+          "sha256": "685b5cb209797eb3490c1aed585ba29ef74c216576ac49e4d025c45316346a73",
+          "bytes": 8662
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "angled",
             "title": {
               "zh-CN": "展墙折角幅度",
-              "en-US": "Corner fold angle"
+              "zh-TW": "展牆折角幅度",
+              "en": "Corner fold angle",
+              "en-US": "Corner fold angle",
+              "ja": "コーナー折り角度"
             },
             "description": {
               "zh-CN": "调节左右展墙向内折合的透视角度",
-              "en-US": "Corner fold angle"
+              "zh-TW": "調節左右展牆向內折合的透視角度",
+              "en": "Corner fold angle",
+              "en-US": "Corner fold angle",
+              "ja": "左右展示壁が内側に折れ込む遠近角度を調整"
             },
             "uiGroup": "optical",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示转角中缝发丝线",
-              "en-US": "Show corner seam"
+              "zh-TW": "顯示轉角中縫髮絲線",
+              "en": "Show corner seam",
+              "en-US": "Show corner seam",
+              "ja": "コーナー極細線を表示"
             },
             "description": {
               "zh-CN": "在左右折墙交汇处绘制建筑中缝细线",
-              "en-US": "Show corner seam"
+              "zh-TW": "在左右折牆交匯處繪製建築中縫細線",
+              "en": "Show corner seam",
+              "en-US": "Show corner seam",
+              "ja": "左右壁が交わる中央コーナーに極細の建築目地線を描画"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "92b66f216907601f533bde13a1d133f5b831681573a9ac0f43653fdf1c0bfd8f"
+  "digest": "fcc3846ea6a9e06502c967c73bc6628887a62d5878a2e7c5ac9d3f535dbfd448"
 }

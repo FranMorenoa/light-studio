@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 弧桥穹顶展扇",
-    "en-US": "06 · Arch Bridge Vault Fan"
+    "zh-TW": "06 · 弧橋穹頂展扇",
+    "en": "06 · Arch Bridge Vault Fan",
+    "en-US": "06 · Arch Bridge Vault Fan",
+    "ja": "06 · アーチドーム扇展示"
   },
   "description": {
     "zh-CN": "卡面随建筑抛物线穹顶对称起伏，中央最高、两翼循弧线轻垂展开。",
-    "en-US": "Vaulted parabolic bridge arrangement elevating center keystone prints while side wings drape downward."
+    "zh-TW": "卡面隨建築拋物線穹頂對稱起伏，中央最高、兩翼循弧線輕垂展開。",
+    "en": "Vaulted parabolic bridge arrangement elevating center keystone prints while side wings drape downward.",
+    "en-US": "Vaulted parabolic bridge arrangement elevating center keystone prints while side wings drape downward.",
+    "ja": "放物線アーチに沿って中央が高く両翼が緩やかに垂れ下がる、建築的対称ファン構成です。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c2feff66f273d59ae4291a63a0a2ca49ab2f85b92075f03780cbf719b6b4da2d",
       "style.css": "7b7f3a58d49cfe55992943c9cfba492f57e9d57af4a0fcde68f5c43d9bb04777",
-      "script.mjs": "b6eb85c35e1c1a9769797c7255a2535af77368dccb2ef207f15284b7258f0f90"
+      "script.mjs": "f9e87d5e2e8923a65e53c31d0b81ad330674302073bfb7f6936cfdba05cf75ca"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b6eb85c35e1c1a9769797c7255a2535af77368dccb2ef207f15284b7258f0f90",
-          "bytes": 15715
+          "sha256": "f9e87d5e2e8923a65e53c31d0b81ad330674302073bfb7f6936cfdba05cf75ca",
+          "bytes": 16394
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "tall",
             "title": {
               "zh-CN": "穹顶拱度",
-              "en-US": "Vault rise"
+              "zh-TW": "穹頂拱度",
+              "en": "Vault rise",
+              "en-US": "Vault rise",
+              "ja": "アーチ隆起高さ"
             },
             "description": {
               "zh-CN": "调整抛物线穹顶中轴拱起高度",
-              "en-US": "Adjust parabolic arch elevation height"
+              "zh-TW": "調整拋物線穹頂中軸拱起高度",
+              "en": "Adjust parabolic arch elevation height",
+              "en-US": "Adjust parabolic arch elevation height",
+              "ja": "放物線アーチ中央の持ち上がり高さを調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示拱石编号",
-              "en-US": "Show captions"
+              "zh-TW": "顯示拱石編號",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在卡底展示编号与题签",
-              "en-US": "Show index and title"
+              "zh-TW": "在卡底展示編號與題籤",
+              "en": "Show index and title",
+              "en-US": "Show index and title",
+              "ja": "番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "0d404894e61b193406a20a63c1f5b64feaefbdfca62574f8b36d7bdcab93fcb2"
+  "digest": "9f53fd322a627af62cfa2a99c76f60a463c0b54bbe337e46f828ebd41b12908e"
 }

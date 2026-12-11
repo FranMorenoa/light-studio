@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "横向地平线上下交替挂片长卷",
-    "en-US": "Alternating Horizon-Wire Scroll"
+    "zh-TW": "橫向地平線上下交替掛片長卷",
+    "en": "Alternating Horizon-Wire Scroll",
+    "en-US": "Alternating Horizon-Wire Scroll",
+    "ja": "水平線上下交互吊り下げスクロール"
   },
   "description": {
     "zh-CN": "居中水平地平线贯通横卷，作品沿垂直细引线上下交替悬置保持优雅平衡",
-    "en-US": "Centered horizontal horizon wire hanging odd and even frames alternately above and below"
+    "zh-TW": "置中水平地平線貫通橫卷，作品沿垂直細引線上下交替懸置保持優雅平衡",
+    "en": "Centered horizontal horizon wire hanging odd and even frames alternately above and below",
+    "en-US": "Centered horizontal horizon wire hanging odd and even frames alternately above and below",
+    "ja": "中央を貫く水平ワイヤーから、奇数・偶数の作品を細い垂線で上下交互に吊り下げて均衡を保ちます"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "6626c9c8ee18b4e750f5ee4ca2031e3cc6de4130026f5ccbd0062baf65485810",
       "style.css": "e3bd173f8deb26b8a1ce4286dafbcc8341a76c1c8a491e5367131afeb05aaae4",
-      "script.mjs": "5de7da33a556fcfdb101d88053dcf5b16384c34e4a31a66732db95b519347b2c"
+      "script.mjs": "3784e85a5469fd07742d35854d66f4d3e65eb5734f2c02276c68ffd032064984"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5de7da33a556fcfdb101d88053dcf5b16384c34e4a31a66732db95b519347b2c",
-          "bytes": 5808
+          "sha256": "3784e85a5469fd07742d35854d66f4d3e65eb5734f2c02276c68ffd032064984",
+          "bytes": 6571
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-capsule-horizon",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "tall",
             "title": {
               "zh-CN": "垂直挂片引线长度",
-              "en-US": "Plumb stem drop"
+              "zh-TW": "垂直掛片引線長度",
+              "en": "Plumb stem drop",
+              "en-US": "Plumb stem drop",
+              "ja": "垂線の長さ"
             },
             "description": {
               "zh-CN": "调节作品卡片相对居中水平轴线的错落间距",
-              "en-US": "Length of alternating vertical plumb lines off center wire"
+              "zh-TW": "調節作品卡片相對置中水平軸線的錯落間距",
+              "en": "Length of alternating vertical plumb lines off center wire",
+              "en-US": "Length of alternating vertical plumb lines off center wire",
+              "ja": "中央水平線から上下に伸びる垂線の長さを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示挂片说明",
-              "en-US": "Show frame labels"
+              "zh-TW": "顯示掛片說明",
+              "en": "Show frame labels",
+              "en-US": "Show frame labels",
+              "ja": "展示ラベルを表示"
             },
             "description": {
               "zh-CN": "在上下交替卡片内展示作品编号、日期与标题",
-              "en-US": "Display number, EXIF date, and title"
+              "zh-TW": "在上下交替卡片內展示作品編號、日期與標題",
+              "en": "Display number, EXIF date, and title",
+              "en-US": "Display number, EXIF date, and title",
+              "ja": "上下交互カード内に番号・撮影日時・タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "9ba60cd30ba2fa25001f590441b78a32b2293f09e7a1fbe6636aa1fb8710c735"
+  "digest": "880857229c8e83c99ca122d88ed8acf7a196be636050f8198ce022951d77b73a"
 }

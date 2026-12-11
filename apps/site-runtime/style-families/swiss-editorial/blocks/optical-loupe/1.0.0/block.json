@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "光学放大镜细节检片台",
-    "en-US": "Optical Loupe Inspector"
+    "zh-TW": "光學放大鏡細節檢片台",
+    "en": "Optical Loupe Inspector",
+    "en-US": "Optical Loupe Inspector",
+    "ja": "光学ルーペ細部チェック台"
   },
   "description": {
     "zh-CN": "暗房光学细节检视展台，悬停聚焦即现细节放大动效，附可展开暗房检片面板",
-    "en-US": "Pure-CSS darkroom loupe stage with optical focus zoom & expandable detail panel"
+    "zh-TW": "暗房光學細節檢視展台，懸停聚焦即現細節放大動效，附可展開暗房檢片面板",
+    "en": "Pure-CSS darkroom loupe stage with optical focus zoom & expandable detail panel",
+    "en-US": "Pure-CSS darkroom loupe stage with optical focus zoom & expandable detail panel",
+    "ja": "ホバー時に光学フォーカス拡大が働く純 CSS 暗室ルーペ台。折りたたみチェックパネルも備えます"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "3aadac46105cf222743296081d71677d262677fb2a7369ff1863a384ea87b87d",
       "style.css": "963cc62bb7fddca3b90e9c06c2978061d994ea197fcaf8757f14f3f7d5f6123c",
-      "script.mjs": "33418c1d3375d84af9bf293a4480d7891fdacb6a5a12f6a0c04b9ab75000fb11"
+      "script.mjs": "6330d7a9290081e34a0bf1f88201d5eb80620fcefdcc4c90ff2635613deb780b"
     }
   },
   "preview": {
@@ -59,7 +65,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -74,8 +83,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "33418c1d3375d84af9bf293a4480d7891fdacb6a5a12f6a0c04b9ab75000fb11",
-          "bytes": 9722
+          "sha256": "6330d7a9290081e34a0bf1f88201d5eb80620fcefdcc4c90ff2635613deb780b",
+          "bytes": 10647
         }
       },
       "paramsSchema": {
@@ -121,10 +130,17 @@
             "default": "lockup-crosshair-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -135,10 +151,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -149,10 +172,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -163,10 +193,17 @@
             "default": "macro",
             "title": {
               "zh-CN": "放大镜倍率",
-              "en-US": "Loupe zoom"
+              "zh-TW": "放大鏡倍率",
+              "en": "Loupe zoom",
+              "en-US": "Loupe zoom",
+              "ja": "ルーペ倍率"
             },
             "description": {
-              "zh-CN": "调整鼠标贴近检视时的局部光学放大倍率"
+              "zh-CN": "调整鼠标贴近检视时的局部光学放大倍率",
+              "zh-TW": "調整滑鼠貼近檢視時的局部光學放大倍率",
+              "en": "Adjust local optical magnification on hover inspection",
+              "en-US": "Adjust local optical magnification on hover inspection",
+              "ja": "ホバー観察時のルーペ拡大倍率を調整します"
             },
             "uiGroup": "interaction",
             "widget": "segmented"
@@ -176,10 +213,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示准星十字线",
-              "en-US": "Show reticle"
+              "zh-TW": "顯示準星十字線",
+              "en": "Show reticle",
+              "en-US": "Show reticle",
+              "ja": "ファインダー十字を表示"
             },
             "description": {
-              "zh-CN": "在检片舞台角落叠加瑞士光学十字刻度线"
+              "zh-CN": "在检片舞台角落叠加瑞士光学十字刻度线",
+              "zh-TW": "在檢片舞台角落疊加瑞士光學十字刻度線",
+              "en": "Overlay Swiss optical corner crosshairs on the stage",
+              "en-US": "Overlay Swiss optical corner crosshairs on the stage",
+              "ja": "ライトテーブルの隅にスイス式光学十字目盛りを重ねます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,10 +233,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示原片规格",
-              "en-US": "Show EXIF panel"
+              "zh-TW": "顯示原片規格",
+              "en": "Show EXIF panel",
+              "en-US": "Show EXIF panel",
+              "ja": "撮影仕様パネルを表示"
             },
             "description": {
-              "zh-CN": "在检片面板内展示原图尺寸与拍摄参数"
+              "zh-CN": "在检片面板内展示原图尺寸与拍摄参数",
+              "zh-TW": "在檢片面板內展示原圖尺寸與拍攝參數",
+              "en": "Display pixel dimensions and EXIF inside inspection drawer",
+              "en-US": "Display pixel dimensions and EXIF inside inspection drawer",
+              "ja": "ルーペパネル内に元画像解像度と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -221,5 +272,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "efab1925fcb2884da30bcc1b24b2548aaf505f1fb52fe363c971672277ea1a23"
+  "digest": "a4bf8c9962062d315eed9bad4fd02197d5a8ddc9d50e0dc4e1fca63e88324d52"
 }

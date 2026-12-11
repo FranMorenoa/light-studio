@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 建筑四格等高秩序阵",
-    "en-US": "13 · Architectural Four-Plate Grid"
+    "zh-TW": "13 · 建築四格等高秩序陣",
+    "en": "13 · Architectural Four-Plate Grid",
+    "en-US": "13 · Architectural Four-Plate Grid",
+    "ja": "13 · 建築 4 枚等高グリッド"
   },
   "description": {
     "zh-CN": "交替 9:4 与 4:9 比例尺度的建筑秩序排阵，行间秩序森严却保留完整画面零裁切。",
-    "en-US": "Orderly alternating 9:4 and 4:9 architectural grid rows framing four-plate sequences with crisp footer rhythm."
+    "zh-TW": "交替 9:4 與 4:9 比例尺度的建築秩序排陣，行間秩序森嚴卻保留完整畫面零裁切。",
+    "en": "Orderly alternating 9:4 and 4:9 architectural grid rows framing four-plate sequences with crisp footer rhythm.",
+    "en-US": "Orderly alternating 9:4 and 4:9 architectural grid rows framing four-plate sequences with crisp footer rhythm.",
+    "ja": "9:4 と 4:9 を交互に組む建築的グリッドで 4 点の連作を整然と並べつつ、全画像を無トリミングで保持します。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b7090def50e51198cd965e870b4e5b679b58169dbd4a11baa49c0a31abdc76fb",
       "style.css": "de92df88fb05a126852bf6f3860e571b9c44e889889c3cef1ac9e462f6b30336",
-      "script.mjs": "1025db40af8e7632849610b4ff99c4fc1ec78a92bcabf1e818482d5208ec232f"
+      "script.mjs": "643bdb5f2e0552a3c36424512f10dc2bd7c3379be4579519f619f1236ef3dcb2"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1025db40af8e7632849610b4ff99c4fc1ec78a92bcabf1e818482d5208ec232f",
-          "bytes": 5777
+          "sha256": "643bdb5f2e0552a3c36424512f10dc2bd7c3379be4579519f619f1236ef3dcb2",
+          "bytes": 6536
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "alternating",
             "title": {
               "zh-CN": "网格节奏",
-              "en-US": "Grid Rhythm"
+              "zh-TW": "網格節奏",
+              "en": "Grid Rhythm",
+              "en-US": "Grid Rhythm",
+              "ja": "グリッドリズム"
             },
             "description": {
               "zh-CN": "网格节奏",
-              "en-US": "Grid Rhythm"
+              "zh-TW": "網格節奏",
+              "en": "Grid Rhythm",
+              "en-US": "Grid Rhythm",
+              "ja": "グリッドリズム"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -145,11 +178,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品角注",
-              "en-US": "Show Plate Notes"
+              "zh-TW": "顯示作品角註",
+              "en": "Show Plate Notes",
+              "en-US": "Show Plate Notes",
+              "ja": "図版ノートを表示"
             },
             "description": {
               "zh-CN": "显示作品角注",
-              "en-US": "Show Plate Notes"
+              "zh-TW": "顯示作品角註",
+              "en": "Show Plate Notes",
+              "en-US": "Show Plate Notes",
+              "ja": "図版ノートを表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -179,5 +218,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "b9e52ed2afd3f75918976d7e2c1a1eb2dc7618557a0384b4384668f568e9f556"
+  "digest": "cc22cc93f96ccfd5685a383d5ece80266c57937bc590a8ac7c913a920e00d8b0"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "展评寄语与括号铭文块",
-    "en-US": "Bracketed Exhibition Citation"
+    "zh-TW": "展評寄語與括號銘文塊",
+    "en": "Bracketed Exhibition Citation",
+    "en-US": "Bracketed Exhibition Citation",
+    "ja": "展示評＆括弧銘文ブロック"
   },
   "description": {
     "zh-CN": "左右全高建筑细线方括号 [ ] 温柔合围居中题名与评语短段，庄重克制",
-    "en-US": "Centered citation enclosed by architectural left and right hairline brackets"
+    "zh-TW": "左右全高建築細線方括弧 [ ] 溫柔合圍置中題名與評語短段，莊重克制",
+    "en": "Centered citation enclosed by architectural left and right hairline brackets",
+    "en-US": "Centered citation enclosed by architectural left and right hairline brackets",
+    "ja": "全高の極細建築角括弧 [ ] が中央の題名と展示評を静かに包み込み、端正な品格を漂わせます"
   },
   "category": "editorial-text",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,10 +110,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示两侧建筑括号",
-              "en-US": "Show side brackets"
+              "zh-TW": "顯示兩側建築括號",
+              "en": "Show side brackets",
+              "en-US": "Show side brackets",
+              "ja": "両側の括弧線を表示"
             },
             "description": {
-              "zh-CN": "在铭文左右两侧显示对称建筑细线方括号"
+              "zh-CN": "在铭文左右两侧显示对称建筑细线方括号",
+              "zh-TW": "在銘文左右兩側顯示對稱建築細線方括弧",
+              "en": "Show symmetrical hairline brackets flanking the citation",
+              "en-US": "Show symmetrical hairline brackets flanking the citation",
+              "ja": "引用ブロックの左右両側に極細の角括弧線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -115,10 +131,17 @@
             "default": "standard",
             "title": {
               "zh-CN": "铭文容器宽窄",
-              "en-US": "Frame width"
+              "zh-TW": "銘文容器寬窄",
+              "en": "Frame width",
+              "en-US": "Frame width",
+              "ja": "枠コンテナ幅"
             },
             "description": {
-              "zh-CN": "切换紧凑卡片尺寸或标准居宽展评区"
+              "zh-CN": "切换紧凑卡片尺寸或标准居宽展评区",
+              "zh-TW": "切換緊湊卡片尺寸或標準居寬展評區",
+              "en": "Switch between compact card width and standard editorial measure",
+              "en-US": "Switch between compact card width and standard editorial measure",
+              "ja": "コンパクトなカード幅または標準的な誌面幅を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -135,5 +158,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c3c1ef4a0a9f6ba0e676ba7385376e9268ecc85d8cbfb8013cae4c95601a099f"
+  "digest": "26d0ddebe32751bf2164b127145c65c794cc152c1aad6e374f98478409554792"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 宽银幕虹膜追光对比镜",
-    "en-US": "13 · Cinema-Scope Cursor Iris Compare"
+    "zh-TW": "13 · 寬銀幕虹膜追光對比鏡",
+    "en": "13 · Cinema-Scope Cursor Iris Compare",
+    "en-US": "13 · Cinema-Scope Cursor Iris Compare",
+    "ja": "13 · シネマスコープ追従アイリス比較"
   },
   "description": {
     "zh-CN": "2.35:1 宽银幕变焦视界内嵌椭圆虹膜窗，悬停舒展铺满整条电影画幅。",
-    "en-US": "2.35:1 anamorphic cinema-scope frame centered with an elliptical iris lens opening across the widescreen stage."
+    "zh-TW": "2.35:1 寬銀幕變焦視界內嵌橢圓虹膜窗，懸停舒展鋪滿整條電影畫幅。",
+    "en": "2.35:1 anamorphic cinema-scope frame centered with an elliptical iris lens opening across the widescreen stage.",
+    "en-US": "2.35:1 anamorphic cinema-scope frame centered with an elliptical iris lens opening across the widescreen stage.",
+    "ja": "2.35:1 のシネマスコープ画面中央に楕円アイリスを配し、ホバーで横幅いっぱいに視界が開きます。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d543a9f6c2464c0b3d8766d1c50f12240d7bfb9780b97c46f6b95abca0c5dfdc",
       "style.css": "053c155afb31e00171b1cd31b68314be481c61d5d1cfdd4a8e5dc48af42b5176",
-      "script.mjs": "4ee83be49a0cec6a07c89c6192ed168deff039f84f759a098139669ea72fe683"
+      "script.mjs": "2906929210333747da17aca338eed93e5301b5631b53e14363f4b944c14b2696"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4ee83be49a0cec6a07c89c6192ed168deff039f84f759a098139669ea72fe683",
-          "bytes": 8003
+          "sha256": "2906929210333747da17aca338eed93e5301b5631b53e14363f4b944c14b2696",
+          "bytes": 8325
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "scope-235",
             "title": {
               "zh-CN": "宽银幕规格",
-              "en-US": "Scope frame"
+              "zh-TW": "寬銀幕規格",
+              "en": "Scope frame",
+              "en-US": "Scope frame",
+              "ja": "スコープ比率"
             },
             "description": {
               "zh-CN": "在 2.35:1 电影画幅或 16:9 宽屏间切换",
-              "en-US": "Toggle between 2.35:1 scope and 16:9 frame ratio"
+              "zh-TW": "在 2.35:1 電影畫幅或 16:9 寬螢幕間切換",
+              "en": "Toggle between 2.35:1 scope and 16:9 frame ratio",
+              "en-US": "Toggle between 2.35:1 scope and 16:9 frame ratio",
+              "ja": "2.35:1 スコープと 16:9 フレーム比率を切り替え"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示前后标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示前後標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "前後ラベルを表示"
             },
             "description": {
               "zh-CN": "显示银幕上下对照题签",
-              "en-US": "Display before and after tags"
+              "zh-TW": "顯示銀幕上下對照題籤",
+              "en": "Display before and after tags",
+              "en-US": "Display before and after tags",
+              "ja": "ビフォー・アフターのタグを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "c1a8e00f7caaafa87e27012b64f90e6c4512bb7446043bd67a3ccb3797549702"
+  "digest": "d27ee447733dabbe507ca61a03bf3374d4fd1510acfc4be5fdfd242d841b2b56"
 }

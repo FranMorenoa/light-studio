@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗房检片台多标签工作卡",
-    "en-US": "Darkroom Tabbed Dossier"
+    "zh-TW": "暗房檢片台多標籤工作卡",
+    "en": "Darkroom Tabbed Dossier",
+    "en-US": "Darkroom Tabbed Dossier",
+    "ja": "暗室ライトテーブル・タブ式プロフィール"
   },
   "description": {
     "zh-CN": "实体索引页签式紧凑档案卡，可逐页展开自述、创作方向、器材清册与样片联络",
-    "en-US": "Compact folder-tab dossier organizing bio, focus, gear & optional plates cleanly"
+    "zh-TW": "實體索引頁籤式緊湊檔案卡，可逐頁展開自述、創作方向、器材清冊與樣片聯絡",
+    "en": "Compact folder-tab dossier organizing bio, focus, gear & optional plates cleanly",
+    "en-US": "Compact folder-tab dossier organizing bio, focus, gear & optional plates cleanly",
+    "ja": "インデックス見出しタブ付きのコンパクトなフォルダーカード。略歴・制作テーマ・機材・作例・連絡先を整然と切替えます"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "d5fff0abd17aa7e66d608b79d5c8644fc9959b6a3664d94d16247c23d5f01bae",
       "style.css": "600d03f44698ee9b991388487db27b57ac799ece8d1b5134c957ab93fddcecbc",
-      "script.mjs": "e8c87af1e388f840c6f4ada548faca83cf2a55abf67ff5816a79dd5b2b37906c"
+      "script.mjs": "febce305e2b2e5904ba59004beee8f65295f882395af17842918bfda5f78f592"
     }
   },
   "preview": {
@@ -95,7 +101,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -110,8 +119,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "e8c87af1e388f840c6f4ada548faca83cf2a55abf67ff5816a79dd5b2b37906c",
-          "bytes": 7260
+          "sha256": "febce305e2b2e5904ba59004beee8f65295f882395af17842918bfda5f78f592",
+          "bytes": 8200
         }
       },
       "paramsSchema": {
@@ -124,10 +133,17 @@
             "default": "bordered",
             "title": {
               "zh-CN": "档案夹框线风格",
-              "en-US": "Folder look"
+              "zh-TW": "檔案夾框線風格",
+              "en": "Folder look",
+              "en-US": "Folder look",
+              "ja": "フォルダー罫線様式"
             },
             "description": {
-              "zh-CN": "切换盒式边框或极简横线索引夹"
+              "zh-CN": "切换盒式边框或极简横线索引夹",
+              "zh-TW": "切換盒式邊框或極簡橫線索引夾",
+              "en": "Switch between boxed folder frame and minimal ruled index tabs",
+              "en-US": "Switch between boxed folder frame and minimal ruled index tabs",
+              "ja": "箱型フレームまたは極細横線のシンプルなタブ様式を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -137,10 +153,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示索引编号",
-              "en-US": "Show tab numbers"
+              "zh-TW": "顯示索引編號",
+              "en": "Show tab numbers",
+              "en-US": "Show tab numbers",
+              "ja": "タブ番号を表示"
             },
             "description": {
-              "zh-CN": "在每一页签前展示 01/02/03 档案编号"
+              "zh-CN": "在每一页签前展示 01/02/03 档案编号",
+              "zh-TW": "在每一頁籤前展示 01/02/03 檔案編號",
+              "en": "Prefix each dossier tab with an 01/02/03 archive index",
+              "en-US": "Prefix each dossier tab with an 01/02/03 archive index",
+              "ja": "各プロファイルタブの前に 01/02/03 番号を付けます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,10 +173,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示随卡样片",
-              "en-US": "Show sample plates"
+              "zh-TW": "顯示隨卡樣片",
+              "en": "Show sample plates",
+              "en-US": "Show sample plates",
+              "ja": "作例図版を表示"
             },
             "description": {
-              "zh-CN": "在档案卡内附带原比例样片条"
+              "zh-CN": "在档案卡内附带原比例样片条",
+              "zh-TW": "在檔案卡內附帶原比例樣片條",
+              "en": "Include an uncropped sample plate strip inside the dossier card",
+              "en-US": "Include an uncropped sample plate strip inside the dossier card",
+              "ja": "プロフィールカード内に元比率の作例ストリップを添えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -183,5 +213,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "3e78eacc18a97a54159e56387447a8f0cdf5e0d04d986ea49674e2c14b8954c7"
+  "digest": "59382b59c0c9adc2df1f31fc647cfffcc7fe5dee1dfbdd0f3f3d39ab36f1e478"
 }

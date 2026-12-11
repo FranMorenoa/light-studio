@@ -1,13 +1,16 @@
 import { blockCatalogKey } from './block-editor-model.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
+import { pickLocalizedText } from '@psb/i18n';
 import { InlineAlert, SideDialog } from '@psb/ui-kit';
-import type { AppDiagnostic } from '../../data/types.js';
+import type { StudioClient } from '../../data/client.js';
+import type { AppDiagnostic, BlockPreviewTone } from '../../data/types.js';
 import { pickText, useUiLanguage, type Locale } from '../../app/messages.js';
 import { diagnosticMessage } from '../../data/mapping.js';
 import type { BlockManifestView } from './block-editor-model.js';
 import { blockText, friendlyFieldLabel, localizedName } from './block-editor-messages.js';
 import { boardText, formatBoardMsg } from './board-messages.js';
+import { BlockThumbImage } from './BlockThumbImage.js';
 
 type OriginFilter = 'all' | 'swiss-editorial' | 'soft-minimal' | 'legacy-official' | 'project';
 
@@ -133,6 +136,8 @@ export function BlockLibrary(props: {
   readonly disabled?: boolean;
   readonly selectedBlockTitle?: string | null;
   readonly projectBlockDiagnostics?: readonly AppDiagnostic[];
+  readonly client?: StudioClient;
+  readonly tone?: BlockPreviewTone;
   readonly onInsert: (block: BlockManifestView, variantId?: string) => void;
   readonly onReplace?: (block: BlockManifestView, variantId: string) => void;
 }): ReactElement {
@@ -192,7 +197,7 @@ export function BlockLibrary(props: {
       if (debouncedQuery === '') {
         return true;
       }
-      const name = localizedName(block.manifest.name, props.locale).toLowerCase();
+      const name = localizedName(block.manifest.name, lang).toLowerCase();
       const cat = (block.manifest.category ?? '').toLowerCase();
       return (
         name.includes(debouncedQuery) ||
@@ -200,7 +205,7 @@ export function BlockLibrary(props: {
         block.blockId.toLowerCase().includes(debouncedQuery)
       );
     });
-  }, [props.blocks, props.locale, category, originFilter, debouncedQuery]);
+  }, [props.blocks, lang, category, originFilter, debouncedQuery]);
 
   const visibleBlocks = useMemo(
     () => matchedBlocks.slice(0, visibleCount),
@@ -340,7 +345,7 @@ export function BlockLibrary(props: {
                   : group === 'swiss-editorial' || group === 'soft-minimal'
                     ? `${text.originOfficial} · ${groupLabels[group]}`
                     : text.originOfficial;
-              const name = localizedName(block.manifest.name, props.locale);
+              const name = localizedName(block.manifest.name, lang);
               return (
                 <li
                   className="psb-block-library-card"
@@ -353,7 +358,13 @@ export function BlockLibrary(props: {
                     title={bt.previewBlock}
                     type="button"
                   >
-                    {renderBlockSchematicSvg(block)}
+                    <BlockThumbImage
+                      block={block}
+                      client={props.client}
+                      fallback={renderBlockSchematicSvg(block)}
+                      tone={props.tone ?? 'dark'}
+                      variantId={block.manifest.variants[0]?.id}
+                    />
                   </button>
                   <div className="psb-block-library-card-meta">
                     <span className="psb-block-library-name" title={name}>
@@ -401,96 +412,123 @@ export function BlockLibrary(props: {
         </>
       )}
 
-      {previewBlock === null ? null : (
-        <SideDialog
-          closeLabel={text.cancel}
-          dataPsb="block-preview-modal"
-          onClose={() => setPreviewBlock(null)}
-          open={previewBlock !== null}
-          title={localizedName(previewBlock.manifest.name, props.locale)}
-        >
-          <div className="psb-block-preview-body">
-            <div className="psb-block-preview-canvas">{renderBlockSchematicSvg(previewBlock)}</div>
-            <dl className="psb-block-preview-meta">
-              <div>
-                <dt>{bt.blockMetaFamily}</dt>
-                <dd>{groupLabels[blockOriginGroup(previewBlock)]}</dd>
-              </div>
-              {previewBlock.manifest.category !== undefined ? (
-                <div>
-                  <dt>{text.category}</dt>
-                  <dd>{previewBlock.manifest.category}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt>{bt.blockMetaInputs}</dt>
-                <dd>
-                  {previewBlock.manifest.inputs.length === 0
-                    ? text.all
-                    : previewBlock.manifest.inputs
-                        .map((inp) =>
-                          friendlyFieldLabel(inp.name, undefined, props.locale, inp.name),
-                        )
-                        .join(' / ')}
-                </dd>
-              </div>
-            </dl>
-
-            {previewBlock.manifest.variants.length > 1 ? (
-              <label className="psb-block-field">
-                <span>{text.variant}</span>
-                <select
-                  onChange={(event) => setPreviewVariantId(event.target.value)}
-                  value={previewVariantId}
-                >
-                  {previewBlock.manifest.variants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {localizedName(v.name, props.locale)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-
-            <div className="psb-block-preview-actions">
-              {props.onReplace !== undefined &&
-              props.selectedBlockTitle !== undefined &&
-              props.selectedBlockTitle !== null ? (
-                <button
-                  className="psb-button psb-button--secondary"
-                  data-psb="block-preview-replace"
-                  disabled={disabled}
-                  onClick={() => {
-                    const chosenVar =
-                      previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
-                    props.onReplace?.(previewBlock, chosenVar);
-                    setPreviewBlock(null);
-                  }}
-                  type="button"
-                >
-                  {bt.replaceCurrentBlock}
-                </button>
-              ) : (
-                <span className="psb-builder-hint">{bt.noBlockSelectedForReplace}</span>
-              )}
-              <button
-                className="psb-button psb-button--primary"
-                data-psb="block-preview-insert"
-                disabled={disabled}
-                onClick={() => {
-                  const chosenVar =
-                    previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
-                  props.onInsert(previewBlock, chosenVar);
-                  setPreviewBlock(null);
-                }}
-                type="button"
+      {previewBlock === null
+        ? null
+        : (() => {
+            const activePreviewVariantId =
+              previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
+            const activePreviewVariant =
+              previewBlock.manifest.variants.find((v) => v.id === activePreviewVariantId) ??
+              previewBlock.manifest.variants[0];
+            const activePreviewDesc =
+              activePreviewVariant?.description === undefined
+                ? ''
+                : pickLocalizedText(activePreviewVariant.description, lang, {
+                    sourceLocale: 'zh-CN',
+                  });
+            return (
+              <SideDialog
+                closeLabel={text.cancel}
+                dataPsb="block-preview-modal"
+                onClose={() => setPreviewBlock(null)}
+                open={previewBlock !== null}
+                title={localizedName(previewBlock.manifest.name, lang)}
               >
-                {bt.insertIntoPage}
-              </button>
-            </div>
-          </div>
-        </SideDialog>
-      )}
+                <div className="psb-block-preview-body">
+                  <div className="psb-block-preview-canvas">
+                    <BlockThumbImage
+                      block={previewBlock}
+                      client={props.client}
+                      fallback={renderBlockSchematicSvg(previewBlock)}
+                      tone={props.tone ?? 'dark'}
+                      variantId={activePreviewVariantId}
+                    />
+                  </div>
+                  <dl className="psb-block-preview-meta">
+                    <div>
+                      <dt>{bt.blockMetaFamily}</dt>
+                      <dd>{groupLabels[blockOriginGroup(previewBlock)]}</dd>
+                    </div>
+                    {previewBlock.manifest.category !== undefined ? (
+                      <div>
+                        <dt>{text.category}</dt>
+                        <dd>{previewBlock.manifest.category}</dd>
+                      </div>
+                    ) : null}
+                    <div>
+                      <dt>{bt.blockMetaInputs}</dt>
+                      <dd>
+                        {previewBlock.manifest.inputs.length === 0
+                          ? text.all
+                          : previewBlock.manifest.inputs
+                              .map((inp) => friendlyFieldLabel(inp.name, undefined, lang, inp.name))
+                              .join(' / ')}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {previewBlock.manifest.variants.length > 1 ? (
+                    <label className="psb-block-field">
+                      <span>{text.variant}</span>
+                      <select
+                        onChange={(event) => setPreviewVariantId(event.target.value)}
+                        value={previewVariantId}
+                      >
+                        {previewBlock.manifest.variants.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {localizedName(v.name, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
+
+                  {activePreviewDesc !== '' ? (
+                    <p className="psb-block-preview-desc" data-psb="block-library-variant-desc">
+                      {activePreviewDesc}
+                    </p>
+                  ) : null}
+
+                  <div className="psb-block-preview-actions">
+                    {props.onReplace !== undefined &&
+                    props.selectedBlockTitle !== undefined &&
+                    props.selectedBlockTitle !== null ? (
+                      <button
+                        className="psb-button psb-button--secondary"
+                        data-psb="block-preview-replace"
+                        disabled={disabled}
+                        onClick={() => {
+                          const chosenVar =
+                            previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
+                          props.onReplace?.(previewBlock, chosenVar);
+                          setPreviewBlock(null);
+                        }}
+                        type="button"
+                      >
+                        {bt.replaceCurrentBlock}
+                      </button>
+                    ) : (
+                      <span className="psb-builder-hint">{bt.noBlockSelectedForReplace}</span>
+                    )}
+                    <button
+                      className="psb-button psb-button--primary"
+                      data-psb="block-preview-insert"
+                      disabled={disabled}
+                      onClick={() => {
+                        const chosenVar =
+                          previewVariantId || previewBlock.manifest.variants[0]?.id || 'default';
+                        props.onInsert(previewBlock, chosenVar);
+                        setPreviewBlock(null);
+                      }}
+                      type="button"
+                    >
+                      {bt.insertIntoPage}
+                    </button>
+                  </div>
+                </div>
+              </SideDialog>
+            );
+          })()}
     </section>
   );
 }

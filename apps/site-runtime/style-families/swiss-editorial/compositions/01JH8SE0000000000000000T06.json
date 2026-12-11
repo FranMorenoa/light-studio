@@ -5,7 +5,10 @@
   "styleFamilyId": "swiss-editorial",
   "name": {
     "zh-CN": "瑞士编年时间轴与对照档案页",
-    "en-US": "Swiss Chronicle & Compare Page"
+    "zh-TW": "瑞士編年時間軸與對照檔案頁",
+    "en": "Swiss Chronicle & Compare Page",
+    "en-US": "Swiss Chronicle & Compare Page",
+    "ja": "スイス編年タイムライン＆比較アーカイブ"
   },
   "preview": "",
   "pageKinds": ["custom"],
@@ -22,7 +25,10 @@
           "required": false,
           "label": {
             "zh-CN": "年代题签",
-            "en-US": "Era Label"
+            "zh-TW": "年代題籤",
+            "en": "Era Label",
+            "en-US": "Era Label",
+            "ja": "年代ラベル"
           }
         },
         "summary": {
@@ -30,7 +36,10 @@
           "required": false,
           "label": {
             "zh-CN": "编年综述",
-            "en-US": "Summary"
+            "zh-TW": "編年綜述",
+            "en": "Summary",
+            "en-US": "Summary",
+            "ja": "編年サマリー"
           }
         },
         "works": {
@@ -38,7 +47,10 @@
           "required": true,
           "label": {
             "zh-CN": "编年影像序列",
-            "en-US": "Timeline Works"
+            "zh-TW": "編年影像序列",
+            "en": "Timeline Works",
+            "en-US": "Timeline Works",
+            "ja": "編年写真作品"
           }
         }
       }
@@ -55,7 +67,10 @@
           "required": true,
           "label": {
             "zh-CN": "成对对照作品",
-            "en-US": "Paired Works"
+            "zh-TW": "成對對照作品",
+            "en": "Paired Works",
+            "en-US": "Paired Works",
+            "ja": "ペア比較作品"
           }
         }
       }

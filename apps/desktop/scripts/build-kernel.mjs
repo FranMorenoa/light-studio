@@ -10,7 +10,7 @@
  * 产物断言（任务书 S2）：不含仓库绝对路径、不含 Vite。相对注释里的
  * `apps/studio/src/...` 字样无碍——它不是绝对路径，也不含运行时依赖。
  */
-import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,5 +77,26 @@ writeFileSync(
   'utf8',
 );
 
+// preview-samples/catalog.ts 通过 `dirname(fileURLToPath(import.meta.url))/images` 读内置预览图；
+// 单文件打包后 import.meta.url 落在 resources/kernel/server.mjs，必须一并随内核复制。
+const previewImagesSrc = join(
+  repoRoot,
+  'apps',
+  'studio',
+  'src',
+  'server',
+  'preview-samples',
+  'images',
+);
+const previewImagesDst = join(outDir, 'images');
+const previewImages = readdirSync(previewImagesSrc).filter((name) => name.endsWith('.webp'));
+if (previewImages.length === 0) {
+  throw new Error(`预览样本图片目录为空：${previewImagesSrc}`);
+}
+cpSync(previewImagesSrc, previewImagesDst, { recursive: true });
+
 const size = statSync(outfile).size;
 process.stdout.write(`kernel bundle: ${outfile} (${(size / 1024 / 1024).toFixed(2)} MB)\n`);
+process.stdout.write(
+  `kernel preview images: ${previewImagesDst} (${String(previewImages.length)} files)\n`,
+);

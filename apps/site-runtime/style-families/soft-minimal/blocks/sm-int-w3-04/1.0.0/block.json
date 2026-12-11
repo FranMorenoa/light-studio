@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "09 · 影面手势画幅取景器",
-    "en-US": "09 · Gesture Aspect Frame Finder"
+    "zh-TW": "09 · 影面手勢畫幅觀景窗",
+    "en": "09 · Gesture Aspect Frame Finder",
+    "en-US": "09 · Gesture Aspect Frame Finder",
+    "ja": "09 · ジェスチャーアスペクト枠ファインダー"
   },
   "description": {
     "zh-CN": "不裁切原片，以半透明光学遮幅帘标示不同画幅比例参照框，悬停时帘幕退隐显露完整原生画面。",
-    "en-US": "Translucent optical matte curtains indicating cinema or square aspect crops without cropping the underlying print."
+    "zh-TW": "不裁切原片，以半透明光學遮幅簾標示不同畫幅比例參照框，懸停時簾幕退隱顯露完整原生畫面。",
+    "en": "Translucent optical matte curtains indicating cinema or square aspect crops without cropping the underlying print.",
+    "en-US": "Translucent optical matte curtains indicating cinema or square aspect crops without cropping the underlying print.",
+    "ja": "元画像をトリミングせず、半透明マスク幕でシネマやスクエア等の画角枠を示し、ホバーで全画面へ戻ります。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1784dcaa5e55190ae0eacc8ebdab2c8df869bfd244631914d0e362a6d8b45d76",
       "style.css": "cee9a6b079f58e6ce798bae45fa7c77d53b8a401218aa5d29fe3254bf4d3b8a7",
-      "script.mjs": "2d4a433eb21ec6162c4c571b6f1ad8c4f344f479a7910751a86402678b49f1f3"
+      "script.mjs": "ac6809c930ea97f0130c2323a469b1adaa69d59e2593cec2dac5a640cba92594"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2d4a433eb21ec6162c4c571b6f1ad8c4f344f479a7910751a86402678b49f1f3",
-          "bytes": 6154
+          "sha256": "ac6809c930ea97f0130c2323a469b1adaa69d59e2593cec2dac5a640cba92594",
+          "bytes": 6411
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "16x9",
             "title": {
               "zh-CN": "参照画幅比例",
-              "en-US": "Aspect guide"
+              "zh-TW": "參照畫幅比例",
+              "en": "Aspect guide",
+              "en-US": "Aspect guide",
+              "ja": "比率ガイド"
             },
             "description": {
               "zh-CN": "选择叠加于原图之上的半透明参考取景比例",
-              "en-US": "Aspect guide"
+              "zh-TW": "選擇疊加於原圖之上的半透明參考取景比例",
+              "en": "Aspect guide",
+              "en-US": "Aspect guide",
+              "ja": "元画像の上に重ねる半透明アスペクト比率ガイドを選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "light",
             "title": {
               "zh-CN": "遮幅帘透明度",
-              "en-US": "Curtain density"
+              "zh-TW": "遮幅簾透明度",
+              "en": "Curtain density",
+              "en-US": "Curtain density",
+              "ja": "マスク幕の濃さ"
             },
             "description": {
               "zh-CN": "调节参考画幅外侧半透明遮帘的深浅",
-              "en-US": "Curtain density"
+              "zh-TW": "調節參考畫幅外側半透明遮簾的深淺",
+              "en": "Curtain density",
+              "en-US": "Curtain density",
+              "ja": "ガイド枠外側の半透明マスク幕の濃さを調整"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "顯示作品參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "EXIF メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show EXIF metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show EXIF metadata",
+              "en-US": "Show EXIF metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2e88926ab56a3ceb6816fc4addc1ba1ef21a4c42050aae81be308dc426567a53"
+  "digest": "2efc233ba8aaed2b6a7e454a4c04ab491af1a73b6323a59873cb8ac70d8df170"
 }

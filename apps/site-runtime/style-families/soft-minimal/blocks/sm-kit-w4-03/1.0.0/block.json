@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 指针拨盘光圈调焦套件",
-    "en-US": "13 · Pointer-Scrubbed Aperture Dial"
+    "zh-TW": "13 · 游標撥盤光圈調焦套件",
+    "en": "13 · Pointer-Scrubbed Aperture Dial",
+    "en-US": "13 · Pointer-Scrubbed Aperture Dial",
+    "ja": "13 · ポインター操作絞りダイヤル"
   },
   "description": {
     "zh-CN": "底部光圈拨盘支持指针拖拨、滚轮步进与方向键调节，实时联动光学暗角与对比度。",
-    "en-US": "Pointer-scrubbed optical aperture dial (f/1.4–f/11) with keyboard slider support and vignette optical feedback."
+    "zh-TW": "底部光圈撥盤支援指標拖撥、滾輪步進與方向鍵調節，即時聯動光學暗角與對比度。",
+    "en": "Pointer-scrubbed optical aperture dial (f/1.4–f/11) with keyboard slider support and vignette optical feedback.",
+    "en-US": "Pointer-scrubbed optical aperture dial (f/1.4–f/11) with keyboard slider support and vignette optical feedback.",
+    "ja": "下部の絞りダイヤル（f/1.4〜f/11）はドラッグ・ホイール・矢印キーに対応し、周辺減光とコントラストを連動させます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "49f59a19e8c713ca454e577f2fe52e6539b3b947aa74f3c0f0b52b7678afab7a",
       "style.css": "7bd50d6b15f6093522a5716ab81cb0af2c3ef281eb747e8447099d20742fd7f0",
-      "script.mjs": "76fb078b1eb9a89ab1d75f1075b191dfe44eae05c5d78f83e279836050ded215"
+      "script.mjs": "f17ff0fdff0ad4803540ac50aaba376b5273e7a893cd8112aa2dc37ccd71ebc1"
     },
     "reviewedBy": "b2-kits-interactive-cmp",
     "reviewedAt": "2026-12-11"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "76fb078b1eb9a89ab1d75f1075b191dfe44eae05c5d78f83e279836050ded215",
-          "bytes": 9182
+          "sha256": "f17ff0fdff0ad4803540ac50aaba376b5273e7a893cd8112aa2dc37ccd71ebc1",
+          "bytes": 9336
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,7 +151,10 @@
             "default": "f/2.8",
             "title": {
               "zh-CN": "初始光圈档位",
-              "en-US": "Default Aperture Stop"
+              "zh-TW": "初始光圈檔位",
+              "en": "Default Aperture Stop",
+              "en-US": "Default Aperture Stop",
+              "ja": "初期絞り値"
             },
             "uiGroup": "optical",
             "widget": "select"
@@ -134,7 +164,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示操作提示",
-              "en-US": "Show Dial Hint"
+              "zh-TW": "顯示操作提示",
+              "en": "Show Dial Hint",
+              "en-US": "Show Dial Hint",
+              "ja": "ダイヤル操作ヒントを表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -165,5 +198,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "08f58a1280264ecfb3db4390e4622e876e7c02effcbe8f782c48a5c12da9fe41"
+  "digest": "31e8bad62a79ca2a2e246744035eefe5eebe57a2770dc93bfe78f1b28cb0605a"
 }

@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !boxEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -77,7 +91,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-chp-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '水平天际线上下卷幕对比舞台' : 'Horizontal horizon curtain stage',
+    'aria-label': tr(
+      '水平天际线上下卷幕对比舞台',
+      '水平天際線上下捲幕對比舞台',
+      'Horizontal horizon curtain stage',
+      '水平カーテン比較ステージ',
+    ),
   });
 
   const botPane = mk('div', 'se-chp-pane is-bot');
@@ -91,7 +110,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const cut = mk('div', 'se-chp-cut', { 'aria-hidden': 'true' });
   const grip = mk('button', 'se-chp-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖动调整水平卷幕高度' : 'Drag to adjust curtain height',
+    'aria-label': tr(
+      '拖动调整水平卷幕高度',
+      '拖動調整水平捲幕高度',
+      'Drag to adjust curtain height',
+      'ドラッグして水平カーテン位置を調整',
+    ),
   });
   const gripArrows = mk('span', '', { 'aria-hidden': 'true' });
   gripArrows.textContent = '↕';
@@ -103,7 +127,12 @@ export function init({ root, params, signal, reducedMotion }) {
   newStage.append(botPane, topPane, cut, grip, topTag, botTag);
 
   const rail = mk('aside', 'se-chp-rail', {
-    'aria-label': isZh ? '卷幕标高刻度尺' : 'Curtain elevation scale',
+    'aria-label': tr(
+      '卷幕标高刻度尺',
+      '捲幕標高刻度尺',
+      'Curtain elevation scale',
+      'カーテン位置目盛',
+    ),
   });
   const railAxis = mk('span', 'se-chp-rail-axis', { 'aria-hidden': 'true' });
   const tick0 = mk('button', 'se-chp-tick is-t0', { type: 'button', 'data-jump': '0' });
@@ -120,7 +149,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-chp-bar');
   const actions = mk('div', 'se-chp-actions', {
     role: 'group',
-    'aria-label': isZh ? '卷幕控制按钮' : 'Curtain controls',
+    'aria-label': tr('卷幕控制按钮', '捲幕控制按鈕', 'Curtain controls', 'カーテン操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -129,9 +158,9 @@ export function init({ root, params, signal, reducedMotion }) {
   const btnPlus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnPlus.textContent = '+10%';
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnMid, btnPlus, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-chp-scrub');
@@ -145,7 +174,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': String(defaultPos),
-    'aria-label': isZh ? '水平卷幕位置百分比' : 'Horizontal curtain position',
+    'aria-label': tr(
+      '水平卷幕位置百分比',
+      '水平捲幕位置百分比',
+      'Horizontal curtain position',
+      '水平カーテン位置',
+    ),
   });
   scrub.append(range);
 
@@ -226,7 +260,12 @@ export function init({ root, params, signal, reducedMotion }) {
 
     range.value = String(p);
     range.setAttribute('aria-valuenow', String(p));
-    readout.textContent = isZh ? `上 ${p}% · 下 ${100 - p}%` : `TOP ${p}% · BOT ${100 - p}%`;
+    readout.textContent = tr(
+      `上 ${p}% · 下 ${100 - p}%`,
+      `上 ${p}% · 下 ${100 - p}%`,
+      `TOP ${p}% · BOT ${100 - p}%`,
+      `上 ${p}% · 下 ${100 - p}%`,
+    );
     btnMid.setAttribute('aria-pressed', String(p === defaultPos));
     btnMid.setAttribute('data-pressed', String(p === defaultPos));
     btnSwap.setAttribute('aria-pressed', String(swapped));

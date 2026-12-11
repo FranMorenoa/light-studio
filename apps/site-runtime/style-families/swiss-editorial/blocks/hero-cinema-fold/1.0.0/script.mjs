@@ -16,6 +16,22 @@ export function init({ root, params, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
 
@@ -59,7 +75,10 @@ export function init({ root, params, signal, reducedMotion }) {
     const nav = document.createElement('div');
     nav.className = 'se-hcf-pills';
     nav.setAttribute('role', 'group');
-    nav.setAttribute('aria-label', '切换代表卷目');
+    nav.setAttribute(
+      'aria-label',
+      tr('切换代表卷目', '切換代表卷目', 'Switch folio', '代表シリーズを切り替え'),
+    );
     wings.forEach((wing, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';

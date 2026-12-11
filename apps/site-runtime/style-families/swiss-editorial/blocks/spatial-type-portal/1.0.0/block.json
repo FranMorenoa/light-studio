@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨字镂空光影显影",
-    "en-US": "Typographic Knockout Portal"
+    "zh-TW": "巨字鏤空光影顯影",
+    "en": "Typographic Knockout Portal",
+    "en-US": "Typographic Knockout Portal",
+    "ja": "切り抜き文字ポータル現像"
   },
   "description": {
     "zh-CN": "巨幅字母与序号光窗：作品透过多层线框视窗与超大透景编号浮现，悬停或展开即可破框呈现全幅实拍",
-    "en-US": "Monumental numeral and hairline aperture portals framing photographs cleanly, expanding edge-to-edge on hover or click"
+    "zh-TW": "巨幅字母與序號光窗：作品透過多層線框視窗與超大透景編號浮現，懸停或展開即可破框呈現全幅實拍",
+    "en": "Monumental numeral and hairline aperture portals framing photographs cleanly, expanding edge-to-edge on hover or click",
+    "en-US": "Monumental numeral and hairline aperture portals framing photographs cleanly, expanding edge-to-edge on hover or click",
+    "ja": "多層の極細線窓と巨大な透かし番号の向こうに写真が浮かび、ホバーやクリックで枠を超えて全幅展開します"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "eda8e325d7b28d9fd1e1d74972a3f4fc53fed243ff96f32f4d145518872996ef",
       "style.css": "8e09910d8f13e4d63538eb90b3fd7336d204507065630d4101a5bd5467c8bf1f",
-      "script.mjs": "f99c3c2e242405cb5f0b0d589eb8cf890337a98fe21fa5dd43b417ca7a0babb7"
+      "script.mjs": "40b9c21f68e973682b71d8494a7d0e08bcd6712020012079ed03937e9903129c"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f99c3c2e242405cb5f0b0d589eb8cf890337a98fe21fa5dd43b417ca7a0babb7",
-          "bytes": 10993
+          "sha256": "40b9c21f68e973682b71d8494a7d0e08bcd6712020012079ed03937e9903129c",
+          "bytes": 12116
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "取景窗收束",
-              "en-US": "Portal framing"
+              "zh-TW": "取景窗收束",
+              "en": "Portal framing",
+              "en-US": "Portal framing",
+              "ja": "ファインダー絞り込み"
             },
             "description": {
-              "zh-CN": "控制静止状态下的光窗遮罩幅度"
+              "zh-CN": "控制静止状态下的光窗遮罩幅度",
+              "zh-TW": "控制靜止狀態下的光窗遮罩幅度",
+              "en": "Control resting mask aperture of the portal window",
+              "en-US": "Control resting mask aperture of the portal window",
+              "ja": "静止状態におけるポータル窓の開口幅を制御します"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "frame",
             "title": {
               "zh-CN": "视窗几何形态",
-              "en-US": "Window shape"
+              "zh-TW": "視窗幾何形態",
+              "en": "Window shape",
+              "en-US": "Window shape",
+              "ja": "窓の幾何形状"
             },
             "description": {
-              "zh-CN": "切换锐利建筑矩形窗或椭圆光圈窗"
+              "zh-CN": "切换锐利建筑矩形窗或椭圆光圈窗",
+              "zh-TW": "切換銳利建築矩形窗或橢圓光圈窗",
+              "en": "Switch between sharp rectangular portal and elliptical iris",
+              "en-US": "Switch between sharp rectangular portal and elliptical iris",
+              "ja": "鋭利な建築矩形窓または楕円アイリス窓を切り替えます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "展示视窗侧边或底部的图注与 EXIF"
+              "zh-CN": "展示视窗侧边或底部的图注与 EXIF",
+              "zh-TW": "展示視窗側邊或底部的圖註與 EXIF",
+              "en": "Show caption and EXIF beside or beneath the viewport",
+              "en-US": "Show caption and EXIF beside or beneath the viewport",
+              "ja": "ウィンドウの横または下部に注釈と EXIF を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "8c2efb8848fbdab04cdde5ca007ebd41dfdad5c6ee23071089ce3cb40cda689e"
+  "digest": "7bade8155d75d7214c26c0665aa75f22b8a4b3f5d0bbe3060af66b2e612fa45c"
 }

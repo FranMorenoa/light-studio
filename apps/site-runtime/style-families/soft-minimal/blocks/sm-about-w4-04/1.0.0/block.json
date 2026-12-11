@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 无框双联直邮",
-    "en-US": "15 · Portrait Diptych & Direct Email"
+    "zh-TW": "15 · 無框雙聯直郵",
+    "en": "15 · Portrait Diptych & Direct Email",
+    "en-US": "15 · Portrait Diptych & Direct Email",
+    "ja": "15 · フレームレス二連ポートレート＆直通メール"
   },
   "description": {
     "zh-CN": "约拍委托与印本收藏直连入口，搭配无框双联肖像呈献安静对称的联络栏位。",
-    "en-US": "Commission and archival print inquiry section framed alongside an unframed portrait diptych."
+    "zh-TW": "約拍委託與印本收藏直連入口，搭配無框雙聯肖像呈獻安靜對稱的聯絡欄位。",
+    "en": "Commission and archival print inquiry section framed alongside an unframed portrait diptych.",
+    "en-US": "Commission and archival print inquiry section framed alongside an unframed portrait diptych.",
+    "ja": "撮影依頼やプリント購入の案内を、フレームレス二連ポートレートと並べて静かに提示する連絡セクションです。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e69611604fef2c80ae6f0e78aebd094e3d658abe73e6e59791bffd95120075b1",
       "style.css": "4f89ba3a83781085872c803207776fa7f1edb6aa2b8e83756cc49ec92d2d8149",
-      "script.mjs": "a8998ecad4e67c03f8e73cb099ece12a096d9e18dd58726424c0e75f5b8adbef"
+      "script.mjs": "76fd43509ed2b63f9bb69f795fadb0b01dd69ed212a2e69c051c9eea59283d0f"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "a8998ecad4e67c03f8e73cb099ece12a096d9e18dd58726424c0e75f5b8adbef",
-          "bytes": 12719
+          "sha256": "76fd43509ed2b63f9bb69f795fadb0b01dd69ed212a2e69c051c9eea59283d0f",
+          "bytes": 13841
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "diptych-right",
             "title": {
               "zh-CN": "双联位置",
-              "en-US": "Diptych Position"
+              "zh-TW": "雙聯位置",
+              "en": "Diptych Position",
+              "en-US": "Diptych Position",
+              "ja": "二連写真の位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示肖像图注",
-              "en-US": "Show Portrait Caption"
+              "zh-TW": "顯示肖像圖注",
+              "en": "Show Portrait Caption",
+              "en-US": "Show Portrait Caption",
+              "ja": "肖像キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "f814abfdf301aba803fd17d1a0da12d0e542e4bb4deba1b8acf2866b7882f153"
+  "digest": "2b2bccdce31c01c409817ba2d8d7df521e2e154145936d2fba1a9619d6065d2f"
 }

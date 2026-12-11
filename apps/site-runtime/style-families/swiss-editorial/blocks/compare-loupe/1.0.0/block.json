@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "时空透视检片镜",
-    "en-US": "Temporal Aperture Loupe"
+    "zh-TW": "時空透視檢片鏡",
+    "en": "Temporal Aperture Loupe",
+    "en-US": "Temporal Aperture Loupe",
+    "ja": "時空対比ルーペレンズ"
   },
   "description": {
     "zh-CN": "圆形光学透视镜框于同机位底片中央显现第二时空切片，触屏自动并置",
-    "en-US": "Circular optical loupe aperture revealing the paired comparison frame centered in place"
+    "zh-TW": "圓形光學透視鏡框於同機位底片中央顯現第二時空切片，觸控螢幕自動並列",
+    "en": "Circular optical loupe aperture revealing the paired comparison frame centered in place",
+    "en-US": "Circular optical loupe aperture revealing the paired comparison frame centered in place",
+    "ja": "同一点の原板中央に円形の光学ルーペ窓を開き、もう一つの時刻を切り出して見せます（タッチ時は並列表示）"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "de0e345fdbca5b21ebae9d9c45f84a38e89a9bc503d3dbc2d670711567b21bf9",
       "style.css": "184c814c4ebcc2aaf17e25c0f473e48227720338791e269cb59642c07f8ec1ad",
-      "script.mjs": "4d902b84ef13cac5b1d8f64736900562735d213f90a752575303b1b4075afb2a"
+      "script.mjs": "04e4a9ca87d19aed024780bc98a728f1b7ef5c400bff6f4e7a28edb1d3700e81"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "4d902b84ef13cac5b1d8f64736900562735d213f90a752575303b1b4075afb2a",
-          "bytes": 12685
+          "sha256": "04e4a9ca87d19aed024780bc98a728f1b7ef5c400bff6f4e7a28edb1d3700e81",
+          "bytes": 13498
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-crosshair-folio",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "compact",
             "title": {
               "zh-CN": "检片孔径",
-              "en-US": "Loupe aperture"
+              "zh-TW": "檢片孔徑",
+              "en": "Loupe aperture",
+              "en-US": "Loupe aperture",
+              "ja": "ルーペ口径"
             },
             "description": {
               "zh-CN": "调整初始光学检片圆孔的透视半径",
-              "en-US": "Resting diameter of the circular comparison loupe"
+              "zh-TW": "調整初始光學檢片圓孔的透視半徑",
+              "en": "Resting diameter of the circular comparison loupe",
+              "en-US": "Resting diameter of the circular comparison loupe",
+              "ja": "静止状態での円形ルーペ比較窓の径を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示对照题签",
-              "en-US": "Show comparison meta"
+              "zh-TW": "顯示對照題籤",
+              "en": "Show comparison meta",
+              "en-US": "Show comparison meta",
+              "ja": "比較ラベルとデータを表示"
             },
             "description": {
               "zh-CN": "在画框左右底缘显示前后两幅图注与标签",
-              "en-US": "Display paired labels and frame captions"
+              "zh-TW": "在畫框左右底緣顯示前後兩幅圖註與標籤",
+              "en": "Display paired labels and frame captions",
+              "en-US": "Display paired labels and frame captions",
+              "ja": "左右の下縁に前後ペアのラベルとキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "89ea8dd5d301bf580c5b039242392b3502af3dc483a95181e44efe01e88dbed0"
+  "digest": "fc405bf15029b34a20185758197393f86020adb4f4533083291b32e909c695fa"
 }

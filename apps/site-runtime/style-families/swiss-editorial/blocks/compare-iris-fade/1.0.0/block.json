@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "同心光圈溶镜对比",
-    "en-US": "Concentric Iris & Crossfade Portal"
+    "zh-TW": "同心光圈溶鏡對比",
+    "en": "Concentric Iris & Crossfade Portal",
+    "en-US": "Concentric Iris & Crossfade Portal",
+    "ja": "同心円アイリス溶暗比較ポータル"
   },
   "description": {
     "zh-CN": "同心镜头光圈自底片中心渐次放大溶现对照画面，克制流畅且耐看",
-    "en-US": "Concentric optical iris aperture fading outward from center into the paired print"
+    "zh-TW": "同心鏡頭光圈自底片中心漸次放大溶現對照畫面，克制流暢且耐看",
+    "en": "Concentric optical iris aperture fading outward from center into the paired print",
+    "en-US": "Concentric optical iris aperture fading outward from center into the paired print",
+    "ja": "フィルム中央から同心円の絞りが穏やかに広がり、対照となる2枚目の写真を滑らかに浮かび上がらせます"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "925fb4c9c13e52200f6daa4ecf3f3ab5af5c6bc7f2a6c3925559cbd2efeb5374",
       "style.css": "8bbb73025c976b753853336b43ae55cdb6fb13e9a800d74e93d83ed24f61b3f9",
-      "script.mjs": "d1bc1c16d3fc2bc8b35dee76f9fffb8b00543a2dd462e2acf792abf5a9cc2be8"
+      "script.mjs": "4562fb271ae9726f2e39d034f838d98c8cea54a5fd64e0dc5f46b8faadd015e6"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d1bc1c16d3fc2bc8b35dee76f9fffb8b00543a2dd462e2acf792abf5a9cc2be8",
-          "bytes": 16674
+          "sha256": "4562fb271ae9726f2e39d034f838d98c8cea54a5fd64e0dc5f46b8faadd015e6",
+          "bytes": 17603
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-superscript-index",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "iris",
             "title": {
               "zh-CN": "光圈形态",
-              "en-US": "Portal mode"
+              "zh-TW": "光圈形態",
+              "en": "Portal mode",
+              "en-US": "Portal mode",
+              "ja": "絞りモード"
             },
             "description": {
               "zh-CN": "选择同心圆形光圈扩散或全幅光学溶隐对比",
-              "en-US": "Circular concentric iris expansion vs full-frame optical fade"
+              "zh-TW": "選擇同心圓形光圈擴散或全幅光學溶隱對比",
+              "en": "Circular concentric iris expansion vs full-frame optical fade",
+              "en-US": "Circular concentric iris expansion vs full-frame optical fade",
+              "ja": "同心円絞り拡大比較または全面光学ディゾルブ比較を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示光圈信息签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示光圈資訊籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "絞り情報ラベルを表示"
             },
             "description": {
               "zh-CN": "在舞台底边显示前后标签与作品参数",
-              "en-US": "Show paired tags and caption text"
+              "zh-TW": "在舞台底邊顯示前後標籤與作品參數",
+              "en": "Show paired tags and caption text",
+              "en-US": "Show paired tags and caption text",
+              "ja": "ステージ下端に比較前後タグと作品データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5f10c562e2f9b7bf23611a0c6b8c3fbdd3d42891d50d91c14ddc6ddda64e0453"
+  "digest": "ca625420ad2b3ecc6892f06dfbd68eb1ffaf473a751796c16638d4b2f26d64a1"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "暗房显影液面微波画幕",
-    "en-US": "Darkroom Developer Surface"
+    "zh-TW": "暗房顯影液面微波畫幕",
+    "en": "Darkroom Developer Surface",
+    "en-US": "Darkroom Developer Surface",
+    "ja": "暗室現像液面の微光サーフェス"
   },
   "description": {
     "zh-CN": "暗房药水显影池：静止呈纯净平板作品，轻掠唤醒液面高光反光与柔和色调显影张力",
-    "en-US": "Restful darkroom archival surface that wakes with a subtle specular liquid sheen and tonal bloom on hover or focus"
+    "zh-TW": "暗房藥水顯影池：靜止呈純淨平板作品，輕掠喚醒液面高光反光與柔和色調顯影張力",
+    "en": "Restful darkroom archival surface that wakes with a subtle specular liquid sheen and tonal bloom on hover or focus",
+    "en-US": "Restful darkroom archival surface that wakes with a subtle specular liquid sheen and tonal bloom on hover or focus",
+    "ja": "静止時は端正なフラット表示、操作時に現像液面の淡い光沢と階調の立ち上がりが目覚めます"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "19179179672c746f5d618e068029d2fa76763f363a8b9fb00654704f39975145",
       "style.css": "714ac27fdc1dc09ee645e05a23d2c8e161f1aa48f6af9261ad99fdfa0ea71a57",
-      "script.mjs": "1bcae8733087b25385e328be8773fba49d9333e45cce3fb3479a7ebf45c3d018"
+      "script.mjs": "5b54a97dc27461fdbe91d09fa5e0ebea8ea842bde0456dc546f64ce4d9f49cb6"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1bcae8733087b25385e328be8773fba49d9333e45cce3fb3479a7ebf45c3d018",
-          "bytes": 16920
+          "sha256": "5b54a97dc27461fdbe91d09fa5e0ebea8ea842bde0456dc546f64ce4d9f49cb6",
+          "bytes": 17746
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "natural",
             "title": {
               "zh-CN": "暗房药水色调",
-              "en-US": "Developer tone"
+              "zh-TW": "暗房藥水色調",
+              "en": "Developer tone",
+              "en-US": "Developer tone",
+              "ja": "現像液トーン"
             },
             "description": {
-              "zh-CN": "选择中性银盐黑白显影质感或温调琥珀暗房光"
+              "zh-CN": "选择中性银盐黑白显影质感或温调琥珀暗房光",
+              "zh-TW": "選擇中性銀鹽黑白顯影質感或溫調琥珀暗房光",
+              "en": "Choose neutral silver-gelatin monochrome or warm amber darkroom glow",
+              "en-US": "Choose neutral silver-gelatin monochrome or warm amber darkroom glow",
+              "ja": "中立な銀塩モノクロ調または温かなアンバー暗室光を選びます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "液面显影张力",
-              "en-US": "Surface sheen"
+              "zh-TW": "液面顯影張力",
+              "en": "Surface sheen",
+              "en-US": "Surface sheen",
+              "ja": "液面光沢の演出強度"
             },
             "description": {
-              "zh-CN": "切换克制静谧反光或深邃明暗唤醒"
+              "zh-CN": "切换克制静谧反光或深邃明暗唤醒",
+              "zh-TW": "切換克制靜謐反光或深邃明暗喚醒",
+              "en": "Switch between subtle specular sheen and deeper tonal awakening",
+              "en-US": "Switch between subtle specular sheen and deeper tonal awakening",
+              "ja": "控えめな液面反射または深みのある階調の立ち上がり表現を選びます"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示显影记录",
-              "en-US": "Show captions"
+              "zh-TW": "顯示顯影記錄",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "現像記録を表示"
             },
             "description": {
-              "zh-CN": "展示序号、图注与拍摄参数"
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "zh-TW": "展示序號、圖註與拍攝參數",
+              "en": "Show index number, caption, and EXIF metadata",
+              "en-US": "Show index number, caption, and EXIF metadata",
+              "ja": "番号・キャプション・撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "runtimeAssets": ["three"]
     }
   ],
-  "digest": "4c462aa353688f66d925b8826dab7a462131d1abeb6b42c920355b9ef72cc872"
+  "digest": "20339a6d68be1085a8ab3ea397197b67aebafbb05738e34183073237217634e0"
 }

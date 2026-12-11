@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "局部特写与全景对照",
-    "en-US": "Macro Crop & Full-Frame Echo"
+    "zh-TW": "局部特寫與全景對照",
+    "en": "Macro Crop & Full-Frame Echo",
+    "en-US": "Macro Crop & Full-Frame Echo",
+    "ja": "部分マクロ＆全体フレーム対照"
   },
   "description": {
     "zh-CN": "一侧局部放大肌理窗直抵光线与神情质感，另一侧并置完整笔记与参数对照",
-    "en-US": "High-magnification macro detail window paired side-by-side with curatorial dossier"
+    "zh-TW": "一側局部放大肌理窗直抵光線與神情質感，另一側並置完整筆記與參數對照",
+    "en": "High-magnification macro detail window paired side-by-side with curatorial dossier",
+    "en-US": "High-magnification macro detail window paired side-by-side with curatorial dossier",
+    "ja": "光と質感を捉える高倍率ディテール窓と、作品ノート・撮影データ対照欄を左右に並べて提示します"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "left",
             "title": {
               "zh-CN": "局部特写位置",
-              "en-US": "Macro side"
+              "zh-TW": "局部特寫位置",
+              "en": "Macro side",
+              "en-US": "Macro side",
+              "ja": "拡大窓の配置側"
             },
             "description": {
-              "zh-CN": "切换特写聚焦画幅置于左侧或右侧"
+              "zh-CN": "切换特写聚焦画幅置于左侧或右侧",
+              "zh-TW": "切換特寫聚焦畫幅置於左側或右側",
+              "en": "Place the magnified macro detail frame on the left or right",
+              "en-US": "Place the magnified macro detail frame on the left or right",
+              "ja": "マクロ拡大ウィンドウの位置を左側または右側に切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "gentle",
             "title": {
               "zh-CN": "局部推近倍率",
-              "en-US": "Crop magnification"
+              "zh-TW": "局部推近倍率",
+              "en": "Crop magnification",
+              "en-US": "Crop magnification",
+              "ja": "部分拡大倍率"
             },
             "description": {
-              "zh-CN": "选择柔和 1.35 倍或深焦 1.85 倍局部呈现"
+              "zh-CN": "选择柔和 1.35 倍或深焦 1.85 倍局部呈现",
+              "zh-TW": "選擇柔和 1.35 倍或深焦 1.85 倍局部呈現",
+              "en": "Choose gentle 1.35× or deep 1.85× optical crop magnification",
+              "en-US": "Choose gentle 1.35× or deep 1.85× optical crop magnification",
+              "ja": "穏やかな 1.35倍または深い 1.85倍のクローズアップ倍率を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示全片参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示全片參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "全体の撮影詳細を表示"
             },
             "description": {
-              "zh-CN": "在侧栏展示分辨率、图注与拍摄参数"
+              "zh-CN": "在侧栏展示分辨率、图注与拍摄参数",
+              "zh-TW": "在側欄展示解析度、圖註與拍攝參數",
+              "en": "Display pixel dimensions, caption, and EXIF in the side rail",
+              "en-US": "Display pixel dimensions, caption, and EXIF in the side rail",
+              "ja": "サイド欄に解像度・キャプション・撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9d5c9217b2b1e97ee75d8f9a10e78b43e126da202d66301dce5ce3b61df5a760"
+  "digest": "427a11fa9449d070cb7669d943776de532a594cb89a78558e295f77488e90ece"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 地平线卷轴策展带",
-    "en-US": "02 · Curatorial Horizon Reel"
+    "zh-TW": "02 · 地平線卷軸策展帶",
+    "en": "02 · Curatorial Horizon Reel",
+    "en-US": "02 · Curatorial Horizon Reel",
+    "ja": "02 · キュレーション水平リール"
   },
   "description": {
     "zh-CN": "横幅地平线等高展陈带，多幅展品按真实宽高比并肩陈列并附底部策展说明。",
-    "en-US": "Horizontal equal-height curatorial exhibition line preserving native aspect ratios."
+    "zh-TW": "橫幅地平線等高展陳帶，多幅展品按真實寬高比並肩陳列並附底部策展說明。",
+    "en": "Horizontal equal-height curatorial exhibition line preserving native aspect ratios.",
+    "en-US": "Horizontal equal-height curatorial exhibition line preserving native aspect ratios.",
+    "ja": "それぞれの元縦横比を保ったまま高さを揃えて水平一列に並べ、下部にキュレーション解説を配します。"
   },
   "category": "curatorial",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "9beb68a0137e0e6122bbbbfe44fe08bede8f033397df5608610fb72b4b2fb044",
       "style.css": "ebc4e980e95b6f751798b6f5fee8cfc8ac1d83d3f046c5f1702ebfd6b1396e7a",
-      "script.mjs": "b349a918b8a95ad57f0cf3709bd9f2e6d8bad6fb54ef8e2184e8c6f3ef584686"
+      "script.mjs": "cf9fd86c99de8d1c8361a9aa029192c5a8e2bc4cf9a896db97da7aeb552ecedd"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "b349a918b8a95ad57f0cf3709bd9f2e6d8bad6fb54ef8e2184e8c6f3ef584686",
-          "bytes": 8846
+          "sha256": "cf9fd86c99de8d1c8361a9aa029192c5a8e2bc4cf9a896db97da7aeb552ecedd",
+          "bytes": 9503
         }
       },
       "paramsSchema": {
@@ -88,7 +97,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -97,11 +109,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +128,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -123,11 +147,17 @@
             "type": "string",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -159,5 +189,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a1ce5c08d33e201d33c9cb41d9f77572aa3a1088057d26e867a8039b6c91010a"
+  "digest": "4e03ce62198211e994189ac9b23c69db9501d7ba5cc1ec00598ec6b7208b928d"
 }

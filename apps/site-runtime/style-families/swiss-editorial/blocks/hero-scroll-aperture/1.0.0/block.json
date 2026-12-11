@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动扩张巨幕开场",
-    "en-US": "Scroll Aperture Hero"
+    "zh-TW": "捲動擴張巨幕開場",
+    "en": "Scroll Aperture Hero",
+    "en-US": "Scroll Aperture Hero",
+    "ja": "スクロール拡張アパーチャー開幕"
   },
   "description": {
     "zh-CN": "左右巨字夹护中央广角摄影视窗，首屏无框直入代表作",
-    "en-US": "Flanking Swiss typography framing a centered wide-aperture showcase stage"
+    "zh-TW": "左右巨字夾護中央廣角攝影視窗，首幕無框直入代表作",
+    "en": "Flanking Swiss typography framing a centered wide-aperture showcase stage",
+    "en-US": "Flanking Swiss typography framing a centered wide-aperture showcase stage",
+    "ja": "左右のタイポグラフィが中央の広角フォトウィンドウを抱え、冒頭から枠なしで代表作へ没入させます"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,10 @@
     "sourceSha256": {
       "index.html": "549de5863316d20b5fbbb36fa5eb598681ce80af496ffa8acdbe0f762cec3c7c",
       "style.css": "24a24252786dc07041b03279dfa278b8eb598cc874e6692b79da168b1b7a8a4a",
-      "script.mjs": "57f69976c71045ab59b7ce9653cc47237079ab6d32a8f20aa777fa22f9d2820c"
+      "script.mjs": "f80d3f42d9a26ee4ea279eb8745ca818efdf82b57c09560e54e966263f4b8b62",
+      "variants/split-masthead/index.html": "e001591fb36827cb149e2d8c70a7e6410efa0b7d77bd5cb68c59e6935dc8e804",
+      "variants/split-masthead/style.css": "fa1f35c58fbe69f0b23bfdce153674fd38907e1116eabb89a160a0572a5d26b4",
+      "variants/split-masthead/script.mjs": "98fff43bfa0f5cf3416b2705e0b05be56fdae0838ad73c8fa826c7536f43ad46"
     }
   },
   "preview": {
@@ -79,7 +88,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -94,8 +106,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "57f69976c71045ab59b7ce9653cc47237079ab6d32a8f20aa777fa22f9d2820c",
-          "bytes": 5397
+          "sha256": "f80d3f42d9a26ee4ea279eb8745ca818efdf82b57c09560e54e966263f4b8b62",
+          "bytes": 6122
         }
       },
       "paramsSchema": {
@@ -108,10 +120,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "中窗开合尺度",
-              "en-US": "Aperture width"
+              "zh-TW": "中窗開合尺度",
+              "en": "Aperture width",
+              "en-US": "Aperture width",
+              "ja": "中央窓の開口幅"
             },
             "description": {
-              "zh-CN": "调整中央代表作画窗的横向张力比例"
+              "zh-CN": "调整中央代表作画窗的横向张力比例",
+              "zh-TW": "調整中央代表作畫窗的橫向張力比例",
+              "en": "Adjust horizontal aperture ratio of the central showcase window",
+              "en-US": "Adjust horizontal aperture ratio of the central showcase window",
+              "ja": "中央の代表作ウィンドウの横幅比率を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -121,10 +140,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "控制作品标题与拍摄参数条是否在画幅下方显示"
+              "zh-CN": "控制作品标题与拍摄参数条是否在画幅下方显示",
+              "zh-TW": "控制作品標題與拍攝參數條是否在畫幅下方顯示",
+              "en": "Toggle title and EXIF metadata strip beneath frames",
+              "en-US": "Toggle title and EXIF metadata strip beneath frames",
+              "ja": "作品タイトルと撮影データバーを写真の下に表示するか切り替えます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -134,10 +160,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示瑞士序号",
-              "en-US": "Show frame index"
+              "zh-TW": "顯示瑞士序號",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "スイス式番号を表示"
             },
             "description": {
-              "zh-CN": "在多幅代表作上保留等宽帧号角标"
+              "zh-CN": "在多幅代表作上保留等宽帧号角标",
+              "zh-TW": "在多幅代表作上保留等寬幀號角標",
+              "en": "Keep monospace frame index tags on featured plates",
+              "en-US": "Keep monospace frame index tags on featured plates",
+              "ja": "複数の代表作に等幅のコマ番号角タグを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -170,7 +203,140 @@
         "hasHeadingSlot": false
       },
       "defaultClickAction": "none"
+    },
+    {
+      "id": "split-masthead",
+      "name": {
+        "zh-CN": "左右双栏导览开场",
+        "zh-TW": "左右雙欄導覽開場",
+        "en": "Split Masthead & Index Deck",
+        "en-US": "Split Masthead & Index Deck",
+        "ja": "左右分割マストヘッド"
+      },
+      "description": {
+        "zh-CN": "左栏固定大幅标题与作品目录按钮，右栏实时切换全幅代表作视窗，免滚动即首屏总览。",
+        "zh-TW": "左欄固定大幅標題與作品目錄按鈕，右欄即時切換全幅代表作視窗，免捲動即首屏總覽。",
+        "en": "Fixed editorial masthead and numbered plate switcher on the left, live uncropped showcase stage on the right—no scroll gating.",
+        "en-US": "Fixed editorial masthead and numbered plate switcher on the left, live uncropped showcase stage on the right—no scroll gating.",
+        "ja": "左に大型見出しと番号切替目次を固定し、右に代表作ステージを即時切替表示するスクロール不要型オープニング。"
+      },
+      "files": {
+        "html": {
+          "path": "variants/split-masthead/index.html",
+          "sha256": "e001591fb36827cb149e2d8c70a7e6410efa0b7d77bd5cb68c59e6935dc8e804",
+          "bytes": 1364
+        },
+        "css": {
+          "path": "variants/split-masthead/style.css",
+          "sha256": "fa1f35c58fbe69f0b23bfdce153674fd38907e1116eabb89a160a0572a5d26b4",
+          "bytes": 6786
+        },
+        "script": {
+          "path": "variants/split-masthead/script.mjs",
+          "sha256": "98fff43bfa0f5cf3416b2705e0b05be56fdae0838ad73c8fa826c7536f43ad46",
+          "bytes": 3969
+        }
+      },
+      "paramsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "railPosition": {
+            "type": "enum",
+            "values": ["left", "right"],
+            "default": "left",
+            "title": {
+              "zh-CN": "导览栏方位",
+              "zh-TW": "導覽欄方位",
+              "en": "Masthead rail side",
+              "en-US": "Masthead rail side",
+              "ja": "マストヘッド位置"
+            },
+            "description": {
+              "zh-CN": "选择标题与目录栏居左或居右排列",
+              "zh-TW": "選擇標題與目錄欄居左或居右排列",
+              "en": "Place editorial masthead and plate switcher on the left or right",
+              "en-US": "Place editorial masthead and plate switcher on the left or right",
+              "ja": "見出しと作品切替目次を左または右に配置します"
+            },
+            "uiGroup": "layout",
+            "widget": "segmented"
+          },
+          "showCaptions": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示底缘图注",
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
+            },
+            "description": {
+              "zh-CN": "控制作品标题与拍摄参数条是否在画幅下方显示",
+              "zh-TW": "控制作品標題與拍攝參數條是否在畫幅下方顯示",
+              "en": "Toggle title and EXIF metadata strip beneath frames",
+              "en-US": "Toggle title and EXIF metadata strip beneath frames",
+              "ja": "作品タイトルと撮影データバーを写真の下に表示するか切り替えます"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          },
+          "showIndexMarks": {
+            "type": "boolean",
+            "default": true,
+            "title": {
+              "zh-CN": "显示瑞士序号",
+              "zh-TW": "顯示瑞士序號",
+              "en": "Show frame index",
+              "en-US": "Show frame index",
+              "ja": "スイス式番号を表示"
+            },
+            "description": {
+              "zh-CN": "在多幅代表作上保留等宽帧号角标",
+              "zh-TW": "在多幅代表作上保留等寬幀號角標",
+              "en": "Keep monospace frame index tags on featured plates",
+              "en-US": "Keep monospace frame index tags on featured plates",
+              "ja": "複数の代表作に等幅のコマ番号角タグを表示します"
+            },
+            "uiGroup": "display",
+            "widget": "toggle"
+          }
+        }
+      },
+      "contentRequirements": {
+        "featured": {
+          "capacityMode": "flexible",
+          "minItems": 1,
+          "preferredItems": 3,
+          "maxItems": 3,
+          "recommendedRange": [1, 3],
+          "preferredAspect": "wide",
+          "insufficient": "neutral-insufficient"
+        },
+        "actions": {
+          "maxItems": 2
+        }
+      },
+      "capabilities": {
+        "provides": []
+      },
+      "layoutBehavior": {
+        "minHeight": "82dvh",
+        "viewportEffects": false
+      },
+      "header": {
+        "suppressesPageHeading": true,
+        "hasHeadingSlot": false
+      },
+      "defaultClickAction": "none",
+      "preview": {
+        "thumbnail": "variants/split-masthead/thumb-dark.webp",
+        "thumbnailDark": "variants/split-masthead/thumb-dark.webp",
+        "thumbnailLight": "variants/split-masthead/thumb-light.webp",
+        "sourceViewport": "desktop-1280"
+      }
     }
   ],
-  "digest": "f00f588ecefb583f26b7882fadab2317d6f2a80bd2698c90738f1460ec958200"
+  "digest": "5e7388ac93ab7ad8a0b6326f1b3291c69d41ca21ef2b9e33041bee385077ba08"
 }

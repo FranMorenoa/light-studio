@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "17 · 桌面扇形样片散排台",
-    "en-US": "17 · Tabletop Fanned Contact Deck"
+    "zh-TW": "17 · 桌面扇形樣片散排台",
+    "en": "17 · Tabletop Fanned Contact Deck",
+    "en-US": "17 · Tabletop Fanned Contact Deck",
+    "ja": "17 · 卓上扇形コンタクトデッキ"
   },
   "description": {
     "zh-CN": "顶部带有小索引折耳的桌案样片组，以轻量斜角微张散排，悬停任意一张即刻平正检阅。",
-    "en-US": "Tabletop contact deck topped with crisp index tabs, fanning open cleanly and leveling flat on hover."
+    "zh-TW": "頂部帶有小索引折耳的桌案樣片組，以輕量斜角微張散排，懸停任意一張即刻平正檢閱。",
+    "en": "Tabletop contact deck topped with crisp index tabs, fanning open cleanly and leveling flat on hover.",
+    "en-US": "Tabletop contact deck topped with crisp index tabs, fanning open cleanly and leveling flat on hover.",
+    "ja": "上端に小さな索引タブを付けた卓上コンタクト束。軽い角度で散りばめられ、ホバーで水平に確認できます。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "94bdc530a1f76d7e908cf3616c1604f8a1f83b8c779a3b0c32ac77b4d17a3cda",
       "style.css": "fed9f67ca0c01870a15512f3622bb8c208003a1471408318e233f5707643b2fe",
-      "script.mjs": "5264d5c19ecefe649ee5df6b9e813b7d83694c9dc105bb8e30ddede19a6d5fb2"
+      "script.mjs": "746d9f5d64c43cb327a29931dd38d3ba1b24ab029d84b2de5ba1370de4cfcd4a"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5264d5c19ecefe649ee5df6b9e813b7d83694c9dc105bb8e30ddede19a6d5fb2",
-          "bytes": 15848
+          "sha256": "746d9f5d64c43cb327a29931dd38d3ba1b24ab029d84b2de5ba1370de4cfcd4a",
+          "bytes": 16527
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "clustered",
             "title": {
               "zh-CN": "样片密度",
-              "en-US": "Deck spread"
+              "zh-TW": "樣片密度",
+              "en": "Deck spread",
+              "en-US": "Deck spread",
+              "ja": "デッキ展開密度"
             },
             "description": {
               "zh-CN": "切换紧凑叠放或疏朗桌面留白",
-              "en-US": "Choose clustered overlap or airy spacing"
+              "zh-TW": "切換緊湊疊放或疏朗桌面留白",
+              "en": "Choose clustered overlap or airy spacing",
+              "en-US": "Choose clustered overlap or airy spacing",
+              "ja": "密な重なりまたはゆったりした卓上配置を選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示顶耳索引",
-              "en-US": "Show tab captions"
+              "zh-TW": "顯示頂耳索引",
+              "en": "Show tab captions",
+              "en-US": "Show tab captions",
+              "ja": "タブ見出しを表示"
             },
             "description": {
               "zh-CN": "在卡顶折耳展示序号与标题",
-              "en-US": "Display tab index and caption above image"
+              "zh-TW": "在卡頂折耳展示序號與標題",
+              "en": "Display tab index and caption above image",
+              "en-US": "Display tab index and caption above image",
+              "ja": "画像上部のタブに番号とキャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4ba5ebb75f22a7a6e84cf9857333407df29169870a901743d4b84769b873f484"
+  "digest": "5326416179af7193b9638704cda2992f67a431ebab756ec384ff3dc3a4b16318"
 }

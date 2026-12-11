@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "立体回廊画幅舞台",
-    "en-US": "3D Wing Coverflow Stage"
+    "zh-TW": "立體迴廊畫幅舞台",
+    "en": "3D Wing Coverflow Stage",
+    "en-US": "3D Wing Coverflow Stage",
+    "ja": "3D ウィング・カバーフロー"
   },
   "description": {
     "zh-CN": "纵深三维景深回廊配对称侧翼透视倾角，聚焦主画幅自动正立跃升",
-    "en-US": "Three-dimensional perspective coverflow corridor leveling the active plate center stage"
+    "zh-TW": "縱深三維景深迴廊配對稱側翼透視傾角，聚焦主畫幅自動正立躍升",
+    "en": "Three-dimensional perspective coverflow corridor leveling the active plate center stage",
+    "en-US": "Three-dimensional perspective coverflow corridor leveling the active plate center stage",
+    "ja": "奥行きを持つ3D回廊の両翼に作品を斜めに並べ、注目作が自動で正面に正立して浮かび上がります"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "239d7098ba24abf7b34c443d6213d92b8715e5c2e1c6188bdc9a05ba824bf4b2",
       "style.css": "c409eac9f566a677bf690cc7eb263e4bd6af8b347cb2404f335519d872e259f8",
-      "script.mjs": "6fba22def21cec9e63cc7e95f341220306029c06e78d66d0468c1b47fe455a7f"
+      "script.mjs": "590af7e6424e4c4e6e6c8f266bc24d253b1473287960c9b9872b1fbaf895c2a9"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6fba22def21cec9e63cc7e95f341220306029c06e78d66d0468c1b47fe455a7f",
-          "bytes": 12715
+          "sha256": "590af7e6424e4c4e6e6c8f266bc24d253b1473287960c9b9872b1fbaf895c2a9",
+          "bytes": 13619
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-kinetic-cascade",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,11 +185,17 @@
             "default": "deep",
             "title": {
               "zh-CN": "回廊景深倾角",
-              "en-US": "Perspective depth"
+              "zh-TW": "迴廊景深傾角",
+              "en": "Perspective depth",
+              "en-US": "Perspective depth",
+              "ja": "回廊の遠近傾斜"
             },
             "description": {
               "zh-CN": "调整两侧翼板向内收敛的立体旋转角度",
-              "en-US": "3D rotation depth of flanking wing frames"
+              "zh-TW": "調整兩側翼板向內收斂的立體旋轉角度",
+              "en": "3D rotation depth of flanking wing frames",
+              "en-US": "3D rotation depth of flanking wing frames",
+              "ja": "両翼パネルが内側へ向く 3D 回転の深さを調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,11 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示展品名录",
-              "en-US": "Show captions"
+              "zh-TW": "顯示展品名錄",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "展示目録を表示"
             },
             "description": {
               "zh-CN": "在回廊画框下方显示编号与作品标题",
-              "en-US": "Show frame index and title"
+              "zh-TW": "在迴廊畫框下方顯示編號與作品標題",
+              "en": "Show frame index and title",
+              "en-US": "Show frame index and title",
+              "ja": "回廊フレームの下に番号と作品タイトルを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -205,5 +247,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4464f0dbff80c4276c21029ed1ab82da59a2dbedc347c027b2bdb272ec8a7aee"
+  "digest": "d011e5df72dd4448609b6ab28ec886021c20fe9186091c08447207dbe500a537"
 }

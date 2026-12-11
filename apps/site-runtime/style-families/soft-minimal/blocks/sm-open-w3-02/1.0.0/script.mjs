@@ -11,15 +11,25 @@ export function init({ root, signal }) {
     if (inst) el.setAttribute('data-psb-instance', inst);
     return el;
   };
-  const lang = (doc.documentElement?.getAttribute('lang') || '').toLowerCase();
+  const lang = (
+    doc.documentElement?.getAttribute?.('lang') ||
+    doc.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  const isTw =
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo');
   const isZh = lang.startsWith('zh');
   const isJa = lang.startsWith('ja');
+  const pick4 = (zh, tw, en, ja) => (isJa ? ja : isZh ? (isTw ? tw : zh) : en);
   const L = {
-    inspect: isZh ? '查看聚焦画幅' : isJa ? '拡大表示' : 'Inspect Quad',
-    prev: isZh ? '上一象限' : isJa ? '前へ' : 'Prev',
-    next: isZh ? '下一象限' : isJa ? '次へ' : 'Next',
-    close: isZh ? '关闭' : isJa ? '閉じる' : 'Close',
-    group: isZh ? '聚焦象限' : isJa ? '象限フォーカス' : 'Focus quadrant',
+    inspect: pick4('查看聚焦画幅', '檢視聚焦畫幅', 'Inspect Quad', '拡大表示'),
+    prev: pick4('上一象限', '上一象限', 'Prev', '前へ'),
+    next: pick4('下一象限', '下一象限', 'Next', '次へ'),
+    close: pick4('关闭', '關閉', 'Close', '閉じる'),
+    group: pick4('聚焦象限', '聚焦象限', 'Focus quadrant', '象限フォーカス'),
   };
 
   const aside = blk.querySelector('.sm-op08-aside');

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "29 · 收藏印幅与观距标尺",
-    "en-US": "29 · Print Edition & Viewing Scale"
+    "zh-TW": "29 · 收藏印幅與觀距標尺",
+    "en": "29 · Print Edition & Viewing Scale",
+    "en-US": "29 · Print Edition & Viewing Scale",
+    "ja": "29 · エディション判型＆鑑賞距離スケール"
   },
   "description": {
     "zh-CN": "以美术馆实体装裱墙尺为参照，支持切换藏品印幅比例尺与刻度标尺，直观感受画面上墙体量。",
-    "en-US": "Gallery edition scale wall pairing uncropped prints with physical viewing-distance rule proportions."
+    "zh-TW": "以美術館實體裝裱牆尺為參照，支援切換藏品印幅比例尺與刻度標尺，直觀感受畫面上牆體量。",
+    "en": "Gallery edition scale wall pairing uncropped prints with physical viewing-distance rule proportions.",
+    "en-US": "Gallery edition scale wall pairing uncropped prints with physical viewing-distance rule proportions.",
+    "ja": "美術館の壁面スケールを参照し、プリント判型と鑑賞距離目盛りを切り替えて展示時の体積感を実感できます。"
   },
   "category": "interactive",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4a30cbbef9cee8a65d0682b920fdf2bce6093105ca6cbb6403c295fdf8e1cdb3",
       "style.css": "fa75768d00c6d33f9eed2da6f2a59b591ba0d7ac14626ee8415221f1a4ea98a2",
-      "script.mjs": "2191f1b5709f1622b526c6b4d5c7c696ce7ada5dd35793f1b529c6707beb0150"
+      "script.mjs": "b4147578c3110292cb4c68fb448d722f1c672ef2fab2e08a5bd0fd612ef0c4f5"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2191f1b5709f1622b526c6b4d5c7c696ce7ada5dd35793f1b529c6707beb0150",
-          "bytes": 7001
+          "sha256": "b4147578c3110292cb4c68fb448d722f1c672ef2fab2e08a5bd0fd612ef0c4f5",
+          "bytes": 7515
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "studio",
             "title": {
               "zh-CN": "收藏印幅尺寸",
-              "en-US": "Edition scale"
+              "zh-TW": "收藏印幅尺寸",
+              "en": "Edition scale",
+              "en-US": "Edition scale",
+              "ja": "エディション判型"
             },
             "description": {
               "zh-CN": "切换藏品画幅占展墙宽度的比例尺",
-              "en-US": "Edition scale"
+              "zh-TW": "切換藏品畫幅佔展牆寬度的比例尺",
+              "en": "Edition scale",
+              "en-US": "Edition scale",
+              "ja": "展示壁幅に対するエディション判型の表示スケールを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示边沿刻度尺",
-              "en-US": "Show edge ruler"
+              "zh-TW": "顯示邊沿刻度尺",
+              "en": "Show edge ruler",
+              "en-US": "Show edge ruler",
+              "ja": "縁ルーラーを表示"
             },
             "description": {
               "zh-CN": "在展墙左侧与上方保留极细尺规刻度线",
-              "en-US": "Show edge ruler"
+              "zh-TW": "在展牆左側與上方保留極細尺規刻度線",
+              "en": "Show edge ruler",
+              "en-US": "Show edge ruler",
+              "ja": "展示壁の左辺・上辺に極細の目盛りルーラーを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "在画面下方保留编号、图注与参数",
-              "en-US": "Show metadata"
+              "zh-TW": "在畫面下方保留編號、圖注與參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "画像下部に番号・キャプション・メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e297c5b458b84adfc36ac605d22e6d844dfe5833b8db26efec507ceb8707c81e"
+  "digest": "31a68c2b7c1e68c1f9b1220c3054a6f55b4b2a9c1f36abf548229536d9ba3615"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚屏驱动巨字时代换幕",
-    "en-US": "Monumental Era-Number Timeline"
+    "zh-TW": "捲動驅動巨字時代換幕",
+    "en": "Monumental Era-Number Timeline",
+    "en-US": "Monumental Era-Number Timeline",
+    "ja": "巨大型年代ナンバー・タイムライン"
   },
   "description": {
     "zh-CN": "左侧巨字编号与年代导语随滚屏吸顶定位，右侧逐幕展开编年作品舞台",
-    "en-US": "Sticky monumental index column paired with sequential vertical chronological exhibition stages"
+    "zh-TW": "左側巨字編號與年代導語隨捲動置頂定位，右側逐幕展開編年作品舞台",
+    "en": "Sticky monumental index column paired with sequential vertical chronological exhibition stages",
+    "en-US": "Sticky monumental index column paired with sequential vertical chronological exhibition stages",
+    "ja": "左列の巨大な番号と年代導入がスクロール中も固定され、右列で時代ごとの展示ステージが順次展開します"
   },
   "category": "timeline",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "317699d243d39c0f64bcf853d3fbb127aabb4a0ba4f81c788a91b0187bf856b8",
       "style.css": "82cd865364cf4f84f9eca5067ab36bfb2347430d37ac8479b20922413879fbda",
-      "script.mjs": "27019277f256147c68ad725af718cc95f9773be7e0ef4c65a802ac255052ee72"
+      "script.mjs": "dc8e6e7e1fb65c599bd6632727f19cad0acf49087e2fd1468241a4f0c77d8b57"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "27019277f256147c68ad725af718cc95f9773be7e0ef4c65a802ac255052ee72",
-          "bytes": 6819
+          "sha256": "dc8e6e7e1fb65c599bd6632727f19cad0acf49087e2fd1468241a4f0c77d8b57",
+          "bytes": 7582
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-giant-scale-clash",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "monumental",
             "title": {
               "zh-CN": "序号字号尺度",
-              "en-US": "Index scale"
+              "zh-TW": "序號字級尺度",
+              "en": "Index scale",
+              "en-US": "Index scale",
+              "ja": "番号文字スケール"
             },
             "description": {
               "zh-CN": "切换左栏年份/序号的印刷巨字对比张力",
-              "en-US": "Typographic scale of the sticky left chronological index"
+              "zh-TW": "切換左欄年份／序號的印刷巨字對比張力",
+              "en": "Typographic scale of the sticky left chronological index",
+              "en-US": "Typographic scale of the sticky left chronological index",
+              "ja": "左の固定年号・索引番号のタイポグラフィ対比サイズを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示时代铭文",
-              "en-US": "Show era captions"
+              "zh-TW": "顯示時代銘文",
+              "en": "Show era captions",
+              "en-US": "Show era captions",
+              "ja": "時代キャプションを表示"
             },
             "description": {
               "zh-CN": "在每幕阶段画幅底侧保留说明文字与参数",
-              "en-US": "Show stage captions and photographic metadata"
+              "zh-TW": "在每幕階段畫幅底側保留說明文字與參數",
+              "en": "Show stage captions and photographic metadata",
+              "en-US": "Show stage captions and photographic metadata",
+              "ja": "各シーン図版の下端に解説文と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -219,5 +261,5 @@
       "defaultClickAction": "work-detail"
     }
   ],
-  "digest": "a4a62f3876dd7903c73240ff2d31a6e51b7abbe074356399d188a91dfd5d59f3"
+  "digest": "8e5b1d405116b980528b72ec1662b1ca2e77d560c180caf9f18716ed1de716cf"
 }

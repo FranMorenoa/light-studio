@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "滚动天际溶光渐变幕",
-    "en-US": "Scroll-Driven Atmospheric Horizon Veil"
+    "zh-TW": "捲動天際溶光漸層幕",
+    "en": "Scroll-Driven Atmospheric Horizon Veil",
+    "en-US": "Scroll-Driven Atmospheric Horizon Veil",
+    "ja": "スクロール連動・水平線ヴェール"
   },
   "description": {
     "zh-CN": "诗意晨雾溶光幕：零几何硬切，广域柔光渐变雾幕沿天际线或斜阳升起交融，呈现双重曝光氛围",
-    "en-US": "Poetic edge-free atmospheric gradient melt floating a soft luminance horizon veil over sticky plates before clearing cleanly on focus"
+    "zh-TW": "詩意晨霧溶光幕：零幾何硬切，廣域柔光漸層霧幕沿天際線或斜陽升起交融，呈現雙重曝光氛圍",
+    "en": "Poetic edge-free atmospheric gradient melt floating a soft luminance horizon veil over sticky plates before clearing cleanly on focus",
+    "en-US": "Poetic edge-free atmospheric gradient melt floating a soft luminance horizon veil over sticky plates before clearing cleanly on focus",
+    "ja": "硬い境界線を持たない柔光グラデーションの霧幕が二重露光のように漂い、フォーカス時に澄み渡ります"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "71be89e5957ad2ae47916abcbd4253b4e0bb4e69a40170e8f4288ec7e4c74d62",
       "style.css": "ee1a365c13713d3c08fc304546e46fee98739534442d7970a3e51e2e4079c4ed",
-      "script.mjs": "0bd0716cf58e75309629f507884444f973983ea4b8738b3ef3c985ed2e6df272"
+      "script.mjs": "5efaf77bdf43d1e756f637af6721c31653d943ec85b630da76b509dbd3d0cf1c"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "0bd0716cf58e75309629f507884444f973983ea4b8738b3ef3c985ed2e6df272",
-          "bytes": 4564
+          "sha256": "5efaf77bdf43d1e756f637af6721c31653d943ec85b630da76b509dbd3d0cf1c",
+          "bytes": 5227
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "up",
             "title": {
               "zh-CN": "雾幕溶光方向",
-              "en-US": "Veil gradient"
+              "zh-TW": "霧幕溶光方向",
+              "en": "Veil gradient",
+              "en-US": "Veil gradient",
+              "ja": "霧幕グラデーション方向"
             },
             "description": {
-              "zh-CN": "切换自下而上晨雾升幕或斜阳流光斜扫"
+              "zh-CN": "切换自下而上晨雾升幕或斜阳流光斜扫",
+              "zh-TW": "切換自下而上晨霧升幕或斜陽流光斜掃",
+              "en": "Switch between rising bottom mist veil and angled sunlight sweep",
+              "en-US": "Switch between rising bottom mist veil and angled sunlight sweep",
+              "ja": "下から昇る朝霧のグラデーションまたは斜光の流し掃きを選びます"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -168,10 +205,17 @@
             "default": true,
             "title": {
               "zh-CN": "雾幕吸顶停靠",
-              "en-US": "Sticky veil acts"
+              "zh-TW": "霧幕置頂停靠",
+              "en": "Sticky veil acts",
+              "en-US": "Sticky veil acts",
+              "ja": "霧幕の固定追従"
             },
             "description": {
-              "zh-CN": "开启后每一幕雾幕短暂停靠交融"
+              "zh-CN": "开启后每一幕雾幕短暂停靠交融",
+              "zh-TW": "開啟後每一幕霧幕短暫停靠交融",
+              "en": "Pause each atmospheric veil act briefly while blending",
+              "en-US": "Pause each atmospheric veil act briefly while blending",
+              "ja": "オンにすると各霧幕シーンが画面内で固定され溶け合います"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -181,10 +225,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示诗意注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示詩意註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
-              "zh-CN": "展示序号、图注与拍摄参数"
+              "zh-CN": "展示序号、图注与拍摄参数",
+              "zh-TW": "展示序號、圖註與拍攝參數",
+              "en": "Show index number, caption, and EXIF metadata",
+              "en-US": "Show index number, caption, and EXIF metadata",
+              "ja": "番号・キャプション・撮影パラメーターを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +268,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d375e04dd6320aae20e0ec686e2e75318b97a0449c38ff5dfdd941cb9fcc19bd"
+  "digest": "fec59c80414cb6af0f0e56229662f55160a3c965fa11c3b2d2947b00f8ef15dc"
 }

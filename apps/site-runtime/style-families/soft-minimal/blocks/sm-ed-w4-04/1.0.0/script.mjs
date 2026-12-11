@@ -1,3 +1,22 @@
+function pickLoc4(doc, zh, tw, en, ja) {
+  const lang = (
+    doc?.documentElement?.getAttribute?.('lang') ||
+    doc?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return en;
+  return zh;
+}
+
 export function init({ root, signal, reducedMotion }) {
   const ledger = root.querySelector('.sm-ed44-ledger');
   const entries = [...root.querySelectorAll('.sm-ed44-entry')];
@@ -37,7 +56,10 @@ export function init({ root, signal, reducedMotion }) {
     bar = tag(doc.createElement('div'));
     bar.className = 'sm-ed44-bar';
     bar.setAttribute('role', 'tablist');
-    bar.setAttribute('aria-label', 'Swiss ledger index');
+    bar.setAttribute(
+      'aria-label',
+      pickLoc4(doc, '编目台账索引', '編目臺帳索引', 'Swiss ledger index', '台帳インデックス'),
+    );
     entries.forEach((entry, i) => {
       const idx = entry.querySelector('.sm-ed44-idx')?.textContent?.trim() || pad2(i + 1);
       const title = entry.querySelector('.sm-ed44-titlelink')?.textContent?.trim() || '';

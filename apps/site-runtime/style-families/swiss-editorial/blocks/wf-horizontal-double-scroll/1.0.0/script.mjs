@@ -10,7 +10,22 @@ export function init({ root, signal, reducedMotion }) {
   const win = doc?.defaultView;
   if (!win) return;
 
-  const isZh = !(doc.documentElement?.lang || 'zh').toLowerCase().startsWith('en');
+  const loc = (() => {
+    const docLang = (doc?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const inst =
     host.getAttribute('data-psb-instance') ||
     root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') ||
@@ -40,16 +55,27 @@ export function init({ root, signal, reducedMotion }) {
 
   const bar = mk('div', 'se-whds-bar');
   const actions = mk('div', 'se-whds-actions');
-  const prevBtn = mk('button', 'se-whds-btn', isZh ? '← 左移' : '← Prev');
+  const prevBtn = mk('button', 'se-whds-btn', tr('← 左移', '← 左移', '← Prev', '← 左へ'));
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', isZh ? '向左移动画廊' : 'Scroll gallery left');
-  const nextBtn = mk('button', 'se-whds-btn', isZh ? '右移 →' : 'Next →');
+  prevBtn.setAttribute(
+    'aria-label',
+    tr('向左移动画廊', '向左移動畫廊', 'Scroll gallery left', 'ギャラリーを左へスクロール'),
+  );
+  const nextBtn = mk('button', 'se-whds-btn', tr('右移 →', '右移 →', 'Next →', '右へ →'));
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', isZh ? '向右移动画廊' : 'Scroll gallery right');
+  nextBtn.setAttribute(
+    'aria-label',
+    tr('向右移动画廊', '向右移動畫廊', 'Scroll gallery right', 'ギャラリーを右へスクロール'),
+  );
   const hint = mk(
     'span',
     'se-whds-hint',
-    isZh ? '横向长卷 · 拖拽或滑动漫游' : 'Horizontal Gallery · Drag or Swipe',
+    tr(
+      '横向长卷 · 拖拽或滑动漫游',
+      '橫向長捲 · 拖曳或滑動漫遊',
+      'Horizontal Gallery · Drag or Swipe',
+      '横長ギャラリー · ドラッグ・スワイプ移動',
+    ),
   );
   actions.append(prevBtn, nextBtn, hint);
 
@@ -59,7 +85,7 @@ export function init({ root, signal, reducedMotion }) {
   track.setAttribute('aria-valuemin', '0');
   track.setAttribute('aria-valuemax', '100');
   track.setAttribute('aria-valuenow', '0');
-  track.setAttribute('aria-label', isZh ? '浏览进度' : 'Scroll progress');
+  track.setAttribute('aria-label', tr('浏览进度', '瀏覽進度', 'Scroll progress', 'スクロール進捗'));
   const fill = mk('div', 'se-whds-progress-fill');
   track.append(fill);
 

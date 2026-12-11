@@ -26,13 +26,33 @@ export function init({ root, params, signal, reducedMotion }) {
   const isDiagonal =
     (params?.veilDirection || section.dataset.psbParamVeildirection) === 'diagonal';
   const deg = isDiagonal ? '145deg' : '180deg';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-shv-hud');
   const readout = make('span', 'se-counter', `VEIL 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-shv-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Horizon veil acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('天际线幕布次序', '天際線幕布次序', 'Horizon veil acts', '地平線ベール場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-shv-pill', pad2(i + 1));

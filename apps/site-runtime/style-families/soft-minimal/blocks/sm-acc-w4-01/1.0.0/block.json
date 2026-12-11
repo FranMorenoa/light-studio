@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "17 · 静区斜切横展风琴",
-    "en-US": "17 · Stationary-Zone Horizontal Blade Accordion"
+    "zh-TW": "17 · 靜區斜切橫展風琴",
+    "en": "17 · Stationary-Zone Horizontal Blade Accordion",
+    "en-US": "17 · Stationary-Zone Horizontal Blade Accordion",
+    "ja": "17 · 静止ゾーン保持・水平アコーディオン"
   },
   "description": {
     "zh-CN": "保留稳定静区的横展风琴带，每片保持可辨识基宽并平滑撑开焦距视野，防止微颤。",
-    "en-US": "Horizontal blade accordion preserving stable minimum resting zones per slice to prevent cursor jitter."
+    "zh-TW": "保留穩定靜區的橫展風琴帶，每片保持可辨識基寬並平滑撐開焦距視野，防止微顫。",
+    "en": "Horizontal blade accordion preserving stable minimum resting zones per slice to prevent cursor jitter.",
+    "en-US": "Horizontal blade accordion preserving stable minimum resting zones per slice to prevent cursor jitter.",
+    "ja": "各スライスに安定した最小静止幅を保つことでカーソル揺れを防ぎ、滑らかに視野を広げる水平アコーディオンです。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b28829c5f870b68bd68399559aecc6efd4c287068c17f2848e888f197d6ac29c",
       "style.css": "8424139f9087daa0cc371b9a46a36e1bd14bb00a267952939b25f6587d92b64f",
-      "script.mjs": "f1d4e2aef3bbca862a398f886142585256f93abdb364689cc87ce82a3171622d"
+      "script.mjs": "481e00102684d057d99f0e6afb1b8ecae9a3cbaa8ab9b6247fe0cc5099f0f353"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "f1d4e2aef3bbca862a398f886142585256f93abdb364689cc87ce82a3171622d",
-          "bytes": 15166
+          "sha256": "481e00102684d057d99f0e6afb1b8ecae9a3cbaa8ab9b6247fe0cc5099f0f353",
+          "bytes": 15845
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "medium",
             "title": {
               "zh-CN": "静区基宽",
-              "en-US": "Resting width"
+              "zh-TW": "靜區基寬",
+              "en": "Resting width",
+              "en-US": "Resting width",
+              "ja": "静止時の基本幅"
             },
             "description": {
               "zh-CN": "保证非焦点切片的最窄占位宽度",
-              "en-US": "Minimum resting zone width per blade"
+              "zh-TW": "保證非焦點切片的最窄佔位寬度",
+              "en": "Minimum resting zone width per blade",
+              "en-US": "Minimum resting zone width per blade",
+              "ja": "各ブレードの静止時最小幅を保証"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底边题签",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底邊題籤",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "展示序号与作品名称",
-              "en-US": "Show index and title below blades"
+              "zh-TW": "展示序號與作品名稱",
+              "en": "Show index and title below blades",
+              "en-US": "Show index and title below blades",
+              "ja": "ブレード下部に番号と作品名を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "fe3f2e4e5413d794e0cba08c3277370dad3931ab527b577ce5b6e95f92f70720"
+  "digest": "10d6f770786a4447592dbcd0ba9744e0fb07edfb1cf15be349272410b09b1523"
 }

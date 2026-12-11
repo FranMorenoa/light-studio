@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 双层对映联展墙",
-    "en-US": "11 · Twin Counterpoint Wall"
+    "zh-TW": "11 · 雙層對映聯展牆",
+    "en": "11 · Twin Counterpoint Wall",
+    "en-US": "11 · Twin Counterpoint Wall",
+    "ja": "11 · 上下対位カウンターポイントウォール"
   },
   "description": {
     "zh-CN": "奇偶展位上下对映错列展开，聚焦单幅作品时对应层反向退让，构成平衡对位节奏。",
-    "en-US": "Upper and lower counterpoint exhibition wall shifting alternately to open clear breathing space around focus."
+    "zh-TW": "奇偶展位上下對映錯列展開，聚焦單幅作品時對應層反向退讓，構成平衡對位節奏。",
+    "en": "Upper and lower counterpoint exhibition wall shifting alternately to open clear breathing space around focus.",
+    "en-US": "Upper and lower counterpoint exhibition wall shifting alternately to open clear breathing space around focus.",
+    "ja": "上下対称に互い違いに並ぶ展示面が、フォーカス中の作品を引き立てるよう逆方向へ控えめにシフトします。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "4e844eb0af60cca0ba0b03c28e251d98f0a5c43d8404a4a6e76b85e292d4363e",
       "style.css": "21446645a585922b9f174ceacc57dd065a02f9662200cfd47adccc4d6d41c6c1",
-      "script.mjs": "6d6cfd284c9ac5b5db08dffcd7ff9f2603986b1edbf1ad1d71f1c408878f4ac1"
+      "script.mjs": "6010c35e6d0a972cdb06864ef8a393e14495d1ed1a5bde457496e6b26ae2c00e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "6d6cfd284c9ac5b5db08dffcd7ff9f2603986b1edbf1ad1d71f1c408878f4ac1",
-          "bytes": 15588
+          "sha256": "6010c35e6d0a972cdb06864ef8a393e14495d1ed1a5bde457496e6b26ae2c00e",
+          "bytes": 16461
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "offset",
             "title": {
               "zh-CN": "对位排布",
-              "en-US": "Tier cadence"
+              "zh-TW": "對位排布",
+              "en": "Tier cadence",
+              "en-US": "Tier cadence",
+              "ja": "段差リズム"
             },
             "description": {
               "zh-CN": "选择对称齐平或上下错位节奏",
-              "en-US": "Select even alignment or alternating vertical offset"
+              "zh-TW": "選擇對稱齊平或上下錯位節奏",
+              "en": "Select even alignment or alternating vertical offset",
+              "en-US": "Select even alignment or alternating vertical offset",
+              "ja": "均等揃えまたは上下交互のオフセットリズムを選択"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示对位注脚",
-              "en-US": "Show captions"
+              "zh-TW": "顯示對位註腳",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "显示编号与作品标题",
-              "en-US": "Display item index and title"
+              "zh-TW": "顯示編號與作品標題",
+              "en": "Display item index and title",
+              "en-US": "Display item index and title",
+              "ja": "作品の番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "aca5d0f06cb78636e8cd24cb796dc3efb1b2c57eb19038a12451638cfb9576a7"
+  "digest": "866c09c7f92d398986105a2d6640f60776496b53fd80659942509c30ac2bfdb9"
 }

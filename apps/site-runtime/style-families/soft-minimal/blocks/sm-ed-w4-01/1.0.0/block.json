@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 70/30 非对称独幅跨栏",
-    "en-US": "11 · 70/30 Asymmetric Monolith Spread"
+    "zh-TW": "11 · 70/30 非對稱獨幅跨欄",
+    "en": "11 · 70/30 Asymmetric Monolith Spread",
+    "en-US": "11 · 70/30 Asymmetric Monolith Spread",
+    "ja": "11 · 70/30 非対称モノリス見開き"
   },
   "description": {
     "zh-CN": "70/30 黄金非对称社论分栏，七成阔幅托举核心画作，三成侧栏汇聚短评、延伸链接与辅助帧图。",
-    "en-US": "70/30 editorial balance anchoring the dominant monolith frame beside a calm essay and companion strip."
+    "zh-TW": "70/30 黃金非對稱社論分欄，七成闊幅托舉核心畫作，三成側欄匯聚短評、延伸連結與輔助幀圖。",
+    "en": "70/30 editorial balance anchoring the dominant monolith frame beside a calm essay and companion strip.",
+    "en-US": "70/30 editorial balance anchoring the dominant monolith frame beside a calm essay and companion strip.",
+    "ja": "70/30 の黄金比スプレッド。7 割の幅で核心作品を掲げ、3 割のサイド欄に解説や関連リンク・補助図を収めます。"
   },
   "category": "editorial-layout",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "08812637176fd6a3a83a764672821a73361e7826247cf08a5d0c4e3dc62bd9ea",
       "style.css": "827fa8184fa97bef03096e27760687cda0dba5ab2b622d51ed8c6d91dfbe7b1e",
-      "script.mjs": "7942301a7e9b803ed44a22e0878aaed38c94e1dd3af3f9d92495eec35b98f286"
+      "script.mjs": "957a8f37a15ad6855007eada07371c23b09b6a09a4e41b3021d314b3c4eab078"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -68,7 +74,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -83,8 +92,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "7942301a7e9b803ed44a22e0878aaed38c94e1dd3af3f9d92495eec35b98f286",
-          "bytes": 6176
+          "sha256": "957a8f37a15ad6855007eada07371c23b09b6a09a4e41b3021d314b3c4eab078",
+          "bytes": 7017
         }
       },
       "paramsSchema": {
@@ -96,11 +105,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -110,11 +125,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +145,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -139,11 +166,17 @@
             "default": "left-70",
             "title": {
               "zh-CN": "主图栏位",
-              "en-US": "Lead Side"
+              "zh-TW": "主圖欄位",
+              "en": "Lead Side",
+              "en-US": "Lead Side",
+              "ja": "主図の位置"
             },
             "description": {
               "zh-CN": "主图栏位",
-              "en-US": "Lead Side"
+              "zh-TW": "主圖欄位",
+              "en": "Lead Side",
+              "en-US": "Lead Side",
+              "ja": "主図の位置"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -152,11 +185,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Info"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Info",
+              "en-US": "Show Plate Info",
+              "ja": "作品情報を表示"
             },
             "description": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show Plate Info"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show Plate Info",
+              "en-US": "Show Plate Info",
+              "ja": "作品情報を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -186,5 +225,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "1b9596795fba7cfbd402861976b54d9b0e369835ea02036a5cb7d7eb8762a06c"
+  "digest": "bd6440e2dcf83d38f81eb3fad5b4cfb7132804d5a896f3c1848b40009d23dab4"
 }

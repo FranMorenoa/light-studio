@@ -15,6 +15,22 @@ export function init({ root, signal, reducedMotion }) {
     }
     return el;
   };
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   host.classList.add('se-js-active');
   if (reducedMotion) host.dataset.reducedMotion = 'true';
@@ -25,7 +41,7 @@ export function init({ root, signal, reducedMotion }) {
   const prevBtn = document.createElement('button');
   prevBtn.type = 'button';
   prevBtn.className = 'se-toc-btn';
-  prevBtn.setAttribute('aria-label', '上一帧');
+  prevBtn.setAttribute('aria-label', tr('上一帧', '上一幀', 'Previous frame', '前のフレーム'));
   prevBtn.textContent = '‹';
 
   const countEl = document.createElement('span');
@@ -34,7 +50,7 @@ export function init({ root, signal, reducedMotion }) {
   const nextBtn = document.createElement('button');
   nextBtn.type = 'button';
   nextBtn.className = 'se-toc-btn';
-  nextBtn.textContent = '换一帧 ↻';
+  nextBtn.textContent = tr('换一帧 ↻', '換一幀 ↻', 'Next frame ↻', '次のフレーム ↻');
 
   ctrl.append(prevBtn, countEl, nextBtn);
   stamp(ctrl);

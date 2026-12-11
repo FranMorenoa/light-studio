@@ -17,15 +17,38 @@ interface CaptureModule {
   readonly parseArgs: (argv: readonly string[]) => {
     readonly family: 'all' | 'swiss-editorial' | 'soft-minimal';
     readonly blocks?: readonly string[];
+    readonly variants?: readonly string[];
     readonly concurrency: number;
     readonly skipExisting: boolean;
     readonly refreshDigests: boolean;
     readonly targetRoot?: string;
   };
+  readonly resolveVariantThumbSpec: (
+    blockDir: string,
+    variantId: string,
+  ) => {
+    readonly isDefault: boolean;
+    readonly darkRel: string;
+    readonly lightRel: string;
+    readonly darkPath: string;
+    readonly lightPath: string;
+  };
+  readonly hasExistingVariantThumbs: (
+    blockDir: string,
+    rawManifest: Record<string, unknown>,
+    variantId: string,
+    fileExists?: (path: string) => boolean,
+  ) => boolean;
+  readonly applyVariantPreviewToManifest: (
+    manifestObj: Record<string, unknown>,
+    variantId: string,
+    sourceViewport?: string,
+  ) => Record<string, unknown>;
   readonly captureBlockThumbs: (options?: {
     readonly targetRoot?: string;
     readonly family?: 'all' | 'swiss-editorial' | 'soft-minimal';
     readonly blocks?: readonly string[];
+    readonly variants?: readonly string[];
     readonly concurrency?: number;
     readonly skipExisting?: boolean;
     readonly refreshDigests?: boolean;
@@ -35,6 +58,7 @@ interface CaptureModule {
     readonly failed: readonly {
       readonly familyId: string;
       readonly blockId: string;
+      readonly variantId: string;
       readonly error: string;
     }[];
     readonly total: number;
@@ -42,6 +66,7 @@ interface CaptureModule {
 }
 
 interface RefreshModule {
+  readonly computeManifestDigest: (manifest: Record<string, unknown>) => string;
   readonly refreshBlockDigests: (options?: {
     readonly repoRoot?: string;
     readonly family?: 'all' | 'swiss-editorial' | 'soft-minimal';
@@ -89,9 +114,115 @@ describe('scripts/capture-block-thumbs.mjs', () => {
       skipExisting: true,
       refreshDigests: false,
     });
+    expect(capture.parseArgs(['--variants', 'default,compact'])).toEqual({
+      family: 'all',
+      blocks: undefined,
+      variants: ['default', 'compact'],
+      concurrency: 4,
+      skipExisting: false,
+      refreshDigests: true,
+    });
+    expect(capture.parseArgs(['--variants=hero-scroll-aperture:compact'])).toEqual({
+      family: 'all',
+      blocks: undefined,
+      variants: ['hero-scroll-aperture:compact'],
+      concurrency: 4,
+      skipExisting: false,
+      refreshDigests: true,
+    });
     expect(() => capture.parseArgs(['--family', 'invalid'])).toThrow(/Unsupported --family/);
     expect(() => capture.parseArgs(['--concurrency', '0'])).toThrow(/Invalid --concurrency/);
+    expect(() => capture.parseArgs(['--variants'])).toThrow(/Missing value for --variants/);
+    expect(() => capture.parseArgs(['--variants', '--skip-existing'])).toThrow(
+      /Missing value for --variants/,
+    );
+    expect(() => capture.parseArgs(['--variants='])).toThrow(/Missing value for --variants/);
+    expect(() => capture.parseArgs(['--variants', ' , '])).toThrow(
+      /--variants must include at least one variant id/,
+    );
     expect(() => capture.parseArgs(['--bogus'])).toThrow(/Unknown argument/);
+  });
+
+  it('routes variant thumbnail paths, checks existing thumbs, and keeps block.json digest consistent', async () => {
+    const { capture, refresh } = await loadModules();
+    const blockDir = join('/tmp', 'example-block');
+
+    const defaultSpec = capture.resolveVariantThumbSpec(blockDir, 'default');
+    expect(defaultSpec).toEqual({
+      isDefault: true,
+      darkRel: 'thumb-dark.webp',
+      lightRel: 'thumb-light.webp',
+      darkPath: join(blockDir, 'thumb-dark.webp'),
+      lightPath: join(blockDir, 'thumb-light.webp'),
+    });
+
+    const compactSpec = capture.resolveVariantThumbSpec(blockDir, 'compact');
+    expect(compactSpec).toEqual({
+      isDefault: false,
+      darkRel: 'variants/compact/thumb-dark.webp',
+      lightRel: 'variants/compact/thumb-light.webp',
+      darkPath: join(blockDir, 'variants', 'compact', 'thumb-dark.webp'),
+      lightPath: join(blockDir, 'variants', 'compact', 'thumb-light.webp'),
+    });
+
+    const partialManifest: Record<string, unknown> = {
+      id: 'hero-scroll-aperture',
+      digest: 'stale-digest',
+      preview: {
+        thumbnail: 'thumb-dark.webp',
+        thumbnailDark: 'thumb-dark.webp',
+        thumbnailLight: 'thumb-light.webp',
+        sourceViewport: 'desktop-1280',
+      },
+      variants: [{ id: 'default' }, { id: 'compact' }],
+    };
+    expect(capture.hasExistingVariantThumbs(blockDir, partialManifest, 'default', () => true)).toBe(
+      true,
+    );
+    expect(capture.hasExistingVariantThumbs(blockDir, partialManifest, 'compact', () => true)).toBe(
+      false,
+    );
+    expect(
+      capture.hasExistingVariantThumbs(
+        blockDir,
+        partialManifest,
+        'default',
+        (path) => path === join(blockDir, 'thumb-dark.webp'),
+      ),
+    ).toBe(false);
+
+    const updatedCompact = capture.applyVariantPreviewToManifest(
+      {
+        id: 'hero-scroll-aperture',
+        digest: 'stale-digest',
+        variants: [{ id: 'default' }, { id: 'compact' }],
+      },
+      'compact',
+    );
+    expect(updatedCompact['preview']).toBeUndefined();
+    const updatedVariants = updatedCompact['variants'] as Array<Record<string, unknown>>;
+    expect(updatedVariants[1]?.['preview']).toEqual({
+      thumbnail: 'variants/compact/thumb-dark.webp',
+      thumbnailDark: 'variants/compact/thumb-dark.webp',
+      thumbnailLight: 'variants/compact/thumb-light.webp',
+      sourceViewport: 'desktop-1280',
+    });
+    expect(updatedCompact['digest']).toBe(refresh.computeManifestDigest(updatedCompact));
+
+    const updatedBoth = capture.applyVariantPreviewToManifest(updatedCompact, 'default');
+    expect(updatedBoth['preview']).toEqual({
+      thumbnail: 'thumb-dark.webp',
+      thumbnailDark: 'thumb-dark.webp',
+      thumbnailLight: 'thumb-light.webp',
+      sourceViewport: 'desktop-1280',
+    });
+    expect((updatedBoth['variants'] as Array<Record<string, unknown>>)[1]?.['preview']).toEqual({
+      thumbnail: 'variants/compact/thumb-dark.webp',
+      thumbnailDark: 'variants/compact/thumb-dark.webp',
+      thumbnailLight: 'variants/compact/thumb-light.webp',
+      sourceViewport: 'desktop-1280',
+    });
+    expect(updatedBoth['digest']).toBe(refresh.computeManifestDigest(updatedBoth));
   });
 
   it('captures dark/light 480px WebP thumbnails for hero-scroll-aperture & sm-open-stage, updates block.json, passes digest check, and honors --skip-existing', async () => {
@@ -139,6 +270,7 @@ describe('scripts/capture-block-thumbs.mjs', () => {
         targetRoot: tmpRepo,
         family: 'all',
         blocks: ['hero-scroll-aperture', 'sm-open-stage'],
+        variants: ['default'],
         concurrency: 2,
         skipExisting: false,
         refreshDigests: true,
@@ -196,6 +328,7 @@ describe('scripts/capture-block-thumbs.mjs', () => {
         targetRoot: tmpRepo,
         family: 'all',
         blocks: ['hero-scroll-aperture', 'sm-open-stage'],
+        variants: ['default'],
         concurrency: 2,
         skipExisting: true,
         refreshDigests: true,
@@ -207,4 +340,275 @@ describe('scripts/capture-block-thumbs.mjs', () => {
       rmSync(tmpRepo, { recursive: true, force: true });
     }
   }, 60_000);
+
+  it('captures multi-variant blocks into variants/<id>/, filters with --variants, honors per-variant --skip-existing, and preserves digest consistency', async () => {
+    const { capture, refresh } = await loadModules();
+
+    const setupMultiVariantFixture = async (extraVariantId: string): Promise<string> => {
+      const tmpRepo = mkdtempSync(join(tmpdir(), 'psb-capture-multivariant-'));
+      const srcFam = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families', 'swiss-editorial');
+      const dstFam = join(tmpRepo, 'apps', 'site-runtime', 'style-families', 'swiss-editorial');
+      const blockDir = join(dstFam, 'blocks', 'hero-scroll-aperture', '1.0.0');
+      mkdirSync(blockDir, { recursive: true });
+      mkdirSync(join(dstFam, 'compositions'), { recursive: true });
+      cpSync(join(srcFam, 'blocks', 'hero-scroll-aperture', '1.0.0'), blockDir, {
+        recursive: true,
+      });
+
+      for (const thumbName of ['thumb-dark.webp', 'thumb-light.webp']) {
+        rmSync(join(blockDir, thumbName), { force: true });
+      }
+      rmSync(join(blockDir, 'variants'), { recursive: true, force: true });
+
+      const famJson = JSON.parse(readFileSync(join(srcFam, 'family.json'), 'utf8')) as {
+        blocks: Array<{ id: string }>;
+        compositions: unknown[];
+      };
+      famJson.blocks = famJson.blocks.filter((b) => b.id === 'hero-scroll-aperture');
+      famJson.compositions = [];
+      writeFileSync(join(dstFam, 'family.json'), JSON.stringify(famJson, null, 2) + '\n', 'utf8');
+
+      const blockJsonPath = join(blockDir, 'block.json');
+      const rawManifest = JSON.parse(readFileSync(blockJsonPath, 'utf8')) as {
+        preview?: unknown;
+        provenance?: { sourceSha256?: Record<string, string> };
+        variants: Array<{
+          id: string;
+          name: Record<string, string>;
+          preview?: unknown;
+          files: Record<string, { path: string; bytes: number; sha256: string } | undefined>;
+        }>;
+      };
+      delete rawManifest.preview;
+      if (rawManifest.provenance?.sourceSha256) {
+        for (const key of Object.keys(rawManifest.provenance.sourceSha256)) {
+          if (key.startsWith('variants/')) {
+            delete rawManifest.provenance.sourceSha256[key];
+          }
+        }
+      }
+
+      const baseVariant = structuredClone(rawManifest.variants[0]!);
+      delete baseVariant.preview;
+      const variantDir = join(blockDir, 'variants', extraVariantId);
+      mkdirSync(variantDir, { recursive: true });
+      const variantFiles: Record<
+        string,
+        { path: string; bytes: number; sha256: string } | undefined
+      > = {};
+      for (const [key, decl] of Object.entries(baseVariant.files)) {
+        if (!decl) continue;
+        const fileName = decl.path.split('/').at(-1)!;
+        cpSync(join(blockDir, decl.path), join(variantDir, fileName));
+        variantFiles[key] = {
+          ...decl,
+          path: `variants/${extraVariantId}/${fileName}`,
+        };
+      }
+      rawManifest.variants = [
+        baseVariant,
+        {
+          ...structuredClone(baseVariant),
+          id: extraVariantId,
+          name: { 'zh-CN': '紧凑版', en: 'Compact' },
+          files: variantFiles,
+        },
+      ];
+      writeFileSync(blockJsonPath, JSON.stringify(rawManifest, null, 2) + '\n', 'utf8');
+
+      mkdirSync(join(tmpRepo, 'packages', 'skill-cli', 'src'), { recursive: true });
+      cpSync(
+        join(REPO_ROOT, 'packages', 'skill-cli', 'src', 'site-templates.ts'),
+        join(tmpRepo, 'packages', 'skill-cli', 'src', 'site-templates.ts'),
+      );
+
+      const prep = await refresh.refreshBlockDigests({
+        repoRoot: tmpRepo,
+        family: 'swiss-editorial',
+        check: false,
+      });
+      expect(prep.ok).toBe(true);
+      return tmpRepo;
+    };
+
+    const assertValidWebp = (filePath: string) => {
+      expect(existsSync(filePath)).toBe(true);
+      const buf = readFileSync(filePath);
+      expect(buf.byteLength).toBeGreaterThan(2048);
+      expect(buf.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(buf.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    };
+
+    // 1. --variants compact with --no-refresh-digests: writes variants/compact/* & keeps block.json digest valid
+    const tmpA = await setupMultiVariantFixture('compact');
+    try {
+      const blockDir = join(
+        tmpA,
+        'apps',
+        'site-runtime',
+        'style-families',
+        'swiss-editorial',
+        'blocks',
+        'hero-scroll-aperture',
+        '1.0.0',
+      );
+      const runFiltered = await capture.captureBlockThumbs({
+        targetRoot: tmpA,
+        family: 'swiss-editorial',
+        blocks: ['hero-scroll-aperture'],
+        variants: ['compact'],
+        concurrency: 2,
+        skipExisting: false,
+        refreshDigests: false,
+      });
+      expect(runFiltered.failed).toEqual([]);
+      expect(runFiltered.total).toBe(1);
+      expect(runFiltered.captured).toBe(1);
+      expect(runFiltered.skipped).toBe(0);
+
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-dark.webp'));
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-light.webp'));
+      expect(existsSync(join(blockDir, 'thumb-dark.webp'))).toBe(false);
+      expect(existsSync(join(blockDir, 'thumb-light.webp'))).toBe(false);
+
+      const manifestA = JSON.parse(readFileSync(join(blockDir, 'block.json'), 'utf8')) as {
+        digest: string;
+        preview?: unknown;
+        variants: Array<{ id: string; preview?: Record<string, string> }>;
+      };
+      expect(manifestA.preview).toBeUndefined();
+      expect(manifestA.variants.find((v) => v.id === 'compact')?.preview).toEqual({
+        thumbnail: 'variants/compact/thumb-dark.webp',
+        thumbnailDark: 'variants/compact/thumb-dark.webp',
+        thumbnailLight: 'variants/compact/thumb-light.webp',
+        sourceViewport: 'desktop-1280',
+      });
+      expect(manifestA.digest).toBe(refresh.computeManifestDigest(manifestA));
+    } finally {
+      rmSync(tmpA, { recursive: true, force: true });
+    }
+
+    // 2. Concurrent capture of all variants (default + compact) in a single run
+    const tmpB = await setupMultiVariantFixture('compact');
+    try {
+      const blockDir = join(
+        tmpB,
+        'apps',
+        'site-runtime',
+        'style-families',
+        'swiss-editorial',
+        'blocks',
+        'hero-scroll-aperture',
+        '1.0.0',
+      );
+      const runConcurrent = await capture.captureBlockThumbs({
+        targetRoot: tmpB,
+        family: 'swiss-editorial',
+        blocks: ['hero-scroll-aperture'],
+        concurrency: 2,
+        skipExisting: false,
+        refreshDigests: true,
+      });
+      expect(runConcurrent.failed).toEqual([]);
+      expect(runConcurrent.total).toBe(2);
+      expect(runConcurrent.captured).toBe(2);
+      expect(runConcurrent.skipped).toBe(0);
+
+      assertValidWebp(join(blockDir, 'thumb-dark.webp'));
+      assertValidWebp(join(blockDir, 'thumb-light.webp'));
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-dark.webp'));
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-light.webp'));
+
+      const manifestB = JSON.parse(readFileSync(join(blockDir, 'block.json'), 'utf8')) as {
+        preview?: Record<string, string>;
+        variants: Array<{ id: string; preview?: Record<string, string> }>;
+      };
+      expect(manifestB.preview).toEqual({
+        thumbnail: 'thumb-dark.webp',
+        thumbnailDark: 'thumb-dark.webp',
+        thumbnailLight: 'thumb-light.webp',
+        sourceViewport: 'desktop-1280',
+      });
+      expect(manifestB.variants.find((v) => v.id === 'compact')?.preview).toEqual({
+        thumbnail: 'variants/compact/thumb-dark.webp',
+        thumbnailDark: 'variants/compact/thumb-dark.webp',
+        thumbnailLight: 'variants/compact/thumb-light.webp',
+        sourceViewport: 'desktop-1280',
+      });
+
+      const verifiedB = await refresh.refreshBlockDigests({
+        repoRoot: tmpB,
+        family: 'swiss-editorial',
+        check: true,
+      });
+      expect(verifiedB.ok).toBe(true);
+      expect(verifiedB.mismatches).toEqual([]);
+    } finally {
+      rmSync(tmpB, { recursive: true, force: true });
+    }
+
+    // 3. Per-variant --skip-existing: default already exists -> skips default and captures compact, then skips both
+    const tmpC = await setupMultiVariantFixture('compact');
+    try {
+      const blockDir = join(
+        tmpC,
+        'apps',
+        'site-runtime',
+        'style-families',
+        'swiss-editorial',
+        'blocks',
+        'hero-scroll-aperture',
+        '1.0.0',
+      );
+      const stepDefaultOnly = await capture.captureBlockThumbs({
+        targetRoot: tmpC,
+        family: 'swiss-editorial',
+        blocks: ['hero-scroll-aperture'],
+        variants: ['default'],
+        concurrency: 2,
+        skipExisting: false,
+        refreshDigests: true,
+      });
+      expect(stepDefaultOnly.failed).toEqual([]);
+      expect(stepDefaultOnly.captured).toBe(1);
+
+      const stepIncremental = await capture.captureBlockThumbs({
+        targetRoot: tmpC,
+        family: 'swiss-editorial',
+        blocks: ['hero-scroll-aperture'],
+        concurrency: 2,
+        skipExisting: true,
+        refreshDigests: true,
+      });
+      expect(stepIncremental.failed).toEqual([]);
+      expect(stepIncremental.total).toBe(2);
+      expect(stepIncremental.skipped).toBe(1);
+      expect(stepIncremental.captured).toBe(1);
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-dark.webp'));
+      assertValidWebp(join(blockDir, 'variants', 'compact', 'thumb-light.webp'));
+
+      const stepAllSkipped = await capture.captureBlockThumbs({
+        targetRoot: tmpC,
+        family: 'swiss-editorial',
+        blocks: ['hero-scroll-aperture'],
+        concurrency: 2,
+        skipExisting: true,
+        refreshDigests: true,
+      });
+      expect(stepAllSkipped.failed).toEqual([]);
+      expect(stepAllSkipped.total).toBe(2);
+      expect(stepAllSkipped.captured).toBe(0);
+      expect(stepAllSkipped.skipped).toBe(2);
+
+      const verifiedC = await refresh.refreshBlockDigests({
+        repoRoot: tmpC,
+        family: 'swiss-editorial',
+        check: true,
+      });
+      expect(verifiedC.ok).toBe(true);
+      expect(verifiedC.mismatches).toEqual([]);
+    } finally {
+      rmSync(tmpC, { recursive: true, force: true });
+    }
+  }, 90_000);
 });

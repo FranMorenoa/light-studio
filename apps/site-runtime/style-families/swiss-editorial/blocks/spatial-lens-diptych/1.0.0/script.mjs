@@ -40,7 +40,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !ssrStage) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rawItems = Array.from(ssrStage.querySelectorAll('.se-sld-col'))
     .map((fig, idx) => {
@@ -77,9 +92,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'data-solo': 'false',
     'data-height': tallHeight ? 'tall' : 'cinema',
     role: 'region',
-    'aria-label': isZh
-      ? '弹性分屏焦点舞台，移动指针扩展悬停画面，点击进入全幅精读'
-      : 'Elastic split-focus stage; glide pointer to expand panel, click for solo focus',
+    'aria-label': tr(
+      '弹性分屏焦点舞台，移动指针扩展悬停画面，点击进入全幅精读',
+      '彈性分割焦點舞台，移動指標擴展懸停畫面，點擊進入全幅精讀',
+      'Elastic split-focus stage; glide pointer to expand panel, click for solo focus',
+      '弾性分割フォーカスステージ・ホバーで拡張、クリックで単独表示',
+    ),
   });
 
   const panelRefs = panelItems.map((item, i) => {
@@ -114,16 +132,16 @@ export function init({ root, params, signal, reducedMotion }) {
   const focusBar = el('div', 'se-sld-focusbar', inst);
   const topBar = el('div', 'se-sld-focusbar-top', inst);
   const backBtn = el('button', 'se-sld-pill', inst, { type: 'button' });
-  backBtn.textContent = isZh ? '← 恢复分屏' : '← Restore Split';
+  backBtn.textContent = tr('← 恢复分屏', '← 恢復分割', '← Restore Split', '← 分割に戻す');
   const stepActs = el('div', 'se-sld-acts', inst);
   const prevBtn = el('button', 'se-sld-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '上一幅' : 'Previous',
+    'aria-label': tr('上一幅', '上一幅', 'Previous', '前へ'),
   });
   prevBtn.textContent = '←';
   const nextBtn = el('button', 'se-sld-pill', inst, {
     type: 'button',
-    'aria-label': isZh ? '下一幅' : 'Next',
+    'aria-label': tr('下一幅', '下一幅', 'Next', '次へ'),
   });
   nextBtn.textContent = '→';
   if (n > 1) stepActs.append(prevBtn, nextBtn);
@@ -138,7 +156,7 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const soloActs = el('div', 'se-sld-acts', inst);
   const detailLink = el('a', 'se-sld-detail', inst, { hidden: '' });
-  detailLink.textContent = isZh ? '作品详情 ↗' : 'Work Detail ↗';
+  detailLink.textContent = tr('作品详情 ↗', '作品詳情 ↗', 'Work Detail ↗', '作品詳細 ↗');
   soloActs.append(detailLink);
   soloFoot.append(soloCopy, soloActs);
 

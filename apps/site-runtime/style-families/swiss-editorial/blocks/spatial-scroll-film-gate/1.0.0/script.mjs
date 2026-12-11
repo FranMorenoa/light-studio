@@ -24,6 +24,23 @@ export function init({ root, params, signal, reducedMotion }) {
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const isVertical = (params?.gateAxis || section.dataset.psbParamGateaxis) === 'vertical';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let activeIdx = 0;
   let rafId = 0;
 
@@ -31,7 +48,10 @@ export function init({ root, params, signal, reducedMotion }) {
   const readout = make('span', 'se-counter', `GATE 01 / ${pad2(frameEls.length)}`);
   const nav = make('div', 'se-sfg-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Film gate frameEls');
+  nav.setAttribute(
+    'aria-label',
+    tr('片门画幅切换', '片門畫幅切換', 'Film gate frames', 'フィルムゲート切替'),
+  );
 
   function goTo(idx) {
     activeIdx = Math.max(0, Math.min(frameEls.length - 1, idx));

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "双轨对望巨幅开场",
-    "en-US": "Editorial Diptych Opening"
+    "zh-TW": "雙軌對望巨幅開場",
+    "en": "Editorial Diptych Opening",
+    "en-US": "Editorial Diptych Opening",
+    "ja": "2レーン対向エディトリアル開幕"
   },
   "description": {
     "zh-CN": "50:50 对望双幅配居中跨缝标题铭牌，呈现出版物跨页般的张力对话",
-    "en-US": "50:50 split diptych showcase bridged by a centered straddling editorial title"
+    "zh-TW": "50:50 對望雙幅配置中跨縫標題銘牌，呈現出版物跨頁般的張力對話",
+    "en": "50:50 split diptych showcase bridged by a centered straddling editorial title",
+    "en-US": "50:50 split diptych showcase bridged by a centered straddling editorial title",
+    "ja": "50:50 で向かい合う2点の中央に境界を跨ぐ見出しプレートを配し、見開き誌面のような緊張感を生みます"
   },
   "category": "hero",
   "provenance": {
@@ -79,7 +85,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -108,10 +117,17 @@
             "default": "even",
             "title": {
               "zh-CN": "双幅比例分配",
-              "en-US": "Split ratio"
+              "zh-TW": "雙幅比例分配",
+              "en": "Split ratio",
+              "en-US": "Split ratio",
+              "ja": "2作品の比率配分"
             },
             "description": {
-              "zh-CN": "切换 50:50 均分双轨或 58:42 主次对望"
+              "zh-CN": "切换 50:50 均分双轨或 58:42 主次对望",
+              "zh-TW": "切換 50:50 均分雙軌或 58:42 主次對望",
+              "en": "Switch between 50:50 balanced lanes and 58:42 asymmetric pairing",
+              "en-US": "Switch between 50:50 balanced lanes and 58:42 asymmetric pairing",
+              "ja": "50:50 の均等2レーンまたは 58:42 の主従対比を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -122,10 +138,17 @@
             "default": "hairline",
             "title": {
               "zh-CN": "中缝衔接方式",
-              "en-US": "Center seam"
+              "zh-TW": "中縫銜接方式",
+              "en": "Center seam",
+              "en-US": "Center seam",
+              "ja": "中央境界の繋ぎ方"
             },
             "description": {
-              "zh-CN": "切换极细实线拼缝或留白间距双幅"
+              "zh-CN": "切换极细实线拼缝或留白间距双幅",
+              "zh-TW": "切換極細實線拼縫或留白間距雙幅",
+              "en": "Switch between crisp hairline seam and separated gallery gutter",
+              "en-US": "Switch between crisp hairline seam and separated gallery gutter",
+              "ja": "極細の実線境界または余白を挟んだ2枚並列を切り替えます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -135,10 +158,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "在双幅画面底部保留作品注脚与参数"
+              "zh-CN": "在双幅画面底部保留作品注脚与参数",
+              "zh-TW": "在雙幅畫面底部保留作品註腳與參數",
+              "en": "Keep work footnotes and EXIF beneath the paired frames",
+              "en-US": "Keep work footnotes and EXIF beneath the paired frames",
+              "ja": "2作品の画面下部に脚注と撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -173,5 +203,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "0eedbe57327be6d373ec851ee23f8325180bbec83790e418783c9f969c9fdcbc"
+  "digest": "00ed4b9a1c8c76663e7a544129732d6c16c789fe7dacdcaa345aa2aa07bb1553"
 }

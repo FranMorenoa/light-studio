@@ -41,7 +41,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!rootEl || !stageEl || !revealEl || srcItemEls.length === 0) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
   const aperture =
     params?.portalAperture || rootEl.getAttribute('data-psb-param-portalaperture') || 'tight';
   const shape = params?.portalShape || rootEl.getAttribute('data-psb-param-portalshape') || 'frame';
@@ -82,20 +97,37 @@ export function init({ root, params, signal, reducedMotion }) {
 
   stageEl.setAttribute(
     'aria-label',
-    isZh
-      ? '巨字镂空光影舞台，移动指针透视原片，点击展开或收拢全幅'
-      : 'Typographic knockout stage; move pointer to peek, click to expand full frame',
+    tr(
+      '巨字镂空光影舞台，移动指针透视原片，点击展开或收拢全幅',
+      '巨字鏤空光影舞台，移動指標透視原片，點擊展開或收攏全幅',
+      'Typographic knockout stage; move pointer to peek, click to expand full frame',
+      'タイポグラフィ透視ステージ・ポインタで覗き、クリックで展開/収納',
+    ),
   );
   if (subEl) {
-    subEl.textContent = isZh
-      ? '移动指针窥见光影 · 点击展开全幅'
-      : 'GLIDE POINTER TO REVEAL · CLICK TO EXPAND';
+    subEl.textContent = tr(
+      '移动指针窥见光影 · 点击展开全幅',
+      '移動指標窺見光影 · 點擊展開全幅',
+      'GLIDE POINTER TO REVEAL · CLICK TO EXPAND',
+      'ポインタ移動で光景を覗く · クリックで全画面展開',
+    );
   }
   if (ticksEl) {
-    ticksEl.setAttribute('aria-label', isZh ? '切换镂空作品' : 'Switch plate');
+    ticksEl.setAttribute(
+      'aria-label',
+      tr('切换镂空作品', '切換鏤空作品', 'Switch plate', '透視作品を切替'),
+    );
   }
-  if (stepBtns[0]) stepBtns[0].setAttribute('aria-label', isZh ? '上一幅作品' : 'Previous plate');
-  if (stepBtns[1]) stepBtns[1].setAttribute('aria-label', isZh ? '下一幅作品' : 'Next plate');
+  if (stepBtns[0])
+    stepBtns[0].setAttribute(
+      'aria-label',
+      tr('上一幅作品', '上一幅作品', 'Previous plate', '前の作品'),
+    );
+  if (stepBtns[1])
+    stepBtns[1].setAttribute(
+      'aria-label',
+      tr('下一幅作品', '下一幅作品', 'Next plate', '次の作品'),
+    );
 
   const pickBtns = items.map((_, idx) => {
     const btn = document.createElement('button');
@@ -160,12 +192,8 @@ export function init({ root, params, signal, reducedMotion }) {
     if (expBtn) {
       expBtn.setAttribute('aria-pressed', String(isOpen));
       expBtn.textContent = isOpen
-        ? isZh
-          ? '收拢回巨字镂空'
-          : 'Return to Type'
-        : isZh
-          ? '展开整幅原片'
-          : 'Expand Full Frame';
+        ? tr('收拢回巨字镂空', '收攏回巨字鏤空', 'Return to Type', 'タイポグラフィへ戻す')
+        : tr('展开整幅原片', '展開整幅原片', 'Expand Full Frame', '全画面へ展開');
     }
   }
 
@@ -175,7 +203,14 @@ export function init({ root, params, signal, reducedMotion }) {
     const it = items[safe];
     const safeBgUrl = `url("${it.src.replace(/["\\]/g, '\\$&')}")`;
     const displayWord =
-      it.title || it.caption || (isZh ? `作品 ${pad2(safe + 1)}` : `PLATE ${pad2(safe + 1)}`);
+      it.title ||
+      it.caption ||
+      tr(
+        `作品 ${pad2(safe + 1)}`,
+        `作品 ${pad2(safe + 1)}`,
+        `PLATE ${pad2(safe + 1)}`,
+        `作品 ${pad2(safe + 1)}`,
+      );
     if (kickerEl) kickerEl.textContent = `${pad2(safe + 1)} / ${pad2(n)}`;
     if (w1El) {
       w1El.textContent = displayWord;

@@ -4,8 +4,22 @@ export function init({ root, params, signal, reducedMotion }) {
   if (!host || !stageEl) return;
 
   const inst = root.querySelector('[data-psb-instance]')?.getAttribute('data-psb-instance') || '';
-  const lang = (document.documentElement?.lang || 'zh-CN').toLowerCase();
-  const isZh = lang.startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const mk = (tag, className, attrs) => {
     const el = document.createElement(tag);
@@ -94,7 +108,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const newStage = mk('div', 'se-cfs-stage', {
     tabindex: '0',
     role: 'group',
-    'aria-label': isZh ? '游动光带切片对比舞台' : 'Gliding optical ribbon compare stage',
+    'aria-label': tr(
+      '游动光带切片对比舞台',
+      '遊動光帶切片對比舞台',
+      'Gliding optical ribbon compare stage',
+      '可動光帯スライス比較ステージ',
+    ),
   });
 
   const basePane = mk('div', 'se-cfs-pane is-base');
@@ -113,7 +132,12 @@ export function init({ root, params, signal, reducedMotion }) {
   const ribbonTag = mk('span', 'se-cfs-pill se-cfs-ribbon-tag');
   const grip = mk('button', 'se-cfs-grip', {
     type: 'button',
-    'aria-label': isZh ? '拖动平移切片光带' : 'Drag to glide optical ribbon',
+    'aria-label': tr(
+      '拖动平移切片光带',
+      '拖動平移切片光帶',
+      'Drag to glide optical ribbon',
+      'ドラッグして光帯を移動',
+    ),
   });
   frame.append(ribbonTag, grip);
   newStage.append(basePane, slicePane, baseTag, frame);
@@ -121,7 +145,7 @@ export function init({ root, params, signal, reducedMotion }) {
   const bar = mk('div', 'se-cfs-bar');
   const actions = mk('div', 'se-cfs-actions', {
     role: 'group',
-    'aria-label': isZh ? '光带切片控制' : 'Optical ribbon controls',
+    'aria-label': tr('光带切片控制', '光帶切片控制', 'Optical ribbon controls', '光帯スライス操作'),
   });
   const btnMinus = mk('button', 'psb-mini-btn', { type: 'button' });
   btnMinus.textContent = '-10%';
@@ -131,9 +155,9 @@ export function init({ root, params, signal, reducedMotion }) {
   btnPlus.textContent = '+10%';
   const btnAxis = mk('button', 'psb-mini-btn', { type: 'button' });
   const btnSwap = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnSwap.textContent = isZh ? '⇄ 对调' : '⇄ Swap';
+  btnSwap.textContent = tr('⇄ 对调', '⇄ 對調', '⇄ Swap', '⇄ 入替');
   const btnReset = mk('button', 'psb-mini-btn', { type: 'button' });
-  btnReset.textContent = isZh ? '重置' : 'Reset';
+  btnReset.textContent = tr('重置', '重設', 'Reset', 'リセット');
   actions.append(btnMinus, btnMid, btnPlus, btnAxis, btnSwap, btnReset);
 
   const scrub = mk('label', 'se-cfs-scrub');
@@ -147,7 +171,12 @@ export function init({ root, params, signal, reducedMotion }) {
     'aria-valuemin': '0',
     'aria-valuemax': '100',
     'aria-valuenow': '50',
-    'aria-label': isZh ? '滑动光学切片带位置' : 'Slide optical ribbon position',
+    'aria-label': tr(
+      '滑动光学切片带位置',
+      '滑動光學切片帶位置',
+      'Slide optical ribbon position',
+      '光帯スライス位置',
+    ),
   });
   scrub.append(range);
 
@@ -231,7 +260,9 @@ export function init({ root, params, signal, reducedMotion }) {
     readout.textContent = `${Math.round(slice.startPct)}%–${Math.round(slice.spanEnd)}%`;
     btnMid.setAttribute('aria-pressed', String(Math.abs(cPct - 50) <= 2));
     btnMid.setAttribute('data-pressed', String(Math.abs(cPct - 50) <= 2));
-    btnAxis.textContent = slice.isHoriz ? (isZh ? '横向' : 'Horiz') : isZh ? '竖向' : 'Vert';
+    btnAxis.textContent = slice.isHoriz
+      ? tr('横向', '橫向', 'Horiz', '横方向')
+      : tr('竖向', '直向', 'Vert', '縦方向');
     btnAxis.setAttribute('aria-pressed', String(slice.isHoriz));
     btnAxis.setAttribute('data-pressed', String(slice.isHoriz));
     btnSwap.setAttribute('aria-pressed', String(swapped));

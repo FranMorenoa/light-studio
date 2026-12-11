@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 全屏天际溶光渐变幕",
-    "en-US": "02 · Horizon Veil Scroll"
+    "zh-TW": "02 · 全螢幕天際溶光漸層幕",
+    "en": "02 · Horizon Veil Scroll",
+    "en-US": "02 · Horizon Veil Scroll",
+    "ja": "02 · ホライズンベールスクロール"
   },
   "description": {
     "zh-CN": "每幕上下缘以柔光纸雾渐隐融入背景，营造连绵天际线般的呼吸视觉漫游。",
-    "en-US": "Horizon veil scroll story dissolving top and bottom plate boundaries softly into surrounding paper ground."
+    "zh-TW": "每幕上下緣以柔光紙霧漸隱融入背景，營造連綿天際線般的呼吸視覺漫遊。",
+    "en": "Horizon veil scroll story dissolving top and bottom plate boundaries softly into surrounding paper ground.",
+    "en-US": "Horizon veil scroll story dissolving top and bottom plate boundaries softly into surrounding paper ground.",
+    "ja": "各幕の上下境界を淡い紙霧へ溶け込ませ、途切れない地平線を巡るような呼吸感あるスクロール演出です。"
   },
   "category": "scroll-story",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "811158f5abbe76a9a2b2603bd596aa6a59ac9806015cf3fb281f79892a257b8d",
       "style.css": "ae1002d74dfadc42c37f740e9af1d7519ec7918db1bbd28275c5eeea98fe2a38",
-      "script.mjs": "20139780df3dade88b086f074c8ca657663b213fe975ca0a45c9418c94c632e8"
+      "script.mjs": "7dfb9da6b23458011c5aedfc3f90153003fd33a60a0e1b6623a47f49977687a1"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -61,7 +67,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -76,8 +85,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "20139780df3dade88b086f074c8ca657663b213fe975ca0a45c9418c94c632e8",
-          "bytes": 8924
+          "sha256": "7dfb9da6b23458011c5aedfc3f90153003fd33a60a0e1b6623a47f49977687a1",
+          "bytes": 9217
         }
       },
       "paramsSchema": {
@@ -89,11 +98,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -103,11 +118,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -117,11 +138,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -132,11 +159,17 @@
             "default": "soft",
             "title": {
               "zh-CN": "上下溶光柔和度",
-              "en-US": "Horizon veil feather"
+              "zh-TW": "上下溶光柔和度",
+              "en": "Horizon veil feather",
+              "en-US": "Horizon veil feather",
+              "ja": "ベールぼかし度"
             },
             "description": {
               "zh-CN": "调整天际画幕上下边缘溶入纸面的羽化深度",
-              "en-US": "Horizon veil feather"
+              "zh-TW": "調整天際畫幕上下邊緣溶入紙面的羽化深度",
+              "en": "Horizon veil feather",
+              "en-US": "Horizon veil feather",
+              "ja": "水平ベール上下端が紙面へ溶け込むフェザー深さを調整"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -146,11 +179,17 @@
             "default": true,
             "title": {
               "zh-CN": "幕间吸顶溶景",
-              "en-US": "Sticky veil acts"
+              "zh-TW": "幕間吸頂溶景",
+              "en": "Sticky veil acts",
+              "en-US": "Sticky veil acts",
+              "ja": "幕をスティッキー固定"
             },
             "description": {
               "zh-CN": "开启后每一幕画面吸顶稳步接续",
-              "en-US": "Sticky veil acts"
+              "zh-TW": "開啟後每一幕畫面吸頂穩步接續",
+              "en": "Sticky veil acts",
+              "en-US": "Sticky veil acts",
+              "ja": "有効にすると各幕がスティッキー追従しながら滑らかに連なります"
             },
             "uiGroup": "motion",
             "widget": "toggle"
@@ -160,11 +199,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示幕间短注",
-              "en-US": "Show act captions"
+              "zh-TW": "顯示幕間短註",
+              "en": "Show act captions",
+              "en-US": "Show act captions",
+              "ja": "幕キャプションを表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show act captions"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show act captions",
+              "en-US": "Show act captions",
+              "ja": "各幕の番号・キャプション・EXIF を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -199,5 +244,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "ccdd6a3b027a46478ba24ba846d81f5cc8274be3b9aaabdd2ab5bb82e24d3f03"
+  "digest": "fc2fd5fea9a0efbcce80eed182122070b204f802a332167545aa55e0c4232a1f"
 }

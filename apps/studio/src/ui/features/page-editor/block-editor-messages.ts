@@ -1,3 +1,5 @@
+import { pickLocalizedText } from '@psb/i18n';
+
 import { pickText, resolveLocale, type Locale } from '../../app/messages.js';
 
 const zh = {
@@ -1038,8 +1040,7 @@ export function blockText(lang?: Locale): typeof zh {
 }
 
 export function localizedName(value: Readonly<Record<string, string>>, locale: string): string {
-  const resolved = resolveLocale(locale);
-  return value[locale] ?? value[resolved] ?? value['zh-CN'] ?? Object.values(value)[0] ?? '';
+  return pickLocalizedText(value, locale, { sourceLocale: 'zh-CN' });
 }
 
 export function friendlyFieldLabel(
@@ -1049,12 +1050,11 @@ export function friendlyFieldLabel(
   fallback?: string,
 ): string {
   const resolved = resolveLocale(locale);
-  const fromNode =
-    title?.[locale] ??
-    title?.[resolved] ??
-    (resolved === 'zh-TW' ? title?.['zh-CN'] : undefined) ??
-    (resolved === 'en' ? (title?.['en-US'] ?? title?.['en']) : undefined);
-  if (typeof fromNode === 'string' && fromNode.trim() !== '') {
+  const fromNode = pickLocalizedText(title, locale, {
+    sourceLocale: resolved === 'zh-TW' ? 'zh-CN' : undefined,
+    fallbackToFirst: false,
+  });
+  if (fromNode !== '') {
     return fromNode;
   }
   const dict = BLOCK_EDITOR_TABLES[resolved].fieldLabels;

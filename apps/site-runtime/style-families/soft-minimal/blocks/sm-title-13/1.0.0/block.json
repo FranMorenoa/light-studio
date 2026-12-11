@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "13 · 照片窗口字间嵌景",
-    "en-US": "13 · Inline Aperture Title"
+    "zh-TW": "13 · 照片視窗字間嵌景",
+    "en": "13 · Inline Aperture Title",
+    "en-US": "13 · Inline Aperture Title",
+    "ja": "13 · 文字間インライン開口見出し"
   },
   "description": {
     "zh-CN": "大字标题行内嵌入口径微框元信息，下方以细线导引副标题，营造画幅与文字并读的留白感。",
-    "en-US": "Editorial headline pairing monumental type with an inline aperture meta badge and hairline rule."
+    "zh-TW": "大字標題行內嵌入口徑微框元資訊，下方以細線導引副標題，營造畫幅與文字並讀的留白感。",
+    "en": "Editorial headline pairing monumental type with an inline aperture meta badge and hairline rule.",
+    "en-US": "Editorial headline pairing monumental type with an inline aperture meta badge and hairline rule.",
+    "ja": "大きな見出しの行間に口径風の小さなメタ枠を差し込み、下部の極細線からサブタイトルへつなぐ組版です。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "696356b5e36452b877a51304a530d37f8c34829c8f4a534d7764a5a885f9c960",
       "style.css": "95663caaf77bbe841436c9ec640e14f803e1ad5ce02dfa59ee3b1fe37576c7e9",
-      "script.mjs": "c437b4819bef7a8ba213cac63229a8fbe350887ff2db1f5e1b5b77ed5bac2821"
+      "script.mjs": "87e80c0191482db61ce84e0091c6df94105b67aad6982cfba229a70a9a23810b"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "c437b4819bef7a8ba213cac63229a8fbe350887ff2db1f5e1b5b77ed5bac2821",
-          "bytes": 7399
+          "sha256": "87e80c0191482db61ce84e0091c6df94105b67aad6982cfba229a70a9a23810b",
+          "bytes": 8267
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "wide",
             "title": {
               "zh-CN": "视窗形态",
-              "en-US": "Aperture Shape"
+              "zh-TW": "視窗形態",
+              "en": "Aperture Shape",
+              "en-US": "Aperture Shape",
+              "ja": "開口形状"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -113,7 +125,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部分割线",
-              "en-US": "Show Bottom Rule"
+              "zh-TW": "顯示底部分割線",
+              "en": "Show Bottom Rule",
+              "en-US": "Show Bottom Rule",
+              "ja": "下部罫線を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "414fe624cbeab8a8f341ffc678ccb1ea1141354c2d7fe46ad1bc6c3fc54f3200"
+  "digest": "516d3dc1fcd162eaafbf2ceab0ce44e1ddeed191b317d89f8993fb261a087b53"
 }

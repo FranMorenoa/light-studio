@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 静默印样矩墙纯图",
-    "en-US": "05 · Silent Archival Matrix"
+    "zh-TW": "05 · 靜默印樣矩牆純圖",
+    "en": "05 · Silent Archival Matrix",
+    "en-US": "05 · Silent Archival Matrix",
+    "ja": "05 · 静謐アーカイブマトリックス"
   },
   "description": {
     "zh-CN": "剥离标题与多余文案的紧凑无裁剪网格，让摄影组图自身成为视觉质感平面。",
-    "en-US": "Wordless tight matrix of uncropped frames forming a pure photographic field."
+    "zh-TW": "剝離標題與多餘文案的緊湊無裁切網格，讓攝影組圖自身成為視覺質感平面。",
+    "en": "Wordless tight matrix of uncropped frames forming a pure photographic field.",
+    "en-US": "Wordless tight matrix of uncropped frames forming a pure photographic field.",
+    "ja": "見出しや装飾文を排し、元比率のまま並んだ写真群そのものを一枚の質感フィールドとして見せます。"
   },
   "category": "pure-photo",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "f0dc34ff3f193b102e552d720f4edca94d5c2082178ae0363fe90aa1e0e54441",
       "style.css": "b99239ee9fd35ab83437118fbc0f919bf95a5ea9897e6e82f46f29b17e276f45",
-      "script.mjs": "ab32846c3d21faed9e4f8de454875933cf9d2902689cc037e6ba05838cebaa9e"
+      "script.mjs": "fb9522e6774d59c147b06c9c41101799aefc83af3b72c1ba864886dacccdb620"
     },
     "reviewedBy": "stage5-soft-minimal",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ab32846c3d21faed9e4f8de454875933cf9d2902689cc037e6ba05838cebaa9e",
-          "bytes": 8540
+          "sha256": "fb9522e6774d59c147b06c9c41101799aefc83af3b72c1ba864886dacccdb620",
+          "bytes": 9343
         }
       },
       "paramsSchema": {
@@ -82,7 +91,10 @@
             "default": "5",
             "title": {
               "zh-CN": "每行列数",
-              "en-US": "Columns"
+              "zh-TW": "每行列數",
+              "en": "Columns",
+              "en-US": "Columns",
+              "ja": "列数"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -92,7 +104,10 @@
             "default": false,
             "title": {
               "zh-CN": "显示微小序号角标",
-              "en-US": "Show Subtle Index Mark"
+              "zh-TW": "顯示微小序號角標",
+              "en": "Show Subtle Index Mark",
+              "en-US": "Show Subtle Index Mark",
+              "ja": "控えめな番号記号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "a46ada7267bfc60ccc8c6d05c3e3ac816650140911b42bc8c8aec02355d247d9"
+  "digest": "d54e870fc18b9d9132f4697e39000ee959468d46b8ba221ea6bcc7ab92f28479"
 }

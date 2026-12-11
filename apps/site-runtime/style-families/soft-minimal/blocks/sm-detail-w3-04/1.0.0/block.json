@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "15 · 双联实景主副控台",
-    "en-US": "15 · Split-Field Primary & Companion Detail"
+    "zh-TW": "15 · 雙聯實景主副控台",
+    "en": "15 · Split-Field Primary & Companion Detail",
+    "en-US": "15 · Split-Field Primary & Companion Detail",
+    "ja": "15 · 主副二面フィールド詳細ステージ"
   },
   "description": {
     "zh-CN": "62/38 双联实景对照详情，主幅横展铺陈与副幅纵列呼应，组照多帧一眼对比。",
-    "en-US": "62/38 split-field detail stage pairing a primary lead plate with companion sequence frames."
+    "zh-TW": "62/38 雙聯實景對照詳情，主幅橫展鋪陳與副幅縱列呼應，組照多幀一眼對比。",
+    "en": "62/38 split-field detail stage pairing a primary lead plate with companion sequence frames.",
+    "en-US": "62/38 split-field detail stage pairing a primary lead plate with companion sequence frames.",
+    "ja": "62/38 の分割詳細ステージ。主画面と連動する副列のコマ一覧を組み合わせ、組写真の流れを一望できます。"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ee59441b2e3889ed06bd697ea838764f37b03b7a8af089d404c76f39a9638cd9",
       "style.css": "a5f120c54ad098ca2cc873bcfff18827eb4c04d7cbb034e290484ea342dae1a2",
-      "script.mjs": "d7300da003f37096f727fae90be366f99b6ffb62339b312c0612c40210d915ad"
+      "script.mjs": "8afc637fb64b3efb80d2c92ba99047d3631b3b63dfe1d26bf02a3eb69e6bd3e4"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -54,7 +60,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -69,8 +78,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d7300da003f37096f727fae90be366f99b6ffb62339b312c0612c40210d915ad",
-          "bytes": 22382
+          "sha256": "8afc637fb64b3efb80d2c92ba99047d3631b3b63dfe1d26bf02a3eb69e6bd3e4",
+          "bytes": 24048
         }
       },
       "paramsSchema": {
@@ -83,7 +92,10 @@
             "default": "62-38",
             "title": {
               "zh-CN": "主副比例",
-              "en-US": "Field Split"
+              "zh-TW": "主副比例",
+              "en": "Field Split",
+              "en-US": "Field Split",
+              "ja": "フィールド分割比"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -93,7 +105,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数",
-              "en-US": "Show EXIF Line"
+              "zh-TW": "顯示參數",
+              "en": "Show EXIF Line",
+              "en-US": "Show EXIF Line",
+              "ja": "EXIF 行を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -123,5 +138,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "de37ea337735f460c334b459b76d8677e285c6f1eb4fe01274a73e12a44a6958"
+  "digest": "0afa94e75593bae7ef1c06fba0c0e5c8d198f6b9c65a363629bf3eda2272da33"
 }

@@ -18,6 +18,8 @@
  * 补齐新建（insertModule）/ 复制（duplicateModule）/ 任意位移（moveModuleTo），
  * 三者都做 catalog section 目标重映射（任务书 §2.5）。
  */
+import { pickLocalizedText } from '@psb/i18n';
+
 import type { CollectionSummaryView, Localized } from '../../data/types.js';
 import { PageLayoutSchema, type PageLayout } from '@psb/core-schema';
 
@@ -124,19 +126,9 @@ function otherLocaleIntros(intro: unknown, sourceLocale: string): Readonly<Recor
   return result;
 }
 
-/** Localized 映射里取源语言那条；缺该键回退第一条字符串值，都没有给空串。 */
+/** Localized 映射里按 BCP-47 同源回退取源语言那条；缺该键回退第一条字符串值，都没有给空串。 */
 export function localizedIntroText(intro: unknown, sourceLocale: string): string {
-  if (typeof intro !== 'object' || intro === null) {
-    return '';
-  }
-  const entries = Object.entries(intro as Record<string, unknown>).filter(
-    (entry): entry is [string, string] => typeof entry[1] === 'string',
-  );
-  const preferred = entries.find(([locale]) => locale === sourceLocale);
-  if (preferred !== undefined) {
-    return preferred[1];
-  }
-  return entries[0]?.[1] ?? '';
+  return pickLocalizedText(intro, sourceLocale, { allowEmpty: true });
 }
 
 /** 页面列表与编辑器共用的简介取值入口（取源语言那条，缺键回退第一条）。 */

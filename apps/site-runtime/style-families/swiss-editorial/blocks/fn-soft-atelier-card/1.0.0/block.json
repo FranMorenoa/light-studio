@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "扉页导览柔雾功能块",
-    "en-US": "Soft Atelier Directory Card"
+    "zh-TW": "扉頁導覽柔霧功能塊",
+    "en": "Soft Atelier Directory Card",
+    "en-US": "Soft Atelier Directory Card",
+    "ja": "柔霧アトリエ扉案内カード"
   },
   "description": {
     "zh-CN": "无生硬框线的柔雾质感扉页功能块，承托导览简介与单一主行动引导按钮",
-    "en-US": "Borderless tonal frontispiece utility block with clean heading, prose & CTA"
+    "zh-TW": "無生硬框線的柔霧質感扉頁功能塊，承托導覽簡介與單一主行動引導按鈕",
+    "en": "Borderless tonal frontispiece utility block with clean heading, prose & CTA",
+    "en-US": "Borderless tonal frontispiece utility block with clean heading, prose & CTA",
+    "ja": "硬い枠線のない柔らかな質感の扉ブロック。見出し・案内文・ひとつの明快な行動ボタンを端正に収めます"
   },
   "category": "editorial-utility",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,10 +111,17 @@
             "default": "tinted",
             "title": {
               "zh-CN": "展室底面质感",
-              "en-US": "Atelier surface"
+              "zh-TW": "展室底面質感",
+              "en": "Atelier surface",
+              "en-US": "Atelier surface",
+              "ja": "空間の背景質感"
             },
             "description": {
-              "zh-CN": "使用柔和微抬底色或完全融入页面背景"
+              "zh-CN": "使用柔和微抬底色或完全融入页面背景",
+              "zh-TW": "使用柔和微抬底色或完全融入頁面背景",
+              "en": "Use a subtly elevated card surface or blend flat into background",
+              "en-US": "Use a subtly elevated card surface or blend flat into background",
+              "ja": "わずかに浮き立つ面色を使うか、ページ背景にそのまま馴染ませます"
             },
             "uiGroup": "display",
             "widget": "segmented"
@@ -116,10 +132,17 @@
             "default": "left",
             "title": {
               "zh-CN": "文本对齐",
-              "en-US": "Text alignment"
+              "zh-TW": "文字對齊",
+              "en": "Text alignment",
+              "en-US": "Text alignment",
+              "ja": "テキスト揃え"
             },
             "description": {
-              "zh-CN": "设置扉页卡内的排版对齐方向"
+              "zh-CN": "设置扉页卡内的排版对齐方向",
+              "zh-TW": "設定扉頁卡內的排版對齊方向",
+              "en": "Set text alignment inside the atelier utility card",
+              "en-US": "Set text alignment inside the atelier utility card",
+              "ja": "扉案内カード内のテキスト揃え方向を設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -141,5 +164,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "aad8c39591d75a17471d6c7d31fbe5f1c9c3b484a0bd6b046745ca11f820b901"
+  "digest": "0c5954ae4089e39e01ac9a589132481c45ea8f5706e5607b0393437038b793bd"
 }

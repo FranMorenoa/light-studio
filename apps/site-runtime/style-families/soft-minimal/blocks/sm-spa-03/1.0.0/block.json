@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "03 · 疏密流畅矩阵",
-    "en-US": "03 · Fluid Density Matrix"
+    "zh-TW": "03 · 疏密流暢矩陣",
+    "en": "03 · Fluid Density Matrix",
+    "en-US": "03 · Fluid Density Matrix",
+    "ja": "03 · 流動密度マトリックス"
   },
   "description": {
     "zh-CN": "十二列非对称节奏矩阵，可在宽松大留白与紧凑编排密度间流畅切换，清晰锚定主次幅视觉节奏。",
-    "en-US": "Asymmetric 12-column spatial cadence matrix switching smoothly between airy spread and compact density."
+    "zh-TW": "十二列非對稱節奏矩陣，可在寬鬆大留白與緊湊編排密度間流暢切換，清晰錨定主次幅視覺節奏。",
+    "en": "Asymmetric 12-column spatial cadence matrix switching smoothly between airy spread and compact density.",
+    "en-US": "Asymmetric 12-column spatial cadence matrix switching smoothly between airy spread and compact density.",
+    "ja": "12 列の非対称空間マトリックス。ゆったりした余白配置と高密度配列を切り替え、主従のリズムを整えます。"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e2ddd252f2f9f70ee275533a24de61f255db50d7de9e9ea2dbe85cbf5606c67a",
       "style.css": "3800536cd5d196be4551fd0e1ae98198abfd8d25d086765bb5262dbb83beb8c7",
-      "script.mjs": "35bd8d9ee61c69bac0b6c41ead6548fcdfc8aa4d828afaee46aec8e38a9e2894"
+      "script.mjs": "63f543a9f6d77d6fd3feba450515102028f8d4c47d3d1bc1ed9636780b0ce2ec"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "35bd8d9ee61c69bac0b6c41ead6548fcdfc8aa4d828afaee46aec8e38a9e2894",
-          "bytes": 9122
+          "sha256": "63f543a9f6d77d6fd3feba450515102028f8d4c47d3d1bc1ed9636780b0ce2ec",
+          "bytes": 10216
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "画廊疏密节奏",
-              "en-US": "Spatial density"
+              "zh-TW": "畫廊疏密節奏",
+              "en": "Spatial density",
+              "en-US": "Spatial density",
+              "ja": "空間密度"
             },
             "description": {
               "zh-CN": "切换宽松呼吸排布或紧凑密排矩阵",
-              "en-US": "Spatial density"
+              "zh-TW": "切換寬鬆呼吸排布或緊湊密排矩陣",
+              "en": "Spatial density",
+              "en-US": "Spatial density",
+              "ja": "ゆったりした余白配置または高密度マトリックスを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示网格发丝分割线",
-              "en-US": "Show hairline dividers"
+              "zh-TW": "顯示網格髮絲分割線",
+              "en": "Show hairline dividers",
+              "en-US": "Show hairline dividers",
+              "ja": "極細仕切り線を表示"
             },
             "description": {
               "zh-CN": "在每幅上方显示极细结构分界线",
-              "en-US": "Show hairline dividers"
+              "zh-TW": "在每幅上方顯示極細結構分界線",
+              "en": "Show hairline dividers",
+              "en-US": "Show hairline dividers",
+              "ja": "各フレーム上部に極細の構造仕切り線を表示"
             },
             "uiGroup": "style",
             "widget": "toggle"
@@ -152,11 +191,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -187,5 +232,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "885a2fd02b51af2abdb70ee197572d0f3e27899d13ffff4928da2351a40ab9fc"
+  "digest": "ca2f2a716ccf305e577c7c9e73de9959f86259b3b6f125e6526808e4fabead78"
 }

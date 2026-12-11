@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "10 · 展室移门导轨手风琴",
-    "en-US": "10 · Sliding-Partition Room"
+    "zh-TW": "10 · 展室移門導軌手風琴",
+    "en": "10 · Sliding-Partition Room",
+    "en-US": "10 · Sliding-Partition Room",
+    "ja": "10 · スライド障子ルーム"
   },
   "description": {
     "zh-CN": "上下导轨框定半透明隔扇，悬停开启任意展室移门即退去纱雾显露清澈画幅。",
-    "en-US": "Shoji-like sliding partition doors set between continuous top and bottom rails, clearing mist upon activation."
+    "zh-TW": "上下導軌框定半透明隔扇，懸停開啟任意展室移門即退去紗霧顯露清澈畫幅。",
+    "en": "Shoji-like sliding partition doors set between continuous top and bottom rails, clearing mist upon activation.",
+    "en-US": "Shoji-like sliding partition doors set between continuous top and bottom rails, clearing mist upon activation.",
+    "ja": "上下レールに収まった半透明の障子扉。ホバーで開いた扉から霞が晴れ、鮮明な写真が現れます。"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "aa204e855631c6471b8f6ccdb2880a62a5b024d7747af3b3f57da37e8c80ba05",
       "style.css": "2d625a63c3497317c16e3bf39e5e87d9202cc35282fbd4a31545a78a410c73d3",
-      "script.mjs": "aa8e42f6291596bf165cf898c4dc2ef186a753db12d5c090de1bbc790b91551d"
+      "script.mjs": "eddabbe8d7e348347a5223352ad8417a63a8a4c27a875d96e1601e4a1e1d1065"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "aa8e42f6291596bf165cf898c4dc2ef186a753db12d5c090de1bbc790b91551d",
-          "bytes": 13342
+          "sha256": "eddabbe8d7e348347a5223352ad8417a63a8a4c27a875d96e1601e4a1e1d1065",
+          "bytes": 14021
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "framed",
             "title": {
               "zh-CN": "导轨框型",
-              "en-US": "Track rail"
+              "zh-TW": "導軌框型",
+              "en": "Track rail",
+              "en-US": "Track rail",
+              "ja": "トラックレール形式"
             },
             "description": {
               "zh-CN": "选择完整上下导轨框或极简边轨",
-              "en-US": "Show full partition rails or minimal tracks"
+              "zh-TW": "選擇完整上下導軌框或極簡邊軌",
+              "en": "Show full partition rails or minimal tracks",
+              "en-US": "Show full partition rails or minimal tracks",
+              "ja": "上下の完全な引き戸レールか最小限の枠レールを選択"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示移门注脚",
-              "en-US": "Show door metadata"
+              "zh-TW": "顯示移門註腳",
+              "en": "Show door metadata",
+              "en-US": "Show door metadata",
+              "ja": "扉のメタ情報を表示"
             },
             "description": {
               "zh-CN": "在隔扇底部展示作品标题与编号",
-              "en-US": "Show title and index inside active partition"
+              "zh-TW": "在隔扇底部展示作品標題與編號",
+              "en": "Show title and index inside active partition",
+              "en-US": "Show title and index inside active partition",
+              "ja": "開いた障子面の下部にタイトルと番号を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "865aece5d778bc94b6b43af25e5999e606500be34276ce61af1afdab033d73b0"
+  "digest": "5d56f418da045d6221ee33907a3477c2df426dfc08b7b0234ea53d067dcc9c73"
 }

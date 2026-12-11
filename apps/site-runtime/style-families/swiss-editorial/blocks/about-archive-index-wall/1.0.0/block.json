@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "极简瑞士细线目录档案墙",
-    "en-US": "Swiss Hairline Directory Wall"
+    "zh-TW": "極簡瑞士細線目錄檔案牆",
+    "en": "Swiss Hairline Directory Wall",
+    "en-US": "Swiss Hairline Directory Wall",
+    "ja": "スイス極細線ディレクトリ壁"
   },
   "description": {
     "zh-CN": "彻底去卡片化的瑞士美术馆细线目录墙，左列条目索引、右列配可选图版或二维码",
-    "en-US": "Box-free Swiss museum hairline directory paired with optional visual plates"
+    "zh-TW": "徹底去卡片化的瑞士美術館細線目錄牆，左列條目索引、右列配選用圖版或 QR Code",
+    "en": "Box-free Swiss museum hairline directory paired with optional visual plates",
+    "en-US": "Box-free Swiss museum hairline directory paired with optional visual plates",
+    "ja": "枠線を排した極細罫線のスイス美術館ディレクトリ壁。左に索引一覧、右に図版や QR を配します"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e5277eed1b63c332edb9abdc13f02712cb97f17623b6add592b48e5dc5e1ac17",
       "style.css": "2f4e03d13d1240ea5c8e3301d8daf54511166d71ecce5cd443f15264e169d3df",
-      "script.mjs": "5d484b55318fd367a68e0741e0a812987a53a7f6150b57f375fa366e148bb669"
+      "script.mjs": "8abf89c85b007a05a75fd79e4683c82b040abe933e35a4b287e3ebe276f12c23"
     }
   },
   "preview": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,8 +110,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5d484b55318fd367a68e0741e0a812987a53a7f6150b57f375fa366e148bb669",
-          "bytes": 6156
+          "sha256": "8abf89c85b007a05a75fd79e4683c82b040abe933e35a4b287e3ebe276f12c23",
+          "bytes": 6883
         }
       },
       "paramsSchema": {
@@ -115,10 +124,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "目录行高密度",
-              "en-US": "Row spacing"
+              "zh-TW": "目錄行高密度",
+              "en": "Row spacing",
+              "en-US": "Row spacing",
+              "ja": "行高の密度"
             },
             "description": {
-              "zh-CN": "切换宽裕或紧致细线目录行距"
+              "zh-CN": "切换宽裕或紧致细线目录行距",
+              "zh-TW": "切換寬裕或緊緻細線目錄行距",
+              "en": "Switch between generous and compact ruled directory row height",
+              "en-US": "Switch between generous and compact ruled directory row height",
+              "ja": "ゆったりした行間または引き締まった細線目録の行高を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -128,10 +144,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示目录细线",
-              "en-US": "Show hairlines"
+              "zh-TW": "顯示目錄細線",
+              "en": "Show hairlines",
+              "en-US": "Show hairlines",
+              "ja": "目録の極細線を表示"
             },
             "description": {
-              "zh-CN": "在目录条目之间显示 1px 瑞士分割线"
+              "zh-CN": "在目录条目之间显示 1px 瑞士分割线",
+              "zh-TW": "在目錄條目之間顯示 1px 瑞士分割線",
+              "en": "Show 1px Swiss hairline dividers between directory rows",
+              "en-US": "Show 1px Swiss hairline dividers between directory rows",
+              "ja": "目録の項目間に 1px のスイス式仕切り線を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -141,10 +164,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示右侧伴随预览",
-              "en-US": "Show preview column"
+              "zh-TW": "顯示右側伴隨預覽",
+              "en": "Show preview column",
+              "en-US": "Show preview column",
+              "ja": "右列にプレビューを表示"
             },
             "description": {
-              "zh-CN": "有图片素材时在右侧栏显示缩略图版"
+              "zh-CN": "有图片素材时在右侧栏显示缩略图版",
+              "zh-TW": "有圖片素材時在右側欄顯示縮圖版",
+              "en": "Show thumbnail preview plates in the right column when available",
+              "en-US": "Show thumbnail preview plates in the right column when available",
+              "ja": "画像素材がある場合に右列へサムネイル図版を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +204,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "439343949ce098d6025bb180ed901943bfe417a94ae33207ffb05d6615d7e0e4"
+  "digest": "e620a13f481f372aef3af86158a9310805f9ff7c4485b840f6ec8358690a3bde"
 }

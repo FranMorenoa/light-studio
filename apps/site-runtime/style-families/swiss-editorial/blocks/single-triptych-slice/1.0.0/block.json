@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "单图三联切窗",
-    "en-US": "Single-Photo Architectural Slicing"
+    "zh-TW": "單圖三聯切窗",
+    "en": "Single-Photo Architectural Slicing",
+    "en-US": "Single-Photo Architectural Slicing",
+    "ja": "単写真・三連建築スリット"
   },
   "description": {
     "zh-CN": "建筑三道竖向切窗遮罩穿透单幅完整照片，错落隙缝间保留天际与透视连贯",
-    "en-US": "Three staggered architectural window slits slicing across one continuous photograph"
+    "zh-TW": "建築三道垂直切窗遮罩穿透單幅完整照片，錯落隙縫間保留天際與透視連貫",
+    "en": "Three staggered architectural window slits slicing across one continuous photograph",
+    "en-US": "Three staggered architectural window slits slicing across one continuous photograph",
+    "ja": "1枚の写真を貫く3本の段違い垂直スリット窓。隙間の向こうで水平線と遠近感が途切れなく繋がります"
   },
   "category": "single-photo",
   "provenance": {
@@ -58,7 +64,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -115,10 +124,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -129,10 +145,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -143,10 +166,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -157,10 +187,17 @@
             "default": "stepped",
             "title": {
               "zh-CN": "三窗切分轮廓",
-              "en-US": "Window silhouette"
+              "zh-TW": "三窗切分輪廓",
+              "en": "Window silhouette",
+              "en-US": "Window silhouette",
+              "ja": "3窓スリット輪郭"
             },
             "description": {
-              "zh-CN": "切换错步阶梯切窗或拱形高窗切分"
+              "zh-CN": "切换错步阶梯切窗或拱形高窗切分",
+              "zh-TW": "切換錯步階梯切窗或拱形高窗切分",
+              "en": "Switch between stepped staggered slits and tall arched window slices",
+              "en-US": "Switch between stepped staggered slits and tall arched window slices",
+              "ja": "段違いのスリット配列または高いアーチ窓型の分割を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -171,10 +208,17 @@
             "default": "fine",
             "title": {
               "zh-CN": "窗缝间隙宽度",
-              "en-US": "Slit gap width"
+              "zh-TW": "窗縫間隙寬度",
+              "en": "Slit gap width",
+              "en-US": "Slit gap width",
+              "ja": "スリット隙間幅"
             },
             "description": {
-              "zh-CN": "调节三道建筑竖窗之间的暗缝宽窄"
+              "zh-CN": "调节三道建筑竖窗之间的暗缝宽窄",
+              "zh-TW": "調節三道建築垂直窗之間的暗縫寬窄",
+              "en": "Adjust dark divider width between the three vertical window slits",
+              "en-US": "Adjust dark divider width between the three vertical window slits",
+              "ja": "3本の建築スリット窓を隔てる暗線ギャップ幅を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -184,10 +228,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底部参数",
-              "en-US": "Show EXIF details"
+              "zh-TW": "顯示底部參數",
+              "en": "Show EXIF details",
+              "en-US": "Show EXIF details",
+              "ja": "下部に撮影データを表示"
             },
             "description": {
-              "zh-CN": "在三联切窗下方显示图注与参数"
+              "zh-CN": "在三联切窗下方显示图注与参数",
+              "zh-TW": "在三聯切窗下方顯示圖註與參數",
+              "en": "Show caption and EXIF metadata beneath the three slits",
+              "en-US": "Show caption and EXIF metadata beneath the three slits",
+              "ja": "3連スリット窓の下にキャプションと撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "dc86e92a64f47a7d29ef981cdcf30e5ba882d60d55e00512ec548cecacac37ab"
+  "digest": "b0d7b6d54da938db42207d4643341272a3652436eb105eaa6af5c4d10cd07ee0"
 }

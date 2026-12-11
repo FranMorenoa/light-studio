@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "竖向编目手风琴展卷",
-    "en-US": "Vertical Index Drawer"
+    "zh-TW": "直向編目手風琴展卷",
+    "en": "Vertical Index Drawer",
+    "en-US": "Vertical Index Drawer",
+    "ja": "縦型目次ドロワー展示"
   },
   "description": {
     "zh-CN": "默认收起为纯净瑞士细线编目清单，点选任意一行即时原比例舒展大图与拍摄参数",
-    "en-US": "Swiss directory list expanding via native details into uncropped photographs"
+    "zh-TW": "預設收起為純淨瑞士細線編目清單，點選任意一行即時原比例舒展大圖與拍攝參數",
+    "en": "Swiss directory list expanding via native details into uncropped photographs",
+    "en-US": "Swiss directory list expanding via native details into uncropped photographs",
+    "ja": "初期状態は極細罫線のシンプルな目録一覧で、任意の行を開くとその場に元比率写真と撮影データが広がります"
   },
   "category": "accordion",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "793034451e96f457ac4bab360e0b45741141e7ca77717f2c9d0eecf18e228063",
       "style.css": "f668cf2755bb8fb07f4541e07b4caff01247d80714df5554556d9ca06cb8e510",
-      "script.mjs": "59d760dd232d157be1af0b60345cae808a371621ebba72c5325113b93397b572"
+      "script.mjs": "d49e337d447d1d5e0c69e1d52345ecab950d9e1147a4dac8b5aeb298e6b241e2"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "59d760dd232d157be1af0b60345cae808a371621ebba72c5325113b93397b572",
-          "bytes": 3954
+          "sha256": "d49e337d447d1d5e0c69e1d52345ecab950d9e1147a4dac8b5aeb298e6b241e2",
+          "bytes": 4601
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-ledger-sheet",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -154,10 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "目录行内预展参数",
-              "en-US": "Show EXIF in row"
+              "zh-TW": "目錄行內預展參數",
+              "en": "Show EXIF in row",
+              "en-US": "Show EXIF in row",
+              "ja": "行内に EXIF を表示"
             },
             "description": {
-              "zh-CN": "在目录折叠行右侧预展精简 EXIF 信息"
+              "zh-CN": "在目录折叠行右侧预展精简 EXIF 信息",
+              "zh-TW": "在目錄摺疊行右側預展精簡 EXIF 資訊",
+              "en": "Preview concise EXIF metadata on collapsed directory rows",
+              "en-US": "Preview concise EXIF metadata on collapsed directory rows",
+              "ja": "折りたたみ行の右端に簡易 EXIF 情報をプレビュー表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -167,10 +204,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编目序号",
-              "en-US": "Show index number"
+              "zh-TW": "顯示編目序號",
+              "en": "Show index number",
+              "en-US": "Show index number",
+              "ja": "目録番号を表示"
             },
             "description": {
-              "zh-CN": "在每行目录左侧显示自动两位数等宽编号"
+              "zh-CN": "在每行目录左侧显示自动两位数等宽编号",
+              "zh-TW": "在每行目錄左側顯示自動兩位數等寬編號",
+              "en": "Show automatic two-digit monospace index on row left",
+              "en-US": "Show automatic two-digit monospace index on row left",
+              "ja": "各目録行の左側に2桁の等幅番号を自動表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -199,5 +243,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "0c3f6fcfda42a15457d1cc3b1ecc58ee90ccef1cfd47c33ae980babd249d6b37"
+  "digest": "7d7e8aabf3f6ba60122d7003c7f990fdd9cfd1637d2aa62b5efe20a095166abd"
 }

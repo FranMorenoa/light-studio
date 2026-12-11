@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "无缝变身策展长廊",
-    "en-US": "Seamless Shared-Element Morph Gallery"
+    "zh-TW": "無縫變身策展長廊",
+    "en": "Seamless Shared-Element Morph Gallery",
+    "en-US": "Seamless Shared-Element Morph Gallery",
+    "ja": "シームレスモーフ・キュレーション回廊"
   },
   "description": {
     "zh-CN": "无框错落画廊编排：点开任意一幅作品即展开聚焦舞台与详注，其余作品自动列为侧翼或底排索引",
-    "en-US": "Borderless asymmetric editorial spread where expanding any work promotes it to center stage while siblings align as an index rail"
+    "zh-TW": "無框錯落畫廊編排：點開任意一幅作品即展開聚焦舞台與詳註，其餘作品自動列為側翼或底排索引",
+    "en": "Borderless asymmetric editorial spread where expanding any work promotes it to center stage while siblings align as an index rail",
+    "en-US": "Borderless asymmetric editorial spread where expanding any work promotes it to center stage while siblings align as an index rail",
+    "ja": "作品を選ぶとその場が主役ステージと詳細注釈に開き、他の作品は自動的に脇や下段の索引列へ整列します"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "e063a588024b367c943ebe6be13e0c5906b21774f21d315a2e6aa4865c9ee304",
       "style.css": "840aca09ce4a2084c821d7a7b962da8cce8c718e139c2f76ec407baf0573d6a2",
-      "script.mjs": "90d39db75c5df1c6d6fe1e5dd21d9ba9d770786ed13cb2d6b05c59ee8a7a5b6c"
+      "script.mjs": "c3a327c02ee07359143b2744a4cd27fcba305f5787de1fd78f404f5ca22ccafa"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "90d39db75c5df1c6d6fe1e5dd21d9ba9d770786ed13cb2d6b05c59ee8a7a5b6c",
-          "bytes": 6039
+          "sha256": "c3a327c02ee07359143b2744a4cd27fcba305f5787de1fd78f404f5ca22ccafa",
+          "bytes": 6644
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "right",
             "title": {
               "zh-CN": "索引边栏位置",
-              "en-US": "Index rail side"
+              "zh-TW": "索引邊欄位置",
+              "en": "Index rail side",
+              "en-US": "Index rail side",
+              "ja": "索引列の左右側"
             },
             "description": {
-              "zh-CN": "切换聚焦展开时其余作品的停靠侧位"
+              "zh-CN": "切换聚焦展开时其余作品的停靠侧位",
+              "zh-TW": "切換聚焦展開時其餘作品的停靠側位",
+              "en": "Choose which side inactive plates dock to during expansion",
+              "en-US": "Choose which side inactive plates dock to during expansion",
+              "ja": "1点を拡大した際、残りの作品が並ぶ索引列の位置（左右・下部）を選びます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "airy",
             "title": {
               "zh-CN": "画廊错落密度",
-              "en-US": "Spread cadence"
+              "zh-TW": "藝廊錯落密度",
+              "en": "Spread cadence",
+              "en-US": "Spread cadence",
+              "ja": "配置リズム密度"
             },
             "description": {
-              "zh-CN": "调整初始错落编排的留白松紧度"
+              "zh-CN": "调整初始错落编排的留白松紧度",
+              "zh-TW": "調整初始錯落編排的留白鬆緊度",
+              "en": "Adjust initial whitespace cadence across staggered plates",
+              "en-US": "Adjust initial whitespace cadence across staggered plates",
+              "ja": "初期配置における段違い余白の密度を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品キャプションを表示"
             },
             "description": {
-              "zh-CN": "在画幅下方展示序号、图注与拍摄参数"
+              "zh-CN": "在画幅下方展示序号、图注与拍摄参数",
+              "zh-TW": "在畫幅下方展示序號、圖註與拍攝參數",
+              "en": "Display index, caption, and EXIF metadata below each plate",
+              "en-US": "Display index, caption, and EXIF metadata below each plate",
+              "ja": "作品の下に番号・キャプション・撮影データを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "4916434ce4632ffd07cd91c113b31d9a16763c949bb9a6e3a992b3736bcbdb1b"
+  "digest": "bd0a146fa9103d8f5367194ce144dad014f607032241458d488eb408bd999cdd"
 }

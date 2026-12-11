@@ -59,7 +59,22 @@ export function init({ root, params, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const rootEl = root.querySelector('.se-det-loupe-inspect');
   const deck = root.querySelector('.se-dli-deck');
@@ -91,10 +106,22 @@ export function init({ root, params, signal }) {
 
   // Optical 2400px rail
   const rail = el('aside', 'se-dli-rail');
-  rail.setAttribute('aria-label', isZh ? '2400px 光学放大检片台' : '2400px Optical Loupe');
+  rail.setAttribute(
+    'aria-label',
+    tr(
+      '2400px 光学放大检片台',
+      '2400px 光學放大檢片台',
+      '2400px Optical Loupe',
+      '2400px 光学ルーペ',
+    ),
+  );
   const railHead = el('div', 'se-dli-rail-head');
   const statusLbl = el('span', 'se-kicker', `${zoomFactor.toFixed(1)}× · 2400PX LOUPE`);
-  const lockBtn = el('button', 'se-dli-btn', isZh ? '实时跟随 · 点击锁定' : 'LIVE · LOCK');
+  const lockBtn = el(
+    'button',
+    'se-dli-btn',
+    tr('实时跟随 · 点击锁定', '即時跟隨 · 點擊鎖定', 'LIVE · LOCK', '連動中 · クリックで固定'),
+  );
   lockBtn.type = 'button';
   setAriaState(lockBtn, 'pressed', 'false');
   railHead.append(statusLbl, lockBtn);
@@ -110,9 +137,13 @@ export function init({ root, params, signal }) {
   telemetry.append(coordsEl, resEl);
 
   const ctrls = el('div', 'se-dli-ctrls');
-  const resetBtn = el('button', 'se-dli-btn', isZh ? '焦点回中' : 'Center');
+  const resetBtn = el('button', 'se-dli-btn', tr('焦点回中', '焦點回中', 'Center', '中央に戻す'));
   resetBtn.type = 'button';
-  const tapZoomBtn = el('button', 'se-dli-btn', isZh ? '原图放大镜' : 'Zoom 2×');
+  const tapZoomBtn = el(
+    'button',
+    'se-dli-btn',
+    tr('原图放大镜', '原圖放大鏡', 'Zoom 2×', '2倍ルーペ'),
+  );
   tapZoomBtn.type = 'button';
   setAriaState(tapZoomBtn, 'pressed', 'false');
   ctrls.append(resetBtn, tapZoomBtn);
@@ -165,12 +196,8 @@ export function init({ root, params, signal }) {
     if (lens) lens.setAttribute('data-locked', String(locked));
     setAriaState(lockBtn, 'pressed', String(locked));
     lockBtn.textContent = locked
-      ? isZh
-        ? '已锁定焦点 · 解锁'
-        : 'LOCKED · UNLOCK'
-      : isZh
-        ? '实时跟随 · 锁定'
-        : 'LIVE · LOCK';
+      ? tr('已锁定焦点 · 解锁', '已鎖定焦點 · 解鎖', 'LOCKED · UNLOCK', '固定中 · 解除')
+      : tr('实时跟随 · 锁定', '即時跟隨 · 鎖定', 'LIVE · LOCK', '連動中 · 固定');
   };
 
   const syncTapZoom = () => {
@@ -179,12 +206,8 @@ export function init({ root, params, signal }) {
     if (lens) lens.setAttribute('data-tap-zoom', String(tapZoom));
     setAriaState(tapZoomBtn, 'pressed', String(tapZoom));
     tapZoomBtn.textContent = tapZoom
-      ? isZh
-        ? '退出放大'
-        : 'Exit Zoom'
-      : isZh
-        ? '原图放大镜'
-        : 'Zoom 2×';
+      ? tr('退出放大', '退出放大', 'Exit Zoom', '拡大を閉じる')
+      : tr('原图放大镜', '原圖放大鏡', 'Zoom 2×', '2倍ルーペ');
     if (img) {
       img.style.transformOrigin = `${(curX * 100).toFixed(1)}% ${(curY * 100).toFixed(1)}%`;
     }
@@ -227,7 +250,12 @@ export function init({ root, params, signal }) {
     lens.setAttribute('role', 'application');
     lens.setAttribute(
       'aria-label',
-      isZh ? '移动光标检视 2400px 细节，点击锁定焦点' : 'Move pointer to inspect 2400px grain',
+      tr(
+        '移动光标检视 2400px 细节，点击锁定焦点',
+        '移動游標檢視 2400px 細節，點擊鎖定焦點',
+        'Move pointer to inspect 2400px grain',
+        'ポインタ移動で 2400px の細部を検視、クリックで固定',
+      ),
     );
     const ptFrom = (e) => {
       const r = lens.getBoundingClientRect();
@@ -319,16 +347,19 @@ export function init({ root, params, signal }) {
   // Series switcher when multiple plates exist
   if (plates.length > 1) {
     const navRow = el('div', 'se-dli-ctrls');
-    const prevBtn = el('button', 'se-dli-btn', isZh ? '← 上一幅' : '← Prev');
+    const prevBtn = el('button', 'se-dli-btn', tr('← 上一幅', '← 上一幅', '← Prev', '← 前へ'));
     prevBtn.type = 'button';
-    const nextBtn = el('button', 'se-dli-btn', isZh ? '下一幅 →' : 'Next →');
+    const nextBtn = el('button', 'se-dli-btn', tr('下一幅 →', '下一幅 →', 'Next →', '次へ →'));
     nextBtn.type = 'button';
     const counter = el('span', 'se-meta', `01 / ${String(plates.length).padStart(2, '0')}`);
     navRow.append(prevBtn, counter, nextBtn);
 
     const strip = el('div', 'se-dli-strip');
     strip.setAttribute('role', 'tablist');
-    strip.setAttribute('aria-label', isZh ? '组照缩略图' : 'Series thumbnails');
+    strip.setAttribute(
+      'aria-label',
+      tr('组照缩略图', '組照縮圖', 'Series thumbnails', 'シリーズサムネイル'),
+    );
 
     const thumbBtns = plates.map((p, i) => {
       const srcImg = p.querySelector('img');
@@ -394,7 +425,7 @@ export function init({ root, params, signal }) {
     const toggleBtn = el(
       'button',
       'se-dli-drawer-btn',
-      summary.textContent?.trim() || (isZh ? '暗房手记' : 'Notes'),
+      summary.textContent?.trim() || tr('暗房手记', '暗房手記', 'Notes', '暗室メモ'),
     );
     toggleBtn.type = 'button';
     let open = details.hasAttribute('open');

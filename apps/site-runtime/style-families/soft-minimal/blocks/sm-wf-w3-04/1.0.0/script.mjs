@@ -11,9 +11,23 @@ function makeEl(doc, tag, cls, inst, text) {
   return setInstAttr(el, inst);
 }
 
-function isEnDoc(root) {
-  const lang = (root.ownerDocument?.documentElement?.lang || '').toLowerCase();
-  return lang.startsWith('en');
+function pickLocale4(root, zh, tw, enVal, ja) {
+  const lang = (
+    root?.ownerDocument?.documentElement?.getAttribute?.('lang') ||
+    root?.ownerDocument?.documentElement?.lang ||
+    ''
+  ).toLowerCase();
+  if (
+    lang.startsWith('zh-tw') ||
+    lang.startsWith('zh-hant') ||
+    lang.startsWith('zh-hk') ||
+    lang.startsWith('zh-mo')
+  ) {
+    return tw;
+  }
+  if (lang.startsWith('ja')) return ja;
+  if (lang.startsWith('en')) return enVal;
+  return zh;
 }
 
 function collectDomItems(root, itemSelector) {
@@ -43,9 +57,12 @@ function collectDomItems(root, itemSelector) {
 
 function createLightbox(root, inst, signal) {
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const dlg = makeEl(doc, 'dialog', 'sm-psb-dlg', inst);
-  dlg.setAttribute('aria-label', en ? 'Image inspection' : '图片灯箱检视');
+  dlg.setAttribute(
+    'aria-label',
+    loc4('图片灯箱检视', '圖片燈箱檢視', 'Image inspection', 'ライトボックス表示'),
+  );
 
   const bar = makeEl(doc, 'div', 'sm-psb-dlg-bar', inst);
   const meta = makeEl(doc, 'div', 'sm-psb-dlg-meta', inst);
@@ -53,20 +70,41 @@ function createLightbox(root, inst, signal) {
   const titleEl = makeEl(doc, 'p', 'sm-psb-dlg-title', inst, '');
   meta.append(countEl, titleEl);
 
-  const closeBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Close' : '关闭');
+  const closeBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('关闭', '關閉', 'Close', '閉じる'),
+  );
   closeBtn.type = 'button';
-  closeBtn.setAttribute('aria-label', en ? 'Close lightbox' : '关闭灯箱');
+  closeBtn.setAttribute(
+    'aria-label',
+    loc4('关闭灯箱', '關閉燈箱', 'Close lightbox', '拡大表示を閉じる'),
+  );
   bar.append(meta, closeBtn);
 
   const stage = makeEl(doc, 'div', 'sm-psb-dlg-stage', inst);
-  const prevBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Prev' : '上一张');
+  const prevBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('上一张', '上一張', 'Prev', '前へ'),
+  );
   prevBtn.type = 'button';
-  prevBtn.setAttribute('aria-label', en ? 'Previous frame' : '上一张');
+  prevBtn.setAttribute('aria-label', loc4('上一张', '上一張', 'Previous frame', '前のコマへ'));
   const pic = makeEl(doc, 'img', 'sm-psb-dlg-img', inst);
   pic.alt = '';
-  const nextBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'Next' : '下一张');
+  const nextBtn = makeEl(
+    doc,
+    'button',
+    'sm-psb-ctrl-btn',
+    inst,
+    loc4('下一张', '下一張', 'Next', '次へ'),
+  );
   nextBtn.type = 'button';
-  nextBtn.setAttribute('aria-label', en ? 'Next frame' : '下一张');
+  nextBtn.setAttribute('aria-label', loc4('下一张', '下一張', 'Next frame', '次のコマへ'));
   stage.append(prevBtn, pic, nextBtn);
 
   const footEl = makeEl(doc, 'p', 'sm-psb-dlg-foot', inst, '');
@@ -151,7 +189,7 @@ export function init({ root, signal }) {
   const rootEl = root.querySelector('[data-psb-root]');
   const inst = rootEl?.getAttribute('data-psb-root') || '';
   const doc = root.ownerDocument;
-  const en = isEnDoc(root);
+  const loc4 = (zh, tw, enVal, ja) => pickLocale4(root, zh, tw, enVal, ja);
   const items = collectDomItems(root, '.sm-wfm04-item');
   const lightbox = createLightbox(root, inst, localSig);
   cleanups.push(() => lightbox.destroy());
@@ -200,33 +238,36 @@ export function init({ root, signal }) {
         const key = ratio > 1.7 ? 'pano' : ratio >= 1.05 ? 'land' : 'port';
         const label =
           key === 'pano'
-            ? en
-              ? 'Cinema'
-              : '宽幅'
+            ? loc4('宽幅', '寬幅', 'Cinema', 'シネマ')
             : key === 'land'
-              ? en
-                ? 'Landscape'
-                : '横幅'
-              : en
-                ? 'Portrait'
-                : '竖幅';
+              ? loc4('横幅', '橫幅', 'Landscape', '横位置')
+              : loc4('竖幅', '豎幅', 'Portrait', '縦位置');
         if (!groups.has(key)) groups.set(key, { key, label, thumb: it.src, items: [] });
         groups.get(key).items.push(it);
       });
       if (groups.size >= 2) {
         const bar = makeEl(doc, 'div', 'sm-psb-filter-bar', inst);
         bar.setAttribute('role', 'group');
-        bar.setAttribute('aria-label', en ? 'Filter frames by format' : '按画幅筛选');
+        bar.setAttribute(
+          'aria-label',
+          loc4('按画幅筛选', '依畫幅篩選', 'Filter frames by format', '比率で絞り込み'),
+        );
         const status = makeEl(
           doc,
           'span',
           'sm-psb-ctrl-meta',
           inst,
-          (en ? 'All ' : '全部 ') + items.length,
+          loc4('全部 ', '全部 ', 'All ', 'すべて ') + items.length,
         );
         let activeKey = 'all';
         const btns = [];
-        const allBtn = makeEl(doc, 'button', 'sm-psb-ctrl-btn', inst, en ? 'All' : '全部');
+        const allBtn = makeEl(
+          doc,
+          'button',
+          'sm-psb-ctrl-btn',
+          inst,
+          loc4('全部', '全部', 'All', 'すべて'),
+        );
         allBtn.type = 'button';
         ((el, on) => {
           el.setAttribute('aria-pressed', String(on));
@@ -254,7 +295,9 @@ export function init({ root, signal }) {
             if (vis) shown += 1;
           });
           status.textContent =
-            (activeKey === 'all' ? (en ? 'All ' : '全部 ') : '') + shown + (en ? ' frames' : ' 帧');
+            (activeKey === 'all' ? loc4('全部 ', '全部 ', 'All ', 'すべて ') : '') +
+            shown +
+            loc4(' 帧', ' 幀', ' frames', ' 枚');
         };
         allBtn.addEventListener('click', () => applyFilter('all'), { signal });
         for (const g of groups.values()) {

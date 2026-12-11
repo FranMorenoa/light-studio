@@ -25,13 +25,33 @@ export function init({ root, params, signal, reducedMotion }) {
   const pad2 = (n) => String(n).padStart(2, '0');
   const isInward =
     (params?.rippleDirection || section.dataset.psbParamRippledirection) === 'inward';
+  const loc = (() => {
+    const docLang = ((root.ownerDocument || document)?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
+
   let rafId = 0;
 
   const hud = make('div', 'se-srr-hud');
   const readout = make('span', 'se-counter', `WAVE 01 / ${pad2(acts.length)}`);
   const nav = make('div', 'se-srr-nav');
   nav.setAttribute('role', 'group');
-  nav.setAttribute('aria-label', 'Ripple rings acts');
+  nav.setAttribute(
+    'aria-label',
+    tr('光环涟漪幕次', '光環漣漪幕次', 'Ripple rings acts', '波紋リング場面'),
+  );
 
   const buttons = acts.map((act, i) => {
     const btn = make('button', 'se-srr-pill', pad2(i + 1));

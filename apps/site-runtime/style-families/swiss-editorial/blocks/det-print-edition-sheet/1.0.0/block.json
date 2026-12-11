@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "收藏微喷规格与挂墙参考页",
-    "en-US": "Print Edition & Wall Scale Detail"
+    "zh-TW": "收藏微噴規格與掛牆參考頁",
+    "en": "Print Edition & Wall Scale Detail",
+    "en-US": "Print Edition & Wall Scale Detail",
+    "ja": "プリント仕様＆壁面縮尺詳細"
   },
   "description": {
     "zh-CN": "为艺术微喷与限量版次展示设计的装裱双层画框页面，配边注版权说明栏",
-    "en-US": "Collector archival edition plate presentation with bevelled frame options"
+    "zh-TW": "為藝術微噴與限量版次展示設計的裝裱雙層畫框頁面，配邊註版權說明欄",
+    "en": "Collector archival edition plate presentation with bevelled frame options",
+    "en-US": "Collector archival edition plate presentation with bevelled frame options",
+    "ja": "ファインアートプリントや限定エディション向けに設計された二重額装ビュー。余白注記と権利表示欄を備えます"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "0b7cf0726da1b3d0167940843d507abf153e4c0556fcca05c740e5b900f10cab",
       "style.css": "eb34c1b56fd255c767a11f2097c3c8245a3137754401a2b989b6f96475f64432",
-      "script.mjs": "5c3fd523fd402c6ef98179d17b8ea9461f012eacb00ce281fdc03c7cfbb9fc64"
+      "script.mjs": "73e6bbf3d4da16dfe8e905de5402de6901aad0e7554c8e818deb456f2a207edf"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5c3fd523fd402c6ef98179d17b8ea9461f012eacb00ce281fdc03c7cfbb9fc64",
-          "bytes": 11106
+          "sha256": "73e6bbf3d4da16dfe8e905de5402de6901aad0e7554c8e818deb456f2a207edf",
+          "bytes": 12287
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "ebony-line",
             "title": {
               "zh-CN": "装裱框边材质",
-              "en-US": "Frame finish"
+              "zh-TW": "裝裱框邊材質",
+              "en": "Frame finish",
+              "en-US": "Frame finish",
+              "ja": "額縁フレームの素材"
             },
             "description": {
-              "zh-CN": "黑胡桃细框、原木温润框或无框飘挂"
+              "zh-CN": "黑胡桃细框、原木温润框或无框飘挂",
+              "zh-TW": "黑胡桃細框、原木溫潤框或無框飄掛",
+              "en": "Choose slim dark walnut, natural oak, or frameless float mount",
+              "en-US": "Choose slim dark walnut, natural oak, or frameless float mount",
+              "ja": "細身のダークウォールナット・ナチュラルウッド・額縁なしから選べます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "generous",
             "title": {
               "zh-CN": "印纸留白卡边",
-              "en-US": "Archival margin"
+              "zh-TW": "印紙留白卡邊",
+              "en": "Archival margin",
+              "en-US": "Archival margin",
+              "ja": "印画紙の周囲余白"
             },
             "description": {
-              "zh-CN": "博物馆级宽裕白边或适中画框衬边"
+              "zh-CN": "博物馆级宽裕白边或适中画框衬边",
+              "zh-TW": "博物館級寬裕白邊或適中畫框襯邊",
+              "en": "Choose generous museum mat margins or balanced frame borders",
+              "en-US": "Choose generous museum mat margins or balanced frame borders",
+              "ja": "美術館仕様の広い余白またはバランスの良い額装余白を選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示微喷印章参数",
-              "en-US": "Show edition colophon"
+              "zh-TW": "顯示微噴印章參數",
+              "en": "Show edition colophon",
+              "en-US": "Show edition colophon",
+              "ja": "版次仕様印を表示"
             },
             "description": {
-              "zh-CN": "保留版面编号、图注与曝光参数"
+              "zh-CN": "保留版面编号、图注与曝光参数",
+              "zh-TW": "保留版面編號、圖註與曝光參數",
+              "en": "Keep edition numbering, plate captions, and exposure specs",
+              "en-US": "Keep edition numbering, plate captions, and exposure specs",
+              "ja": "版番号・キャプション・露出仕様を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "27132067355a31099066ef4041169492636f29ca786a1e52b01d1a6c9e6177b6"
+  "digest": "867f1dfbcf9cea7ba2c6627f8de9f9672cefa1782c1e667a76cf82a20d545962"
 }

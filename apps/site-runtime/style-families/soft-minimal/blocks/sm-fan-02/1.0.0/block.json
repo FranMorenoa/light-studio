@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "02 · 斜角阶梯瀑布扇",
-    "en-US": "02 · Diagonal Stepped Fan"
+    "zh-TW": "02 · 斜角階梯瀑布扇",
+    "en": "02 · Diagonal Stepped Fan",
+    "en-US": "02 · Diagonal Stepped Fan",
+    "ja": "02 · 斜め階段カスケードファン"
   },
   "description": {
     "zh-CN": "样片呈斜角阶梯瀑布依次扇开，悬停任意卡面即水平归正并轻柔上浮显影。",
-    "en-US": "Diagonal stepped cascade of overlapping prints leveling upright and lifting cleanly on hover."
+    "zh-TW": "樣片呈斜角階梯瀑布依序扇開，懸停任意卡面即水平歸正並輕柔上浮顯影。",
+    "en": "Diagonal stepped cascade of overlapping prints leveling upright and lifting cleanly on hover.",
+    "en-US": "Diagonal stepped cascade of overlapping prints leveling upright and lifting cleanly on hover.",
+    "ja": "斜め階段状に重なり開いたカードが、ホバーで水平に起き上がり滑らかに浮かび上がります。"
   },
   "category": "fan",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "bba0d092cfc607219783bba01656724fd68fc4943026527f0af934acaa6e4273",
       "style.css": "e007f479efd46416b9ed6bc179eac78058b0cfee25a96df3036908e66291cf29",
-      "script.mjs": "3c96a261c95812e7ff30687449f82c6d17ca7bafbfa88bd30d89fc8fd725e492"
+      "script.mjs": "496f946102e1b5c27a475f0c76609e5b6bdad9667a1dfa3fbfed082adf2e3587"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "3c96a261c95812e7ff30687449f82c6d17ca7bafbfa88bd30d89fc8fd725e492",
-          "bytes": 15826
+          "sha256": "496f946102e1b5c27a475f0c76609e5b6bdad9667a1dfa3fbfed082adf2e3587",
+          "bytes": 16505
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "tight",
             "title": {
               "zh-CN": "叠扇松紧",
-              "en-US": "Cascade spacing"
+              "zh-TW": "疊扇鬆緊",
+              "en": "Cascade spacing",
+              "en-US": "Cascade spacing",
+              "ja": "カスケード間隔"
             },
             "description": {
               "zh-CN": "调节斜角瀑布的水平叠放疏密",
-              "en-US": "Control overlap spacing across stepped prints"
+              "zh-TW": "調節斜角瀑布的水平疊放疏密",
+              "en": "Control overlap spacing across stepped prints",
+              "en-US": "Control overlap spacing across stepped prints",
+              "ja": "階段状プリント間の水平重なり間隔を調整"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -138,11 +171,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示卡底注释",
-              "en-US": "Show captions"
+              "zh-TW": "顯示卡底註釋",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "キャプションを表示"
             },
             "description": {
               "zh-CN": "在卡片底缘显示序号与作品名",
-              "en-US": "Show index and title under each card"
+              "zh-TW": "在卡片底緣顯示序號與作品名",
+              "en": "Show index and title under each card",
+              "en-US": "Show index and title under each card",
+              "ja": "各カードの下部に番号とタイトルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -174,5 +213,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "febfe4b5ea7ed833735bbc8d8f793ef88d7a1a9921af6d0f2d49569f398e4ea0"
+  "digest": "22132b865a8022853927f4dd2827bcd731e9cacc56c9a789ba60a785a4774b35"
 }

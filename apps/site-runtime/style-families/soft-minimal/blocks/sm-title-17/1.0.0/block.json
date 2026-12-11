@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "17 · 巨幅分割影字并置刊头",
-    "en-US": "17 · Split Typographic Lockup"
+    "zh-TW": "17 · 巨幅分割影字並置刊頭",
+    "en": "17 · Split Typographic Lockup",
+    "en-US": "17 · Split Typographic Lockup",
+    "ja": "17 · 分割タイポグラフィロックアップ"
   },
   "description": {
     "zh-CN": "92% 宽幅巨型大字与右侧导语底端对齐，通过悬殊字阶与安静留白拉出刊头秩序。",
-    "en-US": "92%-measure split typographic lockup balancing macro display type against bottom-aligned prose."
+    "zh-TW": "92% 寬幅巨型大字與右側導語底端對齊，通過懸殊字階與安靜留白拉出刊頭秩序。",
+    "en": "92%-measure split typographic lockup balancing macro display type against bottom-aligned prose.",
+    "en-US": "92%-measure split typographic lockup balancing macro display type against bottom-aligned prose.",
+    "ja": "92% 幅の巨大ディスプレイ書体と右下端揃えの散文を組み合わせ、文字サイズの落差と余白で秩序を作ります。"
   },
   "category": "titles",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "ecb14b377045d6914971aab638cc02a886ebd6eeb13a3458173db0c7a7db5816",
       "style.css": "13ea0834dd6bfea0fd67c2db6b61e75864464ca69186812089f85f578120c826",
-      "script.mjs": "bb4eef59f5d9b5fcba90bdcd85949bc007097daffbefd59e6d7f66541d248068"
+      "script.mjs": "f946ff1b47574588ead5492dde694135f86bb86368521d7b66a3c80143b7a63e"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -74,7 +80,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -89,8 +98,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "bb4eef59f5d9b5fcba90bdcd85949bc007097daffbefd59e6d7f66541d248068",
-          "bytes": 5104
+          "sha256": "f946ff1b47574588ead5492dde694135f86bb86368521d7b66a3c80143b7a63e",
+          "bytes": 5701
         }
       },
       "paramsSchema": {
@@ -103,7 +112,10 @@
             "default": "balanced",
             "title": {
               "zh-CN": "分栏比例",
-              "en-US": "Split Ratio"
+              "zh-TW": "分欄比例",
+              "en": "Split Ratio",
+              "en-US": "Split Ratio",
+              "ja": "分割比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -113,7 +125,10 @@
             "default": true,
             "title": {
               "zh-CN": "紧凑行高",
-              "en-US": "Tight Display Leading"
+              "zh-TW": "緊湊行高",
+              "en": "Tight Display Leading",
+              "en-US": "Tight Display Leading",
+              "ja": "タイト行間"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -143,5 +158,5 @@
       }
     }
   ],
-  "digest": "1339d3f9176027de11beccfad3d3414ec5c46f3ca9d8bae8cbbf24c9128090dd"
+  "digest": "d34c2c1aafeffe30c53a442963247a64a48d65a5bd827d02d285199e71c6d859"
 }

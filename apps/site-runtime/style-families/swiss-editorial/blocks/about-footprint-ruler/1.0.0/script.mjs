@@ -59,7 +59,22 @@ export function init({ root, signal }) {
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const isZh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
+  const loc = (() => {
+    const docLang = (document?.documentElement?.lang || '').toLowerCase();
+    if (docLang.startsWith('ja')) return 'ja';
+    if (docLang.startsWith('zh')) {
+      return docLang.includes('tw') ||
+        docLang.includes('hant') ||
+        docLang.includes('hk') ||
+        docLang.includes('mo')
+        ? 'zh-TW'
+        : 'zh-CN';
+    }
+    if (docLang.startsWith('en')) return 'en';
+    return 'zh-CN';
+  })();
+  const tr = (cn, tw, en, ja) =>
+    loc === 'zh-TW' ? tw : loc === 'ja' ? ja : loc === 'en' ? en : cn;
 
   const wrap = root.querySelector('.se-af-wrap');
   const grid = root.querySelector('.se-af-grid');
@@ -81,16 +96,21 @@ export function init({ root, signal }) {
   const bar = el('div', 'se-af-bar');
   const axes = el('div', 'se-af-axes');
   axes.setAttribute('role', 'tablist');
-  axes.setAttribute('aria-label', isZh ? '档案标尺维度' : 'Footprint axis');
+  axes.setAttribute(
+    'aria-label',
+    tr('档案标尺维度', '檔案標尺維度', 'Footprint axis', 'アーカイブ軸'),
+  );
 
   const ticks = el('div', 'se-af-ticks');
   let axis = locations.length > 0 ? 'place' : 'year';
   let activeKey = 'all';
 
   const axisDefs = [
-    ...(locations.length > 0 ? [{ id: 'place', label: isZh ? '按拍摄地标' : 'By Location' }] : []),
+    ...(locations.length > 0
+      ? [{ id: 'place', label: tr('按拍摄地标', '依拍攝地點', 'By Location', '撮影地別') }]
+      : []),
     ...(milestoneLines.length > 0
-      ? [{ id: 'year', label: isZh ? '按年代标尺' : 'By Timeline' }]
+      ? [{ id: 'year', label: tr('按年代标尺', '依年代標尺', 'By Timeline', '年代別') }]
       : []),
   ];
 
@@ -117,7 +137,7 @@ export function init({ root, signal }) {
 
   const renderTicks = () => {
     ticks.replaceChildren();
-    const allBtn = el('button', 'se-af-tick', isZh ? '全部' : 'All');
+    const allBtn = el('button', 'se-af-tick', tr('全部', '全部', 'All', 'すべて'));
     allBtn.type = 'button';
     allBtn.dataset.afKey = 'all';
     setAriaState(allBtn, 'pressed', String(activeKey === 'all'));

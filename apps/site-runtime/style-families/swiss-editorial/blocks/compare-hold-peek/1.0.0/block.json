@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "按住透视瞬切暗房台",
-    "en-US": "Press-and-Hold Blink Darkroom Deck"
+    "zh-TW": "按住透視瞬切暗房台",
+    "en": "Press-and-Hold Blink Darkroom Deck",
+    "en-US": "Press-and-Hold Blink Darkroom Deck",
+    "ja": "長押し瞬間切替の暗室比較台"
   },
   "description": {
     "zh-CN": "零分割线完整底片按住或悬停原位瞬切对照，贴合暗房检片直觉",
-    "en-US": "Full-frame darkroom blink comparison swapping cleanly on hover, press, or focus"
+    "zh-TW": "零分割線完整底片按住或懸停原位瞬切對照，貼合暗房檢片直覺",
+    "en": "Full-frame darkroom blink comparison swapping cleanly on hover, press, or focus",
+    "en-US": "Full-frame darkroom blink comparison swapping cleanly on hover, press, or focus",
+    "ja": "境界線なしのフル画面でホバーまたは長押し中に瞬間切替し、暗室でのネガ確認そのままに比較できます"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "aa7f9e107130b1d61051942ed54b5a30e55b13233cb3abff1d14819be794d334",
       "style.css": "7aa85fdff3f72d105103a9152ae40dca2f94305b7038c6bac1a5d0563548dbfe",
-      "script.mjs": "21fe7a98ea3458e98ae1862ae11c461cf6985e0abbf7f7dd089f51a97820f379"
+      "script.mjs": "af4e37eeef4226c93c4ba68dd096862c43d97af7f516d1f36802a08d84140ef0"
     }
   },
   "preview": {
@@ -65,7 +71,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -80,8 +89,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "21fe7a98ea3458e98ae1862ae11c461cf6985e0abbf7f7dd089f51a97820f379",
-          "bytes": 12183
+          "sha256": "af4e37eeef4226c93c4ba68dd096862c43d97af7f516d1f36802a08d84140ef0",
+          "bytes": 12990
         }
       },
       "paramsSchema": {
@@ -127,10 +136,17 @@
             "default": "lockup-cinema-credit",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -141,10 +157,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +178,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -169,11 +199,17 @@
             "default": "instant",
             "title": {
               "zh-CN": "切镜节奏",
-              "en-US": "Blink response"
+              "zh-TW": "切鏡節奏",
+              "en": "Blink response",
+              "en-US": "Blink response",
+              "ja": "切替レスポンス"
             },
             "description": {
               "zh-CN": "切换零延迟瞬切或柔和过渡叠化切镜",
-              "en-US": "Instant darkroom blink swap vs smooth crossfade"
+              "zh-TW": "切換零延遲瞬切或柔和過渡疊化切鏡",
+              "en": "Instant darkroom blink swap vs smooth crossfade",
+              "en-US": "Instant darkroom blink swap vs smooth crossfade",
+              "ja": "遅延なしの瞬間切替または滑らかなクロスフェード遷移を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -183,11 +219,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示暗房台标",
-              "en-US": "Show darkroom labels"
+              "zh-TW": "顯示暗房台標",
+              "en": "Show darkroom labels",
+              "en-US": "Show darkroom labels",
+              "ja": "暗室ラベルを表示"
             },
             "description": {
               "zh-CN": "展示成对对比标识及底栏图注信息",
-              "en-US": "Show paired tags and caption metadata"
+              "zh-TW": "展示成對對比標識及底欄圖註資訊",
+              "en": "Show paired tags and caption metadata",
+              "en-US": "Show paired tags and caption metadata",
+              "ja": "比較ペアのタグと下部キャプション情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -217,5 +259,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "9b53c70cb1f7e7e87b09f34938592787203c2d1a0f2e383054103e15dddec6ec"
+  "digest": "ba360b26aafe5a2b7a4335271f705c7bd8586942ea01373ebcaa59c9191fff26"
 }

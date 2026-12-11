@@ -3,8 +3,11 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import vm from 'node:vm';
 
 import { describe, expect, it } from 'vitest';
+
+import { DESKTOP_LOCALES, getDesktopMessages } from '../../../apps/desktop/src/i18n.js';
 
 import {
   DARKROOM_TITLEBAR_OVERLAY,
@@ -166,5 +169,45 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
     expect(js).toContain('getRecentProjects');
     expect(js).toContain('switchProject');
     expect(js).toContain('restoreProject');
+  });
+
+  it('desktop i18n.ts 与 launcher.js MESSAGES 保持 zh-CN/zh-TW/en/ja 四语全覆盖', () => {
+    const cjkOrKana = /[\u3040-\u30ff\u4e00-\u9fff]/u;
+    const launcherSrc = readFileSync(join(DESKTOP_SRC, 'launcher.js'), 'utf8');
+    const startIdx = launcherSrc.indexOf('var MESSAGES = {');
+    const endIdx = launcherSrc.indexOf('\n  function negotiateLocale', startIdx);
+    const ctx = { result: null as unknown };
+    vm.runInNewContext(
+      launcherSrc.slice(startIdx, endIdx).replace(/^var MESSAGES =/, 'result ='),
+      ctx,
+    );
+    const launcherMessages = ctx.result as Record<
+      string,
+      Record<string, unknown> & { templates: Record<string, Record<string, unknown>> }
+    >;
+    const cnKeys = Object.keys(launcherMessages['zh-CN']!).sort();
+    for (const loc of DESKTOP_LOCALES) {
+      expect(Object.keys(launcherMessages[loc]!).sort()).toEqual(cnKeys);
+      const tpls = launcherMessages[loc]!.templates;
+      expect(Object.keys(tpls).sort()).toEqual(
+        Object.keys(launcherMessages['zh-CN']!.templates).sort(),
+      );
+      for (const tplId of Object.keys(tpls)) {
+        const meta = tpls[tplId]!;
+        expect(String(meta['name']).trim().length).toBeGreaterThan(0);
+        expect(String(meta['cardDesc']).trim().length).toBeGreaterThan(0);
+        expect(String(meta['desc']).trim().length).toBeGreaterThan(0);
+        if (loc !== 'en') {
+          expect(String(meta['name'])).toMatch(cjkOrKana);
+          expect(String(meta['desc'])).toMatch(cjkOrKana);
+        } else {
+          expect(String(meta['name'])).not.toMatch(cjkOrKana);
+        }
+      }
+      const dm = getDesktopMessages(loc);
+      expect(dm.window.launcher.trim().length).toBeGreaterThan(0);
+      expect(dm.notifications.buildDoneTitle.trim().length).toBeGreaterThan(0);
+      expect(dm.errors.cliProjectMissingJson('/x')).toContain('/x');
+    }
   });
 });

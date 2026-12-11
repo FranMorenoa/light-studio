@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "制作与版权",
-    "en-US": "Colophon"
+    "zh-TW": "製作與版權",
+    "en": "Colophon",
+    "en-US": "Colophon",
+    "ja": "奥付・クレジット"
   },
   "description": {
     "zh-CN": "两栏发丝线制作规格与版权声明矩阵，右侧单幅原比例静帧相伴。",
-    "en-US": "1.35:0.85 colophon spec grid with hairline dividers alongside a quiet companion plate."
+    "zh-TW": "兩欄髮絲線製作規格與版權聲明矩陣，右側單幅原比例靜幀相伴。",
+    "en": "1.35:0.85 colophon spec grid with hairline dividers alongside a quiet companion plate.",
+    "en-US": "1.35:0.85 colophon spec grid with hairline dividers alongside a quiet companion plate.",
+    "ja": "1.35:0.85 比率で極細線区切りの制作仕様・奥付グリッドを組んだ傍らに、静かな単写真を添えます。"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "c9705082c4f9b3d5ed3774e1ee5a19f94d1342d958c5c6f6ac1a88fe9e316926",
       "style.css": "dcefdbe0e4c34b74c8495c723721a148c5e94afabd7c2bb3cebfbbf3d0b982e9",
-      "script.mjs": "ee5805867d6feed4a417e5ae2d0fab8d5e67b0771c4725f6a180347c9a916395"
+      "script.mjs": "656e58d268ca6f14933459207355f93c9e44c78a397ff6f831b6cac356a82cc8"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "ee5805867d6feed4a417e5ae2d0fab8d5e67b0771c4725f6a180347c9a916395",
-          "bytes": 12736
+          "sha256": "656e58d268ca6f14933459207355f93c9e44c78a397ff6f831b6cac356a82cc8",
+          "bytes": 13858
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "compact",
             "title": {
               "zh-CN": "右幅比重",
-              "en-US": "Plate Proportion"
+              "zh-TW": "右幅比重",
+              "en": "Plate Proportion",
+              "en-US": "Plate Proportion",
+              "ja": "プレート比率"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Caption"
+              "zh-TW": "顯示圖注",
+              "en": "Show Caption",
+              "en-US": "Show Caption",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -150,5 +165,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "2b5e03bf3413e9547a5f56fef2ed6d7f49de9f49afe4b3c34e5528fed7fb76b0"
+  "digest": "bf013d86891fe828b229e871e1c0158bcb1826bbd4711ce9c36ef409e4ef71d5"
 }

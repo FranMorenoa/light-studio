@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "约拍合作与借展说明书",
-    "en-US": "Booking & Loan Manual"
+    "zh-TW": "委託拍攝與借展說明書",
+    "en": "Booking & Loan Manual",
+    "en-US": "Booking & Loan Manual",
+    "ja": "撮影依頼・展示貸出マニュアル"
   },
   "description": {
     "zh-CN": "结构化承接肖像、活动、空间拍摄与展览借阅四类合作说明，附参考样片与预约按钮",
-    "en-US": "Structured photography commission & exhibition loan manual with reference plates"
+    "zh-TW": "結構化承接肖像、活動、空間拍攝與展覽借閱四類合作說明，附參考樣片與預約按鈕",
+    "en": "Structured photography commission & exhibition loan manual with reference plates",
+    "en-US": "Structured photography commission & exhibition loan manual with reference plates",
+    "ja": "ポートレート・記録・空間撮影・作品貸出の4領域を構造化して案内する依頼マニュアル。作例と予約導線付き"
   },
   "category": "about",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "373ccdfe295a0cfa4ca0ba6a586573c2ed96983c712639e01582b65d49cab136",
       "style.css": "a7cd512b875b3066a6a4713d66ad1293cf8382fe43901a226d5180602df46d34",
-      "script.mjs": "1711ee976c79678ad7d858bd40c0357b6a5b02ceca22763148216f53d693537c"
+      "script.mjs": "e326ad8aa549b2141e7e9532eafe3935270819e1c5735f1cd06196ecaa70d3af"
     }
   },
   "preview": {
@@ -101,7 +107,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -116,8 +125,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "1711ee976c79678ad7d858bd40c0357b6a5b02ceca22763148216f53d693537c",
-          "bytes": 6281
+          "sha256": "e326ad8aa549b2141e7e9532eafe3935270819e1c5735f1cd06196ecaa70d3af",
+          "bytes": 7098
         }
       },
       "paramsSchema": {
@@ -133,10 +142,17 @@
             "default": 3,
             "title": {
               "zh-CN": "合作条目列数",
-              "en-US": "Scope columns"
+              "zh-TW": "合作條目列數",
+              "en": "Scope columns",
+              "en-US": "Scope columns",
+              "ja": "対応項目列数"
             },
             "description": {
-              "zh-CN": "调整合作须知分栏数量（空条目自动收起）"
+              "zh-CN": "调整合作须知分栏数量（空条目自动收起）",
+              "zh-TW": "調整合作須知分欄數量（空條目自動收起）",
+              "en": "Adjust column count for commission scope (empty items collapse)",
+              "en-US": "Adjust column count for commission scope (empty items collapse)",
+              "ja": "依頼案内項目の列数を調整します（空欄は自動で非表示になります）"
             },
             "uiGroup": "layout",
             "widget": "slider"
@@ -146,10 +162,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示清单分隔线",
-              "en-US": "Show scope rules"
+              "zh-TW": "顯示清單分隔線",
+              "en": "Show scope rules",
+              "en-US": "Show scope rules",
+              "ja": "リストの区切り線を表示"
             },
             "description": {
-              "zh-CN": "为每一项拍摄合作条款顶部绘制瑞士 1px 引导线"
+              "zh-CN": "为每一项拍摄合作条款顶部绘制瑞士 1px 引导线",
+              "zh-TW": "為每一項拍攝合作條款頂部繪製瑞士 1px 引導線",
+              "en": "Draw a 1px Swiss hairline above each commission scope item",
+              "en-US": "Draw a 1px Swiss hairline above each commission scope item",
+              "ja": "各依頼項目の上部に 1px のスイス式ガイド細線を描画します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -179,5 +202,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "2afdc4e6f440fd8d3ae83af133f3af2e096d5d3b9f9fc1f569aaf5a9f451b151"
+  "digest": "c7d4f1c841219771d3cb34b1e216b8e6b75ffe04e60c27c71a2a36a751b52d46"
 }

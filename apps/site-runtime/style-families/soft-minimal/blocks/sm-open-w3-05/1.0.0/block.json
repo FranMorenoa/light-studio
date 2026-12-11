@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "11 · 视界横移片幕开场",
-    "en-US": "11 · Daylight Horizon Scrub Opening"
+    "zh-TW": "11 · 視界橫移片幕開場",
+    "en": "11 · Daylight Horizon Scrub Opening",
+    "en-US": "11 · Daylight Horizon Scrub Opening",
+    "ja": "11 · 光景水平スクラブオープニング"
   },
   "description": {
     "zh-CN": "横向滚动的日光视界长片幕，每一帧下方同步刻度尺编号与光影参数摘要，保留完整宽幅比例。",
-    "en-US": "Horizontal scroll-snap daylight panorama strip with horizon index ticks and EXIF notes."
+    "zh-TW": "橫向捲動的日光視界長片幕，每一幀下方同步刻度尺編號與光影參數摘要，保留完整寬幅比例。",
+    "en": "Horizontal scroll-snap daylight panorama strip with horizon index ticks and EXIF notes.",
+    "en-US": "Horizontal scroll-snap daylight panorama strip with horizon index ticks and EXIF notes.",
+    "ja": "横スクロールスナップ式の光景パノラマ帯。各コマ下に水平目盛りと EXIF メモを添えて元比率で展開します。"
   },
   "category": "opening",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "1fcd564b594a96c4274285e21b56491009636ae8fd9f9a717bd0e9da3071841a",
       "style.css": "0ad5a05363530555e52c827576f67f495dbac98d1172a5698adca4f4caeeb668",
-      "script.mjs": "dd21bbcea4acc86d02be075d0ba1bc1d30684ddfc8af75ad2f4f5368c37d3188"
+      "script.mjs": "067df5e915a77ffcce4e25a5491936304141c92b20b0343005d2cb574c9e2bf9"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -81,7 +87,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -96,8 +105,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dd21bbcea4acc86d02be075d0ba1bc1d30684ddfc8af75ad2f4f5368c37d3188",
-          "bytes": 8089
+          "sha256": "067df5e915a77ffcce4e25a5491936304141c92b20b0343005d2cb574c9e2bf9",
+          "bytes": 8397
         }
       },
       "paramsSchema": {
@@ -110,7 +119,10 @@
             "default": "cinema",
             "title": {
               "zh-CN": "片幕高度",
-              "en-US": "Stage Height"
+              "zh-TW": "片幕高度",
+              "en": "Stage Height",
+              "en-US": "Stage Height",
+              "ja": "ステージ高さ"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -120,7 +132,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示参数刻度",
-              "en-US": "Show EXIF Readout"
+              "zh-TW": "顯示參數刻度",
+              "en": "Show EXIF Readout",
+              "en-US": "Show EXIF Readout",
+              "ja": "EXIF 情報を表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -130,7 +145,10 @@
             "default": true,
             "title": {
               "zh-CN": "显示图注",
-              "en-US": "Show Captions"
+              "zh-TW": "顯示圖注",
+              "en": "Show Captions",
+              "en-US": "Show Captions",
+              "ja": "キャプションを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -161,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "7604ccc020e49cece5f5c0e2911d2e11d4346e81cc5f517c546d6117f78d6f2a"
+  "digest": "4b49ff5f8a12d6e5e221910580db8bd26a1839f3a76f8bd321bae3f35edab13b"
 }

@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "05 · 全宽可拖掠卷轴",
-    "en-US": "05 · Full-Width Draggable Reel"
+    "zh-TW": "05 · 全寬可拖掠卷軸",
+    "en": "05 · Full-Width Draggable Reel",
+    "en-US": "05 · Full-Width Draggable Reel",
+    "ja": "05 · 全幅ドラッグ可能リール"
   },
   "description": {
     "zh-CN": "横贯整屏的连续摄影卷轴，原生支持左右顺滑推掠与吸附停靠，展阅宽幅纪实连拍。",
-    "en-US": "Edge-to-edge horizontal scrolling photographic reel with crisp snap alignment and restrained frame footers."
+    "zh-TW": "橫貫整螢幕的連續攝影卷軸，原生支援左右順滑推掠與吸附停靠，展閱寬幅紀實連拍。",
+    "en": "Edge-to-edge horizontal scrolling photographic reel with crisp snap alignment and restrained frame footers.",
+    "en-US": "Edge-to-edge horizontal scrolling photographic reel with crisp snap alignment and restrained frame footers.",
+    "ja": "画面全幅に広がる横スクロール写真リール。スナップ吸着と控えめなフッターで連続記録を快適に閲覧できます。"
   },
   "category": "full-bleed",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "11147b4440219cc051315d99048ef2d5e460e4ca6de8a8655a035dbb379ee4b4",
       "style.css": "91f58c1b1856c458b7e73360b9a94e19de18033425dfa7da27722ef54d3cf313",
-      "script.mjs": "5b2f1badbe7c8e9a060b44904b3f980547e486cb811d6b1a1008be4a01ba42c0"
+      "script.mjs": "406cc1f0f324e59c7ac42f65e994e8f6896f6d9dd93e6ca4fdbaaa3febdf3970"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "5b2f1badbe7c8e9a060b44904b3f980547e486cb811d6b1a1008be4a01ba42c0",
-          "bytes": 7134
+          "sha256": "406cc1f0f324e59c7ac42f65e994e8f6896f6d9dd93e6ca4fdbaaa3febdf3970",
+          "bytes": 8026
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "tall",
             "title": {
               "zh-CN": "卷轴画幅高度",
-              "en-US": "Reel Height"
+              "zh-TW": "卷軸畫幅高度",
+              "en": "Reel Height",
+              "en-US": "Reel Height",
+              "ja": "リール高さ"
             },
             "description": {
               "zh-CN": "卷轴画幅高度",
-              "en-US": "Reel Height"
+              "zh-TW": "卷軸畫幅高度",
+              "en": "Reel Height",
+              "en-US": "Reel Height",
+              "ja": "リール高さ"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -137,11 +170,17 @@
             "type": "boolean",
             "title": {
               "zh-CN": "显示底部作品名",
-              "en-US": "Show Frame Caption"
+              "zh-TW": "顯示底部作品名",
+              "en": "Show Frame Caption",
+              "en-US": "Show Frame Caption",
+              "ja": "フレーム表記を表示"
             },
             "description": {
               "zh-CN": "显示底部作品名",
-              "en-US": "Show Frame Caption"
+              "zh-TW": "顯示底部作品名",
+              "en": "Show Frame Caption",
+              "en-US": "Show Frame Caption",
+              "ja": "フレーム表記を表示"
             },
             "default": true,
             "uiGroup": "display",
@@ -171,5 +210,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "e4ee6edd4b8d3e26c84baef96307c0d1941f89db7cc4f5166fe8a0f92526439f"
+  "digest": "93cf7edd5f29ed036176bfa59c45546ed4d05f6844155ee6d258cc719f94d05a"
 }

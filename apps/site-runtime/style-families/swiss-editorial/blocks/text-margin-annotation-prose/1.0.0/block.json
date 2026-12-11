@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "边栏批注式图文导语块",
-    "en-US": "Margin-Note Editorial Prose"
+    "zh-TW": "邊欄批註式圖文導語塊",
+    "en": "Margin-Note Editorial Prose",
+    "en-US": "Margin-Note Editorial Prose",
+    "ja": "傍注付きエディトリアル導文"
   },
   "description": {
     "zh-CN": "66% 主叙事阅读栏搭配右侧 34% 细竖线边栏技术批注，学术摄影画册质感",
-    "en-US": "66% reading prose column paired with 34% hairline-linked margin annotation"
+    "zh-TW": "66% 主敘事閱讀欄搭配右側 34% 細豎線邊欄技術批註，學術攝影畫冊質感",
+    "en": "66% reading prose column paired with 34% hairline-linked margin annotation",
+    "en-US": "66% reading prose column paired with 34% hairline-linked margin annotation",
+    "ja": "66% の主本文列と34%の極細線傍注列による、学術的写真集のような端正な読み物レイアウト"
   },
   "category": "editorial-text",
   "provenance": {
@@ -78,7 +84,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -102,10 +111,17 @@
             "default": "right",
             "title": {
               "zh-CN": "批注边栏侧位",
-              "en-US": "Margin note side"
+              "zh-TW": "批註邊欄側位",
+              "en": "Margin note side",
+              "en-US": "Margin note side",
+              "ja": "傍注欄の左右位置"
             },
             "description": {
-              "zh-CN": "设置边栏批注置于主阅读区右侧或左侧"
+              "zh-CN": "设置边栏批注置于主阅读区右侧或左侧",
+              "zh-TW": "設定邊欄批註置於主閱讀區右側或左側",
+              "en": "Place margin annotations to the right or left of the main prose",
+              "en-US": "Place margin annotations to the right or left of the main prose",
+              "ja": "傍注欄を本文列の右側または左側に設定します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -115,10 +131,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示边栏垂线",
-              "en-US": "Show margin hairline"
+              "zh-TW": "顯示邊欄垂線",
+              "en": "Show margin hairline",
+              "en-US": "Show margin hairline",
+              "ja": "傍注の縦細線を表示"
             },
             "description": {
-              "zh-CN": "在主正文与技术批注边栏之间绘制竖向分割线"
+              "zh-CN": "在主正文与技术批注边栏之间绘制竖向分割线",
+              "zh-TW": "在主正文與技術批註邊欄之間繪製垂直分割線",
+              "en": "Draw a vertical divider between prose and annotation rail",
+              "en-US": "Draw a vertical divider between prose and annotation rail",
+              "ja": "本文と技術傍注欄の間に縦の区切り線を引きます"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -135,5 +158,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "aae16b82ef5054a42a0734868b27a256db47a4a8a609bb1cb4f6a148ccd62b62"
+  "digest": "0b3a95d8bcbe529bcafab2cdeab627b155ca9ca8b00c8c3aaa3e7580e173c330"
 }

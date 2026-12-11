@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "06 · 全幅双时境对角斜切",
-    "en-US": "06 · Diagonal Light-Beam Compare"
+    "zh-TW": "06 · 全幅雙時境對角斜切",
+    "en": "06 · Diagonal Light-Beam Compare",
+    "en-US": "06 · Diagonal Light-Beam Compare",
+    "ja": "06 · 対角光帯スプリット比較"
   },
   "description": {
     "zh-CN": "一束斜向光带贯穿底片中央显影第二时境画面，悬停即展宽光束覆盖整帧。",
-    "en-US": "Diagonal light-beam slice bisecting the frame at rest before sweeping wide across the canvas on hover."
+    "zh-TW": "一束斜向光帶貫穿底片中央顯影第二時境畫面，懸停即展寬光束覆蓋整幀。",
+    "en": "Diagonal light-beam slice bisecting the frame at rest before sweeping wide across the canvas on hover.",
+    "en-US": "Diagonal light-beam slice bisecting the frame at rest before sweeping wide across the canvas on hover.",
+    "ja": "画面中央を斜めに横切る光帯の中に別の時相を映し、ホバーで光帯が画面全体へ広がります。"
   },
   "category": "compare",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8496ad9b3d79ec601507e3ab079b718a494b59224f0cff8759c971b8a6ee842d",
       "style.css": "d359bf6b3fadeb975cea6cc3cb1e3b5f54318d8aa1ec4a6525f1f69a5c7249c7",
-      "script.mjs": "48ec84daa05c01e3893fd20fc997fd1461867044c6c1ad1385fe0cf36171a67d"
+      "script.mjs": "688b457d089f9cee5928b70718c23e431320a2097ab56ad96a26ac1eee40c779"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -66,7 +72,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -81,8 +90,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "48ec84daa05c01e3893fd20fc997fd1461867044c6c1ad1385fe0cf36171a67d",
-          "bytes": 7714
+          "sha256": "688b457d089f9cee5928b70718c23e431320a2097ab56ad96a26ac1eee40c779",
+          "bytes": 7896
         }
       },
       "paramsSchema": {
@@ -94,11 +103,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -108,11 +123,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -122,11 +143,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -137,11 +164,17 @@
             "default": "narrow",
             "title": {
               "zh-CN": "光带初始宽度",
-              "en-US": "Beam width"
+              "zh-TW": "光帶初始寬度",
+              "en": "Beam width",
+              "en-US": "Beam width",
+              "ja": "光帯の初期幅"
             },
             "description": {
               "zh-CN": "设置静息时斜切光束带宽",
-              "en-US": "Set resting diagonal beam slit width"
+              "zh-TW": "設定靜息時斜切光束帶寬",
+              "en": "Set resting diagonal beam slit width",
+              "en-US": "Set resting diagonal beam slit width",
+              "ja": "静止時の対角光帯スリット幅を設定"
             },
             "uiGroup": "compare",
             "widget": "segmented"
@@ -151,11 +184,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示前后标签",
-              "en-US": "Show labels"
+              "zh-TW": "顯示前後標籤",
+              "en": "Show labels",
+              "en-US": "Show labels",
+              "ja": "前後ラベルを表示"
             },
             "description": {
               "zh-CN": "展示两时境名称标签",
-              "en-US": "Display before and after labels"
+              "zh-TW": "展示兩時境名稱標籤",
+              "en": "Display before and after labels",
+              "en-US": "Display before and after labels",
+              "ja": "比較用の前後ラベルを表示"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -189,5 +228,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "5e69725ae8a9604ffb76d89fc3be6b7f7deb0c721fbbd9647a46e3092ef5376f"
+  "digest": "79f855c3c9e400ed014e518b8d109cc130dba0f02c570226eafdfc15c65ff039"
 }

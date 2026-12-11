@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "书刊版权注脚型详情页",
-    "en-US": "Monograph Colophon Detail"
+    "zh-TW": "書刊版權註腳型詳情頁",
+    "en": "Monograph Colophon Detail",
+    "en-US": "Monograph Colophon Detail",
+    "ja": "書籍奥付フットノート詳細"
   },
   "description": {
     "zh-CN": "沉稳专集版心结构，作品全集居上，底部以精印图书版权注脚线收束全文",
-    "en-US": "Centred monograph showcase anchored by an architectural triple-rule colophon"
+    "zh-TW": "沉穩專集版心結構，作品全集居上，底部以精印圖書版權註腳線收束全文",
+    "en": "Centred monograph showcase anchored by an architectural triple-rule colophon",
+    "en-US": "Centred monograph showcase anchored by an architectural triple-rule colophon",
+    "ja": "落ち着いた中央版面構造。作品群を上に、精密な三段奥付ルールを最下部に据えて締めくくります"
   },
   "category": "detail",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "8d199f21a560bf4294fd91d2734deab0c7bffa5c15385332772866b683d6963a",
       "style.css": "ce4428055c8ce14dbe8daa89b3ad06edcca95585ba012621ca7f95228fda7fce",
-      "script.mjs": "dfb7e6a7feb2388b7207c41476279a7f711c9b2442d5830262847a653545f1a0"
+      "script.mjs": "cc728aa6ea4b6c073cac314b93776b31316912bd1efdfb977077d24293b3116b"
     }
   },
   "preview": {
@@ -60,7 +66,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -75,8 +84,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "dfb7e6a7feb2388b7207c41476279a7f711c9b2442d5830262847a653545f1a0",
-          "bytes": 8273
+          "sha256": "cc728aa6ea4b6c073cac314b93776b31316912bd1efdfb977077d24293b3116b",
+          "bytes": 9062
         }
       },
       "paramsSchema": {
@@ -89,10 +98,17 @@
             "default": "centered-56",
             "title": {
               "zh-CN": "画册版心宽度",
-              "en-US": "Monograph width"
+              "zh-TW": "畫冊版心寬度",
+              "en": "Monograph width",
+              "en-US": "Monograph width",
+              "ja": "写真集の本文幅"
             },
             "description": {
-              "zh-CN": "收束集中阅读或宽幅展现图像细节"
+              "zh-CN": "收束集中阅读或宽幅展现图像细节",
+              "zh-TW": "收束集中閱讀或寬幅展現圖像細節",
+              "en": "Choose focused reading measure or wide detail-oriented spread",
+              "en-US": "Choose focused reading measure or wide detail-oriented spread",
+              "ja": "集中して読める狭い版面または細部重視の広幅展示を切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -103,10 +119,17 @@
             "default": "double-rule",
             "title": {
               "zh-CN": "书尾版权分隔线",
-              "en-US": "Colophon ruling"
+              "zh-TW": "書尾版權分隔線",
+              "en": "Colophon ruling",
+              "en-US": "Colophon ruling",
+              "ja": "奥付の罫線表現"
             },
             "description": {
-              "zh-CN": "经典画册粗细双线或极简留白"
+              "zh-CN": "经典画册粗细双线或极简留白",
+              "zh-TW": "經典畫冊粗細雙線或極簡留白",
+              "en": "Choose classic double colophon rules or minimal open whitespace",
+              "en-US": "Choose classic double colophon rules or minimal open whitespace",
+              "ja": "書籍奥付の二重罫線または装飾のない余白スタイルを選びます"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -116,10 +139,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示编目注脚",
-              "en-US": "Show plate metadata"
+              "zh-TW": "顯示編目註腳",
+              "en": "Show plate metadata",
+              "en-US": "Show plate metadata",
+              "ja": "図版メタ情報を表示"
             },
             "description": {
-              "zh-CN": "保留每一幅作品的序号和参数"
+              "zh-CN": "保留每一幅作品的序号和参数",
+              "zh-TW": "保留每一幅作品的序號和參數",
+              "en": "Keep sequence number and EXIF metadata for each work",
+              "en-US": "Keep sequence number and EXIF metadata for each work",
+              "ja": "各作品に番号と EXIF 撮影情報を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -149,5 +179,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "d6d70945f1dd2c167c2e384fbf58f0cab64fa8554e8b4a5785d94223fc58308d"
+  "digest": "6eb242971fe9811a4d98c9132d31bea96e0ad88525fb3f0e15047df36d23dabf"
 }

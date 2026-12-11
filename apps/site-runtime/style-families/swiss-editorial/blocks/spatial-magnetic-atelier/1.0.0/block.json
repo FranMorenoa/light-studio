@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "指针呼应无框景别长廊",
-    "en-US": "Proximity-Responsive Atelier Spread"
+    "zh-TW": "指標呼應無框景別長廊",
+    "en": "Proximity-Responsive Atelier Spread",
+    "en-US": "Proximity-Responsive Atelier Spread",
+    "ja": "近接反応フレームレスアトリエ"
   },
   "description": {
     "zh-CN": "开放留白群落构图：焦点作品靠近时温和迎前放大显锐，相邻作品同步退远让出视线景深",
-    "en-US": "Open atelier spread where approaching any plate brings it smoothly forward in scale and clarity while neighbors gently recede"
+    "zh-TW": "開放留白群落構圖：焦點作品靠近時溫和迎前放大顯銳，相鄰作品同步退遠讓出視線景深",
+    "en": "Open atelier spread where approaching any plate brings it smoothly forward in scale and clarity while neighbors gently recede",
+    "en-US": "Open atelier spread where approaching any plate brings it smoothly forward in scale and clarity while neighbors gently recede",
+    "ja": "自由配置の余白空間で、近づいた作品が穏やかに拡大して際立ち、周囲の作品が奥行きをもって一歩引きます"
   },
   "category": "spatial-lab",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "64acaa627557de92b840dc0a630543ebb40bac4e66151d317808e339207d7b6b",
       "style.css": "44a669d20930ab58273ba7e83076899f73ad97918b22e21da791ad49379318e9",
-      "script.mjs": "d1655271e7f1d0681bbc0db6fc33e670075d239681c9c7f42ed6953a3eead00d"
+      "script.mjs": "5bfce39df10785134900e923ecc48c34f2e9fdb9bd776e2877863eb44b08adf7"
     }
   },
   "preview": {
@@ -51,7 +57,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -66,8 +75,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "d1655271e7f1d0681bbc0db6fc33e670075d239681c9c7f42ed6953a3eead00d",
-          "bytes": 11086
+          "sha256": "5bfce39df10785134900e923ecc48c34f2e9fdb9bd776e2877863eb44b08adf7",
+          "bytes": 11652
         }
       },
       "paramsSchema": {
@@ -113,10 +122,17 @@
             "default": "lockup-editorial",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Heading preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Heading preset",
+              "en-US": "Heading preset",
+              "ja": "見出しプリセット"
             },
             "description": {
-              "zh-CN": "切换板块顶部的 32 套内置标题排版样式"
+              "zh-CN": "切换板块顶部的 32 套内置标题排版样式",
+              "zh-TW": "切換板塊頂部的 32 套內建標題排版樣式",
+              "en": "Select among 32 built-in editorial header lockup presets",
+              "en-US": "Select among 32 built-in editorial header lockup presets",
+              "ja": "ブロック上部の32種類の内蔵見出し組版プリセットから選択します"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -127,10 +143,17 @@
             "maxLength": 100,
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header title"
+              "zh-TW": "章頭主標題",
+              "en": "Header title",
+              "en-US": "Header title",
+              "ja": "セクション見出し"
             },
             "description": {
-              "zh-CN": "可选板块标题，留空则自动折叠为零高度"
+              "zh-CN": "可选板块标题，留空则自动折叠为零高度",
+              "zh-TW": "選用板塊標題，留空則自動摺疊為零高度",
+              "en": "Optional section title; collapses cleanly when left empty",
+              "en-US": "Optional section title; collapses cleanly when left empty",
+              "ja": "任意のセクション見出し。空欄にすると高さゼロで自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -141,10 +164,17 @@
             "maxLength": 200,
             "title": {
               "zh-CN": "章头副题说明",
-              "en-US": "Header subtitle"
+              "zh-TW": "章頭副題說明",
+              "en": "Header subtitle",
+              "en-US": "Header subtitle",
+              "ja": "セクション副題"
             },
             "description": {
-              "zh-CN": "可选简短导语或补充说明，留空自动折叠"
+              "zh-CN": "可选简短导语或补充说明，留空自动折叠",
+              "zh-TW": "選用簡短導語或補充說明，留空自動摺疊",
+              "en": "Optional brief subtitle or note; collapses cleanly when empty",
+              "en-US": "Optional brief subtitle or note; collapses cleanly when empty",
+              "ja": "任意のサブ見出しや補足文。空欄にすると自動的に畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -155,10 +185,17 @@
             "default": "calm",
             "title": {
               "zh-CN": "景别呼应强度",
-              "en-US": "Proximity contrast"
+              "zh-TW": "景別呼應強度",
+              "en": "Proximity contrast",
+              "en-US": "Proximity contrast",
+              "ja": "近接コントラスト"
             },
             "description": {
-              "zh-CN": "控制焦点放大与邻片退让的幅度差异"
+              "zh-CN": "控制焦点放大与邻片退让的幅度差异",
+              "zh-TW": "控制焦點放大與鄰片退讓的幅度差異",
+              "en": "Control scale contrast between focused plate and receding neighbors",
+              "en-US": "Control scale contrast between focused plate and receding neighbors",
+              "ja": "注目作の拡大と周辺作の縮小のメリハリ度合いを制御します"
             },
             "uiGroup": "motion",
             "widget": "segmented"
@@ -169,10 +206,17 @@
             "default": "constellation",
             "title": {
               "zh-CN": "群落排布结构",
-              "en-US": "Spread balance"
+              "zh-TW": "群落排列結構",
+              "en": "Spread balance",
+              "en-US": "Spread balance",
+              "ja": "群配置のバランス"
             },
             "description": {
-              "zh-CN": "选择自由星落排布或对称展墙网格"
+              "zh-CN": "选择自由星落排布或对称展墙网格",
+              "zh-TW": "選擇自由星落排列或對稱展牆網格",
+              "en": "Choose organic constellation scatter or symmetric gallery grid",
+              "en-US": "Choose organic constellation scatter or symmetric gallery grid",
+              "ja": "自由な星座配置または対称的な展示壁グリッドを切り替えます"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -182,10 +226,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示作品信息",
-              "en-US": "Show captions"
+              "zh-TW": "顯示作品資訊",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "作品情報を表示"
             },
             "description": {
-              "zh-CN": "展示底缘编号与说明"
+              "zh-CN": "展示底缘编号与说明",
+              "zh-TW": "展示底緣編號與說明",
+              "en": "Show bottom-edge index number and caption",
+              "en-US": "Show bottom-edge index number and caption",
+              "ja": "下縁の番号と解説文を表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -216,5 +267,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "f1521eed520324afd2d4d04cb8ee2b66604c98b30cf01c7545431c5718438e18"
+  "digest": "5d8b0b88cfd684f4b2015b3c7e637bee10b77dc55d90e97456059d2a31ca5090"
 }

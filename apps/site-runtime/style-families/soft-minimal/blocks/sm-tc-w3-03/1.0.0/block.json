@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "08 · 暗房水波显影纸面",
-    "en-US": "08 · Silver-Bath Developing Curtain"
+    "zh-TW": "08 · 暗房水波顯影紙面",
+    "en": "08 · Silver-Bath Developing Curtain",
+    "en-US": "08 · Silver-Bath Developing Curtain",
+    "ja": "08 · 銀塩現像液カーテン"
   },
   "description": {
     "zh-CN": "三格暗房显影液托盘并排陈列，竖向液面弯月反光线划过纸面，悬停即清澈定影呈像。",
-    "en-US": "Three-bay silver-gelatin developing tray with vertical liquid meniscus highlights clearing cleanly on hover."
+    "zh-TW": "三格暗房顯影液托盤並排陳列，直向液面彎月反光線劃過紙面，懸停即清澈定影呈像。",
+    "en": "Three-bay silver-gelatin developing tray with vertical liquid meniscus highlights clearing cleanly on hover.",
+    "en-US": "Three-bay silver-gelatin developing tray with vertical liquid meniscus highlights clearing cleanly on hover.",
+    "ja": "3 槽並んだ銀塩現像バットを模し、縦の液面メニスカス光沢がホバーで引いて定着像がくっきり現れます。"
   },
   "category": "three-craft",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "b83efde132bf511602be46a1e8bf6211061d3da0a9cdf4bbce6e92a323a6527f",
       "style.css": "0823ca8db45149968e23d9aa5800ccd1e32b93f1868dbb807e1a907f575a9c3e",
-      "script.mjs": "78c161a43e1d3eeb6a8dada7ae98e78ce28ea37e8d7ddc5491d8a38a49aae0d9"
+      "script.mjs": "bedb2cb031b2e90f57316c641a9197c2b63b174be9c8db4b973daa6e4e9e404f"
     },
     "reviewedBy": "stage4-expansion",
     "reviewedAt": "2026-12-08"
@@ -53,7 +59,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -68,8 +77,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "78c161a43e1d3eeb6a8dada7ae98e78ce28ea37e8d7ddc5491d8a38a49aae0d9",
-          "bytes": 9002
+          "sha256": "bedb2cb031b2e90f57316c641a9197c2b63b174be9c8db4b973daa6e4e9e404f",
+          "bytes": 9612
         }
       },
       "paramsSchema": {
@@ -81,11 +90,17 @@
             "default": "light-subtitle-clean",
             "title": {
               "zh-CN": "章头排版样式",
-              "en-US": "Header Preset"
+              "zh-TW": "章頭排版樣式",
+              "en": "Header Preset",
+              "en-US": "Header Preset",
+              "ja": "章ヘッダースタイル"
             },
             "description": {
               "zh-CN": "选择板块顶部的标题锁版预设（仅在填写章头主标题时显示）",
-              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)"
+              "zh-TW": "選擇板塊頂部的標題鎖版預設（僅在填寫章頭主標題時顯示）",
+              "en": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "en-US": "Choose a header lockup preset (renders when headerTitle is filled)",
+              "ja": "ブロック上部の見出しロックアッププリセットを選択します（章メイン見出し入力時のみ表示）"
             },
             "uiGroup": "header",
             "widget": "header-preset"
@@ -95,11 +110,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头主标题",
-              "en-US": "Header Title"
+              "zh-TW": "章頭主標題",
+              "en": "Header Title",
+              "en-US": "Header Title",
+              "ja": "章メイン見出し"
             },
             "description": {
               "zh-CN": "可选板块顶部标题，留空自动折叠不占位",
-              "en-US": "Optional section header title; collapses cleanly when empty"
+              "zh-TW": "可選板塊頂部標題，留空自動摺疊不佔位",
+              "en": "Optional section header title; collapses cleanly when empty",
+              "en-US": "Optional section header title; collapses cleanly when empty",
+              "ja": "任意のセクション見出し。空欄時は余白を残さず自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -109,11 +130,17 @@
             "default": "",
             "title": {
               "zh-CN": "章头副标题",
-              "en-US": "Header Subtitle"
+              "zh-TW": "章頭副標題",
+              "en": "Header Subtitle",
+              "en-US": "Header Subtitle",
+              "ja": "章サブ見出し"
             },
             "description": {
               "zh-CN": "可选板块导语，留空自动折叠",
-              "en-US": "Optional section header subtitle; collapses when empty"
+              "zh-TW": "可選板塊導語，留空自動摺疊",
+              "en": "Optional section header subtitle; collapses when empty",
+              "en-US": "Optional section header subtitle; collapses when empty",
+              "ja": "任意のセクション補足文。空欄時は自動的に折り畳まれます"
             },
             "uiGroup": "header",
             "widget": "text"
@@ -124,11 +151,17 @@
             "default": "3",
             "title": {
               "zh-CN": "托盘每行格数",
-              "en-US": "Tray columns"
+              "zh-TW": "托盤每行格數",
+              "en": "Tray columns",
+              "en-US": "Tray columns",
+              "ja": "トレイ列数"
             },
             "description": {
               "zh-CN": "切换三盘并列或双盘对照排布",
-              "en-US": "Tray columns"
+              "zh-TW": "切換三盤並列或雙盤對照排布",
+              "en": "Tray columns",
+              "en-US": "Tray columns",
+              "ja": "3 槽並列または 2 槽対照のレイアウトを切り替え"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -139,11 +172,17 @@
             "default": "developing",
             "title": {
               "zh-CN": "显影药膜程度",
-              "en-US": "Bath veil"
+              "zh-TW": "顯影藥膜程度",
+              "en": "Bath veil",
+              "en-US": "Bath veil",
+              "ja": "現像液ベールの濃さ"
             },
             "description": {
               "zh-CN": "切换显影初期半显态或定影后清晰态",
-              "en-US": "Bath veil"
+              "zh-TW": "切換顯影初期半顯態或定影後清晰態",
+              "en": "Bath veil",
+              "en-US": "Bath veil",
+              "ja": "現像途中の薄靄状態または定着後の明晰状態を切り替え"
             },
             "uiGroup": "style",
             "widget": "segmented"
@@ -153,11 +192,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底片参数",
-              "en-US": "Show metadata"
+              "zh-TW": "顯示底片參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "メタ情報を表示"
             },
             "description": {
               "zh-CN": "展示序号、图注与拍摄参数",
-              "en-US": "Show metadata"
+              "zh-TW": "展示序號、圖注與拍攝參數",
+              "en": "Show metadata",
+              "en-US": "Show metadata",
+              "ja": "番号・キャプション・EXIF メタ情報を表示"
             },
             "uiGroup": "metadata",
             "widget": "toggle"
@@ -188,5 +233,5 @@
       "defaultClickAction": "lightbox"
     }
   ],
-  "digest": "2331655d17c7683ef0bf6f1fe39a324ddabd8b1cc8c60717e225a6fc1d6c70ef"
+  "digest": "aa18de64f59c17091d80079a49a9059b3180bd27088d229670b3a4bbd8dd73dd"
 }

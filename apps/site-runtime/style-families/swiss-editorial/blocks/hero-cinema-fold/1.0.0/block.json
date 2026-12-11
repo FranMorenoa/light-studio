@@ -7,11 +7,17 @@
   "familyVersion": "1.0.0",
   "name": {
     "zh-CN": "巨幕双翼折屏开场",
-    "en-US": "Folding-Gate Opening"
+    "zh-TW": "巨幕雙翼摺屏開場",
+    "en": "Folding-Gate Opening",
+    "en-US": "Folding-Gate Opening",
+    "ja": "両開き折りたたみスクリーン開幕"
   },
   "description": {
     "zh-CN": "居中双行巨字横跨折缝，双翼叠幕结构配三幅代表作展示，主次鲜明",
-    "en-US": "Monumental display lockup across a folding horizon seam with winged featured plates"
+    "zh-TW": "置中雙行巨字橫跨摺縫，雙翼疊幕結構配三幅代表作展示，主次鮮明",
+    "en": "Monumental display lockup across a folding horizon seam with winged featured plates",
+    "en-US": "Monumental display lockup across a folding horizon seam with winged featured plates",
+    "ja": "中央2行の特大見出しが折り目を跨ぎ、両翼カーテン構造に3点の代表作を主従明快に配置します"
   },
   "category": "hero",
   "provenance": {
@@ -25,7 +31,7 @@
     "sourceSha256": {
       "index.html": "5ed7fda4e09a3aa50d0e8a9f80f70242d64ec8904c8f3d37356e1b133f1d928b",
       "style.css": "d506c2fb4982557d4b0643cee8b4d8f25a21f961041cf2b9bda59a3b2bcc389d",
-      "script.mjs": "2ce6ff9b0b5af12057279993bee0cd638794a16ee7183674d89c6bb4aa073f3d"
+      "script.mjs": "8ce9db5c71aacad9e767802538493ae5b74521cf35176843642dee0c7ee46565"
     }
   },
   "preview": {
@@ -86,7 +92,10 @@
       "id": "default",
       "name": {
         "zh-CN": "默认",
-        "en-US": "Default"
+        "zh-TW": "預設",
+        "en": "Default",
+        "en-US": "Default",
+        "ja": "デフォルト"
       },
       "files": {
         "html": {
@@ -101,8 +110,8 @@
         },
         "script": {
           "path": "script.mjs",
-          "sha256": "2ce6ff9b0b5af12057279993bee0cd638794a16ee7183674d89c6bb4aa073f3d",
-          "bytes": 5661
+          "sha256": "8ce9db5c71aacad9e767802538493ae5b74521cf35176843642dee0c7ee46565",
+          "bytes": 6326
         }
       },
       "paramsSchema": {
@@ -115,10 +124,17 @@
             "default": "creased",
             "title": {
               "zh-CN": "折缝分屏线",
-              "en-US": "Fold seam"
+              "zh-TW": "摺縫分割線",
+              "en": "Fold seam",
+              "en-US": "Fold seam",
+              "ja": "折り目境界線"
             },
             "description": {
-              "zh-CN": "控制中轴水平折缝与双翼层次阴影"
+              "zh-CN": "控制中轴水平折缝与双翼层次阴影",
+              "zh-TW": "控制中軸水平摺縫與雙翼層次陰影",
+              "en": "Control center horizontal crease and dimensional wing shading",
+              "en-US": "Control center horizontal crease and dimensional wing shading",
+              "ja": "中央水平の折り目と両翼の立体的な陰影を制御します"
             },
             "uiGroup": "framing",
             "widget": "segmented"
@@ -129,10 +145,17 @@
             "default": "balanced",
             "title": {
               "zh-CN": "双翼间距",
-              "en-US": "Wing spread"
+              "zh-TW": "雙翼間距",
+              "en": "Wing spread",
+              "en-US": "Wing spread",
+              "ja": "両翼の余白間隔"
             },
             "description": {
-              "zh-CN": "调节代表作展翼之间的透气间距"
+              "zh-CN": "调节代表作展翼之间的透气间距",
+              "zh-TW": "調節代表作展翼之間的透氣間距",
+              "en": "Adjust breathing spacing between flanking featured plates",
+              "en-US": "Adjust breathing spacing between flanking featured plates",
+              "ja": "左右に配した代表作パネル間の余白間隔を調整します"
             },
             "uiGroup": "layout",
             "widget": "segmented"
@@ -142,10 +165,17 @@
             "default": true,
             "title": {
               "zh-CN": "显示底缘图注",
-              "en-US": "Show captions"
+              "zh-TW": "顯示底緣圖註",
+              "en": "Show captions",
+              "en-US": "Show captions",
+              "ja": "下縁の注釈を表示"
             },
             "description": {
-              "zh-CN": "在折翼展画下方保留编号与图注"
+              "zh-CN": "在折翼展画下方保留编号与图注",
+              "zh-TW": "在摺翼展畫下方保留編號與圖註",
+              "en": "Keep index number and caption below winged spread plates",
+              "en-US": "Keep index number and caption below winged spread plates",
+              "ja": "両翼パネルの下に番号とキャプションを表示します"
             },
             "uiGroup": "display",
             "widget": "toggle"
@@ -180,5 +210,5 @@
       "defaultClickAction": "none"
     }
   ],
-  "digest": "c0dedf8cac4c140182422f11924f9deee5216b462ea001b70e3dfe23333d0400"
+  "digest": "8998f65ba1b6eabaa4b5da1918626f3557065dfa7516a7d972d9ec14912dab4d"
 }
