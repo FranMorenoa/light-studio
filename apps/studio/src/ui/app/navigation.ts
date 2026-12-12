@@ -28,6 +28,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { id: 'project', icon: 'project' },
       { id: 'pages', icon: 'pages' },
+      { id: 'ai', icon: 'ai' },
     ],
   },
   {
@@ -55,6 +56,7 @@ export const DIAGNOSTICS_DRAWER_ID = 'psb-diagnostics-drawer';
 export const DEFAULT_DRAWER_OPEN: Readonly<Record<RouteId, boolean>> = {
   project: false,
   pages: false,
+  ai: false,
   media: false,
   collections: false,
   import: false,
@@ -66,6 +68,7 @@ export const DEFAULT_DRAWER_OPEN: Readonly<Record<RouteId, boolean>> = {
 export const DEFAULT_DRAWER_CLOSED: Readonly<Record<RouteId, boolean>> = {
   project: false,
   pages: false,
+  ai: false,
   media: false,
   collections: false,
   import: false,

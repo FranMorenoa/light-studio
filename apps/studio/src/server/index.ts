@@ -230,6 +230,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       ...(backupRestoreManager === undefined ? {} : { backupRestoreManager }),
       ...(webRoot === undefined ? {} : { webRoot }),
       ...(uiDir === undefined ? {} : { uiDir }),
+      ...(options.mcpConfigEnv === undefined ? {} : { mcpConfigEnv: options.mcpConfigEnv }),
     };
     handleRequest(req, res, deps).catch((error: unknown) => {
       // 走到这里是程序 bug：按信封的 `internal` 回（头还没发时），并把栈留在 stderr。

@@ -28,12 +28,13 @@ function renderShell(): string {
 }
 
 describe('StudioApp 壳结构', () => {
-  it('左侧导航严格为七个入口且按「概览/页面 | 照片与作品/合集管理 | 底部：导入照片/发布/设置」顺序排列', () => {
+  it('左侧导航严格为八个入口且按「概览/页面/AI 建站助手 | 照片与作品/合集管理 | 底部：导入照片/发布/设置」顺序排列', () => {
     const html = renderShell();
     const allIds = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id));
     expect(allIds).toEqual([
       'project',
       'pages',
+      'ai',
       'media',
       'collections',
       'import',

@@ -12,7 +12,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { extname, join } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { describe, expect, it } from 'vitest';
@@ -374,7 +374,11 @@ describe('桌面打包资源闭包', () => {
       for (const file of walkFiles(directory)) {
         if (!extensions.has(extname(file).toLowerCase())) continue;
         const text = readFileSync(file, 'utf8');
+        const relPosix = relative(ROOT, file).replaceAll('\\', '/');
         for (const { name, pattern } of patterns) {
+          // ADR-0103 / D-304：Studio 官方客户端配置生成模块必然构造标准 `mcpServers` 键名，
+          // 仅对该单文件豁免 `MCP 配置` 字面量扫描，其余用户路径/私钥/API 密钥扫描照旧执行。
+          if (name === 'MCP 配置' && relPosix === 'apps/studio/src/server/mcp-config.ts') continue;
           if (pattern.test(text)) hits.push(`${name}: ${file}`);
         }
       }

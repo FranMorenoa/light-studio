@@ -26,6 +26,9 @@ import type {
   ImportApplyPayload,
   ImportScanPayload,
   LibraryPayload,
+  McpApplyPayload,
+  McpClientId,
+  McpPresetsPayload,
   PageFallbackDigestsPayload,
   PreviewBuildView,
   ProjectView,
@@ -1792,6 +1795,106 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           ],
         },
       } satisfies ApiResult<TimelinePayload>),
+    mcpPresets: () => {
+      const isServer = authState.runtimeMode === 'server';
+      const targetRoot = isServer ? '<LOCAL_SITE_PATH>' : 'C:/Users/demo/Pictures/linshui-site';
+      const jsonSnippet = `${JSON.stringify(
+        {
+          mcpServers: {
+            'light-studio': {
+              command: 'psb',
+              args: ['mcp', '--root', targetRoot],
+            },
+          },
+        },
+        null,
+        2,
+      )}\n`;
+      const tomlSnippet = `[mcp_servers."light-studio"]\ncommand = "psb"\nargs = ["mcp", "--root", "${targetRoot}"]\n`;
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          runtimeMode: authState.runtimeMode,
+          canAutoApply: !isServer,
+          projectRoot: isServer ? null : 'C:/Users/demo/Pictures/linshui-site',
+          siteName: project.site.name,
+          serverName: 'light-studio',
+          command: 'psb',
+          args: ['mcp', '--root', targetRoot],
+          env: {},
+          genericJson: jsonSnippet,
+          clients: [
+            {
+              id: 'claude-desktop',
+              format: 'json',
+              configPath: isServer
+                ? null
+                : 'C:/Users/demo/AppData/Roaming/Claude/claude_desktop_config.json',
+              exists: isServer ? null : true,
+              snippet: jsonSnippet,
+              canAutoApply: !isServer,
+            },
+            {
+              id: 'cursor',
+              format: 'json',
+              configPath: isServer ? null : 'C:/Users/demo/.cursor/mcp.json',
+              exists: isServer ? null : false,
+              snippet: jsonSnippet,
+              canAutoApply: !isServer,
+            },
+            {
+              id: 'windsurf',
+              format: 'json',
+              configPath: isServer ? null : 'C:/Users/demo/.codeium/windsurf/mcp_config.json',
+              exists: isServer ? null : false,
+              snippet: jsonSnippet,
+              canAutoApply: !isServer,
+            },
+            {
+              id: 'codex',
+              format: 'toml',
+              configPath: isServer ? null : 'C:/Users/demo/.codex/config.toml',
+              exists: isServer ? null : true,
+              snippet: tomlSnippet,
+              canAutoApply: !isServer,
+            },
+          ],
+        } satisfies McpPresetsPayload,
+      });
+    },
+    mcpApply: (clientId: McpClientId) => {
+      if (authState.runtimeMode === 'server') {
+        return Promise.resolve({
+          ok: false as const,
+          errorKind: 'precondition' as const,
+          reason: 'desktop-only',
+          precondition: { reason: 'desktop-only' },
+        });
+      }
+      const paths: Readonly<
+        Record<McpClientId, { readonly path: string; readonly existed: boolean }>
+      > = {
+        'claude-desktop': {
+          path: 'C:/Users/demo/AppData/Roaming/Claude/claude_desktop_config.json',
+          existed: true,
+        },
+        cursor: { path: 'C:/Users/demo/.cursor/mcp.json', existed: false },
+        windsurf: { path: 'C:/Users/demo/.codeium/windsurf/mcp_config.json', existed: false },
+        codex: { path: 'C:/Users/demo/.codex/config.toml', existed: true },
+      };
+      const target = paths[clientId];
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          clientId,
+          configPath: target.path,
+          backupPath: target.existed ? `${target.path}.2026-12-12.bak` : null,
+          createdNew: !target.existed,
+          serverName: 'light-studio',
+          appliedAt: new Date().toISOString(),
+        } satisfies McpApplyPayload,
+      });
+    },
   };
 }
 

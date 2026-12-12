@@ -13,5 +13,6 @@ import './pages.css';
 import './page-builder.css';
 import './navigation.css';
 import './settings-preview.css';
+import './ai-hub.css';
 import './responsive.css';
 import './prototype-theme.css';
