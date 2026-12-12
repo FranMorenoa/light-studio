@@ -25,6 +25,7 @@ import {
 } from '@psb/templates/block-render';
 import { resolveHref } from './href.js';
 import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
+import { ANTI_THEFT_CSS, buildAntiTheftScriptSource } from './anti-theft.js';
 import { blockHref, NEUTRAL_CHROME_CSS, renderNeutralChrome } from './neutral-chrome.js';
 import { neutralMessage, renderNeutralState } from './neutral-state.js';
 import type { Result } from './result.js';
@@ -803,6 +804,17 @@ export function renderBlockPage(input: {
     scrollRuntime = outputFile('script', BLOCK_SCROLL_TRANSITION_SOURCE, 'mjs', sha256Hex);
     use(scrollRuntime);
   }
+  let antiTheftRuntime: BlockOutputFile | undefined;
+  if (page.antiTheft?.enabled === true) {
+    use(outputFile('style', ANTI_THEFT_CSS, 'css', sha256Hex));
+    antiTheftRuntime = outputFile(
+      'script',
+      buildAntiTheftScriptSource(page.antiTheft),
+      'mjs',
+      sha256Hex,
+    );
+    use(antiTheftRuntime);
+  }
   const chrome = renderNeutralChrome(page, capabilities);
   const css = [...resources.values()]
     .filter((file) => file.kind === 'style')
@@ -894,6 +906,11 @@ export function renderBlockPage(input: {
       ? ''
       : '<script type="module" src="' +
         escapeBlockText(blockHref(page, scrollRuntime.path)) +
+        '"></script>') +
+    (antiTheftRuntime === undefined
+      ? ''
+      : '<script type="module" src="' +
+        escapeBlockText(blockHref(page, antiTheftRuntime.path)) +
         '"></script>') +
     '</body></html>';
   return {

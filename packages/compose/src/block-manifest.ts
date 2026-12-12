@@ -1,4 +1,5 @@
 import type {
+  AntiTheftSettings,
   AssetArtifact,
   BlockSourceSnapshot,
   HreflangEntry,
@@ -39,6 +40,7 @@ export interface BlockPageView {
     readonly label: string;
     readonly value: string;
   }[];
+  readonly antiTheft?: AntiTheftSettings | undefined;
   readonly movedTo?: string;
 }
 
@@ -103,6 +105,9 @@ export function createBlockPageView(
         }),
     resolved,
     detailFields: !withdrawn && project.settings.params.enabled ? (work?.customFields ?? []) : [],
+    ...(project.settings.mediaProtection?.antiTheft?.enabled === true
+      ? { antiTheft: project.settings.mediaProtection.antiTheft }
+      : {}),
   };
 }
 

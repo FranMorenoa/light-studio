@@ -38,6 +38,16 @@ export type { VariantPlan, VariantPreset } from './variants.js';
 // 见 docs/architecture/packages.md §5.3（并发池抽象）
 export type { MediaWorkerPool } from './pool.js';
 
+// 见 docs/adr/0102 D-303（派生图无损水印与相机参数底框配置）
+export type {
+  VariantExifFrameConfig,
+  VariantExifFrameFields,
+  VariantExifFrameMeta,
+  VariantProtectionConfig,
+  VariantWatermarkConfig,
+  WatermarkPosition,
+} from './protection.js';
+
 // 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7（派生渲染与缓存检验）
 export type {
   RenderedVariant,
@@ -72,11 +82,24 @@ export { buildExifParamItems, extractImageExif } from './exif.js';
 export {
   assetFileName,
   formatsFor,
+  protectionParamsDigest,
   publicVariantFileName,
   sha12Of,
   variantFileName,
   variantParamsDigest,
 } from './formats.js';
+
+// 见 docs/adr/0102 D-303（派生图无损水印与相机参数底框计算）
+export {
+  applyProtectionTransform,
+  computeExifFrameStripHeight,
+  computeExifFrameTotalHeight,
+  computeExpectedVariantHeight,
+  hasActiveProtection,
+  isExifFrameActive,
+  isWatermarkActive,
+  normalizeProtectionForDigest,
+} from './protection.js';
 
 // 见 docs/specs/build-output.md §7（派生档位计算）
 export { planVariants } from './variants.js';

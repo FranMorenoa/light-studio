@@ -492,6 +492,9 @@ export function resolvePageBlocks(
     locale: options.locale,
     basePath: snapshot.project.site.basePath,
     params: snapshot.project.settings.params,
+    ...(snapshot.project.settings.mediaProtection === undefined
+      ? {}
+      : { mediaProtection: snapshot.project.settings.mediaProtection }),
     ...(snapshot.project.site.theme === undefined ? {} : { theme: snapshot.project.site.theme }),
   });
   dependencies.add(

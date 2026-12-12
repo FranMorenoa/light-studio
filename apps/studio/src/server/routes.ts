@@ -18,10 +18,12 @@ import {
 } from './block-preview.js';
 import { readBlockThumb } from './block-thumb.js';
 import {
+  assignTopic,
+  batchCreateWorks,
+  batchUpdateAssets,
   createCollection,
   createPage,
   createWork,
-  assignTopic,
   deleteCollection,
   deletePage,
   deleteWork,
@@ -31,6 +33,8 @@ import {
   readPageContent,
   readPageFallbackDigests,
   readWorkContent,
+  reapplyProjectMediaProtection,
+  removeWorksFromCollection,
   setHomePage,
   updatePageAddress,
   updatePageStructure,
@@ -1573,6 +1577,148 @@ export async function handleRequest(
         sendEnvelope(res, await rescanAssetsExif(deps.service.root, deps.service.importDeps));
       });
       return;
+    case '/api/media-protection/reapply':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendEnvelope(res, await reapplyProjectMediaProtection(deps.service.root));
+      });
+      return;
+    case '/api/content/assets/batch':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const ids: unknown = body['ids'];
+        if (!Array.isArray(ids) || ids.length === 0 || ids.some((id) => typeof id !== 'string')) {
+          sendEnvelope(res, usageFailure('ids', 'non-empty string array', describeType(ids)));
+          return;
+        }
+        const rating = body['rating'];
+        if (
+          rating !== undefined &&
+          (typeof rating !== 'number' || !Number.isInteger(rating) || rating < 0 || rating > 5)
+        ) {
+          sendEnvelope(res, usageFailure('rating', '0 | 1 | 2 | 3 | 4 | 5', describeType(rating)));
+          return;
+        }
+        const pickFlag = body['pickFlag'];
+        if (
+          pickFlag !== undefined &&
+          pickFlag !== 'unflagged' &&
+          pickFlag !== 'picked' &&
+          pickFlag !== 'rejected'
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('pickFlag', '"unflagged" | "picked" | "rejected"', describeType(pickFlag)),
+          );
+          return;
+        }
+        const isStringMap = (value: unknown): value is Record<string, string> =>
+          isRecord(value) && Object.values(value).every((item) => typeof item === 'string');
+        const locationName = body['locationName'];
+        if (locationName !== undefined && !isStringMap(locationName)) {
+          sendEnvelope(
+            res,
+            usageFailure('locationName', 'Record<string, string>', describeType(locationName)),
+          );
+          return;
+        }
+        const text = body['text'];
+        if (text !== undefined && !isStringMap(text)) {
+          sendEnvelope(res, usageFailure('text', 'Record<string, string>', describeType(text)));
+          return;
+        }
+        sendEnvelope(
+          res,
+          await batchUpdateAssets(
+            deps.service.root,
+            {
+              ids: ids as string[],
+              ...(rating === undefined ? {} : { rating: rating as 0 | 1 | 2 | 3 | 4 | 5 }),
+              ...(pickFlag === undefined ? {} : { pickFlag }),
+              ...(locationName === undefined ? {} : { locationName }),
+              ...(text === undefined ? {} : { text }),
+            },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
+    case '/api/content/works/batch-create':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const mode = body['mode'];
+        const assetIds: unknown = body['assetIds'];
+        if (mode !== 'single' && mode !== 'series') {
+          sendEnvelope(res, usageFailure('mode', '"single" | "series"', describeType(mode)));
+          return;
+        }
+        if (
+          !Array.isArray(assetIds) ||
+          assetIds.length === 0 ||
+          assetIds.some((id) => typeof id !== 'string')
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('assetIds', 'non-empty string array', describeType(assetIds)),
+          );
+          return;
+        }
+        if (mode === 'single') {
+          sendEnvelope(
+            res,
+            await batchCreateWorks(
+              deps.service.root,
+              { mode: 'single', assetIds: assetIds as string[] },
+              deps.service.importDeps,
+            ),
+          );
+          return;
+        }
+        const title = body['title'];
+        if (title !== undefined && typeof title !== 'string') {
+          sendEnvelope(res, usageFailure('title', 'string | undefined', describeType(title)));
+          return;
+        }
+        const coverAssetId = body['coverAssetId'];
+        if (
+          coverAssetId !== undefined &&
+          coverAssetId !== null &&
+          typeof coverAssetId !== 'string'
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('coverAssetId', 'string | null | undefined', describeType(coverAssetId)),
+          );
+          return;
+        }
+        sendEnvelope(
+          res,
+          await batchCreateWorks(
+            deps.service.root,
+            {
+              mode: 'series',
+              assetIds: assetIds as string[],
+              ...(title === undefined ? {} : { title }),
+              ...(coverAssetId === undefined ? {} : { coverAssetId }),
+            },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
     case '/api/content/work':
       // 建作品（studio-http.md §3）：body 形状在路由层把关（usage），存在性与
       // 业务约束（asset 在 assets.json、cover ∈ members）在服务层（precondition）。
@@ -1736,6 +1882,39 @@ export async function handleRequest(
           await assignTopic(
             deps.service.root,
             { collectionId, mode, ids: ids as string[] },
+            deps.service.importDeps,
+          ),
+        );
+      });
+      return;
+    case '/api/content/collection/remove':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const collectionId = body['collectionId'];
+        const workIds: unknown = body['workIds'];
+        if (typeof collectionId !== 'string') {
+          sendEnvelope(res, usageFailure('collectionId', 'string', describeType(collectionId)));
+          return;
+        }
+        if (
+          !Array.isArray(workIds) ||
+          workIds.length === 0 ||
+          workIds.some((id) => typeof id !== 'string')
+        ) {
+          sendEnvelope(
+            res,
+            usageFailure('workIds', 'non-empty string array', describeType(workIds)),
+          );
+          return;
+        }
+        sendEnvelope(
+          res,
+          await removeWorksFromCollection(
+            deps.service.root,
+            { collectionId, workIds: workIds as string[] },
             deps.service.importDeps,
           ),
         );

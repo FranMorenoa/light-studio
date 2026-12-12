@@ -20,6 +20,7 @@ import {
   VARIANT_ENCODER_VERSION,
   readImageMeta,
   renderVariants,
+  sha256Hex,
   type VariantPlan,
 } from '@psb/media';
 import { assetsIndexFilePath, publicDirPath } from '@psb/project-io';
@@ -35,8 +36,11 @@ export function isImageWidth(value: number): value is ImageWidth {
   return (IMAGE_WIDTHS as readonly number[]).includes(value);
 }
 
-/** 派生图 immutable：sha 内容寻址，宽度白名单内的同一 URL 永远同一字节。 */
+/** 未启用保护的常规派生图与原件：路径内容寻址不可变（studio-http.md §3）。 */
 const IMAGE_CACHE_CONTROL = 'private, max-age=86400, immutable';
+
+/** 已启用水印 / EXIF 底框保护的派生图：使用内容哈希 ETag + no-cache 确保重绘后立即可见新像素。 */
+const PROTECTED_IMAGE_CACHE_CONTROL = 'private, no-cache';
 
 /** 导入缩略图属于一次扫描会话，不跨会话缓存。 */
 const THUMB_CACHE_CONTROL = 'no-store';
@@ -122,6 +126,18 @@ export async function readAssetImage(
 
   const variant = await findVariant(root, asset.sha256, width);
   if (variant !== null) {
+    if (variant.hasProtection) {
+      const contentTag = sha256Hex(variant.bytes).slice(0, 12);
+      return {
+        ok: true,
+        value: {
+          bytes: variant.bytes,
+          contentType: 'image/webp',
+          cacheControl: PROTECTED_IMAGE_CACHE_CONTROL,
+          etag: `"${asset.sha256}-${String(variant.width)}-${contentTag}"`,
+        },
+      };
+    }
     return {
       ok: true,
       value: {
@@ -219,7 +235,11 @@ async function findVariant(
   root: string,
   sha256: string,
   requested: ImageWidth,
-): Promise<{ readonly bytes: Buffer; readonly width: number } | null> {
+): Promise<{
+  readonly bytes: Buffer;
+  readonly width: number;
+  readonly hasProtection: boolean;
+} | null> {
   const dir = join(publicDirPath(root), sha256);
   let names: string[];
   try {
@@ -227,6 +247,7 @@ async function findVariant(
   } catch {
     return null;
   }
+  const hasProtection = names.includes('.psb-digest');
   const widths = [
     ...new Set(
       names
@@ -239,7 +260,11 @@ async function findVariant(
 
   for (const width of widths) {
     try {
-      return { bytes: await readFile(join(dir, `${String(width)}.webp`)), width };
+      return {
+        bytes: await readFile(join(dir, `${String(width)}.webp`)),
+        width,
+        hasProtection,
+      };
     } catch {
       // 这一档读不出来就试下一档；全部失败回原件。
     }

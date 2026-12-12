@@ -38,7 +38,7 @@ export type {
 } from './theme.js';
 export type { CompositionBindingSlot, CompositionEntry, PageComposition } from './composition.js';
 // 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
-export type { Asset, ExifSummary, ParamItem } from './asset.js';
+export type { Asset, AssetPickFlag, AssetRating, ExifSummary, ParamItem } from './asset.js';
 // 类型：作品两种形态与自定义栏（docs/specs/data-model.md §5）
 export type { CustomField, SeriesWork, SingleWork, Work } from './work.js';
 // 类型：合集（docs/specs/data-model.md §6.1）
@@ -55,6 +55,10 @@ export type {
 } from './page.js';
 // 类型：project.json 根与站点 / 导航 / 设置（docs/specs/data-model.md §6.4）
 export type {
+  AntiTheftSettings,
+  ExifFrameFields,
+  ExifFrameSettings,
+  MediaProtectionSettings,
   NavigationItem,
   Project,
   ProjectV2,
@@ -62,6 +66,8 @@ export type {
   Site,
   SiteV2,
   StyleFamilyReference,
+  WatermarkPosition,
+  WatermarkSettings,
 } from './project.js';
 // 类型：结构诊断（docs/specs/diagnostics.md §5–§7）
 export type {
@@ -112,6 +118,7 @@ export type {
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
+export { computeExifFrameStripHeight, computeExifFrameTotalHeight } from './project.js';
 // 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
 export { toSchemaDiagnostics } from './schema-diagnostics.js';
 // 函数：地址 → 页面产物路径（docs/specs/build-output.md §2、ADR-0017 / D-079）
@@ -194,7 +201,13 @@ export { DIAGNOSTIC_CODES } from './diagnostics.js';
 // 常量：地址保留字与长度上限（docs/adr/0010 §2、docs/architecture/packages.md §5.1）
 export { ADDRESS_MAX_LENGTH, RESERVED_ADDRESSES } from './address-reserved.js';
 // 常量：Asset 及其子形状（docs/specs/data-model.md §4）
-export { AssetSchema, ExifSummarySchema, ParamItemSchema } from './asset.js';
+export {
+  AssetPickFlagSchema,
+  AssetRatingSchema,
+  AssetSchema,
+  ExifSummarySchema,
+  ParamItemSchema,
+} from './asset.js';
 // 常量：作品（docs/specs/data-model.md §5）
 export { CustomFieldSchema, SeriesWorkSchema, SingleWorkSchema, WorkSchema } from './work.js';
 // 常量：合集（docs/specs/data-model.md §6.1）
@@ -213,6 +226,10 @@ export {
 } from './page.js';
 // 常量：project.json（docs/specs/data-model.md §6.4）
 export {
+  AntiTheftSettingsSchema,
+  ExifFrameFieldsSchema,
+  ExifFrameSettingsSchema,
+  MediaProtectionSettingsSchema,
   NavigationItemSchema,
   ProjectSchema,
   ProjectV2Schema,
@@ -220,6 +237,8 @@ export {
   SiteSchema,
   SiteV2Schema,
   StyleFamilyReferenceSchema,
+  WatermarkPositionSchema,
+  WatermarkSettingsSchema,
 } from './project.js';
 export type {
   BlockContentRequirement,

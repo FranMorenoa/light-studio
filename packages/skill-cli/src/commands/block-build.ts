@@ -10,7 +10,7 @@ import {
   type BlockPageView,
 } from '@psb/compose';
 import type { AssetArtifact, BlockSourceSnapshot, SiteManifestV2 } from '@psb/core-schema';
-import { ReadableSiteManifestSchema } from '@psb/core-schema';
+import { ReadableSiteManifestSchema, computeExifFrameTotalHeight } from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import { canonicalJson, readTrashManifest } from '@psb/project-io';
 import {
@@ -26,6 +26,7 @@ import { blockingDiagnostics, runChecks } from '../check-run.js';
 import { diagnosticsError } from '../errors.js';
 import { withWriteLock } from '../lock.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
+import { ensureProjectProtectedVariants } from './media-protection.js';
 import {
   DIST_DIR,
   PREVIEW_DIR,
@@ -141,12 +142,16 @@ export function planBlockLocale(
     });
   }
   const usedImages = new Set(pages.flatMap((page) => page.imagePaths));
+  const exifFrame = input.snapshot.project.settings.mediaProtection?.exifFrame;
   const assets: AssetArtifact[] = input.snapshot.assets
     .map((asset) => ({
       assetId: asset.id,
       sha256: asset.sha256,
       width: asset.width,
-      height: asset.height,
+      height:
+        exifFrame?.enabled === true
+          ? computeExifFrameTotalHeight(asset.width, asset.height, exifFrame.borderRatio)
+          : asset.height,
       files: (input.snapshot.assetFiles?.[asset.id] ?? [])
         .map((file) => ({
           ...file,
@@ -277,7 +282,7 @@ export async function runBlockBuild(
   },
 ): Promise<CommandOutcome> {
   const { global, build, publish } = input;
-  const loaded = await loadBlockSource(global.root, {
+  const loadOptions = {
     toolVersion: ctx.deps.version,
     ...(ctx.deps.productionStyleFamilyRoots === undefined
       ? {}
@@ -285,10 +290,23 @@ export async function runBlockBuild(
     ...(ctx.deps.runtimeVendorRoots === undefined
       ? {}
       : { runtimeVendorRoots: ctx.deps.runtimeVendorRoots }),
-  });
+  };
+  let loaded = await loadBlockSource(global.root, loadOptions);
   if (!loaded.ok) return failed(loaded.failure);
   if (loaded.diagnostics.some((item) => item.severity === 'error'))
     return failed(diagnosticsError(loaded.diagnostics));
+  const protectionRun = await ensureProjectProtectedVariants(
+    global.root,
+    loaded.snapshot.project,
+    loaded.snapshot.assets,
+    loaded.snapshot.works,
+  );
+  if (protectionRun.rebuilt > 0) {
+    loaded = await loadBlockSource(global.root, loadOptions);
+    if (!loaded.ok) return failed(loaded.failure);
+    if (loaded.diagnostics.some((item) => item.severity === 'error'))
+      return failed(diagnosticsError(loaded.diagnostics));
+  }
   const locales = [
     ...new Set(build.locales.length > 0 ? build.locales : loaded.snapshot.project.site.locales),
   ];

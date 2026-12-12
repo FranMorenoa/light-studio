@@ -28,6 +28,21 @@ export const ParamItemSchema = z.object({
 });
 export type ParamItem = z.infer<typeof ParamItemSchema>;
 
+/** 看片星级（0 = 未定级，1–5 = 星级，ADR-0102 / D-303）。 */
+export const AssetRatingSchema = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal(5),
+]);
+export type AssetRating = z.infer<typeof AssetRatingSchema>;
+
+/** 看片选片标记（unflagged = 未标，picked = 精选，rejected = 弃片，ADR-0102 / D-303）。 */
+export const AssetPickFlagSchema = z.enum(['unflagged', 'picked', 'rejected']);
+export type AssetPickFlag = z.infer<typeof AssetPickFlagSchema>;
+
 /** 照片资产；判重只认 sha256，不认文件名或导入批次（M02-R05、CHG-021）。 */
 export const AssetSchema = z.object({
   id: zId,
@@ -59,5 +74,9 @@ export const AssetSchema = z.object({
   locationName: zLocalized(z.string()).optional(),
   exif: ExifSummarySchema.nullable(),
   params: z.array(ParamItemSchema),
+  /** 可选看片星级（缺省等效 0，向后兼容 v1/v2 既有 assets.json）。 */
+  rating: AssetRatingSchema.optional(),
+  /** 可选看片标记（缺省等效 'unflagged'，向后兼容 v1/v2 既有 assets.json）。 */
+  pickFlag: AssetPickFlagSchema.optional(),
 });
 export type Asset = z.infer<typeof AssetSchema>;

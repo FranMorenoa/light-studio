@@ -30,9 +30,93 @@ export const SiteSchema = z.object({
 });
 export type Site = z.infer<typeof SiteSchema>;
 
+/** 水印在画面上的角位或居中位置（ADR-0102 / D-303）。 */
+export const WatermarkPositionSchema = z.enum([
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+  'center',
+]);
+export type WatermarkPosition = z.infer<typeof WatermarkPositionSchema>;
+
+/** 派生图边角文字 / PNG 徽标水印配置；所有字段均可安全缺省，默认关闭。 */
+export const WatermarkSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  mode: z.enum(['text', 'logo']).default('text'),
+  text: z.string().max(120).default(''),
+  position: WatermarkPositionSchema.default('bottom-right'),
+  opacity: z.number().min(0.1).max(0.95).default(0.45),
+  scale: z.number().min(0.05).max(0.4).default(0.16),
+  margin: z.number().min(0.01).max(0.15).default(0.03),
+  logoAssetId: zId.nullable().optional(),
+  logoPath: z.string().max(240).nullable().optional(),
+});
+export type WatermarkSettings = z.infer<typeof WatermarkSettingsSchema>;
+
+/** 相机参数底框展示字段（严禁包含 GPS 地理坐标）。 */
+export const ExifFrameFieldsSchema = z.object({
+  camera: z.boolean().default(true),
+  lens: z.boolean().default(true),
+  exposure: z.boolean().default(true),
+  year: z.boolean().default(false),
+  title: z.boolean().default(true),
+  author: z.boolean().default(true),
+});
+export type ExifFrameFields = z.infer<typeof ExifFrameFieldsSchema>;
+
+/** 相机参数画廊底框配置（ADR-0102 / D-303）。 */
+export const ExifFrameSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  theme: z.enum(['paper', 'ink']).default('paper'),
+  borderRatio: z.number().min(0.08).max(0.24).default(0.12),
+  fields: ExifFrameFieldsSchema.optional(),
+});
+export type ExifFrameSettings = z.infer<typeof ExifFrameSettingsSchema>;
+
+/** 访客端防右键 / 禁拖拽基础防盗配置（严守 script-src 'self'，ADR-0102 / D-303）。 */
+export const AntiTheftSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  disableContextMenu: z.boolean().default(true),
+  disableDrag: z.boolean().default(true),
+  noticeText: z.string().max(120).optional(),
+});
+export type AntiTheftSettings = z.infer<typeof AntiTheftSettingsSchema>;
+
+/** 站点级无损图片版权保护与防盗总配置（向后兼容，缺省全关闭）。 */
+export const MediaProtectionSettingsSchema = z.object({
+  watermark: WatermarkSettingsSchema.optional(),
+  exifFrame: ExifFrameSettingsSchema.optional(),
+  antiTheft: AntiTheftSettingsSchema.optional(),
+});
+export type MediaProtectionSettings = z.infer<typeof MediaProtectionSettingsSchema>;
+
+/** 计算开启 EXIF 画廊底框时底部延展条高度（与 @psb/media 渲染层严格对齐）。 */
+export function computeExifFrameStripHeight(
+  photoWidth: number,
+  photoHeight: number,
+  borderRatio = 0.12,
+): number {
+  const safeRatio = Number.isFinite(borderRatio)
+    ? Math.min(0.24, Math.max(0.08, borderRatio))
+    : 0.12;
+  const minSide = Math.max(1, Math.min(photoWidth, photoHeight));
+  return Math.max(24, Math.round(minSide * safeRatio));
+}
+
+/** 计算开启 EXIF 画廊底框后的完整图片高度（原图高 + 底部衬边高）。 */
+export function computeExifFrameTotalHeight(
+  photoWidth: number,
+  photoHeight: number,
+  borderRatio = 0.12,
+): number {
+  return photoHeight + computeExifFrameStripHeight(photoWidth, photoHeight, borderRatio);
+}
+
 /** 站点级设置；params.enabled=false 时渲染层不得输出空参数容器（I-12）。 */
 export const SettingsSchema = z.object({
   params: z.object({ enabled: z.boolean() }),
+  mediaProtection: MediaProtectionSettingsSchema.optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

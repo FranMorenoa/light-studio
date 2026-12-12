@@ -5,6 +5,7 @@
  * - 正文按 `.st-scope-title` + `.st-chapter.st-section` 组织章节，行级使用 `.st-row` / `.st-row-spread` 与右对齐控件
  * - 按 `useRuntimeContext().runtimeMode` 自动裁剪桌面端与自托管端条目，并严格接入 `.lock` 只读保护
  */
+import '../styles/culling-protection.css';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ChangeEvent, ReactElement } from 'react';
 import {
@@ -40,15 +41,22 @@ import { uploadAndRestoreBackup } from '../data/client.js';
 import type { StudioClient } from '../data/client.js';
 import { useRuntimeContext } from '../data/runtime-context.js';
 import type {
+  AssetSummaryView,
   BackupRestoreCommitPayload,
   BackupRestoreProgress,
   CountsPayload,
   ErrorKind,
+  MediaProtectionSettingsView,
   PageSummaryView,
   SavePayload,
   SiteThemeView,
   SiteView,
 } from '../data/types.js';
+import {
+  DEFAULT_MEDIA_PROTECTION,
+  MediaProtectionSection,
+  normalizeMediaProtection,
+} from '../components/MediaProtectionSection.js';
 import { formatBytes } from '../features/import/ImportPage.js';
 import { BlocksStyleCard } from '../features/templates/BlocksStyleCard.js';
 import { formatCommitSummary } from './ProjectOverviewPage.js';
@@ -102,6 +110,8 @@ export interface SettingsPageProps {
   readonly readOnly?: boolean;
   /** 全站拍摄参数显示总开关（project.settings.params.enabled）。 */
   readonly paramsEnabled?: boolean;
+  /** 图片版权保护与水印配置（可选透传；默认从 client.state 加载）。 */
+  readonly mediaProtection?: MediaProtectionSettingsView;
   /** 站点统计计数（用于「目录与备份」摘要）。 */
   readonly counts?: CountsPayload;
   /** 项目最近版本记录（GET /api/timeline）。 */
@@ -120,7 +130,7 @@ export interface SettingsPageProps {
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
 type SettingsTabKey =
-  'app' | 'site' | 'theme' | 'storage' | 'agent' | 'account' | 'history' | 'about';
+  'app' | 'site' | 'theme' | 'protection' | 'storage' | 'agent' | 'account' | 'history' | 'about';
 
 function nowMs(): number {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -641,6 +651,10 @@ function chapterScope(key: SettingsTabKey, copy: ReturnType<typeof settingsCopy>
   return key === 'app' ? copy.scopeApp : copy.scopeSite;
 }
 
+function tabLabel(key: SettingsTabKey, copy: ReturnType<typeof settingsCopy>): string {
+  return key === 'protection' ? messages.mediaProtection.navLabel : copy.tabs[key];
+}
+
 function chapterNumber(visibleTabs: readonly SettingsTabKey[], key: SettingsTabKey): string {
   const idx = visibleTabs.indexOf(key);
   const num = idx >= 0 ? idx + 1 : 1;
@@ -685,6 +699,19 @@ function NavTabIcon(props: { readonly tab: SettingsTabKey }): ReactElement {
           viewBox="0 0 16 16"
         >
           <path d="M8 2.2 9.4 6l3.8 1.4-3.8 1.4L8 12.6 6.6 8.8 2.8 7.4 6.6 6 8 2.2Z" />
+        </svg>
+      );
+    case 'protection':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <path d="M8 2.2 13 4.3v3.5c0 3.1-2.1 5.2-5 6.2-2.9-1-5-3.1-5-6.2V4.3L8 2.2Z" />
+          <circle cx="8" cy="8" r="1.8" />
         </svg>
       );
     case 'storage':
@@ -786,6 +813,34 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const [themeStatus, setThemeStatus] = useState<SaveStatus>('idle');
   const [themeFailureKind, setThemeFailureKind] = useState<ErrorKind | undefined>(undefined);
 
+  const [loadedMediaProtection, setLoadedMediaProtection] = useState<
+    MediaProtectionSettingsView | undefined
+  >(undefined);
+  const [loadedAssets, setLoadedAssets] = useState<readonly AssetSummaryView[]>([]);
+  const [editedProtection, setEditedProtection] = useState<MediaProtectionSettingsView | null>(
+    null,
+  );
+  const [reapplyingProtection, setReapplyingProtection] = useState(false);
+  const [reapplySummary, setReapplySummary] = useState<string | null>(null);
+  const [reapplyError, setReapplyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (props.client === undefined) {
+      return;
+    }
+    let alive = true;
+    void props.client.state().then((res) => {
+      if (!alive || !res.ok) {
+        return;
+      }
+      setLoadedMediaProtection(res.value.project.settings.mediaProtection);
+      setLoadedAssets(res.value.assets ?? []);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [props.client]);
+
   const [dirCopied, setDirCopied] = useState(false);
   const [historyExpanded, setHistoryExpanded] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -820,11 +875,21 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
       : 0;
   const themeDirty = themeDirtyCount > 0;
 
+  const baselineProtection =
+    props.mediaProtection ?? loadedMediaProtection ?? DEFAULT_MEDIA_PROTECTION;
+  const currentProtection = editedProtection ?? baselineProtection;
+  const protectionDirty =
+    props.schemaVersion !== 1 &&
+    editedProtection !== null &&
+    JSON.stringify(normalizeMediaProtection(editedProtection)) !==
+      JSON.stringify(normalizeMediaProtection(baselineProtection));
+
   const dirtyCount =
     (nameDirty ? 1 : 0) +
     (authorDirty ? 1 : 0) +
     (basePathDirty ? 1 : 0) +
     (paramsDirty ? 1 : 0) +
+    (protectionDirty ? 1 : 0) +
     themeDirtyCount;
 
   const presetValue = props.site.styleFamily?.id ?? props.site.preset ?? '';
@@ -857,6 +922,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     setEditedAuthor(null);
     setEditedBasePath(null);
     setEditedParamsEnabled(null);
+    setEditedProtection(null);
     setEditedTheme(null);
     setStatus('idle');
     setFailureKind(undefined);
@@ -888,19 +954,29 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     }
 
     const patch: Record<string, unknown> = { site: sitePatch };
-    if (paramsDirty) {
-      patch['settings'] = { params: { enabled: currentParamsEnabled } };
+    if (paramsDirty || protectionDirty) {
+      patch['settings'] = {
+        params: { enabled: currentParamsEnabled },
+        ...(protectionDirty
+          ? { mediaProtection: normalizeMediaProtection(currentProtection) }
+          : {}),
+      };
     }
 
+    const savedProtection = protectionDirty ? normalizeMediaProtection(currentProtection) : null;
     void props.onSave(patch).then((outcome) => {
       if (outcome.ok) {
         setEditedName(null);
         setEditedAuthor(null);
         setEditedBasePath(null);
         setEditedParamsEnabled(null);
+        setEditedProtection(null);
         setEditedTheme(null);
         setStatus('saved');
         setFailureKind(undefined);
+        if (savedProtection !== null) {
+          setLoadedMediaProtection(savedProtection);
+        }
         if (savingTheme) {
           setThemeStatus('saved');
           setThemeFailureKind(undefined);
@@ -910,6 +986,63 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setFailureKind(outcome.errorKind);
       }
     });
+  };
+
+  const handleSaveAndReapplyProtection = async (): Promise<void> => {
+    if (readOnly || reapplyingProtection || props.schemaVersion === 1) {
+      return;
+    }
+    setReapplyError(null);
+    setReapplySummary(null);
+    setReapplyingProtection(true);
+    const normalized = normalizeMediaProtection(currentProtection);
+    if (protectionDirty || paramsDirty || siteDirty) {
+      const sitePatch: Record<string, unknown> = {};
+      if (siteDirty) {
+        sitePatch['name'] = trimmedName;
+        sitePatch['author'] = trimmedAuthor;
+        sitePatch['basePath'] = basePath;
+      }
+      const outcome = await props.onSave({
+        ...(Object.keys(sitePatch).length > 0 ? { site: sitePatch } : {}),
+        settings: {
+          params: { enabled: currentParamsEnabled },
+          mediaProtection: normalized,
+        },
+      });
+      if (!outcome.ok) {
+        setReapplyingProtection(false);
+        setReapplyError(errorKindLabels[outcome.errorKind]);
+        return;
+      }
+      setLoadedMediaProtection(normalized);
+      setEditedProtection(null);
+      setEditedParamsEnabled(null);
+      if (siteDirty) {
+        setEditedName(null);
+        setEditedAuthor(null);
+        setEditedBasePath(null);
+      }
+      setStatus('saved');
+    }
+
+    if (props.client !== undefined) {
+      const reapplyRes = await props.client.reapplyMediaProtection();
+      if (!reapplyRes.ok) {
+        setReapplyingProtection(false);
+        setReapplyError(errorKindLabels[reapplyRes.errorKind]);
+        return;
+      }
+      setReapplySummary(
+        interpolate(messages.mediaProtection.reapplyResult, {
+          total: reapplyRes.value.total,
+          rebuilt: reapplyRes.value.rebuilt,
+          cached: reapplyRes.value.cached,
+        }),
+      );
+    }
+    setReapplyingProtection(false);
+    props.onBuildPreview?.();
   };
 
   const handleSaveTheme = (): void => {
@@ -994,6 +1127,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const siteTabs: readonly SettingsTabKey[] = [
     'site',
     'theme',
+    ...(props.schemaVersion !== 1 ? (['protection'] as const) : []),
     'storage',
     ...(showAgentChapter ? (['agent'] as const) : []),
     ...(isServer ? (['account'] as const) : []),
@@ -1084,7 +1218,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
               type="button"
             >
               <NavTabIcon tab={key} />
-              <span className="settings-nav-label">{copy.tabs[key]}</span>
+              <span className="settings-nav-label">{tabLabel(key, copy)}</span>
               {key === 'history' && allCommits.length > 0 ? (
                 <span className="settings-nav-cnt num">{allCommits.length}</span>
               ) : null}
@@ -1123,7 +1257,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
             <span aria-hidden="true" className="settings-pane-sep">
               /
             </span>
-            <h1 className="settings-pane-title">{copy.tabs[activeTab]}</h1>
+            <h1 className="settings-pane-title">{tabLabel(activeTab, copy)}</h1>
           </div>
 
           <div className="settings-save-bar" data-psb="settings-save-bar">
@@ -1532,6 +1666,44 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                 />
               )}
             </section>
+
+            {props.schemaVersion !== 1 ? (
+              <section
+                className="st-chapter st-section"
+                data-sec-key="protection"
+                id="set-sec-protection"
+              >
+                <header className="st-chapter-head">
+                  <h2 className="st-chapter-title">
+                    <span className="st-chapter-num">
+                      {chapterNumber(visibleTabs, 'protection')}
+                    </span>
+                    <NavTabIcon tab="protection" />
+                    <span>{messages.mediaProtection.chapterTitle}</span>
+                  </h2>
+                </header>
+
+                <MediaProtectionSection
+                  disabled={readOnly || status === 'saving' || reapplyingProtection}
+                  onChange={(next) => {
+                    clearFeedback();
+                    setReapplySummary(null);
+                    setReapplyError(null);
+                    setEditedProtection(next);
+                  }}
+                  onSaveAndReapply={() => void handleSaveAndReapplyProtection()}
+                  pngAssets={loadedAssets.filter((asset) => asset.mime === 'image/png')}
+                  reapplyError={reapplyError}
+                  reapplySummary={reapplySummary}
+                  reapplying={reapplyingProtection}
+                  sampleAsset={
+                    loadedAssets.find((asset) => asset.mime.startsWith('image/')) ?? null
+                  }
+                  siteAuthor={trimmedAuthor || props.site.author}
+                  value={currentProtection}
+                />
+              </section>
+            ) : null}
 
             {/* 当前站点：目录与备份 */}
             <section className="st-chapter st-section" data-sec-key="storage" id="set-sec-storage">

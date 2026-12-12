@@ -48,6 +48,10 @@ import type {
   BackupRestoreInitPayload,
   BackupRestoreInitRequest,
   BackupRestoreProgress,
+  BatchCreateWorksPayload,
+  BatchCreateWorksRequest,
+  BatchUpdateAssetsPayload,
+  BatchUpdateAssetsRequest,
   BlockThumbRequest,
   BuildPayload,
   CheckPayload,
@@ -74,6 +78,9 @@ import type {
   PublishReleasesPayload,
   PublishRollbackPayload,
   PublishRollbackRequest,
+  ReapplyProtectionPayload,
+  RemoveFromCollectionPayload,
+  RemoveFromCollectionRequest,
   RescanExifPayload,
   ServerSiteInitPayload,
   ServerSiteInitRequest,
@@ -297,6 +304,16 @@ export interface StudioClient {
   importApply(input: ImportApplyRequest): Promise<ApiResult<ImportApplyPayload>>;
   /** 补扫已导入素材的相机参数（POST /api/assets/rescan-exif）。 */
   rescanAssetsExif(): Promise<ApiResult<RescanExifPayload>>;
+  /** 批量修改素材星级 / 旗标 / 地点 / 图注（POST /api/content/assets/batch）。 */
+  batchUpdateAssets(input: BatchUpdateAssetsRequest): Promise<ApiResult<BatchUpdateAssetsPayload>>;
+  /** 批量生成单图作品或合并新组照（POST /api/content/works/batch-create）。 */
+  batchCreateWorks(input: BatchCreateWorksRequest): Promise<ApiResult<BatchCreateWorksPayload>>;
+  /** 将选中作品移出指定合集（POST /api/content/collection/remove）。 */
+  removeFromCollection(
+    input: RemoveFromCollectionRequest,
+  ): Promise<ApiResult<RemoveFromCollectionPayload>>;
+  /** 按当前站点保护设置同步重绘公开派生图（POST /api/media-protection/reapply）。 */
+  reapplyMediaProtection(): Promise<ApiResult<ReapplyProtectionPayload>>;
   /** 查询运行时模式与自托管会话状态（GET /api/auth/status）。 */
   authStatus(): Promise<ApiResult<AuthStatusPayload>>;
   /** 首次引导设置站长密码（POST /api/auth/setup）。 */
@@ -506,6 +523,14 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         files: [...input.files],
       }),
     rescanAssetsExif: () => post<RescanExifPayload>('/api/assets/rescan-exif', {}),
+    batchUpdateAssets: (input) =>
+      post<BatchUpdateAssetsPayload>('/api/content/assets/batch', input),
+    batchCreateWorks: (input) =>
+      post<BatchCreateWorksPayload>('/api/content/works/batch-create', input),
+    removeFromCollection: (input) =>
+      post<RemoveFromCollectionPayload>('/api/content/collection/remove', input),
+    reapplyMediaProtection: () =>
+      post<ReapplyProtectionPayload>('/api/media-protection/reapply', {}),
     authStatus: () => request<AuthStatusPayload>('/api/auth/status'),
     authSetup: (input) => post<{ readonly authenticated: true }>('/api/auth/setup', input),
     authLogin: (input) => post<{ readonly authenticated: true }>('/api/auth/login', input),

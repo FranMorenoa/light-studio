@@ -27,7 +27,7 @@ import {
   renderVariants,
   sha256File,
 } from '@psb/media';
-import type { ImageMeta, MediaWorkerPool, VariantPlan } from '@psb/media';
+import type { ImageMeta, MediaWorkerPool, VariantPlan, VariantProtectionConfig } from '@psb/media';
 import {
   formatCommitMessage,
   gitCommitPathsIsolated,
@@ -42,7 +42,13 @@ import {
   readProjectDocument,
   writeTextAtomic,
 } from '@psb/project-io';
-import { reconcilePendingHistory, withWriteLock, writePendingHistory } from '@psb/skill-cli';
+import {
+  loadContentTolerant,
+  reconcilePendingHistory,
+  resolveProjectAssetProtection,
+  withWriteLock,
+  writePendingHistory,
+} from '@psb/skill-cli';
 
 import {
   failureOf,
@@ -430,10 +436,6 @@ async function applyInsideLock(
     // 口径：用户等的是「条目进列表、缩略图可显示」）；完整派生档由路由层锁外后台
     // 补全（completePublicVariants）——补齐前构建可开站（只带低档），补齐后下次构建
     // 自然齐全，最终档位与 D-094 原语义一致。
-    const variantsOutcome = await writePublicVariants(root, absPath, sha256, meta);
-    if (!variantsOutcome.ok) {
-      return variantsOutcome;
-    }
     const extractedExif = await extractImageExif(copyOutcome.value.path);
     const asset: Asset = {
       id: deps.newId(),
@@ -449,6 +451,19 @@ async function applyInsideLock(
       exif: extractedExif.exif,
       params: [...extractedExif.params],
     };
+    let protection: VariantProtectionConfig | undefined;
+    try {
+      const doc = await readProjectDocument(root);
+      if (doc.ok) {
+        protection = await resolveProjectAssetProtection(root, doc.value.value, asset, assets, []);
+      }
+    } catch {
+      protection = undefined;
+    }
+    const variantsOutcome = await writePublicVariants(root, absPath, sha256, meta, protection);
+    if (!variantsOutcome.ok) {
+      return variantsOutcome;
+    }
     const parsed = AssetSchema.safeParse(asset);
     if (!parsed.success) {
       return schemaFailure(assetsRel, parsed.error);
@@ -929,10 +944,17 @@ async function writePublicVariants(
   absPath: string,
   sha256: string,
   meta: ImageMeta,
+  protection?: VariantProtectionConfig,
 ): Promise<{ readonly ok: true } | StudioFailure> {
   try {
     await renderVariants(
-      { absPath, sha256, outDir: join(publicDirPath(root), sha256), naming: 'public' },
+      {
+        absPath,
+        sha256,
+        outDir: join(publicDirPath(root), sha256),
+        naming: 'public',
+        ...(protection === undefined ? {} : { protection }),
+      },
       thumbnailPlan(planVariants(meta)),
       DERIVE_POOL,
     );
@@ -965,16 +987,36 @@ export async function completePublicVariants(
 ): Promise<VariantCompletionSummary> {
   let completed = 0;
   let failed = 0;
+  const doc = await readProjectDocument(root).catch(() => null);
+  const content =
+    doc !== null && doc.ok
+      ? await loadContentTolerant(root, { skipPages: true }).catch(() => null)
+      : null;
+
   for (const entry of imported) {
     try {
       const absPath = join(root, entry.originalPath);
       const meta = await readImageMeta(absPath);
+      let protection: VariantProtectionConfig | undefined;
+      if (doc !== null && doc.ok && content !== null) {
+        const assetRecord = content.value.assets.find((item) => item.id === entry.assetId);
+        if (assetRecord !== undefined) {
+          protection = await resolveProjectAssetProtection(
+            root,
+            doc.value.value,
+            assetRecord,
+            content.value.assets,
+            content.value.works,
+          );
+        }
+      }
       await renderVariants(
         {
           absPath,
           sha256: entry.sha256,
           outDir: join(publicDirPath(root), entry.sha256),
           naming: 'public',
+          ...(protection === undefined ? {} : { protection }),
         },
         planVariants(meta),
         pool,

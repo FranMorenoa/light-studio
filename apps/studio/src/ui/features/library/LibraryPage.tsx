@@ -44,7 +44,14 @@ import type {
   LibraryKindFilter,
   LibraryUsageFilter,
 } from './library-filter.js';
+import '../../styles/culling-protection.css';
 import { u3Copy } from './u3-copy.js';
+import {
+  CullingToolbar,
+  matchCullingShortcut,
+  useAutoAdvancePreference,
+  type CullingPatch,
+} from '../media/CullingControls.js';
 import {
   IconCamera,
   IconCheck,
@@ -684,6 +691,28 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
     [client, mergedAssets, notifyParentChanged, readOnly, refreshProjections, sourceLocale],
   );
 
+  const updateAssetCulling = useCallback(
+    (assetId: string, patch: CullingPatch): void => {
+      if (readOnly) {
+        return;
+      }
+      setLibraryAssetsById((prev) => {
+        const current = prev[assetId] ?? mergedAssets.find((a) => a.id === assetId);
+        if (current === undefined) {
+          return prev;
+        }
+        return { ...prev, [assetId]: { ...current, ...patch } };
+      });
+      void client.saveAsset(assetId, patch).then(async (result) => {
+        if (result.ok) {
+          notifyParentChanged();
+          await refreshProjections();
+        }
+      });
+    },
+    [client, mergedAssets, notifyParentChanged, readOnly, refreshProjections],
+  );
+
   return (
     <LibraryView
       assets={mergedAssets}
@@ -732,6 +761,7 @@ export function LibraryPage(props: LibraryPageProps): ReactElement {
         }
       }}
       onSaveAssetMeta={saveAssetMeta}
+      onUpdateCulling={updateAssetCulling}
       onSelectAllFiltered={selectAllFiltered}
       onToggleSelect={toggleSelect}
       onUsageFilterChange={setUsageFilter}
@@ -795,6 +825,7 @@ export interface LibraryViewProps {
     assetId: string,
     patch: { readonly locationNameText: string; readonly captionText: string },
   ) => Promise<ApiResult<SavePayload>>;
+  readonly onUpdateCulling?: (assetId: string, patch: CullingPatch) => void;
 }
 
 export function LibraryView(props: LibraryViewProps): ReactElement {
@@ -877,6 +908,7 @@ export function LibraryView(props: LibraryViewProps): ReactElement {
             }
             onRescanExif={props.onRescanExif}
             onToggleSelect={props.onToggleSelect}
+            onUpdateCulling={props.onUpdateCulling}
             readOnly={readOnly}
             rescanRunning={rescanState.phase === 'running'}
             selectedIds={selectedSet}
@@ -1670,11 +1702,13 @@ function LibraryNativeLightbox(props: {
   readonly onRescanExif?: (() => void) | undefined;
   readonly onCreateSingle?: ((assetId: string) => void) | undefined;
   readonly onDeleteAsset?: ((assetId: string) => void) | undefined;
+  readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
 }): ReactElement | null {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lang = useUiLanguage();
   const extra = pickText(EXTRA_TEXT, lang);
   const copy = u3Copy(lang);
+  const [autoAdvance, setAutoAdvance] = useAutoAdvancePreference();
   const current = props.assets[props.index];
   const isVideo = current?.mime.startsWith('video/') ?? false;
   const imageUrl = useSafeAssetImageUrl(
@@ -1719,6 +1753,16 @@ function LibraryNativeLightbox(props: {
     .filter((item): item is string => item !== null)
     .join(' · ');
 
+  const applyCullingUpdate = (patch: CullingPatch): void => {
+    if (props.readOnly || props.onUpdateCulling === undefined) {
+      return;
+    }
+    props.onUpdateCulling(current.id, patch);
+    if (autoAdvance && props.assets.length > 1) {
+      props.onNext();
+    }
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>): void => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -1729,6 +1773,12 @@ function LibraryNativeLightbox(props: {
     } else if (event.key === 'ArrowRight' && props.assets.length > 1) {
       event.preventDefault();
       props.onNext();
+    } else if (props.onUpdateCulling !== undefined) {
+      const patch = matchCullingShortcut(event);
+      if (patch !== null) {
+        event.preventDefault();
+        applyCullingUpdate(patch);
+      }
     }
   };
 
@@ -1807,6 +1857,17 @@ function LibraryNativeLightbox(props: {
       </div>
 
       <div className="lb-foot">
+        {props.onUpdateCulling !== undefined ? (
+          <CullingToolbar
+            autoAdvance={autoAdvance}
+            disabled={props.readOnly}
+            onAutoAdvanceChange={setAutoAdvance}
+            onUpdate={applyCullingUpdate}
+            pickFlag={current.pickFlag ?? 'unflagged'}
+            rating={current.rating ?? 0}
+            testPrefix="library-cull"
+          />
+        ) : null}
         <div className="lb-exif-strip">
           {exifRows
             .filter((row) => row.key !== 'capturedAt' && row.value !== copy.media.techNoExif)

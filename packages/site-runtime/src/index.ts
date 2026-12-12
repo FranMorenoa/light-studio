@@ -14,6 +14,7 @@ export type {
   RuntimeVendorMap,
 } from './blocks.js';
 export { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
+export { ANTI_THEFT_CSS, buildAntiTheftScriptSource } from './anti-theft.js';
 export {
   BLOCK_SCROLL_TRANSITION_SOURCE,
   hasActiveScrollTransitions,

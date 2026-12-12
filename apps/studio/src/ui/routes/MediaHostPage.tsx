@@ -6,8 +6,10 @@
  * - 保留真实后端协议、`.lock` 只读保护、EXIF 补扫、桌面资源管理器定位与引用删除校验；严禁渲染 GPS 经纬度。
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ChangeEvent, KeyboardEvent, ReactElement } from 'react';
+import type { ChangeEvent, FormEvent, KeyboardEvent, ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 
+import '../styles/culling-protection.css';
 import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../app/messages.js';
 import type { MediaTab } from '../app/router.js';
 import { routeToHash } from '../app/router.js';
@@ -15,6 +17,8 @@ import type { StudioClient } from '../data/client.js';
 import { useRuntimeContext } from '../data/runtime-context.js';
 import type {
   AssetDetailPayload,
+  AssetPickFlagView,
+  AssetRatingView,
   AssetSummaryView,
   AssetUsageView,
   CollectionSummaryView,
@@ -32,6 +36,7 @@ import {
   IconUpload,
 } from '../features/library/u3-icons.js';
 import { explainStudioFailure, useReadOnlyLock } from '../features/library/use-readonly-lock.js';
+import { CullingCornerBadges, type CullingPatch } from '../features/media/CullingControls.js';
 import { MediaInspectorPane } from '../features/media/MediaInspectorPane.js';
 import {
   CreateSeriesModal,
@@ -53,6 +58,8 @@ import type {
   UnifiedMediaItem,
   UnifiedMediaKind,
   UnifiedMediaViewMode,
+  UnifiedMinRatingFilter,
+  UnifiedPickFlagFilter,
   UnifiedStatusFilter,
   WorkMetaCacheEntry,
 } from '../features/media/media-unified-model.js';
@@ -429,16 +436,28 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   // 浏览与筛选控制状态
   const [statusFilter, setStatusFilter] = useState<UnifiedStatusFilter>('all');
   const [aspectFilter, setAspectFilter] = useState<UnifiedAspectFilter>('all');
+  const [minRatingFilter, setMinRatingFilter] = useState<UnifiedMinRatingFilter>(0);
+  const [pickFlagFilter, setPickFlagFilter] = useState<UnifiedPickFlagFilter>('all');
   const [query, setQuery] = useState('');
   const [viewMode, setViewMode] = useState<UnifiedMediaViewMode>('grid');
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [checkedKeys, setCheckedKeys] = useState<readonly string[]>([]);
+  const lastCheckedKeyRef = useRef<string | null>(null);
+  const [assetCullingOverrides, setAssetCullingOverrides] = useState<
+    Readonly<
+      Record<string, { readonly rating?: AssetRatingView; readonly pickFlag?: AssetPickFlagView }>
+    >
+  >({});
 
   // 操作与弹窗状态
   const [rescanBusy, setRescanBusy] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
   const [notice, setNotice] = useState<NoticeBannerState | null>(null);
+  const [batchMetaOpen, setBatchMetaOpen] = useState(false);
+  const [batchLocationDraft, setBatchLocationDraft] = useState('');
+  const [batchCaptionDraft, setBatchCaptionDraft] = useState('');
+  const [batchClearLocation, setBatchClearLocation] = useState(false);
   const [lightboxState, setLightboxState] = useState<{
     readonly entries: readonly LightboxPhotoEntry[];
     readonly index: number;
@@ -566,8 +585,13 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   }, [focusWorkId, onFocused]);
 
   const effectiveAssets = useMemo(
-    () => props.assets.map((asset) => libraryAssetsById[asset.id] ?? asset),
-    [libraryAssetsById, props.assets],
+    () =>
+      props.assets.map((asset) => {
+        const base = libraryAssetsById[asset.id] ?? asset;
+        const override = assetCullingOverrides[asset.id];
+        return override === undefined ? base : { ...base, ...override };
+      }),
+    [assetCullingOverrides, libraryAssetsById, props.assets],
   );
 
   const assetById = useMemo(() => {
@@ -646,8 +670,10 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
         status: statusFilter,
         aspect: aspectFilter,
         query,
+        minRating: minRatingFilter,
+        pickFlag: pickFlagFilter,
       }),
-    [allItems, aspectFilter, effectiveKind, query, statusFilter],
+    [allItems, aspectFilter, effectiveKind, minRatingFilter, pickFlagFilter, query, statusFilter],
   );
 
   const activeItem: UnifiedMediaItem | null = useMemo(() => {
@@ -758,10 +784,69 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     return ids;
   }, [checkedItems, workMetaById]);
 
-  const toggleCheckedKey = (key: string): void => {
+  const toggleCheckedKey = (key: string, shiftKey = false): void => {
+    if (shiftKey && lastCheckedKeyRef.current !== null) {
+      const startIdx = visibleItems.findIndex((it) => it.key === lastCheckedKeyRef.current);
+      const endIdx = visibleItems.findIndex((it) => it.key === key);
+      if (startIdx >= 0 && endIdx >= 0) {
+        const [from, to] = startIdx <= endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+        const rangeKeys = visibleItems.slice(from, to + 1).map((it) => it.key);
+        setCheckedKeys((prev) => {
+          const next = new Set(prev);
+          for (const rk of rangeKeys) {
+            next.add(rk);
+          }
+          return [...next];
+        });
+        lastCheckedKeyRef.current = key;
+        return;
+      }
+    }
+    lastCheckedKeyRef.current = key;
     setCheckedKeys((prev) =>
       prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
     );
+  };
+
+  const handleSelectAllFiltered = (): void => {
+    const visibleKeys = visibleItems.map((it) => it.key);
+    setCheckedKeys(visibleKeys);
+    lastCheckedKeyRef.current = visibleKeys[visibleKeys.length - 1] ?? null;
+  };
+
+  const handleInvertSelection = (): void => {
+    const current = new Set(validCheckedKeys);
+    const next = visibleItems.filter((it) => !current.has(it.key)).map((it) => it.key);
+    setCheckedKeys(next);
+    lastCheckedKeyRef.current = next[next.length - 1] ?? null;
+  };
+
+  const handleUpdateAssetCulling = (assetId: string, patch: CullingPatch): void => {
+    if (readOnly) {
+      return;
+    }
+    setAssetCullingOverrides((prev) => ({
+      ...prev,
+      [assetId]: { ...(prev[assetId] ?? {}), ...patch },
+    }));
+    void client.saveAsset(assetId, patch).then(async (res) => {
+      if (!res.ok) {
+        setAssetCullingOverrides((prev) => {
+          const next = { ...prev };
+          delete next[assetId];
+          return next;
+        });
+        setNotice({ tone: 'error', text: explainStudioFailure(res) });
+        return;
+      }
+      await refreshData();
+      setAssetCullingOverrides((prev) => {
+        const next = { ...prev };
+        delete next[assetId];
+        return next;
+      });
+      props.onImported();
+    });
   };
 
   const handleOpenLightbox = (entries: readonly AssetSummaryView[], startIndex: number): void => {
@@ -1037,6 +1122,65 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   };
 
   // 批量操作栏逻辑
+  const handleBatchAssetsPatch = async (patch: {
+    readonly rating?: AssetRatingView;
+    readonly pickFlag?: AssetPickFlagView;
+    readonly locationName?: Readonly<Record<string, string>>;
+    readonly text?: Readonly<Record<string, string>>;
+  }): Promise<boolean> => {
+    if (readOnly || checkedPhotoIdsForSeries.length === 0 || busyAction) {
+      return false;
+    }
+    setBusyAction(true);
+    setNotice(null);
+    const res = await client.batchUpdateAssets({
+      ids: checkedPhotoIdsForSeries,
+      ...patch,
+    });
+    setBusyAction(false);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return false;
+    }
+    setNotice({
+      tone: 'ok',
+      text: messages.culling.batchDoneSummary.replace(
+        '{count}',
+        String(res.value.updatedIds.length),
+      ),
+    });
+    await refreshData();
+    props.onImported();
+    return true;
+  };
+
+  const handleSubmitBatchMeta = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    const locPatch: Record<string, string> | undefined = batchClearLocation
+      ? { [sourceLocale]: '' }
+      : batchLocationDraft.trim().length > 0
+        ? { [sourceLocale]: batchLocationDraft.trim() }
+        : undefined;
+    const textPatch: Record<string, string> | undefined =
+      batchCaptionDraft.trim().length > 0
+        ? { [sourceLocale]: batchCaptionDraft.trim() }
+        : undefined;
+    if (locPatch === undefined && textPatch === undefined) {
+      setBatchMetaOpen(false);
+      return;
+    }
+    const ok = await handleBatchAssetsPatch({
+      ...(locPatch === undefined ? {} : { locationName: locPatch }),
+      ...(textPatch === undefined ? {} : { text: textPatch }),
+    });
+    if (ok) {
+      setBatchMetaOpen(false);
+      setBatchLocationDraft('');
+      setBatchCaptionDraft('');
+      setBatchClearLocation(false);
+    }
+  };
+
   const handleBatchSingles = async (): Promise<void> => {
     const assetIds = checkedRawItems
       .map((it) => it.asset?.id)
@@ -1045,18 +1189,44 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       return;
     }
     setBusyAction(true);
-    let created = 0;
-    for (const assetId of assetIds) {
-      const res = await client.createWork({ kind: 'single', assetId });
-      if (res.ok) {
-        created += 1;
-      }
-    }
+    const res = await client.batchCreateWorks({ mode: 'single', assetIds });
     setBusyAction(false);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return;
+    }
     setCheckedKeys([]);
     setNotice({
       tone: 'ok',
-      text: copy.importFlow.createdSinglesSummary.replace('{count}', String(created)),
+      text: messages.culling.batchWorksSummary
+        .replace('{created}', String(res.value.createdIds.length))
+        .replace('{skipped}', String(res.value.skippedAssetIds.length)),
+    });
+    await refreshData();
+    props.onImported();
+  };
+
+  const handleBatchRemoveCollection = async (collectionId: string): Promise<void> => {
+    if (readOnly || collectionId.length === 0 || checkedWorkItems.length === 0 || busyAction) {
+      return;
+    }
+    setBusyAction(true);
+    const workIds = checkedWorkItems
+      .map((it) => it.work?.id)
+      .filter((id): id is string => id !== undefined);
+    const res = await client.removeFromCollection({ collectionId, workIds });
+    setBusyAction(false);
+    if (!res.ok) {
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return;
+    }
+    setCheckedKeys([]);
+    setNotice({
+      tone: 'ok',
+      text: messages.culling.batchRemovedSummary.replace(
+        '{count}',
+        String(res.value.removedIds.length),
+      ),
     });
     await refreshData();
     props.onImported();
@@ -1103,6 +1273,8 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     props.onTabChange('all');
     setStatusFilter('all');
     setAspectFilter('all');
+    setMinRatingFilter(0);
+    setPickFlagFilter('all');
     setQuery('');
   };
 
@@ -1110,6 +1282,8 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     effectiveKind !== 'all' ||
     statusFilter !== 'all' ||
     aspectFilter !== 'all' ||
+    minRatingFilter !== 0 ||
+    pickFlagFilter !== 'all' ||
     query.trim().length > 0;
 
   return (
@@ -1269,6 +1443,58 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                 <option value="square">{text.aspectSquare}</option>
               </select>
 
+              <select
+                aria-label={messages.culling.ratingLabel}
+                className="field-select media-filter-select"
+                data-psb="media-filter-rating"
+                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                  setMinRatingFilter(Number(event.target.value) as UnifiedMinRatingFilter)
+                }
+                value={String(minRatingFilter)}
+              >
+                <option value="0">{messages.culling.filterRatingAll}</option>
+                <option value="3">{messages.culling.filterRating3Plus}</option>
+                <option value="4">{messages.culling.filterRating4Plus}</option>
+                <option value="5">{messages.culling.filterRating5}</option>
+              </select>
+
+              <select
+                aria-label={messages.culling.pickLabel}
+                className="field-select media-filter-select"
+                data-psb="media-filter-flag"
+                onChange={(event: ChangeEvent<HTMLSelectElement>) =>
+                  setPickFlagFilter(event.target.value as UnifiedPickFlagFilter)
+                }
+                value={pickFlagFilter}
+              >
+                <option value="all">{messages.culling.filterFlagAll}</option>
+                <option value="picked">{messages.culling.filterFlagPicked}</option>
+                <option value="not-rejected">{messages.culling.filterFlagNotRejected}</option>
+                <option value="rejected">{messages.culling.filterFlagRejected}</option>
+                <option value="unflagged">{messages.culling.filterFlagUnflagged}</option>
+              </select>
+
+              <button
+                className="btn btn-sm"
+                data-psb="media-select-all"
+                disabled={visibleItems.length === 0}
+                onClick={handleSelectAllFiltered}
+                type="button"
+              >
+                {messages.culling.selectAllFiltered}
+              </button>
+
+              {validCheckedKeys.length > 0 ? (
+                <button
+                  className="btn btn-sm"
+                  data-psb="media-invert-select"
+                  onClick={handleInvertSelection}
+                  type="button"
+                >
+                  {messages.culling.invertSelection}
+                </button>
+              ) : null}
+
               <div aria-label={text.viewModeAria} className="icon-group" role="group">
                 <button
                   aria-label={text.viewGrid}
@@ -1333,11 +1559,18 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                 {visibleItems.map((item) => {
                   const isActive = activeItem?.key === item.key;
                   const isChecked = validCheckedKeys.includes(item.key);
+                  const visiblePhotoAssets = visibleItems
+                    .filter((entry) => entry.itemType !== 'series' && entry.asset !== null)
+                    .map((entry) => entry.asset!);
                   const openItemDetail = (): void => {
                     if (item.itemType === 'series' && item.work !== null) {
                       props.onOpenWork(item.work.id);
                     } else if (item.asset !== null) {
-                      handleOpenLightbox([item.asset], 0);
+                      const idx = visiblePhotoAssets.findIndex((a) => a.id === item.asset?.id);
+                      handleOpenLightbox(
+                        visiblePhotoAssets.length > 0 ? visiblePhotoAssets : [item.asset],
+                        idx >= 0 ? idx : 0,
+                      );
                     }
                   };
                   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -1358,8 +1591,14 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                       data-key={item.key}
                       data-kind={item.itemType}
                       data-psb="media-tile"
+                      data-rejected={String(item.pickFlag === 'rejected')}
                       key={item.key}
-                      onClick={() => setSelectedKey(item.key)}
+                      onClick={(event) => {
+                        if (event.shiftKey) {
+                          toggleCheckedKey(item.key, true);
+                        }
+                        setSelectedKey(item.key);
+                      }}
                       onDoubleClick={openItemDetail}
                       onKeyDown={handleKeyDown}
                       tabIndex={0}
@@ -1373,12 +1612,13 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                           data-psb="media-tile-check"
                           onClick={(event) => {
                             event.stopPropagation();
-                            toggleCheckedKey(item.key);
+                            toggleCheckedKey(item.key, event.shiftKey);
                           }}
                           type="button"
                         >
                           {isChecked ? '✓' : ''}
                         </button>
+                        <CullingCornerBadges pickFlag={item.pickFlag} rating={item.rating} />
                         {item.itemType === 'series' || item.itemType === 'raw' || item.withdrawn ? (
                           <div className="media-tile-badges">
                             {item.itemType === 'series' ? (
@@ -1541,6 +1781,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
           onSaveAssetMeta={handleSaveAssetMeta}
           onSaveWorkMeta={handleSaveWorkMeta}
           onToggleWorkCollection={handleToggleWorkCollection}
+          onUpdateCulling={handleUpdateAssetCulling}
           pageTitleListByWork={pageTitleListByWork}
           readOnly={readOnly}
           sourceLocale={sourceLocale}
@@ -1574,6 +1815,68 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             {interpolate(text.batchSelectedCount, { count: validCheckedKeys.length })}
           </span>
 
+          {checkedPhotoIdsForSeries.length > 0 ? (
+            <div className="psb-batch-dock-row">
+              {([1, 2, 3, 4, 5] as const).map((star) => (
+                <button
+                  className="psb-cull-btn"
+                  data-psb={`batch-rate-${star}`}
+                  disabled={readOnly || busyAction}
+                  key={star}
+                  onClick={() => void handleBatchAssetsPatch({ rating: star })}
+                  type="button"
+                >
+                  ★{star}
+                </button>
+              ))}
+              <button
+                className="psb-cull-btn"
+                data-psb="batch-rate-0"
+                disabled={readOnly || busyAction}
+                onClick={() => void handleBatchAssetsPatch({ rating: 0 })}
+                type="button"
+              >
+                0★
+              </button>
+              <button
+                className="psb-cull-btn"
+                data-psb="batch-flag-picked"
+                disabled={readOnly || busyAction}
+                onClick={() => void handleBatchAssetsPatch({ pickFlag: 'picked' })}
+                type="button"
+              >
+                ✓ {messages.culling.batchPickAction}
+              </button>
+              <button
+                className="psb-cull-btn"
+                data-psb="batch-flag-rejected"
+                disabled={readOnly || busyAction}
+                onClick={() => void handleBatchAssetsPatch({ pickFlag: 'rejected' })}
+                type="button"
+              >
+                ✕ {messages.culling.batchRejectAction}
+              </button>
+              <button
+                className="psb-cull-btn"
+                data-psb="batch-flag-unflagged"
+                disabled={readOnly || busyAction}
+                onClick={() => void handleBatchAssetsPatch({ pickFlag: 'unflagged' })}
+                type="button"
+              >
+                ○ {messages.culling.batchUnflagAction}
+              </button>
+              <button
+                className="btn btn-sm"
+                data-psb="batch-edit-meta"
+                disabled={readOnly || busyAction}
+                onClick={() => setBatchMetaOpen(true)}
+                type="button"
+              >
+                {messages.culling.batchMetaAction}
+              </button>
+            </div>
+          ) : null}
+
           <button
             className="btn btn-primary btn-sm"
             data-psb="batch-create-series"
@@ -1597,27 +1900,51 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
           ) : null}
 
           {checkedWorkItems.length > 0 && collections.length > 0 ? (
-            <select
-              aria-label={text.batchAssignColAria}
-              className="field-select batch-col-select"
-              data-psb="batch-assign-collection"
-              disabled={readOnly || busyAction}
-              onChange={(event) => {
-                const cid = event.target.value;
-                event.target.value = '';
-                if (cid.length > 0) {
-                  void handleBatchAssignCollection(cid);
-                }
-              }}
-              value=""
-            >
-              <option value="">{text.batchAssignColPlaceholder}</option>
-              {collections.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.parentId !== null ? `└ ${c.name}` : c.name}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                aria-label={text.batchAssignColAria}
+                className="field-select batch-col-select"
+                data-psb="batch-assign-collection"
+                disabled={readOnly || busyAction}
+                onChange={(event) => {
+                  const cid = event.target.value;
+                  event.target.value = '';
+                  if (cid.length > 0) {
+                    void handleBatchAssignCollection(cid);
+                  }
+                }}
+                value=""
+              >
+                <option value="">{text.batchAssignColPlaceholder}</option>
+                {collections.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.parentId !== null ? `└ ${c.name}` : c.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label={messages.culling.batchRemoveCollection}
+                className="field-select batch-col-select"
+                data-psb="batch-remove-collection"
+                disabled={readOnly || busyAction}
+                onChange={(event) => {
+                  const cid = event.target.value;
+                  event.target.value = '';
+                  if (cid.length > 0) {
+                    void handleBatchRemoveCollection(cid);
+                  }
+                }}
+                value=""
+              >
+                <option value="">{messages.culling.batchRemoveCollection}</option>
+                {collections.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.parentId !== null ? `└ ${c.name}` : c.name}
+                  </option>
+                ))}
+              </select>
+            </>
           ) : null}
 
           {checkedWorkItems.length > 0 ? (
@@ -1645,14 +1972,98 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
 
       {lightboxState !== null ? (
         <MediaNativeLightbox
-          entries={lightboxState.entries}
+          entries={lightboxState.entries.map((entry) => ({
+            ...entry,
+            asset: assetById.get(entry.asset.id) ?? entry.asset,
+          }))}
           index={lightboxState.index}
           onChangeIndex={(next) =>
             setLightboxState((prev) => (prev === null ? null : { ...prev, index: next }))
           }
           onClose={() => setLightboxState(null)}
+          onUpdateCulling={handleUpdateAssetCulling}
+          readOnly={readOnly}
         />
       ) : null}
+
+      {batchMetaOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <dialog
+              aria-label={messages.culling.batchMetaTitle}
+              className="lightbox-dialog"
+              data-psb="batch-meta-modal"
+              onCancel={(event) => {
+                event.preventDefault();
+                setBatchMetaOpen(false);
+              }}
+              open
+            >
+              <div className="psb-batch-modal-card">
+                <h3 style={{ margin: '0 0 8px' }}>{messages.culling.batchMetaTitle}</h3>
+                <p className="mi-note-sub" style={{ margin: '0 0 12px' }}>
+                  {messages.culling.batchMetaHint}
+                </p>
+                <form
+                  className="psb-batch-modal-form"
+                  onSubmit={(event) => void handleSubmitBatchMeta(event)}
+                >
+                  <label className="insp-label" htmlFor="batch-meta-location">
+                    {messages.culling.batchLocationLabel}
+                  </label>
+                  <input
+                    className="field-input"
+                    data-psb="batch-meta-location"
+                    disabled={batchClearLocation || busyAction}
+                    id="batch-meta-location"
+                    onChange={(event) => setBatchLocationDraft(event.target.value)}
+                    placeholder={messages.culling.batchLocationPlaceholder}
+                    type="text"
+                    value={batchLocationDraft}
+                  />
+                  <label className="psb-cull-toggle">
+                    <input
+                      checked={batchClearLocation}
+                      onChange={(event) => setBatchClearLocation(event.target.checked)}
+                      type="checkbox"
+                    />
+                    <span>{messages.culling.batchMetaClearLocation}</span>
+                  </label>
+                  <label className="insp-label" htmlFor="batch-meta-caption">
+                    {messages.culling.batchCaptionLabel}
+                  </label>
+                  <textarea
+                    className="field-textarea"
+                    data-psb="batch-meta-caption"
+                    disabled={busyAction}
+                    id="batch-meta-caption"
+                    onChange={(event) => setBatchCaptionDraft(event.target.value)}
+                    placeholder={messages.culling.batchCaptionPlaceholder}
+                    rows={3}
+                    value={batchCaptionDraft}
+                  />
+                  <div className="psb-batch-modal-actions">
+                    <button
+                      className="btn btn-sm"
+                      onClick={() => setBatchMetaOpen(false)}
+                      type="button"
+                    >
+                      {copy.common.cancel}
+                    </button>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      data-psb="batch-meta-submit"
+                      disabled={readOnly || busyAction}
+                      type="submit"
+                    >
+                      {messages.culling.batchMetaApply}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </dialog>,
+            document.body,
+          )
+        : null}
 
       {createSeriesOpen ? (
         <CreateSeriesModal

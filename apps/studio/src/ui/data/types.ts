@@ -363,10 +363,57 @@ export interface SiteView {
   readonly theme?: SiteThemeView;
 }
 
+export type WatermarkPositionView =
+  'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center';
+
+export interface WatermarkSettingsView {
+  readonly enabled: boolean;
+  readonly mode: 'text' | 'logo';
+  readonly text: string;
+  readonly position: WatermarkPositionView;
+  readonly opacity: number;
+  readonly scale: number;
+  readonly margin: number;
+  readonly logoAssetId?: string | null;
+  readonly logoPath?: string | null;
+}
+
+export interface ExifFrameFieldsView {
+  readonly camera: boolean;
+  readonly lens: boolean;
+  readonly exposure: boolean;
+  readonly year: boolean;
+  readonly title: boolean;
+  readonly author: boolean;
+}
+
+export interface ExifFrameSettingsView {
+  readonly enabled: boolean;
+  readonly theme: 'paper' | 'ink';
+  readonly borderRatio: number;
+  readonly fields?: ExifFrameFieldsView;
+}
+
+export interface AntiTheftSettingsView {
+  readonly enabled: boolean;
+  readonly disableContextMenu: boolean;
+  readonly disableDrag: boolean;
+  readonly noticeText?: string;
+}
+
+export interface MediaProtectionSettingsView {
+  readonly watermark?: WatermarkSettingsView;
+  readonly exifFrame?: ExifFrameSettingsView;
+  readonly antiTheft?: AntiTheftSettingsView;
+}
+
 export interface ProjectView {
   readonly schemaVersion: number;
   readonly site: SiteView;
-  readonly settings: Readonly<{ params: Readonly<{ enabled: boolean }> }>;
+  readonly settings: Readonly<{
+    params: Readonly<{ enabled: boolean }>;
+    mediaProtection?: MediaProtectionSettingsView;
+  }>;
   readonly navigation: readonly Readonly<{
     pageId: string;
     label: Localized<string>;
@@ -461,6 +508,9 @@ export interface ParamItemView {
  * `importedAt`/`text`/`exif`/`params` 由 ADR-0094 补全，`locationName` 由 ADR-0095 补全）。
  * `path` 是相对项目根的 originalPath（导入后按内容寻址改名）。
  */
+export type AssetRatingView = 0 | 1 | 2 | 3 | 4 | 5;
+export type AssetPickFlagView = 'unflagged' | 'picked' | 'rejected';
+
 export interface AssetSummaryView {
   readonly id: string;
   readonly path: string;
@@ -474,6 +524,8 @@ export interface AssetSummaryView {
   readonly exif?: ExifSummaryView | null;
   readonly params?: readonly ParamItemView[];
   readonly locationName?: Localized<string>;
+  readonly rating?: AssetRatingView;
+  readonly pickFlag?: AssetPickFlagView;
 }
 
 /** `GET /api/content/asset/:id` 的 `usage`（works 反向查，studio-http.md §3）。 */
@@ -497,6 +549,52 @@ export interface AssetDetailPayload {
   readonly exif?: ExifSummaryView | null;
   readonly params?: readonly ParamItemView[];
   readonly locationName?: Localized<string>;
+  readonly rating?: AssetRatingView;
+  readonly pickFlag?: AssetPickFlagView;
+}
+
+export interface BatchUpdateAssetsRequest {
+  readonly ids: readonly string[];
+  readonly rating?: AssetRatingView;
+  readonly pickFlag?: AssetPickFlagView;
+  readonly locationName?: Readonly<Record<string, string>>;
+  readonly text?: Readonly<Record<string, string>>;
+}
+
+export interface BatchUpdateAssetsPayload {
+  readonly updatedIds: readonly string[];
+}
+
+export type BatchCreateWorksRequest =
+  | { readonly mode: 'single'; readonly assetIds: readonly string[] }
+  | {
+      readonly mode: 'series';
+      readonly assetIds: readonly string[];
+      readonly title?: string;
+      readonly coverAssetId?: string | null;
+    };
+
+export interface BatchCreateWorksPayload {
+  readonly createdIds: readonly string[];
+  readonly skippedAssetIds: readonly string[];
+}
+
+export interface RemoveFromCollectionRequest {
+  readonly collectionId: string;
+  readonly workIds: readonly string[];
+}
+
+export interface RemoveFromCollectionPayload {
+  readonly collectionId: string;
+  readonly removedIds: readonly string[];
+  readonly memberCount: number;
+}
+
+export interface ReapplyProtectionPayload {
+  readonly total: number;
+  readonly rebuilt: number;
+  readonly cached: number;
+  readonly failed: number;
 }
 
 /**

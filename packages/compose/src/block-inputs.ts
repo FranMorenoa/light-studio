@@ -17,7 +17,7 @@ import type {
   ResolvedBlockWork,
   Work,
 } from '@psb/core-schema';
-import { ModuleSchema, isSafeExternalUrl } from '@psb/core-schema';
+import { ModuleSchema, computeExifFrameTotalHeight, isSafeExternalUrl } from '@psb/core-schema';
 
 import type { BlockDependencies } from './block-dependencies.js';
 import { diagnostic } from './diagnostics.js';
@@ -207,13 +207,18 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     context.snapshot.project.site.sourceLocale,
   );
   const paramsEnabled = context.snapshot.project.settings.params.enabled;
+  const exifFrame = context.snapshot.project.settings.mediaProtection?.exifFrame;
+  const effectiveHeight =
+    exifFrame?.enabled === true
+      ? computeExifFrameTotalHeight(asset.width, asset.height, exifFrame.borderRatio)
+      : asset.height;
   const exif = paramsEnabled ? publicExif(asset.exif) : null;
   const params = paramsEnabled ? asset.params.map((item) => ({ ...item })) : [];
   const value: ComposedImage = {
     assetId,
     sha256: asset.sha256,
     width: asset.width,
-    height: asset.height,
+    height: effectiveHeight,
     alt: asset.title,
     files,
     text,
@@ -224,7 +229,7 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
   context.dependencies.add('assets', `assets/${asset.id}/pixels`, {
     sha256: asset.sha256,
     width: asset.width,
-    height: asset.height,
+    height: effectiveHeight,
     files,
   });
   context.dependencies.add('content', `content/assets/${asset.id}/alt`, asset.title);

@@ -160,6 +160,11 @@ export type {
 export { runInit } from './commands/init.js';
 export { runCheck } from './commands/check.js';
 export { runBuild } from './commands/build.js';
+export {
+  ensureProjectProtectedVariants,
+  resolveProjectAssetProtection,
+} from './commands/media-protection.js';
+export type { ReapplyProtectionSummary } from './commands/media-protection.js';
 export { runPublish } from './commands/publish.js';
 /** 旧记录 `blocking[].origin` 的全仓唯一推断（ADR-0054 §2.2-4）：Studio 投影等读取方共用。 */
 export { inferBlockingOrigin } from './commands/publish.js';
