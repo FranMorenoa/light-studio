@@ -1,7 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="LightStudio（光影工坊）横幅" width="100%" />
+  <img src=".github/assets/banner.svg" alt="Light Studio（光影工坊）横幅" width="100%" />
 </p>
 
 <p align="center">
@@ -12,15 +12,15 @@
   <a href="packages/i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20zh--TW%20%7C%20en%20%7C%20ja-6e7681?style=flat-square" alt="i18n zh-CN | zh-TW | en | ja" /></a>
 </p>
 
-**LightStudio（光影工坊）** 是面向摄影师的**本地优先、Git 留痕、零外网依赖静态作品集建站工具**：照片原件始终留在你自己的目录里，通过桌面端 / 自托管 Web Studio 可视化编排或配合 `psb` 命令行让你的 AI 编程助手协作维护，最终导出可托管到任意静态空间的纯静态网站。
+**Light Studio（光影工坊）** 是面向摄影师的**本地优先、Git 留痕、零外网依赖静态作品集建站工具**：照片原件始终留在你自己的目录里，通过桌面端 / 自托管 Web Studio 可视化编排或配合 `psb` 命令行让你的 AI 编程助手协作维护，最终导出可托管到任意静态空间的纯静态网站。
 
 ---
 
-## 为什么选择 LightStudio（光影工坊）
+## 为什么选择 Light Studio（光影工坊）
 
 摄影师想做一个真正属于自己的作品集网站，往往会遇到三道坎：现成 SaaS 平台按月绑定、换平台就丢排版；自己从头写代码越维护越乱；让 AI 一次性生成的页面没有结构约束、改两轮就失控。
 
-LightStudio（光影工坊）把「照片管理—内容编排—分级校验—静态导出」收进同一条可验证的本地工程流水线：
+Light Studio（光影工坊）把「照片管理—内容编排—分级校验—静态导出」收进同一条可验证的本地工程流水线：
 
 - **本地原件导入与相机 RAW 快解**：支持 JPEG、PNG、WebP、TIFF、苹果 **HEIC/HEIF**（内置 `libheif-js` 完整解码），以及 **8 种主流相机 RAW 格式**（`.dng`、`.cr2`、`.cr3`、`.nef`、`.arw`、`.raf`、`.orf`、`.rw2` 原片留档 + 提取内嵌高清预览快速派生），按 SHA-256 指纹自动去重。
 - **默认隐私防线（EXIF GPS 严格剥离）**：EXIF 读取（`exifr`）强制关闭 GPS 解析（`gps: false`）并写入 `location: null`，派生 WebP/AVIF 默认剥离原片 EXIF 元数据——经纬度绝不会进入公开网站产物。

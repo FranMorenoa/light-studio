@@ -48,7 +48,7 @@ export const jaMessages = {
     site: 'サイトと公開',
   },
   brand: {
-    title: 'LightStudio',
+    title: 'Light Studio',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -987,9 +987,9 @@ export const jaMessages = {
         'このバックアップは現在復元処理中です。重複操作はお控えください。',
       locked: '他の書き込みタスクが実行中です。しばらくしてお試しください。',
     },
-    aboutSectionTitle: 'LightStudio について・オープンソースライセンス',
+    aboutSectionTitle: 'Light Studio について・オープンソースライセンス',
     aboutProductLabel: '製品名',
-    aboutProductValue: 'LightStudio',
+    aboutProductValue: 'Light Studio',
     aboutLicenseLabel: 'ライセンス',
     aboutLicenseValue: 'GNU AGPL-3.0（AGPL-3.0-only）',
     aboutNotice:

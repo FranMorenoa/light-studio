@@ -1835,7 +1835,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
               )}
             </section>
 
-            {/* 关于 LightStudio 与开源授权（AGPL-3.0 §5(d) & §13） */}
+            {/* 关于 Light Studio 与开源授权（AGPL-3.0 §5(d) & §13） */}
             <section
               className="st-chapter st-section"
               data-psb="settings-about-section"

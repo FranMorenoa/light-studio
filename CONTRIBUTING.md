@@ -1,8 +1,8 @@
 [English](CONTRIBUTING.md) | [简体中文](CONTRIBUTING.zh-CN.md)
 
-# Contributing to LightStudio
+# Contributing to Light Studio
 
-Welcome! LightStudio (Photography Site Builder / 光影工坊) welcomes contributors of all backgrounds. This guide explains how to set up your environment, follow repository boundaries, verify changes, and submit pull requests. For agent coding rules and the authoritative command table, see [AGENTS.md](AGENTS.md). For project progress, see [docs/ROADMAP.md](docs/ROADMAP.md). For low-barrier contribution tracks beyond core packages, see [docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md).
+Welcome! Light Studio (Photography Site Builder / 光影工坊) welcomes contributors of all backgrounds. This guide explains how to set up your environment, follow repository boundaries, verify changes, and submit pull requests. For agent coding rules and the authoritative command table, see [AGENTS.md](AGENTS.md). For project progress, see [docs/ROADMAP.md](docs/ROADMAP.md). For low-barrier contribution tracks beyond core packages, see [docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md).
 
 ## 1. Scope & Single Source of Truth
 

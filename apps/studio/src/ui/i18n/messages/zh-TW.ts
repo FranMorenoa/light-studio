@@ -47,7 +47,7 @@ export const zhTWMessages = {
     site: '網站與發布',
   },
   brand: {
-    title: 'LightStudio · 光影工坊',
+    title: 'Light Studio · 光影工坊',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -946,9 +946,9 @@ export const zhTWMessages = {
       'restore-commit-in-progress': '該備份包正在執行還原提交，請勿重複操作。',
       locked: '專案正在執行其他寫入任務，請稍後再試。',
     },
-    aboutSectionTitle: '關於 LightStudio 與開源授權',
+    aboutSectionTitle: '關於 Light Studio 與開源授權',
     aboutProductLabel: '產品名稱',
-    aboutProductValue: 'LightStudio（光影工坊）',
+    aboutProductValue: 'Light Studio（光影工坊）',
     aboutLicenseLabel: '開源授權條款',
     aboutLicenseValue: 'GNU AGPL-3.0（AGPL-3.0-only）',
     aboutNotice:

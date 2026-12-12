@@ -1,26 +1,40 @@
 /**
- * 生成安装包图标（Wave 7 S3，ADR-0029）：零依赖写出 512×512 RGBA PNG。
+ * 生成桌面安装包与系统托盘图标（Wave 7 S3 / ADR-0029，Light Studio 官方品牌更新）：
+ * 输出 512×512 RGBA PNG 至 `apps/desktop/build/icon.png`（进 `.gitignore`）。
  *
- * 为什么不入库 PNG：二进制图标没法在评审里看 diff，样式也会和代码分叉。图标是
- * 构建产物，`package` / `package:dir` 每次先生成再交给 electron-builder；PNG 本身
- * 进 `.gitignore`，换配色只改本文件。
- *
- * 画面：深色圆角方块 + 金色镜圈 + 六叶光圈（全部用距离场画，自带 1px 抗锯齿）。
+ * 优先复用仓库单源真透明底官方标志 `.github/assets/logo.png`（暖铂金象牙亮框 ×
+ * 暖琥珀金前框 × 柔白叠透画窗与圆日，512×512 RGBA）；当独立目录构建不存在该文件时，
+ * 自动退回零外部依赖的距离场矢量绘制同款双画幅叠透圆日标志。
  */
-import { mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 
 const SIZE = 512;
-const outFile = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'build', 'icon.png');
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const outFile = resolve(scriptDir, '..', 'build', 'icon.png');
+const officialLogo = resolve(scriptDir, '..', '..', '..', '.github', 'assets', 'logo.png');
+
+mkdirSync(dirname(outFile), { recursive: true });
+
+if (existsSync(officialLogo)) {
+  copyFileSync(officialLogo, outFile);
+  const { size } = statSync(outFile);
+  if (size < 1024) {
+    throw new Error(`图标产物过小（${size} B）：${outFile}`);
+  }
+  console.log(`[make-icon] ${outFile} (${size} bytes, from .github/assets/logo.png)`);
+  process.exit(0);
+}
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
+const lerp = (a, b, t) => a + (b - a) * clamp01(t);
 
-/** 圆角矩形有符号距离：负数在内部。 */
-function sdRoundRect(px, py, center, half, radius) {
-  const qx = Math.abs(px - center) - (half - radius);
-  const qy = Math.abs(py - center) - (half - radius);
+/** 任意中心与半宽高的圆角矩形有符号距离：负数在内部。 */
+function sdBoxRound(px, py, cx, cy, hx, hy, radius) {
+  const qx = Math.abs(px - cx) - (hx - radius);
+  const qy = Math.abs(py - cy) - (hy - radius);
   return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
 }
 
@@ -50,74 +64,50 @@ for (let y = 0; y < SIZE; y += 1) {
     const px = x + 0.5;
     const py = y + 0.5;
 
-    // 背景：深色圆角方块（外边留 8px 透明，避免某些环境裁切阴影）。
-    const bgDistance = sdRoundRect(px, py, center, 248, 112);
-    const bgAlpha = clamp01(0.5 - bgDistance);
+    // 外层深蓝黑微渐变圆角矩形底板（留 16px 透明边距）
+    const bgDist = sdBoxRound(px, py, center, center, 240, 240, 108);
+    const bgAlpha = clamp01(0.5 - bgDist);
     if (bgAlpha <= 0) {
       continue;
     }
-    const vertical = py / SIZE;
-    blend(
-      pixels,
-      offset,
-      18 + 10 * (1 - vertical),
-      22 + 12 * (1 - vertical),
-      27 + 14 * (1 - vertical),
-      bgAlpha,
-    );
+    const diag = (px + py) / (SIZE * 2);
+    blend(pixels, offset, lerp(29, 15, diag), lerp(34, 18, diag), lerp(50, 26, diag), bgAlpha);
 
-    const dx = px - center;
-    const dy = py - center;
-    const radius = Math.hypot(dx, dy);
+    // 后框（左上）：(222, 226)，半宽高 (114, 86)，圆角 26，线宽半径 11
+    const backDist = sdBoxRound(px, py, 222, 226, 114, 86, 26);
+    // 前框（右下）：(290, 286)，半宽高 (114, 86)，圆角 26，线宽半径 11
+    const frontDist = sdBoxRound(px, py, 290, 286, 114, 86, 26);
 
-    // 镜圈：金色圆环。
-    if (radius < 185) {
-      const ring = clamp01(radius - 142) * clamp01(176 - radius);
-      if (ring > 0) {
-        blend(pixels, offset, 232, 190, 118, ring);
-      }
+    // 两框交叠内部柔白画窗（#FFF6E3）
+    const interDist = Math.max(backDist + 11, frontDist + 11);
+    const interAlpha = clamp01(0.5 - interDist);
+    if (interAlpha > 0) {
+      blend(pixels, offset, 255, 246, 227, interAlpha);
     }
 
-    // 镜片：径向渐变的深青。
-    if (radius < 150) {
-      const t = Math.min(1, radius / 150);
-      blend(
-        pixels,
-        offset,
-        20 + 22 * (1 - t),
-        40 + 32 * (1 - t),
-        48 + 36 * (1 - t),
-        clamp01(150 - radius),
-      );
+    // 交叠窗中心深墨圆日
+    const sunDist = Math.hypot(px - 256, py - 256) - 24;
+    const sunAlpha = clamp01(0.5 - sunDist);
+    if (sunAlpha > 0) {
+      blend(pixels, offset, 20, 23, 34, sunAlpha);
     }
 
-    // 六叶光圈：六个半平面拼出中央六边形开口，叶面压暗，叶缘描一条暖线。
-    if (radius < 146) {
-      let covered = 0;
-      let edgeDistance = Infinity;
-      for (let blade = 0; blade < 6; blade += 1) {
-        const angle = (blade * Math.PI) / 3;
-        const projection = dx * Math.cos(angle) + dy * Math.sin(angle);
-        covered = Math.max(covered, clamp01(projection - 47));
-        edgeDistance = Math.min(edgeDistance, Math.abs(projection - 47));
-      }
-      if (covered > 0) {
-        blend(pixels, offset, 13, 24, 30, covered * 0.85);
-      }
-      if (edgeDistance < 1.1) {
-        blend(pixels, offset, 214, 168, 96, (1 - edgeDistance / 1.1) * 0.55);
-      }
+    // 后框暖铂金象牙亮线框（#F0EAD8 -> #B8B09C）
+    const backStroke = clamp01(11.5 - Math.abs(backDist));
+    if (backStroke > 0) {
+      const bt = clamp01((px - 108 + (py - 140)) / 400);
+      blend(pixels, offset, lerp(240, 184, bt), lerp(234, 176, bt), lerp(216, 156, bt), backStroke);
     }
 
-    // 左上高光：让镜片不是一块死色。
-    const highlight = Math.hypot(px - (center - 46), py - (center - 52));
-    if (highlight < 76) {
-      blend(pixels, offset, 236, 224, 198, (1 - highlight / 76) ** 2 * 0.16);
+    // 前框暖香槟金至落日琥珀亮线框（#FFD875 -> #EE8833）
+    const frontStroke = clamp01(11.5 - Math.abs(frontDist));
+    if (frontStroke > 0) {
+      const ft = clamp01((px - 176 + (py - 200)) / 400);
+      blend(pixels, offset, lerp(255, 238, ft), lerp(216, 136, ft), lerp(117, 51, ft), frontStroke);
     }
   }
 }
 
-/** CRC32（PNG 每个 chunk 都要）。 */
 const crcTable = new Uint32Array(256);
 for (let n = 0; n < 256; n += 1) {
   let value = n;
@@ -147,27 +137,30 @@ function chunk(type, payload) {
 const header = Buffer.alloc(13);
 header.writeUInt32BE(SIZE, 0);
 header.writeUInt32BE(SIZE, 4);
-header[8] = 8; // 位深
-header[9] = 6; // RGBA
+header[8] = 8;
+header[9] = 6;
 header[10] = 0;
 header[11] = 0;
 header[12] = 0;
 
-// 每行前面加过滤器字节 0（None）。
-const raw = Buffer.alloc((SIZE * 4 + 1) * SIZE);
+const rowBytes = SIZE * 4;
+const raw = Buffer.alloc((rowBytes + 1) * SIZE);
 for (let y = 0; y < SIZE; y += 1) {
-  const rowStart = y * (SIZE * 4 + 1);
-  raw[rowStart] = 0;
-  pixels.copy(raw, rowStart + 1, y * SIZE * 4, (y + 1) * SIZE * 4);
+  raw[y * (rowBytes + 1)] = 0;
+  pixels.copy(raw, y * (rowBytes + 1) + 1, y * rowBytes, (y + 1) * rowBytes);
 }
 
 const png = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
   chunk('IHDR', header),
   chunk('IDAT', deflateSync(raw, { level: 9 })),
   chunk('IEND', Buffer.alloc(0)),
 ]);
 
-mkdirSync(dirname(outFile), { recursive: true });
 writeFileSync(outFile, png);
-process.stdout.write(`icon: ${outFile} (${SIZE}×${SIZE}, ${statSync(outFile).size} bytes)\n`);
+
+const { size } = statSync(outFile);
+if (size < 1024) {
+  throw new Error(`图标产物过小（${size} B）：${outFile}`);
+}
+console.log(`[make-icon] ${outFile} (${size} bytes, procedural fallback)`);

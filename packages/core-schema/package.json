@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/lightstudio.git",
+    "url": "git+https://github.com/OWNER/light-studio.git",
     "directory": "packages/core-schema"
   },
   "exports": {

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Light Studio">
+  <defs>
+    <linearGradient id="lsBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d2232" />
+      <stop offset="100%" stop-color="#0f121a" />
+    </linearGradient>
+    <linearGradient id="lsBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0ead8" />
+      <stop offset="100%" stop-color="#b8b09c" />
+    </linearGradient>
+    <linearGradient id="lsFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd875" />
+      <stop offset="100%" stop-color="#ee8833" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#lsBg)" stroke="#2c3347" stroke-width="1" />
+  <rect x="24" y="25" width="16" height="14" rx="2" fill="#fff6e3" />
+  <circle cx="32" cy="32" r="3.2" fill="#141722" />
+  <rect x="13" y="16" width="27" height="21" rx="4.5" fill="none" stroke="url(#lsBack)" stroke-width="3.2" />
+  <rect x="24" y="25" width="27" height="21" rx="4.5" fill="none" stroke="url(#lsFront)" stroke-width="3.2" />
+</svg>

@@ -1,6 +1,6 @@
 # Third-Party Open Source Notices / 第三方开源组件声明
 
-**LightStudio（光影工坊）** is licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** (see [`LICENSE`](LICENSE)).  
+**Light Studio（光影工坊）** is licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** (see [`LICENSE`](LICENSE)).  
 This document lists key third-party open-source components bundled or used across the desktop application, Web Studio, core packages, and exported static-site runtime.
 
 ---
@@ -19,7 +19,7 @@ This document lists key third-party open-source components bundled or used acros
 
 ## 2. Core Libraries & Frameworks / 核心开源库与框架
 
-| Component | License | Role in LightStudio | Repository |
+| Component | License | Role in Light Studio | Repository |
 | --- | --- | --- | --- |
 | **React** (`react`, `react-dom`) | `MIT` | Web Studio user interface (`apps/studio`) | https://github.com/facebook/react |
 | **Electron** | `MIT` | Windows desktop application shell (`apps/desktop`) | https://github.com/electron/electron |
@@ -34,6 +34,6 @@ This document lists key third-party open-source components bundled or used acros
 
 ## 3. Corresponding Source & Compliance Notes / 对应源码与合规说明
 
-- **GNU AGPL-3.0 §13 (Network Interaction)**: Anyone interacting remotely with a modified self-hosted LightStudio instance over a computer network is entitled to receive the Corresponding Source of that version under the terms of `AGPL-3.0-only` (see [`LICENSE`](LICENSE)).
+- **GNU AGPL-3.0 §13 (Network Interaction)**: Anyone interacting remotely with a modified self-hosted Light Studio instance over a computer network is entitled to receive the Corresponding Source of that version under the terms of `AGPL-3.0-only` (see [`LICENSE`](LICENSE)).
 - **MinGit (`GPL-2.0-only`)**: MinGit is distributed unmodified in `resources/git/` alongside its full `LICENSE.txt` and `mingw64/share/licenses/` notices, and invoked strictly as an external subprocess.
 - **libheif-js (`LGPL-3.0`) & libvips (`LGPL-2.1+`)**: Included in full compliance with their respective LGPL licenses without removing copyright notices or license texts.

@@ -71,7 +71,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: LightStudio
+  shortcutName: Light Studio
   # 卸载器「同时删除用户数据」复选框（默认不勾；删除面只有 %APPDATA%\@psb，
   # 不碰项目目录）。静默卸载（/S）不出现该页、不删数据。见 scripts/nsis-uninstall.nsh。
   include: scripts/nsis-uninstall.nsh

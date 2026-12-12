@@ -48,7 +48,7 @@ export const enMessages = {
     site: 'Site & Publish',
   },
   brand: {
-    title: 'LightStudio',
+    title: 'Light Studio',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -988,9 +988,9 @@ export const enMessages = {
       'restore-commit-in-progress': 'Restore commit is already in progress.',
       locked: 'Another write task is active; try again shortly.',
     },
-    aboutSectionTitle: 'About LightStudio & Open-Source License',
+    aboutSectionTitle: 'About Light Studio & Open-Source License',
     aboutProductLabel: 'Product',
-    aboutProductValue: 'LightStudio',
+    aboutProductValue: 'Light Studio',
     aboutLicenseLabel: 'License',
     aboutLicenseValue: 'GNU AGPL-3.0 (AGPL-3.0-only)',
     aboutNotice:

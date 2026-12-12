@@ -909,7 +909,7 @@ describe('SettingsPage', () => {
     expect(html).toContain('data-psb="settings-tab-history"');
     expect(html).toContain('data-psb="settings-tab-about"');
     expect(html).toContain('data-psb="settings-about-section"');
-    expect(html).toContain('LightStudio');
+    expect(html).toContain('Light Studio');
     expect(html).toContain('GNU AGPL-3.0');
     expect(html).toContain('data-psb="settings-about-source"');
     expect(html).toContain('data-psb="settings-about-license"');

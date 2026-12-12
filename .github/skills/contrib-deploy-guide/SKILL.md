@@ -1,6 +1,6 @@
 ---
 name: contrib-deploy-guide
-description: Author verified cloud static-hosting or self-hosted server deployment guides for LightStudio under docs/dev/deployment/<platform-slug>.md with mandatory acceptance checklist and privacy/secret sanitization.
+description: Author verified cloud static-hosting or self-hosted server deployment guides for Light Studio under docs/dev/deployment/<platform-slug>.md with mandatory acceptance checklist and privacy/secret sanitization.
 ---
 
 # Authoring Cloud & Self-Hosted Deployment Guides (`contrib-deploy-guide`)

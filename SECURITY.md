@@ -8,7 +8,7 @@
 
 ## 1. Product Surfaces & Threat Model
 
-LightStudio (Photography Site Builder / 光影工坊) is a local-first and single-owner site builder with four distinct product surfaces. Understanding where trust boundaries sit helps keep reports actionable:
+Light Studio (Photography Site Builder / 光影工坊) is a local-first and single-owner site builder with four distinct product surfaces. Understanding where trust boundaries sit helps keep reports actionable:
 
 1. **Windows Electron Desktop App (`apps/desktop`)**
    - Runs under the local OS user's permissions and spawns the local Node kernel bound exclusively to loopback (`127.0.0.1`) on an ephemeral port.
@@ -72,7 +72,7 @@ We do not backport patches to older tags or maintain legacy release branches dur
 
 ## 1. 产品受众面与威胁模型
 
-**LightStudio（光影工坊 / Photography Site Builder）**面向本地单机与个人自托管场景，包含四个产品端别，对应的信任边界如下：
+**Light Studio（光影工坊 / Photography Site Builder）**面向本地单机与个人自托管场景，包含四个产品端别，对应的信任边界如下：
 
 1. **Windows Electron 桌面端（`apps/desktop`）**
    - 以当前操作系统用户权限运行，拉起仅绑定环回地址（`127.0.0.1`）与随机空闲端口的本地 Node 内核。

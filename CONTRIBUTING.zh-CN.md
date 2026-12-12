@@ -2,7 +2,7 @@
 
 # 贡献指南
 
-欢迎参与 **LightStudio（光影工坊 / Photography Site Builder）** 开发。本文件说明开发环境、仓库结构、门禁命令、分支与 PR 流程、冻结契约变更以及协作规范。规则唯一权威在 [AGENTS.md](AGENTS.md)，项目进度只看 [docs/ROADMAP.md](docs/ROADMAP.md)，三大低门槛贡献赛道见 [docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md)。
+欢迎参与 **Light Studio（光影工坊 / Photography Site Builder）** 开发。本文件说明开发环境、仓库结构、门禁命令、分支与 PR 流程、冻结契约变更以及协作规范。规则唯一权威在 [AGENTS.md](AGENTS.md)，项目进度只看 [docs/ROADMAP.md](docs/ROADMAP.md)，三大低门槛贡献赛道见 [docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md)。
 
 ## 1. 职责边界与单一事实源
 

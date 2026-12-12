@@ -1,6 +1,6 @@
 # 仓库治理（GOVERNANCE）
 
-本文件适用于 **LightStudio（光影工坊 / Photography Site Builder）**，回答四个问题：**谁决定、能改什么、怎么合并、怎么发版**。它不写「怎么贡献」（见 `CONTRIBUTING.md`）、不写「漏洞怎么报」（见 `SECURITY.md`）、不写「行为规范」（见 `CODE_OF_CONDUCT.md`）。三者与本文件冲突时，以本文件的过程条款为准，并在下一次治理变更里对齐。
+本文件适用于 **Light Studio（光影工坊 / Photography Site Builder）**，回答四个问题：**谁决定、能改什么、怎么合并、怎么发版**。它不写「怎么贡献」（见 `CONTRIBUTING.md`）、不写「漏洞怎么报」（见 `SECURITY.md`）、不写「行为规范」（见 `CODE_OF_CONDUCT.md`）。三者与本文件冲突时，以本文件的过程条款为准，并在下一次治理变更里对齐。
 
 ## 1. 适用范围与效力
 

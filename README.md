@@ -1,7 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="LightStudio Banner" width="100%" />
+  <img src=".github/assets/banner.svg" alt="Light Studio Banner" width="100%" />
 </p>
 
 <p align="center">
@@ -12,15 +12,15 @@
   <a href="packages/i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20zh--TW%20%7C%20en%20%7C%20ja-6e7681?style=flat-square" alt="i18n zh-CN | zh-TW | en | ja" /></a>
 </p>
 
-**LightStudio（光影工坊）** is a **local-first, Git-backed, zero-dependency static photography portfolio builder**—manage photo originals on your own disk, compose editorial galleries visually in Studio or with an AI coding agent via the `psb` CLI, and export pure static websites you can host anywhere.
+**Light Studio（光影工坊）** is a **local-first, Git-backed, zero-dependency static photography portfolio builder**—manage photo originals on your own disk, compose editorial galleries visually in Studio or with an AI coding agent via the `psb` CLI, and export pure static websites you can host anywhere.
 
 ---
 
-## Why LightStudio
+## Why Light Studio
 
 Photographers who want full control over their portfolio usually hit three walls: SaaS builders lock your photos and layout into monthly subscriptions, custom code is hard to maintain as series grow, and AI-generated one-off sites drift without structure or repeatable checks.
 
-LightStudio keeps your content, history, and output on one verifiable pipeline:
+Light Studio keeps your content, history, and output on one verifiable pipeline:
 
 - **Local Photo Originals & Camera RAW Support**: Import JPEG, PNG, WebP, TIFF, Apple **HEIC/HEIF** (full pixel decode via `libheif-js`), and **8 camera RAW formats** (`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2` via fast embedded-preview extraction), deduplicated by SHA-256 content hash.
 - **Privacy by Default (EXIF GPS Stripping)**: `exifr` runs with `gps: false` and forces `location: null` during extraction, and derived WebP/AVIF output strips original EXIF metadata by default—GPS coordinates never enter public site artifacts.

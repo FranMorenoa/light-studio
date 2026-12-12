@@ -32,7 +32,7 @@ function parseArgs(argv) {
     root: DEFAULT_TARGET,
     reset: false,
     template: 'swiss-editorial-portfolio',
-    name: 'LightStudio Demo',
+    name: 'Light Studio Demo',
     help: false,
   };
 
@@ -156,7 +156,7 @@ if (result.status !== 0) {
 
 console.log('');
 console.log('============================================================');
-console.log('LightStudio（光影工坊）示例站点已就绪！');
+console.log('Light Studio（光影工坊）示例站点已就绪！');
 console.log(`站点目录：${options.root}`);
 console.log('');
 console.log('运行以下命令启动本地 Web Studio 立即体验：');

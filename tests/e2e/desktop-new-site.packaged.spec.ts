@@ -172,7 +172,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   const app = await electron.launch({ executablePath: exePath, args: [], cwd: userData, env });
   apps.push(app);
   const launcher = await app.firstWindow({ timeout: 120_000 });
-  await expect(launcher).toHaveTitle('LightStudio · 光影工坊');
+  await expect(launcher).toHaveTitle('Light Studio · 光影工坊');
   expect(await app.evaluate(({ app: electronApp }) => electronApp.isPackaged)).toBe(true);
   expect(await app.evaluate(() => process.defaultApp)).not.toBe(true);
 
@@ -180,7 +180,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
     app.waitForEvent('window', { timeout: 180_000 }),
     launcher.getByRole('button', { name: '新建站点' }).click(),
   ]);
-  await expect(studio).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
+  await expect(studio).toHaveTitle('Light Studio · 光影工坊', { timeout: 120_000 });
   await expect(studio.getByRole('list', { name: '工作台导航' })).toBeVisible({
     timeout: 120_000,
   });
@@ -267,7 +267,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   });
   apps.push(app2);
   const page2 = await app2.firstWindow({ timeout: 120_000 });
-  await expect(page2).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
+  await expect(page2).toHaveTitle('Light Studio · 光影工坊', { timeout: 120_000 });
   await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
   await page2.locator('[data-psb="editor-right-tab-page"]').click();
   await expect(page2.locator('#page-editor-title')).toHaveValue('打包态站点');
@@ -345,7 +345,7 @@ test('桌面关闭后外部 psb.cmd 接手：check → 建合集 → 随包 Git 
   });
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
-  await expect(page).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
+  await expect(page).toHaveTitle('Light Studio · 光影工坊', { timeout: 120_000 });
   await page
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '合集管理' })

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { BrowserWindow, Menu } from 'electron';
 
 import { DEFAULT_DESKTOP_LOCALE, getDesktopMessages, type DesktopLocale } from './i18n.js';
-import { DARKROOM_TITLEBAR_OVERLAY } from './window.js';
+import { DARKROOM_TITLEBAR_OVERLAY, resolveDesktopWindowIconPath } from './window.js';
 
 export const LAUNCHER_WINDOW_SIZE = {
   width: 980,
@@ -24,9 +24,11 @@ export function createLauncherWindow(
   locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): BrowserWindow {
   Menu.setApplicationMenu(null);
+  const iconPath = resolveDesktopWindowIconPath();
 
   const win = new BrowserWindow({
     title: getDesktopMessages(locale).window.launcher,
+    ...(iconPath === undefined ? {} : { icon: iconPath }),
     width: LAUNCHER_WINDOW_SIZE.width,
     height: LAUNCHER_WINDOW_SIZE.height,
     minWidth: LAUNCHER_WINDOW_SIZE.minWidth,

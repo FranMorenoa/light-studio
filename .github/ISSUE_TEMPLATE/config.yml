@@ -1,10 +1,10 @@
-# 建仓后把两处 OWNER/REPO 替换成实际仓库地址，否则 contact_links 会 404。
-# Replace OWNER/REPO below with the actual GitHub repository slug after publishing.
+# 建仓后把两处 OWNER/light-studio 替换成实际仓库地址，否则 contact_links 会 404。
+# Replace OWNER/light-studio below with the actual GitHub repository slug after publishing.
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability (Private) / 安全漏洞（私密上报）
-    url: https://github.com/OWNER/REPO/security/advisories/new
+    url: https://github.com/OWNER/light-studio/security/advisories/new
     about: Please report security issues privately per SECURITY.md — do not open a public issue. / 请按 SECURITY.md 私密上报，勿开公开 Issue。
   - name: Q&A & Discussions / 使用提问与讨论区
-    url: https://github.com/OWNER/REPO/discussions
+    url: https://github.com/OWNER/light-studio/discussions
     about: Questions, usage tips, and open-ended ideas belong in Discussions. / 用法咨询、方案探讨与经验分享请走讨论区。

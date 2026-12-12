@@ -1,13 +1,13 @@
 ---
 name: contrib-showcase-site
-description: Prepare and submit an authentic LightStudio showcase portfolio site built and verified with psb check --level publish, original/CC0 photos, zero EXIF GPS coordinates, and zero external network requests.
+description: Prepare and submit an authentic Light Studio showcase portfolio site built and verified with psb check --level publish, original/CC0 photos, zero EXIF GPS coordinates, and zero external network requests.
 ---
 
 # Submitting Official Showcase Sites (`contrib-showcase-site`)
 
-## 1. Authenticity Requirement (Real LightStudio Output Only)
+## 1. Authenticity Requirement (Real Light Studio Output Only)
 
-Every showcase entry MUST be created and built through LightStudio's real pipeline—**never** hand-edit exported HTML/CSS/JS to bypass checks or fake layout behavior.
+Every showcase entry MUST be created and built through Light Studio's real pipeline—**never** hand-edit exported HTML/CSS/JS to bypass checks or fake layout behavior.
 
 1. Initialize and compose your site in a clean external directory using `pnpm psb init` / Web Studio (`pnpm studio --project <dir>`).
 2. Run full publish-level verification before exporting:

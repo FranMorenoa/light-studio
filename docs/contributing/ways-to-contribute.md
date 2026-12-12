@@ -14,9 +14,9 @@ sources:
 
 <a id="english"></a>
 
-# Ways to Contribute to LightStudio
+# Ways to Contribute to Light Studio
 
-Beyond core TypeScript packages, compiler checks, and Electron packaging, **LightStudio（光影工坊）** welcomes community contributions across three focused, approachable tracks. Every track ships with automated verification gates and dedicated AI workflow skills under `.github/skills/`.
+Beyond core TypeScript packages, compiler checks, and Electron packaging, **Light Studio（光影工坊）** welcomes community contributions across three focused, approachable tracks. Every track ships with automated verification gates and dedicated AI workflow skills under `.github/skills/`.
 
 ## 1. Quick Sandbox First (30 Seconds)
 
@@ -51,7 +51,7 @@ Two deployment sub-tracks:
 
 ### Track C: Official Showcase Sites (`contrib-showcase-site`)
 
-Build and submit real photography portfolio showcase sites created authentically with LightStudio.
+Build and submit real photography portfolio showcase sites created authentically with Light Studio.
 
 - **Quality & privacy bar**: Must be built and exported directly via `psb build` + `psb check --level publish` (zero blocking diagnostics; never hand-edit generated HTML to fake compliance). All photographs must be original works owned by the contributor or clearly licensed CC0 with no portrait-privacy disputes, `location: null` (zero EXIF GPS coordinates), and zero external network requests.
 - **Automated workflow**: Load `.github/skills/contrib-showcase-site/SKILL.md` before packaging and submitting your PR.
@@ -68,9 +68,9 @@ To avoid duplicated effort across contributors:
 
 <a id="简体中文"></a>
 
-# LightStudio（光影工坊）开源贡献赛道指南
+# Light Studio（光影工坊）开源贡献赛道指南
 
-除了核心包与桌面壳开发外，**LightStudio（光影工坊）** 欢迎来自世界各地的开源贡献者参与以下三大低门槛、高价值贡献赛道。每条赛道都配备了自动化校验脚本与 `.github/skills/` 协作者技能卡，方便你或你的 AI 编程助手快速上手。
+除了核心包与桌面壳开发外，**Light Studio（光影工坊）** 欢迎来自世界各地的开源贡献者参与以下三大低门槛、高价值贡献赛道。每条赛道都配备了自动化校验脚本与 `.github/skills/` 协作者技能卡，方便你或你的 AI 编程助手快速上手。
 
 ## 1. 30 秒本地沙盒体验
 
@@ -105,7 +105,7 @@ pnpm studio --project tests/.tmp/demo-site
 
 ### 赛道三：官方示例摄影站投稿（`contrib-showcase-site`）
 
-使用 LightStudio 真实编排、校验并导出完整的示例摄影作品站，展示不同风格族与搭配组合在实际作品集中的呈现效果。
+使用 Light Studio 真实编排、校验并导出完整的示例摄影作品站，展示不同风格族与搭配组合在实际作品集中的呈现效果。
 
 - **真实性与版权底线**：必须通过真实构建与 `psb check --level publish` 零阻塞导出（严禁手改导出 HTML 假冒）；照片须为贡献者原创授权或明确 CC0 免版权且无肖像隐私争议；强校验 `location: null`（零 GPS 残留）与零外网请求。
 - **自动化技能卡**：加载 `.github/skills/contrib-showcase-site/SKILL.md` 完成自检与提交流程。

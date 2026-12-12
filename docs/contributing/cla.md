@@ -1,6 +1,6 @@
 ---
 title: 个人贡献者许可协议（CLA v1.0）
-summary: LightStudio（光影工坊）中英双语个人贡献者许可协议（v1.0）：贡献者保留著作权，授予 AGPL-3.0 及潜在双许可分发权
+summary: Light Studio（光影工坊）中英双语个人贡献者许可协议（v1.0）：贡献者保留著作权，授予 AGPL-3.0 及潜在双许可分发权
 status: living
 updated: 2026-12-12
 sources:
@@ -14,9 +14,9 @@ sources:
 
 <a id="english"></a>
 
-# LightStudio Individual Contributor License Agreement (v1.0)
+# Light Studio Individual Contributor License Agreement (v1.0)
 
-Thank you for your interest in contributing to **LightStudio（光影工坊）** (the "Project"). This Individual Contributor License Agreement ("Agreement", version `v1.0`) clarifies the intellectual property terms under which you submit code, documentation, templates, or other creative materials ("Contributions") to the Project.
+Thank you for your interest in contributing to **Light Studio（光影工坊）** (the "Project"). This Individual Contributor License Agreement ("Agreement", version `v1.0`) clarifies the intellectual property terms under which you submit code, documentation, templates, or other creative materials ("Contributions") to the Project.
 
 This Agreement is a **non-exclusive license grant, not a copyright assignment**. **Copyright in your Contributions remains with you.**
 
@@ -51,9 +51,9 @@ Per [GOVERNANCE.md](../../GOVERNANCE.md) §3.1:
 
 <a id="简体中文"></a>
 
-# LightStudio（光影工坊）个人贡献者许可协议（v1.0）
+# Light Studio（光影工坊）个人贡献者许可协议（v1.0）
 
-感谢你向 **LightStudio（光影工坊）**（以下简称“本项目”）提交贡献。本《个人贡献者许可协议》（简称“本协议”，版本 `v1.0`）用于明确你向本项目提交代码、文档、风格板块、配置或其他作品（简称“贡献”）时的知识产权授权条款。
+感谢你向 **Light Studio（光影工坊）**（以下简称“本项目”）提交贡献。本《个人贡献者许可协议》（简称“本协议”，版本 `v1.0`）用于明确你向本项目提交代码、文档、风格板块、配置或其他作品（简称“贡献”）时的知识产权授权条款。
 
 本协议是**非独占许可授权，而非著作权转让**。**你的贡献著作权仍然归你本人所有。**
 

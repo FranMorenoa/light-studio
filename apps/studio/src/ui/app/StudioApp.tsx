@@ -769,7 +769,28 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                     <>
                       <div className="psb-topbar-left">
                         <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
-                          LS
+                          <svg fill="none" height="18" viewBox="0 0 32 32" width="18">
+                            <rect fill="#fff6e3" height="8" rx="1.2" width="9" x="11.5" y="12" />
+                            <circle cx="16" cy="16" fill="#141722" r="1.9" />
+                            <rect
+                              height="12.5"
+                              rx="2.6"
+                              stroke="#e6decb"
+                              strokeWidth="2"
+                              width="15.5"
+                              x="5"
+                              y="6.5"
+                            />
+                            <rect
+                              height="12.5"
+                              rx="2.6"
+                              stroke="#f4a847"
+                              strokeWidth="2"
+                              width="15.5"
+                              x="11.5"
+                              y="12"
+                            />
+                          </svg>
                         </span>
                         {isEditorRoute ? null : (
                           <>

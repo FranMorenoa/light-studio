@@ -7,6 +7,8 @@
  *   `40px` 暗房 `titleBarOverlay`（保留 Windows 原生最小化/最大化/关闭按钮及贴靠），
  *   通过 `before-input-event` 保留 `Ctrl+R` / `F12` / `Ctrl+O` 快捷键。
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { BrowserWindow, Menu, type Input } from 'electron';
@@ -92,6 +94,21 @@ export function withUiLanguageParam(uiUrl: string, locale: DesktopLocale): strin
   }
 }
 
+export function resolveDesktopWindowIconPath(): string | undefined {
+  const candidates = [
+    typeof process.resourcesPath === 'string' && process.resourcesPath.length > 0
+      ? join(process.resourcesPath, 'icon.png')
+      : '',
+    fileURLToPath(new URL('../build/icon.png', import.meta.url)),
+  ];
+  for (const candidate of candidates) {
+    if (candidate !== '' && existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
 export function createMainWindow(
   _state: ShellState,
   uiUrl: string,
@@ -101,9 +118,11 @@ export function createMainWindow(
 
   const locale = handlers.locale ?? DEFAULT_DESKTOP_LOCALE;
   const initialTitle = formatStudioWindowTitle(locale, handlers.siteName);
+  const iconPath = resolveDesktopWindowIconPath();
 
   const win = new BrowserWindow({
     title: initialTitle,
+    ...(iconPath === undefined ? {} : { icon: iconPath }),
     width: MAIN_WINDOW_SIZE.width,
     height: MAIN_WINDOW_SIZE.height,
     minWidth: MAIN_WINDOW_SIZE.minWidth,
