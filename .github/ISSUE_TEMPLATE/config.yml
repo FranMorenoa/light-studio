@@ -3,8 +3,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability (Private) / 安全漏洞（私密上报）
-    url: https://github.com/OWNER/light-studio/security/advisories/new
+    url: https://github.com/lightstudio-hq/light-studio/security/advisories/new
     about: Please report security issues privately per SECURITY.md — do not open a public issue. / 请按 SECURITY.md 私密上报，勿开公开 Issue。
   - name: Q&A & Discussions / 使用提问与讨论区
-    url: https://github.com/OWNER/light-studio/discussions
+    url: https://github.com/lightstudio-hq/light-studio/discussions
     about: Questions, usage tips, and open-ended ideas belong in Discussions. / 用法咨询、方案探讨与经验分享请走讨论区。

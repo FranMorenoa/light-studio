@@ -7,11 +7,11 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/light-studio.git"
+    "url": "git+https://github.com/lightstudio-hq/light-studio.git"
   },
-  "homepage": "https://github.com/OWNER/light-studio#readme",
+  "homepage": "https://github.com/lightstudio-hq/light-studio#readme",
   "bugs": {
-    "url": "https://github.com/OWNER/light-studio/issues"
+    "url": "https://github.com/lightstudio-hq/light-studio/issues"
   },
   "engines": {
     "node": ">=24.11.0 <25"

@@ -3,7 +3,7 @@
  *
  * 集中声明仓库 owner/repo，支持 `scripts/set-repo-owner.mjs` 一键替换。
  */
-export const LIGHTSTUDIO_REPO_OWNER = 'OWNER';
+export const LIGHTSTUDIO_REPO_OWNER = 'lightstudio-hq';
 export const LIGHTSTUDIO_REPO_NAME = 'light-studio';
 
 export const LIGHTSTUDIO_REPO_URL = `https://github.com/${LIGHTSTUDIO_REPO_OWNER}/${LIGHTSTUDIO_REPO_NAME}`;

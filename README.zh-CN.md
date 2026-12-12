@@ -40,7 +40,7 @@ Light Studio（光影工坊）把「照片管理—内容编排—分级校验�
 | `swiss-editorial`（瑞士编辑风） | **正式生产入库** | **270 块 / 279 变体**（含 `S1`–`S9` 扩充） | 6 套官方组合 | 纸白细线秩序、杂志刊物目录、双拼对照与编年画册 |
 | `soft-minimal`（柔弧极简风） | **正式生产入库** | **327 块 / 337 变体**（含 `M1`–`M10` 扩充） | 6 套官方组合 | 暖白留白、柔弧卡片、不裁切原比例展陈与光桌看片 |
 | **正式库合计** | **2 套正式风格族** | **597 块官方板块 · 616 组变体** | **12 套组合 · 5 套整站搭配 + `blank`** | **40** 套全站按钮 · **32** 套章头样式 · **4 语**（`zh-CN` / `zh-TW` / `en` / `ja`） |
-| `black-gold`（黑金暗房风） | **原型展厅前瞻（`prototype showcase / 待审定正式入库`）** | **172 块 / 19 大类**（`4390` 原型展厅） | 待审定后立项正式入库 | 已完成初版淘汰与原型展厅重建，待 Owner 审定后拍板立项正式入库 |
+| `black-gold`（黑金暗房风） | **设计打磨中（后续版本推出）** | 规划中的第 3 套官方风格族 | 后续版本推出 | 高反差黑曜石与建筑感暖金暗房策展风格族，正在独立精雕打磨中，将在后续版本发布 |
 
 - 现行官方整站起步搭配（**5 套官方搭配 + `blank` 空白站**）：`swiss-editorial-portfolio`（默认推荐）、`soft-minimal-gallery`、`darkroom-narrative`、`swiss-exhibition-chronicle`、`soft-minimal-monograph`，以及 `blank`。
 - 初代 `folio-paper`、`folio-gallery`、9 套 `v1` 旧模板、`photography-portfolio` 与 `v1 → v2` 迁移通道已按 [`ADR-0101`](docs/adr/0101-retire-v1-templates-and-folio-families.md)（`D-302`）正式退役；既有 `v1` 项目继续保留只读兼容加载能力。
@@ -62,13 +62,6 @@ Light Studio（光影工坊）把「照片管理—内容编排—分级校验�
 | --- | --- |
 | ![瑞士编辑风导出实拍](.github/assets/style-swiss-editorial.png) | ![柔弧极简风导出实拍](.github/assets/style-soft-minimal.png) |
 | *纸白细线分栏、刊物索引、单幅展框与专题页切换，完全离线静态导出。* | *柔弧卡片与大面积留白、无裁切原比例展陈，原生四语（示例为日文 `ja`）导出。* |
-
-### 3. 黑金风格族原型前瞻（`black-gold` · 待审定正式入库）
-
-| 黑金暗房策展原型展厅（`4390` 原型） | Three.js 3D 透视走廊展厅（`spatial-lab-07`） |
-| --- | --- |
-| ![黑金原型展厅开场实拍](.github/assets/style-black-gold-preview.png) | ![黑金 Three.js 3D 走廊实拍](.github/assets/style-black-gold-3d.png) |
-| *19 大类共 172 块原生板块的 `4390` 原型展厅（`prototype showcase`，待审定后立项正式入库）。* | *暖纸铜金主题下的 `spatial-lab-07` 3D 透视走廊展厅，按需加载离线 Three.js r170。* |
 
 ---
 

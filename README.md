@@ -40,7 +40,7 @@ Light Studio keeps your content, history, and output on one verifiable pipeline:
 | `swiss-editorial` | **Production** | **270 blocks** / **279 variants** (9 expanded `S1`–`S9`) | 6 official compositions | Crisp paper-white editorial grids, rules, and catalog layouts |
 | `soft-minimal` | **Production** | **327 blocks** / **337 variants** (10 expanded `M1`–`M10`) | 6 official compositions | Soft rounded gallery cards, generous whitespace, uncropped aspect preservation |
 | **Production Total** | **2 official families** | **597 official blocks · 616 variants** | **12 compositions · 5 site recipes + `blank`** | **40** button kits · **32** section heading styles · 4 locales (`zh-CN`, `zh-TW`, `en`, `ja`) |
-| `black-gold` | **Prototype Showcase (`待审定正式入库`)** | **172 blocks** / **19 categories** (4390 showcase prototype) | Pending formal onboarding | Initial `w14` draft retired; rebuilt as the `4390` darkroom curation prototype awaiting Owner review before production admission |
+| `black-gold` | **In Active Design (`后续版本推出`)** | Upcoming 3rd official family | Planned | High-contrast obsidian & architectural gold darkroom curation family in iterative design for a future release |
 
 - Official site starter recipes (**5 official recipes + `blank`**): `swiss-editorial-portfolio` (default), `soft-minimal-gallery`, `darkroom-narrative`, `swiss-exhibition-chronicle`, `soft-minimal-monograph`, plus `blank`.
 - Legacy `folio-paper`, `folio-gallery`, 9 `v1` static templates, `photography-portfolio`, and `v1 → v2` migration routes were formally retired per [`ADR-0101`](docs/adr/0101-retire-v1-templates-and-folio-families.md) (`D-302`); read-only `v1` project loading remains supported.
@@ -62,13 +62,6 @@ Light Studio keeps your content, history, and output on one verifiable pipeline:
 | --- | --- |
 | ![Swiss Editorial Export](.github/assets/style-swiss-editorial.png) | ![Soft Minimal Export](.github/assets/style-soft-minimal.png) |
 | *Paper-white editorial grid, catalog index, single-work plate, and collection switcher.* | *Soft rounded cards, generous whitespace, uncropped framing, and native `ja` locale output.* |
-
-### 3. Black Gold Prototype Showcase (`black-gold` · Pending Formal Admission)
-
-| Darkroom Curation Archive (`4390` Prototype) | Three.js 3D Perspective Corridor (`spatial-lab-07`) |
-| --- | --- |
-| ![Black Gold Prototype Showcase](.github/assets/style-black-gold-preview.png) | ![Black Gold Three.js 3D Corridor](.github/assets/style-black-gold-3d.png) |
-| *172 native blocks across 19 categories in the rebuilt `4390` prototype showcase (pending Owner approval for formal onboarding).* | *Warm Paper Bronze mode showcasing on-demand offline Three.js r170 3D corridor rendering.* |
 
 ---
 

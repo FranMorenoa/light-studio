@@ -1,19 +1,19 @@
 # 建仓时把 @OWNER 替换为真实的 GitHub 用户名；本文件配合分支保护使用，
 # 未开启分支保护时，它只是评审期望，不是强制门禁。
-* @OWNER
+* @Fu-Jumping
 
 # 冻结契约与决策记录：改这里必须先有 ADR（GOVERNANCE.md 第 5 节）
-/docs/specs/ @OWNER
-/docs/adr/ @OWNER
+/docs/specs/ @Fu-Jumping
+/docs/adr/ @Fu-Jumping
 
 # 内核包：数据模型、诊断装配、判定规则，改动面最广
-/packages/core-schema/ @OWNER
-/packages/validation/ @OWNER
-/packages/checks/ @OWNER
+/packages/core-schema/ @Fu-Jumping
+/packages/validation/ @Fu-Jumping
+/packages/checks/ @Fu-Jumping
 
 # 渲染与模板：产物注入面与模板脚本沙箱都在这里
-/packages/site-runtime/ @OWNER
-/packages/templates/ @OWNER
+/packages/site-runtime/ @Fu-Jumping
+/packages/templates/ @Fu-Jumping
 
 # CI、PR 模板、CODEOWNERS 自身，以及安全相关的自动化
-/.github/ @OWNER
+/.github/ @Fu-Jumping
