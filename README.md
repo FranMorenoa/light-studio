@@ -53,15 +53,15 @@ Light Studio keeps your content, history, and output on one verifiable pipeline:
 
 | Three-Pane Page Editor & Variant Inspector | Interactive Darkroom Block Live Preview |
 | --- | --- |
-| ![English Studio Workbench](.github/assets/studio-workbench-en.png) | ![Studio Live Block Preview Modal](.github/assets/studio-preview-modal.png) |
-| *Left: block library with variant count badges; center: live canvas; right: variant selector, thumbnail, parameters, and bindings.* | *Zero-write interactive block preview modal with dark/light tone and `1200` / `390` viewport toggles.* |
+| ![English Studio Workbench](.github/assets/studio-workbench-en.png) | ![Studio Live Block Preview Modal](.github/assets/studio-preview-modal-en.png) |
+| *Left: searchable 515-block library across styles & categories; center: live site canvas; right: variant selector, preview thumbnail, parameters, and bindings.* | *Zero-write interactive block preview modal with dark/light tone and `1200` / `390` viewport toggles (showing `compare-diagonal-wipe` split comparison).* |
 
 ### 2. Production Static Exports (`swiss-editorial` & `soft-minimal`)
 
 | Swiss Editorial (`swiss-editorial`) | Soft Minimal (`soft-minimal`) |
 | --- | --- |
 | ![Swiss Editorial Export](.github/assets/style-swiss-editorial.png) | ![Soft Minimal Export](.github/assets/style-soft-minimal.png) |
-| *Paper-white editorial grid, catalog index, single-work plate, and collection switcher.* | *Soft rounded cards, generous whitespace, uncropped framing, and native `ja` locale output.* |
+| *Paper-white diptych plinth hero, EXIF plate index, and uncropped multi-column editorial catalog—exported completely offline.* | *Soft minimal curtain split hero with numbered chapter rail, uncropped cards, generous whitespace, and native `ja` locale output.* |
 
 ---
 

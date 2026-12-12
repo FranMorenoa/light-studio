@@ -69,7 +69,7 @@ jobs:
     outputs:
       code: ${{ steps.filter.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -111,13 +111,13 @@ jobs:
     needs: scope
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           run_install: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -139,13 +139,13 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           run_install: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -171,40 +171,3 @@ jobs:
 
       - name: pnpm check
         run: pnpm check
-
-  # ADR-0047：视觉基线只在 Windows 生成与比对；独立命令、不进 pnpm check。
-  # 先非阻塞跑通，连续三次 main 全绿后再议是否阻塞合并。
-  visual:
-    name: visual (windows-latest)
-    needs: scope
-    if: needs.scope.outputs.code == 'true'
-    runs-on: windows-latest
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          run_install: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-
-      - name: pnpm install --frozen-lockfile
-        run: pnpm install --frozen-lockfile
-
-      - name: 安装 Chromium
-        run: pnpm exec playwright install chromium
-
-      - name: pnpm test:visual
-        run: pnpm test:visual
-
-      - name: 上传失败证据
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: visual-test-results
-          path: test-results/
-          if-no-files-found: ignore

@@ -17,6 +17,16 @@ updates:
       - dependency-name: typescript
         versions:
           - '>=6.1.0'
+      - dependency-name: '@types/node'
+        versions:
+          - '>=24.12.0'
+      - dependency-name: '@playwright/test'
+        update-types:
+          - 'version-update:semver-major'
+          - 'version-update:semver-minor'
+      - dependency-name: electron
+        update-types:
+          - 'version-update:semver-major'
     groups:
       lint-and-format:
         patterns:
