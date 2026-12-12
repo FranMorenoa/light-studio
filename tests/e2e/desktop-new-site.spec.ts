@@ -34,15 +34,7 @@ import { gzipSync } from 'node:zlib';
 const REPO_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const APP_DIR = join(REPO_ROOT, 'apps', 'desktop');
 const TMP_ROOT = join(REPO_ROOT, 'tests', '.tmp', 'desktop-new-site');
-const STYLE_FAMILIES = join(
-  REPO_ROOT,
-  'apps',
-  'site-runtime',
-  'review-assets',
-  'w16-f1-02-content-write',
-  'fixtures',
-  'style-families',
-);
+const STYLE_FAMILIES = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
 const ELECTRON_EXE = createRequire(join(APP_DIR, 'package.json'))('electron') as string;
 
 const apps: ElectronApplication[] = [];
@@ -95,7 +87,7 @@ async function launchLauncher(
   });
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
-  await expect(page).toHaveTitle('摄影建站工具');
+  await expect(page).toHaveTitle('LightStudio · 光影工坊');
   await expect(page.getByRole('button', { name: /新建站点/u })).toBeVisible();
   await expect(page.getByRole('button', { name: /打开站点/u })).toBeVisible();
   return { app, page, userData };
@@ -152,7 +144,7 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
     app.waitForEvent('window', { timeout: 180_000 }),
     createBtn.click(),
   ]);
-  await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(studio).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   // 阶段 3-1：无框一体化主窗移除原生「文件/视图」菜单条，默认选中「瑞士编排画册」生成 5 个页面。
   const hasMenuBar = await app.evaluate(({ Menu }) => Menu.getApplicationMenu() !== null);
   expect(hasMenuBar).toBe(false);
@@ -225,7 +217,7 @@ test('首启新建站点 → 编辑保存 → 关闭 → 最近项目重开', as
   });
   apps.push(app2);
   const page2 = await app2.firstWindow({ timeout: 120_000 });
-  await expect(page2).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(page2).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   await expect(page2.getByRole('list', { name: '工作台导航' })).toBeVisible({
     timeout: 120_000,
   });
@@ -427,7 +419,7 @@ test('桌面启动页：搭配预览、目录三态即时校验与 .tar.gz 备�
     app.waitForEvent('window', { timeout: 180_000 }),
     page.locator('#restore-submit').click(),
   ]);
-  await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(studio).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   await expect(studio.getByRole('list', { name: '工作台导航' })).toBeVisible({ timeout: 120_000 });
   expect(existsSync(join(restoreTarget, '.git', 'HEAD'))).toBe(true);
 });

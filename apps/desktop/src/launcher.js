@@ -12,8 +12,8 @@
 
   var MESSAGES = {
     'zh-CN': {
-      windowTitle: '摄影建站工具',
-      titlebarText: '摄影建站工具 · 新建或打开站点',
+      windowTitle: 'LightStudio · 光影工坊',
+      titlebarText: 'LightStudio · 光影工坊 · 新建或打开站点',
       uiLangLabel: '界面语言',
       themeToLight: '浅色界面',
       themeToDark: '深色界面',
@@ -23,6 +23,7 @@
       recentEmpty: '暂无最近打开的站点',
       openSiteDir: '打开站点目录',
       restoreFromBackup: '从备份包恢复 (.tar.gz)',
+      licenseNote: 'LightStudio（光影工坊） · GNU AGPL-3.0 开源软件',
       step1Badge: '第 1 步',
       step1Heading: '选择网站起步搭配',
       step1Hint: '6 套官方版式随时可在工作台切换，已有照片和文字不会丢失',
@@ -167,8 +168,8 @@
       },
     },
     'zh-TW': {
-      windowTitle: '攝影建站工具',
-      titlebarText: '攝影建站工具 · 新建或開啟網站',
+      windowTitle: 'LightStudio · 光影工坊',
+      titlebarText: 'LightStudio · 光影工坊 · 新建或開啟網站',
       uiLangLabel: '介面語言',
       themeToLight: '淺色介面',
       themeToDark: '深色介面',
@@ -178,6 +179,7 @@
       recentEmpty: '尚無最近開啟的網站',
       openSiteDir: '開啟網站資料夾',
       restoreFromBackup: '從備份包還原 (.tar.gz)',
+      licenseNote: 'LightStudio（光影工坊） · GNU AGPL-3.0 開源軟體',
       step1Badge: '第 1 步',
       step1Heading: '選擇網站起步搭配',
       step1Hint: '6 套官方版式隨時可在工作台切換，已有照片與文字不會遺失',
@@ -322,8 +324,8 @@
       },
     },
     en: {
-      windowTitle: 'Photo Site Builder',
-      titlebarText: 'Photo Site Builder · Create or Open Site',
+      windowTitle: 'LightStudio',
+      titlebarText: 'LightStudio · Create or Open Site',
       uiLangLabel: 'Interface language',
       themeToLight: 'Light mode',
       themeToDark: 'Dark mode',
@@ -333,6 +335,7 @@
       recentEmpty: 'No recently opened sites',
       openSiteDir: 'Open Site Folder',
       restoreFromBackup: 'Restore from Backup (.tar.gz)',
+      licenseNote: 'LightStudio · GNU AGPL-3.0 Open Source',
       step1Badge: 'Step 1',
       step1Heading: 'Choose a Starter Kit',
       step1Hint: 'Switch among all 6 official kits anytime in Studio without losing photos or copy',
@@ -482,8 +485,8 @@
       },
     },
     ja: {
-      windowTitle: 'フォトサイトビルダー',
-      titlebarText: 'フォトサイトビルダー · 新規作成またはサイトを開く',
+      windowTitle: 'LightStudio',
+      titlebarText: 'LightStudio · 新規作成またはサイトを開く',
       uiLangLabel: '表示言語',
       themeToLight: 'ライト表示',
       themeToDark: 'ダーク表示',
@@ -493,6 +496,7 @@
       recentEmpty: '最近開いたサイトはありません',
       openSiteDir: 'サイトフォルダーを開く',
       restoreFromBackup: 'バックアップから復元 (.tar.gz)',
+      licenseNote: 'LightStudio · GNU AGPL-3.0 オープンソース',
       step1Badge: 'ステップ 1',
       step1Heading: 'スターターテンプレートを選択',
       step1Hint: '6 つの公式デザインは作業中でも写真や文章を保ったまま切り替えられます',
@@ -716,6 +720,7 @@
   var openLabel = document.getElementById('open-label');
   var restoreOpenBtn = document.getElementById('restore');
   var restoreLabel = document.getElementById('restore-label');
+  var launcherLicenseNote = document.getElementById('launcher-license-note');
   var themeToggleBtn = document.getElementById('theme-toggle');
   var uiLangSelect = document.getElementById('ui-lang-select');
   var titlebarText = document.getElementById('titlebar-text');
@@ -1401,6 +1406,7 @@
     setText(recentEmpty, m.recentEmpty);
     setText(openLabel, m.openSiteDir);
     setText(restoreLabel, m.restoreFromBackup);
+    setText(launcherLicenseNote, m.licenseNote);
 
     setText(step1Badge, m.step1Badge);
     setText(step1Heading, m.step1Heading);

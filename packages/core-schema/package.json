@@ -2,6 +2,12 @@
   "name": "@psb/core-schema",
   "version": "0.0.0",
   "type": "module",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/lightstudio.git",
+    "directory": "packages/core-schema"
+  },
   "exports": {
     ".": {
       "@psb/source": "./src/index.ts",

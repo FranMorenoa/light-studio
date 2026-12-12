@@ -401,6 +401,13 @@ select {
   outline-offset: 1px;
 }
 
+.np-aside-license {
+  margin: 4px 2px 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
 .np-main {
   min-width: 0;
   min-height: 0;

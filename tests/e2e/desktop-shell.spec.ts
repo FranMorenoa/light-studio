@@ -122,7 +122,7 @@ async function launchApp(
   });
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
-  await expect(page).toHaveTitle('摄影建站工具 · Studio', { timeout: 60_000 });
+  await expect(page).toHaveTitle('LightStudio · 光影工坊', { timeout: 60_000 });
   await expect.poll(() => page.evaluate(() => typeof window.psbDesktop)).toBe('object');
   await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible({ timeout: 120_000 });
   // 自动开项目完成的标志：概览读到了夹具的项目名（5 件作品由 /api/state 聚合）。

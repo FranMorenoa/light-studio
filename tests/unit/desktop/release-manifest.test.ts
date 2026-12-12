@@ -19,7 +19,7 @@ const DESKTOP_PACKAGE = JSON.parse(
   readFileSync(join(REPO_ROOT, 'apps', 'desktop', 'package.json'), 'utf8'),
 ) as { version: string };
 const VERSION = DESKTOP_PACKAGE.version;
-const PRODUCT = '摄影建站工具';
+const PRODUCT = 'LightStudio';
 
 interface ManifestArtifact {
   kind: string;

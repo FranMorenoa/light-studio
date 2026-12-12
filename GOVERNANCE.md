@@ -1,6 +1,6 @@
 # 仓库治理（GOVERNANCE）
 
-本文件回答四个问题：**谁决定、能改什么、怎么合并、怎么发版**。它不写「怎么贡献」（见 `CONTRIBUTING.md`）、不写「漏洞怎么报」（见 `SECURITY.md`）、不写「行为规范」（见 `CODE_OF_CONDUCT.md`）。三者与本文件冲突时，以本文件的过程条款为准，并在下一次治理变更里对齐。
+本文件适用于 **LightStudio（光影工坊 / Photography Site Builder）**，回答四个问题：**谁决定、能改什么、怎么合并、怎么发版**。它不写「怎么贡献」（见 `CONTRIBUTING.md`）、不写「漏洞怎么报」（见 `SECURITY.md`）、不写「行为规范」（见 `CODE_OF_CONDUCT.md`）。三者与本文件冲突时，以本文件的过程条款为准，并在下一次治理变更里对齐。
 
 ## 1. 适用范围与效力
 
@@ -47,9 +47,9 @@
 - 方案：改用 CLA Assistant 一类工具，在 PR 上自动校验签署状态，签署记录存外部系统并在仓库留链接。
 - 迁移动作：切换当天把 `docs/contributing/cla-signees.md` 标记为历史台账，此后不再双写；新签署只走自动工具。
 
-### 3.3 尚未定稿的部分
+### 3.3 协议正文与生效版本
 
-- CLA 正文与版本号在**接收第一份外部 PR 之前**定稿，落在 `docs/contributing/`；本文件只规定机制与记录位置，不代写法律文本。
+- 个人贡献者许可协议（v1.0）正文已落盘于 `docs/contributing/cla.md`，与 `.github/pull_request_template.md` 勾选框及 `docs/contributing/cla-signees.md` 台账配合执行。
 - 不做企业级 CCLA（企业贡献协议），除非真的出现企业贡献者，并按第 5 节开 ADR。
 
 ## 4. 角色

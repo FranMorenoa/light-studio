@@ -352,9 +352,9 @@ export interface DesktopMessages {
 
 const ZH_CN_MESSAGES: DesktopMessages = {
   window: {
-    launcher: '摄影建站工具',
-    studio: '摄影建站工具 · Studio',
-    openSiteSuffix: ' · 摄影建站工具 · Studio',
+    launcher: 'LightStudio · 光影工坊',
+    studio: 'LightStudio · 光影工坊',
+    openSiteSuffix: ' · LightStudio · 光影工坊',
   },
   tray: {
     openWorkbench: '打开工作台',
@@ -424,7 +424,7 @@ const ZH_CN_MESSAGES: DesktopMessages = {
     format: ({ root, command, git, packaged }) => {
       const mode = packaged ? '安装版' : '开发态（源码仓库）';
       return [
-        `你是我的摄影建站助手。这是一个由「摄影建站工具」创建的站点（${mode}）。`,
+        `你是我的摄影建站助手。这是一个由「LightStudio（光影工坊）」创建的站点（${mode}）。`,
         '请只在下面的站点目录里工作，并使用下面给出的正式命令；不要另建项目或另造历史。',
         '',
         `站点目录：${root}`,
@@ -595,9 +595,9 @@ const ZH_CN_MESSAGES: DesktopMessages = {
 
 const ZH_TW_MESSAGES: DesktopMessages = {
   window: {
-    launcher: '攝影建站工具',
-    studio: '攝影建站工具 · Studio',
-    openSiteSuffix: ' · 攝影建站工具 · Studio',
+    launcher: 'LightStudio · 光影工坊',
+    studio: 'LightStudio · 光影工坊',
+    openSiteSuffix: ' · LightStudio · 光影工坊',
   },
   tray: {
     openWorkbench: '開啟工作台',
@@ -668,7 +668,7 @@ const ZH_TW_MESSAGES: DesktopMessages = {
     format: ({ root, command, git, packaged }) => {
       const mode = packaged ? '安裝版' : '開發態（原始碼倉庫）';
       return [
-        `你是我的攝影建站助手。這是一個由「攝影建站工具」建立的網站（${mode}）。`,
+        `你是我的攝影建站助手。這是一個由「LightStudio（光影工坊）」建立的網站（${mode}）。`,
         '請只在下面的網站目錄內工作，並使用下方提供的正式命令；不要另建專案或另造歷史。',
         '',
         `網站目錄：${root}`,
@@ -840,9 +840,9 @@ const ZH_TW_MESSAGES: DesktopMessages = {
 
 const EN_MESSAGES: DesktopMessages = {
   window: {
-    launcher: 'Photo Site Builder',
-    studio: 'Photo Site Builder · Studio',
-    openSiteSuffix: ' · Photo Site Builder · Studio',
+    launcher: 'LightStudio',
+    studio: 'LightStudio',
+    openSiteSuffix: ' · LightStudio',
   },
   tray: {
     openWorkbench: 'Open Workbench',
@@ -916,7 +916,7 @@ const EN_MESSAGES: DesktopMessages = {
     format: ({ root, command, git, packaged }) => {
       const mode = packaged ? 'Packaged build' : 'Development workspace';
       return [
-        `You are my photography site assistant. This site was created with Photo Site Builder (${mode}).`,
+        `You are my photography site assistant. This site was created with LightStudio (${mode}).`,
         'Work only inside the site directory below and use the official commands listed here; do not re-create the project or rewrite history.',
         '',
         `Site directory: ${root}`,
@@ -1108,9 +1108,9 @@ const EN_MESSAGES: DesktopMessages = {
 
 const JA_MESSAGES: DesktopMessages = {
   window: {
-    launcher: 'フォトサイトビルダー',
-    studio: 'フォトサイトビルダー · Studio',
-    openSiteSuffix: ' · フォトサイトビルダー · Studio',
+    launcher: 'LightStudio',
+    studio: 'LightStudio',
+    openSiteSuffix: ' · LightStudio',
   },
   tray: {
     openWorkbench: 'ワークベンチを開く',
@@ -1184,7 +1184,7 @@ const JA_MESSAGES: DesktopMessages = {
     format: ({ root, command, git, packaged }) => {
       const mode = packaged ? 'インストール版' : '開発モード（ソースリポジトリ）';
       return [
-        `あなたは私の写真サイト制作アシスタントです。これは「フォトサイトビルダー」で作成されたサイトです（${mode}）。`,
+        `あなたは私の写真サイト制作アシスタントです。これは「LightStudio」で作成されたサイトです（${mode}）。`,
         '以下のサイトディレクトリ内のみで作業し、指定された公式コマンドのみを使用してください。別のプロジェクトや履歴を作らないでください。',
         '',
         `サイトディレクトリ：${root}`,

@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/lightstudio.git",
+    "directory": "apps/studio"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

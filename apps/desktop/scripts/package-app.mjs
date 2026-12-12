@@ -87,6 +87,8 @@ const REQUIRED_RESOURCES = [
   join(release.dir, 'win-unpacked', 'resources', 'bin', 'psb.cmd'),
   join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'three.min.js'),
   join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'LICENSE.txt'),
+  join(release.dir, 'win-unpacked', 'resources', 'LICENSE'),
+  join(release.dir, 'win-unpacked', 'resources', 'THIRD-PARTY-NOTICES.md'),
 ];
 const missingResources = REQUIRED_RESOURCES.filter((file) => !existsSync(file));
 if (missingResources.length > 0) {

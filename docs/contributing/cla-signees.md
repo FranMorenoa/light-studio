@@ -2,9 +2,10 @@
 title: CLA 签署台账
 summary: 外部贡献者签署 CLA 的追加式记录；现阶段由站长在合并时登记，未来切换自动签署工具后冻结本表
 status: living
-updated: 2026-10-18
+updated: 2026-12-12
 sources:
   - GOVERNANCE.md
+  - docs/contributing/cla.md
   - .github/pull_request_template.md
 ---
 
@@ -16,7 +17,7 @@ sources:
 
 外部贡献者的 PR 被合并时，站长在同一个 PR 里确认两件事：PR 模板的 CLA 勾选框已勾选；本表新增一行。未勾选或未登记的 PR 记为「待补签」，可继续评审但不合并，补齐后随下一次合并一起登记。
 
-首次 PR 之前请先读 `GOVERNANCE.md` §3 的 CLA 条款；条款正文在 `docs/contributing/cla.md`（建仓后补齐，本表按该文件版本登记）。
+首次 PR 之前请先读 `GOVERNANCE.md` §3 的 CLA 条款；条款正文见 [`docs/contributing/cla.md`](cla.md)（现行版本 `v1.0`，本表按该文件版本登记）。
 
 ## 2. 登记表
 

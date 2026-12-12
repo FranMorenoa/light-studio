@@ -1,6 +1,7 @@
 services:
   psb-studio:
-    image: ghcr.io/photography-site-builder/psb-studio:latest
+    image: ghcr.io/OWNER/lightstudio:latest
+    # 未发布 GHCR 镜像前可直接执行 `docker compose up --build` 从本地源码构建
     build:
       context: ..
       dockerfile: deploy/Dockerfile

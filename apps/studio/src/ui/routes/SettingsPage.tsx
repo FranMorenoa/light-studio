@@ -17,6 +17,11 @@ import {
 import type { ThemeName } from '@psb/ui-kit';
 
 import {
+  LIGHTSTUDIO_LICENSE_URL,
+  LIGHTSTUDIO_NOTICES_URL,
+  LIGHTSTUDIO_REPO_URL,
+} from '../app/open-source-links.js';
+import {
   errorKindLabels,
   formatLocaleList,
   interpolate,
@@ -114,7 +119,8 @@ export interface SettingsPageProps {
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'failed';
-type SettingsTabKey = 'app' | 'site' | 'theme' | 'storage' | 'agent' | 'account' | 'history';
+type SettingsTabKey =
+  'app' | 'site' | 'theme' | 'storage' | 'agent' | 'account' | 'history' | 'about';
 
 function nowMs(): number {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -135,6 +141,7 @@ interface SettingsCopy {
     readonly agent: string;
     readonly account: string;
     readonly history: string;
+    readonly about: string;
   };
   readonly subheads: {
     readonly interface: string;
@@ -230,6 +237,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       agent: '外部助手与更新',
       account: '账户与安全',
       history: '版本历史',
+      about: '关于与授权',
     },
     subheads: {
       interface: '界面与操作',
@@ -324,6 +332,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       agent: '外部助手與更新',
       account: '帳戶與安全',
       history: '版本歷史',
+      about: '關於與授權',
     },
     subheads: {
       interface: '介面與操作',
@@ -418,6 +427,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       agent: 'External Assistant & Updates',
       account: 'Account & Security',
       history: 'Version History',
+      about: 'About & License',
     },
     subheads: {
       interface: 'Interface & Controls',
@@ -514,6 +524,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       agent: '外部アシスタントと更新',
       account: 'アカウントとセキュリティ',
       history: 'バージョン履歴',
+      about: 'このアプリとライセンス',
     },
     subheads: {
       interface: 'インターフェースと操作',
@@ -724,6 +735,19 @@ function NavTabIcon(props: { readonly tab: SettingsTabKey }): ReactElement {
         >
           <circle cx="8" cy="8" r="5.5" />
           <path d="M8 4.8v3.4l2.4 1.4" />
+        </svg>
+      );
+    case 'about':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M8 7.2v3.6M8 5.2h.01" strokeLinecap="round" />
         </svg>
       );
   }
@@ -974,6 +998,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     ...(showAgentChapter ? (['agent'] as const) : []),
     ...(isServer ? (['account'] as const) : []),
     'history',
+    'about',
   ];
   const visibleTabs: readonly SettingsTabKey[] = ['app', ...siteTabs];
 
@@ -1808,6 +1833,94 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   ) : null}
                 </>
               )}
+            </section>
+
+            {/* 关于 LightStudio 与开源授权（AGPL-3.0 §5(d) & §13） */}
+            <section
+              className="st-chapter st-section"
+              data-psb="settings-about-section"
+              data-sec-key="about"
+              id="set-sec-about"
+            >
+              <header className="st-chapter-head">
+                <h2 className="st-chapter-title">
+                  <span className="st-chapter-num">{chapterNumber(visibleTabs, 'about')}</span>
+                  <NavTabIcon tab="about" />
+                  <span>{messages.settings.aboutSectionTitle}</span>
+                </h2>
+              </header>
+
+              <dl className="st-fact-list">
+                <Fact
+                  label={messages.settings.aboutProductLabel}
+                  value={messages.settings.aboutProductValue}
+                />
+                <Fact
+                  label={messages.settings.aboutLicenseLabel}
+                  value={messages.settings.aboutLicenseValue}
+                />
+              </dl>
+
+              <p className="st-hint">{messages.settings.aboutNotice}</p>
+
+              <div className="st-about-actions">
+                <a
+                  className="btn btn-sm btn-with-icon"
+                  data-psb="settings-about-source"
+                  href={LIGHTSTUDIO_REPO_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5" strokeLinecap="round" />
+                  </svg>
+                  <span>{messages.settings.aboutSourceLink}</span>
+                </a>
+                <a
+                  className="btn btn-sm btn-with-icon"
+                  data-psb="settings-about-license"
+                  href={LIGHTSTUDIO_LICENSE_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    viewBox="0 0 16 16"
+                  >
+                    <path d="M4 2.5h5.5L12.5 5.5v8h-8.5z" strokeLinejoin="round" />
+                    <path d="M9.5 2.5v3h3" strokeLinejoin="round" />
+                  </svg>
+                  <span>{messages.settings.aboutLicenseLink}</span>
+                </a>
+                <a
+                  className="btn btn-sm btn-with-icon"
+                  data-psb="settings-about-notices"
+                  href={LIGHTSTUDIO_NOTICES_URL}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    viewBox="0 0 16 16"
+                  >
+                    <circle cx="8" cy="8" r="5.5" />
+                    <path d="M8 7.2v3.6M8 5.2h.01" strokeLinecap="round" />
+                  </svg>
+                  <span>{messages.settings.aboutNoticesLink}</span>
+                </a>
+              </div>
             </section>
           </div>
         </div>

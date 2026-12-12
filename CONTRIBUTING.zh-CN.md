@@ -2,18 +2,19 @@
 
 # 贡献指南
 
-欢迎参与「摄影建站工具（Photography Site Builder）」开发。本文件说明开发环境、仓库结构、门禁命令、分支与 PR 流程、冻结契约变更以及协作规范。规则唯一权威在 [AGENTS.md](AGENTS.md)，项目进度只看 [docs/ROADMAP.md](docs/ROADMAP.md)。
+欢迎参与 **LightStudio（光影工坊 / Photography Site Builder）** 开发。本文件说明开发环境、仓库结构、门禁命令、分支与 PR 流程、冻结契约变更以及协作规范。规则唯一权威在 [AGENTS.md](AGENTS.md)，项目进度只看 [docs/ROADMAP.md](docs/ROADMAP.md)，三大低门槛贡献赛道见 [docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md)。
 
 ## 1. 职责边界与单一事实源
 
 同一事实只在仓库里保留一处权威，其余文件通过链接引用，避免各自复述导致分叉：
 
 - **编码红线与完整命令全表**：[AGENTS.md](AGENTS.md)（§3 红线、§6 命令）
+- **贡献赛道与任务认领**：[docs/contributing/ways-to-contribute.md](docs/contributing/ways-to-contribute.md)
 - **规格索引与字段归属**：[docs/specs/README.md](docs/specs/README.md)
 - **架构决策（`D-NNN`）**：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §2 与 `docs/adr/`
 - **代码风格、提交规范与评审细则**：[docs/contributing/style.md](docs/contributing/style.md)、[docs/contributing/commits.md](docs/contributing/commits.md)、[docs/contributing/review.md](docs/contributing/review.md)
 - **工具链、测试策略与发布流程**：[docs/dev/toolchain.md](docs/dev/toolchain.md)、[docs/dev/testing.md](docs/dev/testing.md)、[docs/dev/release.md](docs/dev/release.md)
-- **治理与 CLA 条款**：[GOVERNANCE.md](GOVERNANCE.md)
+- **治理与 CLA 条款**：[GOVERNANCE.md](GOVERNANCE.md)、[docs/contributing/cla.md](docs/contributing/cla.md)、[docs/contributing/cla-signees.md](docs/contributing/cla-signees.md)
 
 ## 2. 开发环境
 
@@ -59,6 +60,8 @@ pnpm check
 完整命令表统一以 [AGENTS.md](AGENTS.md) §6 为准，本文不重复罗列所有脚本。日常贡献必跑与常用门禁如下：
 
 - **`pnpm check`**：唯一必跑总门禁（依次执行 Skill 对账、命令对账、类型检查、ESLint、包边界 `deps:check`、Prettier 格式校验与 Vitest 单测/契约测试）。
+- **`pnpm demo:prepare`**：30 秒一键体验沙盒（向 `tests/.tmp/demo-site` 初始化带 8 张真实样片的站点，随后可直接运行 `pnpm studio --project tests/.tmp/demo-site` 体验工作台）。
+- **`pnpm repo:set-owner`**：仓库所有者占位一键替换脚本（`scripts/set-repo-owner.mjs --owner <owner> --repo <repo> [--dry-run]`），供公开发布或 Fork 时统一替换 `@OWNER` / `OWNER/REPO`。
 - **`node scripts/refresh-block-digests.mjs --family all --check`**：修改任何官方板块或风格族清单/资源后必须运行，核验三级 SHA-256 摘要一致。
 - **`node scripts/capture-block-thumbs.mjs`**：官方板块视觉有变化时，截取深浅双色 WebP 缩略图并同步刷新校验码。
 - **`pnpm docs:check`**：独立文档门禁（校验所有 `.md` 相对链接、`docs/` 封闭目录、`ADR`/规格连号、`docs/README.md` 同步、零符号链接以及 `AGENTS.md` 命令与版本一致性）。
@@ -105,14 +108,14 @@ pnpm check
 - `docs/records/`：只增不改的事实记录、性能基线与治理变更记录。
 - `docs/architecture/`：包边界、Studio HTTP 接口与架构说明。
 - `docs/dev/`：环境、工具链、测试与发版文档。
-- `docs/contributing/`：贡献细则（[style.md](docs/contributing/style.md)、[commits.md](docs/contributing/commits.md)、[review.md](docs/contributing/review.md)、[cla-signees.md](docs/contributing/cla-signees.md)）。
+- `docs/contributing/`：贡献细则（[ways-to-contribute.md](docs/contributing/ways-to-contribute.md)、[style.md](docs/contributing/style.md)、[commits.md](docs/contributing/commits.md)、[review.md](docs/contributing/review.md)、[cla.md](docs/contributing/cla.md)、[cla-signees.md](docs/contributing/cla-signees.md)）。
 - [docs/ROADMAP.md](docs/ROADMAP.md)：项目进度的唯一权威。
 - [docs/README.md](docs/README.md)：由脚本生成的文档索引，请勿手改。
 
 ## 7. AI 协作指引
 
 - 根目录 [AGENTS.md](AGENTS.md) 是本仓库编码智能体规则的**唯一权威**。[CLAUDE.md](CLAUDE.md)、`.cursor/rules/entry.mdc` 与 [.github/copilot-instructions.md](.github/copilot-instructions.md) 均为薄指针文件（禁用符号链接，避免 Windows 未开开发者模式时检出为 0 字节）。
-- 面向仓库贡献者的流程 Skill 位于 `.github/skills/`（包含 `contrib-create-pr`、`contrib-block-author`、`contrib-draft-adr`），用于辅助起草 PR、编写官方板块与起草 ADR。
+- 面向仓库贡献者的流程 Skill 位于 `.github/skills/`（包含 `contrib-create-pr`、`contrib-block-author`、`contrib-block-polish`、`contrib-draft-adr`、`contrib-deploy-guide`、`contrib-showcase-site`），用于辅助起草 PR、编写与精修官方板块、起草 ADR、整理云部署实测指南以及投稿示例作品站。
 - 请注意：`.agents/skills/` 是随 `psb init` 写入**用户摄影站点项目**的产品交付物，不是本仓库的开发规则。
 - 欢迎贡献者自由选择顺手的编辑器或 AI 工具参与协作；所有 PR 均统一以代码质量、契约一致性与门禁验证结果作为评审标准。
 
@@ -125,7 +128,7 @@ pnpm check
 
 ## 9. 许可证与 CLA
 
-本项目采用 **AGPL-3.0** 协议（见 [LICENSE](LICENSE) 与 `D-016`）。外部贡献同样以 AGPL-3.0 授权，并适用 [GOVERNANCE.md](GOVERNANCE.md) §3 定义的轻量级贡献者许可协议（CLA）：
+本项目采用 **AGPL-3.0** 协议（见 [LICENSE](LICENSE) 与 `D-016`）。外部贡献同样以 AGPL-3.0 授权，并适用 `v1.0` 个人贡献者许可协议（见 [docs/contributing/cla.md](docs/contributing/cla.md) 与 [GOVERNANCE.md](GOVERNANCE.md) §3）：
 
 - 首次贡献者只需在 [.github/pull_request_template.md](.github/pull_request_template.md) 中勾选 CLA 确认项（当前阶段不启用 CLA bot）。
 - 合并 PR 时，Owner 会将签署记录追加至 [docs/contributing/cla-signees.md](docs/contributing/cla-signees.md)。

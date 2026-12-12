@@ -769,7 +769,7 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                     <>
                       <div className="psb-topbar-left">
                         <span aria-hidden="true" className="psb-topbar-logo" data-psb="topbar-logo">
-                          PS
+                          LS
                         </span>
                         {isEditorRoute ? null : (
                           <>

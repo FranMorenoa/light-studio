@@ -83,8 +83,8 @@ function walkFiles(directory: string, output: string[] = []): string[] {
 describe('B-CFG 打包配置闭包', () => {
   it('B-CFG-01 extraResources 的源路径在场、to 唯一，且 files 与 kernel 的 filter 互相印证', () => {
     const targets = resourceTargets();
-    // `to` 是复制终点，重复会互相覆盖；七条各有唯一落点（含 runtime-vendors / git / bin）。
-    expect(targets).toHaveLength(7);
+    // `to` 是复制终点，重复会互相覆盖；九条各有唯一落点（含 runtime-vendors / git / bin / LICENSE / THIRD-PARTY-NOTICES.md）。
+    expect(targets).toHaveLength(9);
     expect(new Set(targets).size).toBe(targets.length);
     expect(targets).toEqual(
       expect.arrayContaining([
@@ -95,6 +95,8 @@ describe('B-CFG 打包配置闭包', () => {
         'git',
         'bin',
         'icon.png',
+        'LICENSE',
+        'THIRD-PARTY-NOTICES.md',
       ]),
     );
 
@@ -107,6 +109,11 @@ describe('B-CFG 打包配置闭包', () => {
       const resolved = join(DESKTOP_DIR, from);
       expect(existsSync(resolved), `缺少 extraResources 源目录：${from}`).toBe(true);
       expect(statSync(resolved).isDirectory()).toBe(true);
+    }
+    for (const from of ['../../LICENSE', '../../THIRD-PARTY-NOTICES.md']) {
+      const resolved = join(DESKTOP_DIR, from);
+      expect(existsSync(resolved), `缺少 extraResources 源文件：${from}`).toBe(true);
+      expect(statSync(resolved).isFile()).toBe(true);
     }
     expect(extra('templates')).toBeUndefined();
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');

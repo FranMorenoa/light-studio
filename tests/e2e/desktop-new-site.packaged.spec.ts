@@ -33,16 +33,8 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const RELEASE_ROOT = join(REPO_ROOT, 'apps', 'desktop', 'release');
-const STYLE_FAMILIES = join(
-  REPO_ROOT,
-  'apps',
-  'site-runtime',
-  'review-assets',
-  'w16-f1-02-content-write',
-  'fixtures',
-  'style-families',
-);
-const EXE_NAME = '摄影建站工具.exe';
+const STYLE_FAMILIES = join(REPO_ROOT, 'apps', 'site-runtime', 'style-families');
+const EXE_NAME = 'LightStudio.exe';
 
 const apps: ElectronApplication[] = [];
 let copyRoot = '';
@@ -136,12 +128,10 @@ test.beforeAll(() => {
   }
   copyRoot = mkdtempSync(join(tmpdir(), 'psb-f1-03-packaged-'));
   cpSync(packaged, copyRoot, { recursive: true });
-  // 只在这份测试副本里准入受控风格族；仓库里的生产登记不变。
-  cpSync(
-    join(STYLE_FAMILIES, 'rework-controlled'),
-    join(copyRoot, 'resources', 'style-families', 'rework-controlled'),
-    { recursive: true },
-  );
+  // 写入仓内正式生产风格族（swiss-editorial / soft-minimal），验证纯资源目录可独立运行。
+  cpSync(STYLE_FAMILIES, join(copyRoot, 'resources', 'style-families'), {
+    recursive: true,
+  });
   exePath = join(copyRoot, EXE_NAME);
 });
 
@@ -182,7 +172,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   const app = await electron.launch({ executablePath: exePath, args: [], cwd: userData, env });
   apps.push(app);
   const launcher = await app.firstWindow({ timeout: 120_000 });
-  await expect(launcher).toHaveTitle('摄影建站工具');
+  await expect(launcher).toHaveTitle('LightStudio · 光影工坊');
   expect(await app.evaluate(({ app: electronApp }) => electronApp.isPackaged)).toBe(true);
   expect(await app.evaluate(() => process.defaultApp)).not.toBe(true);
 
@@ -190,7 +180,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
     app.waitForEvent('window', { timeout: 180_000 }),
     launcher.getByRole('button', { name: '新建站点' }).click(),
   ]);
-  await expect(studio).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(studio).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   await expect(studio.getByRole('list', { name: '工作台导航' })).toBeVisible({
     timeout: 120_000,
   });
@@ -277,7 +267,7 @@ test('安装包副本（仓外）新建 → 编辑保存 → 关闭 → 重开�
   });
   apps.push(app2);
   const page2 = await app2.firstWindow({ timeout: 120_000 });
-  await expect(page2).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(page2).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   await page2.getByRole('list', { name: '工作台导航' }).getByRole('link', { name: '页面' }).click();
   await page2.locator('[data-psb="editor-right-tab-page"]').click();
   await expect(page2.locator('#page-editor-title')).toHaveValue('打包态站点');
@@ -355,7 +345,7 @@ test('桌面关闭后外部 psb.cmd 接手：check → 建合集 → 随包 Git 
   });
   apps.push(app);
   const page = await app.firstWindow({ timeout: 120_000 });
-  await expect(page).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+  await expect(page).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
   await page
     .getByRole('list', { name: '工作台导航' })
     .getByRole('link', { name: '合集管理' })

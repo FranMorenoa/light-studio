@@ -8,6 +8,14 @@
   text-decoration: none;
 }
 
+.st-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+}
+
 /* 顶部保存状态条：复核 .status-dot 时隐藏 ::before 默认圆点避免重复圆点 */
 .st-save-state.st-save-state--with-dot::before {
   display: none;

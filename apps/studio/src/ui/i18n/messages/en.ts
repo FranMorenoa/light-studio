@@ -48,7 +48,7 @@ export const enMessages = {
     site: 'Site & Publish',
   },
   brand: {
-    title: 'Photo Studio',
+    title: 'LightStudio',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -988,6 +988,16 @@ export const enMessages = {
       'restore-commit-in-progress': 'Restore commit is already in progress.',
       locked: 'Another write task is active; try again shortly.',
     },
+    aboutSectionTitle: 'About LightStudio & Open-Source License',
+    aboutProductLabel: 'Product',
+    aboutProductValue: 'LightStudio',
+    aboutLicenseLabel: 'License',
+    aboutLicenseValue: 'GNU AGPL-3.0 (AGPL-3.0-only)',
+    aboutNotice:
+      'Licensed under the GNU Affero General Public License v3.0 (AGPL-3.0). Anyone interacting with a modified network-hosted instance is entitled to receive the Corresponding Source under Section 13 of AGPL-3.0.',
+    aboutSourceLink: 'Source Repository',
+    aboutLicenseLink: 'AGPL-3.0 License',
+    aboutNoticesLink: 'Third-Party Notices',
   },
   preview: {
     heading: 'Site preview',

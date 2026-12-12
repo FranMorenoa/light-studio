@@ -13,7 +13,6 @@ templates:
   - changed-files:
       - any-glob-to-any-file:
           - packages/templates/**
-          - apps/site-runtime/templates/**
 
 blocks:
   - changed-files:

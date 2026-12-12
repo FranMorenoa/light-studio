@@ -47,7 +47,7 @@ export const zhTWMessages = {
     site: '網站與發布',
   },
   brand: {
-    title: '攝影建站',
+    title: 'LightStudio · 光影工坊',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -946,6 +946,16 @@ export const zhTWMessages = {
       'restore-commit-in-progress': '該備份包正在執行還原提交，請勿重複操作。',
       locked: '專案正在執行其他寫入任務，請稍後再試。',
     },
+    aboutSectionTitle: '關於 LightStudio 與開源授權',
+    aboutProductLabel: '產品名稱',
+    aboutProductValue: 'LightStudio（光影工坊）',
+    aboutLicenseLabel: '開源授權條款',
+    aboutLicenseValue: 'GNU AGPL-3.0（AGPL-3.0-only）',
+    aboutNotice:
+      '本軟體依 GNU Affero General Public License v3.0（AGPL-3.0）條款釋出。於自託管或網路服務模式向他人提供修改版本時，須依 AGPL-3.0 第 13 條提供對應完整原始碼。',
+    aboutSourceLink: '公開原始碼倉庫',
+    aboutLicenseLink: 'AGPL-3.0 授權全文',
+    aboutNoticesLink: '第三方開源元件聲明',
   },
   preview: {
     heading: '網站預覽',

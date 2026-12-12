@@ -198,6 +198,19 @@ function isExternalTarget(target) {
 
 const relative = (root, file) => path.relative(root, file).split(path.sep).join('/');
 
+/**
+ * 仅对已被 .gitignore 忽略的本地历史审查归档目录 `apps/site-runtime/review-assets/`
+ * 且当前磁盘缺失时放行；任何普通仓库路径或本地确实存在的 review-assets 均严格检查。
+ */
+function isGitignoredReviewAssetMissing(root, resolvedPath) {
+  const rel = relative(root, resolvedPath);
+  return (
+    (rel === 'apps/site-runtime/review-assets' ||
+      rel.startsWith('apps/site-runtime/review-assets/')) &&
+    !existsSync(resolvedPath)
+  );
+}
+
 const normalizeText = (text) => text.replace(/\r\n/g, '\n');
 
 function unquote(value) {
@@ -305,6 +318,9 @@ async function checkRelativeLinks(root) {
       }
       const resolved = path.resolve(path.dirname(file), decodeURIComponent(target));
       if (!existsSync(resolved)) {
+        if (isGitignoredReviewAssetMissing(root, resolved)) {
+          continue;
+        }
         failures.push(
           `${relative(root, file)} 里的链接 ${rawTarget} 指向不存在的 ${relative(root, resolved)}。`,
         );
@@ -410,7 +426,11 @@ async function checkDocSources(root) {
       if (isExternalSource(entry)) {
         continue;
       }
-      if (!existsSync(path.resolve(root, entry))) {
+      const resolved = path.resolve(root, entry);
+      if (!existsSync(resolved)) {
+        if (isGitignoredReviewAssetMissing(root, resolved)) {
+          continue;
+        }
         failures.push(
           `${relative(root, file)} 的 frontmatter sources 里写了 ${entry}，但仓库里没有这个文件。`,
         );

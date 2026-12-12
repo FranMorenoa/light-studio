@@ -1,0 +1,61 @@
+services:
+  psb-studio:
+    image: ghcr.io/OWNER/lightstudio:latest
+    # 未发布 GHCR 镜像前可直接执行 `docker compose -f deploy/docker-compose.caddy.yml up --build` 从本地源码构建
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    environment:
+      PSB_RUNTIME_MODE: 'server'
+      PSB_AUTH_MODE: 'server-session'
+      PSB_STUDIO_HOST: '0.0.0.0'
+      PSB_STUDIO_PORT: '4318'
+      PSB_PROJECT_ROOT: '/srv/psb/project'
+      PSB_WEB_ROOT: '/srv/psb/web'
+      PSB_ADMIN_ORIGIN: '${PSB_ADMIN_ORIGIN}'
+      PSB_UI_BASE: '${PSB_UI_BASE:-/admin/}'
+      PSB_UI_DIR: '/app/apps/studio/dist'
+      PSB_KEEP_RELEASES: '${PSB_KEEP_RELEASES:-3}'
+      PSB_MAX_UPLOAD_FILE_BYTES: '${PSB_MAX_UPLOAD_FILE_BYTES:-104857600}'
+      PSB_MAX_STORAGE_BYTES: '${PSB_MAX_STORAGE_BYTES:-}'
+      PSB_SETUP_CODE: '${PSB_SETUP_CODE:-}'
+      PSB_INIT_PASSWORD_HASH: '${PSB_INIT_PASSWORD_HASH:-}'
+    volumes:
+      - psb_project:/srv/psb/project
+      - psb_web:/srv/psb/web
+    ports:
+      - '127.0.0.1:4318:4318'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4318/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      psb-studio:
+        condition: service_healthy
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - psb_web:/srv/psb/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  psb_project:
+  psb_web:
+  caddy_data:
+  caddy_config:

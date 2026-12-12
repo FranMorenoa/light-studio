@@ -13,7 +13,7 @@
 # 内核在 extraResources 里（asar 之外），sharp 的 .node 不需要再解包；asarUnpack
 # 仍覆盖 **/*.node 作为兜底，防止以后有原生依赖落进 app.asar。
 appId: com.psb.studio
-productName: 摄影建站工具
+productName: LightStudio
 directories:
   output: release
   buildResources: build
@@ -52,6 +52,11 @@ extraResources:
   # 托盘在运行时读文件；app.asar 只放代码，图标走 resources。
   - from: build/icon.png
     to: icon.png
+  # 根级开源许可证与第三方组件声明随包分发（AGPL-3.0 合规）。
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../THIRD-PARTY-NOTICES.md
+    to: THIRD-PARTY-NOTICES.md
 win:
   icon: build/icon.png
   target:
@@ -66,7 +71,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: 摄影建站工具
+  shortcutName: LightStudio
   # 卸载器「同时删除用户数据」复选框（默认不勾；删除面只有 %APPDATA%\@psb，
   # 不碰项目目录）。静默卸载（/S）不出现该页、不删数据。见 scripts/nsis-uninstall.nsh。
   include: scripts/nsis-uninstall.nsh

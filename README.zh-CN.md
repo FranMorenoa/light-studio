@@ -1,7 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="Photography Site Builder 横幅" width="100%" />
+  <img src=".github/assets/banner.svg" alt="LightStudio（光影工坊）横幅" width="100%" />
 </p>
 
 <p align="center">
@@ -12,17 +12,15 @@
   <a href="packages/i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20zh--TW%20%7C%20en%20%7C%20ja-6e7681?style=flat-square" alt="i18n zh-CN | zh-TW | en | ja" /></a>
 </p>
 
-> **当前暂定名**：**Photography Site Builder / 摄影建站工具（暂定名）** —— 正式公开发版前将统一确定最终产品展示名与包名。
-
-面向摄影师的**本地优先、Git 留痕、零外网依赖静态作品集建站工具**：照片原件始终留在你自己的目录里，通过桌面端 / 自托管 Web Studio 可视化编排或配合 `psb` 命令行让你的 AI 编程助手协作维护，最终导出可托管到任意静态空间的纯静态网站。
+**LightStudio（光影工坊）** 是面向摄影师的**本地优先、Git 留痕、零外网依赖静态作品集建站工具**：照片原件始终留在你自己的目录里，通过桌面端 / 自托管 Web Studio 可视化编排或配合 `psb` 命令行让你的 AI 编程助手协作维护，最终导出可托管到任意静态空间的纯静态网站。
 
 ---
 
-## 为什么做这个工具
+## 为什么选择 LightStudio（光影工坊）
 
 摄影师想做一个真正属于自己的作品集网站，往往会遇到三道坎：现成 SaaS 平台按月绑定、换平台就丢排版；自己从头写代码越维护越乱；让 AI 一次性生成的页面没有结构约束、改两轮就失控。
 
-本工具把「照片管理—内容编排—分级校验—静态导出」收进同一条可验证的本地工程流水线：
+LightStudio（光影工坊）把「照片管理—内容编排—分级校验—静态导出」收进同一条可验证的本地工程流水线：
 
 - **本地原件导入与相机 RAW 快解**：支持 JPEG、PNG、WebP、TIFF、苹果 **HEIC/HEIF**（内置 `libheif-js` 完整解码），以及 **8 种主流相机 RAW 格式**（`.dng`、`.cr2`、`.cr3`、`.nef`、`.arw`、`.raf`、`.orf`、`.rw2` 原片留档 + 提取内嵌高清预览快速派生），按 SHA-256 指纹自动去重。
 - **默认隐私防线（EXIF GPS 严格剥离）**：EXIF 读取（`exifr`）强制关闭 GPS 解析（`gps: false`）并写入 `location: null`，派生 WebP/AVIF 默认剥离原片 EXIF 元数据——经纬度绝不会进入公开网站产物。
@@ -78,7 +76,8 @@
 
 ### 路径 1：Windows 桌面应用（`apps/desktop`）
 
-由 Electron 桌面壳直接拉起本机无头内核与 Web Studio 界面（内嵌 MinGit 与离线 Three.js 运行时）：
+- **普通摄影师直接下载安装包（零命令行、免装 Node.js）**：前往 **GitHub Releases** 直接下载 `LightStudio-<版本>-x64.exe`（安装版）或 `LightStudio-<版本>-x64-portable.exe`（免安装便携版）。安装包已内置随包 MinGit 与离线运行时，无需安装 Node.js 或任何命令行工具，双击即可可视化管理照片并生成静态网站。
+- **开发者从源码启动与打包**：
 
 ```bash
 corepack enable
@@ -90,21 +89,24 @@ pnpm package
 
 ### 路径 2：个人服务器自托管工作台（`PSB_RUNTIME_MODE=server`）
 
-将同一套无头内核与 Studio 界面（`/admin/` + `/api/*`）部署在 Nginx / Caddy HTTPS 反向代理之后（详见 [`ADR-0097`](docs/adr/0097-self-hosted-single-admin-mode.md)）：
+将同一套无头内核与 Studio 界面（`/admin/` + `/api/*`）部署在 Nginx（`deploy/docker-compose.yml`）或 Caddy 自动 HTTPS（`deploy/docker-compose.caddy.yml` + `deploy/Caddyfile.example`）反向代理之后（详见 [`ADR-0097`](docs/adr/0097-self-hosted-single-admin-mode.md)）：
 
 - **冷启动空目录设密向导**：以 `PSB_RUNTIME_MODE=server` 配合引导口令 `PSB_SETUP_CODE` 启动空目录后，直接在浏览器完成管理员设密与选配方建站。
 - **3 步分片 `.tar.gz` 备份与恢复**：随时下载完整站点 `.tar.gz` 归档，或在界面按 4 MiB 分片流式上传恢复整站（含原图与 Git 历史），后台自动补齐派生图。
 - **`PSB_WEB_ROOT` 原子发布与版本回退**：正式构建校验通过后通过原子符号链接切换上线，默认保留最近 **`K = 3`** 版，支持秒级回退。
 
-### 路径 3：源码命令行 + AI 协作（`psb` + `.agents/skills/`）
+### 路径 3：源码命令行、30 秒体验沙盒与 AI 协作（`psb` + `.agents/skills/`）
 
-对着仓库外的**空目录**初始化独立摄影站点（切勿将本工具仓库根目录当作站点），并配合任意 AI 编码助手协作：
+可以直接一键拉起内置 8 张样片的 30 秒沙盒站，或对着仓库外的**空目录**初始化独立摄影站点（切勿将本工具仓库根目录当作站点）：
 
 ```bash
 corepack enable
 pnpm install
 
-# 初始化空白 v2 站点（也可追加 --site-template swiss-editorial-portfolio）：
+# 30 秒一键体验沙盒（自动带 8 张真实样片初始化至 tests/.tmp/demo-site）：
+pnpm demo:prepare --reset
+
+# 或手动初始化空白 v2 站点（也可追加 --site-template swiss-editorial-portfolio）：
 pnpm psb init --root /空目录的绝对路径/my-site --name "我的作品集"
 # 可选：建站同时导入首批照片（支持 JPEG/PNG/WebP/TIFF/HEIC/8 种 RAW）：
 pnpm psb init --root /空目录的绝对路径/my-site --name "我的作品集" --assets /照片目录

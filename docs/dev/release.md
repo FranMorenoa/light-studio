@@ -127,11 +127,11 @@ release note 是**面向用户的一句话**：说清「你现在能多做什么
 | 前置物 | 用途 | 缺少时的表现 |
 | --- | --- | --- |
 | `docs/records/` 目录 | 第 6 步的落点，热修与回滚也写这里 | 发完版无处留档，出问题只能翻 PR |
-| 发布 workflow | 第 5 步用 tag 触发构建并上传安装包 | tag 推上去什么也不发生 |
+| 发布 workflow | `.github/workflows/release.yml`（tag 触发 Windows 打包上传）与 `.github/workflows/docker-publish.yml`（推送镜像至 GHCR） | tag 推上去什么也不发生 |
 | Electron 壳与安装包 | 第 5 步上传的产物 | 已能产出未签名安装包（§9）；签名与发布渠道未定（`ADR-0030` draft） |
-| `docs/contributing/cla-signees.md` 与 CLA 正文 | 合并时记录签署人（`GOVERNANCE.md` §3.1 / §3.3） | 外部 PR 只能停在「待补签」 |
+| `docs/contributing/cla-signees.md` 与 `docs/contributing/cla.md` | 合并时记录签署人（`GOVERNANCE.md` §3.1 / §3.3） | 外部 PR 只能停在「待补签」 |
 
-这些前置物里，`docs/records/` 与桌面安装包已就位；发布 workflow 尚未落地，先后以 `docs/ROADMAP.md` 为准。哪一件就位后，把它补进本节「用途」列的指向即可，规则正文不动。
+这些前置物里，`docs/records/`、发布 workflow、CLA 正文与桌面安装包均已就位；后续新增规则只更新本节对应条目，规则正文不动。
 
 ## 9. 桌面安装包：版本化输出与产物清单
 

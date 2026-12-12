@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-12-11
+updated: 2026-12-12
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-12-12 「B-OSS-3：LightStudio（光影工坊）正式定名、干净克隆拆雷、开源合规闭环与协作者 Skill 体系」已完成推进**：① **干净克隆与云端 CI 解耦**：将 `desktop-new-site` 两条 e2e 切换至生产 `apps/site-runtime/style-families/`，为 `w16-s7-p6`/`w16-s7-p7`/`block-derivation-batch` 补充基于 `review-assets/` 在场性的条件跳过（缺省归档时优雅跳过，在场时全量校验），为 `scripts/check-agent-docs.mjs` 增加 `.gitignore` 忽略目录 `apps/site-runtime/review-assets/` 缺失容错及负例自测，并清理 `.github/labeler.yml`、`docs/dev/release.md` 与本节旧路径；② **正式定名与仓库占位一键替换**：全面启用 `LightStudio（光影工坊）` 品牌（`.github/assets/banner.svg`、双语 README、社区治理文档、Studio 顶栏与页签标题、桌面启动器与 `electron-builder.yml` 产物名、第三方声明与全套桌面 e2e/单测），并新增 `scripts/set-repo-owner.mjs`（`pnpm repo:set-owner`）及单测；③ **开源法律合规与 `AGPL-3.0` 入口闭环**：补齐双语个人贡献者许可协议 `docs/contributing/cla.md`、`THIRD-PARTY-NOTICES.md`（随桌面包分发）与全仓 17 份 `package.json` 的 `AGPL-3.0-only` / `repository` 元数据，并在 Studio 设置页与桌面启动页补齐 `GNU AGPL-3.0` 与源码获取说明；④ **GHCR 自动发布与 30 秒体验沙盒**：新增 `.github/workflows/docker-publish.yml`、`deploy/docker-compose.caddy.yml` 与 `scripts/prepare-demo-site.mjs`（`pnpm demo:prepare`）；⑤ **国际标准贡献赛道与三份协作者 Skill**：新增 `docs/contributing/ways-to-contribute.md` 及 `.github/skills/` 下的 `contrib-block-polish`、`contrib-deploy-guide`、`contrib-showcase-site` 并同步更新入口索引。
 
 **2026-12-11 「开源筹备主线 B（B-OSS-1 & B-OSS-2）与主线 A 老风格退役及黑金 4390 原型展厅」已完成推进**：① **B-OSS-1（`5c21743d`）已落地 `main`**：焕新中英双版 `CONTRIBUTING`、`SECURITY` 与 `CODE_OF_CONDUCT`，升级 YAML Issue 表单与双语 PR 模板（保留 AGPL-3.0 与轻量 CLA、无严苛 AI 声明），新增 `.github/skills/contrib-*` 三份协作者技能，升级 `ci.yml` 并新增 `release.yml` / `labeler.yml` / `dependabot.yml`；② **主线 A 老风格退役与黑金原型展厅重建已合流 `main`（`0bd2d42`）**：依据 [ADR-0101](adr/0101-retire-v1-templates-and-folio-families.md)（`D-302`）永久退役 `folio-paper` / `folio-gallery`、9 套 `v1` 旧模板、`v1 → v2` 迁移通道与 `photography-portfolio`，默认起步搭配切换为 `swiss-editorial-portfolio`（5 套官方搭配 + `blank`），并纳入 172 块 / 19 大类黑金暗房 `4390` 原型展厅（`black-gold` 维持 `quarantined` 占位，待审定后立项正式入库）；③ **B-OSS-2（工作树 `feat/b-oss-2-readme-and-bilingual-docs`）已完成开源双语门面与双语规范**：交付英文默认 `README.md` 与 `README.zh-CN.md`（配 `.github/assets/` 定制横幅与 6 张工作台/双生产风格/黑金原型实拍截图、三条快速开始路径、597 块 / 616 变体最新主线状态与原件/ `.tar.gz` 备份提示）、17 份摄影师建站指南英文版（`.agents/skills/psb-*/SKILL.en.md`）、9 份核心规格英文参考版（`docs/specs/*.en.md`）、双语配对核对脚本 `scripts/check-bilingual-docs.mjs`（`pnpm docs:bilingual:check` + CI `docs` job + `tests/unit/scripts/check-bilingual-docs.test.ts`），并补记 B-OSS-1 [治理变更记录](records/2026-12-11-治理变更.md)。
 
@@ -56,8 +58,7 @@ sources:
 **2026-11-22 首页闭环第三轮独立验收通过（限定第二批）**：新站默认首页、双语入口保护、板块接任与一次正式构建即导出已验。主对话用新隔离站复跑：同包未引用坏块保留且不阻接任，全局目录仍报坏资源；无关坏族两种顺序均不挡，使用中的坏/缺资源、本站族损坏及页面类型不兼容均拒写。补丁仓外正反向逐字节符合 5 个改动文件与 2 个还原文件，文档门禁和空白检查独立通过；全仓 3523 通过 / 1 既有示例产物缺失 / 1 跳过来自已验指纹的执行日志，全仓未独立重跑。见[候选及封存证据](../apps/site-runtime/review-assets/w16-f1b-homepage-rework-3/REPORT.md)。
 
 - **已有基础**：板块数据、渲染、编辑器和若干自动验证已在各阶段完成或通过限定范围的独立验收，尚不能当作首发整合结果。P8 r5.1 **仅评审副本**独立验收通过：实际修复 22 块（极简 7、瀑布流 9、照片遮挡 6）；5 个现象类副本回退至源样。旧材料中的 11/27 等数字保留作历史，不是现行修复数。视觉细节暂停，修复不回流原位；P7 人工逐项审阅未完成。
-- **下一步**：在 `E:\project\code\photography-site-builder` 对已合入版本做 r113 独立验收：阅读 r113 报告第 4、5 节，解释当前 10s 与报告 5s 的差别；复跑首提交探针和六处失败路径，核对父仓哨兵、定向用例与两轮 `pnpm check`；再按 r101 报告复核正常首提交外部锁场景及 r99/r98/r96/r93 回归。报告路径为 `apps/site-runtime/review-assets/w16-f1-03-desktop-init-r113-first-commit-gate/REPORT.md` 与 `apps/site-runtime/review-assets/w16-f1-03-desktop-init-r101-repair/REPORT.md`。验收结论只覆盖已验证内容，不代表 F1-B、S7/W16 或发布完成。
-- **尚未放行**：桌面首建、外部 AI 接手、双站安全切换、旧路径退役、首发素材准入及同一安装候选复验尚未完成；干净 Windows 整机验收仍待做。受控测试不代表生产准入；未提交、未合并、未发布。
+- **尚未放行**：干净 Windows 整机手工安装复验、Windows SmartScreen / 代码签名实机确认仍待后续按发版前检查推进。
 
 详细任务依赖看 [§4.5](#45-w16-首发排期与任务依赖)。以下为历史开发记录，旧「下一片」和旧迁移优先级不构成当前派发指令。
 

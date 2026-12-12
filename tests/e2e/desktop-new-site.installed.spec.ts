@@ -81,7 +81,7 @@ for (const template of ['blank', 'swiss-editorial-portfolio']) {
         app.waitForEvent('window', { timeout: 180_000 }),
         launcher.getByRole('button', { name: /新建站点/u }).click(),
       ]);
-      await expect(page).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+      await expect(page).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
       await expect(page.getByRole('list', { name: '工作台导航' })).toBeVisible({
         timeout: 120_000,
       });
@@ -230,7 +230,7 @@ for (const template of ['blank', 'swiss-editorial-portfolio']) {
       await app.close();
       app = await openApp(userData, site);
       const reopened = await app.firstWindow({ timeout: 120_000 });
-      await expect(reopened).toHaveTitle('摄影建站工具 · Studio', { timeout: 120_000 });
+      await expect(reopened).toHaveTitle('LightStudio · 光影工坊', { timeout: 120_000 });
       await navigation(reopened, '页面').click();
       await reopened.locator('[data-psb="editor-right-tab-page"]').click();
       await expect(reopened.locator('#page-editor-title')).toHaveValue('我的摄影档案');

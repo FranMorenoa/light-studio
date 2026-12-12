@@ -346,9 +346,11 @@ status: living
 ## 贡献与评审（contributing/）
 
 - [CLA 签署台账](contributing/cla-signees.md) —— 外部贡献者签署 CLA 的追加式记录；现阶段由站长在合并时登记，未来切换自动签署工具后冻结本表
+- [个人贡献者许可协议（CLA v1.0）](contributing/cla.md) —— LightStudio（光影工坊）中英双语个人贡献者许可协议（v1.0）：贡献者保留著作权，授予 AGPL-3.0 及潜在双许可分发权
 - [提交信息规范](contributing/commits.md) —— 本仓提交信息的写法：英文关键字加中文摘要、一条提交只做一件事、正文三段、BREAKING CHANGE 的触发条件、不提交生成物。
 - [评审](contributing/review.md) —— 本仓评审的顺序、阻塞项、时限期望、作者自检清单与分歧处理方式。
 - [代码风格](contributing/style.md) —— 本仓的 TypeScript 与命名约定：strict 与索引检查、kebab-case 文件命名、Result 失败模型、注释只写为什么、规则层只输出 code、禁 any 与文件规模建议。
+- [开源贡献赛道指南（Ways to Contribute）](contributing/ways-to-contribute.md) —— 面向所有外部贡献者的三大低门槛高价值贡献赛道、GitHub Issues 认领规则与自动化 Skill 协作入口
 
 ## 工作记录（records/）
 
@@ -467,4 +469,5 @@ status: living
 - [2026-12-11 · B2-B 柔弧极简（soft-minimal）327 板块全量视觉与交互还原（工作树手记）](records/2026-12-11-b2b-工作树手记.md) —— soft-minimal 风格族 317 既有板块视觉与原生交互全面修复 + 10 个照片即界面新板块扩充（共计 327 块 / 313 份 script.mjs）、654 张缩略图重截与全门禁实测结果
 - [2026-12-11 · B3 全端四语打通、代表性多变体、桌面打包闭包与真机总验收（工作树手记）](records/2026-12-11-b3-工作树手记.md) —— B3 四波交付（BCP-47 四语全仓与风格族脚本、19 套非默认变体与 ADR-0100、桌面端打包预览资源闭包与路径解耦、全门禁与双端 23 图实机验收）与已知待复核留痕
 - [2026-12-11 治理变更记录（B-OSS-1 开源协作双语规范与模板升级）](records/2026-12-11-治理变更.md) —— 依据 GOVERNANCE.md §8 补记主仓提交 5c21743d 对 CONTRIBUTING、CONTRIBUTING.zh-CN、CODE_OF_CONDUCT、SECURITY 与 Issue/PR 模板的治理变更五要素记录
+- [治理变更记录（B-OSS-3：LightStudio 正式定名与 CLA 正文落地）](records/2026-12-12-治理变更.md) —— 记录 B-OSS-3 阶段对 GOVERNANCE.md、CODE_OF_CONDUCT.md、SECURITY.md、CONTRIBUTING 双语指南的正式定名与 CLA 条款正文定稿变更
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

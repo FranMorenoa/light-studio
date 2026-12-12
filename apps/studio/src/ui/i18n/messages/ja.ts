@@ -48,7 +48,7 @@ export const jaMessages = {
     site: 'サイトと公開',
   },
   brand: {
-    title: 'フォトスタジオ',
+    title: 'LightStudio',
     subtitle: 'LOCAL STUDIO',
   },
   status: {
@@ -987,6 +987,16 @@ export const jaMessages = {
         'このバックアップは現在復元処理中です。重複操作はお控えください。',
       locked: '他の書き込みタスクが実行中です。しばらくしてお試しください。',
     },
+    aboutSectionTitle: 'LightStudio について・オープンソースライセンス',
+    aboutProductLabel: '製品名',
+    aboutProductValue: 'LightStudio',
+    aboutLicenseLabel: 'ライセンス',
+    aboutLicenseValue: 'GNU AGPL-3.0（AGPL-3.0-only）',
+    aboutNotice:
+      '本ソフトウェアは GNU Affero General Public License v3.0（AGPL-3.0）で提供されています。セルフホストやネットワーク経由で改変版を利用する利用者は、AGPL-3.0 第 13 条に基づき対応するソースコードを取得する権利を有します。',
+    aboutSourceLink: '公開ソースリポジトリ',
+    aboutLicenseLink: 'AGPL-3.0 ライセンス全文',
+    aboutNoticesLink: 'サードパーティライセンス表示',
   },
   preview: {
     heading: 'サイトプレビュー',

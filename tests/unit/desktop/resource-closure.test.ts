@@ -222,6 +222,8 @@ describe('桌面打包资源闭包', () => {
     expect(extra('git')?.from).toBe('build/git');
     expect(extra('bin')?.from).toBe('resources/bin');
     expect(extra('icon.png')?.from).toBe('build/icon.png');
+    expect(extra('LICENSE')?.from).toBe('../../LICENSE');
+    expect(extra('THIRD-PARTY-NOTICES.md')?.from).toBe('../../THIRD-PARTY-NOTICES.md');
 
     expect(builderConfig.files).toEqual(
       expect.arrayContaining(['dist/**/*', '!dist/kernel/**', '!dist/package.json']),

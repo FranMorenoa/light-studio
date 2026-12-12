@@ -28,7 +28,7 @@ const PACKAGED_DIR =
   process.env.PSB_SMOKE_DIR === undefined
     ? join(APP_DIR, 'release', 'win-unpacked')
     : resolve(process.env.PSB_SMOKE_DIR);
-const EXE = join(PACKAGED_DIR, '摄影建站工具.exe');
+const EXE = join(PACKAGED_DIR, 'LightStudio.exe');
 const TIMEOUT_MS = 60_000;
 const POLL_MS = 500;
 

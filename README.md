@@ -1,7 +1,7 @@
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 <p align="center">
-  <img src=".github/assets/banner.svg" alt="Photography Site Builder Banner" width="100%" />
+  <img src=".github/assets/banner.svg" alt="LightStudio Banner" width="100%" />
 </p>
 
 <p align="center">
@@ -12,17 +12,15 @@
   <a href="packages/i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20zh--TW%20%7C%20en%20%7C%20ja-6e7681?style=flat-square" alt="i18n zh-CN | zh-TW | en | ja" /></a>
 </p>
 
-> **Provisional Name**: **Photography Site Builder** / **摄影建站工具（暂定名）** — final brand name, package names, and visual marks will be standardized prior to the formal public release.
-
-A **local-first, Git-backed, zero-dependency static portfolio builder** for photographers—manage photo originals on your own disk, compose editorial galleries visually in Studio or with an AI coding agent via the `psb` CLI, and export pure static websites you can host anywhere.
+**LightStudio（光影工坊）** is a **local-first, Git-backed, zero-dependency static photography portfolio builder**—manage photo originals on your own disk, compose editorial galleries visually in Studio or with an AI coding agent via the `psb` CLI, and export pure static websites you can host anywhere.
 
 ---
 
-## Why Photography Site Builder
+## Why LightStudio
 
 Photographers who want full control over their portfolio usually hit three walls: SaaS builders lock your photos and layout into monthly subscriptions, custom code is hard to maintain as series grow, and AI-generated one-off sites drift without structure or repeatable checks.
 
-Photography Site Builder keeps your content, history, and output on one verifiable pipeline:
+LightStudio keeps your content, history, and output on one verifiable pipeline:
 
 - **Local Photo Originals & Camera RAW Support**: Import JPEG, PNG, WebP, TIFF, Apple **HEIC/HEIF** (full pixel decode via `libheif-js`), and **8 camera RAW formats** (`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`, `.orf`, `.rw2` via fast embedded-preview extraction), deduplicated by SHA-256 content hash.
 - **Privacy by Default (EXIF GPS Stripping)**: `exifr` runs with `gps: false` and forces `location: null` during extraction, and derived WebP/AVIF output strips original EXIF metadata by default—GPS coordinates never enter public site artifacts.
@@ -78,7 +76,8 @@ Photography Site Builder keeps your content, history, and output on one verifiab
 
 ### Path 1: Windows Desktop App (`apps/desktop`)
 
-Run the local Electron shell wrapping the headless Node kernel and Web Studio UI (with bundled MinGit and offline Three.js runtime):
+- **For Photographers (Direct Download — No Node.js or CLI Required)**: Download `LightStudio-<version>-x64.exe` (NSIS installer) or `LightStudio-<version>-x64-portable.exe` (portable edition) from **GitHub Releases**. Both ship with the bundled MinGit runtime and offline Three.js assets—launch directly, pick a folder, and build your site visually.
+- **For Developers (Run or Package from Source)**:
 
 ```bash
 corepack enable
@@ -90,21 +89,24 @@ pnpm package
 
 ### Path 2: Self-Hosted Single-Admin Web Studio (`PSB_RUNTIME_MODE=server`)
 
-Deploy the exact same headless kernel + Studio UI (`/admin/` + `/api/*`) behind your own Nginx/Caddy HTTPS reverse proxy ([`ADR-0097`](docs/adr/0097-self-hosted-single-admin-mode.md)):
+Deploy the exact same headless kernel + Studio UI (`/admin/` + `/api/*`) behind Nginx (`deploy/docker-compose.yml`) or Caddy automatic HTTPS (`deploy/docker-compose.caddy.yml` + `deploy/Caddyfile.example`, [`ADR-0097`](docs/adr/0097-self-hosted-single-admin-mode.md)):
 
 - **Empty-directory cold-start wizard**: Boot pointing at an empty workspace with `PSB_RUNTIME_MODE=server` and `PSB_SETUP_CODE`, set your admin password via the browser wizard, and choose a starter recipe or restore an archive.
 - **3-step chunked `.tar.gz` backup & restore**: Export complete `.tar.gz` site archives or restore in 4 MiB chunks with streaming verification and automatic derived-image rebuilding.
 - **Atomic publishing via `PSB_WEB_ROOT`**: Publishes verified static builds to `PSB_WEB_ROOT/releases/<publishId>/` and atomically swaps `PSB_WEB_ROOT/current`, retaining the latest `K = 3` releases for instant rollback.
 
-### Path 3: Source CLI + AI Collaboration (`psb` + `.agents/skills/`)
+### Path 3: Source CLI, 30-Second Demo Sandbox & AI Collaboration (`psb` + `.agents/skills/`)
 
-Initialize an empty external folder (never use the tool repository root as a site workspace) and collaborate with any AI coding assistant:
+Initialize an empty external folder (never use the tool repository root as a site workspace) or spin up the 30-second sample site sandbox:
 
 ```bash
 corepack enable
 pnpm install
 
-# Initialize a new blank v2 site (or pass --site-template swiss-editorial-portfolio):
+# 30-second demo sandbox (preloads 8 real sample photos into tests/.tmp/demo-site):
+pnpm demo:prepare --reset
+
+# Or initialize a new blank v2 site (or pass --site-template swiss-editorial-portfolio):
 pnpm psb init --root /absolute/path/to/my-site --name "My Portfolio"
 # Optional: import photos at initialization (JPEG/PNG/WebP/TIFF/HEIC/8 RAW):
 pnpm psb init --root /absolute/path/to/my-site --name "My Portfolio" --assets /path/to/photos

@@ -351,4 +351,49 @@ describe('pnpm docs:check 的负例自测', () => {
     const result = await runDocsGate(path.join(base, 'not-there'));
     expect(result.code, result.output).toBe(2);
   });
+
+  it('缺失的 .gitignore 本地历史目录 review-assets/ 在规则 1 与规则 3 中放行，普通断链依然报错', async () => {
+    const allowed = await runDocsGate(
+      await fixture({
+        'docs/dev/w16-history.md': [
+          '---',
+          'title: 历史归档引用正例',
+          'summary: 引用未进仓的 review-assets/ 在干净克隆下允许跳过',
+          'status: living',
+          'sources:',
+          '  - docs/ROADMAP.md',
+          '  - apps/site-runtime/review-assets/foo/REPORT.md',
+          '---',
+          '',
+          '# 历史归档',
+          '',
+          '见 [报告](../../apps/site-runtime/review-assets/foo/REPORT.md)。',
+          '',
+        ].join('\n'),
+      }),
+    );
+    expect(allowed.code, allowed.output).toBe(0);
+
+    const rejected = await runDocsGate(
+      await fixture({
+        'docs/dev/non-review-missing.md': [
+          '---',
+          'title: 普通断链负例',
+          'summary: review-assets 之外的路径缺失依然必须报错',
+          'status: living',
+          'sources:',
+          '  - apps/site-runtime/style-families/missing/REPORT.md',
+          '---',
+          '',
+          '# 普通断链',
+          '',
+          '见 [缺失](../../apps/site-runtime/style-families/missing/REPORT.md)。',
+          '',
+        ].join('\n'),
+      }),
+    );
+    expect(rejected.code, rejected.output).toBe(1);
+    expect(rejected.output).toContain('规则 1');
+    expect(rejected.output).toContain('规则 3');
+  });
 });

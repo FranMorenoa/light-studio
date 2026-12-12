@@ -91,7 +91,9 @@ describe('W16 S7 P5 批量派生', () => {
     }
   });
 
-  it(
+  const hasMaterializedDerived = existsSync(join(REPO_ROOT, DERIVED_ROOT, 'manifest.json'));
+
+  it.skipIf(!WRITE && !hasMaterializedDerived)(
     WRITE
       ? '物化：85 块派生产物 + 清单 + 预览壳页写入 review-assets'
       : '物化产物与重新派生逐 bytes 一致（默认只读复核）',
