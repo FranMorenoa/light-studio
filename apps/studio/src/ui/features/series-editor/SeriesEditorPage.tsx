@@ -3,14 +3,15 @@
  * 保存（`saveWork`，成员顺序 / 封面 / 标题 / sceneNotes / customFields 增量走 `POST /api/save`）→
  * 解散（`deleteWork`）→ 成功后通知外层。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { useUiLanguage } from '../../app/messages.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
 import { useStudioClient } from '../../data/context.js';
+import { ImageStoreContext } from '../../data/image-context.js';
 import { useReadOnlyLock } from '../library/use-readonly-lock.js';
-import type { AssetSummaryView } from '../../data/types.js';
+import type { AssetSummaryView, SaveAssetPatch } from '../../data/types.js';
 import { SeriesEditorView } from './SeriesEditorView.js';
 import type {
   DissolveState,
@@ -50,6 +51,7 @@ type ReadyState = Extract<SeriesEditorViewState, { status: 'ready' }>;
 export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
   const uiLang = useUiLanguage();
   const client = useStudioClient();
+  const imageStore = useContext(ImageStoreContext);
   const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<SeriesEditorViewState>({ status: 'loading' });
   const [stateAssets, setStateAssets] = useState<readonly AssetSummaryView[]>([]);
@@ -123,6 +125,37 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
         draft: { ...current.draft, members: moveMember(current.draft.members, id, direction) },
       })),
     [patchReady],
+  );
+
+  const onReorderMembers = useCallback(
+    (nextMembers: readonly string[]): void =>
+      patchReady((current) => ({
+        ...current,
+        draft: { ...current.draft, members: [...nextMembers] },
+      })),
+    [patchReady],
+  );
+
+  const handleSaveAssetPatch = useCallback(
+    async (targetAssetId: string, patch: SaveAssetPatch): Promise<boolean> => {
+      if (readOnly) {
+        return false;
+      }
+      const res = await client.saveAsset(targetAssetId, patch);
+      if (!res.ok) {
+        return false;
+      }
+      if ('rotation' in patch) {
+        imageStore?.invalidateAsset?.(targetAssetId);
+      }
+      const stateRes = await client.state();
+      if (stateRes.ok) {
+        setStateAssets(stateRes.value.assets ?? []);
+      }
+      props.onSaved?.();
+      return true;
+    },
+    [client, imageStore, props, readOnly],
   );
 
   const onSetCover = useCallback(
@@ -395,7 +428,9 @@ export function SeriesEditorPage(props: SeriesEditorPageProps): ReactElement {
       onLeaveStay={onLeaveStay}
       onMoveMember={onMoveMember}
       onRemoveMember={onRemoveMember}
+      onReorderMembers={onReorderMembers}
       onSave={onSave}
+      onSaveAssetPatch={handleSaveAssetPatch}
       onSceneNoteChange={onSceneNoteChange}
       onSetCover={onSetCover}
       onTextChange={onTextChange}

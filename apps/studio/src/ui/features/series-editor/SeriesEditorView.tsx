@@ -6,7 +6,7 @@
  *   EXIF 刷新、原生灯箱多张切换、解散组照弹窗与页面引用拦截、只读 `.lock` 保护。
  */
 import { useEffect, useRef, useState } from 'react';
-import type { ChangeEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import type { ChangeEvent, DragEvent, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
 import {
@@ -21,7 +21,14 @@ import {
 import type { Locale, StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
-import type { ErrorKind, ExifSummaryView, Localized } from '../../data/types.js';
+import type {
+  AssetFocalPointView,
+  AssetRotationView,
+  ErrorKind,
+  ExifSummaryView,
+  Localized,
+  SaveAssetPatch,
+} from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
@@ -34,6 +41,12 @@ import {
   IconZoomIn,
 } from '../library/u3-icons.js';
 import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import { PhotoRotationBar } from '../media/MediaAdjustmentControls.js';
+import {
+  focalPointToObjectPosition,
+  reorderMembersByDrop,
+  type DropInsertPosition,
+} from '../media/media-adjustments-model.js';
 import { AssetFileMetaRows } from '../work-editor/WorkEditorView.js';
 import type { MemberMove, SeriesCustomField, SeriesDraft } from './series-editor-model.js';
 import { canRemoveMember, isDirty, memberLabel } from './series-editor-model.js';
@@ -45,6 +58,10 @@ export interface SeriesAssetInfo {
   readonly sha256?: string;
   readonly width?: number;
   readonly height?: number;
+  readonly rawWidth?: number | undefined;
+  readonly rawHeight?: number | undefined;
+  readonly rotation?: AssetRotationView | undefined;
+  readonly focalPoint?: AssetFocalPointView | undefined;
   readonly mime?: string;
   readonly exif?: ExifSummaryView | null;
   readonly locationName?: Localized<string>;
@@ -92,6 +109,9 @@ export interface SeriesEditorViewProps {
   readonly readOnly?: boolean;
   readonly onTitleChange: (title: string) => void;
   readonly onMoveMember: (id: string, direction: MemberMove) => void;
+  readonly onReorderMembers?: ((nextMembers: readonly string[]) => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
   readonly onSetCover: (id: string) => void;
   readonly onCoverFollowsFirst: () => void;
   readonly onRemoveMember: (id: string) => void;
@@ -627,6 +647,7 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
           onCustomFieldsChange={props.onCustomFieldsChange}
           onLocaleChange={props.onLocaleChange}
           onMoveMember={props.onMoveMember}
+          onReorderMembers={props.onReorderMembers}
           onOpenAddPicker={() => {
             setPickedAssetIds([]);
             setAddPickerOpen(true);
@@ -634,6 +655,7 @@ export function SeriesEditorView(props: SeriesEditorViewProps): ReactElement {
           onOpenLightbox={(index) => setLightboxIndex(index)}
           onRemoveMember={props.onRemoveMember}
           onRescanExif={props.onRescanExif}
+          onSaveAssetPatch={props.onSaveAssetPatch}
           onSceneNoteChange={props.onSceneNoteChange}
           onSetCover={props.onSetCover}
           onTextChange={props.onTextChange}
@@ -739,6 +761,9 @@ function ReadySeriesBody(props: {
   readonly rescanningExif: boolean;
   readonly onTitleChange: (title: string) => void;
   readonly onMoveMember: (id: string, direction: MemberMove) => void;
+  readonly onReorderMembers?: ((nextMembers: readonly string[]) => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
   readonly onSetCover: (id: string) => void;
   readonly onCoverFollowsFirst: () => void;
   readonly onRemoveMember: (id: string) => void;
@@ -755,6 +780,46 @@ function ReadySeriesBody(props: {
 }): ReactElement {
   const { draft } = props.state;
   const { copy, extra, msg } = props;
+  const [draggedMemberId, setDraggedMemberId] = useState<string | null>(null);
+  const [dropHint, setDropHint] = useState<{
+    readonly targetId: string;
+    readonly position: DropInsertPosition;
+  } | null>(null);
+  const draggedMemberRef = useRef<string | null>(null);
+
+  const resolveCardDropPosition = (
+    event: DragEvent<HTMLLIElement>,
+    targetId: string,
+  ): DropInsertPosition => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width > 0) {
+      return event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+    }
+    const sourceId = draggedMemberRef.current ?? '';
+    return draft.members.indexOf(sourceId) > draft.members.indexOf(targetId) ? 'before' : 'after';
+  };
+
+  const applyDropReorder = (sourceId: string, targetId: string, pos: DropInsertPosition): void => {
+    const next = reorderMembersByDrop(draft.members, sourceId, targetId, pos);
+    if (next === draft.members) {
+      return;
+    }
+    if (props.onReorderMembers !== undefined) {
+      props.onReorderMembers(next);
+      return;
+    }
+    const fromIdx = draft.members.indexOf(sourceId);
+    const toIdx = next.indexOf(sourceId);
+    if (fromIdx < 0 || toIdx < 0) {
+      return;
+    }
+    const dir: MemberMove = toIdx < fromIdx ? 'up' : 'down';
+    const steps = Math.abs(toIdx - fromIdx);
+    for (let i = 0; i < steps; i += 1) {
+      props.onMoveMember(sourceId, dir);
+    }
+  };
+
   const effectiveCoverId = draft.coverAssetId ?? draft.members[0] ?? null;
   const coverAsset = effectiveCoverId !== null ? props.assetById.get(effectiveCoverId) : undefined;
   const customFields = draft.customFields ?? [];
@@ -857,14 +922,77 @@ function ReadySeriesBody(props: {
               const isCover = effectiveCoverId === memberId;
               const removable = canRemoveMember(draft.members) && !props.readOnly;
               const noteValue = draft.sceneNotes?.[memberId] ?? '';
+              const canDrag = !props.readOnly && draft.members.length > 1;
+              const dropPos =
+                dropHint !== null && dropHint.targetId === memberId && draggedMemberId !== memberId
+                  ? dropHint.position
+                  : undefined;
+              const isVideoMember = info?.mime?.startsWith('video/') ?? false;
 
               return (
                 <li
                   className="ed-series-member"
                   data-cover={isCover ? 'true' : 'false'}
+                  data-draggable={canDrag ? 'true' : undefined}
+                  data-dragging={draggedMemberId === memberId ? 'true' : undefined}
+                  data-drop-pos={dropPos}
                   data-psb="series-member"
                   data-psb-id={memberId}
+                  draggable={canDrag}
                   key={memberId}
+                  onDragEnd={() => {
+                    draggedMemberRef.current = null;
+                    setDraggedMemberId(null);
+                    setDropHint(null);
+                  }}
+                  onDragLeave={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                      setDropHint((prev) => (prev?.targetId === memberId ? null : prev));
+                    }
+                  }}
+                  onDragOver={(event) => {
+                    if (!canDrag) {
+                      return;
+                    }
+                    event.preventDefault();
+                    if (event.dataTransfer !== undefined && event.dataTransfer !== null) {
+                      event.dataTransfer.dropEffect = 'move';
+                    }
+                    const pos = resolveCardDropPosition(event, memberId);
+                    setDropHint((prev) =>
+                      prev?.targetId === memberId && prev.position === pos
+                        ? prev
+                        : { targetId: memberId, position: pos },
+                    );
+                  }}
+                  onDragStart={(event) => {
+                    if (!canDrag) {
+                      event.preventDefault();
+                      return;
+                    }
+                    draggedMemberRef.current = memberId;
+                    setDraggedMemberId(memberId);
+                    if (event.dataTransfer !== undefined && event.dataTransfer !== null) {
+                      event.dataTransfer.effectAllowed = 'move';
+                      event.dataTransfer.setData('text/plain', memberId);
+                    }
+                  }}
+                  onDrop={(event) => {
+                    if (!canDrag) {
+                      return;
+                    }
+                    event.preventDefault();
+                    const sourceId =
+                      draggedMemberRef.current ?? event.dataTransfer?.getData('text/plain') ?? '';
+                    const pos =
+                      dropHint?.targetId === memberId
+                        ? dropHint.position
+                        : resolveCardDropPosition(event, memberId);
+                    draggedMemberRef.current = null;
+                    setDraggedMemberId(null);
+                    setDropHint(null);
+                    applyDropReorder(sourceId, memberId, pos);
+                  }}
                 >
                   <div className="ed-series-thumb">
                     <button
@@ -873,7 +1001,11 @@ function ReadySeriesBody(props: {
                       onClick={() => props.onOpenLightbox(index)}
                       type="button"
                     >
-                      <MemberThumb assetId={memberId} title={label} />
+                      <MemberThumb
+                        assetId={memberId}
+                        objectPosition={focalPointToObjectPosition(info?.focalPoint)}
+                        title={label}
+                      />
                     </button>
                     <span className="ed-series-order">{`#${index + 1}`}</span>
                     {isCover ? (
@@ -895,6 +1027,20 @@ function ReadySeriesBody(props: {
                       }
                       placeholder={copy.editors.sceneNotePlaceholder}
                       value={noteValue}
+                    />
+                  ) : null}
+
+                  {props.onSaveAssetPatch !== undefined && !isVideoMember ? (
+                    <PhotoRotationBar
+                      compact
+                      disabled={props.readOnly}
+                      focalPoint={info?.focalPoint}
+                      lang={props.lang}
+                      onApplyPatch={(patch) => {
+                        void props.onSaveAssetPatch?.(memberId, patch);
+                      }}
+                      rotation={info?.rotation}
+                      testPrefix={`series-member-${String(index)}`}
                     />
                   ) : null}
 
@@ -1201,7 +1347,11 @@ function ReadySeriesBody(props: {
   );
 }
 
-function MemberThumb(props: { readonly assetId: string; readonly title: string }): ReactElement {
+function MemberThumb(props: {
+  readonly assetId: string;
+  readonly title: string;
+  readonly objectPosition?: string | undefined;
+}): ReactElement {
   const url = useSafeAssetImageUrl(props.assetId, 480);
   if (url === null) {
     return (
@@ -1210,7 +1360,17 @@ function MemberThumb(props: { readonly assetId: string; readonly title: string }
       </span>
     );
   }
-  return <img alt={props.title} loading="lazy" src={url} />;
+  return (
+    <img
+      alt={props.title}
+      draggable={false}
+      loading="lazy"
+      src={url}
+      style={
+        props.objectPosition !== undefined ? { objectPosition: props.objectPosition } : undefined
+      }
+    />
+  );
 }
 
 function SeriesNativeLightbox(props: {

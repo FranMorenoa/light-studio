@@ -16,3 +16,4 @@ import './settings-preview.css';
 import './ai-hub.css';
 import './responsive.css';
 import './prototype-theme.css';
+import './media-adjustments.css';

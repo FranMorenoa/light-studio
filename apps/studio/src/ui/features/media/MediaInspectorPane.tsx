@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent, ReactElement } from 'react';
+import type { DragEvent, FormEvent, KeyboardEvent, ReactElement } from 'react';
 
 import {
   formatLocaleList,
@@ -14,12 +14,16 @@ import type {
   AssetDetailPayload,
   AssetSummaryView,
   CollectionSummaryView,
+  SaveAssetPatch,
 } from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
 import {
+  IconArrowLeft,
   IconCamera,
+  IconCheck,
+  IconChevronRight,
   IconFolder,
   IconFullscreen,
   IconPlus,
@@ -27,8 +31,15 @@ import {
   IconSwapPhoto,
   IconUndoArrow,
 } from '../library/u3-icons.js';
-import { MediaThumbImage } from './MediaModals.js';
+import { moveMember } from '../series-editor/series-editor-model.js';
 import { CullingToolbar, type CullingPatch } from './CullingControls.js';
+import { FocalPointEditor, PhotoRotationBar } from './MediaAdjustmentControls.js';
+import {
+  focalPointToObjectPosition,
+  reorderMembersByDrop,
+  type DropInsertPosition,
+} from './media-adjustments-model.js';
+import { MediaThumbImage } from './MediaModals.js';
 import { countGraphemes, readLocalizedMap } from './media-unified-model.js';
 import type {
   UnifiedMediaItem,
@@ -68,6 +79,8 @@ export interface MediaInspectorPaneProps {
   readonly onOpenSwapPhoto: (workId: string, currentAssetId: string | null) => void;
   readonly onOpenWorkEditor: (workId: string) => void;
   readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
   readonly onRequestDeleteWork: (
     workId: string,
     mode: 'demote-single' | 'dissolve-series',
@@ -143,6 +156,15 @@ interface InspectorText {
   readonly dissolveSeries: string;
   readonly demoteToRaw: string;
   readonly noSelectionEmpty: string;
+  readonly coverBadgeShort: string;
+  readonly setCoverBtn: string;
+  readonly coverPinnedBtn: string;
+  readonly coverAutoBtn: string;
+  readonly moveMemberEarlier: string;
+  readonly moveMemberLater: string;
+  readonly sceneNoteLabel: string;
+  readonly sceneNotePlaceholder: string;
+  readonly saveSceneNoteBtn: string;
 }
 
 const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
@@ -199,6 +221,15 @@ const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
     dissolveSeries: '解散组照…',
     demoteToRaw: '退回为未展出原图',
     noSelectionEmpty: '当前筛选下暂无选中内容',
+    coverBadgeShort: '封面',
+    setCoverBtn: '设为封面',
+    coverPinnedBtn: '当前封面',
+    coverAutoBtn: '自动随第 1 张',
+    moveMemberEarlier: '前移此张',
+    moveMemberLater: '后移此张',
+    sceneNoteLabel: '单帧场景附注',
+    sceneNotePlaceholder: '填写这张照片的场景附注…',
+    saveSceneNoteBtn: '保存附注',
   },
   'zh-TW': {
     exifDetailsSummary: '檔案與相機參數（EXIF）',
@@ -253,6 +284,15 @@ const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
     dissolveSeries: '解散組照…',
     demoteToRaw: '退回為未展出原圖',
     noSelectionEmpty: '目前篩選下暫無選取內容',
+    coverBadgeShort: '封面',
+    setCoverBtn: '設為封面',
+    coverPinnedBtn: '目前封面',
+    coverAutoBtn: '自動隨第 1 張',
+    moveMemberEarlier: '前移此張',
+    moveMemberLater: '後移此張',
+    sceneNoteLabel: '單幀場景附註',
+    sceneNotePlaceholder: '填寫這張照片的場景附註…',
+    saveSceneNoteBtn: '儲存附註',
   },
   en: {
     exifDetailsSummary: 'File & camera info (EXIF)',
@@ -308,6 +348,15 @@ const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
     dissolveSeries: 'Dissolve series…',
     demoteToRaw: 'Demote to raw photo',
     noSelectionEmpty: 'No matching item selected',
+    coverBadgeShort: 'Cover',
+    setCoverBtn: 'Set cover',
+    coverPinnedBtn: 'Pinned cover',
+    coverAutoBtn: 'Auto 1st photo',
+    moveMemberEarlier: 'Move earlier',
+    moveMemberLater: 'Move later',
+    sceneNoteLabel: 'Frame scene note',
+    sceneNotePlaceholder: 'Write a scene note for this frame…',
+    saveSceneNoteBtn: 'Save note',
   },
   ja: {
     exifDetailsSummary: 'ファイルとカメラ情報（EXIF）',
@@ -364,6 +413,15 @@ const INSPECTOR_TEXT: Readonly<Record<Locale, InspectorText>> = {
     dissolveSeries: '組写真を解散…',
     demoteToRaw: '未展示原版に戻す',
     noSelectionEmpty: '現在の絞り込みでは選択項目がありません',
+    coverBadgeShort: 'カバー',
+    setCoverBtn: 'カバーに設定',
+    coverPinnedBtn: 'カバー固定中',
+    coverAutoBtn: '1枚目に自動追従',
+    moveMemberEarlier: '前へ移動',
+    moveMemberLater: '後ろへ移動',
+    sceneNoteLabel: 'この写真の注釈',
+    sceneNotePlaceholder: 'この写真のシーン注釈を入力…',
+    saveSceneNoteBtn: '注釈を保存',
   },
 };
 
@@ -480,6 +538,44 @@ function orderedCollections(
   return out;
 }
 
+function IconCoverStar(props: { readonly filled?: boolean }): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill={props.filled === true ? 'currentColor' : 'none'}
+      height={12}
+      stroke="currentColor"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width={12}
+    >
+      <path d="m8 2 1.8 3.6 4 .6-2.9 2.8.7 4L8 11.1 4.4 13l.7-4-2.9-2.8 4-.6L8 2Z" />
+    </svg>
+  );
+}
+
+function IconAutoFirst(): ReactElement {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height={12}
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={1.5}
+      viewBox="0 0 16 16"
+      width={12}
+    >
+      <path d="M3 8a5 5 0 0 1 8.5-3.5L13 6" />
+      <path d="M13 3v3h-3" />
+      <path d="M13 8a5 5 0 0 1-8.5 3.5L3 10" />
+      <path d="M3 13v-3h3" />
+    </svg>
+  );
+}
+
 function RawAssetInspector(props: {
   readonly item: UnifiedMediaItem;
   readonly asset: AssetSummaryView;
@@ -497,6 +593,8 @@ function RawAssetInspector(props: {
     captionText: string,
   ) => Promise<boolean>;
   readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
 }): ReactElement {
   const lang = useUiLanguage();
   const copy = u3Copy(lang);
@@ -545,7 +643,15 @@ function RawAssetInspector(props: {
     <aside className="media-inspector" data-psb="media-inspector">
       <div className="mi-preview-wrap">
         <div className="mi-preview-box">
-          <MediaThumbImage alt={fileLabel} assetId={asset.id} iconSize={26} width={960} />
+          <MediaThumbImage
+            alt={fileLabel}
+            assetId={asset.id}
+            iconSize={26}
+            objectPosition={focalPointToObjectPosition(
+              asset.focalPoint ?? props.assetDetail?.focalPoint,
+            )}
+            width={960}
+          />
           <div className="stage-corner-bar" style={{ top: '8px', right: '8px' }}>
             <button
               aria-label={text.viewLargePhoto}
@@ -601,6 +707,36 @@ function RawAssetInspector(props: {
           <span>{text.exhibitAsSingle}</span>
         </button>
       </div>
+
+      {props.onSaveAssetPatch !== undefined && !asset.mime.startsWith('video/') ? (
+        <div className="insp-group" data-psb="mi-adjustments-group">
+          <div className="insp-row">
+            <PhotoRotationBar
+              disabled={props.readOnly || props.busyAction}
+              focalPoint={asset.focalPoint ?? props.assetDetail?.focalPoint}
+              onApplyPatch={(patch) => {
+                void props.onSaveAssetPatch?.(asset.id, patch);
+              }}
+              rotation={asset.rotation ?? props.assetDetail?.rotation}
+              testPrefix="mi"
+            />
+          </div>
+          <div className="insp-row">
+            <FocalPointEditor
+              alt={fileLabel}
+              assetId={asset.id}
+              disabled={props.readOnly || props.busyAction}
+              focalPoint={asset.focalPoint ?? props.assetDetail?.focalPoint}
+              height={asset.height}
+              onCommitFocalPoint={(focalPoint) => {
+                void props.onSaveAssetPatch?.(asset.id, { focalPoint });
+              }}
+              testPrefix="mi"
+              width={asset.width}
+            />
+          </div>
+        </div>
+      ) : null}
 
       <div className="insp-group">
         <div className="meta-row">
@@ -701,6 +837,8 @@ function WorkQuickInspector(props: {
   readonly onOpenSwapPhoto: (workId: string, currentAssetId: string | null) => void;
   readonly onOpenWorkEditor: (workId: string) => void;
   readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
   readonly onRequestDeleteWork: (
     workId: string,
     mode: 'demote-single' | 'dissolve-series',
@@ -729,6 +867,21 @@ function WorkQuickInspector(props: {
   const [savedNotice, setSavedNotice] = useState<'idle' | 'saved' | 'error'>('idle');
   const [previewMemberId, setPreviewMemberId] = useState<string | null>(null);
   const [colBusyId, setColBusyId] = useState<string | null>(null);
+  const [membersOptimistic, setMembersOptimistic] = useState<{
+    readonly forKey: string;
+    readonly list: readonly string[];
+  } | null>(null);
+  const [draggedMemberId, setDraggedMemberId] = useState<string | null>(null);
+  const [dropHint, setDropHint] = useState<{
+    readonly targetId: string;
+    readonly position: DropInsertPosition;
+  } | null>(null);
+  const draggedMemberRef = useRef<string | null>(null);
+  const [sceneNoteDraftState, setSceneNoteDraftState] = useState<{
+    readonly forKey: string;
+    readonly value: string;
+  } | null>(null);
+  const [savingMemberAction, setSavingMemberAction] = useState(false);
 
   const effectiveTitle = titleDraft ?? baselineTitle;
   const effectiveStory = storyDraft ?? baselineStory;
@@ -811,12 +964,19 @@ function WorkQuickInspector(props: {
 
   const treeCollections = orderedCollections(props.collections);
 
-  // 解析预览图（组照支持片条切换成员预览）
-  const memberIds = props.workMeta?.members ?? [];
+  // 解析预览图（组照支持全量片条切换、拖拽重排、一键设封面与单帧附注就地编辑）
+  const baseMembers = props.workMeta?.members ?? [];
+  const baseMembersKey = baseMembers.join(',');
+  const memberIds =
+    membersOptimistic !== null && membersOptimistic.forKey === baseMembersKey
+      ? membersOptimistic.list
+      : baseMembers;
+  const explicitCoverId = props.workMeta?.coverAssetId ?? null;
+  const effectiveSeriesCoverId = explicitCoverId ?? memberIds[0] ?? props.item.coverAssetId;
   const activeSeriesAssetId =
     previewMemberId !== null && memberIds.includes(previewMemberId)
       ? previewMemberId
-      : (props.workMeta?.coverAssetId ?? memberIds[0] ?? props.item.coverAssetId);
+      : effectiveSeriesCoverId;
   const singleAssetId = props.workMeta?.assetId ?? props.item.coverAssetId;
   const previewAssetId = isSeries ? activeSeriesAssetId : singleAssetId;
   const previewAsset =
@@ -833,6 +993,80 @@ function WorkQuickInspector(props: {
     activeSeriesAssetId !== null ? Math.max(0, memberIds.indexOf(activeSeriesAssetId)) : 0;
   const memberNote =
     activeSeriesAssetId !== null ? (props.workMeta?.sceneNotes[activeSeriesAssetId] ?? '') : '';
+  const memberNoteKey = `${work.id}:${activeSeriesAssetId ?? ''}:${memberNote}`;
+  const effectiveMemberNote =
+    sceneNoteDraftState !== null && sceneNoteDraftState.forKey === memberNoteKey
+      ? sceneNoteDraftState.value
+      : memberNote;
+  const memberNoteDirty =
+    sceneNoteDraftState !== null &&
+    sceneNoteDraftState.forKey === memberNoteKey &&
+    sceneNoteDraftState.value !== memberNote;
+
+  const commitSeriesMembersOrder = (nextMembers: readonly string[]): void => {
+    if (props.readOnly || nextMembers === memberIds) {
+      return;
+    }
+    setMembersOptimistic({ forKey: baseMembersKey, list: nextMembers });
+    setSavingMemberAction(true);
+    void props.onSaveWorkMeta(work.id, { members: [...nextMembers] }).finally(() => {
+      setSavingMemberAction(false);
+    });
+  };
+
+  const handleMoveActiveMember = (direction: 'up' | 'down'): void => {
+    if (props.readOnly || activeSeriesAssetId === null) {
+      return;
+    }
+    const next = moveMember(memberIds, activeSeriesAssetId, direction);
+    if (next !== memberIds) {
+      commitSeriesMembersOrder(next);
+    }
+  };
+
+  const handleSetSeriesCover = (nextCoverId: string | null): void => {
+    if (props.readOnly || savingMemberAction) {
+      return;
+    }
+    setSavingMemberAction(true);
+    void props.onSaveWorkMeta(work.id, { coverAssetId: nextCoverId }).finally(() => {
+      setSavingMemberAction(false);
+    });
+  };
+
+  const handleSaveMemberNote = (): void => {
+    if (props.readOnly || activeSeriesAssetId === null || !memberNoteDirty || savingMemberAction) {
+      return;
+    }
+    const nextNotes: Record<string, string> = { ...(props.workMeta?.sceneNotes ?? {}) };
+    const trimmed = effectiveMemberNote.trim();
+    if (trimmed.length === 0) {
+      delete nextNotes[activeSeriesAssetId];
+    } else {
+      nextNotes[activeSeriesAssetId] = effectiveMemberNote;
+    }
+    setSavingMemberAction(true);
+    void props.onSaveWorkMeta(work.id, { sceneNotes: nextNotes }).then((ok) => {
+      setSavingMemberAction(false);
+      if (ok) {
+        setSceneNoteDraftState(null);
+      }
+    });
+  };
+
+  const resolveThumbDropPosition = (
+    event: DragEvent<HTMLButtonElement>,
+    targetId: string,
+  ): DropInsertPosition => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width > 0) {
+      return event.clientX < rect.left + rect.width / 2 ? 'before' : 'after';
+    }
+    const sourceId = draggedMemberRef.current ?? '';
+    const srcIdx = memberIds.indexOf(sourceId);
+    const dstIdx = memberIds.indexOf(targetId);
+    return srcIdx > dstIdx ? 'before' : 'after';
+  };
 
   const openCurrentLightbox = (): void => {
     if (isSeries && seriesMemberAssets.length > 0) {
@@ -865,6 +1099,7 @@ function WorkQuickInspector(props: {
             alt={effectiveTitle}
             assetId={previewAssetId}
             iconSize={26}
+            objectPosition={focalPointToObjectPosition(previewAsset?.focalPoint)}
             width={960}
           />
           <div className="stage-corner-bar" style={{ top: '8px', right: '8px' }}>
@@ -910,43 +1145,243 @@ function WorkQuickInspector(props: {
 
         {isSeries && memberIds.length > 0 ? (
           <>
-            <div className="mi-series-strip" aria-label={text.seriesStripAria}>
-              {memberIds.slice(0, 8).map((mid) => {
+            <div
+              aria-label={text.seriesStripAria}
+              className="mi-series-strip mi-series-strip--scrollable"
+              data-psb="mi-series-strip"
+            >
+              {memberIds.map((mid, mIdx) => {
                 const ma = props.assetById.get(mid);
                 const mName = ma ? ma.title || fileNameOf(ma.path) : mid;
+                const isCoverFrame = effectiveSeriesCoverId === mid;
+                const dropPos =
+                  dropHint !== null && dropHint.targetId === mid && draggedMemberId !== mid
+                    ? dropHint.position
+                    : undefined;
                 return (
                   <button
                     aria-current={mid === activeSeriesAssetId ? 'true' : undefined}
                     className="mi-series-thumb"
+                    data-dragging={draggedMemberId === mid ? 'true' : undefined}
+                    data-drop-pos={dropPos}
+                    data-member-id={mid}
+                    data-psb="mi-series-thumb"
+                    draggable={!props.readOnly && memberIds.length > 1}
                     key={mid}
                     onClick={() => setPreviewMemberId(mid)}
+                    onDragEnd={() => {
+                      draggedMemberRef.current = null;
+                      setDraggedMemberId(null);
+                      setDropHint(null);
+                    }}
+                    onDragLeave={(event) => {
+                      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                        setDropHint((prev) => (prev?.targetId === mid ? null : prev));
+                      }
+                    }}
+                    onDragOver={(event) => {
+                      if (props.readOnly) {
+                        return;
+                      }
+                      event.preventDefault();
+                      if (event.dataTransfer !== undefined && event.dataTransfer !== null) {
+                        event.dataTransfer.dropEffect = 'move';
+                      }
+                      const pos = resolveThumbDropPosition(event, mid);
+                      setDropHint((prev) =>
+                        prev?.targetId === mid && prev.position === pos
+                          ? prev
+                          : { targetId: mid, position: pos },
+                      );
+                    }}
+                    onDragStart={(event) => {
+                      if (props.readOnly) {
+                        event.preventDefault();
+                        return;
+                      }
+                      draggedMemberRef.current = mid;
+                      setDraggedMemberId(mid);
+                      if (event.dataTransfer !== undefined && event.dataTransfer !== null) {
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', mid);
+                      }
+                    }}
+                    onDrop={(event) => {
+                      if (props.readOnly) {
+                        return;
+                      }
+                      event.preventDefault();
+                      const sourceId =
+                        draggedMemberRef.current ?? event.dataTransfer?.getData('text/plain') ?? '';
+                      const pos =
+                        dropHint?.targetId === mid
+                          ? dropHint.position
+                          : resolveThumbDropPosition(event, mid);
+                      draggedMemberRef.current = null;
+                      setDraggedMemberId(null);
+                      setDropHint(null);
+                      const next = reorderMembersByDrop(memberIds, sourceId, mid, pos);
+                      if (next !== memberIds) {
+                        commitSeriesMembersOrder(next);
+                      }
+                    }}
+                    onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
+                      if (props.readOnly) {
+                        return;
+                      }
+                      if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowUp')) {
+                        event.preventDefault();
+                        const next = moveMember(memberIds, mid, 'up');
+                        if (next !== memberIds) {
+                          commitSeriesMembersOrder(next);
+                        }
+                      } else if (
+                        event.altKey &&
+                        (event.key === 'ArrowRight' || event.key === 'ArrowDown')
+                      ) {
+                        event.preventDefault();
+                        const next = moveMember(memberIds, mid, 'down');
+                        if (next !== memberIds) {
+                          commitSeriesMembersOrder(next);
+                        }
+                      }
+                    }}
                     title={mName}
                     type="button"
                   >
-                    <MediaThumbImage alt={mName} assetId={mid} width={480} />
+                    <MediaThumbImage
+                      alt={mName}
+                      assetId={mid}
+                      objectPosition={focalPointToObjectPosition(ma?.focalPoint)}
+                      width={480}
+                    />
+                    <span className="mi-series-thumb-idx">{mIdx + 1}</span>
+                    {isCoverFrame ? (
+                      <span className="mi-series-thumb-cover">{text.coverBadgeShort}</span>
+                    ) : null}
                   </button>
                 );
               })}
             </div>
-            <div className="mi-mem-card">
-              <div className="mi-mem-card-title">
-                {interpolate(text.seriesMemberCardTitle, {
-                  index: String(activeSeriesIndex + 1).padStart(2, '0'),
-                  total: String(memberIds.length).padStart(2, '0'),
-                  name: previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : '',
-                })}
+            <div className="mi-mem-card" data-psb="mi-series-member-card">
+              <div className="mi-mem-card-head">
+                <div className="mi-mem-card-title">
+                  {interpolate(text.seriesMemberCardTitle, {
+                    index: String(activeSeriesIndex + 1).padStart(2, '0'),
+                    total: String(memberIds.length).padStart(2, '0'),
+                    name: previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : '',
+                  })}
+                </div>
+                <div className="psb-adj-bar-group">
+                  <button
+                    aria-label={text.moveMemberEarlier}
+                    className="psb-adj-btn psb-adj-btn--compact"
+                    data-psb="mi-series-move-prev"
+                    disabled={props.readOnly || savingMemberAction || activeSeriesIndex <= 0}
+                    onClick={() => handleMoveActiveMember('up')}
+                    title={text.moveMemberEarlier}
+                    type="button"
+                  >
+                    <IconArrowLeft size={12} />
+                  </button>
+                  <button
+                    aria-label={text.moveMemberLater}
+                    className="psb-adj-btn psb-adj-btn--compact"
+                    data-psb="mi-series-move-next"
+                    disabled={
+                      props.readOnly ||
+                      savingMemberAction ||
+                      activeSeriesIndex >= memberIds.length - 1
+                    }
+                    onClick={() => handleMoveActiveMember('down')}
+                    title={text.moveMemberLater}
+                    type="button"
+                  >
+                    <IconChevronRight size={12} />
+                  </button>
+                </div>
               </div>
-              <div className={`mi-mem-card-note${memberNote.trim().length > 0 ? '' : ' is-empty'}`}>
-                {memberNote.trim().length > 0 ? memberNote : text.noSceneNote}
-              </div>
-              <div className="mi-mem-card-foot">
+
+              <div className="mi-mem-card-actions">
                 <button
-                  className="btn btn-sm"
-                  onClick={() => props.onOpenWorkEditor(work.id)}
+                  className={`psb-adj-btn psb-adj-btn--compact${
+                    activeSeriesAssetId !== null && explicitCoverId === activeSeriesAssetId
+                      ? ' psb-adj-btn--accent'
+                      : ''
+                  }`}
+                  data-psb="mi-series-set-cover"
+                  disabled={
+                    props.readOnly ||
+                    savingMemberAction ||
+                    activeSeriesAssetId === null ||
+                    explicitCoverId === activeSeriesAssetId
+                  }
+                  onClick={() => {
+                    if (activeSeriesAssetId !== null) {
+                      handleSetSeriesCover(activeSeriesAssetId);
+                    }
+                  }}
                   type="button"
                 >
-                  {text.editThisPhoto}
+                  <IconCoverStar
+                    filled={
+                      activeSeriesAssetId !== null && effectiveSeriesCoverId === activeSeriesAssetId
+                    }
+                  />
+                  <span>
+                    {activeSeriesAssetId !== null && explicitCoverId === activeSeriesAssetId
+                      ? text.coverPinnedBtn
+                      : text.setCoverBtn}
+                  </span>
                 </button>
+
+                <button
+                  className={`psb-adj-btn psb-adj-btn--compact${
+                    explicitCoverId === null ? ' psb-adj-btn--accent' : ''
+                  }`}
+                  data-psb="mi-series-cover-auto"
+                  disabled={props.readOnly || savingMemberAction || explicitCoverId === null}
+                  onClick={() => handleSetSeriesCover(null)}
+                  type="button"
+                >
+                  <IconAutoFirst />
+                  <span>{text.coverAutoBtn}</span>
+                </button>
+              </div>
+
+              <div className="mi-mem-note-box">
+                <textarea
+                  aria-label={text.sceneNoteLabel}
+                  className="field-textarea"
+                  data-psb="mi-series-scene-note"
+                  disabled={props.readOnly || savingMemberAction}
+                  onBlur={() => {
+                    if (memberNoteDirty) {
+                      handleSaveMemberNote();
+                    }
+                  }}
+                  onChange={(event) =>
+                    setSceneNoteDraftState({
+                      forKey: memberNoteKey,
+                      value: event.target.value,
+                    })
+                  }
+                  placeholder={text.sceneNotePlaceholder}
+                  rows={2}
+                  value={effectiveMemberNote}
+                />
+                <div className="mi-mem-note-foot">
+                  <button
+                    className="psb-adj-btn psb-adj-btn--compact psb-adj-btn--accent"
+                    data-psb="mi-series-save-note"
+                    disabled={props.readOnly || savingMemberAction || !memberNoteDirty}
+                    onClick={handleSaveMemberNote}
+                    type="button"
+                  >
+                    <IconCheck size={12} />
+                    <span>{text.saveSceneNoteBtn}</span>
+                  </button>
+                </div>
               </div>
             </div>
           </>
@@ -974,6 +1409,38 @@ function WorkQuickInspector(props: {
           </button>
         ) : null}
       </div>
+
+      {previewAsset !== null &&
+      !previewAsset.mime.startsWith('video/') &&
+      props.onSaveAssetPatch !== undefined ? (
+        <div className="insp-group" data-psb="mi-adjustments-group">
+          <div className="insp-row">
+            <PhotoRotationBar
+              disabled={props.readOnly || props.busyAction}
+              focalPoint={previewAsset.focalPoint}
+              onApplyPatch={(patch) => {
+                void props.onSaveAssetPatch?.(previewAsset.id, patch);
+              }}
+              rotation={previewAsset.rotation}
+              testPrefix="mi"
+            />
+          </div>
+          <div className="insp-row">
+            <FocalPointEditor
+              alt={previewAsset.title || fileNameOf(previewAsset.path)}
+              assetId={previewAsset.id}
+              disabled={props.readOnly || props.busyAction}
+              focalPoint={previewAsset.focalPoint}
+              height={previewAsset.height}
+              onCommitFocalPoint={(focalPoint) => {
+                void props.onSaveAssetPatch?.(previewAsset.id, { focalPoint });
+              }}
+              testPrefix="mi"
+              width={previewAsset.width}
+            />
+          </div>
+        </div>
+      ) : null}
 
       {previewAsset !== null && props.onUpdateCulling !== undefined ? (
         <div className="insp-group">
@@ -1230,13 +1697,21 @@ function WorkQuickInspector(props: {
             <div className="meta-row">
               <span className="meta-k">{text.membersLabel}</span>
               <span className="meta-v num">
-                {interpolate(text.membersCount, { count: props.item.seriesCount })}
+                {interpolate(text.membersCount, {
+                  count: memberIds.length > 0 ? memberIds.length : props.item.seriesCount,
+                })}
               </span>
             </div>
             <div className="meta-row" style={{ marginBottom: '10px' }}>
               <span className="meta-k">{text.coverLabel}</span>
               <span className="meta-v">
-                {previewAsset ? previewAsset.title || fileNameOf(previewAsset.path) : '—'}
+                {(() => {
+                  const coverObj =
+                    effectiveSeriesCoverId !== null
+                      ? props.assetById.get(effectiveSeriesCoverId)
+                      : undefined;
+                  return coverObj ? coverObj.title || fileNameOf(coverObj.path) : '—';
+                })()}
               </span>
             </div>
             <button
@@ -1295,6 +1770,7 @@ export function MediaInspectorPane(props: MediaInspectorPaneProps): ReactElement
         onOpenLightbox={props.onOpenLightbox}
         onRevealAsset={props.onRevealAsset}
         onSaveAssetMeta={props.onSaveAssetMeta}
+        onSaveAssetPatch={props.onSaveAssetPatch}
         onUpdateCulling={props.onUpdateCulling}
         readOnly={props.readOnly}
         sourceLocale={props.sourceLocale}
@@ -1316,6 +1792,7 @@ export function MediaInspectorPane(props: MediaInspectorPaneProps): ReactElement
         onOpenWorkEditor={props.onOpenWorkEditor}
         onRequestDeleteWork={props.onRequestDeleteWork}
         onRevealAsset={props.onRevealAsset}
+        onSaveAssetPatch={props.onSaveAssetPatch}
         onSaveWorkMeta={props.onSaveWorkMeta}
         onToggleWorkCollection={props.onToggleWorkCollection}
         onUpdateCulling={props.onUpdateCulling}

@@ -110,6 +110,8 @@ export interface SettingsPageProps {
   readonly readOnly?: boolean;
   /** 全站拍摄参数显示总开关（project.settings.params.enabled）。 */
   readonly paramsEnabled?: boolean;
+  /** 公开网站画廊默认开启全屏暗房灯箱开关（project.settings.defaultLightbox，ADR-0104）。 */
+  readonly defaultLightbox?: boolean | undefined;
   /** 图片版权保护与水印配置（可选透传；默认从 client.state 加载）。 */
   readonly mediaProtection?: MediaProtectionSettingsView;
   /** 站点统计计数（用于「目录与备份」摘要）。 */
@@ -157,6 +159,7 @@ interface SettingsCopy {
     readonly interface: string;
     readonly locales: string;
     readonly navigation: string;
+    readonly gallery: string;
     readonly params: string;
     readonly historyDraft: string;
     readonly historyRecords: string;
@@ -190,6 +193,8 @@ interface SettingsCopy {
   readonly localesSub: string;
   readonly footerLabel: string;
   readonly footerEmpty: string;
+  readonly defaultLightboxLabel: string;
+  readonly defaultLightboxSub: string;
   readonly paramsLabel: string;
   readonly paramsSub: string;
   readonly navAndBoardLabel: string;
@@ -253,6 +258,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       interface: '界面与操作',
       locales: '语言与本地化',
       navigation: '导航与访问',
+      gallery: '画廊与看片',
       params: '拍摄参数',
       historyDraft: '当前草稿与版本',
       historyRecords: '历史记录',
@@ -287,6 +293,9 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     localesSub: '公开站点声明的语言列表及默认回退顺序。',
     footerLabel: '页脚与版权文案',
     footerEmpty: '可在页面与板块编辑器中配置',
+    defaultLightboxLabel: '画廊默认开启灯箱看片',
+    defaultLightboxSub:
+      '开启后，未单独指定点击动作的常规图片板块在导出网站中点击照片默认打开全屏暗房高清灯箱，不干扰自带专属交互的板块。',
     paramsLabel: '显示拍摄参数',
     paramsSub: '全站总开关；隐藏经纬度坐标，读取不到相机信息时显示未知。',
     navAndBoardLabel: '导航与动线编排',
@@ -348,6 +357,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       interface: '介面與操作',
       locales: '語言與在地化',
       navigation: '導覽與存取',
+      gallery: '畫廊與看片',
       params: '拍攝參數',
       historyDraft: '目前草稿與版本',
       historyRecords: '歷史紀錄',
@@ -382,6 +392,9 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     localesSub: '公開網站宣告的語言清單及預設回退順序。',
     footerLabel: '頁尾與版權文案',
     footerEmpty: '可在頁面與板塊編輯器中設定',
+    defaultLightboxLabel: '畫廊預設開啟燈箱看片',
+    defaultLightboxSub:
+      '開啟後，未單獨指定點擊動作的常規圖片板塊在匯出網站中點擊照片預設打開全螢幕暗房高清燈箱，不干擾自帶專屬互動的板塊。',
     paramsLabel: '顯示拍攝參數',
     paramsSub: '全站總開關；隱藏經緯度座標，讀取不到相機資訊時顯示未知。',
     navAndBoardLabel: '導覽與動線編排',
@@ -443,6 +456,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       interface: 'Interface & Controls',
       locales: 'Languages & Localization',
       navigation: 'Navigation & Access',
+      gallery: 'Gallery & Lightbox',
       params: 'Camera Parameters',
       historyDraft: 'Draft & Version Status',
       historyRecords: 'Commit History',
@@ -478,6 +492,9 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     localesSub: 'Declared languages for generated pages and fallback order.',
     footerLabel: 'Footer & copyright',
     footerEmpty: 'Managed in Pages & Layout',
+    defaultLightboxLabel: 'Enable gallery lightbox by default',
+    defaultLightboxSub:
+      'When enabled, standard photo blocks without an explicit click action open the full-screen darkroom lightbox on click without affecting blocks with dedicated interactions.',
     paramsLabel: 'Show camera parameters',
     paramsSub: 'Master toggle for photo detail pages; GPS coordinates are always excluded.',
     navAndBoardLabel: 'Navigation & flow board',
@@ -540,6 +557,7 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
       interface: 'インターフェースと操作',
       locales: '言語とローカライズ',
       navigation: 'ナビゲーションとアクセス',
+      gallery: 'ギャラリーとライトボックス',
       params: '撮影パラメーター',
       historyDraft: '下書きと現在のバージョン',
       historyRecords: '変更履歴',
@@ -578,6 +596,9 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     localesSub: '公開サイトで宣言されている言語一覧と既定のフォールバック順です。',
     footerLabel: 'フッターと著作権表記',
     footerEmpty: 'ページとブロックエディターで設定できます',
+    defaultLightboxLabel: 'ギャラリーで既定のライトボックス拡大を有効化',
+    defaultLightboxSub:
+      'オンにすると、クリック動作を個別指定していない通常の写真ブロックで写真クリック時に全画面ダークルームライトボックスを開きます（専用操作を持つブロックには影響しません）。',
     paramsLabel: '撮影パラメーターを表示',
     paramsSub:
       'サイト全体のマスタースイッチです。位置座標は非表示になり、取得できない項目は不明として扱われます。',
@@ -806,6 +827,10 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const [editedAuthor, setEditedAuthor] = useState<string | null>(null);
   const [editedBasePath, setEditedBasePath] = useState<string | null>(null);
   const [editedParamsEnabled, setEditedParamsEnabled] = useState<boolean | null>(null);
+  const [loadedDefaultLightbox, setLoadedDefaultLightbox] = useState<boolean | undefined>(
+    undefined,
+  );
+  const [editedDefaultLightbox, setEditedDefaultLightbox] = useState<boolean | null>(null);
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [failureKind, setFailureKind] = useState<ErrorKind | undefined>(undefined);
 
@@ -834,6 +859,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         return;
       }
       setLoadedMediaProtection(res.value.project.settings.mediaProtection);
+      setLoadedDefaultLightbox(res.value.project.settings.defaultLightbox === true);
       setLoadedAssets(res.value.assets ?? []);
     });
     return () => {
@@ -851,6 +877,8 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const activeTheme = editedTheme ?? props.site.theme;
   const baselineParams = props.paramsEnabled ?? true;
   const currentParamsEnabled = editedParamsEnabled ?? baselineParams;
+  const baselineDefaultLightbox = props.defaultLightbox ?? loadedDefaultLightbox ?? false;
+  const currentDefaultLightbox = editedDefaultLightbox ?? baselineDefaultLightbox;
 
   const trimmedName = name.trim();
   const trimmedAuthor = author.trim();
@@ -868,6 +896,11 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     props.schemaVersion !== 1 &&
     editedParamsEnabled !== null &&
     editedParamsEnabled !== props.paramsEnabled;
+
+  const defaultLightboxDirty =
+    props.schemaVersion !== 1 &&
+    editedDefaultLightbox !== null &&
+    editedDefaultLightbox !== baselineDefaultLightbox;
 
   const themeDirtyCount =
     props.schemaVersion !== 1 && editedTheme !== null
@@ -889,6 +922,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     (authorDirty ? 1 : 0) +
     (basePathDirty ? 1 : 0) +
     (paramsDirty ? 1 : 0) +
+    (defaultLightboxDirty ? 1 : 0) +
     (protectionDirty ? 1 : 0) +
     themeDirtyCount;
 
@@ -922,6 +956,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     setEditedAuthor(null);
     setEditedBasePath(null);
     setEditedParamsEnabled(null);
+    setEditedDefaultLightbox(null);
     setEditedProtection(null);
     setEditedTheme(null);
     setStatus('idle');
@@ -954,15 +989,17 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     }
 
     const patch: Record<string, unknown> = { site: sitePatch };
-    if (paramsDirty || protectionDirty) {
+    if (paramsDirty || defaultLightboxDirty || protectionDirty) {
       patch['settings'] = {
         params: { enabled: currentParamsEnabled },
+        ...(defaultLightboxDirty ? { defaultLightbox: currentDefaultLightbox } : {}),
         ...(protectionDirty
           ? { mediaProtection: normalizeMediaProtection(currentProtection) }
           : {}),
       };
     }
 
+    const savedDefaultLightbox = defaultLightboxDirty ? currentDefaultLightbox : null;
     const savedProtection = protectionDirty ? normalizeMediaProtection(currentProtection) : null;
     void props.onSave(patch).then((outcome) => {
       if (outcome.ok) {
@@ -970,10 +1007,14 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setEditedAuthor(null);
         setEditedBasePath(null);
         setEditedParamsEnabled(null);
+        setEditedDefaultLightbox(null);
         setEditedProtection(null);
         setEditedTheme(null);
         setStatus('saved');
         setFailureKind(undefined);
+        if (savedDefaultLightbox !== null) {
+          setLoadedDefaultLightbox(savedDefaultLightbox);
+        }
         if (savedProtection !== null) {
           setLoadedMediaProtection(savedProtection);
         }
@@ -996,7 +1037,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     setReapplySummary(null);
     setReapplyingProtection(true);
     const normalized = normalizeMediaProtection(currentProtection);
-    if (protectionDirty || paramsDirty || siteDirty) {
+    if (protectionDirty || paramsDirty || defaultLightboxDirty || siteDirty) {
       const sitePatch: Record<string, unknown> = {};
       if (siteDirty) {
         sitePatch['name'] = trimmedName;
@@ -1007,6 +1048,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         ...(Object.keys(sitePatch).length > 0 ? { site: sitePatch } : {}),
         settings: {
           params: { enabled: currentParamsEnabled },
+          ...(defaultLightboxDirty ? { defaultLightbox: currentDefaultLightbox } : {}),
           mediaProtection: normalized,
         },
       });
@@ -1016,8 +1058,12 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         return;
       }
       setLoadedMediaProtection(normalized);
+      if (defaultLightboxDirty) {
+        setLoadedDefaultLightbox(currentDefaultLightbox);
+      }
       setEditedProtection(null);
       setEditedParamsEnabled(null);
+      setEditedDefaultLightbox(null);
       if (siteDirty) {
         setEditedName(null);
         setEditedAuthor(null);
@@ -1056,7 +1102,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setEditedTheme(null);
         setThemeStatus('saved');
         setThemeFailureKind(undefined);
-        if (!siteDirty && !paramsDirty) {
+        if (!siteDirty && !paramsDirty && !defaultLightboxDirty && !protectionDirty) {
           setStatus('saved');
           setFailureKind(undefined);
         }
@@ -1560,6 +1606,36 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   </span>
                 </div>
               </div>
+
+              {props.schemaVersion !== 1 ? (
+                <>
+                  <div className="st-subhead">
+                    <h3 className="st-subhead-label">{copy.subheads.gallery}</h3>
+                  </div>
+                  <div className="st-row-spread">
+                    <div className="st-row-spread-text st-row-info">
+                      <span className="st-row-main">{copy.defaultLightboxLabel}</span>
+                      <span className="st-row-sub">{copy.defaultLightboxSub}</span>
+                    </div>
+                    <div className="st-row-actions st-row-control">
+                      <button
+                        aria-checked={currentDefaultLightbox}
+                        aria-label={copy.defaultLightboxLabel}
+                        className="st-switch"
+                        data-psb="settings-default-lightbox-switch"
+                        data-testid="settings-default-lightbox-switch"
+                        disabled={readOnly || status === 'saving'}
+                        onClick={() => {
+                          clearFeedback();
+                          setEditedDefaultLightbox(!currentDefaultLightbox);
+                        }}
+                        role="switch"
+                        type="button"
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : null}
 
               {props.paramsEnabled !== undefined && props.schemaVersion !== 1 ? (
                 <>

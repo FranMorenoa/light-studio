@@ -428,14 +428,18 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     });
   }
 
-  /** 二进制读（图片通道）：非 2xx / 网络失败都返回 null，调用方显示占位。 */
+  /** 二进制读（图片通道）：非 2xx / 网络失败都返回 null，调用方显示占位。使用 no-cache 触发 ETag 条件协商，确保旋转或保护重绘后立即可见新像素。 */
   async function requestBinary(path: string): Promise<Blob | null> {
     const headers = new Headers();
     if (token !== undefined) {
       headers.set('x-psb-token', token);
     }
     try {
-      const response = await doFetch(path, { credentials: 'same-origin', headers });
+      const response = await doFetch(path, {
+        credentials: 'same-origin',
+        cache: 'no-cache',
+        headers,
+      });
       if (!response.ok) {
         return null;
       }

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { KeyboardEvent, MouseEvent, ReactElement } from 'react';
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
 import {
@@ -11,7 +11,7 @@ import {
   type Locale,
 } from '../../app/messages.js';
 import type { AssetImageWidth } from '../../data/client.js';
-import type { AssetSummaryView } from '../../data/types.js';
+import type { AssetSummaryView, SaveAssetPatch } from '../../data/types.js';
 import { fileNameOf } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
 import { IconCamera, IconCheck } from '../library/u3-icons.js';
@@ -22,6 +22,7 @@ import {
   useAutoAdvancePreference,
   type CullingPatch,
 } from './CullingControls.js';
+import { PhotoRotationBar } from './MediaAdjustmentControls.js';
 
 interface MediaModalsExtraCopy {
   readonly imagePreview: string;
@@ -109,6 +110,7 @@ export function MediaThumbImage(props: {
   readonly alt: string;
   readonly width?: AssetImageWidth;
   readonly iconSize?: number;
+  readonly objectPosition?: string | undefined;
 }): ReactElement {
   const url = useSafeAssetImageUrl(props.assetId ?? null, props.width ?? 480);
   if (url === null) {
@@ -118,7 +120,9 @@ export function MediaThumbImage(props: {
       </span>
     );
   }
-  return <img alt={props.alt} loading="lazy" src={url} />;
+  const style: CSSProperties | undefined =
+    props.objectPosition !== undefined ? { objectPosition: props.objectPosition } : undefined;
+  return <img alt={props.alt} draggable={false} loading="lazy" src={url} style={style} />;
 }
 
 export interface LightboxPhotoEntry {
@@ -131,6 +135,7 @@ export function MediaNativeLightbox(props: {
   readonly index: number;
   readonly readOnly?: boolean;
   readonly onUpdateCulling?: (assetId: string, patch: CullingPatch) => void;
+  readonly onSaveAssetPatch?: (assetId: string, patch: SaveAssetPatch) => void;
   readonly onChangeIndex: (nextIndex: number) => void;
   readonly onClose: () => void;
 }): ReactElement | null {
@@ -276,17 +281,31 @@ export function MediaNativeLightbox(props: {
           </button>
         ) : null}
       </div>
-      {props.onUpdateCulling !== undefined ? (
+      {props.onUpdateCulling !== undefined || (props.onSaveAssetPatch !== undefined && !isVideo) ? (
         <div className="psb-lb-culling-foot">
-          <CullingToolbar
-            autoAdvance={autoAdvance}
-            disabled={props.readOnly === true}
-            onAutoAdvanceChange={setAutoAdvance}
-            onUpdate={applyCullingUpdate}
-            pickFlag={currentAsset.pickFlag ?? 'unflagged'}
-            rating={currentAsset.rating ?? 0}
-            testPrefix="lightbox-cull"
-          />
+          <div className="psb-lb-foot-top">
+            {props.onUpdateCulling !== undefined ? (
+              <CullingToolbar
+                autoAdvance={autoAdvance}
+                disabled={props.readOnly === true}
+                onAutoAdvanceChange={setAutoAdvance}
+                onUpdate={applyCullingUpdate}
+                pickFlag={currentAsset.pickFlag ?? 'unflagged'}
+                rating={currentAsset.rating ?? 0}
+                testPrefix="lightbox-cull"
+              />
+            ) : null}
+            {props.onSaveAssetPatch !== undefined && !isVideo ? (
+              <PhotoRotationBar
+                disabled={props.readOnly === true}
+                focalPoint={currentAsset.focalPoint}
+                onApplyPatch={(patch) => props.onSaveAssetPatch?.(currentAsset.id, patch)}
+                rotation={currentAsset.rotation}
+                surface="darkroom"
+                testPrefix="lightbox"
+              />
+            ) : null}
+          </div>
         </div>
       ) : null}
     </dialog>

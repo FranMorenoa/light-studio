@@ -150,4 +150,62 @@ describe('createImageStore', () => {
     expect(revoked).toHaveLength(1);
     expect(store.size).toBe(0);
   });
+
+  it('invalidateAsset 仅失效目标素材各宽度档并递增 revision，不影响其他素材且旧租约释放时正常吊销', async () => {
+    const { store, assetImage, created, revoked } = setup();
+    const notify = vi.fn();
+    const unsub = store.subscribe?.(notify);
+
+    const a480 = await store.acquireAsset('asset-a', 480);
+    const a960 = await store.acquireAsset('asset-a', 960);
+    const b480 = await store.acquireAsset('asset-b', 480);
+    expect(store.size).toBe(3);
+    expect(store.getAssetRevision?.('asset-a')).toBe(0);
+
+    // 旋转触发单素材缓存失效：仍在挂载中的旧租约尚未吊销，但 store 已摘除旧键并广播订阅
+    store.invalidateAsset?.('asset-a');
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(store.getAssetRevision?.('asset-a')).toBe(1);
+    expect(store.getAssetRevision?.('asset-b')).toBe(0);
+    expect(store.size).toBe(1);
+    expect(revoked).toEqual([]);
+
+    // 重新拉取 asset-a 必须穿透缓存请求新旋正像素，而 asset-b 直接命中原缓存
+    const a480Next = await store.acquireAsset('asset-a', 480);
+    const b480Cached = await store.acquireAsset('asset-b', 480);
+    expect(a480Next?.url).toBe(created[3]);
+    expect(a480Next?.url).not.toBe(a480?.url);
+    expect(b480Cached?.url).toBe(b480?.url);
+    expect(assetImage).toHaveBeenCalledTimes(4);
+
+    // 旧组件 effect 清理释放旧租约时安全吊销旧 URL，绝不误删新条目
+    a480?.release();
+    a960?.release();
+    expect(revoked).toEqual([created[0] as string, created[1] as string]);
+    expect(store.size).toBe(2);
+
+    unsub?.();
+  });
+
+  it('请求途中 invalidateAsset：迟到的旧旋转图不进缓存并立即吊销 URL', async () => {
+    const { store, assetImage, revoked } = setup();
+    let resolveStale!: (value: Blob | null) => void;
+    assetImage.mockImplementationOnce(
+      () =>
+        new Promise<Blob | null>((settle) => {
+          resolveStale = settle;
+        }),
+    );
+
+    const stalePending = store.acquireAsset('rotating', 960);
+    store.invalidateAsset?.('rotating');
+
+    const freshLease = await store.acquireAsset('rotating', 960);
+    expect(freshLease).not.toBeNull();
+
+    resolveStale(blob('stale-0deg'));
+    await expect(stalePending).resolves.toBeNull();
+    expect(revoked).toHaveLength(1);
+    expect(store.size).toBe(1);
+  });
 });

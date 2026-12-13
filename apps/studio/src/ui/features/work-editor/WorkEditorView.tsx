@@ -23,7 +23,15 @@ import {
 import type { Locale, StudioLang, UiMessages } from '../../app/messages.js';
 import { routeToHash, workEditorHash } from '../../app/router.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
-import type { ErrorKind, ExifSummaryView, Localized, ParamItemView } from '../../data/types.js';
+import type {
+  AssetFocalPointView,
+  AssetRotationView,
+  ErrorKind,
+  ExifSummaryView,
+  Localized,
+  ParamItemView,
+  SaveAssetPatch,
+} from '../../data/types.js';
 import { buildExifRows, fileNameOf, pickLocalizedText } from '../library/library-filter.js';
 import type { ExifDisplayFieldKey } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
@@ -37,6 +45,7 @@ import {
   IconZoomIn,
 } from '../library/u3-icons.js';
 import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import { FocalPointEditor, PhotoRotationBar } from '../media/MediaAdjustmentControls.js';
 
 export interface CustomFieldItem {
   readonly key: string;
@@ -71,6 +80,10 @@ export interface WorkEditorPhoto {
   readonly assetId: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth?: number | undefined;
+  readonly rawHeight?: number | undefined;
+  readonly rotation?: AssetRotationView | undefined;
+  readonly focalPoint?: AssetFocalPointView | undefined;
   readonly mime: string;
   readonly path: string;
   readonly sha256: string;
@@ -119,6 +132,8 @@ export interface WorkEditorViewProps {
   readonly onTextChange?: (textValue: string) => void;
   readonly onCustomFieldsChange?: (fields: readonly CustomFieldItem[]) => void;
   readonly onWithdrawnChange?: (withdrawn: boolean) => void;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
   readonly readOnly?: boolean;
   readonly onSave: () => void;
   readonly onLeaveStay?: () => void;
@@ -703,6 +718,7 @@ export function WorkEditorView(props: WorkEditorViewProps): ReactElement {
           onOpenLightbox={() => setLightboxOpen(true)}
           onOpenReplace={() => setReplaceOpen(true)}
           onRescanExif={props.onRescanExif}
+          onSaveAssetPatch={props.onSaveAssetPatch}
           onTextChange={props.onTextChange}
           onTitleChange={props.onTitleChange}
           onWithdrawnChange={props.onWithdrawnChange}
@@ -793,6 +809,8 @@ function ReadyWorkBody(props: {
   readonly onOpenLightbox: () => void;
   readonly onOpenReplace: () => void;
   readonly onRescanExif?: (() => void) | undefined;
+  readonly onSaveAssetPatch?:
+    ((assetId: string, patch: SaveAssetPatch) => Promise<boolean> | void) | undefined;
 }): ReactElement {
   const { photo, state, copy, extra } = props;
   const weMsg = pickText(workEditorMessages, props.lang);
@@ -895,11 +913,47 @@ function ReadyWorkBody(props: {
                 onClick={props.onRescanExif}
                 type="button"
               >
+                <IconCamera size={14} />
                 <span>{props.rescanningExif ? extra.refreshingExif : extra.refreshExif}</span>
               </button>
             ) : null}
           </div>
+          {photo !== null &&
+          !photo.mime.startsWith('video/') &&
+          props.onSaveAssetPatch !== undefined ? (
+            <PhotoRotationBar
+              disabled={props.readOnly}
+              focalPoint={photo.focalPoint}
+              lang={props.lang}
+              onApplyPatch={(patch) => {
+                void props.onSaveAssetPatch?.(photo.assetId, patch);
+              }}
+              rotation={photo.rotation}
+              testPrefix="work"
+            />
+          ) : null}
         </div>
+
+        {photo !== null &&
+        !photo.mime.startsWith('video/') &&
+        props.onSaveAssetPatch !== undefined ? (
+          <div className="ed-section" data-psb="work-focal-section">
+            <FocalPointEditor
+              alt={state.title || fileNameOf(photo.path)}
+              assetId={photo.assetId}
+              disabled={props.readOnly}
+              focalPoint={photo.focalPoint}
+              height={photo.height}
+              lang={props.lang}
+              onCommitFocalPoint={(focalPoint) => {
+                void props.onSaveAssetPatch?.(photo.assetId, { focalPoint });
+              }}
+              size="large"
+              testPrefix="work"
+              width={photo.width}
+            />
+          </div>
+        ) : null}
 
         {props.strip.length > 1 ? (
           <div className="ed-section">
