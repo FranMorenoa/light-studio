@@ -16,7 +16,8 @@ export type NavIconName =
   | 'pages'
   | 'navigation'
   | 'settings'
-  | 'preview';
+  | 'preview'
+  | 'ai';
 
 const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
   project: (
@@ -90,6 +91,12 @@ const PATHS: Readonly<Record<NavIconName, ReactNode>> = {
     <>
       <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" />
       <circle cx="12" cy="12" r="2.5" />
+    </>
+  ),
+  ai: (
+    <>
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+      <path d="M18.5 15.5 19.3 17.7 21.5 18.5 19.3 19.3 18.5 21.5 17.7 19.3 15.5 18.5 17.7 17.7 18.5 15.5Z" />
     </>
   ),
 };

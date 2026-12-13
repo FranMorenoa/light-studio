@@ -22,6 +22,7 @@ import { runInit } from './commands/init.js';
 import { runLinkSet } from './commands/link.js';
 import { runPublish } from './commands/publish.js';
 import { runSession } from './commands/session.js';
+import { runMcpStdio } from './mcp/index.js';
 import { internalError, usageError } from './errors.js';
 import {
   EXIT_BY_ERROR_KIND,
@@ -57,6 +58,7 @@ export const HELP_TEXT = [
   '  content hide|restore          撤下 / 取回（work|collection|page）',
   '  link set --work|--collection|--nav|--page   挪成员 / 父子 / 导航槽 / 页面模块',
   '  export --out <file.zip>       打包既有 dist/（不联网）',
+  '  mcp                           启动内置 stdio JSON-RPC 2.0 MCP 服务',
   '',
   '全局选项：',
   '  --root <path>      项目根目录，默认当前目录',
@@ -156,6 +158,10 @@ async function dispatch(invocation: Invocation, ctx: CommandContext): Promise<Co
       }
       return runExport(ctx, { global, exportArgs: invocation.export });
     }
+    case 'mcp': {
+      // `mcp` 走专用 stdio JSON-RPC 通道，已由 main() 前置分流，不进入信封出口。
+      return { kind: 'internal', failure: internalError('dispatch.mcp') };
+    }
   }
 }
 
@@ -193,11 +199,26 @@ export async function main(argv: string[], deps: KernelDeps): Promise<number> {
         meta,
         usageError({
           arg: 'command',
-          expected: 'init | check | build | publish | verify | session | content | link | export',
+          expected:
+            'init | check | build | publish | verify | session | content | link | export | mcp',
           received: '',
         }),
       ),
     );
+  }
+
+  if (invocation.command === 'mcp') {
+    try {
+      return await runMcpStdio({
+        root: invocation.global.root,
+        quiet: invocation.global.quiet,
+        deps,
+      });
+    } catch (error) {
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      deps.stderr(`psb: mcp 服务异常退出：${detail}\n`);
+      return 5;
+    }
   }
 
   const ctx: CommandContext = { cwd: deps.cwd, deps, json: true };

@@ -19,7 +19,7 @@
  * - `#/navigation` → `pages`（`pageView: 'board'`）
  */
 export type RouteId =
-  'project' | 'pages' | 'media' | 'collections' | 'import' | 'preview' | 'settings';
+  'project' | 'pages' | 'ai' | 'media' | 'collections' | 'import' | 'preview' | 'settings';
 
 /** 旧入口保留只读别名，供未重构业务页与测试使用，解析时自动收拢到 7 个主入口。 */
 export type LegacyRouteAlias = 'works' | 'library' | 'navigation';
@@ -32,6 +32,7 @@ export type PageView = 'edit' | 'board';
 export const ROUTE_ORDER: readonly RouteId[] = [
   'project',
   'pages',
+  'ai',
   'media',
   'collections',
   'import',

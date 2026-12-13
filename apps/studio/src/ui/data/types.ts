@@ -1137,3 +1137,39 @@ export interface BackupRestoreProgress {
   readonly uploadedChunks: number;
   readonly totalChunks: number;
 }
+
+/** 受支持的外接 AI 桌面工具标识（ADR-0103 / D-304）。 */
+export type McpClientId = 'claude-desktop' | 'cursor' | 'windsurf' | 'codex';
+
+export interface McpClientPresetView {
+  readonly id: McpClientId;
+  readonly format: 'json' | 'toml';
+  readonly configPath: string | null;
+  readonly exists: boolean | null;
+  readonly snippet: string;
+  readonly canAutoApply: boolean;
+}
+
+/** `GET /api/mcp/presets` 载荷。 */
+export interface McpPresetsPayload {
+  readonly runtimeMode: RuntimeModeView;
+  readonly canAutoApply: boolean;
+  readonly projectRoot: string | null;
+  readonly siteName: string;
+  readonly serverName: string;
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly env: Readonly<Record<string, string>>;
+  readonly genericJson: string;
+  readonly clients: readonly McpClientPresetView[];
+}
+
+/** `POST /api/mcp/apply` 成功载荷。 */
+export interface McpApplyPayload {
+  readonly clientId: McpClientId;
+  readonly configPath: string;
+  readonly backupPath: string | null;
+  readonly createdNew: boolean;
+  readonly serverName: string;
+  readonly appliedAt: string;
+}

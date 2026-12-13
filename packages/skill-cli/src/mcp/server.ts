@@ -1,0 +1,265 @@
+/**
+ * `psb mcp` 标准输入/输出（stdio）JSON-RPC 2.0 MCP Server（ADR-0103 / D-304）。
+ *
+ * 严格约束：
+ * 1. 支持 MCP `2025-03-26` 与 `2024-11-05`；
+ * 2. 兼容 NDJSON（每行 JSON）与 `Content-Length` 帧头；
+ * 3. `stdout` 仅输出合法 JSON-RPC 2.0 报文；人类日志/错误一律走 `stderr`（`--quiet` 可静默）。
+ */
+
+import type { KernelDeps } from '../types.js';
+import { MCP_PROMPTS, getMcpPrompt } from './prompts.js';
+import {
+  JSON_RPC_ERRORS,
+  JsonRpcFrameParser,
+  encodeJsonRpcFrame,
+  formatJsonRpcError,
+  formatJsonRpcSuccess,
+  parseJsonRpcMessage,
+  type FramingMode,
+  type JsonRpcRequest,
+  type JsonRpcResponse,
+} from './protocol.js';
+import { MCP_RESOURCES, readMcpResource } from './resources.js';
+import { MCP_TOOLS, callMcpTool, type McpRuntimeContext } from './tools.js';
+
+const SUPPORTED_PROTOCOL_VERSIONS = ['2025-03-26', '2024-11-05'] as const;
+const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
+
+export interface McpServerOptions {
+  readonly root: string;
+  readonly quiet: boolean;
+  readonly deps: KernelDeps;
+}
+
+export interface McpServerInstance {
+  handleRequest(request: JsonRpcRequest): Promise<JsonRpcResponse | null>;
+  processRawFrame(raw: string): Promise<JsonRpcResponse | null>;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function negotiateProtocolVersion(params: unknown): string {
+  if (isRecord(params) && typeof params['protocolVersion'] === 'string') {
+    const requested = params['protocolVersion'];
+    if ((SUPPORTED_PROTOCOL_VERSIONS as readonly string[]).includes(requested)) {
+      return requested;
+    }
+  }
+  return DEFAULT_PROTOCOL_VERSION;
+}
+
+export function createMcpServer(options: McpServerOptions): McpServerInstance {
+  const ctx: McpRuntimeContext = {
+    root: options.root,
+    quiet: options.quiet,
+    deps: options.deps,
+  };
+
+  const logStderr = (message: string): void => {
+    if (!options.quiet) {
+      options.deps.stderr(`psb mcp: ${message}\n`);
+    }
+  };
+
+  const handleRequest = async (request: JsonRpcRequest): Promise<JsonRpcResponse | null> => {
+    const isNotification = request.id === undefined;
+
+    if (
+      request.method === 'notifications/initialized' ||
+      request.method === 'notifications/cancelled'
+    ) {
+      return null;
+    }
+
+    if (isNotification && request.method.startsWith('notifications/')) {
+      return null;
+    }
+
+    const id = request.id ?? null;
+
+    try {
+      switch (request.method) {
+        case 'initialize': {
+          const protocolVersion = negotiateProtocolVersion(request.params);
+          logStderr(`initialized (${protocolVersion}) for root ${options.root}`);
+          return formatJsonRpcSuccess(id, {
+            protocolVersion,
+            capabilities: {
+              tools: { listChanged: false },
+              resources: { subscribe: false, listChanged: false },
+              prompts: { listChanged: false },
+            },
+            serverInfo: {
+              name: 'light-studio-psb',
+              version: options.deps.version,
+            },
+            instructions:
+              'Connected to Light Studio photography site workspace. Always inspect via psb_site_overview and psb_list_assets_and_works before editing. Never invent unrecorded photo metadata or bypass psb_run_check.',
+          });
+        }
+
+        case 'ping':
+          return formatJsonRpcSuccess(id, {});
+
+        case 'tools/list':
+          return formatJsonRpcSuccess(id, { tools: MCP_TOOLS });
+
+        case 'tools/call': {
+          if (!isRecord(request.params) || typeof request.params['name'] !== 'string') {
+            return formatJsonRpcError(
+              id,
+              JSON_RPC_ERRORS.INVALID_PARAMS,
+              'tools/call requires params.name (string)',
+            );
+          }
+          const result = await callMcpTool(
+            ctx,
+            request.params['name'],
+            request.params['arguments'],
+          );
+          return formatJsonRpcSuccess(id, result);
+        }
+
+        case 'resources/list':
+          return formatJsonRpcSuccess(id, { resources: MCP_RESOURCES });
+
+        case 'resources/read': {
+          if (!isRecord(request.params) || typeof request.params['uri'] !== 'string') {
+            return formatJsonRpcError(
+              id,
+              JSON_RPC_ERRORS.INVALID_PARAMS,
+              'resources/read requires params.uri (string)',
+            );
+          }
+          const read = await readMcpResource(ctx, request.params['uri']);
+          if (!read.ok) {
+            return formatJsonRpcError(id, JSON_RPC_ERRORS.INVALID_PARAMS, read.message);
+          }
+          return formatJsonRpcSuccess(id, { contents: read.contents });
+        }
+
+        case 'prompts/list':
+          return formatJsonRpcSuccess(id, { prompts: MCP_PROMPTS });
+
+        case 'prompts/get': {
+          if (!isRecord(request.params) || typeof request.params['name'] !== 'string') {
+            return formatJsonRpcError(
+              id,
+              JSON_RPC_ERRORS.INVALID_PARAMS,
+              'prompts/get requires params.name (string)',
+            );
+          }
+          const prompt = getMcpPrompt(request.params['name'], request.params['arguments']);
+          if (!prompt.ok) {
+            return formatJsonRpcError(id, JSON_RPC_ERRORS.INVALID_PARAMS, prompt.message);
+          }
+          return formatJsonRpcSuccess(id, {
+            description: prompt.description,
+            messages: prompt.messages,
+          });
+        }
+
+        default:
+          if (isNotification) {
+            return null;
+          }
+          return formatJsonRpcError(
+            id,
+            JSON_RPC_ERRORS.METHOD_NOT_FOUND,
+            `Method not found: ${request.method}`,
+          );
+      }
+    } catch (error) {
+      const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      logStderr(`internal error on ${request.method}: ${detail}`);
+      if (isNotification) {
+        return null;
+      }
+      return formatJsonRpcError(id, JSON_RPC_ERRORS.INTERNAL_ERROR, detail);
+    }
+  };
+
+  const processRawFrame = async (raw: string): Promise<JsonRpcResponse | null> => {
+    const parsed = parseJsonRpcMessage(raw);
+    if (!parsed.ok) {
+      return parsed.response;
+    }
+    return handleRequest(parsed.request);
+  };
+
+  return {
+    handleRequest,
+    processRawFrame,
+  };
+}
+
+export async function runMcpStdio(options: McpServerOptions): Promise<number> {
+  const server = createMcpServer(options);
+  const parser = new JsonRpcFrameParser();
+  const input = options.deps.stdin ?? process.stdin;
+  const writeFrame = (response: JsonRpcResponse, mode: FramingMode): void => {
+    const encoded = encodeJsonRpcFrame(response, mode);
+    if (options.deps.stdoutStream !== undefined) {
+      options.deps.stdoutStream.write(encoded);
+    } else {
+      options.deps.stdout(encoded);
+    }
+  };
+
+  let chain: Promise<void> = Promise.resolve();
+
+  const enqueueFrame = (raw: string, mode: FramingMode): void => {
+    chain = chain
+      .then(async () => {
+        const response = await server.processRawFrame(raw);
+        if (response !== null) {
+          writeFrame(response, mode);
+        }
+      })
+      .catch((error: unknown) => {
+        if (!options.quiet) {
+          options.deps.stderr(
+            `psb mcp: fatal frame processing error: ${error instanceof Error ? error.message : String(error)}\n`,
+          );
+        }
+      });
+  };
+
+  await new Promise<void>((resolveDone) => {
+    const onData = (chunk: string | Buffer): void => {
+      const frames = parser.push(chunk);
+      for (const frame of frames) {
+        enqueueFrame(frame.raw, frame.mode);
+      }
+    };
+    const finish = (): void => {
+      input.off('data', onData);
+      input.off('end', finish);
+      input.off('close', finish);
+      input.off('error', onError);
+      resolveDone();
+    };
+    const onError = (error: unknown): void => {
+      if (!options.quiet) {
+        options.deps.stderr(
+          `psb mcp: stdin error: ${error instanceof Error ? error.message : String(error)}\n`,
+        );
+      }
+      finish();
+    };
+
+    input.on('data', onData);
+    input.once('end', finish);
+    input.once('close', finish);
+    input.once('error', onError);
+    if (typeof (input as { resume?: () => void }).resume === 'function') {
+      (input as { resume: () => void }).resume();
+    }
+  });
+
+  await chain;
+  return 0;
+}

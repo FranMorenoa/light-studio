@@ -67,6 +67,9 @@ import type {
   ImportScanPayload,
   LibraryPayload,
   LoginRequest,
+  McpApplyPayload,
+  McpClientId,
+  McpPresetsPayload,
   OpenPayload,
   PageContentPayload,
   PageFallbackDigestsPayload,
@@ -360,6 +363,10 @@ export interface StudioClient {
   ): Promise<ApiResult<BackupRestoreCommitPayload>>;
   /** 项目最近 30 条提交（GET /api/timeline，只读；不写 Git、不做回滚）。 */
   timeline(): Promise<ApiResult<TimelinePayload>>;
+  /** 读取外接 AI 助手连接预设与桌面端配置探测结果（GET /api/mcp/presets）。 */
+  mcpPresets(): Promise<ApiResult<McpPresetsPayload>>;
+  /** 仅桌面端：自动备份并写入指定白名单 AI 客户端配置（POST /api/mcp/apply）。 */
+  mcpApply(clientId: McpClientId): Promise<ApiResult<McpApplyPayload>>;
 }
 
 export function createStudioClient(): StudioClient {
@@ -649,6 +656,8 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         input ?? {},
       ),
     timeline: () => request<TimelinePayload>('/api/timeline'),
+    mcpPresets: () => request<McpPresetsPayload>('/api/mcp/presets'),
+    mcpApply: (clientId) => post<McpApplyPayload>('/api/mcp/apply', { clientId }),
     async probePreview(locale, address?): Promise<PreviewProbe> {
       const headers = new Headers();
       if (token !== undefined) {

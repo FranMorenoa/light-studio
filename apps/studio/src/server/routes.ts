@@ -87,6 +87,12 @@ import {
   readWebReleases,
   rollbackWebRelease,
 } from './web-release.js';
+import {
+  applyMcpClientConfig,
+  buildMcpPresets,
+  isMcpClientId,
+  type McpConfigEnv,
+} from './mcp-config.js';
 
 /** 事件流订阅：`/api/events`（token 照查——EventSource 带不了头，客户端用 fetch 流）。 */
 function openEventStream(res: ServerResponse, hub: EventHub): void {
@@ -125,6 +131,7 @@ export interface RouterDeps {
   readonly lifecycleMutex?: ServerLifecycleMutex;
   readonly webRoot?: string;
   readonly releaseLinkAdapter?: ReleaseLinkAdapter;
+  readonly mcpConfigEnv?: McpConfigEnv;
 }
 
 function isDesktopOnlyRoute(pathname: string): boolean {
@@ -132,6 +139,7 @@ function isDesktopOnlyRoute(pathname: string): boolean {
     pathname === '/api/open' ||
     pathname === '/api/import/scan' ||
     pathname === '/api/import/apply' ||
+    pathname === '/api/mcp/apply' ||
     /^\/api\/import\/thumb\/[^/]+$/u.test(pathname)
   );
 }
@@ -1950,6 +1958,76 @@ export async function handleRequest(
             },
             deps.service.importDeps,
           ),
+        );
+      });
+      return;
+    case '/api/mcp/presets':
+      await respondRead(res, method, pathname, async () => {
+        if (runtimeMode === 'desktop' && deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const env: McpConfigEnv = {
+          ...(deps.mcpConfigEnv ?? {}),
+          productionStyleFamilyRoots:
+            deps.mcpConfigEnv?.productionStyleFamilyRoots ??
+            deps.service.productionStyleFamilyRoots,
+          runtimeVendorRoots:
+            deps.mcpConfigEnv?.runtimeVendorRoots ?? deps.service.runtimeVendorRoots,
+        };
+        const value = await buildMcpPresets({
+          runtimeMode,
+          projectRoot: deps.service.root,
+          env,
+        });
+        sendEnvelope(res, { ok: true, value });
+      });
+      return;
+    case '/api/mcp/apply':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (!isRecord(body)) {
+          sendEnvelope(res, usageFailure('body', 'object', describeType(body)));
+          return;
+        }
+        const extraKeys = Object.keys(body).filter((key) => key !== 'clientId');
+        if (extraKeys.length > 0) {
+          sendEnvelope(
+            res,
+            usageFailure(extraKeys[0]!, 'only clientId is allowed', 'unexpected-field'),
+          );
+          return;
+        }
+        const clientId = body['clientId'];
+        if (!isMcpClientId(clientId)) {
+          sendEnvelope(
+            res,
+            usageFailure(
+              'clientId',
+              'claude-desktop | cursor | windsurf | codex',
+              typeof clientId === 'string' ? clientId : describeType(clientId),
+            ),
+          );
+          return;
+        }
+        const env: McpConfigEnv = {
+          ...(deps.mcpConfigEnv ?? {}),
+          productionStyleFamilyRoots:
+            deps.mcpConfigEnv?.productionStyleFamilyRoots ??
+            deps.service.productionStyleFamilyRoots,
+          runtimeVendorRoots:
+            deps.mcpConfigEnv?.runtimeVendorRoots ?? deps.service.runtimeVendorRoots,
+        };
+        sendEnvelope(
+          res,
+          await applyMcpClientConfig({
+            clientId,
+            projectRoot: deps.service.root,
+            env,
+          }),
         );
       });
       return;

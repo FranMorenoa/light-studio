@@ -7,6 +7,7 @@
  */
 
 import type { Failure } from '@psb/skill-cli';
+import type { McpConfigEnv } from './mcp-config.js';
 
 /** 信封的失败半边：`{ ok: false, ...Failure }`（HTTP 层统一 200，界面按 errorKind 分支）。 */
 export type StudioFailure = Failure & { readonly ok: false };
@@ -284,6 +285,8 @@ export interface StudioServerOptions {
   readonly maxRestoreArchiveBytes?: number;
   /** 备份恢复 `.tar.gz` 解压总字节上限（默认 2 GiB，防压缩炸弹）。 */
   readonly maxRestoreExtractedBytes?: number;
+  /** 可注入 MCP 客户端配置探测与写入环境（单测隔离用）。 */
+  readonly mcpConfigEnv?: McpConfigEnv;
 }
 
 export interface StudioServer {

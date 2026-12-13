@@ -27,7 +27,16 @@ import { usageError, type CliFailure } from './errors.js';
  * （`content` 6 个动作路径、`link set`、`export`）。
  */
 export type CommandName =
-  'init' | 'check' | 'build' | 'publish' | 'verify' | 'session' | 'content' | 'link' | 'export';
+  | 'init'
+  | 'check'
+  | 'build'
+  | 'publish'
+  | 'verify'
+  | 'session'
+  | 'content'
+  | 'link'
+  | 'export'
+  | 'mcp';
 
 /** `psb session` 的四个动作。 */
 export type SessionAction = 'begin' | 'status' | 'end' | 'force-unlock';
@@ -277,6 +286,7 @@ export const COMMAND_OPTIONS: Readonly<Record<CommandName, readonly OptionSpec[]
     { name: 'modules', kind: 'value' },
   ],
   export: [{ name: 'out', kind: 'value' }],
+  mcp: [],
 };
 
 /** `psb content` 各动作路径的专属选项（ADR-0037 §2.3 ①②③④⑤⑥⑪⑫）。 */
@@ -327,6 +337,7 @@ export const COMMAND_NAMES: readonly CommandName[] = [
   'content',
   'link',
   'export',
+  'mcp',
 ];
 
 export const SESSION_ACTIONS: readonly SessionAction[] = ['begin', 'status', 'end', 'force-unlock'];
@@ -463,7 +474,8 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
       if (!isCommandName(token)) {
         return usageError({
           arg: 'command',
-          expected: 'init | check | build | publish | verify | session | content | link | export',
+          expected:
+            'init | check | build | publish | verify | session | content | link | export | mcp',
           received: token,
         });
       }
@@ -519,7 +531,7 @@ function tokenize(argv: readonly string[]): RawTokens | CliFailure {
   if (command === undefined) {
     return usageError({
       arg: 'command',
-      expected: 'init | check | build | publish | verify | session | content | link | export',
+      expected: 'init | check | build | publish | verify | session | content | link | export | mcp',
       received: '',
     });
   }
@@ -1313,6 +1325,13 @@ export function parseInvocation(
         help: false,
         version: false,
         invocation: { command, global, export: exp, commandLabel: 'export' },
+      };
+    }
+    case 'mcp': {
+      return {
+        help: false,
+        version: false,
+        invocation: { command, global, commandLabel: 'mcp' },
       };
     }
   }

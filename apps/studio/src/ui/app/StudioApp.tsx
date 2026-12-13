@@ -65,6 +65,8 @@ import type {
   StatePayload,
 } from '../data/types.js';
 import { CollectionsPage } from '../features/collections/CollectionsPage.js';
+import { AiHubPage } from '../features/ai-hub/AiHubPage.js';
+import { getAiHubCopy } from '../features/ai-hub/ai-hub-copy.js';
 import { ImportPage } from '../features/import/ImportPage.js';
 import { PageEditorPage } from '../features/page-editor/PageEditorPage.js';
 import { TopbarPortal } from '../features/page-editor/TopbarPortal.js';
@@ -1138,6 +1140,8 @@ export function StudioApp(props: StudioAppProps): ReactElement {
 }
 
 function NavList(props: { route: RouteId }): ReactElement {
+  const uiLang = useUiLanguage();
+  const aiNavLabel = getAiHubCopy(uiLang).navLabel;
   return (
     <ul aria-label={messages.app.navLabel} className="psb-nav">
       {NAV_GROUPS.map((group) => (
@@ -1149,23 +1153,26 @@ function NavList(props: { route: RouteId }): ReactElement {
         >
           <span className="psb-nav-caption psb-sr-only">{messages.navGroups[group.id]}</span>
           <ul className="psb-nav-group-list">
-            {group.items.map((item) => (
-              <li key={item.id}>
-                <a
-                  aria-current={props.route === item.id ? 'page' : undefined}
-                  className={
-                    item.emphasis === 'publish'
-                      ? 'psb-nav-item psb-nav-item--publish'
-                      : 'psb-nav-item'
-                  }
-                  href={routeToHash(item.id)}
-                  title={messages.nav[item.id]}
-                >
-                  <NavIcon name={item.icon} />
-                  <span className="psb-nav-label">{messages.nav[item.id]}</span>
-                </a>
-              </li>
-            ))}
+            {group.items.map((item) => {
+              const label = item.id === 'ai' ? aiNavLabel : messages.nav[item.id];
+              return (
+                <li key={item.id}>
+                  <a
+                    aria-current={props.route === item.id ? 'page' : undefined}
+                    className={
+                      item.emphasis === 'publish'
+                        ? 'psb-nav-item psb-nav-item--publish'
+                        : 'psb-nav-item'
+                    }
+                    href={routeToHash(item.id)}
+                    title={label}
+                  >
+                    <NavIcon name={item.icon} />
+                    <span className="psb-nav-label">{label}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </li>
       ))}
@@ -1231,6 +1238,28 @@ function MainArea(props: {
             assets={data.assets ?? []}
             works={data.works ?? []}
             pages={data.pages ?? []}
+          />
+        </>
+      );
+    case 'ai':
+      return (
+        <>
+          {banner}
+          <AiHubPage
+            client={props.client}
+            siteContext={{
+              siteName:
+                data.project.site.name.trim().length > 0
+                  ? data.project.site.name
+                  : messages.topbar.siteFallback,
+              projectRoot: data.root,
+              assetCount: data.counts.assets,
+              workCount: data.counts.works,
+              collectionCount: data.counts.collections,
+              pageCount: data.counts.pages,
+              styleFamilyId: data.project.site.styleFamily?.id ?? null,
+              locales: data.project.site.locales,
+            }}
           />
         </>
       );

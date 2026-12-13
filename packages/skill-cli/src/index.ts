@@ -187,3 +187,23 @@ export { createZip, dosDateTimeOf } from './zip.js';
 export type { ZipArchive, ZipEntryInput } from './zip.js';
 export { SITE_TEMPLATE_RECIPES, assembleSiteTemplate } from './site-templates.js';
 export type { LocalizedRecipeText, SiteTemplateMetadata } from './site-templates.js';
+export {
+  MCP_PROMPTS,
+  MCP_RESOURCES,
+  MCP_TOOLS,
+  createMcpServer,
+  runMcpStdio,
+  searchBlocksCatalog,
+} from './mcp/index.js';
+export type {
+  CatalogBlockSummary,
+  JsonRpcResponse,
+  McpPromptDefinition,
+  McpResourceDefinition,
+  McpServerInstance,
+  McpServerOptions,
+  McpToolCallResult,
+  McpToolDefinition,
+  SearchBlocksOptions,
+  SearchBlocksResult,
+} from './mcp/index.js';

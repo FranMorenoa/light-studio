@@ -324,9 +324,12 @@ export function parseImplCommands(argsText) {
     };
   }
   const composedRoots = new Set(['session', 'content', 'link']);
+  // 依 ADR-0103 / D-304：`psb mcp` 是长连接 stdio JSON-RPC 2.0 服务桥接子命令，
+  // 不走 skill-commands.md §3.2 单信封业务命令面，故保持冻结规格 §2.1 原文不动并排除双向比对。
+  const serviceBridgeCommands = new Set(['mcp']);
   const names = new Set();
   for (const name of commandNames) {
-    if (composedRoots.has(name)) {
+    if (composedRoots.has(name) || serviceBridgeCommands.has(name)) {
       continue;
     }
     names.add(name);

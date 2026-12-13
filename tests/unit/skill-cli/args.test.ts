@@ -87,6 +87,7 @@ describe('§2 命令面封闭', () => {
     { argv: ['build'], command: 'build', label: 'build' },
     { argv: ['publish'], command: 'publish', label: 'publish' },
     { argv: ['verify'], command: 'verify', label: 'verify' },
+    { argv: ['mcp'], command: 'mcp', label: 'mcp' },
     { argv: ['session', 'begin'], command: 'session', label: 'session begin' },
     { argv: ['session', 'status'], command: 'session', label: 'session status' },
     { argv: ['session', 'end', '--session', SESSION_ID], command: 'session', label: 'session end' },
@@ -147,6 +148,7 @@ describe('§3.1 全局参数', () => {
 
   it('§3.1：--no-commit 只在 init / build / publish 上合法，默认关闭', () => {
     expectUsage(['check', '--no-commit']);
+    expectUsage(['mcp', '--no-commit']);
     expectUsage(['session', 'status', '--no-commit']);
 
     for (const argv of [
@@ -164,6 +166,7 @@ describe('§3.1 全局参数', () => {
 
   it('§3.1：--wait 只在写命令上有效，默认 0，范围 0–300', () => {
     expectUsage(['check', '--wait', '5']);
+    expectUsage(['mcp', '--wait', '5']);
     expectUsage(['build', '--wait', '-1']);
     expectUsage(['build', '--wait', '301']);
     expectUsage(['build', '--wait', 'abc']);

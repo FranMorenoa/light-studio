@@ -33,6 +33,9 @@ export interface KernelDeps {
   readonly cwd: string;
   readonly stdout: (text: string) => void;
   readonly stderr: (text: string) => void;
+  /** 可选注入流：供 `psb mcp` 在单测中驱动标准输入/输出，缺省读 `process.stdin` / 写 `stdout`。 */
+  readonly stdin?: NodeJS.ReadableStream;
+  readonly stdoutStream?: NodeJS.WritableStream;
 }
 
 export interface CommandContext {
