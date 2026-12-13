@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import type { BlockPageView } from '@psb/compose';
 import type {
   AssetArtifactFile,
+  BlockClickAction,
   BlockResourceView,
   ComposedImage,
   Diagnostic,
@@ -11,7 +13,7 @@ import type {
   Sha256Hex,
   SiteManifestV2,
 } from '@psb/core-schema';
-import { isSafeExternalUrl } from '@psb/core-schema';
+import { isDefaultFocalPoint, isSafeExternalUrl, normalizeFocalPoint } from '@psb/core-schema';
 import type { BlockBundle } from '@psb/templates';
 import {
   assembleItemCaption,
@@ -19,6 +21,7 @@ import {
   escapeBlockText,
   hasInteractiveElement,
   prepareBlockMarkup,
+  type BlockImagePreloadCandidate,
   type BlockRenderImageVariant,
   type BlockRenderItem,
   type BlockRenderLink,
@@ -26,6 +29,7 @@ import {
 import { resolveHref } from './href.js';
 import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
 import { ANTI_THEFT_CSS, buildAntiTheftScriptSource } from './anti-theft.js';
+import { LIGHTBOX_CSS, LIGHTBOX_SCRIPT_SOURCE } from './lightbox.js';
 import { blockHref, NEUTRAL_CHROME_CSS, renderNeutralChrome } from './neutral-chrome.js';
 import { neutralMessage, renderNeutralState } from './neutral-state.js';
 import type { Result } from './result.js';
@@ -82,21 +86,50 @@ function imageView(value: unknown): ComposedImage | undefined {
 }
 
 const BLOCK_IMAGE_SIZES = '(min-width: 767px) 50vw, 100vw';
-const FORMAT_PRIORITY: Record<AssetArtifactFile['format'], number> = {
+const FALLBACK_FORMAT_PRIORITY: Record<'webp' | 'jpeg', number> = {
   webp: 0,
   jpeg: 1,
-  avif: 2,
 };
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
 
-function selectResponsiveFiles(files: readonly AssetArtifactFile[]): readonly AssetArtifactFile[] {
-  const byWidth = new Map<number, AssetArtifactFile>();
+export interface DualFormatResponsiveFiles {
+  readonly fallbackFiles: readonly AssetArtifactFile[];
+  readonly avifFiles: readonly AssetArtifactFile[];
+}
+
+export function selectDualFormatResponsiveFiles(
+  files: readonly AssetArtifactFile[],
+): DualFormatResponsiveFiles {
+  const avifByWidth = new Map<number, AssetArtifactFile>();
+  const nonAvifByWidth = new Map<number, AssetArtifactFile>();
   for (const file of files) {
-    const current = byWidth.get(file.w);
-    if (current === undefined || FORMAT_PRIORITY[file.format] < FORMAT_PRIORITY[current.format]) {
-      byWidth.set(file.w, file);
+    if (file.format === 'avif') {
+      if (!avifByWidth.has(file.w)) {
+        avifByWidth.set(file.w, file);
+      }
+      continue;
+    }
+    const current = nonAvifByWidth.get(file.w);
+    if (
+      current === undefined ||
+      (current.format !== 'avif' &&
+        FALLBACK_FORMAT_PRIORITY[file.format] < FALLBACK_FORMAT_PRIORITY[current.format])
+    ) {
+      nonAvifByWidth.set(file.w, file);
     }
   }
-  return [...byWidth.values()].sort((left, right) => left.w - right.w);
+  const sortedAvif = [...avifByWidth.values()].sort((left, right) => left.w - right.w);
+  const sortedNonAvif = [...nonAvifByWidth.values()].sort((left, right) => left.w - right.w);
+  if (sortedNonAvif.length === 0) {
+    return {
+      fallbackFiles: sortedAvif,
+      avifFiles: [],
+    };
+  }
+  return {
+    fallbackFiles: sortedNonAvif,
+    avifFiles: sortedAvif,
+  };
 }
 
 function publicExif(exif: ComposedImage['exif']): ComposedImage['exif'] {
@@ -185,7 +218,16 @@ function outputFile(
   return { kind, bytes, sha256, path: 'assets/' + sha256 + '.' + extension };
 }
 
-function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
+function neutralBlock(
+  block: ResolvedBlock,
+  page: BlockPageView,
+): {
+  readonly html: string;
+  readonly styleHashes: readonly string[];
+  readonly preloadCandidates: readonly BlockImagePreloadCandidate[];
+} {
+  const styleHashes = new Set<string>();
+  const preloadCandidates: BlockImagePreloadCandidate[] = [];
   const text = Object.entries(block.inputs)
     .flatMap(([name, input]) =>
       typeof input.value === 'string' && input.value !== ''
@@ -200,23 +242,48 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
   const items = Object.values(block.inputs).flatMap((input) => contentItems(input.value));
   const images = items
     .map((item) => {
-      const responsiveFiles = selectResponsiveFiles(item.image.files);
-      const file = responsiveFiles[0];
+      const { fallbackFiles, avifFiles } = selectDualFormatResponsiveFiles(item.image.files);
+      const file = fallbackFiles[0];
       if (file === undefined) throw new Error('Missing resolved image');
+      const fallbackSrcset = fallbackFiles
+        .map((candidate) => `${blockHref(page, candidate.path)} ${candidate.w}w`)
+        .join(', ');
       const srcsetAttr =
-        responsiveFiles.length > 1
+        fallbackFiles.length > 1
           ? ' srcset="' +
-            escapeBlockText(
-              responsiveFiles
-                .map((candidate) => `${blockHref(page, candidate.path)} ${candidate.w}w`)
-                .join(', '),
-            ) +
+            escapeBlockText(fallbackSrcset) +
             '" sizes="' +
             escapeBlockText(BLOCK_IMAGE_SIZES) +
             '"'
           : '';
-      return (
-        '<figure><img src="' +
+      const styleDecls: string[] = [];
+      if (item.image.focalPoint !== undefined && !isDefaultFocalPoint(item.image.focalPoint)) {
+        const fp = normalizeFocalPoint(item.image.focalPoint);
+        const pct = (axis: number): string => `${String(Number((axis * 100).toFixed(2)))}%`;
+        styleDecls.push(`object-position:${pct(fp.x)} ${pct(fp.y)}`);
+      }
+      let ambientAttr = '';
+      if (
+        item.image.ambientColors !== undefined &&
+        HEX_COLOR_RE.test(item.image.ambientColors.top) &&
+        HEX_COLOR_RE.test(item.image.ambientColors.bottom)
+      ) {
+        const top = item.image.ambientColors.top.toLowerCase();
+        const bottom = item.image.ambientColors.bottom.toLowerCase();
+        styleDecls.push(
+          `background-image:linear-gradient(180deg,${top} 0%,${bottom} 100%)`,
+          `background-color:${top}`,
+        );
+        ambientAttr = ' data-psb-ambient="1"';
+      }
+      let styleAttr = '';
+      if (styleDecls.length > 0) {
+        const rawStyle = styleDecls.join(';');
+        styleHashes.add("'sha256-" + createHash('sha256').update(rawStyle).digest('base64') + "'");
+        styleAttr = ' style="' + escapeBlockText(rawStyle) + '"';
+      }
+      const imgHtml =
+        '<img src="' +
         escapeBlockText(blockHref(page, file.path)) +
         '" width="' +
         item.image.width +
@@ -224,10 +291,38 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
         item.image.height +
         '"' +
         srcsetAttr +
+        ambientAttr +
+        styleAttr +
         ' alt="' +
         escapeBlockText(item.image.alt) +
-        '"></figure>'
-      );
+        '">';
+      if (avifFiles.length > 0) {
+        const avifSrcset = avifFiles
+          .map((candidate) => `${blockHref(page, candidate.path)} ${candidate.w}w`)
+          .join(', ');
+        preloadCandidates.push({
+          type: 'image/avif',
+          imagesrcset: avifSrcset,
+          imagesizes: BLOCK_IMAGE_SIZES,
+          loading: 'auto',
+        });
+        return (
+          '<figure><picture data-psb-picture="1"><source type="image/avif" srcset="' +
+          escapeBlockText(avifSrcset) +
+          '" sizes="' +
+          escapeBlockText(BLOCK_IMAGE_SIZES) +
+          '">' +
+          imgHtml +
+          '</picture></figure>'
+        );
+      }
+      preloadCandidates.push({
+        type: file.format === 'jpeg' ? 'image/jpeg' : 'image/webp',
+        imagesrcset: fallbackSrcset,
+        imagesizes: BLOCK_IMAGE_SIZES,
+        loading: 'auto',
+      });
+      return '<figure>' + imgHtml + '</figure>';
     })
     .join('');
   const links = Object.entries(block.inputs)
@@ -279,7 +374,11 @@ function neutralBlock(block: ResolvedBlock, page: BlockPageView): string {
       });
     })
     .join('');
-  return '<div class="psb-neutral-content">' + text + images + links + '</div>';
+  return {
+    html: '<div class="psb-neutral-content">' + text + images + links + '</div>',
+    styleHashes: [...styleHashes],
+    preloadCandidates,
+  };
 }
 
 const IMAGE_INPUT_TYPES = new Set(['works', 'collection', 'assets', 'context']);
@@ -297,18 +396,32 @@ export function projectBlockRenderItems(
   return selected
     .flatMap((contract) => contentItems(block.inputs[contract.name]?.value))
     .map((item) => {
-      const responsiveFiles = selectResponsiveFiles(item.image.files);
-      const primary = responsiveFiles[0];
+      const { fallbackFiles, avifFiles } = selectDualFormatResponsiveFiles(item.image.files);
+      const primary = fallbackFiles[0];
       if (primary === undefined) throw new Error('Missing resolved image');
-      const variants: BlockRenderImageVariant[] = responsiveFiles.map((file) => ({
+      const fallbackVariants: BlockRenderImageVariant[] = fallbackFiles.map((file) => ({
         url: blockHref(page, file.path),
         w: file.w,
         format: file.format,
       }));
+      const avifVariants: BlockRenderImageVariant[] = avifFiles.map((file) => ({
+        url: blockHref(page, file.path),
+        w: file.w,
+        format: file.format,
+      }));
+      const variants: BlockRenderImageVariant[] = [...avifVariants, ...fallbackVariants];
       const srcset =
-        variants.length > 1
-          ? variants.map((variant) => `${variant.url} ${variant.w}w`).join(', ')
+        fallbackVariants.length > 1
+          ? fallbackVariants.map((variant) => `${variant.url} ${variant.w}w`).join(', ')
           : undefined;
+      const hasSizes = srcset !== undefined || avifVariants.length > 0;
+      const fullImage = blockHref(
+        page,
+        item.image.fullImage ?? fallbackFiles.at(-1)?.path ?? primary.path,
+      );
+      const fullAvifFile = avifFiles.at(-1);
+      const fullAvifImage =
+        fullAvifFile === undefined ? undefined : blockHref(page, fullAvifFile.path);
       const sanitizedExif = publicExif(item.image.exif);
       const effectiveTitle = item.image.titleOverride?.trim() || item.title;
       const effectiveLocation =
@@ -335,7 +448,8 @@ export function projectBlockRenderItems(
         width: item.image.width,
         height: item.image.height,
         variants,
-        ...(srcset === undefined ? {} : { srcset, sizes: BLOCK_IMAGE_SIZES }),
+        ...(srcset === undefined ? {} : { srcset }),
+        ...(hasSizes ? { sizes: BLOCK_IMAGE_SIZES } : {}),
         ...(item.href === undefined ? {} : { href: localBlockHref(page, item.href) }),
         ...(item.image.text === undefined ? {} : { text: item.image.text }),
         ...(item.workText === undefined ? {} : { workText: item.workText }),
@@ -354,8 +468,69 @@ export function projectBlockRenderItems(
         ...(item.image.params === undefined
           ? {}
           : { params: item.image.params.map((entry) => ({ ...entry })) }),
+        ...(item.image.rotation === undefined ? {} : { rotation: item.image.rotation }),
+        ...(item.image.focalPoint === undefined ? {} : { focalPoint: item.image.focalPoint }),
+        ...(item.image.ambientColors === undefined
+          ? {}
+          : { ambientColors: item.image.ambientColors }),
+        fullImage,
+        ...(fullAvifImage === undefined ? {} : { fullAvifImage }),
       };
     });
+}
+
+export function resolveEffectiveBlockClick(
+  block: ResolvedBlock,
+  page: BlockPageView,
+  bundle: BlockRenderBundle | undefined,
+  hasRenderedImages: boolean,
+): {
+  readonly clickAction: BlockClickAction | undefined;
+  readonly enableLightboxRuntime: boolean;
+} {
+  if (block.source === 'system') {
+    return { clickAction: undefined, enableLightboxRuntime: false };
+  }
+  const hasExplicitMap = page.explicitClickActions !== undefined;
+  const instanceExplicit = hasExplicitMap
+    ? page.explicitClickActions[block.instanceId]
+    : block.clickAction !== bundle?.resource.defaultClickAction
+      ? block.clickAction
+      : undefined;
+
+  if (instanceExplicit !== undefined) {
+    return {
+      clickAction: instanceExplicit,
+      enableLightboxRuntime: instanceExplicit === 'lightbox' && hasRenderedImages,
+    };
+  }
+
+  const manifestDefault = bundle?.resource.defaultClickAction ?? block.clickAction;
+  if (manifestDefault === 'link' || manifestDefault === 'work-detail') {
+    return { clickAction: manifestDefault, enableLightboxRuntime: false };
+  }
+  if (manifestDefault === 'lightbox') {
+    const canOwnLightbox = bundle?.enhancement === undefined && hasRenderedImages;
+    return {
+      clickAction: 'lightbox',
+      enableLightboxRuntime: canOwnLightbox,
+    };
+  }
+
+  if (
+    page.defaultLightbox === true &&
+    page.kind !== 'detail' &&
+    block.blockLink === undefined &&
+    bundle?.enhancement === undefined &&
+    hasRenderedImages
+  ) {
+    return {
+      clickAction: 'lightbox',
+      enableLightboxRuntime: true,
+    };
+  }
+
+  return { clickAction: manifestDefault, enableLightboxRuntime: false };
 }
 
 export function renderBlock(input: {
@@ -368,6 +543,8 @@ export function renderBlock(input: {
   resources: BlockOutputFile[];
   styleHashes: string[];
   imagePaths: string[];
+  preloadCandidates: BlockImagePreloadCandidate[];
+  lightboxActive: boolean;
 }> {
   const { block, page, bundle, sha256Hex } = input;
   const selected = bundle.resource.inputs.filter(
@@ -424,6 +601,12 @@ export function renderBlock(input: {
       blockHref(page, file.path),
     ]),
   );
+  const tentativeClick = resolveEffectiveBlockClick(
+    block,
+    page,
+    bundle,
+    items.length > 0 && /<img\b/iu.test(bundle.bundle.html),
+  );
   const prepared = prepareBlockMarkup(bundle.bundle, {
     instanceId: 'i-' + block.instanceId,
     items,
@@ -434,6 +617,7 @@ export function renderBlock(input: {
     linkLists,
     adapted: bundle.resource.adapterVersion === 'w16-s3-content-v1',
     assetUrls: urls,
+    lightbox: tentativeClick.enableLightboxRuntime,
     ...(typeof block.params['headerPreset'] === 'string'
       ? { headerPreset: block.params['headerPreset'] }
       : {}),
@@ -441,7 +625,8 @@ export function renderBlock(input: {
   if (!prepared.ok) return prepared;
 
   let blockHtml = prepared.value.html;
-  const effectiveClickAction = block.clickAction ?? bundle.resource.defaultClickAction ?? 'none';
+  const effectiveClickAction =
+    tentativeClick.clickAction ?? block.clickAction ?? bundle.resource.defaultClickAction ?? 'none';
   if (effectiveClickAction === 'link' && block.blockLink?.href) {
     if (hasInteractiveElement(blockHtml)) {
       return { ok: false, diagnostics: [diagnostic(page, block, 'nested-interactive')] };
@@ -473,7 +658,8 @@ export function renderBlock(input: {
   const imagePaths: string[] = [];
   for (const contract of selected) {
     for (const entry of contentItems(block.inputs[contract.name]?.value)) {
-      for (const file of selectResponsiveFiles(entry.image.files)) {
+      const { fallbackFiles, avifFiles } = selectDualFormatResponsiveFiles(entry.image.files);
+      for (const file of [...avifFiles, ...fallbackFiles]) {
         if (usedUrlSet.has(blockHref(page, file.path)) && !seenImagePaths.has(file.path)) {
           seenImagePaths.add(file.path);
           imagePaths.push(file.path);
@@ -481,6 +667,8 @@ export function renderBlock(input: {
       }
     }
   }
+  const actualHasImages = imagePaths.length > 0 && /<img\b/iu.test(blockHtml);
+  const finalClick = resolveEffectiveBlockClick(block, page, bundle, actualHasImages);
   return {
     ok: true,
     value: {
@@ -488,6 +676,8 @@ export function renderBlock(input: {
       resources: [css, ...used],
       styleHashes: [...prepared.value.styleHashes],
       imagePaths,
+      preloadCandidates: [...prepared.value.preloadCandidates],
+      lightboxActive: finalClick.enableLightboxRuntime,
     },
   };
 }
@@ -533,6 +723,7 @@ function buildSectionOpenTag(
   block: ResolvedBlock,
   page: BlockPageView,
   bundle?: BlockRenderBundle,
+  hasRenderedImages = false,
 ): string {
   const attrs: string[] = [
     `id="block-${escapeBlockText(block.instanceId)}"`,
@@ -547,16 +738,48 @@ function buildSectionOpenTag(
   if (surface?.scrollTransition !== undefined) {
     attrs.push(`data-scroll-transition="${escapeBlockText(surface.scrollTransition)}"`);
   }
-  const explicitClickAction = block.clickAction ?? bundle?.resource.defaultClickAction;
-  if (explicitClickAction !== undefined) {
-    attrs.push(`data-click-action="${escapeBlockText(explicitClickAction)}"`);
+  const decision = resolveEffectiveBlockClick(block, page, bundle, hasRenderedImages);
+  if (decision.clickAction !== undefined) {
+    attrs.push(`data-click-action="${escapeBlockText(decision.clickAction)}"`);
   }
-  if (explicitClickAction === 'work-detail' && block.blockLink?.href) {
+  if (decision.enableLightboxRuntime) {
+    attrs.push('data-psb-lightbox="1"');
+  }
+  if (decision.clickAction === 'work-detail' && block.blockLink?.href) {
     attrs.push(
       `data-work-href="${escapeBlockText(resolvedBlockHref(page, block.blockLink.href))}"`,
     );
   }
   return `<section ${attrs.join(' ')}>`;
+}
+
+function selectHeroPreloadLinks(
+  blockCandidates: readonly (readonly BlockImagePreloadCandidate[])[],
+): string {
+  const seen = new Set<string>();
+  const picked: BlockImagePreloadCandidate[] = [];
+  for (const list of blockCandidates) {
+    for (const candidate of list) {
+      if (candidate.loading !== 'eager') continue;
+      if (seen.has(candidate.imagesrcset)) continue;
+      seen.add(candidate.imagesrcset);
+      picked.push(candidate);
+      if (picked.length >= 2) break;
+    }
+    if (picked.length >= 2) break;
+  }
+  return picked
+    .map(
+      (candidate) =>
+        '<link rel="preload" as="image" type="' +
+        escapeBlockText(candidate.type) +
+        '" imagesrcset="' +
+        escapeBlockText(candidate.imagesrcset) +
+        '" imagesizes="' +
+        escapeBlockText(candidate.imagesizes) +
+        '" fetchpriority="high">',
+    )
+    .join('');
 }
 
 export function renderBlockPage(input: {
@@ -590,6 +813,8 @@ export function renderBlockPage(input: {
   const blocks: RenderedBlockPage['blocks'] = [];
   const imagePaths = new Set<string>();
   const neededVendors = new Set<RuntimeVendorId>();
+  const pagePreloadCandidates: Array<readonly BlockImagePreloadCandidate[]> = [];
+  let pageHasLightbox = false;
   const scripts: Array<{
     instanceId: string;
     module: string;
@@ -643,11 +868,17 @@ export function renderBlockPage(input: {
       }
       if (block.source === 'system') {
         try {
-          body.push(prefix + neutralBlock(block, page) + '</section>');
+          const neutralRendered = neutralBlock(block, page);
+          body.push(prefix + neutralRendered.html + '</section>');
+          for (const hash of neutralRendered.styleHashes) hashes.add(hash);
+          if (neutralRendered.preloadCandidates.length > 0) {
+            pagePreloadCandidates.push(neutralRendered.preloadCandidates);
+          }
           for (const item of Object.values(block.inputs).flatMap((input) =>
             contentItems(input.value),
           )) {
-            for (const file of selectResponsiveFiles(item.image.files)) {
+            const { fallbackFiles, avifFiles } = selectDualFormatResponsiveFiles(item.image.files);
+            for (const file of [...avifFiles, ...fallbackFiles]) {
               imagePaths.add(file.path);
             }
           }
@@ -717,7 +948,16 @@ export function renderBlockPage(input: {
         body.push(prefix + invalidState(page.title) + '</section>');
         continue;
       }
-      body.push(prefix + result.value.html + '</section>');
+      const readyHasImages =
+        result.value.imagePaths.length > 0 && /<img\b/iu.test(result.value.html);
+      const readyPrefix = buildSectionOpenTag(block, page, bundle, readyHasImages);
+      body.push(readyPrefix + result.value.html + '</section>');
+      if (result.value.lightboxActive) {
+        pageHasLightbox = true;
+      }
+      if (result.value.preloadCandidates.length > 0) {
+        pagePreloadCandidates.push(result.value.preloadCandidates);
+      }
       for (const path of result.value.imagePaths) imagePaths.add(path);
       for (const file of result.value.resources) use(file);
       for (const hash of result.value.styleHashes) hashes.add(hash);
@@ -815,6 +1055,13 @@ export function renderBlockPage(input: {
     );
     use(antiTheftRuntime);
   }
+  let lightboxRuntime: BlockOutputFile | undefined;
+  if (pageHasLightbox) {
+    use(outputFile('style', LIGHTBOX_CSS, 'css', sha256Hex));
+    lightboxRuntime = outputFile('script', LIGHTBOX_SCRIPT_SOURCE, 'mjs', sha256Hex);
+    use(lightboxRuntime);
+  }
+  const preloadLinks = selectHeroPreloadLinks(pagePreloadCandidates);
   const chrome = renderNeutralChrome(page, capabilities);
   const css = [...resources.values()]
     .filter((file) => file.kind === 'style')
@@ -877,6 +1124,7 @@ export function renderBlockPage(input: {
     (page.kind === 'withdrawn' || page.kind === 'moved-alias'
       ? '<meta name="robots" content="noindex">'
       : '') +
+    preloadLinks +
     css +
     alternate +
     '</head><body data-button-kit="' +
@@ -911,6 +1159,11 @@ export function renderBlockPage(input: {
       ? ''
       : '<script type="module" src="' +
         escapeBlockText(blockHref(page, antiTheftRuntime.path)) +
+        '"></script>') +
+    (lightboxRuntime === undefined
+      ? ''
+      : '<script type="module" src="' +
+        escapeBlockText(blockHref(page, lightboxRuntime.path)) +
         '"></script>') +
     '</body></html>';
   return {

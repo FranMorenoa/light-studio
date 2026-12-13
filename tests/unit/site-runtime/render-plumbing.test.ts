@@ -402,6 +402,7 @@ describe('site-runtime 渲染水管完整贯通（resolvePageBlocks -> renderBlo
       { key: 'note', label: '冲扫', value: '手调反转片', source: 'manual' },
     ]);
     expect(seriesItem.variants).toEqual([
+      { url: `assets/${MAIN_SHA.slice(0, 12)}-480.avif`, w: 480, format: 'avif' },
       { url: `assets/${MAIN_SHA.slice(0, 12)}-480.webp`, w: 480, format: 'webp' },
       { url: `assets/${MAIN_SHA.slice(0, 12)}-960.webp`, w: 960, format: 'webp' },
       { url: `assets/${MAIN_SHA.slice(0, 12)}-1440.webp`, w: 1440, format: 'webp' },
@@ -432,12 +433,17 @@ describe('site-runtime 渲染水管完整贯通（resolvePageBlocks -> renderBlo
     if (!singleRender.ok) return;
 
     expect(singleRender.value.imagePaths).toEqual([
+      `assets/${MAIN_SHA.slice(0, 12)}-480.avif`,
       `assets/${MAIN_SHA.slice(0, 12)}-480.webp`,
       `assets/${MAIN_SHA.slice(0, 12)}-960.webp`,
       `assets/${MAIN_SHA.slice(0, 12)}-1440.webp`,
       `assets/${DEC_SHA.slice(0, 12)}-480.webp`,
       `assets/${DEC_SHA.slice(0, 12)}-960.webp`,
     ]);
+    expect(singleRender.value.html).toContain('data-psb-picture="1"');
+    expect(singleRender.value.html).toContain(
+      `type="image/avif" srcset="assets/${MAIN_SHA.slice(0, 12)}-480.avif 480w"`,
+    );
     expect(singleRender.value.html).toContain('data-psb-param-accent="#2b5876"');
     expect(singleRender.value.html).toContain('data-psb-param-gap="32"');
     expect(singleRender.value.html).toContain('--psb-param-accent:#2b5876');

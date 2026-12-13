@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import {
+  isDefaultFocalPoint,
   isSafeExternalUrl,
+  normalizeFocalPoint,
   type ExifSummary,
   type LinkRole,
   type ParamItem,
@@ -48,6 +50,7 @@ export interface BlockRenderItem {
   readonly focalPoint?: { readonly x: number; readonly y: number } | undefined;
   readonly ambientColors?: { readonly top: string; readonly bottom: string } | undefined;
   readonly fullImage?: string | undefined;
+  readonly fullAvifImage?: string | undefined;
 }
 export interface BlockRenderLink {
   readonly label: string;
@@ -58,15 +61,24 @@ export interface BlockRenderLink {
 interface HtmlNode {
   tagName?: string;
   nodeName?: string;
+  namespaceURI?: string;
+  parentNode?: HtmlNode | null;
   attrs?: Array<{ name: string; value: string }>;
   childNodes?: HtmlNode[];
   value?: string;
+}
+export interface BlockImagePreloadCandidate {
+  readonly type: 'image/avif' | 'image/webp' | 'image/jpeg';
+  readonly imagesrcset: string;
+  readonly imagesizes: string;
+  readonly loading: 'eager' | 'lazy' | 'auto';
 }
 export interface PreparedBlockMarkup {
   readonly html: string;
   readonly css: string;
   readonly usedUrls: readonly string[];
   readonly styleHashes: readonly string[];
+  readonly preloadCandidates: readonly BlockImagePreloadCandidate[];
 }
 
 export function escapeBlockText(value: string): string {
@@ -526,16 +538,33 @@ function prepareBlockParams(params: Params | undefined): readonly PreparedBlockP
 }
 
 const SRCSET_DESCRIPTOR_RE = /^(?:[1-9]\d*w|[1-9]\d*(?:\.\d+)?x)$/u;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/u;
+const DEFAULT_PICTURE_SIZES = '(min-width: 767px) 50vw, 100vw';
+
+function allowedItemAssetUrls(item: BlockRenderItem): Set<string> {
+  return new Set<string>([
+    item.image,
+    ...(item.variants ?? []).map((variant) => variant.url),
+    ...(item.fullImage === undefined ? [] : [item.fullImage]),
+    ...(item.fullAvifImage === undefined ? [] : [item.fullAvifImage]),
+  ]);
+}
+
+function validateSingleItemAssetUrl(rawUrl: string, item: BlockRenderItem): string | null {
+  if (hasControlChars(rawUrl, false)) return null;
+  const trimmed = rawUrl.trim();
+  if (trimmed === '' || trimmed.startsWith('//') || /\s/u.test(trimmed)) return null;
+  const stripped = stripControlAndWhitespace(trimmed);
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/u.test(stripped)) return null;
+  return allowedItemAssetUrls(item).has(trimmed) ? trimmed : null;
+}
 
 function parseAndValidateSrcset(
   rawSrcset: string,
   item: BlockRenderItem,
 ): readonly string[] | null {
   if (hasControlChars(rawSrcset, false)) return null;
-  const allowedUrls = new Set<string>([
-    item.image,
-    ...(item.variants ?? []).map((variant) => variant.url),
-  ]);
+  const allowedUrls = allowedItemAssetUrls(item);
   const validatedUrls: string[] = [];
   for (const segment of rawSrcset.split(',')) {
     const trimmed = segment.trim();
@@ -553,6 +582,10 @@ function parseAndValidateSrcset(
   return validatedUrls.length > 0 ? validatedUrls : null;
 }
 
+function formatFocalAxisPercent(axis: number): string {
+  return `${String(Number((axis * 100).toFixed(2)))}%`;
+}
+
 export function prepareBlockMarkup(
   bundle: BlockBundle,
   options: {
@@ -566,6 +599,7 @@ export function prepareBlockMarkup(
     readonly links?: Readonly<Record<string, string>>;
     readonly linkLists?: Readonly<Record<string, readonly BlockRenderLink[]>>;
     readonly headerPreset?: string;
+    readonly lightbox?: boolean;
   },
 ): Result<PreparedBlockMarkup> {
   const invalid = (
@@ -879,6 +913,11 @@ export function prepareBlockMarkup(
   }
   const hashes = new Set<string>();
   const declaredCustomProps = new Set<string>();
+  const preloadCandidates: BlockImagePreloadCandidate[] = [];
+  const pictureUpgradeByImg = new WeakMap<
+    HtmlNode,
+    { readonly srcset: string; readonly sizes: string }
+  >();
   const walk = (node: HtmlNode): void => {
     if (node.tagName === 'main') {
       node.tagName = 'div';
@@ -943,13 +982,6 @@ export function prepareBlockMarkup(
           }
         }
       }
-      if (attribute.name === 'style') {
-        const value = rewriteCss('a{' + attribute.value + '}', declaredCustomProps);
-        attribute.value = value.slice(value.indexOf('{') + 1, value.lastIndexOf('}'));
-        hashes.add(
-          "'sha256-" + createHash('sha256').update(attribute.value).digest('base64') + "'",
-        );
-      }
     }
     if (node.tagName === 'img') {
       const srcAttr = node.attrs?.find((attribute) => attribute.name === 'src');
@@ -972,11 +1004,13 @@ export function prepareBlockMarkup(
         ) {
           attrs.push({ name: 'height', value: String(matchedItem.height) });
         }
+        let validatedFallbackSrcset: string | undefined;
         if (matchedItem.srcset !== undefined && matchedItem.srcset.trim() !== '') {
           const validatedUrls = parseAndValidateSrcset(matchedItem.srcset, matchedItem);
           if (validatedUrls === null) {
             failed = true;
           } else {
+            validatedFallbackSrcset = matchedItem.srcset;
             for (const url of validatedUrls) {
               usedUrls.add(url);
             }
@@ -990,6 +1024,181 @@ export function prepareBlockMarkup(
             }
           }
         }
+
+        const existingSizes =
+          attrs.find((attribute) => attribute.name === 'sizes')?.value.trim() ?? '';
+        const effectiveSizes =
+          existingSizes !== ''
+            ? existingSizes
+            : matchedItem.sizes !== undefined && matchedItem.sizes.trim() !== ''
+              ? matchedItem.sizes.trim()
+              : DEFAULT_PICTURE_SIZES;
+
+        const avifVariants = [...(matchedItem.variants ?? [])]
+          .filter((variant) => variant.format === 'avif')
+          .sort((left, right) => left.w - right.w);
+        let validatedAvifSrcset: string | undefined;
+        if (avifVariants.length > 0) {
+          const candidateAvifSrcset = avifVariants
+            .map((variant) => `${variant.url} ${String(variant.w)}w`)
+            .join(', ');
+          const validatedAvifUrls = parseAndValidateSrcset(candidateAvifSrcset, matchedItem);
+          if (validatedAvifUrls === null) {
+            failed = true;
+          } else {
+            validatedAvifSrcset = candidateAvifSrcset;
+            for (const url of validatedAvifUrls) {
+              usedUrls.add(url);
+            }
+            pictureUpgradeByImg.set(node, {
+              srcset: candidateAvifSrcset,
+              sizes: effectiveSizes,
+            });
+          }
+        }
+
+        const fallbackVariants = [...(matchedItem.variants ?? [])]
+          .filter((variant) => variant.format !== 'avif')
+          .sort((left, right) => left.w - right.w);
+        const rawLoading =
+          attrs
+            .find((attribute) => attribute.name.toLowerCase() === 'loading')
+            ?.value.trim()
+            .toLowerCase() ?? '';
+        const loadingMode: BlockImagePreloadCandidate['loading'] =
+          rawLoading === 'eager' ? 'eager' : rawLoading === 'lazy' ? 'lazy' : 'auto';
+        if (validatedAvifSrcset !== undefined) {
+          preloadCandidates.push({
+            type: 'image/avif',
+            imagesrcset: validatedAvifSrcset,
+            imagesizes: effectiveSizes,
+            loading: loadingMode,
+          });
+        } else {
+          const fallbackSrcsetForPreload =
+            validatedFallbackSrcset ??
+            (fallbackVariants.length > 0
+              ? fallbackVariants.map((variant) => `${variant.url} ${String(variant.w)}w`).join(', ')
+              : matchedItem.width !== undefined &&
+                  Number.isInteger(matchedItem.width) &&
+                  matchedItem.width > 0
+                ? `${matchedItem.image} ${String(matchedItem.width)}w`
+                : matchedItem.image);
+          const primaryFormat =
+            fallbackVariants[0]?.format ??
+            (/\.(?:jpe?g)$/iu.test(matchedItem.image) ? 'jpeg' : 'webp');
+          preloadCandidates.push({
+            type: primaryFormat === 'jpeg' ? 'image/jpeg' : 'image/webp',
+            imagesrcset: fallbackSrcsetForPreload,
+            imagesizes: effectiveSizes,
+            loading: loadingMode,
+          });
+        }
+
+        // Focal point object-position & 2-color soft ambient gradient
+        const extraImgStyleDecls: string[] = [];
+        if (matchedItem.focalPoint !== undefined && !isDefaultFocalPoint(matchedItem.focalPoint)) {
+          const fp = normalizeFocalPoint(matchedItem.focalPoint);
+          extraImgStyleDecls.push(
+            `object-position:${formatFocalAxisPercent(fp.x)} ${formatFocalAxisPercent(fp.y)}`,
+          );
+        }
+        if (matchedItem.ambientColors !== undefined) {
+          const rawTop = matchedItem.ambientColors.top.trim();
+          const rawBottom = matchedItem.ambientColors.bottom.trim();
+          if (HEX_COLOR_RE.test(rawTop) && HEX_COLOR_RE.test(rawBottom)) {
+            const top = rawTop.toLowerCase();
+            const bottom = rawBottom.toLowerCase();
+            extraImgStyleDecls.push(
+              `background-image:linear-gradient(180deg,${top} 0%,${bottom} 100%)`,
+              `background-color:${top}`,
+            );
+            if (!attrs.some((attribute) => attribute.name === 'data-psb-ambient')) {
+              attrs.push({ name: 'data-psb-ambient', value: '1' });
+            }
+          }
+        }
+        if (extraImgStyleDecls.length > 0) {
+          const joined = extraImgStyleDecls.join(';');
+          const styleAttr = attrs.find((attribute) => attribute.name === 'style');
+          if (styleAttr === undefined) {
+            attrs.push({ name: 'style', value: joined });
+          } else {
+            const trimmedStyle = styleAttr.value.trim().replace(/;+$/u, '');
+            styleAttr.value = trimmedStyle === '' ? joined : `${trimmedStyle};${joined}`;
+          }
+        }
+
+        // Lightbox HD metadata attributes (emitted on-demand when block enables lightbox)
+        if (options.lightbox === true) {
+          const rawLbSrc =
+            matchedItem.fullImage ?? fallbackVariants.at(-1)?.url ?? matchedItem.image;
+          const validLbSrc = validateSingleItemAssetUrl(rawLbSrc, matchedItem);
+          if (validLbSrc === null) {
+            failed = true;
+          } else {
+            usedUrls.add(validLbSrc);
+            if (!attrs.some((attribute) => attribute.name === 'data-psb-lb-src')) {
+              attrs.push({ name: 'data-psb-lb-src', value: validLbSrc });
+            }
+          }
+          const rawLbAvif = matchedItem.fullAvifImage ?? avifVariants.at(-1)?.url;
+          if (rawLbAvif !== undefined) {
+            const validLbAvif = validateSingleItemAssetUrl(rawLbAvif, matchedItem);
+            if (validLbAvif === null) {
+              failed = true;
+            } else {
+              usedUrls.add(validLbAvif);
+              if (!attrs.some((attribute) => attribute.name === 'data-psb-lb-avif')) {
+                attrs.push({ name: 'data-psb-lb-avif', value: validLbAvif });
+              }
+            }
+          }
+          const lbCaption = stripUnsafeAttrControlChars(
+            (matchedItem.caption ?? assembleItemCaption(matchedItem)).trim(),
+          );
+          if (
+            lbCaption !== '' &&
+            !attrs.some((attribute) => attribute.name === 'data-psb-lb-caption')
+          ) {
+            attrs.push({ name: 'data-psb-lb-caption', value: lbCaption });
+          }
+          const lbExif = stripUnsafeAttrControlChars(
+            (
+              matchedItem.exifLine ??
+              assembleItemExifLine(
+                matchedItem.exif,
+                cleanText(matchedItem.locationNameOverride) || cleanText(matchedItem.locationName),
+              )
+            ).trim(),
+          );
+          if (lbExif !== '' && !attrs.some((attribute) => attribute.name === 'data-psb-lb-exif')) {
+            attrs.push({ name: 'data-psb-lb-exif', value: lbExif });
+          }
+          const rawLbHref = matchedItem.href?.trim() ?? '';
+          if (rawLbHref !== '' && links.has(rawLbHref)) {
+            const strippedHref = stripControlAndWhitespace(rawLbHref);
+            const unsafeScheme =
+              /^[a-zA-Z][a-zA-Z0-9+.-]*:/u.test(strippedHref) && !isSafeExternalUrl(rawLbHref);
+            if (
+              !hasControlChars(rawLbHref, false) &&
+              !strippedHref.startsWith('//') &&
+              !unsafeScheme &&
+              !attrs.some((attribute) => attribute.name === 'data-psb-lb-href')
+            ) {
+              attrs.push({ name: 'data-psb-lb-href', value: rawLbHref });
+            }
+          }
+        }
+      }
+    }
+    for (const attribute of node.attrs ?? []) {
+      if (attribute.name === 'style') {
+        const value = rewriteCss('a{' + attribute.value + '}', declaredCustomProps);
+        attribute.value = value.slice(value.indexOf('{') + 1, value.lastIndexOf('}'));
+        hashes.add(
+          "'sha256-" + createHash('sha256').update(attribute.value).digest('base64') + "'",
+        );
       }
     }
     if (node.tagName === 'a') {
@@ -1015,6 +1224,7 @@ export function prepareBlockMarkup(
     }
     if (node.childNodes !== undefined) {
       const kept: HtmlNode[] = [];
+      const parentIsPicture = node.tagName?.toLowerCase() === 'picture';
       for (const child of node.childNodes) {
         walk(child);
         const omitIndex =
@@ -1023,7 +1233,43 @@ export function prepareBlockMarkup(
           if (!hasVisibleContent(child)) continue;
           child.attrs?.splice(omitIndex, 1);
         }
-        kept.push(child);
+        const upgrade = !parentIsPicture ? pictureUpgradeByImg.get(child) : undefined;
+        if (upgrade !== undefined) {
+          const ns = child.namespaceURI ?? 'http://www.w3.org/1999/xhtml';
+          const instAttr = child.attrs?.find((attribute) => attribute.name === 'data-psb-instance');
+          const sourceNode: HtmlNode = {
+            nodeName: 'source',
+            tagName: 'source',
+            namespaceURI: ns,
+            attrs: [
+              ...(instAttr === undefined
+                ? []
+                : [{ name: 'data-psb-instance', value: instAttr.value }]),
+              { name: 'type', value: 'image/avif' },
+              { name: 'srcset', value: upgrade.srcset },
+              ...(upgrade.sizes !== '' ? [{ name: 'sizes', value: upgrade.sizes }] : []),
+            ],
+            childNodes: [],
+          };
+          const pictureNode: HtmlNode = {
+            nodeName: 'picture',
+            tagName: 'picture',
+            namespaceURI: ns,
+            attrs: [
+              ...(instAttr === undefined
+                ? []
+                : [{ name: 'data-psb-instance', value: instAttr.value }]),
+              { name: 'data-psb-picture', value: '1' },
+            ],
+            childNodes: [sourceNode, child],
+            parentNode: node,
+          };
+          sourceNode.parentNode = pictureNode;
+          child.parentNode = pictureNode;
+          kept.push(pictureNode);
+        } else {
+          kept.push(child);
+        }
       }
       node.childNodes = kept;
     }
@@ -1070,6 +1316,7 @@ export function prepareBlockMarkup(
       css,
       usedUrls: [...usedUrls],
       styleHashes: [...hashes],
+      preloadCandidates,
     },
   };
 }

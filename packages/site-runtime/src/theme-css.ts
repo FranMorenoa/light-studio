@@ -3,6 +3,8 @@ import { buildThemeTokensCss, type FamilyManifest } from '@psb/templates';
 
 export const SITE_SURFACE_SEAM_CSS = `
 [data-psb-root],[data-psb-root] *,[data-psb-root] *::before,[data-psb-root] *::after{box-sizing:border-box;}
+picture[data-psb-picture]{display:contents;}
+img[data-psb-ambient]{background-repeat:no-repeat;background-size:100% 100%;transition:opacity 180ms ease;}
 section[data-tone='base']{background:var(--psb-bg);color:var(--psb-ink);}
 section[data-tone='alt']{background:var(--psb-bg-alt);color:var(--psb-ink);}
 section[data-tone='darkroom']{background:#0b0c0e;color:#f0eee6;}
@@ -28,6 +30,7 @@ section[data-scroll-transition]:not([data-scroll-transition='none']){will-change
 section[data-transition-state='docking']{position:sticky;bottom:0;z-index:1;}
 section[data-transition-state='settled']{will-change:auto;clip-path:none !important;transform:none !important;opacity:1 !important;filter:none !important;position:static !important;}
 @media(prefers-reduced-motion:reduce){
+  img[data-psb-ambient]{transition:none !important;}
   section[data-scroll-transition]{clip-path:none !important;transform:none !important;opacity:1 !important;filter:none !important;position:static !important;transition-delay:0ms !important;animation-delay:0ms !important;}
 }
 `.trim();

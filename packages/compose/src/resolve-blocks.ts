@@ -495,6 +495,9 @@ export function resolvePageBlocks(
     ...(snapshot.project.settings.mediaProtection === undefined
       ? {}
       : { mediaProtection: snapshot.project.settings.mediaProtection }),
+    ...(snapshot.project.settings.defaultLightbox === undefined
+      ? {}
+      : { defaultLightbox: snapshot.project.settings.defaultLightbox }),
     ...(snapshot.project.site.theme === undefined ? {} : { theme: snapshot.project.site.theme }),
   });
   dependencies.add(

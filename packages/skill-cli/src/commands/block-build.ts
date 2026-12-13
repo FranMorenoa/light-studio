@@ -10,7 +10,11 @@ import {
   type BlockPageView,
 } from '@psb/compose';
 import type { AssetArtifact, BlockSourceSnapshot, SiteManifestV2 } from '@psb/core-schema';
-import { ReadableSiteManifestSchema, computeExifFrameTotalHeight } from '@psb/core-schema';
+import {
+  ReadableSiteManifestSchema,
+  computeExifFrameTotalHeight,
+  effectiveAssetDimensions,
+} from '@psb/core-schema';
 import { sha256Hex } from '@psb/media';
 import { canonicalJson, readTrashManifest } from '@psb/project-io';
 import {
@@ -144,32 +148,36 @@ export function planBlockLocale(
   const usedImages = new Set(pages.flatMap((page) => page.imagePaths));
   const exifFrame = input.snapshot.project.settings.mediaProtection?.exifFrame;
   const assets: AssetArtifact[] = input.snapshot.assets
-    .map((asset) => ({
-      assetId: asset.id,
-      sha256: asset.sha256,
-      width: asset.width,
-      height:
-        exifFrame?.enabled === true
-          ? computeExifFrameTotalHeight(asset.width, asset.height, exifFrame.borderRatio)
-          : asset.height,
-      files: (input.snapshot.assetFiles?.[asset.id] ?? [])
-        .map((file) => ({
-          ...file,
-          path: 'assets/' + asset.sha256.slice(0, 12) + '-' + file.w + '.' + file.format,
-        }))
-        .filter((file) => usedImages.has(file.path)),
-      usedBy: [
-        ...new Set(
-          pages
-            .filter((page) =>
-              page.imagePaths.some((path) =>
-                path.startsWith('assets/' + asset.sha256.slice(0, 12) + '-'),
-              ),
-            )
-            .map((page) => page.view.id),
-        ),
-      ],
-    }))
+    .map((asset) => {
+      const dims = effectiveAssetDimensions(asset);
+      return {
+        assetId: asset.id,
+        sha256: asset.sha256,
+        width: dims.width,
+        height:
+          exifFrame?.enabled === true
+            ? computeExifFrameTotalHeight(dims.width, dims.height, exifFrame.borderRatio)
+            : dims.height,
+        files: [...(input.snapshot.assetFiles?.[asset.id] ?? [])]
+          .sort((left, right) => left.w - right.w || left.format.localeCompare(right.format))
+          .map((file) => ({
+            ...file,
+            path: 'assets/' + asset.sha256.slice(0, 12) + '-' + file.w + '.' + file.format,
+          }))
+          .filter((file) => usedImages.has(file.path)),
+        usedBy: [
+          ...new Set(
+            pages
+              .filter((page) =>
+                page.imagePaths.some((path) =>
+                  path.startsWith('assets/' + asset.sha256.slice(0, 12) + '-'),
+                ),
+              )
+              .map((page) => page.view.id),
+          ),
+        ],
+      };
+    })
     .filter((asset) => asset.files.length > 0);
   for (const asset of assets)
     if (asset.files.length === 0)
