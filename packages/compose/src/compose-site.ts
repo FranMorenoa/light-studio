@@ -39,7 +39,7 @@ import type {
   ResolvedPageBlocks,
   PageV2,
 } from '@psb/core-schema';
-import { pageArtifactPath } from '@psb/core-schema';
+import { effectiveAssetDimensions, normalizeFocalPoint, pageArtifactPath } from '@psb/core-schema';
 import { pageDigest, scopeDigest } from '@psb/project-io';
 
 import {
@@ -154,16 +154,36 @@ function artifactPathOf(asset: Asset, file: AssetArtifactFile): string {
 }
 
 function toComposedImage(asset: Asset, assetFiles: ComposeContext['assetFiles']): ComposedImage {
+  const dims = effectiveAssetDimensions(asset);
+  const files = [...(assetFiles?.[asset.id] ?? [])]
+    .sort((left, right) => left.w - right.w || left.format.localeCompare(right.format))
+    .map((file) => ({
+      ...file,
+      path: artifactPathOf(asset, file),
+    }));
+  const fullCandidate = [...files]
+    .sort((left, right) => {
+      if (right.w !== left.w) return right.w - left.w;
+      const rank = (fmt: 'avif' | 'webp' | 'jpeg'): number =>
+        fmt === 'webp' ? 0 : fmt === 'jpeg' ? 1 : 2;
+      return rank(left.format) - rank(right.format);
+    })
+    .at(0);
   return {
     assetId: asset.id,
     sha256: asset.sha256,
-    width: asset.width,
-    height: asset.height,
+    width: dims.width,
+    height: dims.height,
     alt: asset.title,
-    files: (assetFiles?.[asset.id] ?? []).map((file) => ({
-      ...file,
-      path: artifactPathOf(asset, file),
-    })),
+    files,
+    ...(asset.rotation === undefined ? {} : { rotation: asset.rotation }),
+    ...(asset.focalPoint === undefined
+      ? {}
+      : { focalPoint: normalizeFocalPoint(asset.focalPoint) }),
+    ...(asset.ambientColors === undefined
+      ? {}
+      : { ambientColors: { top: asset.ambientColors.top, bottom: asset.ambientColors.bottom } }),
+    ...(fullCandidate === undefined ? {} : { fullImage: fullCandidate.path }),
   };
 }
 
@@ -408,14 +428,15 @@ function buildAssetArtifacts(
     if (asset === undefined) {
       continue;
     }
+    const dims = effectiveAssetDimensions(asset);
     artifacts.push({
       assetId: asset.id,
       sha256: asset.sha256,
-      width: asset.width,
-      height: asset.height,
+      width: dims.width,
+      height: dims.height,
       // 与页面里引用的路径同一口径（`artifactPathOf`），否则清单与 HTML 各说各话（D-099）。
       files: [...(ctx.assetFiles?.[asset.id] ?? [])]
-        .sort((left, right) => left.w - right.w)
+        .sort((left, right) => left.w - right.w || left.format.localeCompare(right.format))
         .map((file) => ({ ...file, path: artifactPathOf(asset, file) })),
       usedBy: [...(usedBy.get(asset.id) ?? [])],
     });

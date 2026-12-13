@@ -17,7 +17,13 @@ import type {
   ResolvedBlockWork,
   Work,
 } from '@psb/core-schema';
-import { ModuleSchema, computeExifFrameTotalHeight, isSafeExternalUrl } from '@psb/core-schema';
+import {
+  ModuleSchema,
+  computeExifFrameTotalHeight,
+  effectiveAssetDimensions,
+  isSafeExternalUrl,
+  normalizeFocalPoint,
+} from '@psb/core-schema';
 
 import type { BlockDependencies } from './block-dependencies.js';
 import { diagnostic } from './diagnostics.js';
@@ -184,6 +190,35 @@ function publicExif(exif: Asset['exif']): Asset['exif'] {
   };
 }
 
+const FULL_IMAGE_FORMAT_RANK: Record<'webp' | 'jpeg' | 'avif', number> = {
+  webp: 0,
+  jpeg: 1,
+  avif: 2,
+};
+
+function selectFullImagePath(
+  files: readonly {
+    readonly path: string;
+    readonly w: number;
+    readonly format: 'avif' | 'webp' | 'jpeg';
+  }[],
+): string | undefined {
+  let best:
+    | { readonly path: string; readonly w: number; readonly format: 'avif' | 'webp' | 'jpeg' }
+    | undefined;
+  for (const file of files) {
+    if (
+      best === undefined ||
+      file.w > best.w ||
+      (file.w === best.w &&
+        FULL_IMAGE_FORMAT_RANK[file.format] < FULL_IMAGE_FORMAT_RANK[best.format])
+    ) {
+      best = file;
+    }
+  }
+  return best?.path;
+}
+
 function image(context: BlockInputContext, assetId: string): ComposedImage | null {
   reference(context, 'asset', assetId);
   const asset = context.snapshot.assets.find((candidate) => candidate.id === assetId);
@@ -192,10 +227,13 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     return null;
   }
   context.dependencies.consume('asset', assetId);
-  const files = (context.snapshot.assetFiles?.[assetId] ?? []).map((file) => ({
-    ...file,
-    path: `assets/${asset.sha256.slice(0, 12)}-${String(file.w)}.${file.format}`,
-  }));
+  const files = [...(context.snapshot.assetFiles?.[assetId] ?? [])]
+    .sort((left, right) => left.w - right.w || left.format.localeCompare(right.format))
+    .map((file) => ({
+      ...file,
+      path: `assets/${asset.sha256.slice(0, 12)}-${String(file.w)}.${file.format}`,
+    }));
+  const fullImage = selectFullImagePath(files);
   const text = localized(
     asset.text,
     context.options.locale,
@@ -208,16 +246,23 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
   );
   const paramsEnabled = context.snapshot.project.settings.params.enabled;
   const exifFrame = context.snapshot.project.settings.mediaProtection?.exifFrame;
+  const dims = effectiveAssetDimensions(asset);
   const effectiveHeight =
     exifFrame?.enabled === true
-      ? computeExifFrameTotalHeight(asset.width, asset.height, exifFrame.borderRatio)
-      : asset.height;
+      ? computeExifFrameTotalHeight(dims.width, dims.height, exifFrame.borderRatio)
+      : dims.height;
   const exif = paramsEnabled ? publicExif(asset.exif) : null;
   const params = paramsEnabled ? asset.params.map((item) => ({ ...item })) : [];
+  const normalizedFocal =
+    asset.focalPoint === undefined ? undefined : normalizeFocalPoint(asset.focalPoint);
+  const ambientColors =
+    asset.ambientColors === undefined
+      ? undefined
+      : { top: asset.ambientColors.top, bottom: asset.ambientColors.bottom };
   const value: ComposedImage = {
     assetId,
     sha256: asset.sha256,
-    width: asset.width,
+    width: dims.width,
     height: effectiveHeight,
     alt: asset.title,
     files,
@@ -225,12 +270,17 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     ...(locationName === '' ? {} : { locationName }),
     exif,
     params,
+    ...(asset.rotation === undefined ? {} : { rotation: asset.rotation }),
+    ...(normalizedFocal === undefined ? {} : { focalPoint: normalizedFocal }),
+    ...(ambientColors === undefined ? {} : { ambientColors }),
+    ...(fullImage === undefined ? {} : { fullImage }),
   };
   context.dependencies.add('assets', `assets/${asset.id}/pixels`, {
     sha256: asset.sha256,
-    width: asset.width,
+    width: dims.width,
     height: effectiveHeight,
     files,
+    ...(asset.rotation === undefined ? {} : { rotation: asset.rotation }),
   });
   context.dependencies.add('content', `content/assets/${asset.id}/alt`, asset.title);
   context.dependencies.add('content', `content/assets/${asset.id}/meta`, {
@@ -238,6 +288,8 @@ function image(context: BlockInputContext, assetId: string): ComposedImage | nul
     locationName,
     exif,
     params,
+    ...(normalizedFocal === undefined ? {} : { focalPoint: normalizedFocal }),
+    ...(ambientColors === undefined ? {} : { ambientColors }),
   });
   return value;
 }
@@ -816,12 +868,14 @@ export function acknowledgementContentSnapshot(
     if (asset === undefined) {
       return { id, exists: false };
     }
+    const dims = effectiveAssetDimensions(asset);
     return {
       id: asset.id,
       exists: true,
       sha256: asset.sha256,
-      width: asset.width,
-      height: asset.height,
+      width: dims.width,
+      height: dims.height,
+      ...(asset.rotation === undefined ? {} : { rotation: asset.rotation }),
       title: asset.title,
       text: asset.text,
       locationName: asset.locationName ?? {},

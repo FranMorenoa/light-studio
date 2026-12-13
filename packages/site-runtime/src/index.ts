@@ -15,6 +15,7 @@ export type {
 } from './blocks.js';
 export { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
 export { ANTI_THEFT_CSS, buildAntiTheftScriptSource } from './anti-theft.js';
+export { LIGHTBOX_CSS, LIGHTBOX_SCRIPT_SOURCE } from './lightbox.js';
 export {
   BLOCK_SCROLL_TRANSITION_SOURCE,
   hasActiveScrollTransitions,

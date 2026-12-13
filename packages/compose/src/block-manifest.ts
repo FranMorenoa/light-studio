@@ -1,6 +1,7 @@
 import type {
   AntiTheftSettings,
   AssetArtifact,
+  BlockClickAction,
   BlockSourceSnapshot,
   HreflangEntry,
   PageArtifactKind,
@@ -41,6 +42,8 @@ export interface BlockPageView {
     readonly value: string;
   }[];
   readonly antiTheft?: AntiTheftSettings | undefined;
+  readonly defaultLightbox?: boolean | undefined;
+  readonly explicitClickActions?: Readonly<Record<string, BlockClickAction>> | undefined;
   readonly movedTo?: string;
 }
 
@@ -58,6 +61,13 @@ export function createBlockPageView(
   if (address === undefined) throw new Error('Unpublished block page');
   const withdrawn = page?.withdrawn ?? work?.withdrawn ?? false;
   const detailPreset = snapshot.pages.find((candidate) => candidate.kind === 'detail-preset');
+  const layoutBlocks = page?.layout.blocks ?? detailPreset?.layout.blocks ?? [];
+  const explicitClickActions: Record<string, BlockClickAction> = {};
+  for (const instance of layoutBlocks) {
+    if (instance.source !== 'system' && instance.clickAction !== undefined) {
+      explicitClickActions[instance.instanceId] = instance.clickAction;
+    }
+  }
   return {
     id: pageId,
     kind: withdrawn ? 'withdrawn' : work === undefined ? 'page' : 'detail',
@@ -108,6 +118,8 @@ export function createBlockPageView(
     ...(project.settings.mediaProtection?.antiTheft?.enabled === true
       ? { antiTheft: project.settings.mediaProtection.antiTheft }
       : {}),
+    defaultLightbox: project.settings.defaultLightbox === true,
+    explicitClickActions,
   };
 }
 
