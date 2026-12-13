@@ -2,7 +2,7 @@
 title: 发布流程
 summary: 主干与合并动作、changesets fixed 的六步发版、热修、回滚、0.x 版本号语义、release note 面向用户的写法，以及桌面安装包的版本化输出与产物清单
 status: living
-updated: 2026-10-20
+updated: 2026-12-13
 sources:
   - AGENTS.md
   - GOVERNANCE.md
@@ -32,12 +32,12 @@ sources:
 | 谁能合并 | 只有 Owner（站长）；「合并自己的 PR」只对 Owner 例外 | `GOVERNANCE.md` §4 |
 | 合并方式 | **一律 squash**：一条 PR 对应一条提交 | `CONTRIBUTING.md` §5 |
 | 合并后 | 删除该分支 | 留着的已合并分支会让「哪条还活着」失去判据 |
-| PR 标题 | 即合并后的提交标题，`<类型>: <中文摘要>` | `docs/contributing/commits.md` §1，类型全表在该文件 §2 |
+| PR 标题 | 即合并后的提交标题，`<type>[(scope)]: <English summary>` | `docs/contributing/commits.md` §1，类型全表在该文件 §2 |
 | 分支名 | `<类型>/<主题>`；发版准备用治理文件补的 `release` 一类 | `CONTRIBUTING.md` §5、`GOVERNANCE.md` §6 |
 
 合并这个动作之前的自查（评审标准不在这里，阻塞项见 `docs/contributing/review.md` §3）：
 
-- 标题合 `docs/contributing/commits.md` §1：类型取自九类之一，摘要在 50 个汉字以内、结尾不加句号。
+- 标题合 `docs/contributing/commits.md` §1：类型取自九类之一，使用简洁英文祈使句摘要、结尾不加句号。
 - PR 模板四段都填了，没有空段；`release-note` 围栏里有值（一句话或 `NONE`）。
 - `pnpm check` 全绿，验证证据写在描述里，不是「应该可以」。
 - diff 与描述里写的「改动范围」一致，没有顺手改的无关文件。

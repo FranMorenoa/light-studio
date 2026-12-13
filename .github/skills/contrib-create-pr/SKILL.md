@@ -45,10 +45,11 @@ Do not claim a check passed unless you ran it after your final edit and observed
 ## 4. Draft PR Title & Body
 
 1. **PR Title** (CI enforces this format; it becomes the squash-merged commit title):
-   - Format: `<type>[(scope)]: <summary>` (optional `!` before `:` for breaking changes).
+   - Format: `<type>[(scope)]: <concise English summary>` (imperative mood in English, optional `!` before `:` for breaking changes).
    - Valid `<type>` values: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `revert`.
-   - Optional `(scope)` uses `[a-z0-9._/-]+` (e.g., `feat(studio): ...`, `fix: ...`).
+   - Optional `(scope)` uses `[a-z0-9._/-]+` (e.g., `feat(studio): add AI assistant hub`, `fix(media): strip GPS from EXIF frame`).
    - Do **NOT** end the title with a period (`。` or `.`).
+   - Direct commits (when made by maintainers) also use English `<type>[(scope)]: <summary>` + `What` / `Verification` / `Risk` body per `docs/contributing/commits.md`.
 2. **PR Body** strictly matching `.github/pull_request_template.md`:
    - `## Summary` — concise overview and `Closes #<issue>` (or remove/leave `Closes #` if no issue).
    - `## Before & After` — `- **Before**: ...` and `- **After**: ...` (`No behavior change` if internal).

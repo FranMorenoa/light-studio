@@ -349,7 +349,7 @@ status: living
 
 - [CLA 签署台账](contributing/cla-signees.md) —— 外部贡献者签署 CLA 的追加式记录；现阶段由站长在合并时登记，未来切换自动签署工具后冻结本表
 - [个人贡献者许可协议（CLA v1.0）](contributing/cla.md) —— Light Studio（光影工坊）中英双语个人贡献者许可协议（v1.0）：贡献者保留著作权，授予 AGPL-3.0 及潜在双许可分发权
-- [提交信息规范](contributing/commits.md) —— 本仓提交信息的写法：英文关键字加中文摘要、一条提交只做一件事、正文三段、BREAKING CHANGE 的触发条件、不提交生成物。
+- [提交信息规范](contributing/commits.md) —— 本仓新提交统一采用英文 Conventional Commits（英文关键字与英文摘要、一条提交只做一件事、英文三段正文、BREAKING CHANGE 触发条件、不提交生成物；历史中文提交保留不改写）
 - [评审](contributing/review.md) —— 本仓评审的顺序、阻塞项、时限期望、作者自检清单与分歧处理方式。
 - [代码风格](contributing/style.md) —— 本仓的 TypeScript 与命名约定：strict 与索引检查、kebab-case 文件命名、Result 失败模型、注释只写为什么、规则层只输出 code、禁 any 与文件规模建议。
 - [开源贡献赛道指南（Ways to Contribute）](contributing/ways-to-contribute.md) —— 面向所有外部贡献者的三大低门槛高价值贡献赛道、GitHub Issues 认领规则与自动化 Skill 协作入口
@@ -474,4 +474,5 @@ status: living
 - [2026-12-12 · C2 看片选片、批量整理与无损图片版权防盗（工作树手记）](records/2026-12-12-c2-工作树手记.md) —— C2 五切片交付（ADR-0102 / D-303 可选契约扩展、原片只读无损水印与相机 EXIF 底框、严格 script-src 'self' 访客防盗外置脚本、Studio 看片工作台与四语字典及实时预览、303/303 单测与 33/33 E2E 暨 8 张 1440×900 实机截图验收）与主控汇流同步指引
 - [2026-12-12 · C3 内置零依赖 MCP 服务与 AI 建站连接中心（工作树手记）](records/2026-12-12-c3-工作树手记.md) —— 完成 ADR-0103、零外挂 SDK 纯净 stdio JSON-RPC 2.0 `psb mcp` 服务（10 工具 / 3 资源 / 6 提示词）、Studio 桌面专属 MCP 配置生成与 `.bak` 备份合并写入、以及 `#/ai` 四语 AI 建站助手页面与双端验收
 - [治理变更记录（B-OSS-3：Light Studio 正式定名与 CLA 正文落地）](records/2026-12-12-治理变更.md) —— 记录 B-OSS-3 阶段对 GOVERNANCE.md、CODE_OF_CONDUCT.md、SECURITY.md、CONTRIBUTING 双语指南的正式定名与 CLA 条款正文定稿变更
+- [2026-12-13 治理变更记录（三层语言治理与英文提交规范）](records/2026-12-13-治理变更.md) —— 依据 GOVERNANCE.md §8 记录 Owner 批准采纳的三层语言治理方案：AGENTS.md 与薄适配器转英文、新提交与 PR 标题转英文 Conventional Commits，保留历史中文提交与深层内部档案
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

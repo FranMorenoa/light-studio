@@ -1,8 +1,8 @@
 ---
 title: 提交信息规范
-summary: 本仓提交信息的写法：英文关键字加中文摘要、一条提交只做一件事、正文三段、BREAKING CHANGE 的触发条件、不提交生成物。
+summary: 本仓新提交统一采用英文 Conventional Commits（英文关键字与英文摘要、一条提交只做一件事、英文三段正文、BREAKING CHANGE 触发条件、不提交生成物；历史中文提交保留不改写）
 status: living
-updated: 2026-10-18
+updated: 2026-12-13
 sources:
   - AGENTS.md
   - docs/ARCHITECTURE.md
@@ -13,36 +13,38 @@ sources:
 
 # 提交信息规范
 
-提交信息是写给未来的自己和评审者读的：它要能单独回答「这次改了什么、为什么、验没验过」。本仓合并方式是 squash，所以提交标题就是 PR 标题；本文管的正是这个标题和它下面的正文。工具在用户项目里自动生成的提交属于产品行为，归契约管，不归本文。
+提交信息是写给全球贡献者、评审者以及未来的自己读的：它要能单独回答「这次改了什么、为什么、验没验过」。本仓合并方式是 squash，所以 PR 标题就是合入 `main` 后的提交标题；本文管的正是这个标题和它下面的正文。工具在用户项目里自动生成的提交属于产品行为，归契约管，不归本文。
+
+> **语言治理生效口径（自 2026-12-13 起）**：为方便国际协作并保持提交历史统一，**此后所有新提交标题与提交正文统一使用简洁英文**（Conventional Commits）；`2026-12-13` 之前的历史中文提交保持原样，**禁止重写既有历史**。贡献者在提交 PR 时，如对英文说明不熟悉，可在 PR 正文附加一段简体中文背景解释方便评审，最终 squash 合并标题与标准提交正文由维护者或协作工具按英文规范收口。
 
 ## 1. 格式
 
-```
-<类型>: <中文摘要>
+```text
+<type>[(scope)]: <English summary in imperative mood>
 
-- 改了什么：...
-- 怎么验证：...
-- 风险：...
+- What: ...
+- Verification: ...
+- Risk: ...
 ```
 
-- 第一行是标题：英文类型关键字 + 冒号 + 一个空格 + 中文摘要，约 50 个汉字以内，结尾不加句号。
-- 摘要写「做了什么」。「修复 bug」「更新代码」「若干优化」这种不提供信息量的说法会被要求改。
-- 标题与正文之间空一行，正文用中文无序列表，三段（改了什么 / 怎么验证 / 风险）都写到。
+- 第一行是标题：英文类型关键字（可选英文 scope）+ 冒号 + 一个空格 + **简洁英文摘要**（使用祈使句动词开头，如 `add`、`fix`、`update`，控制在一行内，结尾不加句号 `.` 或 `。`）。
+- 摘要写「做了什么」。`fix bug`、`update code`、`minor improvements` 这类没有信息量的说法会被要求修改。
+- 标题与正文之间空一行，正文用英文无序列表，三段（`What` / `Verification` / `Risk`）都写清楚。
 - 一条提交只做一件事。两件不相干的事，分两次提交、两个 PR。
 
 ## 2. 类型清单
 
-| 类型 | 用于 | 例 |
+| 类型 | 用于 | 英文示例 |
 | --- | --- | --- |
-| `feat` | 新能力或新行为 | `feat: 地址池按语言独立取名` |
-| `fix` | 修缺陷 | `fix: 重复导入同一张照片不再产生第二份` |
-| `docs` | 只改文档 | `docs: 补发布前置条件检查单` |
-| `refactor` | 不改行为的结构调整 | `refactor: 地址解析拆成纯函数` |
-| `test` | 只改测试与夹具 | `test: 补地址冲突的契约用例` |
-| `chore` | 依赖、脚本、配置、杂务 | `chore: 升级 vitest 到 5.0.5` |
-| `perf` | 只改性能 | `perf: 图片指纹改为流式读取` |
-| `build` | 只改构建与打包 | `build: 静态导出补上 basePath` |
-| `ci` | 只改流水线与门禁 | `ci: PR 上只跑三条 e2e 冒烟` |
+| `feat` | 新能力或新行为 | `feat(media): add photo culling and watermark protection` |
+| `fix` | 修缺陷 | `fix(studio): launch desktop mcp via packaged kernel entrypoint` |
+| `docs` | 只改文档 | `docs: update AGENTS.md and commit guidelines to English` |
+| `refactor` | 不改行为的结构调整 | `refactor(project-io): extract pure address resolver` |
+| `test` | 只改测试与夹具 | `test(core-schema): add address conflict contract cases` |
+| `chore` | 依赖、脚本、配置、杂务 | `chore: upgrade vitest to 5.0.5` |
+| `perf` | 只改性能 | `perf(media): stream file hashing for large originals` |
+| `build` | 只改构建与打包 | `build(desktop): include runtime vendors in packaged kernel` |
+| `ci` | 只改流水线与门禁 | `ci: run cross-platform checks on pull requests` |
 
 类型决定读者能不能从历史里筛出「这一版改了什么行为」，选错了评审会要求改。分支名用的六个类型是其中的子集，两者的关系见 `CONTRIBUTING.md` §5。
 
@@ -52,35 +54,35 @@ sources:
 
 反例：
 
-```
-feat: 支持组照排序并修复若干问题
+```text
+feat: support series sorting and fix various issues
 
-- 改了缩进、修了标题为空时的崩溃、加了 dayjs 依赖、顺手更新了 README
+- reformatted indentation, fixed empty-title crash, added dayjs, updated README
 ```
 
-拆成四条：`refactor: 组照列表统一缩进`、`fix: 标题为空时保存不再崩溃`、`feat: 组照按手动顺序排序`、`chore: 引入 dayjs`。加依赖那条要在正文里写清体积与替代方案。
+拆成四条：`refactor(ui): normalize series list indentation`、`fix(work): prevent crash when saving empty title`、`feat(series): support manual member ordering`、`chore: add dayjs dependency`。加依赖那条要在正文里写清体积与替代方案。
 
 ## 4. 正文怎么写
 
-三段固定，缺一段就在下一轮补：
+三段固定（英文），缺一段就在下一轮补：
 
-- 改了什么：一到三条，写清行为边界。只改内部实现时明写「对外行为不变」。
-- 怎么验证：写命令与结果（`pnpm check` 全绿、跑了哪条 e2e、手工验证了什么）。没验证就写「未验证，原因」，不要留空。
-- 风险：会不会影响已有用户项目、要不要迁移、回滚代价。没有风险就写「无」，不要省略这一段。
+- `What`: 一到三条英文说明改动边界。只改内部实现时明写 `No external behavior change.`。
+- `Verification`: 写实测命令与结果（如 `pnpm check (308/308 passed)`, `pnpm test:e2e (34/34 passed)`）。未运行某项门禁时写明 `Not run (reason: ...)`，不要留空。
+- `Risk`: 说明是否影响现有用户站点、是否需要迁移、回滚成本；没有风险时写 `None.`。
 
-PR 描述另按 `.github/pull_request_template.md` 的四段（Before / After / Why / Release note）写：描述面向上线判断，提交正文面向以后查历史，两边不重复对方的话。
+PR 描述另按 `.github/pull_request_template.md` 填写（`Summary`、`Before & After`、`Why & Scope`、`Validation & Screenshots`、`Release Note`、`Checklist`）：PR 描述面向合入与发版判断，允许英文为主并可附中文补充；提交正文面向以后查历史，使用统一英文且两边避免照搬废话。
 
 ## 5. 何时需要 BREAKING CHANGE
 
 改动会让已有的用户项目、已生成的产物或对外的契约失效时，在正文末尾加一行脚注：
 
-```
-BREAKING CHANGE: 项目文件从 v1 升到 v2，旧项目需跑 pnpm migrate
+```text
+BREAKING CHANGE: project schema upgraded from v1 to v2; existing sites require migration
 ```
 
 触发条件是冻结契约变更，例如：`project.json` 的字段或磁盘布局变化、模板导出签名变化、命令面的参数或退出码变化、诊断 code 的语义变化（新增不算）、产物目录结构变化。
 
-流程上先有 ADR 再提交（见 `CONTRIBUTING.md` §8），脚注里写清受影响的项目与迁移方式。只新增可选字段、只新增 code、只改文案，都不算破坏性变更。
+流程上先有 ADR 再提交（见 `CONTRIBUTING.md` §5），脚注里写清受影响的项目与迁移方式。只新增可选字段、只新增 code、只改文案，都不算破坏性变更。
 
 ## 6. 不要提交生成物
 

@@ -80,9 +80,15 @@ pnpm check
 
 由于采用 squash 合并，PR 标题即最终合入 `main` 的提交标题。格式细则见 [docs/contributing/commits.md](docs/contributing/commits.md)：
 
-- **标题格式**：`<type>[(scope)]: <summary>`（允许类型：`feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`ci`、`build`、`perf`、`revert`；结尾不加 `.` 或 `。`）。
-- **提交正文**：用三段说明 **改了什么（What）**、**怎么验证（Verification）** 与 **风险（Risk）**。
-- **PR 描述**：按 [.github/pull_request_template.md](.github/pull_request_template.md) 填写 `Summary`、`Before & After`、`Why & Scope`、`Validation & Screenshots`、`Release Note` 与 `Checklist`。
+- **标题格式（英文）**：`<type>[(scope)]: <concise English summary>`（祈使句英文摘要，允许类型：`feat`、`fix`、`docs`、`refactor`、`test`、`chore`、`ci`、`build`、`perf`、`revert`；结尾不加 `.` 或 `。`）。自 `2026-12-13` 起新提交与 PR 标题统一使用英文；既有历史中文提交保持原样，不重写历史。
+- **提交正文（英文）**：用三段英文说明 `What`（改了什么）、`Verification`（怎么验证）与 `Risk`（风险）。
+- **PR 描述**：按 [.github/pull_request_template.md](.github/pull_request_template.md) 填写 `Summary`、`Before & After`、`Why & Scope`、`Validation & Screenshots`、`Release Note` 与 `Checklist`（欢迎英文或中英对照填写背景说明，方便双语评审）。
+
+### 仓库三层语言分工
+
+- **英文默认**：主门面 `README.md`、`CONTRIBUTING.md`、AI 规则总入口 `AGENTS.md`（及薄指针文件）以及今后所有新提交与 PR 标题。
+- **中英双版维护**：对外协作指南、社区治理文件、`.agents/skills/` 用户建站指南与 `docs/specs/` 核心规格。
+- **保留简体中文**：内部深度工程档案（`docs/ARCHITECTURE.md`、`docs/ROADMAP.md`、`docs/adr/`、`docs/records/`）。
 
 ### Changeset（变更集）
 

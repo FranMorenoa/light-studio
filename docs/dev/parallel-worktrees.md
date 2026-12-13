@@ -105,7 +105,7 @@ docs/records/<YYYY-MM-DD>-<字母>-工作树手记.md 并提交，每条写清�
 试过什么、谁拍板、建议方案。
 
 每做完一块跑 pnpm check，必须全绿才算做完。
-提交信息用「<类型>: <中文摘要>」+ 三段中文正文（改了什么 / 怎么验证 / 风险）。
+提交信息使用英文 Conventional Commits「<type>[(scope)]: <English summary>」+ 三段英文正文（What / Verification / Risk，详见 docs/contributing/commits.md）。
 ```
 
 ## 7. 本轮实录（2026-10-18）

@@ -80,9 +80,15 @@ Keep [AGENTS.md](AGENTS.md) §6 as the authoritative full command reference. The
 
 Because PRs are squash-merged, the PR title becomes the final commit subject on `main`. Follow [docs/contributing/commits.md](docs/contributing/commits.md):
 
-- **Subject format**: `<type>[(scope)]: <summary>` (valid types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `revert`; no trailing `.` or `。`).
-- **Commit body**: Use three bullet points covering **What** changed (`改了什么`), **Verification** (`怎么验证`), and **Risk** (`风险`).
-- **PR description**: Complete all sections in [.github/pull_request_template.md](.github/pull_request_template.md) (`Summary`, `Before & After`, `Why & Scope`, `Validation & Screenshots`, `Release Note`, and `Checklist`).
+- **Subject format (English)**: `<type>[(scope)]: <concise English summary>` in imperative mood (valid types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `build`, `perf`, `revert`; no trailing `.` or `。`). Starting `2026-12-13`, all new commits and PR titles use English while historical Chinese commits remain untouched.
+- **Commit body (English)**: Use three bullet points covering `What`, `Verification`, and `Risk`.
+- **PR description**: Complete all sections in [.github/pull_request_template.md](.github/pull_request_template.md) (`Summary`, `Before & After`, `Why & Scope`, `Validation & Screenshots`, `Release Note`, and `Checklist`). English is preferred; Simplified Chinese context notes are also welcome in the PR body for bilingual review.
+
+### Repository Language Convention
+
+- **English by default**: `README.md`, `CONTRIBUTING.md`, `AGENTS.md` (plus its thin pointers), and all new commit / PR titles.
+- **Bilingual pairs (`en` + `zh-CN`)**: Public entry points (`README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, PR/Issue templates), end-user site skills (`.agents/skills/`), and `docs/specs/` contracts.
+- **Simplified Chinese preserved**: Deep internal architecture archives (`docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, `docs/adr/`, `docs/records/`).
 
 ### Changesets
 

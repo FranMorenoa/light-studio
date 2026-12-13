@@ -1,7 +1,7 @@
 ---
-description: 本仓的唯一权威说明在根目录 AGENTS.md，本文件只是转发入口
+description: The sole authoritative rules live in root AGENTS.md; this file is a thin pointer only.
 globs:
 alwaysApply: true
 ---
 
-读取根目录 `AGENTS.md`，并以它为准。本文件不承载任何项目规则，不要在这里补规则。
+Read root `AGENTS.md` and treat it as authoritative. Do not store or duplicate repository rules in this file.
