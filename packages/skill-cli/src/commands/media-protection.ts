@@ -1,9 +1,17 @@
 import { existsSync } from 'node:fs';
-import { realpath } from 'node:fs/promises';
+import { readdir, realpath, rm } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve } from 'node:path';
-import type { Asset, Project, ProjectV2, Work } from '@psb/core-schema';
+import {
+  effectiveAssetDimensions,
+  type Asset,
+  type AssetAmbientColors,
+  type Project,
+  type ProjectV2,
+  type Work,
+} from '@psb/core-schema';
 import {
   createWorkerPool,
+  extractAmbientColors,
   hasActiveProtection,
   planVariants,
   readImageMeta,
@@ -12,13 +20,14 @@ import {
   type MediaWorkerPool,
   type VariantProtectionConfig,
 } from '@psb/media';
-import { publicDirPath } from '@psb/project-io';
+import { publicDirPath, writeAssetsIndex } from '@psb/project-io';
 
 export interface ReapplyProtectionSummary {
   readonly total: number;
   readonly rebuilt: number;
   readonly cached: number;
   readonly failed: number;
+  readonly ambientColorsById?: Readonly<Record<string, AssetAmbientColors>>;
 }
 
 async function resolveSafeLogoPath(
@@ -139,11 +148,86 @@ export async function resolveProjectAssetProtection(
   return hasActiveProtection(combined) ? combined : undefined;
 }
 
+async function pruneStalePublicVariants(
+  outDir: string,
+  allowedWidths: readonly number[],
+): Promise<void> {
+  const keep = new Set(allowedWidths);
+  const names = await readdir(outDir).catch(() => [] as string[]);
+  for (const name of names) {
+    const match = /^(\d+)\.(?:webp|avif|jpeg)$/u.exec(name);
+    if (match === null) {
+      continue;
+    }
+    const width = Number(match[1]);
+    if (!keep.has(width)) {
+      await rm(join(outDir, name), { force: true }).catch(() => undefined);
+    }
+  }
+}
+
 /**
- * 保证 `assets/public/<sha>/` 与当前 `project.settings.mediaProtection` 完全同步。
+ * 为单张素材按当前站点保护配置与素材 `rotation` 同步重绘 `assets/public/<sha256>/` 派生图。
  *
- * - 未开启保护且无遗留 `.psb-digest` 侧车时零 I/O 直接放行（不影响既有无保护夹具测试）；
- * - 开启保护或曾经开启过（存在 `.psb-digest`）时按 `paramsDigest` 检测失效并原子重建；
+ * - 原片 `assets/originals/` 100% 只读；
+ * - 按 `effectiveAssetDimensions` 有效宽高规划档位，先旋正再缩放合成水印/EXIF 底框；
+ * - 发生重绘时清理旧方向遗留的不匹配宽度档文件，并在 `rotation` 复位为 `0` 且无保护时移除 `.psb-digest`。
+ */
+export async function renderSingleAssetPublicVariants(
+  root: string,
+  project: Project | ProjectV2,
+  asset: Asset,
+  allAssets: readonly Asset[],
+  works: readonly Work[],
+  pool?: MediaWorkerPool,
+): Promise<{ readonly cached: boolean; readonly skipped: boolean }> {
+  const absOriginal = resolve(root, asset.originalPath);
+  const relOriginal = relative(resolve(root), absOriginal);
+  if (relOriginal === '' || relOriginal.startsWith('..') || isAbsolute(relOriginal)) {
+    return { cached: false, skipped: true };
+  }
+  if (!existsSync(absOriginal)) {
+    return { cached: false, skipped: true };
+  }
+
+  const outDir = join(publicDirPath(root), asset.sha256);
+  const rotation = asset.rotation ?? 0;
+  const protection = await resolveProjectAssetProtection(root, project, asset, allAssets, works);
+  const meta = await readImageMeta(absOriginal);
+  const effective = effectiveAssetDimensions({
+    width: meta.width,
+    height: meta.height,
+    rotation,
+  });
+  const plan = planVariants({
+    ...meta,
+    width: effective.width,
+    height: effective.height,
+  });
+  const rendered = await renderVariants(
+    {
+      absPath: absOriginal,
+      sha256: asset.sha256,
+      outDir,
+      naming: 'public',
+      ...(protection === undefined ? {} : { protection }),
+      ...(rotation === 0 ? {} : { rotation }),
+    },
+    plan,
+    pool,
+  );
+  if (!rendered.cached) {
+    await pruneStalePublicVariants(outDir, plan.widths);
+  }
+  return { cached: rendered.cached, skipped: false };
+}
+
+/**
+ * 保证 `assets/public/<sha>/` 与当前 `project.settings.mediaProtection` 及各照片 `rotation` 完全同步。
+ *
+ * - 未开启保护、无手动旋转（`rotation: 0`）且无遗留 `.psb-digest` 侧车时零 I/O 直接放行（不影响既有无保护夹具测试）；
+ * - 开启保护、存在非 `0°` 旋转或曾经旋转/开启过（存在 `.psb-digest`）时按侧车摘要检测失效并原子重建；
+ * - 对尚未携带 `ambientColors` 或刚因旋转/保护变化发生重绘的照片按需计算 `ambientColors`；
  * - 100% 只读 `assets/originals/`，绝不修改任何原片字节。
  */
 export async function ensureProjectProtectedVariants(
@@ -151,13 +235,18 @@ export async function ensureProjectProtectedVariants(
   project: Project | ProjectV2,
   assets: readonly Asset[],
   works: readonly Work[],
-  options?: { readonly force?: boolean; readonly pool?: MediaWorkerPool },
+  options?: {
+    readonly force?: boolean;
+    readonly pool?: MediaWorkerPool;
+    readonly persistAmbientColors?: boolean;
+  },
 ): Promise<ReapplyProtectionSummary> {
   const imageAssets = assets.filter((asset) => asset.mime.startsWith('image/'));
   let total = 0;
   let rebuilt = 0;
   let cached = 0;
   let failed = 0;
+  const ambientColorsById: Record<string, AssetAmbientColors> = {};
 
   const mp = project.settings.mediaProtection;
   const globalProtectionEnabled =
@@ -166,27 +255,30 @@ export async function ensureProjectProtectedVariants(
 
   for (const asset of imageAssets) {
     const outDir = join(publicDirPath(root), asset.sha256);
+    const rotation = asset.rotation ?? 0;
+    const hasRotation = rotation !== 0;
     const hasSidecar = existsSync(join(outDir, '.psb-digest'));
-    if (!globalProtectionEnabled && !hasSidecar && options?.force !== true) {
+    if (!globalProtectionEnabled && !hasRotation && !hasSidecar && options?.force !== true) {
       continue;
     }
-    const absOriginal = join(root, asset.originalPath);
-    if (!existsSync(absOriginal)) {
+    const absOriginal = resolve(root, asset.originalPath);
+    const relOriginal = relative(resolve(root), absOriginal);
+    if (
+      relOriginal === '' ||
+      relOriginal.startsWith('..') ||
+      isAbsolute(relOriginal) ||
+      !existsSync(absOriginal)
+    ) {
       continue;
     }
     total += 1;
     try {
-      const protection = await resolveProjectAssetProtection(root, project, asset, assets, works);
-      const meta = await readImageMeta(absOriginal);
-      const rendered = await renderVariants(
-        {
-          absPath: absOriginal,
-          sha256: asset.sha256,
-          outDir,
-          naming: 'public',
-          ...(protection === undefined ? {} : { protection }),
-        },
-        planVariants(meta),
+      const rendered = await renderSingleAssetPublicVariants(
+        root,
+        project,
+        asset,
+        assets,
+        works,
         pool,
       );
       if (rendered.cached) {
@@ -194,10 +286,45 @@ export async function ensureProjectProtectedVariants(
       } else {
         rebuilt += 1;
       }
+      if (asset.ambientColors === undefined || !rendered.cached) {
+        const sampled = await extractAmbientColors(absOriginal, { rotation }).catch(
+          () => undefined,
+        );
+        if (sampled !== undefined) {
+          ambientColorsById[asset.id] = sampled;
+        }
+      }
     } catch {
       failed += 1;
     }
   }
 
-  return { total, rebuilt, cached, failed };
+  if (options?.persistAmbientColors === true && Object.keys(ambientColorsById).length > 0) {
+    let changed = false;
+    const nextAssets = assets.map((asset) => {
+      const nextColors = ambientColorsById[asset.id];
+      if (nextColors === undefined) {
+        return asset;
+      }
+      if (
+        asset.ambientColors?.top === nextColors.top &&
+        asset.ambientColors?.bottom === nextColors.bottom
+      ) {
+        return asset;
+      }
+      changed = true;
+      return { ...asset, ambientColors: nextColors };
+    });
+    if (changed) {
+      await writeAssetsIndex(root, nextAssets).catch(() => undefined);
+    }
+  }
+
+  return {
+    total,
+    rebuilt,
+    cached,
+    failed,
+    ...(Object.keys(ambientColorsById).length === 0 ? {} : { ambientColorsById }),
+  };
 }

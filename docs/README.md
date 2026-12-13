@@ -21,7 +21,7 @@ status: living
 - [构建产物与指纹](specs/build-output.md) —— dist 结构、manifest 字段、指纹算法、过期判断、预览与发布（G-08）
 - [Tiered Check Rules (English Reference)](specs/checks.en.md) —— Four check levels (save/relation/source/publish), 12 rules (CHK-01 to CHK-12), Conclusion shape, read-only execution, and W16 block coverage (G-04)
 - [分级检查规则](specs/checks.md) —— 保存 / 关系 / 源码 / 发布四级检查的规则清单（G-04）；每条规则固定五栏并绑定 code、不变量与失效 scope
-- [Data Model (English Reference)](specs/data-model.en.md) —— Entities, fields, 12 invariants (I-01 to I-12), v2 block/composition model, Stage 4 bindings/theme, and 13 supported image MIMEs (G-01)
+- [Data Model (English Reference)](specs/data-model.en.md) —— Entities, fields, 12 invariants (I-01 to I-12), v2 block/composition model, Stage 4 bindings/theme, 13 supported image MIMEs, and nondestructive rotation/focalPoint/ambientColors/defaultLightbox (G-01)
 - [数据模型](specs/data-model.md) —— 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 - [Diagnostic Codes Table (English Reference)](specs/diagnostics.en.md) —— Authoritative 62 diagnostic codes across 12 segments, severity semantics, params contracts, target/evidence rules, and automated verification (G-03)
 - [诊断 code 表](specs/diagnostics.md) —— 诊断 code、severity、参数名与目标的唯一权威表（G-03）；规则只输出 code + params，任何面向用户的句子都在 packages/i18n
@@ -146,6 +146,7 @@ status: living
 - [ADR-0101 退役 v1 旧模板、初代 folio 风格族与 v1→v2 迁移通道](adr/0101-retire-v1-templates-and-folio-families.md) —— 登记 D-302：正式退役 folio-paper / folio-gallery、9 套 v1 旧预设（apps/site-runtime/templates）、v1→v2 迁移及恢复通道、与 photography-portfolio 起步搭配，将默认起步搭配切换为 swiss-editorial-portfolio（5 套官方搭配 + 空白站），并取代 D-227 / D-275 / D-278 等历史保留条款
 - [ADR-0102 专业看片选片、批量整理与无损图片版权防盗保护体系](adr/0102-photo-culling-and-image-protection.md) —— 登记 D-303：向后兼容扩展 Asset（rating/pickFlag）与 Settings（mediaProtection），实现原片只读无损水印/相机 EXIF 底框与 paramsDigest 缓存失效联动、严格 script-src 'self' 访客防右键/禁拖拽外置脚本、Studio 批量持久化与看片工作台及设置页实时预览
 - [ADR-0103 内置零依赖 MCP 服务与 Studio AI 建站连接中心](adr/0103-builtin-mcp-server-and-ai-hub.md) —— 登记 D-304：在 packages/skill-cli 新增零重型第三方依赖的 stdio JSON-RPC 2.0 内置 MCP 服务（psb mcp），在 Studio 服务端提供带 .bak 备份的白名单客户端配置写入与 server 模式 403 隔离接口，并在工作台侧栏新增 #/ai「AI 建站助手」图形连接中心
+- [ADR-0104 无损 90° 旋转、构图焦点、双色氛围渐变、双格式自适应与公开站灯箱架构](adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md) —— 登记 D-305：落实 11111 五项架构决策——默认 AVIF+WebP 双格式响应图、图像旋正后上下双色柔和渐变氛围底、板块 clickAction='lightbox' 叠加站点 settings.defaultLightbox 默认便捷开关、跟随照片全局生效的原片只读无损 90° 顺时针旋转与归一化构图焦点 focalPoint，打通媒体派生与 Studio 服务端读写接口
 
 ## 开发与发布（dev/）
 
@@ -474,5 +475,6 @@ status: living
 - [2026-12-12 · C2 看片选片、批量整理与无损图片版权防盗（工作树手记）](records/2026-12-12-c2-工作树手记.md) —— C2 五切片交付（ADR-0102 / D-303 可选契约扩展、原片只读无损水印与相机 EXIF 底框、严格 script-src 'self' 访客防盗外置脚本、Studio 看片工作台与四语字典及实时预览、303/303 单测与 33/33 E2E 暨 8 张 1440×900 实机截图验收）与主控汇流同步指引
 - [2026-12-12 · C3 内置零依赖 MCP 服务与 AI 建站连接中心（工作树手记）](records/2026-12-12-c3-工作树手记.md) —— 完成 ADR-0103、零外挂 SDK 纯净 stdio JSON-RPC 2.0 `psb mcp` 服务（10 工具 / 3 资源 / 6 提示词）、Studio 桌面专属 MCP 配置生成与 `.bak` 备份合并写入、以及 `#/ai` 四语 AI 建站助手页面与双端验收
 - [治理变更记录（B-OSS-3：Light Studio 正式定名与 CLA 正文落地）](records/2026-12-12-治理变更.md) —— 记录 B-OSS-3 阶段对 GOVERNANCE.md、CODE_OF_CONDUCT.md、SECURITY.md、CONTRIBUTING 双语指南的正式定名与 CLA 条款正文定稿变更
+- [2026-12-13 · D1 无损媒体旋转、焦点、双色氛围采样与服务端通道（工作树手记）](records/2026-12-13-d1-工作树手记.md) —— D1 四部分基础交付（ADR-0104 / D-305 架构裁决与双语规格同步、@psb/core-schema 与 BlockRenderItem 类型预留、@psb/media 无损 90° 顺时针旋转与双色氛围采样底座、Studio 服务端读写与实时重绘通道及专项单测）与主控汇流同步指引
 - [2026-12-13 治理变更记录（三层语言治理与英文提交规范）](records/2026-12-13-治理变更.md) —— 依据 GOVERNANCE.md §8 记录 Owner 批准采纳的三层语言治理方案：AGENTS.md 与薄适配器转英文、新提交与 PR 标题转英文 Conventional Commits，保留历史中文提交与深层内部档案
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

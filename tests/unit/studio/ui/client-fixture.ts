@@ -267,7 +267,7 @@ function initialProject(): ProjectView {
       footer: { 'zh-CN': '© 临水映像' },
       basePath: '',
     },
-    settings: { params: { enabled: true } },
+    settings: { params: { enabled: true }, defaultLightbox: false },
     // 导航与页面 frontmatter 的 inNavigation 字面一致（首页/作品集在导航、关于不在）：
     // 夹具按 ADR-0057 从这里派生投影，不在 frontmatter 里读第二份。
     navigation: [
@@ -380,12 +380,22 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
     mime: string;
     width: number;
     height: number;
+    rawWidth: number;
+    rawHeight: number;
+    rotation: 0 | 90 | 180 | 270;
+    focalPoint?: { x: number; y: number };
+    ambientColors?: { top: string; bottom: string };
     sha256: string;
     title: string;
     text?: Record<string, string>;
     locationName?: Record<string, string>;
     params?: readonly { key: string; label: string; value: string; source: 'exif' | 'manual' }[];
-  }> = FIXTURE_ASSETS.map((entry) => ({ ...entry }));
+  }> = FIXTURE_ASSETS.map((entry) => ({
+    ...entry,
+    rawWidth: entry.width,
+    rawHeight: entry.height,
+    rotation: 0 as const,
+  }));
   // 模板清单在 夹具里可变：duplicateTemplate 真的往列表里加一条项目模板。
   const templatePresets: TemplateSummaryView[] = [
     {
@@ -705,6 +715,32 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           } else {
             asset.locationName = Object.fromEntries(entries);
           }
+        }
+      }
+      if ('rotation' in patch) {
+        const rot = patch['rotation'];
+        if (rot === null || rot === undefined || rot === 0) {
+          asset.rotation = 0;
+        } else if (rot === 90 || rot === 180 || rot === 270) {
+          asset.rotation = rot;
+        }
+        const swapped = asset.rotation === 90 || asset.rotation === 270;
+        asset.width = swapped ? asset.rawHeight : asset.rawWidth;
+        asset.height = swapped ? asset.rawWidth : asset.rawHeight;
+      }
+      if ('focalPoint' in patch) {
+        const fp = patch['focalPoint'];
+        if (fp === null || fp === undefined) {
+          delete asset.focalPoint;
+        } else if (
+          typeof fp === 'object' &&
+          typeof (fp as { x?: unknown }).x === 'number' &&
+          typeof (fp as { y?: unknown }).y === 'number'
+        ) {
+          asset.focalPoint = {
+            x: (fp as { x: number }).x,
+            y: (fp as { y: number }).y,
+          };
         }
       }
       revision += 1;
@@ -1948,8 +1984,31 @@ function fixtureImageBlob(width: number, height: number): Blob {
   patch: Readonly<Record<string, unknown>>,
 ): ProjectView {
   const nextSite = (patch as { site?: Partial<SiteView> }).site;
+  const nextSettingsPatch = (patch as { settings?: Record<string, unknown> }).settings;
+  const topDefaultLightbox = patch['defaultLightbox'];
+  let nextSettings = current.settings;
+  if (nextSettingsPatch !== undefined || typeof topDefaultLightbox === 'boolean') {
+    const resolvedLightbox =
+      typeof nextSettingsPatch?.['defaultLightbox'] === 'boolean'
+        ? nextSettingsPatch['defaultLightbox']
+        : typeof topDefaultLightbox === 'boolean'
+          ? topDefaultLightbox
+          : current.settings.defaultLightbox;
+    nextSettings = {
+      ...current.settings,
+      ...(nextSettingsPatch ?? {}),
+      params:
+        typeof nextSettingsPatch?.['params'] === 'object' && nextSettingsPatch['params'] !== null
+          ? {
+              ...current.settings.params,
+              ...(nextSettingsPatch['params'] as { enabled?: boolean }),
+            }
+          : current.settings.params,
+      ...(resolvedLightbox === undefined ? {} : { defaultLightbox: resolvedLightbox }),
+    };
+  }
   if (nextSite === undefined) {
-    return current;
+    return nextSettings === current.settings ? current : { ...current, settings: nextSettings };
   }
   const mergedTheme =
     nextSite.theme === undefined
@@ -1957,6 +2016,7 @@ function fixtureImageBlob(width: number, height: number): Blob {
       : { ...current.site.theme, ...nextSite.theme };
   return {
     ...current,
+    settings: nextSettings,
     site: {
       ...current.site,
       ...nextSite,

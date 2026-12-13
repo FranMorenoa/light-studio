@@ -37,8 +37,17 @@ export type {
   SurfaceWidthId,
 } from './theme.js';
 export type { CompositionBindingSlot, CompositionEntry, PageComposition } from './composition.js';
-// 类型：Asset 及其 EXIF / 参数项（docs/specs/data-model.md §4）
-export type { Asset, AssetPickFlag, AssetRating, ExifSummary, ParamItem } from './asset.js';
+// 类型：Asset 及其 EXIF / 参数项 / 无损修整元数据（docs/specs/data-model.md §4、§14）
+export type {
+  Asset,
+  AssetAmbientColors,
+  AssetFocalPoint,
+  AssetPickFlag,
+  AssetRating,
+  AssetRotation,
+  ExifSummary,
+  ParamItem,
+} from './asset.js';
 // 类型：作品两种形态与自定义栏（docs/specs/data-model.md §5）
 export type { CustomField, SeriesWork, SingleWork, Work } from './work.js';
 // 类型：合集（docs/specs/data-model.md §6.1）
@@ -118,6 +127,7 @@ export type {
 
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
+export { effectiveAssetDimensions, isDefaultFocalPoint, normalizeFocalPoint } from './asset.js';
 export { computeExifFrameStripHeight, computeExifFrameTotalHeight } from './project.js';
 // 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
 export { toSchemaDiagnostics } from './schema-diagnostics.js';
@@ -200,12 +210,16 @@ export {
 export { DIAGNOSTIC_CODES } from './diagnostics.js';
 // 常量：地址保留字与长度上限（docs/adr/0010 §2、docs/architecture/packages.md §5.1）
 export { ADDRESS_MAX_LENGTH, RESERVED_ADDRESSES } from './address-reserved.js';
-// 常量：Asset 及其子形状（docs/specs/data-model.md §4）
+// 常量：Asset 及其子形状（docs/specs/data-model.md §4、§14）
 export {
+  AssetAmbientColorsSchema,
+  AssetFocalPointSchema,
   AssetPickFlagSchema,
   AssetRatingSchema,
+  AssetRotationSchema,
   AssetSchema,
   ExifSummarySchema,
+  HexColorSchema,
   ParamItemSchema,
 } from './asset.js';
 // 常量：作品（docs/specs/data-model.md §5）

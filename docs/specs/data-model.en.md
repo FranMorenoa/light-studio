@@ -1,8 +1,8 @@
 ---
 title: Data Model (English Reference)
-summary: Entities, fields, 12 invariants (I-01 to I-12), v2 block/composition model, Stage 4 bindings/theme, and 13 supported image MIMEs (G-01)
+summary: Entities, fields, 12 invariants (I-01 to I-12), v2 block/composition model, Stage 4 bindings/theme, 13 supported image MIMEs, and nondestructive rotation/focalPoint/ambientColors/defaultLightbox (G-01)
 status: living
-updated: 2026-12-11
+updated: 2026-12-13
 sources:
   - docs/specs/data-model.md
 ---
@@ -11,7 +11,7 @@ sources:
 
 > English reference mirror of [`data-model.md`](data-model.md). When in doubt, the frozen Simplified Chinese specification remains the single source of truth.
 
-**Status**: `data-model.md` was frozen on `2026-10-18` (with versioned supplements authorized via `ADR-0061`, `ADR-0093`, `ADR-0095`, `ADR-0098`). Any modification requires an accepted ADR under `docs/adr/`.
+**Status**: `data-model.md` was frozen on `2026-10-18` (with versioned supplements authorized via `ADR-0061`, `ADR-0093`, `ADR-0095`, `ADR-0098`, `ADR-0102`, `ADR-0104`). Any modification requires an accepted ADR under `docs/adr/`.
 
 ## 1. Modeling Principles
 
@@ -183,3 +183,17 @@ Enforced by validators (`packages/checks`), not Zod alone:
 | Panasonic RW2 | `image/x-panasonic-rw2` | `.rw2` | Same as above (`IIU\0` header + `0x002E` preview) |
 
 `image/avif` and `image/gif` remain explicitly unsupported as input originals.
+
+## 11. Culling, Media Protection, Nondestructive Rotation, Focal Point, Ambient Colors & Default Lightbox (`ADR-0102`, `ADR-0104`)
+
+All fields below are strictly optional so existing `v1` and `v2` projects load with zero migration:
+
+- **`Asset` optional fields**:
+  - `rating?: 0 | 1 | 2 | 3 | 4 | 5` (`ADR-0102`, defaults to `0`).
+  - `pickFlag?: 'unflagged' | 'picked' | 'rejected'` (`ADR-0102`, defaults to `'unflagged'`).
+  - `rotation?: 0 | 90 | 180 | 270` (`ADR-0104`, clockwise lossless rotation, defaults to `0`). Originals under `assets/originals/` remain 100% read-only; stored `Asset.width` / `Asset.height` keep the unrotated EXIF-oriented dimensions while `effectiveAssetDimensions(asset)` swaps width and height for `90` / `270`.
+  - `focalPoint?: { x: number; y: number }` (`ADR-0104`, `.strict()`, normalized `0..1`, defaults to `{ x: 0.5, y: 0.5 }`; `normalizeFocalPoint` clamps out-of-range coordinates to at most 4 decimal places, and `isDefaultFocalPoint` checks for `{ x: 0.5, y: 0.5 }`).
+  - `ambientColors?: { top: string; bottom: string }` (`ADR-0104`, `.strict()`, 6-digit hex `#rrggbb` normalized to lowercase, representing softened average colors of the upper and lower halves after EXIF orientation + `rotation`).
+- **`Project.settings` optional fields**:
+  - `mediaProtection?: { watermark?, exifFrame?, antiTheft? }` (`ADR-0102`, all disabled by default; `exifFrame` strictly excludes GPS coordinates).
+  - `defaultLightbox?: boolean` (`ADR-0104`, defaults to `false`; enables site-wide lightbox zoom by default on blocks without an explicit `clickAction` override).

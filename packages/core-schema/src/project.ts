@@ -117,6 +117,8 @@ export function computeExifFrameTotalHeight(
 export const SettingsSchema = z.object({
   params: z.object({ enabled: z.boolean() }),
   mediaProtection: MediaProtectionSettingsSchema.optional(),
+  /** 站点级公开站全屏灯箱默认开关（缺省等效 false，ADR-0104 / D-305）。 */
+  defaultLightbox: z.boolean().optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

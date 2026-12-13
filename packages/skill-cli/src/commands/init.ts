@@ -39,7 +39,7 @@ import {
   type InitialCommitResult,
 } from '@psb/git-service';
 import { resolveLocale, type Locale } from '@psb/i18n';
-import { readImageMeta, sha256File } from '@psb/media';
+import { extractAmbientColors, readImageMeta, sha256File } from '@psb/media';
 import {
   LOCK_FILE_NAME,
   PROJECT_FILE_NAME,
@@ -860,6 +860,8 @@ async function importAssets(
       created.push(originalRelative);
     }
 
+    const ambientColors = await extractAmbientColors(originalAbsolute).catch(() => undefined);
+
     const candidate = {
       id: ctx.deps.newId(),
       sha256,
@@ -873,6 +875,7 @@ async function importAssets(
       text: {},
       exif: null,
       params: [],
+      ...(ambientColors === undefined ? {} : { ambientColors }),
     };
 
     // 形状再过一遍 `AssetSchema`：宁可少一条，也不要写进一份读不回来的索引。

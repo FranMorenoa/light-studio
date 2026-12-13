@@ -12,7 +12,14 @@ import {
   uiLanguage,
   type Locale,
 } from '../app/messages.js';
-import type { AppDiagnostic, ContentProblem } from './types.js';
+import type {
+  AppDiagnostic,
+  AssetFocalPointView,
+  AssetRotationView,
+  AssetSummaryView,
+  ContentProblem,
+  ProjectView,
+} from './types.js';
 
 type CodeMessageMap = Readonly<Record<string, string>>;
 
@@ -498,4 +505,47 @@ export function toDiagnosisView(diagnostic: AppDiagnostic): DiagnosisView {
 
 export function toDiagnosisViews(items: readonly AppDiagnostic[]): DiagnosisView[] {
   return items.map(toDiagnosisView);
+}
+
+/** 读取素材的顺时针无损旋转角度（缺省回退 0，ADR-0104 / D-305）。 */
+export function resolveAssetRotation(asset: Pick<AssetSummaryView, 'rotation'>): AssetRotationView {
+  return asset.rotation === 90 || asset.rotation === 180 || asset.rotation === 270
+    ? asset.rotation
+    : 0;
+}
+
+/** 读取素材旋正后的有效展示宽高（优先基于 rawWidth/rawHeight + rotation，缺省使用已投影的 width/height）。 */
+export function resolveEffectiveAssetDimensions(
+  asset: Pick<AssetSummaryView, 'width' | 'height' | 'rawWidth' | 'rawHeight' | 'rotation'>,
+): { readonly width: number; readonly height: number } {
+  if (typeof asset.rawWidth === 'number' && typeof asset.rawHeight === 'number') {
+    const rotation = resolveAssetRotation(asset);
+    return rotation === 90 || rotation === 270
+      ? { width: asset.rawHeight, height: asset.rawWidth }
+      : { width: asset.rawWidth, height: asset.rawHeight };
+  }
+  return { width: asset.width, height: asset.height };
+}
+
+/** 归一化界面构图焦点坐标（越界收敛至 0..1，保留最多 4 位小数，缺省 { x: 0.5, y: 0.5 }）。 */
+export function resolveAssetFocalPoint(
+  focalPoint?: AssetFocalPointView | null,
+): AssetFocalPointView {
+  const clamp = (value: number | undefined): number => {
+    if (typeof value !== 'number' || !Number.isFinite(value)) {
+      return 0.5;
+    }
+    const bounded = Math.min(1, Math.max(0, value));
+    const rounded = Math.round(bounded * 10000) / 10000;
+    return rounded === 0 ? 0 : rounded;
+  };
+  if (focalPoint === undefined || focalPoint === null) {
+    return { x: 0.5, y: 0.5 };
+  }
+  return { x: clamp(focalPoint.x), y: clamp(focalPoint.y) };
+}
+
+/** 读取站点级默认灯箱开关（缺省回退 false，ADR-0104 / D-305）。 */
+export function resolveDefaultLightbox(project: Pick<ProjectView, 'settings'>): boolean {
+  return project.settings.defaultLightbox === true;
 }

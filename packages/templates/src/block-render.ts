@@ -44,6 +44,10 @@ export interface BlockRenderItem {
   readonly exifLine?: string;
   readonly exif?: ExifSummary | null;
   readonly params?: readonly ParamItem[];
+  readonly rotation?: 0 | 90 | 180 | 270 | undefined;
+  readonly focalPoint?: { readonly x: number; readonly y: number } | undefined;
+  readonly ambientColors?: { readonly top: string; readonly bottom: string } | undefined;
+  readonly fullImage?: string | undefined;
 }
 export interface BlockRenderLink {
   readonly label: string;

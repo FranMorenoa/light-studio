@@ -13,7 +13,14 @@
  *    且只有 `site-runtime` 消费，所以落在 `site-runtime`（ADR-0017 / D-075）。
  */
 import { z } from 'zod';
-import type { Asset, ExifSummary, ParamItem } from './asset.js';
+import type {
+  Asset,
+  AssetAmbientColors,
+  AssetFocalPoint,
+  AssetRotation,
+  ExifSummary,
+  ParamItem,
+} from './asset.js';
 import type { Collection } from './collection.js';
 import type { Diagnostic } from './diagnostics.js';
 import type { Module, Page, PageKind } from './page.js';
@@ -224,6 +231,14 @@ export interface ComposedImage {
   exif?: ExifSummary | null;
   /** 照片可读参数列表（受 settings.params.enabled 控制）；可选以向后兼容旧构造。 */
   params?: readonly ParamItem[];
+  /** 顺时针无损旋转角度（0 | 90 | 180 | 270）；可选（ADR-0104 / D-305）。 */
+  rotation?: AssetRotation | undefined;
+  /** 归一化构图焦点坐标（0..1）；可选（ADR-0104 / D-305）。 */
+  focalPoint?: AssetFocalPoint | undefined;
+  /** 图像旋正后上下半区柔和平均色（#rrggbb）；可选（ADR-0104 / D-305）。 */
+  ambientColors?: AssetAmbientColors | undefined;
+  /** 高清大图档位相对地址（供公开站全屏灯箱按需加载）；可选（ADR-0104 / D-305）。 */
+  fullImage?: string | undefined;
 }
 
 /** 目录项展开后的目标：目标页未在本语言发布时为 `null`（不猜地址，D-021）。 */

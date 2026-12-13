@@ -15,7 +15,7 @@ import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
-import { AssetSchema, type Asset } from '@psb/core-schema';
+import { AssetSchema, effectiveAssetDimensions, type Asset } from '@psb/core-schema';
 import {
   VARIANT_ENCODER_VERSION,
   readImageMeta,
@@ -124,9 +124,12 @@ export async function readAssetImage(
     return notFound('content/assets.json');
   }
 
+  const rotation = asset.rotation ?? 0;
   const variant = await findVariant(root, asset.sha256, width);
-  if (variant !== null) {
-    if (variant.hasProtection) {
+  // 若存在旋转（rotation !== 0），派生目录必须含 .psb-digest 才代表已完成旋正重绘；
+  // 防止外部直接改写 assets.json 的 rotation 但尚未重绘时误吐出未旋转旧档位。
+  if (variant !== null && (rotation === 0 || variant.hasProtection)) {
+    if (variant.hasProtection || rotation !== 0) {
       const contentTag = sha256Hex(variant.bytes).slice(0, 12);
       return {
         ok: true,
@@ -149,10 +152,14 @@ export async function readAssetImage(
     };
   }
 
-  if (isNonBrowserRenderableMime(asset.mime)) {
+  if (rotation !== 0 || isNonBrowserRenderableMime(asset.mime)) {
     const renderedFallback = await renderAssetWebpFallback(root, asset, width);
     if (renderedFallback !== null) {
       return renderedFallback;
+    }
+    if (rotation !== 0) {
+      // rotation 非 0 时严禁将未旋转的 assets/originals 原片字节直接原样吐给前端！
+      return ioFailure(new Error(`无法实时渲染旋正预览图：${asset.originalPath}`));
     }
   }
 
@@ -327,11 +334,17 @@ async function renderAssetWebpFallback(
 
   let dir: string | null = null;
   try {
+    const rotation = asset.rotation ?? 0;
     const meta = await readImageMeta(target);
-    const renderWidth = Math.max(1, Math.min(width, Math.floor(meta.width)));
+    const effective = effectiveAssetDimensions({
+      width: meta.width,
+      height: meta.height,
+      rotation,
+    });
+    const renderWidth = Math.max(1, Math.min(width, Math.floor(effective.width)));
     const plan: VariantPlan = {
-      sourceWidth: meta.width,
-      sourceHeight: meta.height,
+      sourceWidth: effective.width,
+      sourceHeight: effective.height,
       widths: [renderWidth],
       formats: ['webp'],
       maxWidth: renderWidth,
@@ -339,17 +352,36 @@ async function renderAssetWebpFallback(
     };
     dir = await mkdtemp(join(tmpdir(), 'psb-asset-fallback-'));
     const rendered = await renderVariants(
-      { absPath: target, sha256: asset.sha256, outDir: dir, naming: 'public' },
+      {
+        absPath: target,
+        sha256: asset.sha256,
+        outDir: dir,
+        naming: 'public',
+        ...(rotation === 0 ? {} : { rotation }),
+      },
       plan,
     );
     const variant = rendered.variants[0];
     if (variant === undefined) {
       return null;
     }
+    const bytes = await readFile(variant.path);
+    if (rotation !== 0) {
+      const contentTag = sha256Hex(bytes).slice(0, 12);
+      return {
+        ok: true,
+        value: {
+          bytes,
+          contentType: 'image/webp',
+          cacheControl: PROTECTED_IMAGE_CACHE_CONTROL,
+          etag: `"${asset.sha256}-${String(width)}-${contentTag}"`,
+        },
+      };
+    }
     return {
       ok: true,
       value: {
-        bytes: await readFile(variant.path),
+        bytes,
         contentType: 'image/webp',
         cacheControl: IMAGE_CACHE_CONTROL,
         etag: `"${asset.sha256}-${String(width)}-fallback"`,

@@ -162,6 +162,7 @@ export { runCheck } from './commands/check.js';
 export { runBuild } from './commands/build.js';
 export {
   ensureProjectProtectedVariants,
+  renderSingleAssetPublicVariants,
   resolveProjectAssetProtection,
 } from './commands/media-protection.js';
 export type { ReapplyProtectionSummary } from './commands/media-protection.js';

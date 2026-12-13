@@ -31,6 +31,15 @@ export interface SharpMetadata {
   readonly autoOrient?: { readonly width: number; readonly height: number };
 }
 
+export interface SharpRawBufferResult {
+  readonly data: Buffer;
+  readonly info: {
+    readonly width: number;
+    readonly height: number;
+    readonly channels: number;
+  };
+}
+
 export interface SharpImage {
   jpeg(options?: { quality?: number }): SharpImage;
   png(): SharpImage;
@@ -39,7 +48,10 @@ export interface SharpImage {
   withMetadata(options?: { orientation?: number }): SharpImage;
   resize(options: { width: number }): SharpImage;
   rotate(): SharpImage;
+  removeAlpha(): SharpImage;
+  raw(): SharpImage;
   toBuffer(): Promise<Buffer>;
+  toBuffer(options: { resolveWithObject: true }): Promise<SharpRawBufferResult>;
   toFile(filePath: string): Promise<SharpOutputInfo>;
   metadata(): Promise<SharpMetadata>;
 }

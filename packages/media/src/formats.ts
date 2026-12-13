@@ -25,6 +25,22 @@ export const VARIANT_ENCODER_VERSION = 1;
 
 export type VariantFormat = 'avif' | 'webp' | 'jpeg';
 
+/** 顺时针无损旋转角度（0 / 90 / 180 / 270，缺省 0，原片 100% 只读，ADR-0104 / D-305）。 */
+export type VariantRotation = 0 | 90 | 180 | 270;
+
+export function normalizeVariantRotation(rotation: VariantRotation | undefined): VariantRotation {
+  if (rotation === undefined || rotation === 0) {
+    return 0;
+  }
+  if (rotation === 90 || rotation === 180 || rotation === 270) {
+    return rotation;
+  }
+  throw new MediaError(
+    MEDIA_ERROR_CODES.invalidInput,
+    `rotation 必须是 0 | 90 | 180 | 270：${String(rotation)}`,
+  );
+}
+
 export interface VariantEncoding {
   readonly quality: number;
   readonly effort?: number;
@@ -45,48 +61,45 @@ export function formatsFor(preset: { legacyJpeg?: boolean } = {}): VariantFormat
 }
 
 /**
- * 派生参数摘要：宽度档、格式、编码参数、版本号与可选图片保护参数的规范序列化结果。
+ * 派生参数摘要：宽度档、格式、编码参数、版本号、可选图片保护参数与可选顺时针旋转角度的规范序列化结果。
  *
- * 未启用任何水印或底框保护时，保持与既往版本逐字节一致的哈希输出；
- * 一旦启用或变更保护参数，摘要立即变化并触发缓存失效重建。
+ * 未启用任何水印/底框保护且 `rotation` 为 0（或省略）时，保持与既往版本逐字节一致的哈希输出；
+ * 一旦启用或变更保护参数或旋转角度，摘要立即变化并触发缓存失效重建。
  */
 export function variantParamsDigest(
   widths: readonly number[],
   formats: readonly VariantFormat[],
   protection?: VariantProtectionConfig,
+  rotation?: VariantRotation,
 ): string {
   const normalizedProtection = normalizeProtectionForDigest(protection);
-  const payload =
-    normalizedProtection === null
-      ? {
-          version: VARIANT_ENCODER_VERSION,
-          widths,
-          formats,
-          encodings: VARIANT_ENCODINGS,
-        }
-      : {
-          version: VARIANT_ENCODER_VERSION,
-          widths,
-          formats,
-          encodings: VARIANT_ENCODINGS,
-          protection: normalizedProtection,
-        };
+  const normalizedRotation = normalizeVariantRotation(rotation);
+  const payload: Record<string, unknown> = {
+    version: VARIANT_ENCODER_VERSION,
+    widths,
+    formats,
+    encodings: VARIANT_ENCODINGS,
+    ...(normalizedProtection === null ? {} : { protection: normalizedProtection }),
+    ...(normalizedRotation === 0 ? {} : { rotation: normalizedRotation }),
+  };
   return sha256Hex(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
 /**
- * 派生侧车保护参数摘要（不含 widths 数组，避免首档缩略图与全档补齐互相击穿缓存）。
+ * 派生侧车保护与旋转参数摘要（不含 widths 数组，避免首档缩略图与全档补齐互相击穿缓存）。
  */
-export function protectionParamsDigest(protection?: VariantProtectionConfig): string {
+export function protectionParamsDigest(
+  protection?: VariantProtectionConfig,
+  rotation?: VariantRotation,
+): string {
   const normalizedProtection = normalizeProtectionForDigest(protection);
-  const payload =
-    normalizedProtection === null
-      ? { version: VARIANT_ENCODER_VERSION, encodings: VARIANT_ENCODINGS, protection: null }
-      : {
-          version: VARIANT_ENCODER_VERSION,
-          encodings: VARIANT_ENCODINGS,
-          protection: normalizedProtection,
-        };
+  const normalizedRotation = normalizeVariantRotation(rotation);
+  const payload: Record<string, unknown> = {
+    version: VARIANT_ENCODER_VERSION,
+    encodings: VARIANT_ENCODINGS,
+    protection: normalizedProtection,
+    ...(normalizedRotation === 0 ? {} : { rotation: normalizedRotation }),
+  };
   return sha256Hex(new TextEncoder().encode(JSON.stringify(payload)));
 }
 

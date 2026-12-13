@@ -18,9 +18,15 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises';
 import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import type { Dirent } from 'node:fs';
 
-import { AssetSchema, type Asset, type ParamItem } from '@psb/core-schema';
+import {
+  AssetSchema,
+  effectiveAssetDimensions,
+  type Asset,
+  type ParamItem,
+} from '@psb/core-schema';
 import {
   createWorkerPool,
+  extractAmbientColors,
   extractImageExif,
   planVariants,
   readImageMeta,
@@ -437,6 +443,7 @@ async function applyInsideLock(
     // 补全（completePublicVariants）——补齐前构建可开站（只带低档），补齐后下次构建
     // 自然齐全，最终档位与 D-094 原语义一致。
     const extractedExif = await extractImageExif(copyOutcome.value.path);
+    const ambientColors = await extractAmbientColors(copyOutcome.value.path).catch(() => undefined);
     const asset: Asset = {
       id: deps.newId(),
       sha256,
@@ -450,6 +457,7 @@ async function applyInsideLock(
       text: {},
       exif: extractedExif.exif,
       params: [...extractedExif.params],
+      ...(ambientColors === undefined ? {} : { ambientColors }),
     };
     let protection: VariantProtectionConfig | undefined;
     try {
@@ -998,9 +1006,11 @@ export async function completePublicVariants(
       const absPath = join(root, entry.originalPath);
       const meta = await readImageMeta(absPath);
       let protection: VariantProtectionConfig | undefined;
+      let rotation: Asset['rotation'];
       if (doc !== null && doc.ok && content !== null) {
         const assetRecord = content.value.assets.find((item) => item.id === entry.assetId);
         if (assetRecord !== undefined) {
+          rotation = assetRecord.rotation;
           protection = await resolveProjectAssetProtection(
             root,
             doc.value.value,
@@ -1010,6 +1020,11 @@ export async function completePublicVariants(
           );
         }
       }
+      const effective = effectiveAssetDimensions({
+        width: meta.width,
+        height: meta.height,
+        rotation,
+      });
       await renderVariants(
         {
           absPath,
@@ -1017,8 +1032,9 @@ export async function completePublicVariants(
           outDir: join(publicDirPath(root), entry.sha256),
           naming: 'public',
           ...(protection === undefined ? {} : { protection }),
+          ...(rotation === undefined || rotation === 0 ? {} : { rotation }),
         },
-        planVariants(meta),
+        planVariants({ ...meta, width: effective.width, height: effective.height }),
         pool,
       );
       completed += 1;

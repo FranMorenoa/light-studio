@@ -29,8 +29,12 @@ import {
   PageV2Schema,
   ProjectSchema,
   ProjectV2Schema,
+  effectiveAssetDimensions,
+  type AssetAmbientColors,
+  type AssetFocalPoint,
   type AssetPickFlag,
   type AssetRating,
+  type AssetRotation,
   type ExifSummary,
   type Localized,
   type ParamItem,
@@ -384,6 +388,11 @@ export interface AssetDetail {
   readonly mime: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth: number;
+  readonly rawHeight: number;
+  readonly rotation: AssetRotation;
+  readonly focalPoint?: AssetFocalPoint;
+  readonly ambientColors?: AssetAmbientColors;
   readonly sha256: string;
   readonly title: string;
   readonly importedAt: string;
@@ -394,6 +403,36 @@ export interface AssetDetail {
   readonly rating?: AssetRating;
   readonly pickFlag?: AssetPickFlag;
   readonly usage: AssetUsage;
+}
+
+function projectAssetView(asset: Asset): Omit<AssetDetail, 'usage'> {
+  const rotation: AssetRotation = asset.rotation ?? 0;
+  const effective = effectiveAssetDimensions({
+    width: asset.width,
+    height: asset.height,
+    rotation,
+  });
+  return {
+    id: asset.id,
+    path: asset.originalPath,
+    mime: asset.mime,
+    width: effective.width,
+    height: effective.height,
+    rawWidth: asset.width,
+    rawHeight: asset.height,
+    rotation,
+    ...(asset.focalPoint === undefined ? {} : { focalPoint: { ...asset.focalPoint } }),
+    ...(asset.ambientColors === undefined ? {} : { ambientColors: { ...asset.ambientColors } }),
+    sha256: asset.sha256,
+    title: asset.title,
+    importedAt: asset.importedAt,
+    text: { ...asset.text },
+    ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
+    exif: asset.exif === null ? null : { ...asset.exif, location: null },
+    params: asset.params.map((item) => ({ ...item })),
+    ...(asset.rating === undefined ? {} : { rating: asset.rating }),
+    ...(asset.pickFlag === undefined ? {} : { pickFlag: asset.pickFlag }),
+  };
 }
 
 export async function readAssetDetail(
@@ -418,20 +457,7 @@ export async function readAssetDetail(
   return {
     ok: true,
     value: {
-      id: asset.id,
-      path: asset.originalPath,
-      mime: asset.mime,
-      width: asset.width,
-      height: asset.height,
-      sha256: asset.sha256,
-      title: asset.title,
-      importedAt: asset.importedAt,
-      text: { ...asset.text },
-      ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
-      exif: asset.exif === null ? null : { ...asset.exif, location: null },
-      params: asset.params.map((item) => ({ ...item })),
-      ...(asset.rating === undefined ? {} : { rating: asset.rating }),
-      ...(asset.pickFlag === undefined ? {} : { pickFlag: asset.pickFlag }),
+      ...projectAssetView(asset),
       usage: assetUsageFromWorks(layers.layers.works, rawId),
     },
   };
@@ -452,6 +478,11 @@ export interface LibraryAsset {
   readonly mime: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth: number;
+  readonly rawHeight: number;
+  readonly rotation: AssetRotation;
+  readonly focalPoint?: AssetFocalPoint;
+  readonly ambientColors?: AssetAmbientColors;
   readonly sha256: string;
   readonly title: string;
   readonly importedAt: string;
@@ -508,20 +539,7 @@ export async function readLibrary(
         fileNameOf(asset.originalPath).toLowerCase().includes(needle),
     )
     .map((asset) => ({
-      id: asset.id,
-      path: asset.originalPath,
-      mime: asset.mime,
-      width: asset.width,
-      height: asset.height,
-      sha256: asset.sha256,
-      title: asset.title,
-      importedAt: asset.importedAt,
-      text: { ...asset.text },
-      ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
-      exif: asset.exif === null ? null : { ...asset.exif, location: null },
-      params: asset.params.map((item) => ({ ...item })),
-      ...(asset.rating === undefined ? {} : { rating: asset.rating }),
-      ...(asset.pickFlag === undefined ? {} : { pickFlag: asset.pickFlag }),
+      ...projectAssetView(asset),
       usage: assetUsageFromWorks(layers.layers.works, asset.id),
     }));
   const series = layers.layers.works

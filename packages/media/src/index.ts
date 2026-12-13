@@ -29,8 +29,13 @@ export type { RawPreviewResult } from './raw.js';
 // 见 docs/specs/data-model.md §4、docs/adr/0094 D-283（EXIF 摘要与参数项）
 export type { ExifParamItem, ExifSummary, ExtractedImageExif } from './exif.js';
 
-// 见 docs/specs/build-output.md §7（派生格式、命名口径与编码参数）
-export type { VariantEncoding, VariantFormat, VariantNamingKind } from './formats.js';
+// 见 docs/specs/build-output.md §7、docs/adr/0104 D-305（派生格式、命名口径、旋转角度与编码参数）
+export type {
+  VariantEncoding,
+  VariantFormat,
+  VariantNamingKind,
+  VariantRotation,
+} from './formats.js';
 
 // 见 docs/specs/build-output.md §7（派生档位规划）
 export type { VariantPlan, VariantPreset } from './variants.js';
@@ -48,8 +53,10 @@ export type {
   WatermarkPosition,
 } from './protection.js';
 
-// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7（派生渲染与缓存检验）
+// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7、docs/adr/0104 D-305（派生渲染、缓存检验与双色氛围采样）
 export type {
+  AmbientColors,
+  ExtractAmbientColorsOptions,
   RenderedVariant,
   RenderVariantsInput,
   RenderVariantsResult,
@@ -78,10 +85,11 @@ export { detectRawFormat, extractRawExifBuffers, extractRawPreview } from './raw
 // 见 docs/adr/0094 D-283、docs/adr/0098 D-296（相机 EXIF 提取与零 GPS 隐私边界）
 export { buildExifParamItems, extractImageExif } from './exif.js';
 
-// 见 docs/specs/build-output.md §7（派生文件名与参数摘要）
+// 见 docs/specs/build-output.md §7、docs/adr/0104 D-305（派生文件名、旋转校验与参数摘要）
 export {
   assetFileName,
   formatsFor,
+  normalizeVariantRotation,
   protectionParamsDigest,
   publicVariantFileName,
   sha12Of,
@@ -107,8 +115,8 @@ export { planVariants } from './variants.js';
 // 见 docs/architecture/packages.md §5.3（进程内并发池）
 export { createWorkerPool, defaultConcurrency } from './pool.js';
 
-// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7（派生图渲染与缓存判断）
-export { inspectVariant, renderVariants } from './render.js';
+// 见 docs/architecture/packages.md §5.3、docs/specs/build-output.md §7、docs/adr/0104 D-305（派生图渲染、缓存判断与双色氛围采样）
+export { extractAmbientColors, inspectVariant, renderVariants } from './render.js';
 
 // —— 常量 ——
 

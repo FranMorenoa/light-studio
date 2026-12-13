@@ -3,7 +3,7 @@ title: 数据模型
 summary: 摄影建站工具的实体、字段、不变量与 open questions（G-01）
 status: frozen
 frozen: 2026-10-18
-updated: 2026-12-09
+updated: 2026-12-13
 sources:
   - E:\project\code\lnsylight-planning\docs\plans\2026-10-07-摄影建站工具PRD初稿.md
   - E:\project\code\lnsylight-planning\docs\product\photography-site-builder\MODULES.md
@@ -11,6 +11,8 @@ sources:
   - docs/specs/build-output.md
   - docs/adr/0095-stage4-data-model-and-bindings.md
   - docs/adr/0098-heic-and-raw-lightweight-import.md
+  - docs/adr/0102-photo-culling-and-image-protection.md
+  - docs/adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md
 ---
 
 > **已冻结 2026-10-18**。上级决策见 `docs/ARCHITECTURE.md` 的 D-001～D-035；本文件已无待确认项。冻结后任何改动必须开 ADR（`docs/adr/`），不得就地改。
@@ -510,3 +512,46 @@ blockLink?: LinkTarget;
 | Panasonic RW2 | `image/x-panasonic-rw2` | `.rw2` | 同上（支持 `IIU\0` 头部与 `0x002E` 预览） |
 
 说明：`image/heic`（`.heic`/`.heif`）仍在 §4 既有枚举之内，由 `libheif-js` 执行完整像素解码；`image/avif` 与 `image/gif` 等非相机原片格式继续维持不支持边界。
+
+---
+
+## 14. 看片保护、无损 90° 旋转、构图焦点、双色氛围底与默认灯箱扩展（ADR-0102 / ADR-0104）
+
+本节由 [ADR-0102](../adr/0102-photo-culling-and-image-protection.md)（`D-303`）与 [ADR-0104](../adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md)（`D-305`）授权，在不破坏既有 `v1`/`v2` 项目兼容性的前提下，为 `Asset` 与 `Project.settings` 增加以下**全部可选**的字段与纯辅助计算契约：
+
+### 14.1 `Asset` 可选扩展字段
+
+```ts
+export const AssetRotationSchema = z.union([
+  z.literal(0),
+  z.literal(90),
+  z.literal(180),
+  z.literal(270),
+]);
+export const AssetFocalPointSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  })
+  .strict();
+export const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const AssetAmbientColorsSchema = z
+  .object({
+    top: HexColorSchema,
+    bottom: HexColorSchema,
+  })
+  .strict();
+```
+
+| 字段 | 类型 / 约束 | 缺省等效值与语义 |
+| --- | --- | --- |
+| `rating` | `0 \| 1 \| 2 \| 3 \| 4 \| 5`（可选，ADR-0102） | 缺省等效 `0`（未定级） |
+| `pickFlag` | `'unflagged' \| 'picked' \| 'rejected'`（可选，ADR-0102） | 缺省等效 `'unflagged'` |
+| `rotation` | `0 \| 90 \| 180 \| 270`（可选，ADR-0104） | 顺时针无损旋转角度，缺省等效 `0`；`assets/originals/` 原片 100% 只读不改，`Asset.width` / `Asset.height` 仍存原片自身 EXIF 旋正后的原始宽高，有效展示宽高由 `effectiveAssetDimensions(asset)` 计算（`90`/`270` 时宽高互换） |
+| `focalPoint` | `{ x: 0..1, y: 0..1 }`（可选，`.strict()`，ADR-0104） | 归一化构图焦点坐标，缺省等效 `{ x: 0.5, y: 0.5 }`；由 `normalizeFocalPoint` 收敛越界值并保留最多 4 位小数，`isDefaultFocalPoint` 判定是否处于默认中心 |
+| `ambientColors` | `{ top: '#rrggbb', bottom: '#rrggbb' }`（可选，`.strict()`，ADR-0104） | 图像按 EXIF `Orientation` + `rotation` 旋正后上半区与下半区的柔和平均色（6 位十六进制色值，规范化为小写 `#rrggbb`），供灯箱与画框渐变氛围底使用 |
+
+### 14.2 `Project.settings` 可选扩展字段
+
+- `mediaProtection?: MediaProtectionSettings`（ADR-0102）：包含可选 `watermark`（边角文字/PNG 徽标水印）、`exifFrame`（非 GPS 相机参数画廊底框，严格屏蔽经纬度）与 `antiTheft`（外置 `script-src 'self'` 访客防右键/禁拖拽保护），缺省全部关闭。
+- `defaultLightbox?: boolean`（ADR-0104）：站点级公开站全屏灯箱默认开关，缺省等效 `false`。当板块实例显式声明 `clickAction` 时按实例优先；未显式声明时若 `defaultLightbox === true` 则默认开启点击放大灯箱。

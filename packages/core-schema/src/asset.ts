@@ -43,6 +43,82 @@ export type AssetRating = z.infer<typeof AssetRatingSchema>;
 export const AssetPickFlagSchema = z.enum(['unflagged', 'picked', 'rejected']);
 export type AssetPickFlag = z.infer<typeof AssetPickFlagSchema>;
 
+/** 顺时针无损旋转角度（0 / 90 / 180 / 270，缺省等效 0，原片 100% 只读，ADR-0104 / D-305）。 */
+export const AssetRotationSchema = z.union([
+  z.literal(0),
+  z.literal(90),
+  z.literal(180),
+  z.literal(270),
+]);
+export type AssetRotation = z.infer<typeof AssetRotationSchema>;
+
+/** 归一化构图焦点坐标（0..1，缺省等效 { x: 0.5, y: 0.5 }，ADR-0104 / D-305）。 */
+export const AssetFocalPointSchema = z
+  .object({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+  })
+  .strict();
+export type AssetFocalPoint = z.infer<typeof AssetFocalPointSchema>;
+
+/** 合法 6 位十六进制色值，解析后统一规范化为小写 `#rrggbb`（ADR-0104 / D-305）。 */
+export const HexColorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/)
+  .transform((value) => value.toLowerCase());
+
+/** 图像旋正后上半区与下半区柔和真实平均色（ADR-0104 / D-305）。 */
+export const AssetAmbientColorsSchema = z
+  .object({
+    top: HexColorSchema,
+    bottom: HexColorSchema,
+  })
+  .strict();
+export type AssetAmbientColors = z.infer<typeof AssetAmbientColorsSchema>;
+
+/** 计算考虑顺时针 90°/270° 无损旋转后的有效展示宽高（ADR-0104 / D-305）。 */
+export function effectiveAssetDimensions(asset: {
+  readonly width: number;
+  readonly height: number;
+  readonly rotation?: 0 | 90 | 180 | 270 | undefined;
+}): { readonly width: number; readonly height: number } {
+  if (asset.rotation === 90 || asset.rotation === 270) {
+    return { width: asset.height, height: asset.width };
+  }
+  return { width: asset.width, height: asset.height };
+}
+
+function clampFocalAxis(value: number | undefined): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return 0.5;
+  }
+  const clamped = Math.min(1, Math.max(0, value));
+  const rounded = Math.round(clamped * 10000) / 10000;
+  return rounded === 0 ? 0 : rounded;
+}
+
+/** 归一化焦点坐标：缺省或越界安全收敛至 [0, 1]，保留最多 4 位小数，默认 { x: 0.5, y: 0.5 }。 */
+export function normalizeFocalPoint(fp?: { readonly x: number; readonly y: number } | null): {
+  readonly x: number;
+  readonly y: number;
+} {
+  if (fp === undefined || fp === null) {
+    return { x: 0.5, y: 0.5 };
+  }
+  return {
+    x: clampFocalAxis(fp.x),
+    y: clampFocalAxis(fp.y),
+  };
+}
+
+/** 判断焦点坐标归一化后是否等于默认中心 { x: 0.5, y: 0.5 }。 */
+export function isDefaultFocalPoint(
+  fp?: { readonly x: number; readonly y: number } | null,
+): boolean {
+  const normalized = normalizeFocalPoint(fp);
+  return normalized.x === 0.5 && normalized.y === 0.5;
+}
+
 /** 照片资产；判重只认 sha256，不认文件名或导入批次（M02-R05、CHG-021）。 */
 export const AssetSchema = z.object({
   id: zId,
@@ -78,5 +154,11 @@ export const AssetSchema = z.object({
   rating: AssetRatingSchema.optional(),
   /** 可选看片标记（缺省等效 'unflagged'，向后兼容 v1/v2 既有 assets.json）。 */
   pickFlag: AssetPickFlagSchema.optional(),
+  /** 可选顺时针无损旋转角度（0 | 90 | 180 | 270，缺省等效 0，原片只读，ADR-0104 / D-305）。 */
+  rotation: AssetRotationSchema.optional(),
+  /** 可选归一化构图焦点坐标（x/y ∈ [0, 1]，缺省等效 { x: 0.5, y: 0.5 }，ADR-0104 / D-305）。 */
+  focalPoint: AssetFocalPointSchema.optional(),
+  /** 可选图像旋正后上下半区柔和平均色（小写 #rrggbb，ADR-0104 / D-305）。 */
+  ambientColors: AssetAmbientColorsSchema.optional(),
 });
 export type Asset = z.infer<typeof AssetSchema>;

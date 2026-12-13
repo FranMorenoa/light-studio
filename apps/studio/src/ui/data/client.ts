@@ -91,6 +91,7 @@ import type {
   TemplateDuplicatePayload,
   TemplateSwapPayload,
   TemplatesPayload,
+  SaveAssetPatch,
   SavePayload,
   SaveRequest,
   StatePayload,
@@ -166,8 +167,11 @@ export interface StudioClient {
   deleteWork(id: string): Promise<ApiResult<WorkIdPayload>>;
   /** 保存一件作品的补丁（`POST /api/save` 的 `kind: 'work'`；补丁可含 `body` 写正文）。 */
   saveWork(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
-  /** 保存一件素材的受控文字与地点信息（`POST /api/save` 的 `kind: 'asset'`，S7-B1）。 */
-  saveAsset(id: string, patch: Readonly<Record<string, unknown>>): Promise<ApiResult<SavePayload>>;
+  /** 保存一件素材的受控文字、地点、星级/旗标、无损旋转与构图焦点（`POST /api/save` 的 `kind: 'asset'`，S7-B1 / ADR-0104）。 */
+  saveAsset(
+    id: string,
+    patch: SaveAssetPatch | Readonly<Record<string, unknown>>,
+  ): Promise<ApiResult<SavePayload>>;
   /**
    * 保存一个页面的补丁（`POST /api/save` 的 `kind: 'page'`）：顶层字段替换，
    * 补丁可含 `body` 写正文（studio-http.md §3 注对 work 与 page 同样开放
@@ -485,7 +489,12 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
         confirm: true,
       }),
     saveWork: (id, patch) => post<SavePayload>('/api/save', { kind: 'work', id, patch }),
-    saveAsset: (id, patch) => post<SavePayload>('/api/save', { kind: 'asset', id, patch }),
+    saveAsset: (id, patch) =>
+      post<SavePayload>('/api/save', {
+        kind: 'asset',
+        id,
+        patch: patch as Readonly<Record<string, unknown>>,
+      }),
     savePage: (id, patch) => post<SavePayload>('/api/save', { kind: 'page', id, patch }),
     deletePage: (id) =>
       post<PageIdPayload>(`/api/content/page/${encodeURIComponent(id)}/delete`, {

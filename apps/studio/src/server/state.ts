@@ -11,7 +11,7 @@
  */
 
 import { readFile, readdir } from 'node:fs/promises';
-import { join, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import {
   AssetSchema,
@@ -21,8 +21,14 @@ import {
   ParamItemSchema,
   ProjectV2Schema,
   WorkSchema,
+  effectiveAssetDimensions,
+  normalizeFocalPoint,
+  type Asset,
+  type AssetAmbientColors,
+  type AssetFocalPoint,
   type AssetPickFlag,
   type AssetRating,
+  type AssetRotation,
   type Diagnostic,
   type DiagnosticCategory,
   type ExifSummary,
@@ -31,6 +37,7 @@ import {
 } from '@psb/core-schema';
 import type { Project, ProjectV2 } from '@psb/core-schema';
 import { gitLog } from '@psb/git-service';
+import { extractAmbientColors } from '@psb/media';
 import {
   ID_PATTERN,
   PROJECT_FILE_NAME,
@@ -53,6 +60,7 @@ import {
   PSB_VERSION,
   loadLayersTolerant,
   loadContentTolerant,
+  renderSingleAssetPublicVariants,
   runBuild,
   runCheck,
   runPublish,
@@ -780,8 +788,13 @@ export class StudioService {
         nextPatch['site'] = nextSite;
       }
     }
-    if ('settings' in patch) {
-      const incomingSettings = patch['settings'];
+    const hasTopLevelDefaultLightbox = 'defaultLightbox' in nextPatch;
+    const topLevelDefaultLightbox = nextPatch['defaultLightbox'];
+    if (hasTopLevelDefaultLightbox) {
+      delete nextPatch['defaultLightbox'];
+    }
+    if ('settings' in patch || hasTopLevelDefaultLightbox) {
+      const incomingSettings = 'settings' in patch ? patch['settings'] : {};
       if (
         typeof incomingSettings === 'object' &&
         incomingSettings !== null &&
@@ -814,6 +827,19 @@ export class StudioService {
               ...mpRecord,
             };
           }
+        }
+        if (hasTopLevelDefaultLightbox && !('defaultLightbox' in settingsPatch)) {
+          if (topLevelDefaultLightbox === null || topLevelDefaultLightbox === undefined) {
+            delete nextSettings['defaultLightbox'];
+          } else {
+            nextSettings['defaultLightbox'] = topLevelDefaultLightbox;
+          }
+        } else if (
+          'defaultLightbox' in settingsPatch &&
+          (settingsPatch['defaultLightbox'] === null ||
+            settingsPatch['defaultLightbox'] === undefined)
+        ) {
+          delete nextSettings['defaultLightbox'];
         }
         nextPatch['settings'] = nextSettings;
       }
@@ -1059,12 +1085,21 @@ export class StudioService {
       return gate;
     }
 
-    const allowedKeys = new Set(['title', 'text', 'locationName', 'params', 'rating', 'pickFlag']);
+    const allowedKeys = new Set([
+      'title',
+      'text',
+      'locationName',
+      'params',
+      'rating',
+      'pickFlag',
+      'rotation',
+      'focalPoint',
+    ]);
     for (const key of Object.keys(patch)) {
       if (!allowedKeys.has(key)) {
         return usageFailureOf(
           'patch',
-          'title | text | locationName | params | rating | pickFlag',
+          'title | text | locationName | params | rating | pickFlag | rotation | focalPoint',
           key,
         );
       }
@@ -1176,12 +1211,75 @@ export class StudioService {
         merged['pickFlag'] = nextPickFlag;
       }
     }
+    const prevRotation: AssetRotation =
+      entryRecord['rotation'] === 90 ||
+      entryRecord['rotation'] === 180 ||
+      entryRecord['rotation'] === 270
+        ? entryRecord['rotation']
+        : 0;
+    if ('rotation' in patch) {
+      const nextRotationPatch = patch['rotation'];
+      if (nextRotationPatch === null || nextRotationPatch === undefined) {
+        delete merged['rotation'];
+      } else {
+        merged['rotation'] = nextRotationPatch;
+      }
+    }
+    if ('focalPoint' in patch) {
+      const nextFocalPoint = patch['focalPoint'];
+      if (nextFocalPoint === null || nextFocalPoint === undefined) {
+        delete merged['focalPoint'];
+      } else {
+        merged['focalPoint'] = nextFocalPoint;
+      }
+    }
 
     const parsed = AssetSchema.safeParse(merged);
     if (!parsed.success) {
       return schemaFailure(relativePath, parsed.error);
     }
-    list[index] = parsed.data;
+
+    let nextAsset: Asset =
+      parsed.data.focalPoint === undefined
+        ? parsed.data
+        : { ...parsed.data, focalPoint: normalizeFocalPoint(parsed.data.focalPoint) };
+    const nextRotation: AssetRotation = nextAsset.rotation ?? 0;
+    const rotationChanged = 'rotation' in patch && nextRotation !== prevRotation;
+
+    if (rotationChanged) {
+      const absOriginal = resolve(root, nextAsset.originalPath);
+      const relOriginal = relative(resolve(root), absOriginal);
+      const safeOriginal =
+        relOriginal !== '' && !relOriginal.startsWith('..') && !isAbsolute(relOriginal)
+          ? absOriginal
+          : null;
+      if (safeOriginal !== null) {
+        const refreshedAmbient = await extractAmbientColors(safeOriginal, {
+          rotation: nextRotation,
+        }).catch(() => undefined);
+        if (refreshedAmbient !== undefined) {
+          nextAsset = { ...nextAsset, ambientColors: refreshedAmbient };
+        }
+        const doc = await readProjectDocument(root).catch(() => null);
+        if (doc !== null && doc.ok) {
+          const content = await loadContentTolerant(root, { skipPages: true }).catch(() => null);
+          const allAssets =
+            content !== null
+              ? content.value.assets.map((item) => (item.id === nextAsset.id ? nextAsset : item))
+              : [nextAsset];
+          const allWorks = content !== null ? content.value.works : [];
+          await renderSingleAssetPublicVariants(
+            root,
+            doc.value.value,
+            nextAsset,
+            allAssets,
+            allWorks,
+          ).catch(() => undefined);
+        }
+      }
+    }
+
+    list[index] = nextAsset;
     await writeTextAtomic(file, canonicalJson(list));
     return this.recordSaved([relativePath]);
   }
@@ -1288,6 +1386,28 @@ function errorMessageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function projectViewOf(project: unknown): unknown {
+  if (typeof project !== 'object' || project === null || Array.isArray(project)) {
+    return project;
+  }
+  const rec = project as Record<string, unknown>;
+  const settings = rec['settings'];
+  if (typeof settings !== 'object' || settings === null || Array.isArray(settings)) {
+    return project;
+  }
+  const settingsRec = settings as Record<string, unknown>;
+  return {
+    ...rec,
+    settings: {
+      ...settingsRec,
+      defaultLightbox:
+        typeof settingsRec['defaultLightbox'] === 'boolean'
+          ? settingsRec['defaultLightbox']
+          : false,
+    },
+  };
+}
+
 function layersPayload(
   layers: { project: unknown } & Record<
     'pages' | 'works' | 'collections' | 'assets',
@@ -1297,7 +1417,7 @@ function layersPayload(
 ): { root: string; project: unknown; counts: ProjectCounts } {
   return {
     root,
-    project: layers.project,
+    project: projectViewOf(layers.project),
     counts: {
       pages: layers.pages.length,
       works: layers.works.length,
@@ -1322,6 +1442,11 @@ export interface AssetSummary {
   readonly mime: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth: number;
+  readonly rawHeight: number;
+  readonly rotation: AssetRotation;
+  readonly focalPoint?: AssetFocalPoint;
+  readonly ambientColors?: AssetAmbientColors;
   readonly sha256: string;
   readonly title: string;
   readonly importedAt: string;
@@ -1448,6 +1573,9 @@ function summariesPayload(layers: {
         mime: string;
         width: number;
         height: number;
+        rotation?: AssetRotation;
+        focalPoint?: AssetFocalPoint;
+        ambientColors?: AssetAmbientColors;
         sha256: string;
         title: string;
         importedAt: string;
@@ -1458,12 +1586,23 @@ function summariesPayload(layers: {
         rating?: AssetRating;
         pickFlag?: AssetPickFlag;
       };
+      const rotation: AssetRotation = asset.rotation ?? 0;
+      const effective = effectiveAssetDimensions({
+        width: asset.width,
+        height: asset.height,
+        rotation,
+      });
       return {
         id: asset.id,
         path: asset.originalPath,
         mime: asset.mime,
-        width: asset.width,
-        height: asset.height,
+        width: effective.width,
+        height: effective.height,
+        rawWidth: asset.width,
+        rawHeight: asset.height,
+        rotation,
+        ...(asset.focalPoint === undefined ? {} : { focalPoint: { ...asset.focalPoint } }),
+        ...(asset.ambientColors === undefined ? {} : { ambientColors: { ...asset.ambientColors } }),
         sha256: asset.sha256,
         title: asset.title,
         importedAt: asset.importedAt,

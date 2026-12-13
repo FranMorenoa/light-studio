@@ -407,13 +407,18 @@ export interface MediaProtectionSettingsView {
   readonly antiTheft?: AntiTheftSettingsView;
 }
 
+export interface SiteSettingsView {
+  readonly params: Readonly<{ enabled: boolean }>;
+  readonly mediaProtection?: MediaProtectionSettingsView;
+  readonly defaultLightbox?: boolean;
+}
+
+export type SiteSettings = SiteSettingsView;
+
 export interface ProjectView {
   readonly schemaVersion: number;
   readonly site: SiteView;
-  readonly settings: Readonly<{
-    params: Readonly<{ enabled: boolean }>;
-    mediaProtection?: MediaProtectionSettingsView;
-  }>;
+  readonly settings: SiteSettingsView;
   readonly navigation: readonly Readonly<{
     pageId: string;
     label: Localized<string>;
@@ -510,6 +515,17 @@ export interface ParamItemView {
  */
 export type AssetRatingView = 0 | 1 | 2 | 3 | 4 | 5;
 export type AssetPickFlagView = 'unflagged' | 'picked' | 'rejected';
+export type AssetRotationView = 0 | 90 | 180 | 270;
+
+export interface AssetFocalPointView {
+  readonly x: number;
+  readonly y: number;
+}
+
+export interface AssetAmbientColorsView {
+  readonly top: string;
+  readonly bottom: string;
+}
 
 export interface AssetSummaryView {
   readonly id: string;
@@ -517,6 +533,11 @@ export interface AssetSummaryView {
   readonly mime: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth?: number;
+  readonly rawHeight?: number;
+  readonly rotation?: AssetRotationView;
+  readonly focalPoint?: AssetFocalPointView;
+  readonly ambientColors?: AssetAmbientColorsView;
   readonly sha256: string;
   readonly title: string;
   readonly importedAt?: string;
@@ -541,6 +562,11 @@ export interface AssetDetailPayload {
   readonly mime: string;
   readonly width: number;
   readonly height: number;
+  readonly rawWidth?: number;
+  readonly rawHeight?: number;
+  readonly rotation?: AssetRotationView;
+  readonly focalPoint?: AssetFocalPointView;
+  readonly ambientColors?: AssetAmbientColorsView;
   readonly sha256: string;
   readonly usage: AssetUsageView;
   readonly title?: string;
@@ -551,6 +577,17 @@ export interface AssetDetailPayload {
   readonly locationName?: Localized<string>;
   readonly rating?: AssetRatingView;
   readonly pickFlag?: AssetPickFlagView;
+}
+
+export interface SaveAssetPatch {
+  readonly title?: string;
+  readonly text?: Localized<string>;
+  readonly locationName?: Localized<string> | null;
+  readonly params?: readonly ParamItemView[];
+  readonly rating?: AssetRatingView | null;
+  readonly pickFlag?: AssetPickFlagView | null;
+  readonly rotation?: AssetRotationView | null;
+  readonly focalPoint?: AssetFocalPointView | null;
 }
 
 export interface BatchUpdateAssetsRequest {
