@@ -1,0 +1,31 @@
+#!/bin/sh
+# PSB formal command entry (inside the installed macOS app, see ADR-0089).
+# Usage: psb <command> --root <site-dir> [options]
+set -eu
+
+PSB_BIN_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+PSB_RESOURCES="$(CDPATH= cd -- "$PSB_BIN_DIR/.." && pwd)"
+PSB_MACOS_DIR="$PSB_RESOURCES/../MacOS"
+PSB_APP=""
+
+if [ -x "$PSB_MACOS_DIR/LightStudio" ]; then
+  PSB_APP="$PSB_MACOS_DIR/LightStudio"
+else
+  for candidate in "$PSB_MACOS_DIR"/*; do
+    if [ -f "$candidate" ] && [ -x "$candidate" ]; then
+      PSB_APP="$candidate"
+      break
+    fi
+  done
+fi
+
+if [ -z "$PSB_APP" ]; then
+  echo "PSB: application executable not found under MacOS." >&2
+  exit 1
+fi
+
+export ELECTRON_RUN_AS_NODE=1
+export PSB_PRODUCTION_STYLE_FAMILIES="$PSB_RESOURCES/style-families"
+export PSB_RUNTIME_VENDORS="$PSB_RESOURCES/runtime-vendors"
+
+exec "$PSB_APP" "$PSB_RESOURCES/kernel/server.mjs" --cli-mode "$@"
