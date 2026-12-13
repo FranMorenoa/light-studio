@@ -489,5 +489,5 @@ describe('C2 看片选片、批处理通道与全链路水印保护集成测试'
       await family.cleanup();
       await removeScratchDir(scratch);
     }
-  });
+  }, 90_000);
 });

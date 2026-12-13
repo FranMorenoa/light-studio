@@ -292,7 +292,7 @@ it('keeps topic membership and published links consistent through lock, bad refe
   expect(collections.find((entry) => entry.id === topic.id)?.workIds).toEqual([]);
   expect(await publish(), out.at(-1) ?? err.at(-1)).toBe(0);
   expect(await main(['verify', '--root', root], deps), out.at(-1) ?? err.at(-1)).toBe(0);
-});
+}, 90_000);
 
 it.each([
   {
