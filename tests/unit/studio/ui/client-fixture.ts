@@ -21,6 +21,8 @@ import type {
   BackupArchivePayload,
   BackupRestoreCommitPayload,
   BackupRestoreInitPayload,
+  BatchCreateWorksPayload,
+  BatchUpdateAssetsPayload,
   CheckPayload,
   CreateWorkRequest,
   ImportApplyPayload,
@@ -31,6 +33,8 @@ import type {
   ProjectView,
   PublishReleasesPayload,
   PublishRollbackPayload,
+  ReapplyProtectionPayload,
+  RemoveFromCollectionPayload,
   RescanExifPayload,
   ServerSiteInitPayload,
   SiteView,
@@ -1461,6 +1465,39 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           failed: 0,
           updatedIds: [],
         } satisfies RescanExifPayload,
+      }),
+    batchUpdateAssets: (input) =>
+      Promise.resolve({
+        ok: true as const,
+        value: { updatedIds: [...input.ids] } satisfies BatchUpdateAssetsPayload,
+      }),
+    batchCreateWorks: (input) =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          createdIds:
+            input.mode === 'series' ? ['01JD8Q2W3X4Y5Z6A7B8C9DBW99'] : [...input.assetIds],
+          skippedAssetIds: [],
+        } satisfies BatchCreateWorksPayload,
+      }),
+    removeFromCollection: (input) =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          collectionId: input.collectionId,
+          removedIds: [...input.workIds],
+          memberCount: 0,
+        } satisfies RemoveFromCollectionPayload,
+      }),
+    reapplyMediaProtection: () =>
+      Promise.resolve({
+        ok: true as const,
+        value: {
+          total: FIXTURE_ASSETS.length,
+          rebuilt: 0,
+          cached: FIXTURE_ASSETS.length,
+          failed: 0,
+        } satisfies ReapplyProtectionPayload,
       }),
     authStatus: () => Promise.resolve({ ok: true as const, value: { ...authState } }),
     authSetup: (input) => {

@@ -21,6 +21,8 @@ import {
   ParamItemSchema,
   ProjectV2Schema,
   WorkSchema,
+  type AssetPickFlag,
+  type AssetRating,
   type Diagnostic,
   type DiagnosticCategory,
   type ExifSummary,
@@ -778,6 +780,44 @@ export class StudioService {
         nextPatch['site'] = nextSite;
       }
     }
+    if ('settings' in patch) {
+      const incomingSettings = patch['settings'];
+      if (
+        typeof incomingSettings === 'object' &&
+        incomingSettings !== null &&
+        !Array.isArray(incomingSettings)
+      ) {
+        const settingsPatch = incomingSettings as Record<string, unknown>;
+        const currentSettings = current.value.value.settings;
+        const nextSettings: Record<string, unknown> = {
+          ...currentSettings,
+          ...settingsPatch,
+          params:
+            typeof settingsPatch['params'] === 'object' &&
+            settingsPatch['params'] !== null &&
+            !Array.isArray(settingsPatch['params'])
+              ? {
+                  ...currentSettings.params,
+                  ...(settingsPatch['params'] as Record<string, unknown>),
+                }
+              : currentSettings.params,
+        };
+        if ('mediaProtection' in settingsPatch) {
+          const incomingMp = settingsPatch['mediaProtection'];
+          if (incomingMp === null || incomingMp === undefined) {
+            delete nextSettings['mediaProtection'];
+          } else if (typeof incomingMp === 'object' && !Array.isArray(incomingMp)) {
+            const mpRecord = incomingMp as Record<string, unknown>;
+            const prevMp = currentSettings.mediaProtection;
+            nextSettings['mediaProtection'] = {
+              ...(prevMp ?? {}),
+              ...mpRecord,
+            };
+          }
+        }
+        nextPatch['settings'] = nextSettings;
+      }
+    }
     const merged = { ...current.value.value, ...nextPatch };
     const parsed = ProjectV2Schema.safeParse(merged);
     if (!parsed.success) {
@@ -1019,10 +1059,14 @@ export class StudioService {
       return gate;
     }
 
-    const allowedKeys = new Set(['title', 'text', 'locationName', 'params']);
+    const allowedKeys = new Set(['title', 'text', 'locationName', 'params', 'rating', 'pickFlag']);
     for (const key of Object.keys(patch)) {
       if (!allowedKeys.has(key)) {
-        return usageFailureOf('patch', 'title | text | locationName | params', key);
+        return usageFailureOf(
+          'patch',
+          'title | text | locationName | params | rating | pickFlag',
+          key,
+        );
       }
     }
 
@@ -1115,6 +1159,22 @@ export class StudioService {
           )
         : [];
       merged['params'] = [...existingExifParams, ...manualParams];
+    }
+    if ('rating' in patch) {
+      const nextRating = patch['rating'];
+      if (nextRating === null || nextRating === undefined) {
+        delete merged['rating'];
+      } else {
+        merged['rating'] = nextRating;
+      }
+    }
+    if ('pickFlag' in patch) {
+      const nextPickFlag = patch['pickFlag'];
+      if (nextPickFlag === null || nextPickFlag === undefined) {
+        delete merged['pickFlag'];
+      } else {
+        merged['pickFlag'] = nextPickFlag;
+      }
     }
 
     const parsed = AssetSchema.safeParse(merged);
@@ -1269,6 +1329,8 @@ export interface AssetSummary {
   readonly locationName?: Localized<string>;
   readonly exif: ExifSummary | null;
   readonly params: readonly ParamItem[];
+  readonly rating?: AssetRating;
+  readonly pickFlag?: AssetPickFlag;
 }
 
 export interface CollectionSummary {
@@ -1393,6 +1455,8 @@ function summariesPayload(layers: {
         locationName?: Localized<string>;
         exif: ExifSummary | null;
         params: readonly ParamItem[];
+        rating?: AssetRating;
+        pickFlag?: AssetPickFlag;
       };
       return {
         id: asset.id,
@@ -1407,6 +1471,8 @@ function summariesPayload(layers: {
         ...(asset.locationName === undefined ? {} : { locationName: { ...asset.locationName } }),
         exif: asset.exif === null ? null : { ...asset.exif, location: null },
         params: asset.params.map((item) => ({ ...item })),
+        ...(asset.rating === undefined ? {} : { rating: asset.rating }),
+        ...(asset.pickFlag === undefined ? {} : { pickFlag: asset.pickFlag }),
       };
     }),
     collections: layers.collections.map((entry) => {

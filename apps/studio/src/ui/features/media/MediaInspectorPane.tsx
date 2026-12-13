@@ -28,6 +28,7 @@ import {
   IconUndoArrow,
 } from '../library/u3-icons.js';
 import { MediaThumbImage } from './MediaModals.js';
+import { CullingToolbar, type CullingPatch } from './CullingControls.js';
 import { countGraphemes, readLocalizedMap } from './media-unified-model.js';
 import type {
   UnifiedMediaItem,
@@ -66,6 +67,7 @@ export interface MediaInspectorPaneProps {
   ) => Promise<void>;
   readonly onOpenSwapPhoto: (workId: string, currentAssetId: string | null) => void;
   readonly onOpenWorkEditor: (workId: string) => void;
+  readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
   readonly onRequestDeleteWork: (
     workId: string,
     mode: 'demote-single' | 'dissolve-series',
@@ -494,6 +496,7 @@ function RawAssetInspector(props: {
     locationText: string,
     captionText: string,
   ) => Promise<boolean>;
+  readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
 }): ReactElement {
   const lang = useUiLanguage();
   const copy = u3Copy(lang);
@@ -614,6 +617,19 @@ function RawAssetInspector(props: {
         </div>
       </div>
 
+      {props.onUpdateCulling !== undefined ? (
+        <div className="insp-group">
+          <CullingToolbar
+            compact
+            disabled={props.readOnly || props.busyAction}
+            onUpdate={(patch) => props.onUpdateCulling?.(asset.id, patch)}
+            pickFlag={asset.pickFlag ?? 'unflagged'}
+            rating={asset.rating ?? 0}
+            testPrefix="mi-cull"
+          />
+        </div>
+      ) : null}
+
       <form className="insp-group" onSubmit={handleMetaSubmit}>
         <div className="insp-row">
           <label className="insp-label" htmlFor="mi-raw-location">
@@ -684,6 +700,7 @@ function WorkQuickInspector(props: {
   ) => Promise<void>;
   readonly onOpenSwapPhoto: (workId: string, currentAssetId: string | null) => void;
   readonly onOpenWorkEditor: (workId: string) => void;
+  readonly onUpdateCulling?: ((assetId: string, patch: CullingPatch) => void) | undefined;
   readonly onRequestDeleteWork: (
     workId: string,
     mode: 'demote-single' | 'dissolve-series',
@@ -957,6 +974,19 @@ function WorkQuickInspector(props: {
           </button>
         ) : null}
       </div>
+
+      {previewAsset !== null && props.onUpdateCulling !== undefined ? (
+        <div className="insp-group">
+          <CullingToolbar
+            compact
+            disabled={props.readOnly || props.busyAction}
+            onUpdate={(patch) => props.onUpdateCulling?.(previewAsset.id, patch)}
+            pickFlag={previewAsset.pickFlag ?? 'unflagged'}
+            rating={previewAsset.rating ?? 0}
+            testPrefix="mi-cull"
+          />
+        </div>
+      ) : null}
 
       <div className="insp-group">
         <div className="insp-row">
@@ -1265,6 +1295,7 @@ export function MediaInspectorPane(props: MediaInspectorPaneProps): ReactElement
         onOpenLightbox={props.onOpenLightbox}
         onRevealAsset={props.onRevealAsset}
         onSaveAssetMeta={props.onSaveAssetMeta}
+        onUpdateCulling={props.onUpdateCulling}
         readOnly={props.readOnly}
         sourceLocale={props.sourceLocale}
       />
@@ -1287,6 +1318,7 @@ export function MediaInspectorPane(props: MediaInspectorPaneProps): ReactElement
         onRevealAsset={props.onRevealAsset}
         onSaveWorkMeta={props.onSaveWorkMeta}
         onToggleWorkCollection={props.onToggleWorkCollection}
+        onUpdateCulling={props.onUpdateCulling}
         pageTitles={props.pageTitleListByWork[props.item.work.id] ?? []}
         readOnly={props.readOnly}
         sourceLocale={props.sourceLocale}

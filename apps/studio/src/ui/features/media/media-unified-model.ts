@@ -1,5 +1,7 @@
 import { pickText, uiLanguage, type Locale } from '../../app/messages.js';
 import type {
+  AssetPickFlagView,
+  AssetRatingView,
   AssetSummaryView,
   AssetUsageView,
   CollectionSummaryView,
@@ -34,6 +36,8 @@ export type UnifiedMediaKind = 'all' | UnifiedMediaItemType;
 export type UnifiedStatusFilter = 'all' | 'public' | 'withdrawn';
 export type UnifiedAspectFilter = 'all' | 'land' | 'port' | 'square';
 export type UnifiedMediaViewMode = 'grid' | 'list';
+export type UnifiedMinRatingFilter = 0 | 3 | 4 | 5;
+export type UnifiedPickFlagFilter = 'all' | 'picked' | 'not-rejected' | 'rejected' | 'unflagged';
 
 export interface WorkCustomFieldItem {
   readonly key: string;
@@ -72,6 +76,8 @@ export interface UnifiedMediaItem {
   readonly usageCount: number;
   readonly pageRefCount: number;
   readonly collectionIds: readonly string[];
+  readonly rating: AssetRatingView;
+  readonly pickFlag: AssetPickFlagView;
 }
 
 export function computeAssetAspect(
@@ -304,6 +310,24 @@ export function buildUnifiedMediaItems(params: {
       .join(' ')
       .toLowerCase();
 
+    const memberAssets =
+      w.kind === 'series'
+        ? (meta?.members ?? [])
+            .map((mid) => assetById.get(mid))
+            .filter((a): a is AssetSummaryView => a !== undefined)
+        : [];
+    const itemRating = memberAssets.reduce<AssetRatingView>((best, a) => {
+      const candidate = a.rating ?? 0;
+      return candidate > best ? candidate : best;
+    }, coverAsset?.rating ?? 0);
+    const itemPickFlag: AssetPickFlagView =
+      coverAsset?.pickFlag ??
+      (memberAssets.some((a) => a.pickFlag === 'picked')
+        ? 'picked'
+        : memberAssets.length > 0 && memberAssets.every((a) => a.pickFlag === 'rejected')
+          ? 'rejected'
+          : 'unflagged');
+
     items.push({
       key: `work:${w.id}`,
       itemType: w.kind,
@@ -320,6 +344,8 @@ export function buildUnifiedMediaItems(params: {
       usageCount: pageRefCounts[w.id] ?? 0,
       pageRefCount: pageRefCounts[w.id] ?? 0,
       collectionIds: cols.map((c) => c.id),
+      rating: itemRating,
+      pickFlag: itemPickFlag,
     });
   }
 
@@ -352,6 +378,8 @@ export function buildUnifiedMediaItems(params: {
       usageCount: 0,
       pageRefCount: 0,
       collectionIds: [],
+      rating: a.rating ?? 0,
+      pickFlag: a.pickFlag ?? 'unflagged',
     });
   }
 
@@ -365,9 +393,13 @@ export function filterUnifiedMediaItems(
     readonly status: UnifiedStatusFilter;
     readonly aspect: UnifiedAspectFilter;
     readonly query: string;
+    readonly minRating?: UnifiedMinRatingFilter;
+    readonly pickFlag?: UnifiedPickFlagFilter;
   },
 ): UnifiedMediaItem[] {
   const needle = filter.query.trim().toLowerCase();
+  const minRating = filter.minRating ?? 0;
+  const pickFilter = filter.pickFlag ?? 'all';
   return items.filter((it) => {
     if (filter.kind !== 'all' && it.itemType !== filter.kind) {
       return false;
@@ -385,6 +417,21 @@ export function filterUnifiedMediaItems(
       }
     }
     if (filter.aspect !== 'all' && it.aspect !== filter.aspect) {
+      return false;
+    }
+    if (minRating > 0 && it.rating < minRating) {
+      return false;
+    }
+    if (pickFilter === 'picked' && it.pickFlag !== 'picked') {
+      return false;
+    }
+    if (pickFilter === 'not-rejected' && it.pickFlag === 'rejected') {
+      return false;
+    }
+    if (pickFilter === 'rejected' && it.pickFlag !== 'rejected') {
+      return false;
+    }
+    if (pickFilter === 'unflagged' && it.pickFlag !== 'unflagged') {
       return false;
     }
     if (needle.length > 0 && !it.searchText.includes(needle)) {

@@ -67,6 +67,7 @@ export { pageDigest, scopeDigest } from './scope-digest.js';
 
 // —— 单文件原子写（ARCHITECTURE.md §11.4、testing.md §7.1）——
 export { writeTextAtomic } from './atomic.js';
+export { writeAssetsIndex } from './assets-index.js';
 
 // —— 读不出来 / 形状不合法（没有对应诊断 code，走类型化异常）——
 export type { ProjectFileErrorReason } from './errors.js';

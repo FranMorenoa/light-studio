@@ -7,6 +7,8 @@ import sharp, { type Metadata, type OutputInfo, type Sharp } from 'sharp';
 import { MEDIA_ERROR_CODES, MediaError, abortedError, asMediaError } from './errors.js';
 import {
   VARIANT_ENCODINGS,
+  protectionParamsDigest,
+  sha12Of,
   variantFileName,
   variantParamsDigest,
   type VariantFormat,
@@ -16,10 +18,16 @@ import { sha256File } from './hash.js';
 import { decodeHeicToRgba, inspectIsobmffBrand } from './heic.js';
 import type { Orientation } from './meta.js';
 import type { MediaWorkerPool } from './pool.js';
+import {
+  applyProtectionTransform,
+  computeExpectedVariantHeight,
+  hasActiveProtection,
+  type VariantProtectionConfig,
+} from './protection.js';
 import { detectRawFormat, extractRawPreview } from './raw.js';
 import type { VariantPlan } from './variants.js';
 
-/** 渲染输入：只给绝对路径、已算好的原图 sha256、输出目录与命名口径。 */
+/** 渲染输入：只给绝对路径、已算好的原图 sha256、输出目录、命名口径与可选无损保护。 */
 export interface RenderVariantsInput {
   /** 原图绝对路径（media 不解释项目目录）。 */
   readonly absPath: string;
@@ -29,6 +37,8 @@ export interface RenderVariantsInput {
   readonly outDir: string;
   /** 命名口径：dist 用 `<sha12>-<w>.<ext>`，项目缓存用 `<w>.<ext>`。默认 dist。 */
   readonly naming?: VariantNamingKind;
+  /** 可选水印与 EXIF 底框保护配置；只作用于派生文件，绝不修改原片。 */
+  readonly protection?: VariantProtectionConfig;
 }
 
 /** 一个派生文件的结果。 */
@@ -56,7 +66,8 @@ export interface RenderVariantsResult {
 }
 
 /** 缓存不命中的原因，便于上层决定是清目录还是只记日志。 */
-export type VariantStaleReason = 'missing' | 'empty' | 'unreadable' | 'format' | 'width' | 'aspect';
+export type VariantStaleReason =
+  'missing' | 'empty' | 'unreadable' | 'format' | 'width' | 'aspect' | 'params';
 
 export type VariantFreshness =
   | { readonly fresh: true; readonly height: number; readonly bytes: number }
@@ -67,6 +78,11 @@ export interface VariantExpectation {
   readonly format: VariantFormat;
   readonly sourceWidth: number;
   readonly sourceHeight: number;
+  /** 若包含 EXIF 底框扩展高度等非单纯等比场景，可显式给出期望高度。 */
+  readonly expectedHeight?: number;
+  /** 若调用方启用了摘要侧车校验，传入期望摘要与磁盘已记录摘要。 */
+  readonly expectedDigest?: string;
+  readonly actualDigest?: string | null;
 }
 
 function isEnoent(error: unknown): boolean {
@@ -97,6 +113,9 @@ export async function inspectVariant(
   absPath: string,
   expected: VariantExpectation,
 ): Promise<VariantFreshness> {
+  if (expected.expectedDigest !== undefined && expected.actualDigest !== expected.expectedDigest) {
+    return { fresh: false, reason: 'params' };
+  }
   let info;
   try {
     info = await stat(absPath);
@@ -132,9 +151,9 @@ export async function inspectVariant(
   if (metadata.width !== expected.width) {
     return { fresh: false, reason: 'width' };
   }
-  const expectedHeight = Math.round(
-    (expected.width * expected.sourceHeight) / expected.sourceWidth,
-  );
+  const expectedHeight =
+    expected.expectedHeight ??
+    Math.round((expected.width * expected.sourceHeight) / expected.sourceWidth);
   if (metadata.height === undefined || Math.abs(metadata.height - expectedHeight) > 1) {
     return { fresh: false, reason: 'aspect' };
   }
@@ -261,8 +280,16 @@ async function encodeToFile(
   tmpPath: string,
   width: number,
   format: VariantFormat,
+  protection?: VariantProtectionConfig,
 ): Promise<OutputInfo> {
-  const pipeline = createPipeline(source, width);
+  let pipeline = createPipeline(source, width);
+  if (hasActiveProtection(protection)) {
+    const { data, info } = await pipeline.png({ compressionLevel: 0 }).toBuffer({
+      resolveWithObject: true,
+    });
+    const transformed = await applyProtectionTransform(data, info.width, info.height, protection);
+    pipeline = transformed.pipeline;
+  }
   switch (format) {
     case 'webp':
       return pipeline
@@ -289,6 +316,32 @@ async function encodeToFile(
   }
 }
 
+function digestSidecarPath(outDir: string, sha256: string, naming: VariantNamingKind): string {
+  return naming === 'public'
+    ? path.join(outDir, '.psb-digest')
+    : path.join(outDir, `.psb-digest-${sha12Of(sha256)}`);
+}
+
+async function readSidecarDigest(sidecarPath: string): Promise<string | null> {
+  try {
+    const text = (await readFile(sidecarPath, 'utf8')).trim();
+    return /^[0-9a-f]{64}$/u.test(text) ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeSidecarDigestAtomic(sidecarPath: string, digest: string): Promise<void> {
+  const tmpPath = `${sidecarPath}.${randomUUID()}.tmp`;
+  try {
+    const { writeFile } = await import('node:fs/promises');
+    await writeFile(tmpPath, `${digest}\n`, 'utf8');
+    await rename(tmpPath, sidecarPath);
+  } catch {
+    await rm(tmpPath, { force: true }).catch(() => undefined);
+  }
+}
+
 async function renderOne(
   input: RenderVariantsInput,
   plan: VariantPlan,
@@ -296,14 +349,28 @@ async function renderOne(
   format: VariantFormat,
   fileName: string,
   getPreparedSource: () => Promise<PreparedSource>,
+  digestCheck: { readonly expectedDigest?: string; readonly actualDigest?: string | null },
   signal?: AbortSignal,
 ): Promise<RenderedVariant> {
   const targetPath = path.join(input.outDir, fileName);
+  const expectedHeight = computeExpectedVariantHeight(
+    width,
+    plan.sourceWidth,
+    plan.sourceHeight,
+    input.protection,
+  );
   const freshness = await inspectVariant(targetPath, {
     width,
     format,
     sourceWidth: plan.sourceWidth,
     sourceHeight: plan.sourceHeight,
+    expectedHeight,
+    ...(digestCheck.expectedDigest === undefined
+      ? {}
+      : {
+          expectedDigest: digestCheck.expectedDigest,
+          actualDigest: digestCheck.actualDigest ?? null,
+        }),
   });
   if (freshness.fresh) {
     return {
@@ -325,7 +392,7 @@ async function renderOne(
   const tmpPath = `${targetPath}.${randomUUID()}.tmp`;
   try {
     const source = await getPreparedSource();
-    const info = await encodeToFile(source, tmpPath, width, format);
+    const info = await encodeToFile(source, tmpPath, width, format, input.protection);
     const encodedSha = await sha256File(tmpPath);
     await rename(tmpPath, targetPath);
     return {
@@ -394,6 +461,15 @@ export async function renderVariants(
   }
 
   const naming = input.naming ?? 'dist';
+  const sidecarPath = digestSidecarPath(input.outDir, input.sha256, naming);
+  const storedSidecarDigest = await readSidecarDigest(sidecarPath);
+  const currentProtectionDigest = protectionParamsDigest(input.protection);
+  const protectionActive = hasActiveProtection(input.protection);
+  const enforceDigest = protectionActive || storedSidecarDigest !== null;
+  const digestCheck = enforceDigest
+    ? { expectedDigest: currentProtectionDigest, actualDigest: storedSidecarDigest }
+    : {};
+
   const slots: { width: number; format: VariantFormat }[] = [];
   for (const width of plan.widths) {
     for (const format of plan.formats) {
@@ -412,7 +488,7 @@ export async function renderVariants(
   const jobs = slots.map(({ width, format }) => {
     const fileName = variantFileName(input.sha256, width, format, naming);
     return async (): Promise<RenderedVariant> =>
-      renderOne(input, plan, width, format, fileName, getPreparedSource, signal);
+      renderOne(input, plan, width, format, fileName, getPreparedSource, digestCheck, signal);
   });
 
   const variants: RenderedVariant[] = [];
@@ -427,9 +503,17 @@ export async function renderVariants(
     variants.push(...(await Promise.all(jobs.map((job) => pool.run(job, signal)))));
   }
 
+  if (protectionActive) {
+    if (storedSidecarDigest !== currentProtectionDigest) {
+      await writeSidecarDigestAtomic(sidecarPath, currentProtectionDigest);
+    }
+  } else if (storedSidecarDigest !== null) {
+    await rm(sidecarPath, { force: true }).catch(() => undefined);
+  }
+
   return {
     variants,
-    paramsDigest: variantParamsDigest(plan.widths, plan.formats),
+    paramsDigest: variantParamsDigest(plan.widths, plan.formats, input.protection),
     cached: variants.every((variant) => variant.cached),
   };
 }

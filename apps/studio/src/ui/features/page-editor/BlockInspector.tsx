@@ -1,4 +1,5 @@
 import './block-inspector-stage4.css';
+import '../../styles/culling-protection.css';
 import { useContext, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import {
@@ -31,6 +32,8 @@ import type { StudioClient } from '../../data/client.js';
 import { StudioClientContext } from '../../data/context.js';
 import { ImageStoreContext, useAssetImageUrl } from '../../data/image-context.js';
 import type {
+  AssetPickFlagView,
+  AssetRatingView,
   AssetSummaryView,
   BlockFallbackView,
   BlockPreviewTone,
@@ -38,6 +41,7 @@ import type {
   PageSummaryView,
   WorkSummaryView,
 } from '../../data/types.js';
+import { CullingCornerBadges } from '../media/CullingControls.js';
 import { BlockThumbImage } from './BlockThumbImage.js';
 import {
   blockCatalogKey,
@@ -581,37 +585,65 @@ function MediaPickerModal(props: {
   const uiLang = useUiLanguage();
   const text = blockText(uiLang);
   const [query, setQuery] = useState('');
+  const [minRating, setMinRating] = useState<0 | 3 | 4 | 5>(0);
+  const [pickFilter, setPickFilter] = useState<'all' | 'picked' | 'not-rejected'>('all');
   const keyword = query.trim().toLowerCase();
+  const assetById = new Map(props.assets.map((asset) => [asset.id, asset]));
+
+  const matchesCulling = (rating: AssetRatingView, pickFlag: AssetPickFlagView): boolean => {
+    if (minRating > 0 && rating < minRating) {
+      return false;
+    }
+    if (pickFilter === 'picked' && pickFlag !== 'picked') {
+      return false;
+    }
+    if (pickFilter === 'not-rejected' && pickFlag === 'rejected') {
+      return false;
+    }
+    return true;
+  };
 
   const items =
     props.kind === 'works'
       ? props.works
+          .map((work) => {
+            const cover = work.coverAssetId ? assetById.get(work.coverAssetId) : undefined;
+            const rating: AssetRatingView = cover?.rating ?? 0;
+            const pickFlag: AssetPickFlagView = cover?.pickFlag ?? 'unflagged';
+            return {
+              id: work.id,
+              title: work.title || work.id,
+              thumbAssetId: work.coverAssetId,
+              badge: work.kind === 'series' ? messages.works.kindSeries : undefined,
+              rating,
+              pickFlag,
+            };
+          })
           .filter(
-            (work) =>
-              keyword === '' ||
-              work.title.toLowerCase().includes(keyword) ||
-              work.id.toLowerCase().includes(keyword),
+            (item) =>
+              (keyword === '' ||
+                item.title.toLowerCase().includes(keyword) ||
+                item.id.toLowerCase().includes(keyword)) &&
+              matchesCulling(item.rating, item.pickFlag),
           )
-          .map((work) => ({
-            id: work.id,
-            title: work.title || work.id,
-            thumbAssetId: work.coverAssetId,
-            badge: work.kind === 'series' ? messages.works.kindSeries : undefined,
-          }))
       : props.assets
-          .filter(
-            (asset) =>
-              keyword === '' ||
-              asset.title.toLowerCase().includes(keyword) ||
-              asset.path.toLowerCase().includes(keyword) ||
-              asset.id.toLowerCase().includes(keyword),
-          )
           .map((asset) => ({
             id: asset.id,
             title: asset.title || asset.path || asset.id,
             thumbAssetId: asset.id,
             badge: undefined,
-          }));
+            rating: asset.rating ?? 0,
+            pickFlag: asset.pickFlag ?? 'unflagged',
+            path: asset.path,
+          }))
+          .filter(
+            (item) =>
+              (keyword === '' ||
+                item.title.toLowerCase().includes(keyword) ||
+                item.path.toLowerCase().includes(keyword) ||
+                item.id.toLowerCase().includes(keyword)) &&
+              matchesCulling(item.rating, item.pickFlag),
+          );
 
   const atLimit =
     props.enforceMax && props.maxItems !== undefined && props.selectedIds.length >= props.maxItems;
@@ -649,6 +681,33 @@ function MediaPickerModal(props: {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        <div className="psb-picker-filters">
+          <select
+            aria-label={messages.culling.ratingLabel}
+            className="field-select"
+            data-psb="picker-filter-rating"
+            onChange={(event) => setMinRating(Number(event.target.value) as 0 | 3 | 4 | 5)}
+            value={String(minRating)}
+          >
+            <option value="0">{messages.culling.filterRatingAll}</option>
+            <option value="3">{messages.culling.filterRating3Plus}</option>
+            <option value="4">{messages.culling.filterRating4Plus}</option>
+            <option value="5">{messages.culling.filterRating5}</option>
+          </select>
+          <select
+            aria-label={messages.culling.pickLabel}
+            className="field-select"
+            data-psb="picker-filter-flag"
+            onChange={(event) =>
+              setPickFilter(event.target.value as 'all' | 'picked' | 'not-rejected')
+            }
+            value={pickFilter}
+          >
+            <option value="all">{messages.culling.filterFlagAll}</option>
+            <option value="picked">{messages.culling.filterFlagPicked}</option>
+            <option value="not-rejected">{messages.culling.filterFlagNotRejected}</option>
+          </select>
+        </div>
       </div>
       {items.length === 0 ? (
         <p className="psb-builder-hint">{text.pickerEmpty}</p>
@@ -670,6 +729,7 @@ function MediaPickerModal(props: {
               >
                 <div className="psb-bi-picker-card-thumb">
                   <OptionalAssetThumb assetId={item.thumbAssetId} alt={item.title} />
+                  <CullingCornerBadges pickFlag={item.pickFlag} rating={item.rating} />
                   {selected ? <span className="psb-bi-picker-order">{orderIndex + 1}</span> : null}
                 </div>
                 <span className="psb-bi-picker-card-title">{item.title}</span>

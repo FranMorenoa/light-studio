@@ -1,5 +1,6 @@
 import { MEDIA_ERROR_CODES, MediaError } from './errors.js';
 import { sha256Hex } from './hash.js';
+import { normalizeProtectionForDigest, type VariantProtectionConfig } from './protection.js';
 
 /**
  * 派生参数的唯一常量表（调参只改这里）。
@@ -44,22 +45,49 @@ export function formatsFor(preset: { legacyJpeg?: boolean } = {}): VariantFormat
 }
 
 /**
- * 派生参数摘要：宽度档、格式、编码参数与版本号的规范序列化结果。
+ * 派生参数摘要：宽度档、格式、编码参数、版本号与可选图片保护参数的规范序列化结果。
  *
- * 编码质量无法从已编码文件反推，所以缓存命中判断只承诺「身份 / 宽度 / 格式 / 比例」；
- * 这个摘要供上层写进构建记录，参数表变更时据此决定是否清空派生目录。不写任何文件。
+ * 未启用任何水印或底框保护时，保持与既往版本逐字节一致的哈希输出；
+ * 一旦启用或变更保护参数，摘要立即变化并触发缓存失效重建。
  */
 export function variantParamsDigest(
   widths: readonly number[],
   formats: readonly VariantFormat[],
+  protection?: VariantProtectionConfig,
 ): string {
-  const params = JSON.stringify({
-    version: VARIANT_ENCODER_VERSION,
-    widths,
-    formats,
-    encodings: VARIANT_ENCODINGS,
-  });
-  return sha256Hex(new TextEncoder().encode(params));
+  const normalizedProtection = normalizeProtectionForDigest(protection);
+  const payload =
+    normalizedProtection === null
+      ? {
+          version: VARIANT_ENCODER_VERSION,
+          widths,
+          formats,
+          encodings: VARIANT_ENCODINGS,
+        }
+      : {
+          version: VARIANT_ENCODER_VERSION,
+          widths,
+          formats,
+          encodings: VARIANT_ENCODINGS,
+          protection: normalizedProtection,
+        };
+  return sha256Hex(new TextEncoder().encode(JSON.stringify(payload)));
+}
+
+/**
+ * 派生侧车保护参数摘要（不含 widths 数组，避免首档缩略图与全档补齐互相击穿缓存）。
+ */
+export function protectionParamsDigest(protection?: VariantProtectionConfig): string {
+  const normalizedProtection = normalizeProtectionForDigest(protection);
+  const payload =
+    normalizedProtection === null
+      ? { version: VARIANT_ENCODER_VERSION, encodings: VARIANT_ENCODINGS, protection: null }
+      : {
+          version: VARIANT_ENCODER_VERSION,
+          encodings: VARIANT_ENCODINGS,
+          protection: normalizedProtection,
+        };
+  return sha256Hex(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
 function requirePositiveInteger(value: number, label: string): void {

@@ -16,6 +16,12 @@ import { fileNameOf } from '../library/library-filter.js';
 import { u3Copy } from '../library/u3-copy.js';
 import { IconCamera, IconCheck } from '../library/u3-icons.js';
 import { useSafeAssetImageUrl } from '../library/use-safe-image.js';
+import {
+  CullingToolbar,
+  matchCullingShortcut,
+  useAutoAdvancePreference,
+  type CullingPatch,
+} from './CullingControls.js';
 
 interface MediaModalsExtraCopy {
   readonly imagePreview: string;
@@ -123,6 +129,8 @@ export interface LightboxPhotoEntry {
 export function MediaNativeLightbox(props: {
   readonly entries: readonly LightboxPhotoEntry[];
   readonly index: number;
+  readonly readOnly?: boolean;
+  readonly onUpdateCulling?: (assetId: string, patch: CullingPatch) => void;
   readonly onChangeIndex: (nextIndex: number) => void;
   readonly onClose: () => void;
 }): ReactElement | null {
@@ -130,6 +138,7 @@ export function MediaNativeLightbox(props: {
   const copy = u3Copy(lang);
   const extra = pickText(MODAL_EXTRA_TABLES, lang);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [autoAdvance, setAutoAdvance] = useAutoAdvancePreference();
   const current = props.entries[props.index] ?? props.entries[0];
   const currentAsset = current?.asset;
   const isVideo = currentAsset?.mime.startsWith('video/') ?? false;
@@ -170,6 +179,16 @@ export function MediaNativeLightbox(props: {
     .filter((item) => item.length > 0)
     .join(' · ');
 
+  const applyCullingUpdate = (patch: CullingPatch): void => {
+    if (props.readOnly === true || props.onUpdateCulling === undefined) {
+      return;
+    }
+    props.onUpdateCulling(currentAsset.id, patch);
+    if (autoAdvance && total > 1) {
+      props.onChangeIndex((props.index + 1) % total);
+    }
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>): void => {
     if (event.key === 'Escape') {
       event.preventDefault();
@@ -180,6 +199,12 @@ export function MediaNativeLightbox(props: {
     } else if (event.key === 'ArrowRight' && total > 1) {
       event.preventDefault();
       props.onChangeIndex((props.index + 1) % total);
+    } else if (props.onUpdateCulling !== undefined) {
+      const patch = matchCullingShortcut(event);
+      if (patch !== null) {
+        event.preventDefault();
+        applyCullingUpdate(patch);
+      }
     }
   };
 
@@ -251,6 +276,19 @@ export function MediaNativeLightbox(props: {
           </button>
         ) : null}
       </div>
+      {props.onUpdateCulling !== undefined ? (
+        <div className="psb-lb-culling-foot">
+          <CullingToolbar
+            autoAdvance={autoAdvance}
+            disabled={props.readOnly === true}
+            onAutoAdvanceChange={setAutoAdvance}
+            onUpdate={applyCullingUpdate}
+            pickFlag={currentAsset.pickFlag ?? 'unflagged'}
+            rating={currentAsset.rating ?? 0}
+            testPrefix="lightbox-cull"
+          />
+        </div>
+      ) : null}
     </dialog>
   );
 
