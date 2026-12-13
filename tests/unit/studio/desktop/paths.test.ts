@@ -28,6 +28,14 @@ describe('isInside（项目根内/外）', () => {
   it('大小写不敏感（Windows 文件系统语义）', () => {
     expect(isInside(root, 'e:\\PROJ\\SITE\\a.png')).toBe(true);
   });
+
+  it('POSIX 路径按层级与大小写严格判定', () => {
+    expect(isInside('/tmp/site', '/tmp/site', 'darwin')).toBe(true);
+    expect(isInside('/tmp/site', '/tmp/site/photos/a.png', 'darwin')).toBe(true);
+    expect(isInside('/tmp/site', '/tmp/site-v2/a.png', 'darwin')).toBe(false);
+    expect(isInside('/tmp/site', '/tmp/SITE/photos/a.png', 'darwin')).toBe(false);
+    expect(isInside('/tmp/site', '/tmp/site/../outside/a.png', 'darwin')).toBe(false);
+  });
 });
 
 describe('resolveImportPaths（拖拽路径 → 单一来源目录）', () => {

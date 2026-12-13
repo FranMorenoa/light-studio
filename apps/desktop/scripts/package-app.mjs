@@ -57,7 +57,7 @@ if (electronDist !== undefined && electronDist.length > 0) {
   console.log(`[package] electronDist=${resolve(electronDist)}`);
 }
 
-const builderArgs = [builderCli, `--config.directories.output=${release.dir}`];
+const builderArgs = [builderCli, `--config.directories.output=${release.dir}`, '--publish=never'];
 if (process.platform === 'darwin') {
   builderArgs.push('--mac', `--${targetArch}`);
 } else if (process.platform === 'win32') {

@@ -21,7 +21,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { InitInvocation, InitProcess } from './create-project.js';
@@ -145,15 +145,15 @@ export function isInside(
   target: string,
   platform: NodeJS.Platform = process.platform,
 ): boolean {
-  if (platform === 'win32') {
+  if (platform === 'win32' || /^[A-Za-z]:[\\/]/u.test(root) || root.includes('\\')) {
     const normalize = (value: string): string =>
       value.replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
     const a = normalize(root);
     const b = normalize(target);
     return b === a || b.startsWith(`${a}\\`);
   }
-  const rel = relative(resolve(root), resolve(target));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  const rel = posix.relative(posix.resolve(root), posix.resolve(target));
+  return rel === '' || (!rel.startsWith('..') && !posix.isAbsolute(rel));
 }
 
 /**

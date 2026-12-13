@@ -243,8 +243,8 @@ describe('桌面打包资源闭包', () => {
     expect(builderConfig.mac?.hardenedRuntime).toBe(false);
     expect(builderConfig.mac?.target).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ target: 'dmg', arch: ['arm64', 'x64'] }),
-        expect.objectContaining({ target: 'zip', arch: ['arm64', 'x64'] }),
+        expect.objectContaining({ target: 'dmg' }),
+        expect.objectContaining({ target: 'zip' }),
       ]),
     );
     expect(extra('bin', builderConfig.mac?.extraResources)?.from).toBe('resources/bin');

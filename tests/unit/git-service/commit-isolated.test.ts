@@ -364,9 +364,9 @@ describe('isolated dedicated commit (ADR-0079)', () => {
     const root = await makeRepo('git-service-isolated', { withIdentity: false });
     await writeAndCommitAll(root, { 'README.md': 'base' }, 'init: base');
     await writeFile(join(root, 'target.txt'), 'x', 'utf8');
-    // 全局/系统配置指向空文件：进程环境隔离，不改真实全局配置。
+    // 全局/系统配置指向仅启用显式身份校验的文件：避免 macOS runner 用系统账户与 .local 主机名自动推导出隐式身份。
     const emptyConfig = join(root, 'empty-gitconfig');
-    await writeFile(emptyConfig, '', 'utf8');
+    await writeFile(emptyConfig, '[user]\n\tuseConfigOnly = true\n', 'utf8');
     await expect(
       commitIsolated(root, {
         message: MESSAGE,
