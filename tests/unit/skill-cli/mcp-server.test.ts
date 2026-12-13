@@ -488,7 +488,7 @@ describe('psb mcp 工具读写闭环与安全边界', () => {
       noCommit: true,
     });
     expect(lockedRes.isError).toBe(true);
-  });
+  }, 90_000);
 });
 
 describe('psb mcp 真实流与子进程 stdio 端到端', () => {

@@ -144,6 +144,8 @@ status: living
 - [ADR-0099 官方板块脚本通道、按需离线三维引擎、全套外观与工作台实时预览](adr/0099-official-block-scripts-and-workbench-preview.md) —— 登记 D-297～D-300：放行宿主受审官方板块 script.mjs 通道、引入按需离线 Three.js 宿主注入通道、扩展 40 套全站按钮与双色缩略图清单字段，并冻结 Studio 板块缩略图与单块实时预览只读接口
 - [ADR-0100 多变体板块元数据、目录去重与工作台逐变体缩略图/预览链路](adr/0100-block-variant-metadata-and-preview.md) —— 登记 D-301：为 VariantSchema/ProjectVariantSchema 补齐可选 description 与 preview 元数据及路径安全校验、在生产目录按板块去重、打通 Studio 逐变体缩略图/预览接口与界面缓存切换，并记明 B3 工作树不原地改冻结规格与 studio-http.md
 - [ADR-0101 退役 v1 旧模板、初代 folio 风格族与 v1→v2 迁移通道](adr/0101-retire-v1-templates-and-folio-families.md) —— 登记 D-302：正式退役 folio-paper / folio-gallery、9 套 v1 旧预设（apps/site-runtime/templates）、v1→v2 迁移及恢复通道、与 photography-portfolio 起步搭配，将默认起步搭配切换为 swiss-editorial-portfolio（5 套官方搭配 + 空白站），并取代 D-227 / D-275 / D-278 等历史保留条款
+- [ADR-0102 专业看片选片、批量整理与无损图片版权防盗保护体系](adr/0102-photo-culling-and-image-protection.md) —— 登记 D-303：向后兼容扩展 Asset（rating/pickFlag）与 Settings（mediaProtection），实现原片只读无损水印/相机 EXIF 底框与 paramsDigest 缓存失效联动、严格 script-src 'self' 访客防右键/禁拖拽外置脚本、Studio 批量持久化与看片工作台及设置页实时预览
+- [ADR-0103 内置零依赖 MCP 服务与 Studio AI 建站连接中心](adr/0103-builtin-mcp-server-and-ai-hub.md) —— 登记 D-304：在 packages/skill-cli 新增零重型第三方依赖的 stdio JSON-RPC 2.0 内置 MCP 服务（psb mcp），在 Studio 服务端提供带 .bak 备份的白名单客户端配置写入与 server 模式 403 隔离接口，并在工作台侧栏新增 #/ai「AI 建站助手」图形连接中心
 
 ## 开发与发布（dev/）
 
@@ -469,5 +471,7 @@ status: living
 - [2026-12-11 · B2-B 柔弧极简（soft-minimal）327 板块全量视觉与交互还原（工作树手记）](records/2026-12-11-b2b-工作树手记.md) —— soft-minimal 风格族 317 既有板块视觉与原生交互全面修复 + 10 个照片即界面新板块扩充（共计 327 块 / 313 份 script.mjs）、654 张缩略图重截与全门禁实测结果
 - [2026-12-11 · B3 全端四语打通、代表性多变体、桌面打包闭包与真机总验收（工作树手记）](records/2026-12-11-b3-工作树手记.md) —— B3 四波交付（BCP-47 四语全仓与风格族脚本、19 套非默认变体与 ADR-0100、桌面端打包预览资源闭包与路径解耦、全门禁与双端 23 图实机验收）与已知待复核留痕
 - [2026-12-11 治理变更记录（B-OSS-1 开源协作双语规范与模板升级）](records/2026-12-11-治理变更.md) —— 依据 GOVERNANCE.md §8 补记主仓提交 5c21743d 对 CONTRIBUTING、CONTRIBUTING.zh-CN、CODE_OF_CONDUCT、SECURITY 与 Issue/PR 模板的治理变更五要素记录
+- [2026-12-12 · C2 看片选片、批量整理与无损图片版权防盗（工作树手记）](records/2026-12-12-c2-工作树手记.md) —— C2 五切片交付（ADR-0102 / D-303 可选契约扩展、原片只读无损水印与相机 EXIF 底框、严格 script-src 'self' 访客防盗外置脚本、Studio 看片工作台与四语字典及实时预览、303/303 单测与 33/33 E2E 暨 8 张 1440×900 实机截图验收）与主控汇流同步指引
+- [2026-12-12 · C3 内置零依赖 MCP 服务与 AI 建站连接中心（工作树手记）](records/2026-12-12-c3-工作树手记.md) —— 完成 ADR-0103、零外挂 SDK 纯净 stdio JSON-RPC 2.0 `psb mcp` 服务（10 工具 / 3 资源 / 6 提示词）、Studio 桌面专属 MCP 配置生成与 `.bak` 备份合并写入、以及 `#/ai` 四语 AI 建站助手页面与双端验收
 - [治理变更记录（B-OSS-3：Light Studio 正式定名与 CLA 正文落地）](records/2026-12-12-治理变更.md) —— 记录 B-OSS-3 阶段对 GOVERNANCE.md、CODE_OF_CONDUCT.md、SECURITY.md、CONTRIBUTING 双语指南的正式定名与 CLA 条款正文定稿变更
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-12-12
+updated: 2026-12-13
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-12-13 「第四轮收口前战：C1 门面大图与 CI 修绿、C2 看片选片与无损水印防盗（ADR-0102 / D-303）、C3 内置 MCP 服务与 AI 建站连接中心（ADR-0103 / D-304）」已完成验收并汇流 `main`**：① **C1（`e8e9c2c0`）**：上线 6 张中英文真图门面实拍截图、清理退役 `visual` CI 旧任务并收紧 `dependabot.yml` 规则；② **C2（[ADR-0102](adr/0102-photo-culling-and-image-protection.md) / `D-303`）**：落地灯箱 `1–5`/`0`/`P`/`X`/`U`/`←`/`→` 极速看片、星级/精选多维筛选与持锁批处理、原片 100% 只读的无损角标/PNG 徽标水印与非 GPS EXIF 底框（联动 `paramsDigest` 精确重绘与还原）、严格 `script-src 'self'` 外置防盗脚本、四语字典及设置页实时预览；③ **C3（[ADR-0103](adr/0103-builtin-mcp-server-and-ai-hub.md) / `D-304`）**：落地零重型外部依赖双帧 JSON-RPC 2.0 `stdio` 服务 `psb mcp`（5 只读含 GPS 剥离 + 5 受控写盘 + 3 资源 + 6 Prompt）、`/api/mcp/presets` 与桌面专属 `.bak` 安全合并写盘 `/api/mcp/apply`（含验收修复后的 Windows 打包态直调主程序 + `kernel/server.mjs --cli-mode mcp`）、及独立四语 `#/ai`「AI 建站助手」与 6 张动态心愿卡；④ **下一步进入 C4**：苹果 Mac 双架构桌面安装包（`arm64` + `x64`）打包、`macos-latest` 自动验证与 `v0.1.0` 双端正式发行。
 
 **2026-12-12 「B-OSS-3：Light Studio（光影工坊）正式定名、干净克隆拆雷、开源合规闭环与协作者 Skill 体系」已完成推进**：① **干净克隆与云端 CI 解耦**：将 `desktop-new-site` 两条 e2e 切换至生产 `apps/site-runtime/style-families/`，为 `w16-s7-p6`/`w16-s7-p7`/`block-derivation-batch` 补充基于 `review-assets/` 在场性的条件跳过（缺省归档时优雅跳过，在场时全量校验），为 `scripts/check-agent-docs.mjs` 增加 `.gitignore` 忽略目录 `apps/site-runtime/review-assets/` 缺失容错及负例自测，并清理 `.github/labeler.yml`、`docs/dev/release.md` 与本节旧路径；② **正式定名与仓库占位一键替换**：全面启用 `Light Studio（光影工坊）` 品牌（`.github/assets/banner.svg`、双语 README、社区治理文档、Studio 顶栏与页签标题、桌面启动器与 `electron-builder.yml` 产物名、第三方声明与全套桌面 e2e/单测），并新增 `scripts/set-repo-owner.mjs`（`pnpm repo:set-owner`）及单测；③ **开源法律合规与 `AGPL-3.0` 入口闭环**：补齐双语个人贡献者许可协议 `docs/contributing/cla.md`、`THIRD-PARTY-NOTICES.md`（随桌面包分发）与全仓 17 份 `package.json` 的 `AGPL-3.0-only` / `repository` 元数据，并在 Studio 设置页与桌面启动页补齐 `GNU AGPL-3.0` 与源码获取说明；④ **GHCR 自动发布与 30 秒体验沙盒**：新增 `.github/workflows/docker-publish.yml`、`deploy/docker-compose.caddy.yml` 与 `scripts/prepare-demo-site.mjs`（`pnpm demo:prepare`）；⑤ **国际标准贡献赛道与三份协作者 Skill**：新增 `docs/contributing/ways-to-contribute.md` 及 `.github/skills/` 下的 `contrib-block-polish`、`contrib-deploy-guide`、`contrib-showcase-site` 并同步更新入口索引。
 
