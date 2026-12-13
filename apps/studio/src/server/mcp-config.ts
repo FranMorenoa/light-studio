@@ -184,7 +184,7 @@ function resolveDesktopCommand(projectRoot: string, env?: McpConfigEnv): Resolve
     extraEnv['PSB_RUNTIME_VENDORS'] = resolved.runtimeVendorRoots[0]!;
   }
 
-  // 1. 打包后的 Electron 安装环境（resources/bin/psb.cmd 或 resources/kernel/server.mjs）
+  // 1. 打包后的 Electron 安装环境（优先直调主程序 + kernel/server.mjs --cli-mode，避免直接 spawn .cmd 触发 Windows EINVAL）
   const packagedResources =
     resolved.resourcesPath ??
     (existsSync(resolve(moduleDir, '..', 'kernel', 'server.mjs'))
@@ -192,23 +192,39 @@ function resolveDesktopCommand(projectRoot: string, env?: McpConfigEnv): Resolve
       : undefined);
 
   if (packagedResources !== undefined) {
-    const psbCmd = join(packagedResources, 'bin', 'psb.cmd');
-    if (resolved.platform === 'win32' && existsSync(psbCmd)) {
-      return {
-        command: psbCmd,
-        args: ['mcp', '--root', projectRoot],
-        env: {},
-      };
-    }
     const kernelServer = join(packagedResources, 'kernel', 'server.mjs');
     if (existsSync(kernelServer)) {
+      const packagedEnv: Record<string, string> = {
+        ...extraEnv,
+        ELECTRON_RUN_AS_NODE: '1',
+      };
+      const packagedFamiliesDir = join(packagedResources, 'style-families');
+      if (
+        packagedEnv['PSB_PRODUCTION_STYLE_FAMILIES'] === undefined &&
+        existsSync(packagedFamiliesDir)
+      ) {
+        packagedEnv['PSB_PRODUCTION_STYLE_FAMILIES'] = packagedFamiliesDir;
+      }
+      const packagedVendorsDir = join(packagedResources, 'runtime-vendors');
+      if (packagedEnv['PSB_RUNTIME_VENDORS'] === undefined && existsSync(packagedVendorsDir)) {
+        packagedEnv['PSB_RUNTIME_VENDORS'] = packagedVendorsDir;
+      }
+      const packagedGit = join(packagedResources, 'git', 'cmd', 'git.exe');
+      if (existsSync(packagedGit)) {
+        packagedEnv['PSB_GIT_EXECUTABLE'] = packagedGit;
+      }
       return {
         command: resolved.execPath,
         args: [kernelServer, '--cli-mode', 'mcp', '--root', projectRoot],
-        env: {
-          ...extraEnv,
-          ELECTRON_RUN_AS_NODE: '1',
-        },
+        env: packagedEnv,
+      };
+    }
+    const psbCmd = join(packagedResources, 'bin', 'psb.cmd');
+    if (resolved.platform === 'win32' && existsSync(psbCmd)) {
+      return {
+        command: 'cmd.exe',
+        args: ['/d', '/s', '/c', psbCmd, 'mcp', '--root', projectRoot],
+        env: {},
       };
     }
   }
