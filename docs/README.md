@@ -476,5 +476,7 @@ status: living
 - [2026-12-12 · C3 内置零依赖 MCP 服务与 AI 建站连接中心（工作树手记）](records/2026-12-12-c3-工作树手记.md) —— 完成 ADR-0103、零外挂 SDK 纯净 stdio JSON-RPC 2.0 `psb mcp` 服务（10 工具 / 3 资源 / 6 提示词）、Studio 桌面专属 MCP 配置生成与 `.bak` 备份合并写入、以及 `#/ai` 四语 AI 建站助手页面与双端验收
 - [治理变更记录（B-OSS-3：Light Studio 正式定名与 CLA 正文落地）](records/2026-12-12-治理变更.md) —— 记录 B-OSS-3 阶段对 GOVERNANCE.md、CODE_OF_CONDUCT.md、SECURITY.md、CONTRIBUTING 双语指南的正式定名与 CLA 条款正文定稿变更
 - [2026-12-13 · D1 无损媒体旋转、焦点、双色氛围采样与服务端通道（工作树手记）](records/2026-12-13-d1-工作树手记.md) —— D1 四部分基础交付（ADR-0104 / D-305 架构裁决与双语规格同步、@psb/core-schema 与 BlockRenderItem 类型预留、@psb/media 无损 90° 顺时针旋转与双色氛围采样底座、Studio 服务端读写与实时重绘通道及专项单测）与主控汇流同步指引
+- [2026-12-13 · D2-A 工作台无损 90° 旋转、焦点准星三画幅预览、组照丝滑排片与默认灯箱设置（工作树手记）](records/2026-12-13-d2a-工作树手记.md) —— D2-A 四项工作台界面交付（无损 90° 旋转即时刷新与焦点几何共旋、构图焦点准星与 16:9 / 1:1 / 3:4 三画幅实时裁切预览、>8 张组照全量拖拽排片与就地设封面及单帧附注、设置页 defaultLightbox 4 语开关）、8 张真机验收截图与全套门禁台账
+- [2026-12-13 · D2-B 导出站 597 块 AVIF+WebP 双格式、柔和双色氛围底、焦点对齐与暗房高清灯箱（工作树手记）](records/2026-12-13-d2b-工作树手记.md) —— D2-B 四项核心交付（597 块 <picture> AVIF+WebP 双格式升级与首屏 preload、构图焦点 object-position 与双色渐变氛围底及严格 CSP styleHashes、按需外置四语暗房全屏高清灯箱运行时、导出成品引用扫描兼容与双端 Playwright 实测）及主控合流指引
 - [2026-12-13 治理变更记录（三层语言治理与英文提交规范）](records/2026-12-13-治理变更.md) —— 依据 GOVERNANCE.md §8 记录 Owner 批准采纳的三层语言治理方案：AGENTS.md 与薄适配器转英文、新提交与 PR 标题转英文 Conventional Commits，保留历史中文提交与深层内部档案
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项
