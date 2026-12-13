@@ -5,7 +5,7 @@
  * - 主工作区 `.media-workspace`：左 `.media-stage-col`（`.media-filter-bar` 搜索 + 状态/画幅双下拉 + 网格/列表切换 + 4 列/列表视区），右常驻轻量快速编辑栏 `.media-inspector`（选中即可就地改标题/说明/自定义文字栏/所属合集/暂不公开/换图/退回或解散）；
  * - 保留真实后端协议、`.lock` 只读保护、EXIF 补扫、桌面资源管理器定位与引用删除校验；严禁渲染 GPS 经纬度。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -14,15 +14,20 @@ import { interpolate, messages, pickText, useUiLanguage, type Locale } from '../
 import type { MediaTab } from '../app/router.js';
 import { routeToHash } from '../app/router.js';
 import type { StudioClient } from '../data/client.js';
+import { ImageStoreContext } from '../data/image-context.js';
+import { resolveEffectiveAssetDimensions } from '../data/mapping.js';
 import { useRuntimeContext } from '../data/runtime-context.js';
 import type {
   AssetDetailPayload,
+  AssetFocalPointView,
   AssetPickFlagView,
   AssetRatingView,
+  AssetRotationView,
   AssetSummaryView,
   AssetUsageView,
   CollectionSummaryView,
   PageSummaryView,
+  SaveAssetPatch,
   WorkSummaryView,
 } from '../data/types.js';
 import { u3Copy } from '../features/library/u3-copy.js';
@@ -37,6 +42,7 @@ import {
 } from '../features/library/u3-icons.js';
 import { explainStudioFailure, useReadOnlyLock } from '../features/library/use-readonly-lock.js';
 import { CullingCornerBadges, type CullingPatch } from '../features/media/CullingControls.js';
+import { focalPointToObjectPosition } from '../features/media/media-adjustments-model.js';
 import { MediaInspectorPane } from '../features/media/MediaInspectorPane.js';
 import {
   CreateSeriesModal,
@@ -403,6 +409,7 @@ const MEDIA_HOST_TEXT: Readonly<Record<Locale, MediaHostText>> = {
 
 export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   const { client, focusWorkId, onFocused } = props;
+  const imageStore = useContext(ImageStoreContext);
   const { locked: readOnly } = useReadOnlyLock(client);
   const { runtimeMode } = useRuntimeContext();
   const lang = useUiLanguage();
@@ -446,7 +453,15 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
   const lastCheckedKeyRef = useRef<string | null>(null);
   const [assetCullingOverrides, setAssetCullingOverrides] = useState<
     Readonly<
-      Record<string, { readonly rating?: AssetRatingView; readonly pickFlag?: AssetPickFlagView }>
+      Record<
+        string,
+        {
+          readonly rating?: AssetRatingView;
+          readonly pickFlag?: AssetPickFlagView;
+          readonly rotation?: AssetRotationView;
+          readonly focalPoint?: AssetFocalPointView | null;
+        }
+      >
     >
   >({});
 
@@ -589,7 +604,41 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
       props.assets.map((asset) => {
         const base = libraryAssetsById[asset.id] ?? asset;
         const override = assetCullingOverrides[asset.id];
-        return override === undefined ? base : { ...base, ...override };
+        if (override === undefined) {
+          return base;
+        }
+        const nextRotation = override.rotation ?? base.rotation;
+        const rawWidth =
+          base.rawWidth ??
+          (base.rotation === 90 || base.rotation === 270 ? base.height : base.width);
+        const rawHeight =
+          base.rawHeight ??
+          (base.rotation === 90 || base.rotation === 270 ? base.width : base.height);
+        const dims =
+          override.rotation !== undefined
+            ? resolveEffectiveAssetDimensions({
+                width: base.width,
+                height: base.height,
+                rawWidth,
+                rawHeight,
+                ...(nextRotation === undefined ? {} : { rotation: nextRotation }),
+              })
+            : { width: base.width, height: base.height };
+        const { focalPoint: overrideFocal, ...restOverride } = override;
+        const merged: AssetSummaryView = {
+          ...base,
+          ...restOverride,
+          width: dims.width,
+          height: dims.height,
+        };
+        if (overrideFocal === null) {
+          const { focalPoint: _dropped, ...withoutFocal } = merged;
+          return withoutFocal;
+        }
+        if (overrideFocal !== undefined) {
+          return { ...merged, focalPoint: overrideFocal };
+        }
+        return merged;
       }),
     [assetCullingOverrides, libraryAssetsById, props.assets],
   );
@@ -821,32 +870,66 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
     lastCheckedKeyRef.current = next[next.length - 1] ?? null;
   };
 
-  const handleUpdateAssetCulling = (assetId: string, patch: CullingPatch): void => {
+  const handleSaveAssetPatch = async (assetId: string, patch: SaveAssetPatch): Promise<boolean> => {
     if (readOnly) {
-      return;
+      return false;
     }
+    const rotationOverride: AssetRotationView | undefined =
+      patch.rotation === null
+        ? 0
+        : patch.rotation === 0 ||
+            patch.rotation === 90 ||
+            patch.rotation === 180 ||
+            patch.rotation === 270
+          ? patch.rotation
+          : undefined;
     setAssetCullingOverrides((prev) => ({
       ...prev,
-      [assetId]: { ...(prev[assetId] ?? {}), ...patch },
+      [assetId]: {
+        ...(prev[assetId] ?? {}),
+        ...(patch.rating === undefined || patch.rating === null ? {} : { rating: patch.rating }),
+        ...(patch.pickFlag === undefined || patch.pickFlag === null
+          ? {}
+          : { pickFlag: patch.pickFlag }),
+        ...(rotationOverride === undefined ? {} : { rotation: rotationOverride }),
+        ...('focalPoint' in patch ? { focalPoint: patch.focalPoint ?? null } : {}),
+      },
     }));
-    void client.saveAsset(assetId, patch).then(async (res) => {
-      if (!res.ok) {
-        setAssetCullingOverrides((prev) => {
-          const next = { ...prev };
-          delete next[assetId];
-          return next;
-        });
-        setNotice({ tone: 'error', text: explainStudioFailure(res) });
-        return;
-      }
-      await refreshData();
+
+    const res = await client.saveAsset(assetId, patch);
+    if (!res.ok) {
       setAssetCullingOverrides((prev) => {
         const next = { ...prev };
         delete next[assetId];
         return next;
       });
-      props.onImported();
+      setNotice({ tone: 'error', text: explainStudioFailure(res) });
+      return false;
+    }
+
+    if ('rotation' in patch) {
+      imageStore?.invalidateAsset?.(assetId);
+    }
+    setAssetDetailById((prev) => {
+      if (!(assetId in prev)) {
+        return prev;
+      }
+      const next = { ...prev };
+      delete next[assetId];
+      return next;
     });
+    await refreshData();
+    setAssetCullingOverrides((prev) => {
+      const next = { ...prev };
+      delete next[assetId];
+      return next;
+    });
+    props.onImported();
+    return true;
+  };
+
+  const handleUpdateAssetCulling = (assetId: string, patch: CullingPatch): void => {
+    void handleSaveAssetPatch(assetId, patch);
   };
 
   const handleOpenLightbox = (entries: readonly AssetSummaryView[], startIndex: number): void => {
@@ -1604,7 +1687,12 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                       tabIndex={0}
                     >
                       <div className="media-tile-frame">
-                        <MediaThumbImage alt={item.title} assetId={item.coverAssetId} width={480} />
+                        <MediaThumbImage
+                          alt={item.title}
+                          assetId={item.coverAssetId}
+                          objectPosition={focalPointToObjectPosition(item.asset?.focalPoint)}
+                          width={480}
+                        />
                         <button
                           aria-label={`${isChecked ? text.uncheckAction : text.checkAction} ${item.title}`}
                           aria-pressed={isChecked}
@@ -1715,6 +1803,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
                           <MediaThumbImage
                             alt={item.title}
                             assetId={item.coverAssetId}
+                            objectPosition={focalPointToObjectPosition(item.asset?.focalPoint)}
                             width={480}
                           />
                         </div>
@@ -1779,6 +1868,7 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
           }}
           onRevealAsset={handleRevealAsset}
           onSaveAssetMeta={handleSaveAssetMeta}
+          onSaveAssetPatch={handleSaveAssetPatch}
           onSaveWorkMeta={handleSaveWorkMeta}
           onToggleWorkCollection={handleToggleWorkCollection}
           onUpdateCulling={handleUpdateAssetCulling}
@@ -1981,6 +2071,9 @@ export function MediaHostPage(props: MediaHostPageProps): ReactElement {
             setLightboxState((prev) => (prev === null ? null : { ...prev, index: next }))
           }
           onClose={() => setLightboxState(null)}
+          onSaveAssetPatch={(assetId, patch) => {
+            void handleSaveAssetPatch(assetId, patch);
+          }}
           onUpdateCulling={handleUpdateAssetCulling}
           readOnly={readOnly}
         />

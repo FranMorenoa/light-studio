@@ -4,6 +4,8 @@
  * 组件只拿到 `string | null`（null = 取不到，走占位），租约的释放留在
  * 本文件：组件卸载或键变化时释放；StrictMode 下第一次挂载晚到的结果会
  * 在取消分支里立即释放，不会把 URL 漏在缓存里。
+ * 订阅 `store.subscribe` 后，单张素材旋转调用 `invalidateAsset(id)` 时所有
+ * 挂载中的缩略图与预览立即重新拉取旋正画面。
  */
 import { createContext, useContext, useEffect, useState } from 'react';
 
@@ -32,15 +34,28 @@ interface LoadedImage {
 
 function useLeasedImage(request: ImageRequest | null): string | null {
   const store = useImageStore();
+  const id = request?.kind === 'asset' ? request.id : null;
+  const sha = request?.kind === 'thumb' ? request.sha : null;
+  const width: AssetImageWidth = request?.kind === 'asset' ? request.width : 480;
+  const [, bumpTick] = useState(0);
+
+  useEffect(() => {
+    if (id === null || typeof store.subscribe !== 'function') {
+      return undefined;
+    }
+    return store.subscribe(() => {
+      bumpTick((prev) => prev + 1);
+    });
+  }, [store, id]);
+
+  const assetRev =
+    id !== null && typeof store.getAssetRevision === 'function' ? store.getAssetRevision(id) : 0;
   const key =
     request === null
       ? null
       : request.kind === 'asset'
-        ? `asset:${request.id}:${String(request.width)}`
+        ? `asset:${request.id}:${String(request.width)}:r${String(assetRev)}`
         : `thumb:${request.sha}`;
-  const id = request?.kind === 'asset' ? request.id : null;
-  const sha = request?.kind === 'thumb' ? request.sha : null;
-  const width: AssetImageWidth = request?.kind === 'asset' ? request.width : 480;
   const [loaded, setLoaded] = useState<LoadedImage | null>(null);
 
   // 依赖只有原始值：调用方每次渲染新建的闭包不会再触发请求。旧键的 URL

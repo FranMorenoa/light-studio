@@ -11,6 +11,9 @@ import type { ImageStore } from '../../../../apps/studio/src/ui/data/images.js';
 const store: ImageStore = {
   acquireAsset: () => Promise.resolve(null),
   acquireImportThumb: () => Promise.resolve(null),
+  invalidateAsset: () => undefined,
+  getAssetRevision: () => 0,
+  subscribe: () => () => undefined,
   clear: () => undefined,
   size: 0,
 };

@@ -1,6 +1,7 @@
 /**
  * 安全的按需图片租约 hook：如果外层未挂 ImageStoreContext（如纯 SSR 单元测试），
- * 安静返回 null 走占位符而不是抛异常；挂了 ImageStoreContext 时行为与 useAssetImageUrl 一致。
+ * 安静返回 null 走占位符而不是抛异常；挂了 ImageStoreContext 时行为与 useAssetImageUrl 一致，
+ * 并在 `store.invalidateAsset(id)` 触发时自动重拉旋正后的最新画面。
  */
 import { useContext, useEffect, useState } from 'react';
 
@@ -21,15 +22,30 @@ function useOptionalLeasedImage(
     | null,
 ): string | null {
   const store = useContext(ImageStoreContext);
+  const id = request?.kind === 'asset' ? request.id : null;
+  const sha = request?.kind === 'thumb' ? request.sha : null;
+  const width: AssetImageWidth = request?.kind === 'asset' ? request.width : 480;
+  const [, bumpTick] = useState(0);
+
+  useEffect(() => {
+    if (store === null || id === null || typeof store.subscribe !== 'function') {
+      return undefined;
+    }
+    return store.subscribe(() => {
+      bumpTick((prev) => prev + 1);
+    });
+  }, [store, id]);
+
+  const assetRev =
+    store !== null && id !== null && typeof store.getAssetRevision === 'function'
+      ? store.getAssetRevision(id)
+      : 0;
   const key =
     store === null || request === null
       ? null
       : request.kind === 'asset'
-        ? `asset:${request.id}:${String(request.width)}`
+        ? `asset:${request.id}:${String(request.width)}:r${String(assetRev)}`
         : `thumb:${request.sha}`;
-  const id = request?.kind === 'asset' ? request.id : null;
-  const sha = request?.kind === 'thumb' ? request.sha : null;
-  const width: AssetImageWidth = request?.kind === 'asset' ? request.width : 480;
   const [loaded, setLoaded] = useState<LoadedLease | null>(null);
 
   useEffect(() => {

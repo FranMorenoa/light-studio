@@ -3,7 +3,7 @@
  * 纯展示层（WorkEditorView）→ 保存（`saveWork`，含 title / body / text / customFields）→
  * 成功后通知外层刷新全局状态。
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 
 import { pickLocalizedText } from '@psb/i18n';
@@ -16,11 +16,13 @@ import {
   type StudioLang,
 } from '../../app/messages.js';
 import { useStudioClient } from '../../data/context.js';
+import { ImageStoreContext } from '../../data/image-context.js';
 import { useReadOnlyLock } from '../library/use-readonly-lock.js';
 import type {
   AssetSummaryView,
   AssetUsageView,
   Localized,
+  SaveAssetPatch,
   WorkSummaryView,
 } from '../../data/types.js';
 import { countGraphemes, TITLE_LIMIT } from '../../app/title.js';
@@ -139,6 +141,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
   const activeUiLang = useUiLanguage();
   const lang = props.lang ?? activeUiLang;
   const client = useStudioClient();
+  const imageStore = useContext(ImageStoreContext);
   const { locked: readOnly } = useReadOnlyLock(client);
   const [state, setState] = useState<WorkEditorViewState>({ status: 'loading' });
   const [assetId, setAssetId] = useState<string | null>(null);
@@ -501,6 +504,10 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         assetId: asset.id,
         width: asset.width,
         height: asset.height,
+        ...(asset.rawWidth === undefined ? {} : { rawWidth: asset.rawWidth }),
+        ...(asset.rawHeight === undefined ? {} : { rawHeight: asset.rawHeight }),
+        ...(asset.rotation === undefined ? {} : { rotation: asset.rotation }),
+        ...(asset.focalPoint === undefined ? {} : { focalPoint: asset.focalPoint }),
         mime: asset.mime,
         path: asset.path,
         sha256: asset.sha256,
@@ -510,6 +517,28 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
         ...(asset.text === undefined ? {} : { assetText: asset.text }),
       }));
   }, [effectiveAssetId, index.assetBySingleWorkId, mergedAssets, props.workId, props.works]);
+
+  const handleSaveAssetPatch = useCallback(
+    async (targetAssetId: string, patch: SaveAssetPatch): Promise<boolean> => {
+      if (readOnly) {
+        return false;
+      }
+      const res = await client.saveAsset(targetAssetId, patch);
+      if (!res.ok) {
+        return false;
+      }
+      if ('rotation' in patch) {
+        imageStore?.invalidateAsset?.(targetAssetId);
+      }
+      const stateRes = await client.state();
+      if (stateRes.ok) {
+        setStateAssets(stateRes.value.assets ?? []);
+      }
+      props.onSaved?.();
+      return true;
+    },
+    [client, imageStore, props, readOnly],
+  );
 
   const handleRescanExif = useCallback((): void => {
     if (readOnly || rescanningExif) {
@@ -553,6 +582,7 @@ export function WorkEditorPage(props: WorkEditorPageProps): ReactElement {
       hasPendingPhotoReplacement={hasPendingPhotoReplacement}
       dirty={dirty}
       onRescanExif={handleRescanExif}
+      onSaveAssetPatch={handleSaveAssetPatch}
       rescanningExif={rescanningExif}
       rescanExifMessage={rescanExifMessage}
       state={state}
@@ -622,6 +652,12 @@ function buildMedia(
             assetId: currentAsset.id,
             width: currentAsset.width,
             height: currentAsset.height,
+            ...(currentAsset.rawWidth === undefined ? {} : { rawWidth: currentAsset.rawWidth }),
+            ...(currentAsset.rawHeight === undefined ? {} : { rawHeight: currentAsset.rawHeight }),
+            ...(currentAsset.rotation === undefined ? {} : { rotation: currentAsset.rotation }),
+            ...(currentAsset.focalPoint === undefined
+              ? {}
+              : { focalPoint: currentAsset.focalPoint }),
             mime: currentAsset.mime,
             path: currentAsset.path,
             sha256: currentAsset.sha256,

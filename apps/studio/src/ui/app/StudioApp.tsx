@@ -1435,6 +1435,7 @@ function MainArea(props: {
             aiBridge={window.psbDesktop ?? null}
             readOnly={data.lock !== null}
             paramsEnabled={data.project.settings.params.enabled}
+            defaultLightbox={data.project.settings.defaultLightbox === true}
             counts={data.counts}
             timeline={props.timeline}
             projectRoot={data.root}
