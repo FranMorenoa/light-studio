@@ -154,14 +154,17 @@ describe('buildInitInvocation', () => {
     ]);
   });
 
-  it('打包态走内核 --init-mode，风格族指向 resources，不含仓库路径', () => {
+  it('Windows 打包态走内核 --init-mode，风格族与 MinGit 指向 resources，不含仓库路径', () => {
     const resources = join('E:', 'app', 'resources');
-    const invocation = buildInitInvocation({
-      root,
-      packaged: true,
-      resourcesPath: resources,
-      repoRoot: join('E:', 'repo'),
-    });
+    const invocation = buildInitInvocation(
+      {
+        root,
+        packaged: true,
+        resourcesPath: resources,
+        repoRoot: join('E:', 'repo'),
+      },
+      'win32',
+    );
     expect(invocation.args).toEqual([
       join(resources, 'kernel', 'server.mjs'),
       '--init-mode',
@@ -178,6 +181,22 @@ describe('buildInitInvocation', () => {
     expect(invocation.env['PSB_GIT_EXECUTABLE']).toBe(join(resources, 'git', 'cmd', 'git.exe'));
     expect(invocation.env['INIT_CWD']).toBe(root);
     expect(invocation.args.join(' ')).not.toContain(join('E:', 'repo'));
+  });
+
+  it('macOS 打包态走内核 --init-mode，不注入 Windows MinGit 路径', () => {
+    const resources = '/Applications/LightStudio.app/Contents/Resources';
+    const invocation = buildInitInvocation(
+      {
+        root: '/tmp/my-site',
+        packaged: true,
+        resourcesPath: resources,
+        repoRoot: '/tmp/repo',
+      },
+      'darwin',
+    );
+    expect(invocation.env['PSB_PRODUCTION_STYLE_FAMILIES']).toBe(join(resources, 'style-families'));
+    expect(invocation.env['PSB_RUNTIME_VENDORS']).toBe(join(resources, 'runtime-vendors'));
+    expect(invocation.env['PSB_GIT_EXECUTABLE']).toBeUndefined();
   });
 
   it('两条路都剔除外部 Git 定位变量，避免泄漏到站点目标', () => {
@@ -526,13 +545,16 @@ describe('resolveDesktopGit', () => {
     await mkdir(join(resources, 'git', 'cmd'), { recursive: true });
     const bundled = join(resources, 'git', 'cmd', 'git.exe');
     await writeFile(bundled, 'x');
-    expect(resolveDesktopGit({ packaged: true, resourcesPath: resources })).toEqual({
+    expect(resolveDesktopGit({ packaged: true, resourcesPath: resources }, 'win32')).toEqual({
       command: bundled,
       available: true,
     });
     expect(
-      resolveDesktopGit({ packaged: true, resourcesPath: join(base, 'empty') }).available,
+      resolveDesktopGit({ packaged: true, resourcesPath: join(base, 'empty') }, 'win32').available,
     ).toBe(false);
+    expect(
+      resolveDesktopGit({ packaged: true, resourcesPath: resources }, 'darwin').available,
+    ).toBe(true);
   });
 });
 

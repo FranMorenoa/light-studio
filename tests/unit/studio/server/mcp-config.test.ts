@@ -413,4 +413,83 @@ describe('Studio /api/mcp/* 配置生成与安全写入', () => {
     );
     expect(body.value.env['PSB_RUNTIME_VENDORS']).toBe(join(fakeResources, 'runtime-vendors'));
   });
+
+  it('macOS 打包安装环境下生成主程序与 kernel/server.mjs 启动命令且不注入 git.exe', async () => {
+    const base = await freshDir('mcp-packaged-mac');
+    dirs.push(base);
+    const projectRoot = join(base, 'site');
+    const fakeHome = join(base, 'home');
+    const fakeResources = join(base, 'LightStudio.app', 'Contents', 'Resources');
+    const fakeExecPath = join(base, 'LightStudio.app', 'Contents', 'MacOS', 'LightStudio');
+
+    const { cp } = await import('node:fs/promises');
+    await mkdir(projectRoot, { recursive: true });
+    for (const entry of await readdir(TYPICAL_FIXTURE)) {
+      await cp(join(TYPICAL_FIXTURE, entry), join(projectRoot, entry), { recursive: true });
+    }
+    await mkdir(join(fakeResources, 'bin'), { recursive: true });
+    await mkdir(join(fakeResources, 'kernel'), { recursive: true });
+    await mkdir(join(fakeResources, 'style-families'), { recursive: true });
+    await mkdir(join(fakeResources, 'runtime-vendors'), { recursive: true });
+    await writeFile(join(fakeResources, 'bin', 'psb'), '#!/bin/sh\n', 'utf8');
+    await writeFile(join(fakeResources, 'kernel', 'server.mjs'), '// stub\n', 'utf8');
+
+    const server = await createStudioServer({
+      root: projectRoot,
+      appVersion: '0.0.0-test',
+      now: () => FIXED_NOW,
+      mcpConfigEnv: {
+        platform: 'darwin',
+        homeDir: fakeHome,
+        codexHome: join(base, 'codex-home'),
+        execPath: fakeExecPath,
+        resourcesPath: fakeResources,
+        productionStyleFamilyRoots: [],
+        runtimeVendorRoots: [],
+        now: () => FIXED_NOW,
+      },
+    });
+    servers.push(server);
+
+    await fetch(`${server.url}/api/open`, {
+      method: 'POST',
+      headers: {
+        'x-psb-token': server.token,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ root: projectRoot }),
+    });
+
+    const presetsRes = await fetch(`${server.url}/api/mcp/presets`, {
+      headers: { 'x-psb-token': server.token },
+    });
+    expect(presetsRes.status).toBe(200);
+    const body = (await presetsRes.json()) as {
+      ok: boolean;
+      value: {
+        command: string;
+        args: string[];
+        env: Record<string, string>;
+        clients: Array<{ id: string; configPath: string | null }>;
+      };
+    };
+    expect(body.ok).toBe(true);
+    expect(body.value.command).toBe(fakeExecPath);
+    expect(body.value.args).toEqual([
+      join(fakeResources, 'kernel', 'server.mjs'),
+      '--cli-mode',
+      'mcp',
+      '--root',
+      projectRoot,
+    ]);
+    expect(body.value.env['ELECTRON_RUN_AS_NODE']).toBe('1');
+    expect(body.value.env['PSB_GIT_EXECUTABLE']).toBeUndefined();
+    expect(body.value.env['PSB_PRODUCTION_STYLE_FAMILIES']).toBe(
+      join(fakeResources, 'style-families'),
+    );
+    expect(body.value.env['PSB_RUNTIME_VENDORS']).toBe(join(fakeResources, 'runtime-vendors'));
+    expect(body.value.clients.find((c) => c.id === 'claude-desktop')?.configPath).toBe(
+      join(fakeHome, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json'),
+    );
+  });
 });

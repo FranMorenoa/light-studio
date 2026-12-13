@@ -1,17 +1,16 @@
 /**
- * 首启/新建启动页窗口（阶段 U2 升级为 980×680 工具蓝无框双栏启动窗口）。
- *
- * - 移除默认英文菜单栏，采用与主窗口一致的 `titleBarStyle: 'hidden'` +
- *   工具蓝 `titleBarOverlay`（默认暗房 #21242b / #e6e8ed / 42px，支持随主题切换浅色）；
- * - 安全配置与主窗口一致（D-150）：`contextIsolation` / `sandbox` 开、
- *   `nodeIntegration` 关、preload 走同一份 `preload.cjs`、拒绝新窗口与导航。
+ * 首启/新建启动页窗口（阶段 U2 升级为 980×680 工具蓝无框双栏启动窗口 + C4-Mac 适配）。
  */
 import { fileURLToPath } from 'node:url';
 
-import { BrowserWindow, Menu } from 'electron';
+import { BrowserWindow } from 'electron';
 
 import { DEFAULT_DESKTOP_LOCALE, getDesktopMessages, type DesktopLocale } from './i18n.js';
-import { DARKROOM_TITLEBAR_OVERLAY, resolveDesktopWindowIconPath } from './window.js';
+import {
+  DARKROOM_TITLEBAR_OVERLAY,
+  installDesktopApplicationMenu,
+  resolveDesktopWindowIconPath,
+} from './window.js';
 
 export const LAUNCHER_WINDOW_SIZE = {
   width: 980,
@@ -23,8 +22,9 @@ export const LAUNCHER_WINDOW_SIZE = {
 export function createLauncherWindow(
   locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): BrowserWindow {
-  Menu.setApplicationMenu(null);
+  installDesktopApplicationMenu();
   const iconPath = resolveDesktopWindowIconPath();
+  const isMac = process.platform === 'darwin';
 
   const win = new BrowserWindow({
     title: getDesktopMessages(locale).window.launcher,
@@ -34,9 +34,10 @@ export function createLauncherWindow(
     minWidth: LAUNCHER_WINDOW_SIZE.minWidth,
     minHeight: LAUNCHER_WINDOW_SIZE.minHeight,
     backgroundColor: '#13161d',
-    titleBarStyle: 'hidden',
-    titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY,
-    autoHideMenuBar: true,
+    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+    ...(isMac
+      ? { trafficLightPosition: { x: 14, y: 12 } }
+      : { titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY, autoHideMenuBar: true }),
     show: false,
     resizable: true,
     maximizable: true,
@@ -49,7 +50,9 @@ export function createLauncherWindow(
     },
   });
 
-  win.setMenu(null);
+  if (!isMac) {
+    win.setMenu(null);
+  }
 
   win.once('ready-to-show', () => {
     win.show();

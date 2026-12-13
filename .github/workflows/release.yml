@@ -22,11 +22,11 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   package-windows:
-    name: Package Windows Desktop
+    name: Package Windows Desktop (x64)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -48,16 +48,43 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install chromium
 
+      - name: Configure CI Git identity
+        shell: pwsh
+        run: |
+          git config --global user.name "Light Studio CI"
+          git config --global user.email "ci@lightstudio.local"
+
       - name: Check block digests
         run: node scripts/refresh-block-digests.mjs --family all --check
 
       - name: pnpm check
         run: pnpm check
 
-      - name: Package desktop app
+      - name: Package Windows desktop app
         run: pnpm --filter @psb/desktop package
 
-      - name: Stage release artifacts and checksums
+      - name: Smoke test packaged Windows app
+        shell: pwsh
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const releaseRoot = path.resolve("apps/desktop/release");
+            const latest = fs.readdirSync(releaseRoot, { withFileTypes: true })
+              .filter((e) => e.isDirectory() && fs.existsSync(path.join(releaseRoot, e.name, "manifest.json")))
+              .map((e) => path.join(releaseRoot, e.name))
+              .sort((a, b) => fs.statSync(path.join(b, "manifest.json")).mtimeMs - fs.statSync(path.join(a, "manifest.json")).mtimeMs)[0];
+            if (!latest) throw new Error("Missing release directory with manifest.json");
+            const unpacked = path.join(latest, "win-unpacked");
+            const res = spawnSync(process.execPath, ["apps/desktop/scripts/smoke-packaged.mjs"], {
+              stdio: "inherit",
+              env: { ...process.env, PSB_SMOKE_DIR: unpacked },
+            });
+            if (res.status !== 0) process.exit(res.status ?? 1);
+          '
+
+      - name: Stage Windows release artifacts and checksums
         shell: pwsh
         run: |
           node -e '
@@ -66,10 +93,6 @@ jobs:
             const path = require("node:path");
 
             const releaseRoot = path.resolve("apps/desktop/release");
-            if (!fs.existsSync(releaseRoot)) {
-              throw new Error(`Missing release directory: ${releaseRoot}`);
-            }
-
             const candidates = fs
               .readdirSync(releaseRoot, { withFileTypes: true })
               .filter((entry) => entry.isDirectory())
@@ -97,84 +120,196 @@ jobs:
               throw new Error("manifest.artifacts is missing a valid portable .exe entry");
             }
 
-            const nsisSrc = path.join(releaseDir, nsisArtifact.file);
-            const portableSrc = path.join(releaseDir, portableArtifact.file);
-            if (!fs.existsSync(nsisSrc)) {
-              throw new Error(`NSIS installer not found: ${nsisSrc}`);
-            }
-            if (!fs.existsSync(portableSrc)) {
-              throw new Error(`Portable executable not found: ${portableSrc}`);
-            }
-
             const stagingDir = path.resolve("release-staging");
             fs.rmSync(stagingDir, { recursive: true, force: true });
             fs.mkdirSync(stagingDir, { recursive: true });
 
-            const nsisName = path.basename(nsisSrc);
-            const portableName = path.basename(portableSrc);
             const filesToStage = [
-              { src: nsisSrc, name: nsisName, kind: "nsis", artifact: nsisArtifact },
-              { src: portableSrc, name: portableName, kind: "portable", artifact: portableArtifact },
-              { src: manifestPath, name: "manifest.json", kind: "manifest", artifact: null },
+              { src: path.join(releaseDir, nsisArtifact.file), name: path.basename(nsisArtifact.file) },
+              { src: path.join(releaseDir, portableArtifact.file), name: path.basename(portableArtifact.file) },
+              { src: manifestPath, name: "manifest-windows-x64.json" },
             ];
 
             const shaLines = [];
-            const tableRows = [];
-
             for (const entry of filesToStage) {
+              if (!fs.existsSync(entry.src)) {
+                throw new Error(`Missing release artifact: ${entry.src}`);
+              }
               const dest = path.join(stagingDir, entry.name);
               fs.copyFileSync(entry.src, dest);
-              const data = fs.readFileSync(dest);
-              const sha256 = crypto.createHash("sha256").update(data).digest("hex");
+              const sha256 = crypto.createHash("sha256").update(fs.readFileSync(dest)).digest("hex");
               shaLines.push(`${sha256}  ${entry.name}`);
-
-              const sig = entry.artifact?.signatureStatus ?? "N/A";
-              const label =
-                entry.kind === "nsis"
-                  ? "NSIS Installer / 安装包"
-                  : entry.kind === "portable"
-                    ? "Portable / 便携版"
-                    : "Build Manifest / 构建清单";
-              tableRows.push(`| ${label} | \`${entry.name}\` | ${data.length} | \`${sha256}\` | ${sig} |`);
             }
 
-            fs.writeFileSync(path.join(stagingDir, "SHA256SUMS.txt"), `${shaLines.join("\n")}\n`, "utf8");
-
-            const notes = [
-              "> [!WARNING]",
-              "> **Unsigned Windows Build / 未签名 Windows 构建说明**",
-              ">",
-              "> These Windows artifacts are currently **unsigned** (no Authenticode code-signing certificate). Windows Defender SmartScreen may display a \"Windows protected your PC\" prompt on first launch. Please verify the SHA-256 checksums below against `SHA256SUMS.txt` before clicking **More info -> Run anyway**.",
-              ">",
-              "> 当前 Windows 安装包与便携版**尚未进行代码签名**（暂无代码签名证书），首次运行时 Windows Defender SmartScreen 可能会弹出安全提示。运行前请先对照下表或 `SHA256SUMS.txt` 核验 SHA-256 校验值，确认一致后再点击“更多信息”→“仍要运行”。",
-              "",
-              "## Artifacts & SHA-256 Checksums / 产物与校验值",
-              "",
-              `- Release ID: \`${manifest.releaseId ?? "unknown"}\``,
-              `- Version: \`${manifest.version ?? "unknown"}\``,
-              `- Commit: \`${manifest.commit?.short ?? "unknown"}\``,
-              `- Built At: \`${manifest.builtAt ?? "unknown"}\``,
-              "",
-              "| Type / 类型 | File / 文件名 | Bytes / 大小 | SHA-256 | Signature / 签名状态 |",
-              "| --- | --- | ---: | --- | --- |",
-              ...tableRows,
-              "",
-            ].join("\n");
-
-            fs.writeFileSync(path.join(stagingDir, "release-notes.md"), notes, "utf8");
-            console.log(`Staged ${filesToStage.length} files, SHA256SUMS.txt, and release-notes.md into ${stagingDir}`);
+            fs.writeFileSync(path.join(stagingDir, "SHA256SUMS-windows-x64.txt"), `${shaLines.join("\n")}\n`, "utf8");
           '
 
-      - name: Upload release staging artifact
+      - name: Upload Windows release staging artifact
         uses: actions/upload-artifact@v7
         with:
           name: windows-release-staging
           path: release-staging/
           if-no-files-found: error
 
-      - name: Publish Draft GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
-        shell: pwsh
+  package-macos:
+    name: Package macOS Desktop (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+            unpacked: mac-arm64
+          - os: macos-15-intel
+            arch: x64
+            unpacked: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure CI Git identity
+        run: |
+          git config --global user.name "Light Studio CI"
+          git config --global user.email "ci@lightstudio.local"
+
+      - name: Check block digests
+        run: node scripts/refresh-block-digests.mjs --family all --check
+
+      - name: Build desktop shell and run desktop unit tests
+        run: |
+          pnpm --filter @psb/desktop build
+          pnpm exec vitest run tests/unit/desktop
+
+      - name: Package macOS desktop app (${{ matrix.arch }})
+        env:
+          PSB_TARGET_ARCH: ${{ matrix.arch }}
+        run: pnpm --filter @psb/desktop package
+
+      - name: Smoke test packaged macOS app and CLI launcher
+        env:
+          MAC_UNPACKED_DIR: ${{ matrix.unpacked }}
+        run: |
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const releaseRoot = path.resolve("apps/desktop/release");
+            const latest = fs.readdirSync(releaseRoot, { withFileTypes: true })
+              .filter((e) => e.isDirectory() && fs.existsSync(path.join(releaseRoot, e.name, "manifest.json")))
+              .map((e) => path.join(releaseRoot, e.name))
+              .sort((a, b) => fs.statSync(path.join(b, "manifest.json")).mtimeMs - fs.statSync(path.join(a, "manifest.json")).mtimeMs)[0];
+            if (!latest) throw new Error("Missing release directory with manifest.json");
+            const unpacked = path.join(latest, process.env.MAC_UNPACKED_DIR);
+            const psbCli = path.join(unpacked, "LightStudio.app", "Contents", "Resources", "bin", "psb");
+            fs.accessSync(psbCli, fs.constants.X_OK);
+            const cliHelp = spawnSync(psbCli, ["--help"], { encoding: "utf8", timeout: 30_000 });
+            if (cliHelp.status !== 0) {
+              console.error(cliHelp.stdout, cliHelp.stderr);
+              throw new Error(`macOS psb --help exited with ${cliHelp.status}`);
+            }
+            const smoke = spawnSync(process.execPath, ["apps/desktop/scripts/smoke-packaged.mjs"], {
+              stdio: "inherit",
+              env: { ...process.env, PSB_SMOKE_DIR: unpacked },
+            });
+            if (smoke.status !== 0) process.exit(smoke.status ?? 1);
+          '
+
+      - name: Stage macOS release artifacts and checksums
+        env:
+          MAC_ARCH: ${{ matrix.arch }}
+        run: |
+          node -e '
+            const crypto = require("node:crypto");
+            const fs = require("node:fs");
+            const path = require("node:path");
+
+            const arch = process.env.MAC_ARCH;
+            const releaseRoot = path.resolve("apps/desktop/release");
+            const candidates = fs
+              .readdirSync(releaseRoot, { withFileTypes: true })
+              .filter((entry) => entry.isDirectory())
+              .map((entry) => path.join(releaseRoot, entry.name, "manifest.json"))
+              .filter((manifestPath) => fs.existsSync(manifestPath))
+              .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+
+            if (candidates.length === 0) {
+              throw new Error(`No manifest.json found under ${releaseRoot}/*/manifest.json`);
+            }
+
+            const manifestPath = candidates[0];
+            const releaseDir = path.dirname(manifestPath);
+            const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+            if (!Array.isArray(manifest.artifacts)) {
+              throw new Error(`Invalid manifest.artifacts in ${manifestPath}`);
+            }
+
+            const dmgArtifact = manifest.artifacts.find((item) => item && item.kind === "dmg");
+            const zipArtifact = manifest.artifacts.find((item) => item && item.kind === "zip");
+            if (!dmgArtifact || typeof dmgArtifact.file !== "string" || !dmgArtifact.file.toLowerCase().endsWith(".dmg")) {
+              throw new Error("manifest.artifacts is missing a valid .dmg entry");
+            }
+            if (!zipArtifact || typeof zipArtifact.file !== "string" || !zipArtifact.file.toLowerCase().endsWith(".zip")) {
+              throw new Error("manifest.artifacts is missing a valid .zip entry");
+            }
+
+            const stagingDir = path.resolve("release-staging");
+            fs.rmSync(stagingDir, { recursive: true, force: true });
+            fs.mkdirSync(stagingDir, { recursive: true });
+
+            const filesToStage = [
+              { src: path.join(releaseDir, dmgArtifact.file), name: path.basename(dmgArtifact.file) },
+              { src: path.join(releaseDir, zipArtifact.file), name: path.basename(zipArtifact.file) },
+              { src: manifestPath, name: `manifest-macos-${arch}.json` },
+            ];
+
+            const shaLines = [];
+            for (const entry of filesToStage) {
+              if (!fs.existsSync(entry.src)) {
+                throw new Error(`Missing release artifact: ${entry.src}`);
+              }
+              const dest = path.join(stagingDir, entry.name);
+              fs.copyFileSync(entry.src, dest);
+              const sha256 = crypto.createHash("sha256").update(fs.readFileSync(dest)).digest("hex");
+              shaLines.push(`${sha256}  ${entry.name}`);
+            }
+
+            fs.writeFileSync(path.join(stagingDir, `SHA256SUMS-macos-${arch}.txt`), `${shaLines.join("\n")}\n`, "utf8");
+          '
+
+      - name: Upload macOS release staging artifact (${{ matrix.arch }})
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-${{ matrix.arch }}-release-staging
+          path: release-staging/
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish Draft GitHub Release
+    needs: [package-windows, package-macos]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: release-staging-all
+
+      - name: Combine checksums and publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_RELEASE_TAG: ${{ inputs.release_tag }}
@@ -184,6 +319,7 @@ jobs:
         run: |
           node -e '
             const { spawnSync } = require("node:child_process");
+            const crypto = require("node:crypto");
             const fs = require("node:fs");
             const path = require("node:path");
 
@@ -192,27 +328,87 @@ jobs:
               throw new Error("Could not determine release tag");
             }
 
-            const stagingDir = path.resolve("release-staging");
-            const manifest = JSON.parse(fs.readFileSync(path.join(stagingDir, "manifest.json"), "utf8"));
-            const nsisArtifact = manifest.artifacts.find((item) => item && item.kind === "nsis");
-            const portableArtifact = manifest.artifacts.find((item) => item && item.kind === "portable");
-            if (!nsisArtifact || !portableArtifact) {
-              throw new Error("Missing nsis or portable entry in staged manifest.json");
-            }
+            const stagingAll = path.resolve("release-staging-all");
+            const uploadDir = path.resolve("release-upload");
+            fs.rmSync(uploadDir, { recursive: true, force: true });
+            fs.mkdirSync(uploadDir, { recursive: true });
 
-            const assets = [
-              path.join(stagingDir, path.basename(nsisArtifact.file)),
-              path.join(stagingDir, path.basename(portableArtifact.file)),
-              path.join(stagingDir, "manifest.json"),
-              path.join(stagingDir, "SHA256SUMS.txt"),
+            const manifests = [
+              { file: "manifest-windows-x64.json", label: "Windows x64" },
+              { file: "manifest-macos-arm64.json", label: "macOS Apple Silicon (arm64)" },
+              { file: "manifest-macos-x64.json", label: "macOS Intel (x64)" },
             ];
-            for (const asset of assets) {
-              if (!fs.existsSync(asset)) {
-                throw new Error(`Missing staged release asset: ${asset}`);
+
+            const filesByName = new Map();
+            for (const sub of fs.readdirSync(stagingAll, { withFileTypes: true })) {
+              if (!sub.isDirectory()) continue;
+              const subDir = path.join(stagingAll, sub.name);
+              for (const file of fs.readdirSync(subDir)) {
+                if (file.startsWith("SHA256SUMS")) continue;
+                const src = path.join(subDir, file);
+                const dest = path.join(uploadDir, file);
+                fs.copyFileSync(src, dest);
+                filesByName.set(file, dest);
               }
             }
 
-            const notesFile = path.join(stagingDir, "release-notes.md");
+            const tableRows = [];
+            const shaLines = [];
+            const loadedManifests = [];
+            for (const entry of manifests) {
+              const mPath = filesByName.get(entry.file);
+              if (!mPath) {
+                throw new Error(`Missing staged manifest: ${entry.file}`);
+              }
+              const manifest = JSON.parse(fs.readFileSync(mPath, "utf8"));
+              loadedManifests.push({ ...entry, manifest });
+              for (const art of manifest.artifacts) {
+                if (art.kind === "app") continue;
+                const base = path.basename(art.file);
+                const fPath = filesByName.get(base);
+                if (!fPath) {
+                  throw new Error(`Missing staged artifact binary: ${base}`);
+                }
+                const bytes = fs.readFileSync(fPath);
+                const sha = crypto.createHash("sha256").update(bytes).digest("hex");
+                shaLines.push(`${sha}  ${base}`);
+                tableRows.push(`| ${entry.label} (${art.kind}) | \`${base}\` | ${bytes.length} | \`${sha}\` | ${art.signatureStatus} |`);
+              }
+              const mBytes = fs.readFileSync(mPath);
+              const mSha = crypto.createHash("sha256").update(mBytes).digest("hex");
+              shaLines.push(`${mSha}  ${entry.file}`);
+              tableRows.push(`| ${entry.label} (manifest) | \`${entry.file}\` | ${mBytes.length} | \`${mSha}\` | N/A |`);
+            }
+
+            const sumsPath = path.join(uploadDir, "SHA256SUMS.txt");
+            fs.writeFileSync(sumsPath, `${shaLines.join("\n")}\n`, "utf8");
+
+            const firstMeta = loadedManifests[0]?.manifest ?? {};
+            const notes = [
+              "> [!WARNING]",
+              "> **Unsigned Desktop Builds / 未签名桌面端安装包说明**",
+              ">",
+              "> - **Windows**: Unsigned Authenticode build. Verify SHA-256 below, then click **More info -> Run anyway** if SmartScreen prompts.",
+              "> - **macOS**: Unsigned Apple Silicon (`arm64`) & Intel (`x64`) builds without Apple Developer notarization. If Gatekeeper reports the app is damaged or from an unidentified developer, right-click **LightStudio.app -> Open**, or run `xattr -cr /Applications/LightStudio.app` in Terminal after verifying SHA-256.",
+              ">",
+              "> - **Windows**：安装包与便携版暂未签名，核对下表 SHA-256 后若遇到 SmartScreen 提示，点击「更多信息」→「仍要运行」。",
+              "> - **macOS**：当前 `.dmg` / `.zip`（Apple Silicon `arm64` 与 Intel `x64`）尚未购买苹果开发者公证签名；若首次打开被“无法验证开发者/已损坏”拦截，请在核对 SHA-256 后右键 `LightStudio.app` →「打开」，或在终端执行 `xattr -cr /Applications/LightStudio.app` 解除隔离。",
+              "",
+              "## Artifacts & SHA-256 Checksums / 产物与校验值",
+              "",
+              `- Version: \`${firstMeta.version ?? "unknown"}\``,
+              `- Commit: \`${firstMeta.commit?.short ?? "unknown"}\``,
+              "",
+              "| Platform / 平台 | File / 文件名 | Bytes / 大小 | SHA-256 | Signature / 签名状态 |",
+              "| --- | --- | ---: | --- | --- |",
+              ...tableRows,
+              "",
+            ].join("\n");
+
+            const notesPath = path.join(uploadDir, "release-notes.md");
+            fs.writeFileSync(notesPath, notes, "utf8");
+
+            const assets = [...filesByName.values(), sumsPath];
             const isTagPush = (process.env.GITHUB_REF || "").startsWith("refs/tags/v");
             const isDraft = isTagPush || process.env.INPUT_DRAFT !== "false";
 
@@ -228,7 +424,7 @@ jobs:
             const exists = runGh(["release", "view", tag], true);
             if (exists) {
               runGh(["release", "upload", tag, ...assets, "--clobber"]);
-              const editArgs = ["release", "edit", tag, "--notes-file", notesFile];
+              const editArgs = ["release", "edit", tag, "--notes-file", notesPath];
               if (isDraft) {
                 editArgs.push("--draft");
               }
@@ -241,7 +437,7 @@ jobs:
                 ...assets,
                 "--generate-notes",
                 "--notes-file",
-                notesFile,
+                notesPath,
               ];
               if (isDraft) {
                 createArgs.push("--draft");

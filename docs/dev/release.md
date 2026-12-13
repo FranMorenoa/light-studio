@@ -140,7 +140,7 @@ release note 是**面向用户的一句话**：说清「你现在能多做什么
 `pnpm package` 与 `pnpm --filter @psb/desktop package:dir` 都输出到 `apps/desktop/release/<version>-<shortSha>`：版本取 `apps/desktop/package.json`，短 SHA 取仓库 `HEAD` 的 7 位。这样同一台机器上多次构建不会互相覆盖，产物目录本身就能对上提交。
 
 - `PSB_RELEASE_ID` 可覆盖目录名（例如宿主锁住旧目录时换一个名字重打）；只接受 `release/` 下的单层目录名，拒绝 `.`、`..`、路径分隔符、控制字符与末尾点/空格。
-- `pnpm package` 产出 NSIS、portable 与 `win-unpacked`；`package:dir` 只产 `win-unpacked`，用于快速验证。
+- `pnpm package` 产出 Windows（NSIS 安装包、portable 便携版与 `win-unpacked`）或 macOS（按 `--arch arm64|x64` / `PSB_TARGET_ARCH` 产出 `.dmg`、`.zip` 与 `mac-arm64` / `mac`）；`package:dir` 只产对应平台的解包目录，用于快速验证。
 - 打包目标、安装器语义与签名状态不变，配置仍以 `apps/desktop/electron-builder.yml` 为准（`ADR-0029`）。
 
 ### 9.2 产物清单
@@ -156,11 +156,11 @@ release note 是**面向用户的一句话**：说清「你现在能多做什么
 | `releaseId` / `version` | 输出目录名与产品版本 |
 | `commit.full` / `commit.short` | 打包时的 HEAD |
 | `builtAt` | 三件产物中最新的 mtime（ISO 8601） |
-| `platform` / `arch` | `win32` / `x64` |
+| `platform` / `arch` | `win32` / `x64`，或 `darwin` / `arm64` \| `x64` |
 | `artifacts[]` | `kind`、`file`、`bytes`、`sha256`、`signatureStatus` |
 | `toolchain` | `node` / `pnpm` / `electronBuilder` 版本 |
 
-`signatureStatus` 只来自 `Get-AuthenticodeSignature` 实测：仅 `Valid` 与 `NotSigned` 原样写入，读不到或返回其它状态一律写 `unknown`，不推测。`PSB_POWERSHELL` 可替换 PowerShell 命令（测试用）；替换后仍按同一口径降级。
+`signatureStatus` 只来自平台原生工具实测：Windows 走 `Get-AuthenticodeSignature`、macOS 走 `codesign`（`.zip` 归档与 ad-hoc 签名统一记为 `NotSigned`），仅 `Valid` 与 `NotSigned` 原样写入，读不到或返回其它状态一律写 `unknown`，不推测。`PSB_POWERSHELL` / `PSB_CODESIGN` 可替换原生签名探测命令（测试用）；替换后仍按同一口径降级。
 
 缺产物时清单脚本先删除旧 `manifest.json` 再退出 1，避免上一次的清单被误当成本次产物。
 

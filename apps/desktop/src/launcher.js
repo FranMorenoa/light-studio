@@ -1928,6 +1928,9 @@
   syncTemplateSelection(selectedTemplate);
 
   var desktop = bridge();
+  if (desktop && typeof desktop.platform === 'string') {
+    document.documentElement.dataset.platform = desktop.platform;
+  }
   if (desktop && typeof desktop.onUiLanguageChanged === 'function') {
     desktop.onUiLanguageChanged(function (nextLang) {
       var resolved = negotiateLocale(nextLang);

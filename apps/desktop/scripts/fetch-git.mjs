@@ -109,6 +109,13 @@ function expandArchive(zipFile) {
 }
 
 async function main() {
+  if (process.platform !== 'win32') {
+    console.log(
+      `[fetch-git] 非 Windows 平台（${process.platform}）直接复用系统 git，跳过 MinGit 下载。`,
+    );
+    return;
+  }
+
   const manifest = readManifest();
 
   if (isUpToDate(manifest)) {

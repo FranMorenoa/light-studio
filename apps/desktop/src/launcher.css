@@ -160,6 +160,10 @@ select {
   user-select: none;
 }
 
+:root[data-platform='darwin'] .np-titlebar {
+  padding: 0 14px 0 84px;
+}
+
 .np-titlebar-drag {
   display: flex;
   align-items: center;

@@ -163,11 +163,16 @@ describe('packagedLayout', () => {
     expect(packagedLayout('resources').styleFamiliesDir).toBe(join('resources', 'style-families'));
   });
 
-  it('解析随包 Git、离线运行时厂商脚本与正式命令入口目录', () => {
-    const layout = packagedLayout('resources');
-    expect(layout.runtimeVendorsDir).toBe(join('resources', 'runtime-vendors'));
-    expect(layout.gitExecutable).toBe(join('resources', 'git', 'cmd', 'git.exe'));
-    expect(layout.binDir).toBe(join('resources', 'bin'));
+  it('解析 Windows 随包 Git、离线运行时厂商脚本与正式命令入口目录，macOS 不绑定 git.exe', () => {
+    const winLayout = packagedLayout('resources', 'win32');
+    expect(winLayout.runtimeVendorsDir).toBe(join('resources', 'runtime-vendors'));
+    expect(winLayout.gitExecutable).toBe(join('resources', 'git', 'cmd', 'git.exe'));
+    expect(winLayout.binDir).toBe(join('resources', 'bin'));
+
+    const macLayout = packagedLayout('resources', 'darwin');
+    expect(macLayout.runtimeVendorsDir).toBe(join('resources', 'runtime-vendors'));
+    expect(macLayout.gitExecutable).toBe('');
+    expect(macLayout.binDir).toBe(join('resources', 'bin'));
   });
 });
 
@@ -356,13 +361,47 @@ describe.runIf(containmentAvailable)('launchSupervisedInit（真实作业对象�
   });
 });
 
-describe.runIf(!containmentAvailable)('launchSupervisedInit（本机建不起圈护）', () => {
-  it('如实报告 not-running，由调用方退回无圈护直跑', async () => {
+describe.runIf(process.platform === 'win32' && !containmentAvailable)(
+  'launchSupervisedInit（本机建不起圈护）',
+  () => {
+    it('如实报告 not-running，由调用方退回无圈护直跑', async () => {
+      const root = await tempRoot();
+      const launched = await launchSupervisedInit(
+        { command: process.execPath, args: ['-e', ''], cwd: root, env: { ...process.env } },
+        { startTimeoutMs: 15_000 },
+      );
+      expect(launched.kind).toBe('not-running');
+    });
+  },
+);
+
+describe.runIf(process.platform !== 'win32')('launchSupervisedInit（POSIX 进程组圈护）', () => {
+  it('短命写进程退出后 finish 确认进程组已清空', async () => {
     const root = await tempRoot();
-    const launched = await launchSupervisedInit(
-      { command: process.execPath, args: ['-e', ''], cwd: root, env: { ...process.env } },
-      { startTimeoutMs: 15_000 },
-    );
-    expect(launched.kind).toBe('not-running');
+    const launched = await launchSupervisedInit({
+      command: process.execPath,
+      args: ['-e', 'process.exit(0)'],
+      cwd: root,
+      env: { ...process.env },
+    });
+    expect(launched.kind).toBe('supervised');
+    if (launched.kind !== 'supervised') return;
+    expect(await launched.process.finish(false, 10_000)).toBe(true);
+  });
+
+  it('超时挂起进程在 finish(true) 后被按进程组清理并返回 true', async () => {
+    const root = await tempRoot();
+    const launched = await launchSupervisedInit({
+      command: process.execPath,
+      args: ['-e', 'setInterval(() => {}, 1000)'],
+      cwd: root,
+      env: { ...process.env },
+    });
+    expect(launched.kind).toBe('supervised');
+    if (launched.kind !== 'supervised') return;
+    expect(await launched.process.finish(true, 10_000)).toBe(true);
+    if (launched.process.kernelPid !== undefined) {
+      expect(alive(launched.process.kernelPid)).toBe(false);
+    }
   });
 });

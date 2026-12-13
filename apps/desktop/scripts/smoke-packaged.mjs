@@ -1,15 +1,11 @@
 /**
- * 打包产物冒烟（任务书 S5，不进 `pnpm check`）：起 `release/win-unpacked` 里的
- * 主程序，轮询 `.studio/session.json` 与 `/api/health`，打印 PASS/FAIL。
+ * 打包产物冒烟（任务书 S5 + C4-Mac，不进 `pnpm check`）：
+ * 起打包解包产物里的主程序，轮询 `.studio/session.json` 与 `/api/health`，打印 PASS/FAIL。
  *
  * 判定口径：
  * - 会话文件必须出现，且 `{ token, port, pid, startedAt }` 形状完整；
  * - `/api/health` 无令牌 401（服务在、鉴权在），带令牌 200 且 `ok === true`；
  * - `/` 返回 200（生产界面由内核同源提供）。
- *
- * 隔离：每次重建 `tests/.tmp/pkg-studio/project`（typical 夹具副本），userData
- * 指向临时目录（不碰真实最近项目，也不与常驻壳抢单实例锁）。只杀自己 spawn
- * 的主进程树，端口全由内核 `listen(0)` 选，不占 4317。
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -22,15 +18,31 @@ const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(APP_DIR, '..', '..');
 const FIXTURE = join(REPO_ROOT, 'tests', 'fixtures', 'typical');
 const PROJECT_DIR = join(REPO_ROOT, 'tests', '.tmp', 'pkg-studio', 'project');
-// 宿主可能锁住 release/win-unpacked/resources/app.asar（ADR-0029 §3.3），
-// 此时构建到 release/pkg-<n>；用这个变量把冒烟指向实际产物目录。
-const PACKAGED_DIR =
-  process.env.PSB_SMOKE_DIR === undefined
-    ? join(APP_DIR, 'release', 'win-unpacked')
-    : resolve(process.env.PSB_SMOKE_DIR);
-const EXE = join(PACKAGED_DIR, 'LightStudio.exe');
 const TIMEOUT_MS = 60_000;
 const POLL_MS = 500;
+
+function resolvePackagedTarget() {
+  if (process.platform === 'darwin') {
+    const defaultDir = join(APP_DIR, 'release', process.arch === 'arm64' ? 'mac-arm64' : 'mac');
+    const baseDir =
+      process.env.PSB_SMOKE_DIR === undefined ? defaultDir : resolve(process.env.PSB_SMOKE_DIR);
+    const appBundle = baseDir.endsWith('.app') ? baseDir : join(baseDir, 'LightStudio.app');
+    return {
+      cwd: join(appBundle, 'Contents', 'MacOS'),
+      executable: join(appBundle, 'Contents', 'MacOS', 'LightStudio'),
+    };
+  }
+  const baseDir =
+    process.env.PSB_SMOKE_DIR === undefined
+      ? join(APP_DIR, 'release', 'win-unpacked')
+      : resolve(process.env.PSB_SMOKE_DIR);
+  return {
+    cwd: baseDir,
+    executable: join(baseDir, 'LightStudio.exe'),
+  };
+}
+
+const { cwd: PACKAGED_DIR, executable: EXE } = resolvePackagedTarget();
 
 function sleep(ms) {
   return new Promise((resolveSleep) => {
@@ -45,6 +57,12 @@ function killTree(pid) {
       windowsHide: true,
     });
     return;
+  }
+  try {
+    process.kill(-pid, 'SIGTERM');
+    return;
+  } catch {
+    // 非进程组首进程或已退出时回退单 pid。
   }
   try {
     process.kill(pid, 'SIGTERM');
@@ -116,6 +134,7 @@ try {
     cwd: PACKAGED_DIR,
     env: { ...process.env, PSB_DESKTOP_USER_DATA: userData },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
     windowsHide: true,
   });
   const collect = (chunk) => {

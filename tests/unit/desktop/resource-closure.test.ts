@@ -40,6 +40,15 @@ interface BuilderConfig {
   readonly extraResources?: readonly BuilderExtraResource[];
   readonly win?: {
     readonly icon?: string;
+    readonly extraResources?: readonly BuilderExtraResource[];
+    readonly target?: readonly { readonly target: string; readonly arch: readonly string[] }[];
+  };
+  readonly mac?: {
+    readonly icon?: string;
+    readonly category?: string;
+    readonly identity?: string | null;
+    readonly hardenedRuntime?: boolean;
+    readonly extraResources?: readonly BuilderExtraResource[];
     readonly target?: readonly { readonly target: string; readonly arch: readonly string[] }[];
   };
   readonly nsis?: { readonly include?: string };
@@ -50,8 +59,11 @@ const builderConfig = yaml.parse(
   readFileSync(join(ROOT, 'apps', 'desktop', 'electron-builder.yml'), 'utf8'),
 ) as BuilderConfig;
 
-function extra(to: string): BuilderExtraResource | undefined {
-  return builderConfig.extraResources?.find((entry) => entry.to === to);
+function extra(
+  to: string,
+  list: readonly BuilderExtraResource[] | undefined = builderConfig.extraResources,
+): BuilderExtraResource | undefined {
+  return list?.find((entry) => entry.to === to);
 }
 
 function walkFiles(directory: string, output: string[] = []): string[] {
@@ -210,7 +222,7 @@ describe('桌面打包资源闭包', () => {
     expect(packageAppSrc).toContain("'kernel', 'images'");
   });
 
-  it('extraResources 覆盖内核/界面/生产风格族/随包 Git/正式入口/图标，且内核不进 asar', () => {
+  it('extraResources 覆盖内核/界面/生产风格族/图标（含 win/mac 分平台资源），且内核不进 asar', () => {
     expect(extra('.')?.from).toBe('dist');
     expect(extra('.')?.filter).toEqual(
       expect.arrayContaining(['kernel', 'kernel/**/*', 'package.json']),
@@ -219,11 +231,24 @@ describe('桌面打包资源闭包', () => {
     expect(extra('templates')).toBeUndefined();
     expect(extra('style-families')?.from).toBe('../../apps/site-runtime/style-families');
     expect(extra('runtime-vendors')?.from).toBe('../../apps/site-runtime/runtime-vendors');
-    expect(extra('git')?.from).toBe('build/git');
-    expect(extra('bin')?.from).toBe('resources/bin');
     expect(extra('icon.png')?.from).toBe('build/icon.png');
     expect(extra('LICENSE')?.from).toBe('../../LICENSE');
     expect(extra('THIRD-PARTY-NOTICES.md')?.from).toBe('../../THIRD-PARTY-NOTICES.md');
+
+    expect(extra('git', builderConfig.win?.extraResources)?.from).toBe('build/git');
+    expect(extra('bin', builderConfig.win?.extraResources)?.from).toBe('resources/bin');
+    expect(extra('bin', builderConfig.win?.extraResources)?.filter).toEqual(['psb.cmd']);
+
+    expect(builderConfig.mac?.identity).toBeNull();
+    expect(builderConfig.mac?.hardenedRuntime).toBe(false);
+    expect(builderConfig.mac?.target).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ target: 'dmg', arch: ['arm64', 'x64'] }),
+        expect.objectContaining({ target: 'zip', arch: ['arm64', 'x64'] }),
+      ]),
+    );
+    expect(extra('bin', builderConfig.mac?.extraResources)?.from).toBe('resources/bin');
+    expect(extra('bin', builderConfig.mac?.extraResources)?.filter).toEqual(['psb']);
 
     expect(builderConfig.files).toEqual(
       expect.arrayContaining(['dist/**/*', '!dist/kernel/**', '!dist/package.json']),
@@ -232,15 +257,23 @@ describe('桌面打包资源闭包', () => {
     expect(builderConfig.asarUnpack).toEqual(expect.arrayContaining(['**/*.node']));
   });
 
-  it('packagedLayout 的六个入口与 extraResources 的终点一一对应', () => {
+  it('packagedLayout 的入口与 Windows/macOS extraResources 一一对应', () => {
     const resources = join('C:', 'fake', 'resources');
-    expect(packagedLayout(resources)).toEqual({
+    expect(packagedLayout(resources, 'win32')).toEqual({
       kernelEntry: join(resources, 'kernel', 'server.mjs'),
       uiDir: join(resources, 'ui'),
       styleFamiliesDir: join(resources, 'style-families'),
       runtimeVendorsDir: join(resources, 'runtime-vendors'),
       gitExecutable: join(resources, 'git', 'cmd', 'git.exe'),
       binDir: join(resources, 'bin'),
+    });
+    expect(packagedLayout('/fake/LightStudio.app/Contents/Resources', 'darwin')).toEqual({
+      kernelEntry: join('/fake/LightStudio.app/Contents/Resources', 'kernel', 'server.mjs'),
+      uiDir: join('/fake/LightStudio.app/Contents/Resources', 'ui'),
+      styleFamiliesDir: join('/fake/LightStudio.app/Contents/Resources', 'style-families'),
+      runtimeVendorsDir: join('/fake/LightStudio.app/Contents/Resources', 'runtime-vendors'),
+      gitExecutable: '',
+      binDir: join('/fake/LightStudio.app/Contents/Resources', 'bin'),
     });
   });
 

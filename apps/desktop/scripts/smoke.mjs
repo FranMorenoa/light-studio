@@ -65,6 +65,12 @@ function killTree(pid) {
     return;
   }
   try {
+    process.kill(-pid, 'SIGTERM');
+    return;
+  } catch {
+    // 回退单 pid。
+  }
+  try {
     process.kill(pid, 'SIGTERM');
   } catch {
     // 已经退出。
@@ -94,6 +100,7 @@ try {
         ELECTRON_ENABLE_LOGGING: '1',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
+      detached: process.platform !== 'win32',
       windowsHide: true,
     },
   );

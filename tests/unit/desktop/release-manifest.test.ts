@@ -48,11 +48,20 @@ afterEach(() => {
   }
 });
 
-function artifactFiles(): { nsis: string; portable: string; app: string } {
+function winArtifactFiles(): { nsis: string; portable: string; app: string } {
   return {
     nsis: `${PRODUCT}-${VERSION}-x64.exe`,
     portable: `${PRODUCT}-${VERSION}-x64-portable.exe`,
     app: `win-unpacked/${PRODUCT}.exe`,
+  };
+}
+
+function macArtifactFiles(arch: 'x64' | 'arm64'): { dmg: string; zip: string; app: string } {
+  const macDir = arch === 'arm64' ? 'mac-arm64' : 'mac';
+  return {
+    dmg: `${PRODUCT}-${VERSION}-${arch}.dmg`,
+    zip: `${PRODUCT}-${VERSION}-${arch}.zip`,
+    app: `${macDir}/${PRODUCT}.app/Contents/MacOS/${PRODUCT}`,
   };
 }
 
@@ -67,8 +76,8 @@ function makeRelease(files: Record<string, Buffer>): string {
   return dir;
 }
 
-function runManifest(dir: string, env: NodeJS.ProcessEnv = {}) {
-  return spawnSync(process.execPath, [SCRIPT, '--dir', dir], {
+function runManifest(dir: string, env: NodeJS.ProcessEnv = {}, extraArgs: readonly string[] = []) {
+  return spawnSync(process.execPath, [SCRIPT, '--dir', dir, ...extraArgs], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     env: { ...process.env, ...env },
@@ -82,7 +91,7 @@ function readManifest(dir: string): Manifest {
 
 describe('release-manifest', () => {
   it('三件齐全时写清单，字节数、SHA-256 与表格来自实读', () => {
-    const files = artifactFiles();
+    const files = winArtifactFiles();
     const contents = new Map<string, Buffer>([
       [files.nsis, Buffer.from('fake-nsis-installer')],
       [files.portable, Buffer.from('fake-portable-installer')],
@@ -90,7 +99,7 @@ describe('release-manifest', () => {
     ]);
     const dir = makeRelease(Object.fromEntries(contents));
 
-    const result = runManifest(dir);
+    const result = runManifest(dir, {}, ['--platform', 'win32', '--arch', 'x64']);
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('| 产物 | 文件 | 字节数 | SHA-256 | 签名 |');
@@ -122,14 +131,19 @@ describe('release-manifest', () => {
   }, 30_000);
 
   it('缺一件时退出 1、列出缺项并删掉旧清单', () => {
-    const files = artifactFiles();
+    const files = winArtifactFiles();
     const dir = makeRelease({
       [files.nsis]: Buffer.from('fake-nsis-installer'),
       [files.app]: Buffer.from('fake-packaged-app'),
     });
     writeFileSync(join(dir, 'manifest.json'), '{"stale":true}\n');
 
-    const result = runManifest(dir, { PSB_POWERSHELL: join(dir, 'missing-powershell.exe') });
+    const result = runManifest(dir, { PSB_POWERSHELL: join(dir, 'missing-powershell.exe') }, [
+      '--platform',
+      'win32',
+      '--arch',
+      'x64',
+    ]);
 
     expect(result.status).toBe(1);
     expect(result.stderr).toContain(files.portable);
@@ -137,17 +151,21 @@ describe('release-manifest', () => {
   });
 
   it('签名工具不可用时三件仍写 unknown，不崩；PSB_RELEASE_ID 覆盖 releaseId', () => {
-    const files = artifactFiles();
+    const files = winArtifactFiles();
     const dir = makeRelease({
       [files.nsis]: Buffer.from('fake-nsis-installer'),
       [files.portable]: Buffer.from('fake-portable-installer'),
       [files.app]: Buffer.from('fake-packaged-app'),
     });
 
-    const result = runManifest(dir, {
-      PSB_POWERSHELL: join(dir, 'missing-powershell.exe'),
-      PSB_RELEASE_ID: 'rerun-422',
-    });
+    const result = runManifest(
+      dir,
+      {
+        PSB_POWERSHELL: join(dir, 'missing-powershell.exe'),
+        PSB_RELEASE_ID: 'rerun-422',
+      },
+      ['--platform', 'win32', '--arch', 'x64'],
+    );
 
     expect(result.status).toBe(0);
     const manifest = readManifest(dir);
@@ -157,5 +175,51 @@ describe('release-manifest', () => {
       'unknown',
       'unknown',
     ]);
+  });
+
+  it('macOS arm64/x64 产物齐全时生成清单，codesign 不可用写 unknown 且 .zip 写 NotSigned', () => {
+    for (const arch of ['arm64', 'x64'] as const) {
+      const files = macArtifactFiles(arch);
+      const dir = makeRelease({
+        [files.dmg]: Buffer.from(`fake-dmg-${arch}`),
+        [files.zip]: Buffer.from(`fake-zip-${arch}`),
+        [files.app]: Buffer.from(`fake-macho-${arch}`),
+      });
+
+      const result = runManifest(dir, { PSB_CODESIGN: join(dir, 'missing-codesign') }, [
+        '--platform',
+        'darwin',
+        '--arch',
+        arch,
+      ]);
+      expect(result.status).toBe(0);
+
+      const manifest = readManifest(dir);
+      expect(manifest.platform).toBe('darwin');
+      expect(manifest.arch).toBe(arch);
+      expect(manifest.artifacts).toHaveLength(3);
+      expect(manifest.artifacts.find((a) => a.kind === 'zip')?.signatureStatus).toBe('NotSigned');
+      expect(manifest.artifacts.find((a) => a.kind === 'dmg')?.signatureStatus).toBe('unknown');
+      expect(manifest.artifacts.find((a) => a.kind === 'app')?.signatureStatus).toBe('unknown');
+    }
+  });
+
+  it('macOS 缺任一产物时退出 1 并删除旧清单', () => {
+    const files = macArtifactFiles('arm64');
+    const dir = makeRelease({
+      [files.dmg]: Buffer.from('fake-dmg'),
+      [files.app]: Buffer.from('fake-app'),
+    });
+    writeFileSync(join(dir, 'manifest.json'), '{"stale":true}\n');
+
+    const result = runManifest(dir, { PSB_CODESIGN: join(dir, 'missing-codesign') }, [
+      '--platform',
+      'darwin',
+      '--arch',
+      'arm64',
+    ]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(files.zip);
+    expect(existsSync(join(dir, 'manifest.json'))).toBe(false);
   });
 });

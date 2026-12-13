@@ -136,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -159,6 +159,10 @@ jobs:
 
       - name: 安装 Chromium (Windows)
         if: runner.os == 'Windows'
+        run: pnpm exec playwright install chromium
+
+      - name: 安装 Chromium (macOS)
+        if: runner.os == 'macOS'
         run: pnpm exec playwright install chromium
 
       - name: 配置 CI 测试用 Git 身份

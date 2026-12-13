@@ -236,17 +236,27 @@ export interface ResolvedDesktopGit {
   readonly available: boolean;
 }
 
-export function resolveDesktopGit(input: {
-  readonly packaged: boolean;
-  readonly resourcesPath: string;
-}): ResolvedDesktopGit {
+export function resolveDesktopGit(
+  input: {
+    readonly packaged: boolean;
+    readonly resourcesPath: string;
+  },
+  platform: NodeJS.Platform = process.platform,
+): ResolvedDesktopGit {
   const fromEnv = process.env['PSB_GIT_EXECUTABLE'];
   if (fromEnv !== undefined && fromEnv.length > 0) {
     return { command: fromEnv, available: existsSync(fromEnv) };
   }
-  if (input.packaged) {
+  if (input.packaged && platform === 'win32') {
     const bundled = join(input.resourcesPath, 'git', 'cmd', 'git.exe');
     return { command: bundled, available: existsSync(bundled) };
+  }
+  if (input.packaged && platform !== 'win32') {
+    for (const candidate of ['/opt/homebrew/bin/git', '/usr/local/bin/git', '/usr/bin/git']) {
+      if (existsSync(candidate)) {
+        return { command: candidate, available: true };
+      }
+    }
   }
   return { command: 'git', available: true };
 }
@@ -264,7 +274,10 @@ export function resolveDesktopGit(input: {
  * 两条路都用 `process.execPath` + `ELECTRON_RUN_AS_NODE=1`：安装版用户不需要
  * 系统 Node，也不需要 pnpm。
  */
-export function buildInitInvocation(input: InitInvocationInput): InitInvocation {
+export function buildInitInvocation(
+  input: InitInvocationInput,
+  platform: NodeJS.Platform = process.platform,
+): InitInvocation {
   const trimmedName = input.name?.trim();
   const name =
     trimmedName !== undefined && trimmedName.length > 0 ? trimmedName : basename(input.root);
@@ -313,7 +326,9 @@ export function buildInitInvocation(input: InitInvocationInput): InitInvocation 
         INIT_CWD: input.root,
         PSB_PRODUCTION_STYLE_FAMILIES: join(input.resourcesPath, 'style-families'),
         PSB_RUNTIME_VENDORS: join(input.resourcesPath, 'runtime-vendors'),
-        PSB_GIT_EXECUTABLE: join(input.resourcesPath, 'git', 'cmd', 'git.exe'),
+        ...(platform === 'win32'
+          ? { PSB_GIT_EXECUTABLE: join(input.resourcesPath, 'git', 'cmd', 'git.exe') }
+          : {}),
       },
     };
   }

@@ -1,12 +1,12 @@
 /**
- * 产物清单（Wave 10 / S2）：读 release 目录，写 `manifest.json`，并向 stdout
+ * 产物清单（Wave 10 / S2 + C4-Mac）：读 release 目录，写 `manifest.json`，并向 stdout
  * 打印可粘贴的 markdown 表格。
  *
  * 判定口径：
  * - 三件产物缺任一即退出 1，不写清单（缺产物就是构建失败）；
  * - 大小与 SHA-256 来自实读文件；`builtAt` 取三件产物中最新的修改时间；
- * - 签名状态只用 `Get-AuthenticodeSignature` 实测：`Valid` / `NotSigned` 原样记录，
- *   工具不可用、读取失败或返回其它状态一律 `unknown`，不做推断。
+ * - 签名状态只用平台原生工具实测（Windows `Get-AuthenticodeSignature`，macOS `codesign`）：
+ *   `Valid` / `NotSigned` 原样记录，工具不可用、读取失败或返回其它状态一律 `unknown`。
  *
  * 清单只含产物事实，不含令牌、用户名等敏感信息。
  */
@@ -33,6 +33,8 @@ const MANIFEST_NAME = 'manifest.json';
 const ARTIFACT_LABELS = {
   nsis: 'NSIS 安装包',
   portable: 'Portable 安装包',
+  dmg: 'macOS DMG 镜像',
+  zip: 'macOS ZIP 归档',
   app: '免安装主程序',
 };
 
@@ -45,7 +47,15 @@ export function readProductName(configFile) {
   return match[1].replace(/^['"]|['"]$/g, '');
 }
 
-export function expectedArtifacts({ productName, version, arch = 'x64' }) {
+export function expectedArtifacts({ productName, version, arch = 'x64', platform = 'win32' }) {
+  if (platform === 'darwin') {
+    const macUnpacked = arch === 'arm64' ? 'mac-arm64' : 'mac';
+    return [
+      { kind: 'dmg', file: `${productName}-${version}-${arch}.dmg` },
+      { kind: 'zip', file: `${productName}-${version}-${arch}.zip` },
+      { kind: 'app', file: `${macUnpacked}/${productName}.app/Contents/MacOS/${productName}` },
+    ];
+  }
   return [
     { kind: 'nsis', file: `${productName}-${version}-${arch}.exe` },
     { kind: 'portable', file: `${productName}-${version}-${arch}-portable.exe` },
@@ -61,7 +71,38 @@ export async function sha256File(file) {
   return hash.digest('hex');
 }
 
+function macSignatureStatus(file, env) {
+  if (file.toLowerCase().endsWith('.zip')) {
+    return 'NotSigned';
+  }
+  const codesignCmd = env.PSB_CODESIGN?.trim() || 'codesign';
+  const inspect = spawnSync(codesignCmd, ['-dv', '--verbose=2', file], {
+    env: { ...process.env, ...env },
+    encoding: 'utf8',
+    timeout: 15_000,
+  });
+  if (inspect.error !== undefined) {
+    return 'unknown';
+  }
+  const combined = `${inspect.stdout ?? ''}\n${inspect.stderr ?? ''}`;
+  if (/code object is not signed at all/iu.test(combined) || /Signature=adhoc/iu.test(combined)) {
+    return 'NotSigned';
+  }
+  if (inspect.status !== 0) {
+    return 'unknown';
+  }
+  const verify = spawnSync(codesignCmd, ['--verify', '--strict', file], {
+    env: { ...process.env, ...env },
+    encoding: 'utf8',
+    timeout: 15_000,
+  });
+  return verify.error === undefined && verify.status === 0 ? 'Valid' : 'unknown';
+}
+
 export function signatureStatus(file, { env = process.env, platform = process.platform } = {}) {
+  if (platform === 'darwin') {
+    return macSignatureStatus(file, env);
+  }
   if (platform !== 'win32') {
     return 'unknown';
   }
@@ -130,11 +171,18 @@ export async function buildManifest({
   repoRoot = REPO_ROOT,
   env = process.env,
   platform = process.platform,
-  arch = process.arch,
+  arch,
 }) {
+  const targetPlatform = platform === 'darwin' ? 'darwin' : 'win32';
+  const targetArch = arch ?? (targetPlatform === 'win32' ? 'x64' : process.arch);
   const version = readJson(join(appDir, 'package.json')).version;
   const productName = readProductName(join(appDir, 'electron-builder.yml'));
-  const expected = expectedArtifacts({ productName, version, arch: 'x64' });
+  const expected = expectedArtifacts({
+    productName,
+    version,
+    platform: targetPlatform,
+    arch: targetArch,
+  });
 
   const present = [];
   const missing = [];
@@ -171,8 +219,8 @@ export async function buildManifest({
       short: gitOutput(repoRoot, ['rev-parse', '--short=7', 'HEAD']),
     },
     builtAt,
-    platform,
-    arch,
+    platform: targetPlatform,
+    arch: targetArch,
     artifacts: entries.map((entry) => ({
       kind: entry.kind,
       file: entry.file,
@@ -223,6 +271,8 @@ export function renderMarkdown(manifest) {
 
 function parseArgs(argv) {
   let dir;
+  let platform;
+  let arch;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--dir') {
@@ -234,20 +284,32 @@ function parseArgs(argv) {
       dir = value;
     } else if (arg?.startsWith('--dir=') === true) {
       dir = arg.slice('--dir='.length);
+    } else if (arg === '--platform' && argv[index + 1] !== undefined) {
+      platform = argv[++index];
+    } else if (arg?.startsWith('--platform=')) {
+      platform = arg.slice('--platform='.length);
+    } else if (arg === '--arch' && argv[index + 1] !== undefined) {
+      arch = argv[++index];
+    } else if (arg?.startsWith('--arch=')) {
+      arch = arg.slice('--arch='.length);
     } else {
-      throw new Error(`未知参数：${String(arg)}（只接受 --dir <releaseDir>）`);
+      throw new Error(`未知参数：${String(arg)}（只接受 --dir <releaseDir>、--platform、--arch）`);
     }
   }
-  return { dir };
+  return { dir, platform, arch };
 }
 
 async function main() {
-  const { dir } = parseArgs(process.argv.slice(2));
+  const { dir, platform, arch } = parseArgs(process.argv.slice(2));
   const releaseDir =
     dir === undefined
       ? resolveReleaseDir({ appDir: APP_DIR, repoRoot: REPO_ROOT }).dir
       : resolve(dir);
-  const result = await writeManifest({ releaseDir });
+  const result = await writeManifest({
+    releaseDir,
+    ...(platform !== undefined ? { platform } : {}),
+    ...(arch !== undefined ? { arch } : {}),
+  });
   if (!result.ok) {
     console.error(`缺少产物（${String(result.missing.length)} 件），构建失败：`);
     for (const file of result.missing) {

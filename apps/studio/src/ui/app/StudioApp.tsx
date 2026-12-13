@@ -109,6 +109,7 @@ type ExtendedDesktopBridge = NonNullable<Window['psbDesktop']> & {
   readonly switchProject?: (root: string) => Promise<Readonly<{ ok: boolean; message?: string }>>;
   readonly newSiteFromApp?: () => Promise<Readonly<{ ok: boolean }>>;
   readonly setWindowTheme?: (theme: ThemeName) => Promise<void>;
+  readonly platform?: string;
 };
 
 const SIDEBAR_COLLAPSED_STORAGE_KEY = 'psb.studio.sidebarCollapsed';
@@ -761,6 +762,9 @@ export function StudioApp(props: StudioAppProps): ReactElement {
                 />
               ) : (
                 <AppShell
+                  {...(desktopBridge()?.platform === undefined
+                    ? {}
+                    : { desktopPlatform: desktopBridge()!.platform })}
                   desktopShell={isDesktop}
                   editorMode={isEditorRoute}
                   flush

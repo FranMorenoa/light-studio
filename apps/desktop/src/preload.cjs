@@ -21,6 +21,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 const session = ipcRenderer.sendSync('psb:session:sync');
 
 contextBridge.exposeInMainWorld('psbDesktop', {
+  platform: process.platform,
   getSession: () => session,
   getUiLanguage: () => ipcRenderer.sendSync('psb:ui-lang:sync'),
   setUiLanguage: (lang) => ipcRenderer.invoke('psb:ui-lang:set', lang),

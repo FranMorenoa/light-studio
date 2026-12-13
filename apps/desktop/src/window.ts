@@ -109,16 +109,27 @@ export function resolveDesktopWindowIconPath(): string | undefined {
   return undefined;
 }
 
+export function installDesktopApplicationMenu(platform: NodeJS.Platform = process.platform): void {
+  if (platform === 'darwin') {
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]),
+    );
+    return;
+  }
+  Menu.setApplicationMenu(null);
+}
+
 export function createMainWindow(
   _state: ShellState,
   uiUrl: string,
   handlers: WindowHandlers,
 ): BrowserWindow {
-  Menu.setApplicationMenu(null);
+  installDesktopApplicationMenu();
 
   const locale = handlers.locale ?? DEFAULT_DESKTOP_LOCALE;
   const initialTitle = formatStudioWindowTitle(locale, handlers.siteName);
   const iconPath = resolveDesktopWindowIconPath();
+  const isMac = process.platform === 'darwin';
 
   const win = new BrowserWindow({
     title: initialTitle,
@@ -128,9 +139,10 @@ export function createMainWindow(
     minWidth: MAIN_WINDOW_SIZE.minWidth,
     minHeight: MAIN_WINDOW_SIZE.minHeight,
     backgroundColor: '#21242b',
-    titleBarStyle: 'hidden',
-    titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY,
-    autoHideMenuBar: true,
+    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+    ...(isMac
+      ? { trafficLightPosition: { x: 14, y: 14 } }
+      : { titleBarOverlay: DARKROOM_TITLEBAR_OVERLAY, autoHideMenuBar: true }),
     show: false,
     webPreferences: {
       preload: fileURLToPath(new URL('./preload.cjs', import.meta.url)),
@@ -140,7 +152,9 @@ export function createMainWindow(
     },
   });
 
-  win.setMenu(null);
+  if (!isMac) {
+    win.setMenu(null);
+  }
 
   // 防止 index.html 固定 <title> 在非简体中文语言下覆写原生窗口标题栏。
   win.on('page-title-updated', (event) => {

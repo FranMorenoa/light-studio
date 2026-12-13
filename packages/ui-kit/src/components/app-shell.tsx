@@ -22,8 +22,10 @@ function focusMain(event: MouseEvent<HTMLAnchorElement>): void {
 export interface AppShellProps {
   /** 40px 顶栏内容（一体化无框桌面壳与浏览器工作台共用）；不传保持无顶栏旧布局。 */
   readonly topbar?: ReactNode;
-  /** 是否处于桌面无框外壳环境（右侧预留 ~140px 避让 Windows 窗口按钮）。 */
+  /** 是否处于桌面无框外壳环境（Windows 右侧避让窗口按钮，macOS 左侧避让交通灯）。 */
   readonly desktopShell?: boolean;
+  /** 桌面壳平台标识（如 `'win32' | 'darwin' | 'linux'`）。 */
+  readonly desktopPlatform?: string | undefined;
   /** 可选收窄侧栏为图标轨（向后兼容，默认 false）。 */
   readonly sidebarCollapsed?: boolean;
   /** 编辑器全屏模式：彻底隐藏主侧栏，画布工作区铺满全宽（原型 `data-editor="true"`）。 */
@@ -51,6 +53,7 @@ export function AppShell(props: AppShellProps): ReactElement {
   const {
     aside,
     brand,
+    desktopPlatform,
     desktopShell = false,
     drawerOpen = false,
     editorMode = false,
@@ -62,6 +65,7 @@ export function AppShell(props: AppShellProps): ReactElement {
   return (
     <div
       className="psb-app-shell"
+      data-desktop-platform={desktopPlatform}
       data-desktop-shell={desktopShell ? 'true' : undefined}
       data-drawer={aside === undefined ? 'none' : drawerOpen ? 'open' : 'closed'}
       data-editor={editorMode ? 'true' : undefined}

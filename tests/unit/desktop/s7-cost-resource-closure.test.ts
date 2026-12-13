@@ -49,7 +49,14 @@ interface BuilderConfig {
   readonly files?: readonly string[];
   readonly asar?: boolean;
   readonly extraResources?: readonly BuilderExtraResource[];
-  readonly win?: { readonly icon?: string };
+  readonly win?: {
+    readonly icon?: string;
+    readonly extraResources?: readonly BuilderExtraResource[];
+  };
+  readonly mac?: {
+    readonly icon?: string;
+    readonly extraResources?: readonly BuilderExtraResource[];
+  };
   readonly nsis?: { readonly include?: string };
 }
 
@@ -59,9 +66,14 @@ const builderConfig = yaml.parse(
 
 const extraResources = builderConfig.extraResources ?? [];
 
-/** `to` 是全配置里唯一的键：`packagedLayout` 的四个入口都从这里派生。 */
-function resourceTargets(): string[] {
-  return extraResources.flatMap((entry) => (entry.to === undefined ? [] : [entry.to]));
+function resourceTargetsFor(platform: 'win32' | 'darwin'): string[] {
+  const platformExtras =
+    platform === 'win32'
+      ? (builderConfig.win?.extraResources ?? [])
+      : (builderConfig.mac?.extraResources ?? []);
+  return [...extraResources, ...platformExtras].flatMap((entry) =>
+    entry.to === undefined ? [] : [entry.to],
+  );
 }
 
 function extra(to: string): BuilderExtraResource | undefined {
@@ -85,11 +97,11 @@ function walkFiles(directory: string, output: string[] = []): string[] {
 
 describe('B-CFG 打包配置闭包', () => {
   it('B-CFG-01 extraResources 的源路径在场、to 唯一，且 files 与 kernel 的 filter 互相印证', () => {
-    const targets = resourceTargets();
-    // `to` 是复制终点，重复会互相覆盖；九条各有唯一落点（含 runtime-vendors / git / bin / LICENSE / THIRD-PARTY-NOTICES.md）。
-    expect(targets).toHaveLength(9);
-    expect(new Set(targets).size).toBe(targets.length);
-    expect(targets).toEqual(
+    const winTargets = resourceTargetsFor('win32');
+    // `to` 是复制终点，重复会互相覆盖；九条各有唯一落点（含 win 专属 git / bin）。
+    expect(winTargets).toHaveLength(9);
+    expect(new Set(winTargets).size).toBe(winTargets.length);
+    expect(winTargets).toEqual(
       expect.arrayContaining([
         '.',
         'ui',
@@ -102,6 +114,23 @@ describe('B-CFG 打包配置闭包', () => {
         'THIRD-PARTY-NOTICES.md',
       ]),
     );
+
+    const macTargets = resourceTargetsFor('darwin');
+    expect(macTargets).toHaveLength(8);
+    expect(new Set(macTargets).size).toBe(macTargets.length);
+    expect(macTargets).toEqual(
+      expect.arrayContaining([
+        '.',
+        'ui',
+        'style-families',
+        'runtime-vendors',
+        'bin',
+        'icon.png',
+        'LICENSE',
+        'THIRD-PARTY-NOTICES.md',
+      ]),
+    );
+    expect(macTargets).not.toContain('git');
 
     // 源路径在场性：`from` 相对 `apps/desktop/` 解析。style-families / runtime-vendors 是
     // 入库产物，必须真的在仓库里；studio/dist 与 build/icon.png 是构建产物（另行断言）。
@@ -139,6 +168,7 @@ describe('B-CFG 打包配置闭包', () => {
     expect(desktopPackage.scripts?.['package']).toContain('scripts/make-icon.mjs');
     expect(extra('icon.png')?.from).toBe('build/icon.png');
     expect(builderConfig.win?.icon).toBe('build/icon.png');
+    expect(builderConfig.mac?.icon).toBe('build/icon.png');
 
     // kernel 不进 asar（files 排除）又必在 resources（`.` 条目的 filter 收进来）。
     // 两条清单必须同时成立，只改一边就会出现「打了包但没有内核」或「内核进 asar 且
@@ -152,13 +182,14 @@ describe('B-CFG 打包配置闭包', () => {
       expect.arrayContaining(['kernel', 'kernel/**/*', 'package.json']),
     );
     // 内核不能被另开一条 `to: kernel` 复制（会与 `.` 条目的 filter 重复且绕过 node_modules 规则）。
-    expect(targets).not.toContain('kernel');
+    expect(winTargets).not.toContain('kernel');
+    expect(macTargets).not.toContain('kernel');
   });
 
-  it('B-CFG-02 packagedLayout 的七个入口全部落在 extraResources 的 to 集合里', () => {
+  it('B-CFG-02 packagedLayout 的入口全部落在对应平台 extraResources 的 to 集合里', () => {
     const resources = FAKE_RESOURCES;
-    const layout = packagedLayout(resources);
-    const targets = resourceTargets();
+    const layout = packagedLayout(resources, 'win32');
+    const targets = resourceTargetsFor('win32');
 
     // 每个入口的第一段必须由某条 extraResources 产生；没有对应条目 = 装完少东西。
     const entries: readonly { readonly key: string; readonly path: string; readonly to: string }[] =
@@ -183,6 +214,19 @@ describe('B-CFG 打包配置闭包', () => {
       expect(relative(resources, entry.path).startsWith('..')).toBe(false);
       expect(entry.path.startsWith('apps')).toBe(false);
       expect(entry.path.startsWith('packages')).toBe(false);
+    }
+
+    const macLayout = packagedLayout(resources, 'darwin');
+    const macTargets = resourceTargetsFor('darwin');
+    expect(macLayout.gitExecutable).toBe('');
+    for (const entry of [
+      { key: 'uiDir', path: macLayout.uiDir, to: 'ui' },
+      { key: 'styleFamiliesDir', path: macLayout.styleFamiliesDir, to: 'style-families' },
+      { key: 'runtimeVendorsDir', path: macLayout.runtimeVendorsDir, to: 'runtime-vendors' },
+      { key: 'binDir', path: macLayout.binDir, to: 'bin' },
+      { key: 'kernelEntry', path: macLayout.kernelEntry, to: '.' },
+    ]) {
+      expect(macTargets).toContain(entry.to);
     }
 
     // 反向：`.to === '.'` 的条目只能贡献 kernel 与 package.json，不能顺手带上别的目录。
@@ -300,7 +344,7 @@ describe('B-BOOT 生产启动注入', () => {
     }
   });
 
-  it('B-BOOT-02 psb.cmd 透传 PSB_RUNTIME_VENDORS 且保持纯 ASCII', () => {
+  it('B-BOOT-02 psb.cmd 与 POSIX psb 入口均透传 PSB_RUNTIME_VENDORS 且保持纯 ASCII', () => {
     const cmdText = readFileSync(join(DESKTOP_DIR, 'resources', 'bin', 'psb.cmd'), 'utf8');
     expect([...cmdText].every((char) => char.charCodeAt(0) < 128)).toBe(true);
     expect(cmdText).not.toContain('PSB_BUILTIN_TEMPLATES');
@@ -308,6 +352,14 @@ describe('B-BOOT 生产启动注入', () => {
       'set "PSB_PRODUCTION_STYLE_FAMILIES=%PSB_RESOURCES%\\style-families"',
     );
     expect(cmdText).toContain('set "PSB_RUNTIME_VENDORS=%PSB_RESOURCES%\\runtime-vendors"');
+
+    const posixText = readFileSync(join(DESKTOP_DIR, 'resources', 'bin', 'psb'), 'utf8');
+    expect([...posixText].every((char) => char.charCodeAt(0) < 128)).toBe(true);
+    expect(posixText.startsWith('#!/bin/sh\n')).toBe(true);
+    expect(posixText).not.toContain('\r\n');
+    expect(posixText).toContain('PSB_PRODUCTION_STYLE_FAMILIES="$PSB_RESOURCES/style-families"');
+    expect(posixText).toContain('PSB_RUNTIME_VENDORS="$PSB_RESOURCES/runtime-vendors"');
+    expect(posixText).toContain('--cli-mode "$@"');
   });
 
   it('B-BOOT-03 installPreviewToken 覆盖整站预览、板块预览弹窗（含查询串与子资源）与缩略图', () => {

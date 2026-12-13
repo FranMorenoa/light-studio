@@ -95,15 +95,16 @@ describe('桌面无框主窗口与快捷键', () => {
     ).toBeNull();
   });
 
-  it('window.ts 与 launcher-window.ts 彻底移除原生菜单栏并配置无框隐藏标题栏', () => {
+  it('window.ts 与 launcher-window.ts 按平台配置无框标题栏与 macOS 编辑菜单', () => {
     const windowSource = readFileSync(join(DESKTOP_SRC, 'window.ts'), 'utf8');
     const launcherWindowSource = readFileSync(join(DESKTOP_SRC, 'launcher-window.ts'), 'utf8');
-    expect(windowSource).toContain("titleBarStyle: 'hidden'");
+    expect(windowSource).toContain('installDesktopApplicationMenu');
+    expect(windowSource).toContain("role: 'editMenu'");
+    expect(windowSource).toContain("isMac ? 'hiddenInset' : 'hidden'");
     expect(windowSource).toContain('Menu.setApplicationMenu(null)');
-    expect(windowSource).toContain('win.setMenu(null)');
-    expect(launcherWindowSource).toContain("titleBarStyle: 'hidden'");
-    expect(launcherWindowSource).toContain('Menu.setApplicationMenu(null)');
-    expect(launcherWindowSource).toContain('win.setMenu(null)');
+    expect(launcherWindowSource).toContain('installDesktopApplicationMenu()');
+    expect(launcherWindowSource).toContain("isMac ? 'hiddenInset' : 'hidden'");
+    expect(launcherWindowSource).toContain('trafficLightPosition');
   });
 });
 
@@ -134,10 +135,11 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
     ]) {
       expect(preloadSource).toContain(channel);
     }
+    expect(preloadSource).toContain('platform: process.platform');
     expect(preloadSource).not.toMatch(/invoke:\s*\(/u);
   });
 
-  it('launcher.html / launcher.css / launcher.js 为暗房双栏布局且默认选中瑞士编排画册', () => {
+  it('launcher.html / launcher.css / launcher.js 为暗房双栏布局且默认选中瑞士编排画册（含 macOS 左侧避让）', () => {
     const html = readFileSync(join(DESKTOP_SRC, 'launcher.html'), 'utf8');
     const css = readFileSync(join(DESKTOP_SRC, 'launcher.css'), 'utf8');
     const js = readFileSync(join(DESKTOP_SRC, 'launcher.js'), 'utf8');
@@ -165,6 +167,8 @@ describe('preload 白名单通道与暗房双栏启动页', () => {
     expect(css).toContain('#2f6feb');
     expect(css).toContain('#e6ebf2');
     expect(css).toContain('#2563eb');
+    expect(css).toContain(":root[data-platform='darwin'] .np-titlebar");
+    expect(js).toContain('dataset.platform = desktop.platform');
     expect(js).toContain('getRecentProjects');
     expect(js).toContain('switchProject');
     expect(js).toContain('restoreProject');

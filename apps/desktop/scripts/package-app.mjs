@@ -1,15 +1,12 @@
 /**
- * 打包外壳（Wave 10 / S1）：把 electron-builder 的输出改到
+ * 打包外壳（Wave 10 / S1 + C4-Mac）：把 electron-builder 的输出改到
  * `release/<version>-<shortSha>/`，不再覆盖上一次构建。
  *
- * electron-builder 的 target、签名与安装器语义不变，只覆盖
- * `directories.output`；参数走数组、不经 shell，路径含中文或空格也不会被拆开。
- * `pnpm package` 与 `package:dir` 共用本脚本，后者只多一个 `--dir`。
- * 完整打包在成功后生成 `manifest.json`；清单失败（缺产物）即整次打包失败。
- * `package:dir` 只出 `win-unpacked`，不满足三件产物，故不自动生成清单。
+ * 参数支持 `--dir` 与 `--arch <x64|arm64>`（也可通过环境变量 `PSB_TARGET_ARCH` 传入）。
+ * Windows 与 macOS 共用本脚本，并在打包后校验随包资源闭包与生成 `manifest.json`。
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { chmodSync, existsSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,10 +16,28 @@ import { resolveReleaseDir } from './release-env.mjs';
 
 const APP_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(APP_DIR, '..', '..');
-const dirOnly = process.argv.includes('--dir');
-const unknown = process.argv.slice(2).filter((arg) => arg !== '--dir');
-if (unknown.length > 0) {
-  console.error(`未知参数：${unknown.join(' ')}（只接受 --dir）`);
+
+let dirOnly = false;
+let targetArch =
+  process.env.PSB_TARGET_ARCH?.trim() || (process.platform === 'win32' ? 'x64' : process.arch);
+
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i += 1) {
+  const arg = argv[i];
+  if (arg === '--dir') {
+    dirOnly = true;
+  } else if (arg === '--arch' && argv[i + 1] !== undefined) {
+    targetArch = argv[++i];
+  } else if (arg?.startsWith('--arch=')) {
+    targetArch = arg.slice('--arch='.length);
+  } else {
+    console.error(`未知参数：${String(arg)}（只接受 --dir 与 --arch <x64|arm64>）`);
+    process.exit(2);
+  }
+}
+
+if (targetArch !== 'x64' && targetArch !== 'arm64') {
+  console.error(`不支持的架构：${targetArch}（只支持 x64 或 arm64）`);
   process.exit(2);
 }
 
@@ -34,13 +49,20 @@ const builderCli = require.resolve('electron-builder/cli.js');
 // 已做与 electron-builder 相同清理的 Electron 目录；默认不设，仍走官方下载解压。
 const electronDist = process.env.PSB_ELECTRON_DIST?.trim();
 
-console.log(`[package] releaseId=${release.releaseId}`);
+console.log(
+  `[package] releaseId=${release.releaseId} platform=${process.platform} arch=${targetArch}`,
+);
 console.log(`[package] 输出目录：${release.dir}`);
 if (electronDist !== undefined && electronDist.length > 0) {
   console.log(`[package] electronDist=${resolve(electronDist)}`);
 }
 
 const builderArgs = [builderCli, `--config.directories.output=${release.dir}`];
+if (process.platform === 'darwin') {
+  builderArgs.push('--mac', `--${targetArch}`);
+} else if (process.platform === 'win32') {
+  builderArgs.push('--win', `--${targetArch}`);
+}
 if (electronDist !== undefined && electronDist.length > 0) {
   builderArgs.push(`--config.electronDist=${resolve(electronDist)}`);
 }
@@ -74,22 +96,79 @@ const PREVIEW_SAMPLE_IMAGES = [
   'wide-01.webp',
 ];
 
+function requiredResourcesForPlatform() {
+  if (process.platform === 'darwin') {
+    const macUnpacked = targetArch === 'arm64' ? 'mac-arm64' : 'mac';
+    const resourcesRoot = join(
+      release.dir,
+      macUnpacked,
+      'LightStudio.app',
+      'Contents',
+      'Resources',
+    );
+    const appBinary = join(
+      release.dir,
+      macUnpacked,
+      'LightStudio.app',
+      'Contents',
+      'MacOS',
+      'LightStudio',
+    );
+    const psbBin = join(resourcesRoot, 'bin', 'psb');
+    if (existsSync(psbBin)) {
+      const mode = statSync(psbBin).mode;
+      if ((mode & 0o111) === 0) {
+        chmodSync(psbBin, 0o755);
+      }
+    }
+    return [
+      appBinary,
+      join(resourcesRoot, 'kernel', 'server.mjs'),
+      join(
+        resourcesRoot,
+        'kernel',
+        'node_modules',
+        '@img',
+        `sharp-darwin-${targetArch}`,
+        'package.json',
+      ),
+      join(
+        resourcesRoot,
+        'kernel',
+        'node_modules',
+        '@img',
+        `sharp-libvips-darwin-${targetArch}`,
+        'package.json',
+      ),
+      ...PREVIEW_SAMPLE_IMAGES.map((fileName) => join(resourcesRoot, 'kernel', 'images', fileName)),
+      join(resourcesRoot, 'ui', 'index.html'),
+      psbBin,
+      join(resourcesRoot, 'runtime-vendors', 'three', 'three.min.js'),
+      join(resourcesRoot, 'runtime-vendors', 'three', 'LICENSE.txt'),
+      join(resourcesRoot, 'LICENSE'),
+      join(resourcesRoot, 'THIRD-PARTY-NOTICES.md'),
+    ];
+  }
+
+  return [
+    join(release.dir, 'win-unpacked', 'resources', 'git', 'cmd', 'git.exe'),
+    join(release.dir, 'win-unpacked', 'resources', 'git', 'LICENSE.txt'),
+    join(release.dir, 'win-unpacked', 'resources', 'git', 'THIRD-PARTY-NOTICES.txt'),
+    join(release.dir, 'win-unpacked', 'resources', 'kernel', 'server.mjs'),
+    ...PREVIEW_SAMPLE_IMAGES.map((fileName) =>
+      join(release.dir, 'win-unpacked', 'resources', 'kernel', 'images', fileName),
+    ),
+    join(release.dir, 'win-unpacked', 'resources', 'ui', 'index.html'),
+    join(release.dir, 'win-unpacked', 'resources', 'bin', 'psb.cmd'),
+    join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'three.min.js'),
+    join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'LICENSE.txt'),
+    join(release.dir, 'win-unpacked', 'resources', 'LICENSE'),
+    join(release.dir, 'win-unpacked', 'resources', 'THIRD-PARTY-NOTICES.md'),
+  ];
+}
+
 // 打包后必须存在的随包资源：缺任一即构建失败（不做「先发出再说」）。
-const REQUIRED_RESOURCES = [
-  join(release.dir, 'win-unpacked', 'resources', 'git', 'cmd', 'git.exe'),
-  join(release.dir, 'win-unpacked', 'resources', 'git', 'LICENSE.txt'),
-  join(release.dir, 'win-unpacked', 'resources', 'git', 'THIRD-PARTY-NOTICES.txt'),
-  join(release.dir, 'win-unpacked', 'resources', 'kernel', 'server.mjs'),
-  ...PREVIEW_SAMPLE_IMAGES.map((fileName) =>
-    join(release.dir, 'win-unpacked', 'resources', 'kernel', 'images', fileName),
-  ),
-  join(release.dir, 'win-unpacked', 'resources', 'ui', 'index.html'),
-  join(release.dir, 'win-unpacked', 'resources', 'bin', 'psb.cmd'),
-  join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'three.min.js'),
-  join(release.dir, 'win-unpacked', 'resources', 'runtime-vendors', 'three', 'LICENSE.txt'),
-  join(release.dir, 'win-unpacked', 'resources', 'LICENSE'),
-  join(release.dir, 'win-unpacked', 'resources', 'THIRD-PARTY-NOTICES.md'),
-];
+const REQUIRED_RESOURCES = requiredResourcesForPlatform();
 const missingResources = REQUIRED_RESOURCES.filter((file) => !existsSync(file));
 if (missingResources.length > 0) {
   console.error(`[package] 打包产物缺少随包资源 ${String(missingResources.length)} 项：`);
@@ -104,6 +183,8 @@ if (!dirOnly) {
     releaseDir: release.dir,
     appDir: APP_DIR,
     repoRoot: REPO_ROOT,
+    platform: process.platform === 'darwin' ? 'darwin' : 'win32',
+    arch: targetArch,
   });
   if (!manifestResult.ok) {
     console.error(`[package] 产物清单失败，缺少 ${String(manifestResult.missing.length)} 件：`);

@@ -281,7 +281,7 @@ ipcMain.handle('psb:window:theme', (event, rawTheme: unknown) => {
   }
   try {
     win.setBackgroundColor(overlay.color);
-    if (typeof win.setTitleBarOverlay === 'function') {
+    if (process.platform !== 'darwin' && typeof win.setTitleBarOverlay === 'function') {
       win.setTitleBarOverlay(overlay);
     }
   } catch {
@@ -308,6 +308,23 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(async () => {
     await initUiLocale();
     await boot();
+  });
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length > 0) {
+      showMainWindow();
+      return;
+    }
+    if (session !== null && state.projectRoot !== null) {
+      createMainWindow(state, session.uiUrl, {
+        onOpenProject: () => void openProject(undefined),
+        shouldHideOnClose: () => tray !== null && !quitting,
+        locale: getActiveLocale(),
+        siteName: activeSiteName,
+      });
+      return;
+    }
+    showLauncher();
   });
 }
 
@@ -1250,10 +1267,12 @@ function buildAiInstructions(): string {
     return '';
   }
   const packaged = isPackagedRuntime();
+  const isWin = process.platform === 'win32';
   const command = packaged
-    ? `"${join(process.resourcesPath, 'bin', 'psb.cmd')}"`
+    ? `"${join(process.resourcesPath, 'bin', isWin ? 'psb.cmd' : 'psb')}"`
     : `node "${join(REPO_ROOT, 'scripts', 'psb.mjs')}"`;
-  const git = packaged ? `"${join(process.resourcesPath, 'git', 'cmd', 'git.exe')}"` : 'git';
+  const git =
+    packaged && isWin ? `"${join(process.resourcesPath, 'git', 'cmd', 'git.exe')}"` : 'git';
   return getDesktopMessages(getActiveLocale()).aiInstructions.format({
     root,
     command,
@@ -1345,9 +1364,12 @@ function createTray(): void {
     if (icon.isEmpty()) {
       throw new Error(`图标为空：${trayIconPath()}`);
     }
-    tray = new Tray(icon.resize({ width: 16, height: 16 }));
+    const traySize = process.platform === 'darwin' ? 18 : 16;
+    tray = new Tray(icon.resize({ width: traySize, height: traySize }));
     tray.setToolTip(getDesktopMessages(getActiveLocale()).window.launcher);
-    tray.on('click', showMainWindow);
+    if (process.platform !== 'darwin') {
+      tray.on('click', showMainWindow);
+    }
     void refreshTrayMenu();
   } catch (error) {
     tray = null;

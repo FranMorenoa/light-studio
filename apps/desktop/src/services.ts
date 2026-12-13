@@ -21,7 +21,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createServer as createNetServer, type AddressInfo } from 'node:net';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import type { InitInvocation, InitProcess } from './create-project.js';
@@ -50,13 +50,16 @@ export interface PackagedLayout {
   readonly binDir: string;
 }
 
-export function packagedLayout(resourcesPath: string): PackagedLayout {
+export function packagedLayout(
+  resourcesPath: string,
+  platform: NodeJS.Platform = process.platform,
+): PackagedLayout {
   return {
     kernelEntry: join(resourcesPath, 'kernel', 'server.mjs'),
     uiDir: join(resourcesPath, 'ui'),
     styleFamiliesDir: join(resourcesPath, 'style-families'),
     runtimeVendorsDir: join(resourcesPath, 'runtime-vendors'),
-    gitExecutable: join(resourcesPath, 'git', 'cmd', 'git.exe'),
+    gitExecutable: platform === 'win32' ? join(resourcesPath, 'git', 'cmd', 'git.exe') : '',
     binDir: join(resourcesPath, 'bin'),
   };
 }
@@ -137,12 +140,20 @@ export function parseSessionFile(raw: string, expectedPid: number): ApiSession |
 }
 
 /** 环绕字符串读法：路径 a 是否在根 b 之内（含相等）。纯函数，S4 的路径校验也用它。 */
-export function isInside(root: string, target: string): boolean {
-  const normalize = (value: string): string =>
-    value.replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
-  const a = normalize(root);
-  const b = normalize(target);
-  return b === a || b.startsWith(`${a}\\`);
+export function isInside(
+  root: string,
+  target: string,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  if (platform === 'win32') {
+    const normalize = (value: string): string =>
+      value.replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
+    const a = normalize(root);
+    const b = normalize(target);
+    return b === a || b.startsWith(`${a}\\`);
+  }
+  const rel = relative(resolve(root), resolve(target));
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 }
 
 /**
@@ -224,6 +235,7 @@ export async function startApi(
     cwd: REPO_ROOT,
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', INIT_CWD: projectRoot },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: process.platform !== 'win32',
     windowsHide: true,
   });
   return awaitWithSession(child, projectRoot, timeoutMs, locale);
@@ -245,20 +257,24 @@ export async function startPackagedApi(
   if (!existsSync(layout.kernelEntry)) {
     throw new Error(getDesktopMessages(locale).services.packagedKernelMissing(layout.kernelEntry));
   }
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    ELECTRON_RUN_AS_NODE: '1',
+    INIT_CWD: projectRoot,
+    PSB_PRODUCTION_STYLE_FAMILIES: layout.styleFamiliesDir,
+    PSB_RUNTIME_VENDORS: layout.runtimeVendorsDir,
+  };
+  if (layout.gitExecutable.length > 0) {
+    env['PSB_GIT_EXECUTABLE'] = layout.gitExecutable;
+  }
   const child = spawn(
     process.execPath,
     [layout.kernelEntry, '--project', projectRoot, '--ui-dir', layout.uiDir],
     {
       cwd: projectRoot,
-      env: {
-        ...process.env,
-        ELECTRON_RUN_AS_NODE: '1',
-        INIT_CWD: projectRoot,
-        PSB_PRODUCTION_STYLE_FAMILIES: layout.styleFamiliesDir,
-        PSB_RUNTIME_VENDORS: layout.runtimeVendorsDir,
-        PSB_GIT_EXECUTABLE: layout.gitExecutable,
-      },
+      env,
       stdio: ['ignore', 'pipe', 'pipe'],
+      detached: process.platform !== 'win32',
       windowsHide: true,
     },
   );
@@ -317,17 +333,26 @@ async function awaitWithSession(
  * 但直接 spawn 'pnpm' 在 Windows 上找不到）。就绪由调用方轮询 UI 地址。
  */
 export function startUi(projectRoot: string, uiPort: number): ChildProcess {
-  const comspec = process.env.ComSpec ?? 'cmd.exe';
-  return spawn(comspec, ['/d', '/s', '/c', 'pnpm --filter @psb/studio dev'], {
+  const env = {
+    ...process.env,
+    PSB_STUDIO_PROJECT: projectRoot,
+    PSB_STUDIO_UI_PORT: String(uiPort),
+    NODE_ENV: 'development',
+  };
+  if (process.platform === 'win32') {
+    const comspec = process.env.ComSpec ?? 'cmd.exe';
+    return spawn(comspec, ['/d', '/s', '/c', 'pnpm --filter @psb/studio dev'], {
+      cwd: REPO_ROOT,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+  }
+  return spawn('pnpm', ['--filter', '@psb/studio', 'dev'], {
     cwd: REPO_ROOT,
-    env: {
-      ...process.env,
-      PSB_STUDIO_PROJECT: projectRoot,
-      PSB_STUDIO_UI_PORT: String(uiPort),
-      NODE_ENV: 'development',
-    },
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
+    detached: true,
   });
 }
 
@@ -356,7 +381,7 @@ export async function waitForUi(
   }
 }
 
-/** 杀整棵进程树（Windows taskkill /T；其余平台 SIGTERM 单进程即可——v0 只发 Windows）。 */
+/** 杀整棵进程树（Windows taskkill /T；POSIX 平台先尝试 -pid 整组 SIGTERM）。 */
 export function killTree(pid: number): void {
   if (process.platform === 'win32') {
     spawn('taskkill', ['/pid', String(pid), '/T', '/F'], {
@@ -364,6 +389,12 @@ export function killTree(pid: number): void {
       windowsHide: true,
     });
     return;
+  }
+  try {
+    process.kill(-pid, 'SIGTERM');
+    return;
+  } catch {
+    // 非进程组首进程或已退出，回退单 pid。
   }
   try {
     process.kill(pid, 'SIGTERM');
@@ -867,11 +898,86 @@ function describeEvents(
  * 返回 `not-running` 的前提是守护进程已经结束（或被结束）且从未报告 `started`：此时内核
  * 要么从未创建，要么随守护进程的作业句柄一起被系统结束。
  */
+function isProcessGroupAlive(pid: number): boolean {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'EPERM';
+  }
+}
+
+function launchPosixProcessGroupInit(
+  invocation: InitInvocation,
+  sleepFn: (ms: number) => Promise<void>,
+): SupervisedLaunch {
+  const child = spawn(invocation.command, [...invocation.args], {
+    cwd: invocation.cwd,
+    env: invocation.env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
+  });
+  const closed = trackClose(child);
+  let finishing: Promise<boolean> | undefined;
+  const finish = (timedOut: boolean, waitMs: number): Promise<boolean> => {
+    if (finishing !== undefined) return finishing;
+    finishing = (async (): Promise<boolean> => {
+      const pid = child.pid;
+      if (pid === undefined) {
+        return true;
+      }
+      if (timedOut && !closed.isClosed()) {
+        try {
+          process.kill(-pid, 'SIGTERM');
+        } catch {
+          try {
+            process.kill(pid, 'SIGTERM');
+          } catch {
+            // already exited
+          }
+        }
+      }
+      await closed.wait(Math.min(waitMs, 3_000));
+      const deadline = Date.now() + Math.max(500, waitMs);
+      let sentKill = false;
+      for (;;) {
+        if (!isProcessGroupAlive(pid)) {
+          return true;
+        }
+        if (Date.now() >= deadline) {
+          return false;
+        }
+        if (!sentKill) {
+          sentKill = true;
+          try {
+            process.kill(-pid, 'SIGKILL');
+          } catch {
+            // ignore
+          }
+        }
+        await sleepFn(25);
+      }
+    })();
+    return finishing;
+  };
+  return {
+    kind: 'supervised',
+    process: {
+      child,
+      kernelPid: child.pid,
+      finish,
+    },
+  };
+}
+
 export async function launchSupervisedInit(
   invocation: InitInvocation,
   deps: SupervisorDeps = {},
   locale: DesktopLocale = DEFAULT_DESKTOP_LOCALE,
 ): Promise<SupervisedLaunch> {
+  if (process.platform !== 'win32' && deps.powershell === undefined) {
+    return launchPosixProcessGroupInit(invocation, deps.sleep ?? sleep);
+  }
   const m = getDesktopMessages(locale).services;
   const powershell = supervisorInvocation(deps.powershell);
   const startTimeoutMs = deps.startTimeoutMs ?? SUPERVISOR_START_TIMEOUT_MS;

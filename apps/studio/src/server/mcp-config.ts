@@ -227,6 +227,14 @@ function resolveDesktopCommand(projectRoot: string, env?: McpConfigEnv): Resolve
         env: {},
       };
     }
+    const psbPosix = join(packagedResources, 'bin', 'psb');
+    if (resolved.platform !== 'win32' && existsSync(psbPosix)) {
+      return {
+        command: psbPosix,
+        args: ['mcp', '--root', projectRoot],
+        env: {},
+      };
+    }
   }
 
   // 2. 源码开发态（相对当前模块定位仓库根 scripts/psb.mjs，不硬编码仓库绝对路径）
