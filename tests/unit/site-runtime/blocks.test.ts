@@ -9,7 +9,7 @@ describe('S5 neutral SSR', () => {
     const source = snapshot([page([])]);
     source.project.addresses.zh = { P1: 'index' };
     const resolved = resolvePageBlocks(source.pages[0]!, source, { locale: 'zh', sha256Hex: hash });
-    const view = createBlockPageView(source, resolved);
+    const view = { ...createBlockPageView(source, resolved), localeSwitcher: 'hidden' as const };
     const rendered = renderBlockPage({
       page: view,
       bundles: [],

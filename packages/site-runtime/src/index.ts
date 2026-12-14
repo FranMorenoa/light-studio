@@ -21,6 +21,11 @@ export {
   hasActiveScrollTransitions,
 } from './scroll-transitions.js';
 export { SITE_SURFACE_SEAM_CSS, buildSiteThemeStylesheet } from './theme-css.js';
+export {
+  LOCALE_SWITCHER_SCRIPT_SOURCE,
+  NEUTRAL_CHROME_CSS,
+  renderNeutralChrome,
+} from './neutral-chrome.js';
 export { renderNeutralState } from './neutral-state.js';
 
 export type { RenderContext } from './render-context.js';

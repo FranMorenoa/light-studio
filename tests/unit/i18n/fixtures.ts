@@ -102,6 +102,7 @@ export const UI_MESSAGE_KEYS: readonly string[] = [
   'ui.block.destination',
   'ui.block.skip',
   'ui.block.navigation',
+  'ui.block.languageSwitcher',
   'ui.block.enhancement-failed',
 ];
 

@@ -81,7 +81,7 @@ function expectedExportFileCount(target: string, locale: string): number {
     manifest.pages.length +
     manifest.resources.length +
     manifest.assets.reduce((sum, asset) => sum + asset.files.length, 0) +
-    2
+    4
   );
 }
 

@@ -23,6 +23,7 @@ import {
   WorkSchema,
   effectiveAssetDimensions,
   normalizeFocalPoint,
+  resolveLocaleSwitcherMode,
   type Asset,
   type AssetAmbientColors,
   type AssetFocalPoint,
@@ -793,7 +794,12 @@ export class StudioService {
     if (hasTopLevelDefaultLightbox) {
       delete nextPatch['defaultLightbox'];
     }
-    if ('settings' in patch || hasTopLevelDefaultLightbox) {
+    const hasTopLevelLocaleSwitcher = 'localeSwitcher' in nextPatch;
+    const topLevelLocaleSwitcher = nextPatch['localeSwitcher'];
+    if (hasTopLevelLocaleSwitcher) {
+      delete nextPatch['localeSwitcher'];
+    }
+    if ('settings' in patch || hasTopLevelDefaultLightbox || hasTopLevelLocaleSwitcher) {
       const incomingSettings = 'settings' in patch ? patch['settings'] : {};
       if (
         typeof incomingSettings === 'object' &&
@@ -840,6 +846,19 @@ export class StudioService {
             settingsPatch['defaultLightbox'] === undefined)
         ) {
           delete nextSettings['defaultLightbox'];
+        }
+        if (hasTopLevelLocaleSwitcher && !('localeSwitcher' in settingsPatch)) {
+          if (topLevelLocaleSwitcher === null || topLevelLocaleSwitcher === undefined) {
+            delete nextSettings['localeSwitcher'];
+          } else {
+            nextSettings['localeSwitcher'] = topLevelLocaleSwitcher;
+          }
+        } else if (
+          'localeSwitcher' in settingsPatch &&
+          (settingsPatch['localeSwitcher'] === null ||
+            settingsPatch['localeSwitcher'] === undefined)
+        ) {
+          delete nextSettings['localeSwitcher'];
         }
         nextPatch['settings'] = nextSettings;
       }
@@ -1396,6 +1415,14 @@ function projectViewOf(project: unknown): unknown {
     return project;
   }
   const settingsRec = settings as Record<string, unknown>;
+  const rawSwitcher = settingsRec['localeSwitcher'];
+  const localeSwitcher =
+    rawSwitcher === 'header-dropdown' ||
+    rawSwitcher === 'header-inline' ||
+    rawSwitcher === 'footer' ||
+    rawSwitcher === 'hidden'
+      ? resolveLocaleSwitcherMode({ localeSwitcher: rawSwitcher })
+      : resolveLocaleSwitcherMode(undefined);
   return {
     ...rec,
     settings: {
@@ -1404,6 +1431,7 @@ function projectViewOf(project: unknown): unknown {
         typeof settingsRec['defaultLightbox'] === 'boolean'
           ? settingsRec['defaultLightbox']
           : false,
+      localeSwitcher,
     },
   };
 }

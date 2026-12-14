@@ -423,8 +423,19 @@ W16 的新字段必须先在本文件确定落位，再由实现同步 `site-man
 
 ### 自托管可选外置发布挂载层 `PSB_WEB_ROOT`（ADR-0097 / D-292）
 
-在个人自托管服务器模式（`runtimeMode: 'server'`）下，`<project>/dist/<locale>/` 的目录结构、`site-manifest.json`、`publish-record.json`、五 scope 指纹与本地导出 `POST /api/export` 不变量**全部保持不变**；在此之上可选启用面向反向代理（Nginx/Caddy）的服务器外置发布挂载层 `PSB_WEB_ROOT`：
+在个人自托管服务器模式（`runtimeMode: 'server'`）下，`<project>/dist/<locale>/` 的目录结构、`site-manifest.json`、`publish-record.json`、五 scope 指纹与本地导出 `POST /api/export` 检验不变量**全部保持不变**；在此之上可选启用面向反向代理（Nginx/Caddy）的服务器外置发布挂载层 `PSB_WEB_ROOT`：
 
 1. **三段式原子目录发布**：`runPublish` 完成检查与构建至 `<project>/dist/<locale>/` 后，服务器同步器将正式静态产物复制到同一文件系统挂载卷下的 `PSB_WEB_ROOT/releases/.staging-<publishId>/` 并核验核心文件完整性，重命名为 `releases/<publishId>/`，最后通过同卷原子符号链接替换（`symlink` + `rename`）将 `PSB_WEB_ROOT/current` 指向新版本，避免覆写撕裂窗口。
 2. **保留最近 `K` 版与瞬间回退**：默认保留最近 **`K = 3`** 个已上线版本（可由 `PSB_KEEP_RELEASES` 配置）；超出 `K` 版的更早版本目录在切换成功后清理，支持通过 `POST /api/publish/rollback` 在历史保留版本间原子切换。
 3. **只读静态托管**：反向代理仅只读挂载 `PSB_WEB_ROOT/current` 对公网提供 `/` 访问，不直接读取项目工作区 `.preview/` 或 `assets/originals/`。
+
+### 开箱即部署静态 ZIP 根布局（ADR-0105 / D-306）
+
+磁盘上的 `<project>/dist/<locale>/` 目录结构、清单校验与新鲜度门控保持完全不变；`psb export` 与 `POST /api/export` 在生成静态 ZIP 时根据语言数量输出可直接上传静态托管的根布局：
+
+1. **单语言扁平布局**（`formal.locales.length === 1 && project.site.locales.length === 1`）：将唯一正式语言目录 `dist/<locale>/` 的全部条目直接平铺至 ZIP 根目录（根含 `index.html`、`assets/`、`site-manifest.json` 等），并自动补齐 `.nojekyll`（空文件）与 Cloudflare Pages `_headers`（HTML `no-cache`，`/assets/*` `public, max-age=31536000, immutable`）。
+2. **多语言根入口布局**（多语言站点，或配置了多语言但仅构建了部分正式语言）：保留按 `project.site.locales` 排序的 `<locale>/` 子目录，并在 ZIP 根目录补齐：
+   - `index.html`：轻量零脚本语言引导页（`<meta http-equiv="refresh" content="0; url=./<defaultLocale>/index.html">`，`defaultLocale` 在 `sourceLocale` 已正式构建时取 `sourceLocale`，否则取第一门已构建正式语言；采用精确计算 `<style>` SHA-256 的 `style-src-elem 'sha256-...'` 严格 CSP，零 `'unsafe-inline'`、零 `<script>`，并提供各语言画廊直达按钮）；
+   - `.nojekyll`（空文件）；
+   - `_headers`（HTML `no-cache`，`/*/assets/*` `public, max-age=31536000, immutable`）。
+3. **非覆写保护**：若正式产物根层已存在同名 `.nojekyll`、`_headers` 或多语根 `index.html`，导出脚手架保持原文件不变。

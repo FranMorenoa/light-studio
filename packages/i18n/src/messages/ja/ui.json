@@ -19,5 +19,6 @@
   "ui.block.destination": "新しい URL へ進む",
   "ui.block.skip": "メインコンテンツへスキップ",
   "ui.block.navigation": "サイトナビゲーション",
+  "ui.block.languageSwitcher": "言語切替",
   "ui.block.enhancement-failed": "インタラクティブ機能は現在利用できませんが、静的コンテンツは引き続き閲覧できます。"
 }

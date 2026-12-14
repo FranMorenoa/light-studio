@@ -30,7 +30,12 @@ import { resolveHref } from './href.js';
 import { BLOCK_ENHANCEMENT_SOURCE } from './block-enhancement.js';
 import { ANTI_THEFT_CSS, buildAntiTheftScriptSource } from './anti-theft.js';
 import { LIGHTBOX_CSS, LIGHTBOX_SCRIPT_SOURCE } from './lightbox.js';
-import { blockHref, NEUTRAL_CHROME_CSS, renderNeutralChrome } from './neutral-chrome.js';
+import {
+  blockHref,
+  LOCALE_SWITCHER_SCRIPT_SOURCE,
+  NEUTRAL_CHROME_CSS,
+  renderNeutralChrome,
+} from './neutral-chrome.js';
 import { neutralMessage, renderNeutralState } from './neutral-state.js';
 import type { Result } from './result.js';
 import {
@@ -1063,6 +1068,11 @@ export function renderBlockPage(input: {
   }
   const preloadLinks = selectHeroPreloadLinks(pagePreloadCandidates);
   const chrome = renderNeutralChrome(page, capabilities);
+  let localeSwitcherRuntime: BlockOutputFile | undefined;
+  if (chrome.needsLocaleSwitcherScript) {
+    localeSwitcherRuntime = outputFile('script', LOCALE_SWITCHER_SCRIPT_SOURCE, 'mjs', sha256Hex);
+    use(localeSwitcherRuntime);
+  }
   const css = [...resources.values()]
     .filter((file) => file.kind === 'style')
     .map(
@@ -1164,6 +1174,11 @@ export function renderBlockPage(input: {
       ? ''
       : '<script type="module" src="' +
         escapeBlockText(blockHref(page, lightboxRuntime.path)) +
+        '"></script>') +
+    (localeSwitcherRuntime === undefined
+      ? ''
+      : '<script type="module" src="' +
+        escapeBlockText(blockHref(page, localeSwitcherRuntime.path)) +
         '"></script>') +
     '</body></html>';
   return {

@@ -242,7 +242,7 @@ describe('G04 导出版本边界（CLI 真实 main；ADR-0085 / D-240：v2 放�
       manifest.pages.length +
       manifest.resources.length +
       manifest.assets.reduce((sum, asset) => sum + asset.files.length, 0);
-    expect(envelope.value).toMatchObject({ files: declaredCount + 2 });
+    expect(envelope.value).toMatchObject({ files: declaredCount + 4 });
     // 痕迹轴：stdout 只有这一份信封（JSON 可解析、无第二段输出）。
     expect(JSON.parse(raw)).toMatchObject({ ok: true });
 

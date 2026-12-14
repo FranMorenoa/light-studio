@@ -555,3 +555,4 @@ export const AssetAmbientColorsSchema = z
 
 - `mediaProtection?: MediaProtectionSettings`（ADR-0102）：包含可选 `watermark`（边角文字/PNG 徽标水印）、`exifFrame`（非 GPS 相机参数画廊底框，严格屏蔽经纬度）与 `antiTheft`（外置 `script-src 'self'` 访客防右键/禁拖拽保护），缺省全部关闭。
 - `defaultLightbox?: boolean`（ADR-0104）：站点级公开站全屏灯箱默认开关，缺省等效 `false`。当板块实例显式声明 `clickAction` 时按实例优先；未显式声明时若 `defaultLightbox === true` 则默认开启点击放大灯箱。
+- `localeSwitcher?: 'header-dropdown' | 'header-inline' | 'footer' | 'hidden'`（ADR-0105 / D-306）：公开站中性壳层语言切换器显示模式，缺省等效 `'header-dropdown'`（经 `resolveLocaleSwitcherMode` 解析）。当站点只有单语言（去重有效语言 `<= 1`）或设为 `'hidden'` 时运行时自动隐去切换器且不输出增强脚本。

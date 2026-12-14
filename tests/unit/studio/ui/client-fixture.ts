@@ -267,7 +267,11 @@ function initialProject(): ProjectView {
       footer: { 'zh-CN': '© 临水映像' },
       basePath: '',
     },
-    settings: { params: { enabled: true }, defaultLightbox: false },
+    settings: {
+      params: { enabled: true },
+      defaultLightbox: false,
+      localeSwitcher: 'header-dropdown',
+    },
     // 导航与页面 frontmatter 的 inNavigation 字面一致（首页/作品集在导航、关于不在）：
     // 夹具按 ADR-0057 从这里派生投影，不在 frontmatter 里读第二份。
     navigation: [
@@ -1986,14 +1990,34 @@ function fixtureImageBlob(width: number, height: number): Blob {
   const nextSite = (patch as { site?: Partial<SiteView> }).site;
   const nextSettingsPatch = (patch as { settings?: Record<string, unknown> }).settings;
   const topDefaultLightbox = patch['defaultLightbox'];
+  const topLocaleSwitcher = patch['localeSwitcher'];
   let nextSettings = current.settings;
-  if (nextSettingsPatch !== undefined || typeof topDefaultLightbox === 'boolean') {
+  if (
+    nextSettingsPatch !== undefined ||
+    typeof topDefaultLightbox === 'boolean' ||
+    'localeSwitcher' in patch
+  ) {
     const resolvedLightbox =
       typeof nextSettingsPatch?.['defaultLightbox'] === 'boolean'
         ? nextSettingsPatch['defaultLightbox']
         : typeof topDefaultLightbox === 'boolean'
           ? topDefaultLightbox
           : current.settings.defaultLightbox;
+    const rawSwitcher =
+      nextSettingsPatch !== undefined && 'localeSwitcher' in nextSettingsPatch
+        ? nextSettingsPatch['localeSwitcher']
+        : 'localeSwitcher' in patch
+          ? topLocaleSwitcher
+          : current.settings.localeSwitcher;
+    const resolvedLocaleSwitcher =
+      rawSwitcher === null || rawSwitcher === undefined
+        ? 'header-dropdown'
+        : rawSwitcher === 'header-dropdown' ||
+            rawSwitcher === 'header-inline' ||
+            rawSwitcher === 'footer' ||
+            rawSwitcher === 'hidden'
+          ? rawSwitcher
+          : current.settings.localeSwitcher;
     nextSettings = {
       ...current.settings,
       ...(nextSettingsPatch ?? {}),
@@ -2005,6 +2029,7 @@ function fixtureImageBlob(width: number, height: number): Blob {
             }
           : current.settings.params,
       ...(resolvedLightbox === undefined ? {} : { defaultLightbox: resolvedLightbox }),
+      ...(resolvedLocaleSwitcher === undefined ? {} : { localeSwitcher: resolvedLocaleSwitcher }),
     };
   }
   if (nextSite === undefined) {

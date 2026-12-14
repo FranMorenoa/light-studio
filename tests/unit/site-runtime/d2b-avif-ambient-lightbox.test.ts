@@ -280,6 +280,7 @@ function makeFixture(overrides?: {
     },
     settings: {
       params: { enabled: true },
+      localeSwitcher: 'hidden',
       ...(overrides?.defaultLightbox === undefined
         ? {}
         : { defaultLightbox: overrides.defaultLightbox }),

@@ -173,14 +173,16 @@ export function scanHtmlReferences(
         let relative = decodeURIComponent(clean);
         if (options.basePath !== '' && relative.startsWith(options.basePath + '/')) {
           relative = relative.slice(options.basePath.length + 1);
-          const resolved = normalizePosix(`${options.locale}/${relative}`);
-          const target = directoryIndex(resolved);
-          if (!options.files.has(target))
+          const resolvedLocal = normalizePosix(`${options.locale}/${relative}`);
+          const resolvedCross = normalizePosix(relative);
+          const targetLocal = directoryIndex(resolvedLocal);
+          const targetCross = directoryIndex(resolvedCross);
+          if (!options.files.has(targetLocal) && !options.files.has(targetCross))
             findings.push({
               kind: image ? 'missing-local-image' : 'broken-local-link',
               from: options.pagePath,
               target: url,
-              ...(target === resolved ? {} : { detail: '目录首页 → ' + target }),
+              ...(targetLocal === resolvedLocal ? {} : { detail: '目录首页 → ' + targetLocal }),
             });
           continue;
         }

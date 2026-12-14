@@ -32,15 +32,17 @@ sources:
 
 **步骤**：
 
-1. 在项目目录执行 `psb export --out 站点.zip`——把 `dist/` 原样打包成 zip（不联网、不改项目文件；`dist/` 不存在会直接报 `dist-missing`，先 `psb build`）。
-2. 把 zip 传到目标位置，**解压**。zip 里的内容 = `dist/` 的内容，解压出来的目录就是网站根目录。
-3. 让目标位置「以解压目录为根开静态网站」（各家都叫「静态网站 / 网站根目录 / 默认文档」，默认文档就是目录里的 `index.html`，无需设置）。
-4. 打开 `你的域名/<语言>/`（如 `https://example.com/zh-CN/`）验收——每种语言一个入口。
+1. 在项目目录执行 `psb export --out 站点.zip`（或在 Studio 点导出）——按静态托管开箱即部署结构打包 zip（不联网、不改项目文件、磁盘 `dist/<语言>/` 原结构不变；`dist/` 不存在会直接报 `dist-missing`，先 `psb build`）：
+   - **单语言站点**：唯一的 `dist/<语言>/` 内容直接平铺到 zip 根目录（根层即 `index.html`、`assets/`、`.nojekyll` 与 `_headers`），访问 `/` 即可直接打开首页。
+   - **多语言站点**：zip 根目录保留各 `<语言>/` 子目录，并自动附带根引导页 `index.html`（自动跳转到默认语言并提供语言入口）、`.nojekyll` 与 `_headers`。
+2. 把 zip 传到目标位置，**解压**（或支持直接上传/拖拽 zip 的平台直接拖入）。解压出来的目录就是网站根目录。
+3. 让目标位置「以解压目录为根开静态网站」（各家都叫「静态网站 / 网站根目录 / 默认文档」，默认文档就是根目录里的 `index.html`，无需额外设置）。
+4. 单语言站直接打开 `https://你的域名/` 验收；多语言站打开 `https://你的域名/` 自动跳到默认语言，或直接打开 `https://你的域名/<语言>/`（如 `https://example.com/zh-CN/`）验收每种语言。
 
 **常见坑**：
 
-- **解压后多套了一层**：有些面板解压会带出 `站点/` 一层目录，把「网站根」指到有 `zh-CN/` 的那层，别指到 zip 名那层。
-- **访问了根路径却是 404 或列表页**：`dist/` 根没有总首页（首页在各语言目录里），入口应是 `/<语言>/`；如果托管支持「默认文档路径」，把根重定向到 `/zh-CN/` 即可。
+- **解压后多套了一层**：有些面板解压会带出 `站点/` 一层目录，把「网站根」指到直接包含 `index.html`（单语平铺或带 `<语言>/` 子目录）的那层，别指到 zip 名那层。
+- **直接拷贝磁盘 `dist/` 而非用导出 zip 时访问根路径 404**：磁盘 `dist/` 根目录本身只按 `<语言>/` 分目录、没有总 `index.html`；使用 `psb export` / Studio 导出的 zip 已内置根目录 `index.html`（单语直接平铺首页、多语提供默认语言引导页），或若直接上传磁盘 `dist/`，把入口指向 `/<语言>/` 或配置默认文档重定向到 `/zh-CN/` 即可。
 - **`--out` 的 zip 已存在会直接报错不覆盖**（设计如此）：换个文件名或删掉旧的再导。
 
 ## ② 对象存储静态托管（阿里云 OSS / 腾讯云 COS）
@@ -66,14 +68,14 @@ sources:
 
 **步骤**：
 
-1. **Vercel / Netlify**：最省事是「拖拽部署」——把 `dist/` **里面的内容**打包成 zip 拖到 New Project / Deploy manually 入口，直接发布。要长期跟项目走也可以连 Git 仓库、框架选「Other / 无」、输出目录填 `dist`（产物在本地构建好推上去，平台不再构建）。
-2. **GitHub Pages**：把 `dist/` 里的内容推到一个仓库（或 `gh-pages` 分支），仓库 Settings → Pages 选该来源；默认入口 `https://用户名.github.io/仓库名/<语言>/`。
+1. **Cloudflare Pages / Netlify / Vercel**：最省事是直接上传导出的部署包——Cloudflare Pages（Direct Upload）与 Netlify（Deploy manually）可直接拖拽 `psb export` / Studio 导出的 `.zip` 或解压后的根目录，包内已包含根 `index.html`、`.nojekyll` 与静态资源长效缓存规则 `_headers`。若连 Git 仓库部署，框架选「Other / 无」并把输出目录指到构建/解压后的静态根目录。
+2. **GitHub Pages**：将导出 zip 解压后的内容（已自带 `.nojekyll` 与根 `index.html`）推到仓库或 `gh-pages` 分支，在仓库 Settings → Pages 选该来源；入口为 `https://用户名.github.io/仓库名/`（单语直接打开首页，多语自动进入默认语言或访问 `https://用户名.github.io/仓库名/<语言>/`）。
 3. （可选）绑自定义域名 + 平台自带 HTTPS。
 
 **常见坑**：
 
-- **GitHub Pages 走子路径**（`/仓库名/`）：等价于 `basePath=/仓库名`——构建前在 `project.json` 的 `site.basePath` 填 `/仓库名`，否则站内链接会指向根路径而 404。Vercel/Netlify 默认给根域名，无此问题。
-- **只上传了 `index.html` 一个文件**：页面、图片（`assets/`）都在 `dist/<语言>/` 下面，要整个 `dist/` 内容一起传。
+- **GitHub Pages 走子路径**（`/仓库名/`）：默认情况下 `site.basePath` 留空（`''`）会生成**相对链接**，部署到 `/仓库名/` 子路径下**本身即可正常跳转与加载图片，无需填写 `basePath`**，不会因此 404；只有当你明确希望产出以 `/仓库名/...` 开头的绝对路径前缀时，才在发布前把 `site.basePath` 设为 `/仓库名`（若设了非空 `basePath`，切勿把该构建包部署到根域名 `/`）。
+- **只上传了 `index.html` 一个文件**：页面、脚本、样式与图片（`assets/`）要整包一起上传，不能只传单个 `index.html`。
 - 平台自动构建（框架预设）不要选：本项目没有平台侧构建步骤，产物在本地 `dist/`，直接当静态内容部署即可。
 
 ## ④ 自托管（NAS / 自己的服务器）
@@ -82,7 +84,7 @@ sources:
 
 **步骤**：
 
-1. 把 `dist/` 的内容拷到服务器某目录（如 `/var/www/mysite`）；zip 上传后解压到该目录。
+1. 将导出 zip 上传并解压到服务器某目录（如 `/var/www/mysite`），或直接把磁盘 `dist/` 的内容拷入该目录。
 2. 静态服务把「根」指到该目录。Nginx 最小配置：
    ```nginx
    server {
@@ -93,7 +95,7 @@ sources:
    }
    ```
    Caddy 更短：`example.com { root * /var/www/mysite; file_server }`。
-3. 打开 `http://服务器/<语言>/` 验收；公网访问配域名 + HTTPS 证书。
+3. 若上传的是导出 zip，直接打开 `http://服务器/` 验收；若直接拷贝磁盘 `dist/`，打开 `http://服务器/<语言>/` 验收；公网访问配域名 + HTTPS 证书。
 
 **常见坑**：
 
