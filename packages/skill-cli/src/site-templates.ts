@@ -14,7 +14,7 @@ import { createNodeResourceSource } from './block-source.js';
 const swissEditorial: StyleFamilyReference = {
   id: 'swiss-editorial',
   version: '1.0.0',
-  digest: '8cca5573b36f854b1ae659650cd114e5a2c531c43711bb08f78c4ed02e467049',
+  digest: 'b125dc9fcefa0dbc61161dad59901b87d4dcd5b32c80f6e5ceb8851a7aba4152',
 };
 const softMinimal: StyleFamilyReference = {
   id: 'soft-minimal',

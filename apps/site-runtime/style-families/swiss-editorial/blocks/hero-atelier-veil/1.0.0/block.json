@@ -30,7 +30,7 @@
     },
     "sourceSha256": {
       "index.html": "be90c24b4242c4ea7aaae919070c23118803096a332cd29ea68115af33d47615",
-      "style.css": "027e5ef1a17410a1c23e57d4ac5fb9cbb8462388edf6fbfad8818518d6456dee",
+      "style.css": "cf3a2e91278a80546e613658d2c5e1ed16c3e40d9371037721672a3ef14b289b",
       "script.mjs": "99d15d0d5ff6e6cc04b19b1d32018f14fe5b3c31eb017973557e509ea1e49821",
       "variants/diptych-plinth/index.html": "7af58f3ee354631886212fb9b07460e1f53549f45a567f15ba6795a9f560cd53",
       "variants/diptych-plinth/style.css": "0ecf054699c40ccd8c52fd6206e8e726b038f3e660473330b98f00ada1ce3031",
@@ -101,8 +101,8 @@
         },
         "css": {
           "path": "style.css",
-          "sha256": "027e5ef1a17410a1c23e57d4ac5fb9cbb8462388edf6fbfad8818518d6456dee",
-          "bytes": 6547
+          "sha256": "cf3a2e91278a80546e613658d2c5e1ed16c3e40d9371037721672a3ef14b289b",
+          "bytes": 6750
         },
         "script": {
           "path": "script.mjs",
@@ -298,5 +298,5 @@
       }
     }
   ],
-  "digest": "566b207ca175f3d0ae0eb4b8418df15c82c59a4ad8a391e15e7882464895139c"
+  "digest": "dc744ad869d6e245bcfe81cf946b923450e4cc5b80f915bd2b0360a9099d7761"
 }

@@ -196,8 +196,18 @@
 }
 .se-bleporello .se-blp-foot {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem;
+}
+.se-bleporello .se-blp-foot .se-counter {
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.se-bleporello .se-blp-foot .se-caption {
+  min-inline-size: 0;
+  flex: 1 1 auto;
 }
 .se-bleporello[data-psb-param-showcaptions='false'] .se-blp-foot .se-caption {
   display: none;
