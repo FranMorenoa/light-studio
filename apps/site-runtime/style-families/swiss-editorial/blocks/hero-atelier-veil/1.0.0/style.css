@@ -201,6 +201,14 @@
   grid-auto-columns: initial;
   grid-template-columns: minmax(0, 1fr);
 }
+.se-hero-atelier.se-js-active .se-av-imgwrap {
+  aspect-ratio: 4 / 3;
+  max-block-size: min(68dvh, 40rem);
+}
+.se-hero-atelier.se-js-active .se-av-imgwrap img {
+  block-size: 100%;
+  object-fit: cover;
+}
 .se-hero-atelier.se-js-active .se-av-strip {
   grid-area: 1 / 1;
   margin-top: 0;

@@ -19,7 +19,7 @@
     {
       "id": "about-artist-monograph",
       "version": "1.0.0",
-      "digest": "cd3f705faad7558f102435537abe2c94b70a1914f846d0e07ba4e6151114a8d2"
+      "digest": "9dd0d53a6c7006153a821c63cd1f8c5e06904b17d6d0ab77e22c83cab3f15959"
     },
     {
       "id": "about-booking-manual",
@@ -234,7 +234,7 @@
     {
       "id": "book-leporello",
       "version": "1.0.0",
-      "digest": "e0142ade680a6e6c315e8dbabc7ea34d10f74e5b96f850af226daf87ca2d4eba"
+      "digest": "daca44bc72ac797cce443665f7a4de9f3a00c1c66bab7d97704b4a170703187b"
     },
     {
       "id": "book-postcard-unbound-deck",
@@ -549,7 +549,7 @@
     {
       "id": "hero-atelier-veil",
       "version": "1.0.0",
-      "digest": "566b207ca175f3d0ae0eb4b8418df15c82c59a4ad8a391e15e7882464895139c"
+      "digest": "dc744ad869d6e245bcfe81cf946b923450e4cc5b80f915bd2b0360a9099d7761"
     },
     {
       "id": "hero-bleed",
@@ -1440,5 +1440,5 @@
       "note": "Original Render Contract v4 Swiss Editorial style family engineered for this project. System fonts only. Zero external media or scripts."
     }
   },
-  "digest": "8cca5573b36f854b1ae659650cd114e5a2c531c43711bb08f78c4ed02e467049"
+  "digest": "b125dc9fcefa0dbc61161dad59901b87d4dcd5b32c80f6e5ceb8851a7aba4152"
 }

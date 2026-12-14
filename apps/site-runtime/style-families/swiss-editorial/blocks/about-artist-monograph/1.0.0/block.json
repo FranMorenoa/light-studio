@@ -181,7 +181,7 @@
         "provides": []
       },
       "header": {
-        "suppressesPageHeading": false,
+        "suppressesPageHeading": true,
         "hasHeadingSlot": false
       },
       "defaultClickAction": "none"
@@ -290,5 +290,5 @@
       }
     }
   ],
-  "digest": "cd3f705faad7558f102435537abe2c94b70a1914f846d0e07ba4e6151114a8d2"
+  "digest": "9dd0d53a6c7006153a821c63cd1f8c5e06904b17d6d0ab77e22c83cab3f15959"
 }

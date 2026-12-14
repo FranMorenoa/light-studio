@@ -360,4 +360,35 @@ describe('E1 site-runtime configurable 4-mode locale switcher', () => {
     expect(listeners.get('click')).toHaveLength(0);
     expect(listeners.get('keydown')).toHaveLength(0);
   });
+
+  it('renders gallery header brand, active nav link without underline, and hides empty footer cleanly', () => {
+    const snap = makeMultiLocaleSnapshot({ locales: ['zh-CN', 'en'] });
+    const resolved = resolvePageBlocks(snap.pages[0]!, snap, {
+      locale: 'zh-CN',
+      sha256Hex,
+    });
+    const baseView = createBlockPageView(snap, resolved);
+    const chrome = renderNeutralChrome(
+      {
+        ...baseView,
+        address: 'other',
+        footer: '',
+        navigation: [
+          { label: '作品集', address: 'other' },
+          { label: '关于', address: 'about' },
+        ],
+      },
+      [],
+    );
+    expect(chrome.before).toContain('<a class="psb-brand" href="index.html">');
+    expect(chrome.before).toContain('<span class="psb-brand-mark" aria-hidden="true"></span>');
+    expect(chrome.before).toContain(
+      'class="psb-nav-link is-active" href="other/index.html" aria-current="page"',
+    );
+    expect(chrome.before).toContain('class="psb-nav-link" href="about/index.html"');
+    expect(chrome.after).toBe('<footer class="psb-neutral-footer"></footer>');
+    expect(NEUTRAL_CHROME_CSS).toContain('position:sticky');
+    expect(NEUTRAL_CHROME_CSS).toContain('text-decoration:none');
+    expect(NEUTRAL_CHROME_CSS).toContain('body>.psb-neutral-footer:empty{display:none}');
+  });
 });
