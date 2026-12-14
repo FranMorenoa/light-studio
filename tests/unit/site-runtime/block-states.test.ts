@@ -199,7 +199,14 @@ describe('S5 neutral states and closed content rendering', () => {
   });
   it('never executes an unadmitted original script and confines review failure to that block', () => {
     const selected = page();
-    const source = snapshot([selected]);
+    const base = snapshot([selected]);
+    const source = {
+      ...base,
+      project: {
+        ...base.project,
+        settings: { ...base.project.settings, localeSwitcher: 'hidden' as const },
+      },
+    };
     const original = bundle();
     const scripted = {
       ...original,

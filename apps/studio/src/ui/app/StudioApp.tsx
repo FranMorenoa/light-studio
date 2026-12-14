@@ -52,7 +52,7 @@ import type { StudioClient } from '../data/client.js';
 import { StudioClientContext } from '../data/context.js';
 import { ImageStoreContext } from '../data/image-context.js';
 import { createImageStore } from '../data/images.js';
-import { toDiagnosisViews, toProblemViews } from '../data/mapping.js';
+import { resolveLocaleSwitcher, toDiagnosisViews, toProblemViews } from '../data/mapping.js';
 import { RuntimeProvider } from '../data/runtime-context.js';
 import type { RuntimeContextValue } from '../data/runtime-context.js';
 import type {
@@ -1436,6 +1436,7 @@ function MainArea(props: {
             readOnly={data.lock !== null}
             paramsEnabled={data.project.settings.params.enabled}
             defaultLightbox={data.project.settings.defaultLightbox === true}
+            localeSwitcher={resolveLocaleSwitcher(data.project)}
             counts={data.counts}
             timeline={props.timeline}
             projectRoot={data.root}

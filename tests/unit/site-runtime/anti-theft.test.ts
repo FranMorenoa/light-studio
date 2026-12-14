@@ -67,6 +67,7 @@ function makeSnapshotWithAntiTheft(
       ...source.project,
       settings: {
         ...source.project.settings,
+        localeSwitcher: 'hidden',
         ...(antiTheftEnabled
           ? {
               mediaProtection: {

@@ -2,7 +2,7 @@
 title: 路线图（唯一状态入口）
 summary: 这个项目现在在哪、还缺什么、下一步做什么；供任何 AI 会话在五分钟内接手
 status: living
-updated: 2026-12-13
+updated: 2026-12-14
 sources:
   - docs/ARCHITECTURE.md
   - docs/specs/README.md
@@ -26,6 +26,8 @@ sources:
 **判断文件是否可信**：`docs/specs/*.md` 的 frontmatter 里 `status: frozen` 表示已冻结（改它必须开 ADR）；`status: draft` 表示还在写。
 
 ## 2. 现在在哪
+
+**2026-12-14 「E1 可配置四态语言切换器与开箱即部署静态导出包（ADR-0105 / D-306）」在工作树分支 `feat/e1-locale-switcher-export-ready` 完成全量交付与全仓库门禁验证**：打通 Schema (`settings.localeSwitcher`) → Compose (`BlockPageView` 与构建依赖指纹) → `@psb/i18n`（四语 `ui.block.languageSwitcher`）→ `@psb/site-runtime`（`header-dropdown` / `header-inline` / `footer` / `hidden` 四态渲染、单语自动隐去、仅下拉模式按需输出外置 `.mjs`、明暗变量与 390px 移动端防溢出，597 官方块摘要零漂移）→ Studio 前后端设置页四选一持久化 → `@psb/skill-cli` 开箱即部署 ZIP 打包（`dist/<locale>/` 磁盘不变量不变；单语包根目录扁平化、多语包生成零脚本严格 CSP 根引导页并附 `.nojekyll` 与 Cloudflare Pages `_headers`，同步修复非空 `basePath` 跨语言引用误报）与 `hosting-exits.md` 子路径及托管指引校准（详见 [`docs/records/2026-12-14-e1-工作树手记.md`](records/2026-12-14-e1-工作树手记.md)）。
 
 **2026-12-13 「D 系列看图质感升级与照片编排深度打磨（ADR-0104 / D-305）」已在集成分支 `feat/d-series-integration` 完成 `D1 → (D2-A ‖ D2-B)` 全量开发、16 张双端真机截图与门禁合流验收（待站长授权合入 `main`）**：① **D1 契约与媒体/服务端底座**：登记 [ADR-0104](adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md)（`D-305`），扩展 `Asset.rotation` / `focalPoint` / `ambientColors` 与 `Project.settings.defaultLightbox` 可选契约，保持 `assets/originals/` 100% 只读无损，打通先旋正后合成端正水印/EXIF 底框、`.psb-digest` 复位清理、双色氛围提取与 Studio `/api/save` + `/api/asset/:id/image` 旋正预览通道；② **D2-A 工作台交互线**：在 `#/media` 右栏、看片灯箱、单图与组照编辑页交付四语顺/逆时针 `90°` 无损旋转即时刷新（非中心焦点自动几何共旋）、`16:9`/`1:1`/`3:4` 三画幅构图焦点准星、全量 `>8` 张组照丝滑拖拽排片与就地一键设封面及单帧附注，并在 `#/settings` 新增 `defaultLightbox` 便捷总开关；③ **D2-B 公开站运行时与暗房灯箱线**：全库 597 块在渲染组装层自动升级 `<picture>` AVIF+WebP 双格式响应图与首屏 `preload`，对 `<img>` 注入 `object-position` 焦点对齐与双色柔和渐变底并精确纳入 CSP `styleHashes`（0 违规），同时按需外置输出四语全屏暗房高清看片灯箱（2400w 双格式大图、`1×`/`2×`/滚轮/双指缩放平移、键盘/滑屏翻片、脱敏零 GPS EXIF 与焦点归位，且绝不干扰带自定义交互脚本的板块），见 [D1 手记](records/2026-12-13-d1-工作树手记.md)、[D2-A 手记](records/2026-12-13-d2a-工作树手记.md) 与 [D2-B 手记](records/2026-12-13-d2b-工作树手记.md)。
 

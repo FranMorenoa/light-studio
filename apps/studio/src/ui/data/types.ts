@@ -407,10 +407,13 @@ export interface MediaProtectionSettingsView {
   readonly antiTheft?: AntiTheftSettingsView;
 }
 
+export type LocaleSwitcherModeView = 'header-dropdown' | 'header-inline' | 'footer' | 'hidden';
+
 export interface SiteSettingsView {
   readonly params: Readonly<{ enabled: boolean }>;
   readonly mediaProtection?: MediaProtectionSettingsView;
   readonly defaultLightbox?: boolean;
+  readonly localeSwitcher?: LocaleSwitcherModeView;
 }
 
 export type SiteSettings = SiteSettingsView;

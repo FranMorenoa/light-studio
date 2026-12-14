@@ -29,7 +29,12 @@
 import { open, readdir, readFile, stat, unlink } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 
-import { LATEST_SCHEMA_VERSION, isProjectRoot, readSchemaVersion } from '@psb/project-io';
+import {
+  LATEST_SCHEMA_VERSION,
+  isProjectRoot,
+  readProjectDocument,
+  readSchemaVersion,
+} from '@psb/project-io';
 
 import type { ExportArgs, GlobalArgs } from '../args.js';
 import {
@@ -40,6 +45,7 @@ import {
   verifyFormalFreshness,
 } from '../export-artifact.js';
 import { preconditionError, usageError, versionError } from '../errors.js';
+import { buildCloudflareHeaders, buildMultiLocaleGatewayHtml } from '../export-scaffold.js';
 import { dosDateTimeOf, createZip, type ZipEntryInput } from '../zip.js';
 import { failed, succeeded, type CommandContext, type CommandOutcome } from '../types.js';
 
@@ -64,6 +70,11 @@ export async function runExport(
     // v1（found=1）与未知/未来版本（found>2）同门拒绝，对齐 D-234 content 口径。
     return failed(versionError({ found, supported: LATEST_SCHEMA_VERSION }));
   }
+  const projectDoc = await readProjectDocument(root);
+  if (!projectDoc.ok || projectDoc.value.kind !== 'v2') {
+    return failed(preconditionError('invalid-state', 'project.json'));
+  }
+  const project = projectDoc.value.value;
 
   const distRoot = join(root, DIST_DIR);
   let distStat;
@@ -138,17 +149,62 @@ export async function runExport(
     }
   }
 
-  // —— 收集正式语言目录下的全部文件（zip 内布局 = dist 相对路径）——
+  // —— 收集正式语言目录下的全部文件（单语言扁平铺根；多语言按 site.locales 排序保留语言目录并生成根网关，ADR-0105）——
+  const isSingleLocaleFlat = formal.locales.length === 1 && project.site.locales.length === 1;
+  const localeOrder = new Map(project.site.locales.map((loc, index) => [loc, index]));
+  const sortedFormal = [...formal.locales].sort((left, right) => {
+    const li = localeOrder.get(left.locale) ?? Number.MAX_SAFE_INTEGER;
+    const ri = localeOrder.get(right.locale) ?? Number.MAX_SAFE_INTEGER;
+    return li !== ri ? li - ri : left.locale.localeCompare(right.locale);
+  });
+
   const files: { name: string; path: string }[] = [];
-  for (const formalLocale of formal.locales) {
-    await walk(join(distRoot, formalLocale.locale), formalLocale.locale, files);
+  if (isSingleLocaleFlat) {
+    await walk(join(distRoot, sortedFormal[0]!.locale), '', files);
+  } else {
+    for (const formalLocale of sortedFormal) {
+      await walk(join(distRoot, formalLocale.locale), formalLocale.locale, files);
+    }
   }
 
   const { dosDate, dosTime } = dosDateTimeOf(ctx.deps.now());
   const entries: ZipEntryInput[] = [];
+  const entryNames = new Set<string>();
   for (const file of files) {
     const data = new Uint8Array(await readFile(file.path));
     entries.push({ name: file.name, data, dosDate, dosTime });
+    entryNames.add(file.name);
+  }
+
+  const addScaffoldEntry = (name: string, content: string | Uint8Array): void => {
+    if (entryNames.has(name)) {
+      return;
+    }
+    const data = typeof content === 'string' ? new TextEncoder().encode(content) : content;
+    entries.push({ name, data, dosDate, dosTime });
+    entryNames.add(name);
+  };
+
+  if (isSingleLocaleFlat) {
+    addScaffoldEntry('.nojekyll', new Uint8Array(0));
+    addScaffoldEntry('_headers', buildCloudflareHeaders('single-flat'));
+  } else {
+    const defaultLocale = sortedFormal.some((l) => l.locale === project.site.sourceLocale)
+      ? project.site.sourceLocale
+      : sortedFormal[0]!.locale;
+    addScaffoldEntry(
+      'index.html',
+      buildMultiLocaleGatewayHtml({
+        siteName: project.site.name,
+        defaultLocale,
+        locales: sortedFormal.map((l) => l.locale),
+        ...(project.site.theme?.palette === undefined
+          ? {}
+          : { palette: project.site.theme.palette }),
+      }),
+    );
+    addScaffoldEntry('.nojekyll', new Uint8Array(0));
+    addScaffoldEntry('_headers', buildCloudflareHeaders('multi-locale'));
   }
 
   let archive;

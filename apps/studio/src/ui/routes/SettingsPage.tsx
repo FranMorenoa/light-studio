@@ -46,6 +46,7 @@ import type {
   BackupRestoreProgress,
   CountsPayload,
   ErrorKind,
+  LocaleSwitcherModeView,
   MediaProtectionSettingsView,
   PageSummaryView,
   SavePayload,
@@ -112,6 +113,8 @@ export interface SettingsPageProps {
   readonly paramsEnabled?: boolean;
   /** 公开网站画廊默认开启全屏暗房灯箱开关（project.settings.defaultLightbox，ADR-0104）。 */
   readonly defaultLightbox?: boolean | undefined;
+  /** 公开网站语言切换器显示模式（project.settings.localeSwitcher，ADR-0105）。 */
+  readonly localeSwitcher?: LocaleSwitcherModeView | undefined;
   /** 图片版权保护与水印配置（可选透传；默认从 client.state 加载）。 */
   readonly mediaProtection?: MediaProtectionSettingsView;
   /** 站点统计计数（用于「目录与备份」摘要）。 */
@@ -195,6 +198,8 @@ interface SettingsCopy {
   readonly footerEmpty: string;
   readonly defaultLightboxLabel: string;
   readonly defaultLightboxSub: string;
+  readonly localeSwitcherLabel: string;
+  readonly localeSwitcherOptions: Readonly<Record<LocaleSwitcherModeView, string>>;
   readonly paramsLabel: string;
   readonly paramsSub: string;
   readonly navAndBoardLabel: string;
@@ -296,6 +301,13 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     defaultLightboxLabel: '画廊默认开启灯箱看片',
     defaultLightboxSub:
       '开启后，未单独指定点击动作的常规图片板块在导出网站中点击照片默认打开全屏暗房高清灯箱，不干扰自带专属交互的板块。',
+    localeSwitcherLabel: '语言切换位置',
+    localeSwitcherOptions: {
+      'header-dropdown': '页头下拉',
+      'header-inline': '页头平铺',
+      footer: '页脚平铺',
+      hidden: '隐藏',
+    },
     paramsLabel: '显示拍摄参数',
     paramsSub: '全站总开关；隐藏经纬度坐标，读取不到相机信息时显示未知。',
     navAndBoardLabel: '导航与动线编排',
@@ -395,6 +407,13 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     defaultLightboxLabel: '畫廊預設開啟燈箱看片',
     defaultLightboxSub:
       '開啟後，未單獨指定點擊動作的常規圖片板塊在匯出網站中點擊照片預設打開全螢幕暗房高清燈箱，不干擾自帶專屬互動的板塊。',
+    localeSwitcherLabel: '語言切換位置',
+    localeSwitcherOptions: {
+      'header-dropdown': '頁首下拉',
+      'header-inline': '頁首平鋪',
+      footer: '頁尾平鋪',
+      hidden: '隱藏',
+    },
     paramsLabel: '顯示拍攝參數',
     paramsSub: '全站總開關；隱藏經緯度座標，讀取不到相機資訊時顯示未知。',
     navAndBoardLabel: '導覽與動線編排',
@@ -495,6 +514,13 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     defaultLightboxLabel: 'Enable gallery lightbox by default',
     defaultLightboxSub:
       'When enabled, standard photo blocks without an explicit click action open the full-screen darkroom lightbox on click without affecting blocks with dedicated interactions.',
+    localeSwitcherLabel: 'Language switcher',
+    localeSwitcherOptions: {
+      'header-dropdown': 'Header dropdown',
+      'header-inline': 'Header inline',
+      footer: 'Footer',
+      hidden: 'Hidden',
+    },
     paramsLabel: 'Show camera parameters',
     paramsSub: 'Master toggle for photo detail pages; GPS coordinates are always excluded.',
     navAndBoardLabel: 'Navigation & flow board',
@@ -599,6 +625,13 @@ const SETTINGS_COPY: Readonly<Record<Locale, SettingsCopy>> = {
     defaultLightboxLabel: 'ギャラリーで既定のライトボックス拡大を有効化',
     defaultLightboxSub:
       'オンにすると、クリック動作を個別指定していない通常の写真ブロックで写真クリック時に全画面ダークルームライトボックスを開きます（専用操作を持つブロックには影響しません）。',
+    localeSwitcherLabel: '言語切替の位置',
+    localeSwitcherOptions: {
+      'header-dropdown': 'ヘッダー（ドロップダウン）',
+      'header-inline': 'ヘッダー（並列）',
+      footer: 'フッター',
+      hidden: '非表示',
+    },
     paramsLabel: '撮影パラメーターを表示',
     paramsSub:
       'サイト全体のマスタースイッチです。位置座標は非表示になり、取得できない項目は不明として扱われます。',
@@ -801,6 +834,70 @@ function NavTabIcon(props: { readonly tab: SettingsTabKey }): ReactElement {
   }
 }
 
+const LOCALE_SWITCHER_MODES: readonly LocaleSwitcherModeView[] = [
+  'header-dropdown',
+  'header-inline',
+  'footer',
+  'hidden',
+];
+
+function LocaleSwitcherModeIcon(props: { readonly mode: LocaleSwitcherModeView }): ReactElement {
+  switch (props.mode) {
+    case 'header-dropdown':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+          <path d="M2 5.5h12M9.5 7.5 11 9l1.5-1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'header-inline':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+          <path d="M2 5.5h12M8.5 4h1.5M11.2 4h1.3" strokeLinecap="round" />
+        </svg>
+      );
+    case 'footer':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <rect height="11" rx="1.5" width="12" x="2" y="2.5" />
+          <path d="M2 10.5h12M8.5 12h4" strokeLinecap="round" />
+        </svg>
+      );
+    case 'hidden':
+      return (
+        <svg
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          viewBox="0 0 16 16"
+        >
+          <path d="M2 8s2.2-3.5 6-3.5S14 8 14 8s-2.2 3.5-6 3.5S2 8 2 8Z" />
+          <path d="M3 13 13 3" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
 export function SettingsPage(props: SettingsPageProps): ReactElement {
   const lang = useUiLanguage();
   const { runtimeMode, authenticated, onLogout } = useRuntimeContext();
@@ -831,6 +928,12 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     undefined,
   );
   const [editedDefaultLightbox, setEditedDefaultLightbox] = useState<boolean | null>(null);
+  const [loadedLocaleSwitcher, setLoadedLocaleSwitcher] = useState<
+    LocaleSwitcherModeView | undefined
+  >(undefined);
+  const [editedLocaleSwitcher, setEditedLocaleSwitcher] = useState<LocaleSwitcherModeView | null>(
+    null,
+  );
   const [status, setStatus] = useState<SaveStatus>('idle');
   const [failureKind, setFailureKind] = useState<ErrorKind | undefined>(undefined);
 
@@ -860,6 +963,9 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
       }
       setLoadedMediaProtection(res.value.project.settings.mediaProtection);
       setLoadedDefaultLightbox(res.value.project.settings.defaultLightbox === true);
+      if (res.value.project.settings.localeSwitcher !== undefined) {
+        setLoadedLocaleSwitcher(res.value.project.settings.localeSwitcher);
+      }
       setLoadedAssets(res.value.assets ?? []);
     });
     return () => {
@@ -879,6 +985,8 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
   const currentParamsEnabled = editedParamsEnabled ?? baselineParams;
   const baselineDefaultLightbox = props.defaultLightbox ?? loadedDefaultLightbox ?? false;
   const currentDefaultLightbox = editedDefaultLightbox ?? baselineDefaultLightbox;
+  const baselineLocaleSwitcher = props.localeSwitcher ?? loadedLocaleSwitcher ?? 'header-dropdown';
+  const currentLocaleSwitcher = editedLocaleSwitcher ?? baselineLocaleSwitcher;
 
   const trimmedName = name.trim();
   const trimmedAuthor = author.trim();
@@ -902,6 +1010,11 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     editedDefaultLightbox !== null &&
     editedDefaultLightbox !== baselineDefaultLightbox;
 
+  const localeSwitcherDirty =
+    props.schemaVersion !== 1 &&
+    editedLocaleSwitcher !== null &&
+    editedLocaleSwitcher !== baselineLocaleSwitcher;
+
   const themeDirtyCount =
     props.schemaVersion !== 1 && editedTheme !== null
       ? countThemeDiffs(editedTheme, props.site.theme)
@@ -923,6 +1036,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     (basePathDirty ? 1 : 0) +
     (paramsDirty ? 1 : 0) +
     (defaultLightboxDirty ? 1 : 0) +
+    (localeSwitcherDirty ? 1 : 0) +
     (protectionDirty ? 1 : 0) +
     themeDirtyCount;
 
@@ -957,6 +1071,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     setEditedBasePath(null);
     setEditedParamsEnabled(null);
     setEditedDefaultLightbox(null);
+    setEditedLocaleSwitcher(null);
     setEditedProtection(null);
     setEditedTheme(null);
     setStatus('idle');
@@ -989,10 +1104,11 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     }
 
     const patch: Record<string, unknown> = { site: sitePatch };
-    if (paramsDirty || defaultLightboxDirty || protectionDirty) {
+    if (paramsDirty || defaultLightboxDirty || localeSwitcherDirty || protectionDirty) {
       patch['settings'] = {
         params: { enabled: currentParamsEnabled },
         ...(defaultLightboxDirty ? { defaultLightbox: currentDefaultLightbox } : {}),
+        ...(localeSwitcherDirty ? { localeSwitcher: currentLocaleSwitcher } : {}),
         ...(protectionDirty
           ? { mediaProtection: normalizeMediaProtection(currentProtection) }
           : {}),
@@ -1000,6 +1116,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     }
 
     const savedDefaultLightbox = defaultLightboxDirty ? currentDefaultLightbox : null;
+    const savedLocaleSwitcher = localeSwitcherDirty ? currentLocaleSwitcher : null;
     const savedProtection = protectionDirty ? normalizeMediaProtection(currentProtection) : null;
     void props.onSave(patch).then((outcome) => {
       if (outcome.ok) {
@@ -1008,12 +1125,16 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setEditedBasePath(null);
         setEditedParamsEnabled(null);
         setEditedDefaultLightbox(null);
+        setEditedLocaleSwitcher(null);
         setEditedProtection(null);
         setEditedTheme(null);
         setStatus('saved');
         setFailureKind(undefined);
         if (savedDefaultLightbox !== null) {
           setLoadedDefaultLightbox(savedDefaultLightbox);
+        }
+        if (savedLocaleSwitcher !== null) {
+          setLoadedLocaleSwitcher(savedLocaleSwitcher);
         }
         if (savedProtection !== null) {
           setLoadedMediaProtection(savedProtection);
@@ -1037,7 +1158,13 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
     setReapplySummary(null);
     setReapplyingProtection(true);
     const normalized = normalizeMediaProtection(currentProtection);
-    if (protectionDirty || paramsDirty || defaultLightboxDirty || siteDirty) {
+    if (
+      protectionDirty ||
+      paramsDirty ||
+      defaultLightboxDirty ||
+      localeSwitcherDirty ||
+      siteDirty
+    ) {
       const sitePatch: Record<string, unknown> = {};
       if (siteDirty) {
         sitePatch['name'] = trimmedName;
@@ -1049,6 +1176,7 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         settings: {
           params: { enabled: currentParamsEnabled },
           ...(defaultLightboxDirty ? { defaultLightbox: currentDefaultLightbox } : {}),
+          ...(localeSwitcherDirty ? { localeSwitcher: currentLocaleSwitcher } : {}),
           mediaProtection: normalized,
         },
       });
@@ -1061,9 +1189,13 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
       if (defaultLightboxDirty) {
         setLoadedDefaultLightbox(currentDefaultLightbox);
       }
+      if (localeSwitcherDirty) {
+        setLoadedLocaleSwitcher(currentLocaleSwitcher);
+      }
       setEditedProtection(null);
       setEditedParamsEnabled(null);
       setEditedDefaultLightbox(null);
+      setEditedLocaleSwitcher(null);
       if (siteDirty) {
         setEditedName(null);
         setEditedAuthor(null);
@@ -1102,7 +1234,13 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
         setEditedTheme(null);
         setThemeStatus('saved');
         setThemeFailureKind(undefined);
-        if (!siteDirty && !paramsDirty && !defaultLightboxDirty && !protectionDirty) {
+        if (
+          !siteDirty &&
+          !paramsDirty &&
+          !defaultLightboxDirty &&
+          !localeSwitcherDirty &&
+          !protectionDirty
+        ) {
           setStatus('saved');
           setFailureKind(undefined);
         }
@@ -1606,6 +1744,45 @@ export function SettingsPage(props: SettingsPageProps): ReactElement {
                   </span>
                 </div>
               </div>
+
+              {props.schemaVersion !== 1 ? (
+                <div className="st-row">
+                  <div className="st-row-info">
+                    <span className="st-row-label">{copy.localeSwitcherLabel}</span>
+                  </div>
+                  <div className="st-row-ctrl st-row-control">
+                    <div
+                      aria-label={copy.localeSwitcherLabel}
+                      className="psb-locale-mode-group"
+                      data-psb="settings-locale-switcher"
+                      data-testid="settings-locale-switcher"
+                      role="group"
+                    >
+                      {LOCALE_SWITCHER_MODES.map((mode) => {
+                        const selected = currentLocaleSwitcher === mode;
+                        return (
+                          <button
+                            aria-pressed={selected}
+                            className="psb-locale-mode-btn"
+                            data-psb={`settings-locale-switcher-option-${mode}`}
+                            data-value={mode}
+                            disabled={readOnly || status === 'saving'}
+                            key={mode}
+                            onClick={() => {
+                              clearFeedback();
+                              setEditedLocaleSwitcher(mode);
+                            }}
+                            type="button"
+                          >
+                            <LocaleSwitcherModeIcon mode={mode} />
+                            <span>{copy.localeSwitcherOptions[mode]}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
 
               {props.schemaVersion !== 1 ? (
                 <>

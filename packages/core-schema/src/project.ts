@@ -113,12 +113,31 @@ export function computeExifFrameTotalHeight(
   return photoHeight + computeExifFrameStripHeight(photoWidth, photoHeight, borderRatio);
 }
 
+/** 公开站语言切换器显示模式（ADR-0105 / D-306）。 */
+export const LocaleSwitcherModeSchema = z.enum([
+  'header-dropdown',
+  'header-inline',
+  'footer',
+  'hidden',
+]);
+export type LocaleSwitcherMode = z.infer<typeof LocaleSwitcherModeSchema>;
+export const DEFAULT_LOCALE_SWITCHER_MODE: LocaleSwitcherMode = 'header-dropdown';
+
+/** 解析公开站语言切换器显示模式（缺省回退 'header-dropdown'）。 */
+export function resolveLocaleSwitcherMode(settings?: {
+  readonly localeSwitcher?: LocaleSwitcherMode | undefined;
+}): LocaleSwitcherMode {
+  return settings?.localeSwitcher ?? DEFAULT_LOCALE_SWITCHER_MODE;
+}
+
 /** 站点级设置；params.enabled=false 时渲染层不得输出空参数容器（I-12）。 */
 export const SettingsSchema = z.object({
   params: z.object({ enabled: z.boolean() }),
   mediaProtection: MediaProtectionSettingsSchema.optional(),
   /** 站点级公开站全屏灯箱默认开关（缺省等效 false，ADR-0104 / D-305）。 */
   defaultLightbox: z.boolean().optional(),
+  /** 公开站语言切换器显示模式（缺省等效 'header-dropdown'，ADR-0105 / D-306）。 */
+  localeSwitcher: LocaleSwitcherModeSchema.optional(),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

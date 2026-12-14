@@ -19,5 +19,6 @@
   "ui.block.destination": "Continue to the new address",
   "ui.block.skip": "Skip to main content",
   "ui.block.navigation": "Site navigation",
+  "ui.block.languageSwitcher": "Language switcher",
   "ui.block.enhancement-failed": "Interactive enhancement is unavailable. The content remains readable."
 }

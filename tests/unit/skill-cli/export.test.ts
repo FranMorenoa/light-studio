@@ -156,11 +156,13 @@ describe('⑬ psb export（v2 放行，ADR-0085 / D-240）', () => {
       ...manifest.pages.map((page) => page.path),
       ...manifest.resources.map((resource) => resource.path),
       ...manifest.assets.flatMap((asset) => asset.files.map((file) => file.path)),
-    ].map((path) => `${V2_LOCALE}/${path}`);
+    ];
     const expectedEntries = [
       ...declared,
-      `${V2_LOCALE}/site-manifest.json`,
-      `${V2_LOCALE}/index.html`,
+      'site-manifest.json',
+      'index.html',
+      '.nojekyll',
+      '_headers',
     ].sort();
     expect(envelope.value?.['files']).toBe(expectedEntries.length);
     expect(Number(envelope.value?.['bytes'])).toBeGreaterThan(0);
@@ -168,7 +170,9 @@ describe('⑬ psb export（v2 放行，ADR-0085 / D-240）', () => {
 
     const unzipped = readZip(readFileSync(outZip));
     expect([...unzipped.keys()].sort()).toEqual(expectedEntries);
-    expect(unzipped.get(`${V2_LOCALE}/index.html`)?.toString('utf8')).toContain(V2_ADDRESS);
+    expect(unzipped.get('index.html')?.toString('utf8')).toContain(V2_ADDRESS);
+    expect(unzipped.get('.nojekyll')?.byteLength).toBe(0);
+    expect(unzipped.get('_headers')?.toString('utf8')).toContain('/assets/*');
     // 打包范围收窄：dist 根杂项与点开头目录不进包（预览缓存与回收区不冒充正式导出）。
     for (const banned of ['build-index.json', '.preview/', '.trash/']) {
       for (const key of unzipped.keys()) {

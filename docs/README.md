@@ -147,6 +147,7 @@ status: living
 - [ADR-0102 专业看片选片、批量整理与无损图片版权防盗保护体系](adr/0102-photo-culling-and-image-protection.md) —— 登记 D-303：向后兼容扩展 Asset（rating/pickFlag）与 Settings（mediaProtection），实现原片只读无损水印/相机 EXIF 底框与 paramsDigest 缓存失效联动、严格 script-src 'self' 访客防右键/禁拖拽外置脚本、Studio 批量持久化与看片工作台及设置页实时预览
 - [ADR-0103 内置零依赖 MCP 服务与 Studio AI 建站连接中心](adr/0103-builtin-mcp-server-and-ai-hub.md) —— 登记 D-304：在 packages/skill-cli 新增零重型第三方依赖的 stdio JSON-RPC 2.0 内置 MCP 服务（psb mcp），在 Studio 服务端提供带 .bak 备份的白名单客户端配置写入与 server 模式 403 隔离接口，并在工作台侧栏新增 #/ai「AI 建站助手」图形连接中心
 - [ADR-0104 无损 90° 旋转、构图焦点、双色氛围渐变、双格式自适应与公开站灯箱架构](adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md) —— 登记 D-305：落实 11111 五项架构决策——默认 AVIF+WebP 双格式响应图、图像旋正后上下双色柔和渐变氛围底、板块 clickAction='lightbox' 叠加站点 settings.defaultLightbox 默认便捷开关、跟随照片全局生效的原片只读无损 90° 顺时针旋转与归一化构图焦点 focalPoint，打通媒体派生与 Studio 服务端读写接口
+- [ADR-0105 可配置四态语言切换器与开箱即部署静态导出包](adr/0105-configurable-locale-switcher-and-deploy-ready-export.md) —— 冻结站点级四态语言切换器（header-dropdown / header-inline / footer / hidden）、零内联脚本外置渐进增强与单/多语言开箱即部署 ZIP 导出根布局，并校准 hosting-exits 托管路径指南。
 
 ## 开发与发布（dev/）
 
@@ -479,4 +480,5 @@ status: living
 - [2026-12-13 · D2-A 工作台无损 90° 旋转、焦点准星三画幅预览、组照丝滑排片与默认灯箱设置（工作树手记）](records/2026-12-13-d2a-工作树手记.md) —— D2-A 四项工作台界面交付（无损 90° 旋转即时刷新与焦点几何共旋、构图焦点准星与 16:9 / 1:1 / 3:4 三画幅实时裁切预览、>8 张组照全量拖拽排片与就地设封面及单帧附注、设置页 defaultLightbox 4 语开关）、8 张真机验收截图与全套门禁台账
 - [2026-12-13 · D2-B 导出站 597 块 AVIF+WebP 双格式、柔和双色氛围底、焦点对齐与暗房高清灯箱（工作树手记）](records/2026-12-13-d2b-工作树手记.md) —— D2-B 四项核心交付（597 块 <picture> AVIF+WebP 双格式升级与首屏 preload、构图焦点 object-position 与双色渐变氛围底及严格 CSP styleHashes、按需外置四语暗房全屏高清灯箱运行时、导出成品引用扫描兼容与双端 Playwright 实测）及主控合流指引
 - [2026-12-13 治理变更记录（三层语言治理与英文提交规范）](records/2026-12-13-治理变更.md) —— 依据 GOVERNANCE.md §8 记录 Owner 批准采纳的三层语言治理方案：AGENTS.md 与薄适配器转英文、新提交与 PR 标题转英文 Conventional Commits，保留历史中文提交与深层内部档案
+- [2026-12-14 E1 工作树手记（可配置四态语言切换器与开箱即部署静态导出包）](records/2026-12-14-e1-工作树手记.md) —— 记录 E1 在独立工作树 feat/e1-locale-switcher-export-ready 实现四态语言切换器、Studio 设置集成、开箱即部署 ZIP 打包及 hosting-exits 校准的全链路改动与验收状态。
 - [记录层约定](records/README.md) —— docs/records/ 放什么、怎么命名、为什么只增不改；发布与治理变更记录的固定四项

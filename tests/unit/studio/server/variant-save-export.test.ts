@@ -479,20 +479,20 @@ describe('Studio multi-variant save -> build -> preview -> publish -> check-expo
     expect(existsSync(defaultZipPath)).toBe(true);
 
     const defaultZip = readZip(await readFile(defaultZipPath));
-    const defaultZipHtml = defaultZip.get('zh-CN/index.html')?.toString('utf8') ?? '';
+    const defaultZipHtml = defaultZip.get('index.html')?.toString('utf8') ?? '';
     const defaultZipManifest = JSON.parse(
-      defaultZip.get('zh-CN/site-manifest.json')?.toString('utf8') ?? '{}',
+      defaultZip.get('site-manifest.json')?.toString('utf8') ?? '{}',
     ) as { pages?: Array<{ blocks?: Array<{ variantId: string }> }> };
     expect(defaultZipManifest.pages?.[0]?.blocks?.[0]?.variantId).toBe('default');
     expect(defaultZipHtml).toContain('data-variant-stage="default-stage"');
     expect(defaultZipHtml).not.toContain('split-stage');
 
     const defaultZipCss = [...defaultZip.entries()]
-      .filter(([name]) => name.startsWith('zh-CN/assets/') && name.endsWith('.css'))
+      .filter(([name]) => name.startsWith('assets/') && name.endsWith('.css'))
       .map(([, buf]) => buf.toString('utf8'))
       .join('\n');
     const defaultZipJs = [...defaultZip.entries()]
-      .filter(([name]) => name.startsWith('zh-CN/assets/') && name.endsWith('.mjs'))
+      .filter(([name]) => name.startsWith('assets/') && name.endsWith('.mjs'))
       .map(([, buf]) => buf.toString('utf8'))
       .join('\n');
     expect(defaultZipCss).toContain('hero-stage-default');
@@ -585,9 +585,9 @@ describe('Studio multi-variant save -> build -> preview -> publish -> check-expo
     expect(existsSync(splitZipPath)).toBe(true);
 
     const splitZip = readZip(await readFile(splitZipPath));
-    const splitZipHtml = splitZip.get('zh-CN/index.html')?.toString('utf8') ?? '';
+    const splitZipHtml = splitZip.get('index.html')?.toString('utf8') ?? '';
     const splitZipManifest = JSON.parse(
-      splitZip.get('zh-CN/site-manifest.json')?.toString('utf8') ?? '{}',
+      splitZip.get('site-manifest.json')?.toString('utf8') ?? '{}',
     ) as { pages?: Array<{ blocks?: Array<{ variantId: string }> }> };
     expect(splitZipManifest.pages?.[0]?.blocks?.[0]?.variantId).toBe('split');
     expect(splitZipHtml).toContain('data-variant-stage="split-stage"');
@@ -596,11 +596,11 @@ describe('Studio multi-variant save -> build -> preview -> publish -> check-expo
     expect(splitZipHtml).not.toContain('hero-stage-default');
 
     const splitZipCss = [...splitZip.entries()]
-      .filter(([name]) => name.startsWith('zh-CN/assets/') && name.endsWith('.css'))
+      .filter(([name]) => name.startsWith('assets/') && name.endsWith('.css'))
       .map(([, buf]) => buf.toString('utf8'))
       .join('\n');
     const splitZipJs = [...splitZip.entries()]
-      .filter(([name]) => name.startsWith('zh-CN/assets/') && name.endsWith('.mjs'))
+      .filter(([name]) => name.startsWith('assets/') && name.endsWith('.mjs'))
       .map(([, buf]) => buf.toString('utf8'))
       .join('\n');
     expect(splitZipCss).toContain('hero-stage-split');

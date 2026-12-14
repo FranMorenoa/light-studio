@@ -489,9 +489,13 @@ export function resolvePageBlocks(
     name: snapshot.project.site.name,
     author: snapshot.project.site.author,
     sourceLocale: snapshot.project.site.sourceLocale,
+    locales: snapshot.project.site.locales,
     locale: options.locale,
     basePath: snapshot.project.site.basePath,
     params: snapshot.project.settings.params,
+    ...(snapshot.project.settings.localeSwitcher === undefined
+      ? {}
+      : { localeSwitcher: snapshot.project.settings.localeSwitcher }),
     ...(snapshot.project.settings.mediaProtection === undefined
       ? {}
       : { mediaProtection: snapshot.project.settings.mediaProtection }),

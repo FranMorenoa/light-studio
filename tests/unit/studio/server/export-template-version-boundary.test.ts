@@ -238,7 +238,7 @@ describe('合法 v2：POST /api/export 成功导出（独立实例；ADR-0085 / 
         manifest.pages.length +
         manifest.resources.length +
         manifest.assets.reduce((sum, asset) => sum + asset.files.length, 0) +
-        2;
+        4;
       expect(value.files).toBe(declaredCount);
       expect(existsSync(value.out ?? '')).toBe(true);
       // ADR-0085：成功后幂等补 .gitignore 的 exports/ 行（夹具原本没有该文件）。

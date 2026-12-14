@@ -197,3 +197,4 @@ All fields below are strictly optional so existing `v1` and `v2` projects load w
 - **`Project.settings` optional fields**:
   - `mediaProtection?: { watermark?, exifFrame?, antiTheft? }` (`ADR-0102`, all disabled by default; `exifFrame` strictly excludes GPS coordinates).
   - `defaultLightbox?: boolean` (`ADR-0104`, defaults to `false`; enables site-wide lightbox zoom by default on blocks without an explicit `clickAction` override).
+  - `localeSwitcher?: 'header-dropdown' | 'header-inline' | 'footer' | 'hidden'` (`ADR-0105` / `D-306`, defaults to `'header-dropdown'` via `resolveLocaleSwitcherMode`; controls neutral-chrome visitor language switcher placement and auto-hides when `<= 1` effective locale or set to `'hidden'`).

@@ -18,6 +18,7 @@ import type {
   AssetRotationView,
   AssetSummaryView,
   ContentProblem,
+  LocaleSwitcherModeView,
   ProjectView,
 } from './types.js';
 
@@ -548,4 +549,17 @@ export function resolveAssetFocalPoint(
 /** 读取站点级默认灯箱开关（缺省回退 false，ADR-0104 / D-305）。 */
 export function resolveDefaultLightbox(project: Pick<ProjectView, 'settings'>): boolean {
   return project.settings.defaultLightbox === true;
+}
+
+/** 读取公开站语言切换器显示模式（缺省回退 'header-dropdown'，ADR-0105 / D-306）。 */
+export function resolveLocaleSwitcher(
+  project: Pick<ProjectView, 'settings'>,
+): LocaleSwitcherModeView {
+  const mode = project.settings.localeSwitcher;
+  return mode === 'header-dropdown' ||
+    mode === 'header-inline' ||
+    mode === 'footer' ||
+    mode === 'hidden'
+    ? mode
+    : 'header-dropdown';
 }

@@ -19,5 +19,6 @@
   "ui.block.destination": "前往新網址",
   "ui.block.skip": "跳到主內容",
   "ui.block.navigation": "網站導覽",
+  "ui.block.languageSwitcher": "語言切換",
   "ui.block.enhancement-failed": "互動暫時無法使用，仍可閱讀靜態內容。"
 }

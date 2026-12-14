@@ -19,5 +19,6 @@
   "ui.block.destination": "前往新地址",
   "ui.block.skip": "跳到主内容",
   "ui.block.navigation": "网站导航",
+  "ui.block.languageSwitcher": "语言切换",
   "ui.block.enhancement-failed": "交互暂时不可用，仍可阅读静态内容。"
 }

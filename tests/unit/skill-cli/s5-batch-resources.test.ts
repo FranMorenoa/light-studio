@@ -449,7 +449,7 @@ describe('S5 v2 resource closure and snapshot protection', () => {
 
     // usedBy 必须等于真实 HTML 引用该资源的页面集合。
     for (const resource of manifest.resources) {
-      expect(['style', 'image']).toContain(resource.kind);
+      expect(['style', 'image', 'script']).toContain(resource.kind);
       expect(resource.path.startsWith('assets/')).toBe(true);
       expect(resource.usedBy.length, resource.path).toBeGreaterThan(0);
       const referencedBy = manifest.pages

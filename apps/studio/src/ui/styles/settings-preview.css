@@ -810,3 +810,57 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.psb-locale-mode-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.psb-locale-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--psb-line-strong);
+  border-radius: var(--psb-radius-md);
+  background: var(--psb-surface);
+  color: var(--psb-text-muted);
+  font-family: inherit;
+  font-size: var(--psb-text-compact);
+  font-weight: var(--psb-weight-medium);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--psb-motion-fast) var(--psb-ease),
+    border-color var(--psb-motion-fast) var(--psb-ease),
+    color var(--psb-motion-fast) var(--psb-ease);
+}
+
+.psb-locale-mode-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.psb-locale-mode-btn:hover:not(:disabled) {
+  color: var(--psb-text);
+  background: var(--psb-hover);
+  border-color: var(--psb-accent-line, var(--psb-line-strong));
+}
+
+.psb-locale-mode-btn[aria-pressed='true'] {
+  color: var(--psb-text);
+  background: var(--psb-accent-dim);
+  border-color: var(--psb-accent);
+}
+
+.psb-locale-mode-btn:focus-visible {
+  outline: 2px solid var(--psb-accent);
+  outline-offset: 2px;
+}
+
+.psb-locale-mode-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

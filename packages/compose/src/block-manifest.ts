@@ -4,6 +4,7 @@ import type {
   BlockClickAction,
   BlockSourceSnapshot,
   HreflangEntry,
+  LocaleSwitcherMode,
   PageArtifactKind,
   PageHeadingMode,
   ResolvedPageBlocks,
@@ -11,7 +12,11 @@ import type {
   SiteManifestV2,
   SiteTheme,
 } from '@psb/core-schema';
-import { SiteManifestV2Schema, pageArtifactPath } from '@psb/core-schema';
+import {
+  SiteManifestV2Schema,
+  pageArtifactPath,
+  resolveLocaleSwitcherMode,
+} from '@psb/core-schema';
 import { computeSourceFingerprints } from './fingerprints.js';
 import { localized as resolveLocalizedValue } from './block-inputs.js';
 import { blockPageArtifactInputs } from './page-artifact.js';
@@ -27,6 +32,8 @@ export interface BlockPageView {
   readonly sourceLocale: string;
   readonly basePath: string;
   readonly hreflangBasePath?: string;
+  readonly locales?: readonly string[] | undefined;
+  readonly localeSwitcher?: LocaleSwitcherMode | undefined;
   readonly siteName: string;
   readonly footer: string;
   readonly navigation: readonly { readonly label: string; readonly address: string }[];
@@ -78,6 +85,8 @@ export function createBlockPageView(
     locale,
     sourceLocale: project.site.sourceLocale,
     basePath: project.site.basePath,
+    locales: project.site.locales,
+    localeSwitcher: resolveLocaleSwitcherMode(project.settings),
     siteName: project.site.name,
     footer: localized(project.site.footer),
     navigation: project.navigation

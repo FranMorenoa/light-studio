@@ -67,6 +67,7 @@ export type {
   AntiTheftSettings,
   ExifFrameFields,
   ExifFrameSettings,
+  LocaleSwitcherMode,
   MediaProtectionSettings,
   NavigationItem,
   Project,
@@ -128,7 +129,11 @@ export type {
 // 函数：纯计算，无 I/O（docs/specs/data-model.md §3、docs/architecture/packages.md §5.1）
 export { graphemeCount, zDisplayText, zLocalized } from './primitives.js';
 export { effectiveAssetDimensions, isDefaultFocalPoint, normalizeFocalPoint } from './asset.js';
-export { computeExifFrameStripHeight, computeExifFrameTotalHeight } from './project.js';
+export {
+  computeExifFrameStripHeight,
+  computeExifFrameTotalHeight,
+  resolveLocaleSwitcherMode,
+} from './project.js';
 // 函数：zod 错误 → 结构诊断（docs/specs/diagnostics.md §7、docs/ARCHITECTURE.md §6）
 export { toSchemaDiagnostics } from './schema-diagnostics.js';
 // 函数：地址 → 页面产物路径（docs/specs/build-output.md §2、ADR-0017 / D-079）
@@ -241,8 +246,10 @@ export {
 // 常量：project.json（docs/specs/data-model.md §6.4）
 export {
   AntiTheftSettingsSchema,
+  DEFAULT_LOCALE_SWITCHER_MODE,
   ExifFrameFieldsSchema,
   ExifFrameSettingsSchema,
+  LocaleSwitcherModeSchema,
   MediaProtectionSettingsSchema,
   NavigationItemSchema,
   ProjectSchema,
