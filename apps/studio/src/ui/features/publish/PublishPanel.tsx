@@ -20,6 +20,7 @@ import type { StudioClient } from '../../data/client.js';
 import { useRuntimeContext } from '../../data/runtime-context.js';
 import type { PublishRecordPayload, PublishReleasesPayload } from '../../data/types.js';
 import { IconFolder } from '../library/u3-icons.js';
+import { DeploySyncSection } from './DeploySyncSection.js';
 import {
   CLOUDFLARE_DIRECT_UPLOAD_MAX_FILES,
   checkExportStateFromResult,
@@ -610,6 +611,17 @@ export function PublishPanel(props: PublishPanelProps): ReactElement {
         setSelectedRollbackTarget(undefined);
       }}
       onConfirmRollback={confirmRollback}
+      deploySyncSlot={
+        !isServer ? (
+          <DeploySyncSection
+            client={client}
+            isServerMode={isServer}
+            {...(props.projectRoot === undefined ? {} : { projectRoot: props.projectRoot })}
+            publishRunning={action.status === 'running'}
+            readOnly={props.readOnly === true}
+          />
+        ) : null
+      }
     />
   );
 }
@@ -662,6 +674,8 @@ export interface PublishPanelViewProps {
   readonly onOpenRollbackConfirm?: (targetPublishId?: string) => void;
   readonly onCancelRollbackConfirm?: () => void;
   readonly onConfirmRollback?: () => void;
+  /** 第 2 期桌面端多平台一键同步上线面板插槽（自托管模式为 null）。 */
+  readonly deploySyncSlot?: ReactElement | null;
 }
 
 export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
@@ -943,6 +957,8 @@ export function PublishPanelView(props: PublishPanelViewProps): ReactElement {
             </ol>
           </details>
         </section>
+
+        {props.deploySyncSlot ?? null}
       </div>
 
       <Toast

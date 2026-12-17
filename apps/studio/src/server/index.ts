@@ -19,6 +19,7 @@ import { createUlid } from '@psb/skill-cli';
 import { generateToken, writeSessionFile } from './auth.js';
 import { BackupRestoreManager } from './backup-restore.js';
 import { BlockPreviewAssetStore } from './block-preview.js';
+import { DeployTaskRegistry } from './deploy-sync.js';
 import { sendEnvelope } from './http.js';
 import { MediaSession } from './media.js';
 import { handleRequest, type RouterDeps } from './routes.js';
@@ -141,6 +142,7 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
   const hub = new EventHub();
   const media = new MediaSession();
   const blockPreviewAssets = new BlockPreviewAssetStore();
+  const deployTaskRegistry = new DeployTaskRegistry();
   const watcher = new ProjectWatcher((path) => {
     hub.broadcast({ type: 'file.changed', path });
   });
@@ -224,6 +226,10 @@ export async function createStudioServer(options: StudioServerOptions): Promise<
       releaseLinkAdapter,
       pinnedProjectRoot: root,
       lifecycleMutex,
+      deployTaskRegistry,
+      ...(options.deployFetchImpl === undefined
+        ? {}
+        : { deployFetchImpl: options.deployFetchImpl }),
       ...(options.adminOrigin === undefined ? {} : { adminOrigin: options.adminOrigin }),
       ...(serverAuth === undefined ? {} : { serverAuth }),
       ...(uploadManager === undefined ? {} : { uploadManager }),

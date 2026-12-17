@@ -69,4 +69,9 @@ contextBridge.exposeInMainWorld('psbDesktop', {
   openUpdatePage: (url) => ipcRenderer.invoke('psb:update:open-page', url),
   // AI 协作说明（ADR-0089）：本机生成的纯文本（含站点绝对目录与正式命令）。
   getAiInstructions: () => ipcRenderer.invoke('psb:ai:instructions'),
+  // 第 2 期多平台同步保险箱与主进程安全中继（ADR-0106）：不向渲染进程回传明文密钥。
+  deployVaultStatus: () => ipcRenderer.invoke('psb:deploy-vault:status'),
+  deployVaultSave: (payload) => ipcRenderer.invoke('psb:deploy-vault:save', payload),
+  deployVaultDelete: (profileKey) => ipcRenderer.invoke('psb:deploy-vault:delete', profileKey),
+  deployRunWithSecret: (payload) => ipcRenderer.invoke('psb:deploy:run', payload),
 });

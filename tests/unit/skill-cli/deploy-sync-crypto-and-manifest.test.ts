@@ -1,0 +1,207 @@
+import { createHash } from 'node:crypto';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import {
+  MAX_DEPLOY_SNAPSHOTS,
+  blake3Hex,
+  cacheControlForPath,
+  clearDeploySnapshots,
+  cloudflareAssetHash,
+  computeGitBlobSha1,
+  computeManagedDiff,
+  contentTypeForPath,
+  listDeploySnapshots,
+  normalizeOssRegion,
+  readDeploySnapshot,
+  readDeployTargets,
+  sanitizeSecretText,
+  saveDeploySnapshot,
+  saveDeployTarget,
+  signOssV4Request,
+  type DeployBundleFile,
+} from '../../../packages/skill-cli/src/index.js';
+import { copyMinimalFixture, removeDir } from './helpers.js';
+
+const createdDirs: string[] = [];
+
+afterEach(async () => {
+  for (const dir of createdDirs.splice(0)) {
+    await removeDir(dir);
+  }
+});
+
+describe('deploy-sync 加密摘要与阿里云 OSS V4 签名', () => {
+  it('BLAKE3 命中官方标准向量且正确计算 Cloudflare 32 位资产哈希', () => {
+    expect(blake3Hex(new Uint8Array(0))).toBe(
+      'af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262',
+    );
+    expect(blake3Hex(new Uint8Array([0]))).toBe(
+      '2d3adedff11b61f14c886e35afa036736dcd87a74d27b5c1510225d0f592e213',
+    );
+    expect(blake3Hex('abc')).toBe(
+      '6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85',
+    );
+
+    // 多分块树形折叠（> 1024 字节）输出合法且对任意字节敏感
+    const bufA = new Uint8Array(2500).fill(7);
+    const bufB = new Uint8Array(2500).fill(7);
+    bufB[2049] = 8;
+    const hA = blake3Hex(bufA);
+    const hB = blake3Hex(bufB);
+    expect(hA).toMatch(/^[a-f0-9]{64}$/u);
+    expect(hA).not.toBe(hB);
+
+    const htmlBytes = Buffer.from('<h1>Hi</h1>', 'utf8');
+    const assetHash = cloudflareAssetHash(htmlBytes, 'zh-CN/index.html');
+    expect(assetHash).toHaveLength(32);
+    expect(assetHash).toBe(blake3Hex(`${htmlBytes.toString('base64')}html`).slice(0, 32));
+  });
+
+  it('OSS V4 签名规范化地域、路径编码、Scope 与附加头信息', () => {
+    expect(normalizeOssRegion('oss-cn-hongkong')).toBe('cn-hongkong');
+    expect(normalizeOssRegion('CN-HANGZHOU')).toBe('cn-hangzhou');
+    expect(() => normalizeOssRegion('bad region!')).toThrow();
+
+    const fixedNow = new Date('2026-12-16T08:30:00.000Z');
+    const signed = signOssV4Request({
+      method: 'PUT',
+      bucket: 'light-gallery',
+      region: 'oss-cn-hongkong',
+      objectKey: 'my site/zh-CN/photo 1.avif',
+      headers: {
+        'content-type': 'image/avif',
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+      payloadSha256: 'ab'.repeat(32),
+      accessKeyId: 'LTAI_TEST_ID_1234',
+      accessKeySecret: 'TEST_SECRET_VALUE',
+      now: fixedNow,
+    });
+
+    expect(signed.url).toBe(
+      'https://light-gallery.oss-cn-hongkong.aliyuncs.com/my%20site/zh-CN/photo%201.avif',
+    );
+    expect(signed.scope).toBe('20261216/cn-hongkong/oss/aliyun_v4_request');
+    expect(signed.headers['x-oss-date']).toBe('20261216T083000Z');
+    expect(signed.headers['authorization']).toMatch(
+      /^OSS4-HMAC-SHA256 Credential=LTAI_TEST_ID_1234\/20261216\/cn-hongkong\/oss\/aliyun_v4_request,AdditionalHeaders=cache-control;host,Signature=[a-f0-9]{64}$/u,
+    );
+    expect(signed.canonicalRequest).toContain('/light-gallery/my%20site/zh-CN/photo%201.avif');
+  });
+});
+
+describe('deploy-sync 受管差量防误删、快照留存与目标配置脱敏', () => {
+  it('computeManagedDiff 仅删除曾经登记在受管清单里的失效文件，绝不删 CNAME 或无关文件', () => {
+    const fileHtml: DeployBundleFile = {
+      path: 'index.html',
+      bytes: new TextEncoder().encode('<html>new</html>'),
+      sha256: '1'.repeat(64),
+      contentType: contentTypeForPath('index.html'),
+      cacheControl: cacheControlForPath('index.html'),
+    };
+    const fileNewImg: DeployBundleFile = {
+      path: 'zh-CN/assets/new.avif',
+      bytes: new TextEncoder().encode('avif-bytes'),
+      sha256: '2'.repeat(64),
+      contentType: contentTypeForPath('zh-CN/assets/new.avif'),
+      cacheControl: cacheControlForPath('zh-CN/assets/new.avif'),
+    };
+
+    const previousManaged = new Set(['index.html', 'zh-CN/assets/old.avif', 'CNAME']);
+    const remoteHashes = new Map([
+      ['index.html', 'old-sha'],
+      ['zh-CN/assets/old.avif', 'old-img-sha'],
+      ['README.md', 'readme-sha'],
+      ['CNAME', 'cname-sha'],
+    ]);
+
+    const diff = computeManagedDiff([fileHtml, fileNewImg], previousManaged, remoteHashes, (f) =>
+      computeGitBlobSha1(f.bytes),
+    );
+
+    expect(diff.added).toEqual(['zh-CN/assets/new.avif']);
+    expect(diff.updated).toEqual(['index.html']);
+    // old.avif 会被清理；README.md 未受管、CNAME 受保护，均不进入删除名单
+    expect(diff.deleted).toEqual(['zh-CN/assets/old.avif']);
+    expect(diff.deleted).not.toContain('README.md');
+    expect(diff.deleted).not.toContain('CNAME');
+  });
+
+  it('saveDeployTarget 拒绝混入疑似令牌文本并原子保存干净目标配置', async () => {
+    const root = await copyMinimalFixture('sync-targets');
+    createdDirs.push(root);
+
+    const rejected = await saveDeployTarget(root, {
+      platform: 'github-pages',
+      owner: 'lightstudio-hq',
+      repo: 'ghp_1234567890abcdef',
+      branch: 'gh-pages',
+      publishDir: '/',
+    });
+    expect(rejected.ok).toBe(false);
+
+    const saved = await saveDeployTarget(root, {
+      platform: 'cloudflare-pages',
+      accountId: 'acc_123',
+      projectName: 'light-demo',
+      branch: 'main',
+      environment: 'production',
+      customDomain: 'gallery.example.com',
+    });
+    expect(saved.ok).toBe(true);
+
+    const loaded = await readDeployTargets(root);
+    const cfTarget = loaded.targets['cloudflare-pages'];
+    expect(cfTarget?.platform === 'cloudflare-pages' ? cfTarget.projectName : undefined).toBe(
+      'light-demo',
+    );
+  });
+
+  it('saveDeploySnapshot 最多保留 K=3 份去重快照并支持读取与一键清空', async () => {
+    const root = await copyMinimalFixture('sync-snapshots');
+    createdDirs.push(root);
+
+    const sampleFile = (content: string): DeployBundleFile => ({
+      path: 'index.html',
+      bytes: new TextEncoder().encode(content),
+      sha256: createHash('sha256').update(content, 'utf8').digest('hex'),
+      contentType: 'text/html; charset=utf-8',
+      cacheControl: 'no-cache',
+    });
+
+    for (let i = 1; i <= 4; i += 1) {
+      await saveDeploySnapshot(root, {
+        snapshotId: `snap-000${String(i)}`,
+        platform: 'alibaba-oss',
+        targetKey: 'cn-hongkong:bucket-a',
+        editionTag: `v1.${String(i)}`,
+        files: [sampleFile(`<html>v${String(i)}</html>`)],
+        now: () => new Date(Date.UTC(2026, 11, 16, 10, i, 0)),
+      });
+    }
+
+    const listed = await listDeploySnapshots(root);
+    expect(listed.snapshots).toHaveLength(MAX_DEPLOY_SNAPSHOTS);
+    expect(listed.snapshots.map((s) => s.snapshotId)).toEqual([
+      'snap-0004',
+      'snap-0003',
+      'snap-0002',
+    ]);
+    expect(await readDeploySnapshot(root, 'snap-0001')).toBeNull();
+    const snap2 = await readDeploySnapshot(root, 'snap-0002');
+    expect(snap2?.files[0]?.path).toBe('index.html');
+
+    const cleared = await clearDeploySnapshots(root);
+    expect(cleared.clearedCount).toBe(3);
+    expect((await listDeploySnapshots(root)).snapshots).toHaveLength(0);
+  });
+
+  it('sanitizeSecretText 彻底抹除错误文案中的密钥、Bearer 与 OSS 签名串', () => {
+    const raw =
+      'Failed Bearer my-secret-token-xyz and LTAI5tSecretKeyHere and OSS4-HMAC-SHA256 Credential=abc/def/oss/aliyun_v4_request';
+    const clean = sanitizeSecretText(raw, ['my-secret-token-xyz']);
+    expect(clean).not.toContain('my-secret-token-xyz');
+    expect(clean).not.toContain('LTAI5tSecretKeyHere');
+    expect(clean).not.toContain('Credential=abc');
+  });
+});

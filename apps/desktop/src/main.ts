@@ -32,6 +32,7 @@ import {
   Menu,
   nativeImage,
   Notification,
+  safeStorage,
   session as electronSession,
   shell,
   Tray,
@@ -57,6 +58,12 @@ import {
   type DesktopLocale,
 } from './i18n.js';
 import { createLauncherWindow } from './launcher-window.js';
+import {
+  deleteVaultSecret,
+  listVaultStatus,
+  runStudioDeployWithVault,
+  saveVaultSecret,
+} from './deploy-vault.js';
 import { isAllowedBackupFileName, restoreProjectArchive } from './restore-project.js';
 
 import {
@@ -297,6 +304,24 @@ ipcMain.handle('psb:update:open-page', (_event, url: unknown) => openUpdatePage(
 // AI 协作说明（ADR-0089）：本机生成，含当前站点绝对目录、正式命令与冲突处置。
 // 返回空串表示还没有打开的站点（设置页据此不渲染卡片）。
 ipcMain.handle('psb:ai:instructions', () => buildAiInstructions());
+// 第 2 期一键同步上线凭证保险箱与主进程安全中继（ADR-0106）：只回传脱敏摘要，永不向渲染层泄露明文密钥。
+ipcMain.handle('psb:deploy-vault:status', () =>
+  listVaultStatus(app.getPath('userData'), safeStorage),
+);
+ipcMain.handle('psb:deploy-vault:save', (_event, payload: unknown) =>
+  saveVaultSecret(app.getPath('userData'), safeStorage, payload),
+);
+ipcMain.handle('psb:deploy-vault:delete', (_event, profileKey: unknown) =>
+  deleteVaultSecret(app.getPath('userData'), profileKey),
+);
+ipcMain.handle('psb:deploy:run', (_event, rawRequest: unknown) =>
+  runStudioDeployWithVault({
+    userDataDir: app.getPath('userData'),
+    adapter: safeStorage,
+    session,
+    rawRequest,
+  }),
+);
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

@@ -149,16 +149,33 @@
 | `PUT` | `/api/backup/restore/:restoreId/chunk/:index` | 二进制分片流（`application/octet-stream`） | `{ index, bytes }`（同走 `respondBinaryChunkWrite` 四重 CSRF 守卫，4 MiB 默认分片可安全穿过 Nginx `client_max_body_size 16m` 限制） |
 | `POST` | `/api/backup/restore/:restoreId/commit` | `{ confirmReplace?: boolean }` | `{ siteName, restoredFiles, gitRestored, initializedGit, restoredAt }`（校验全部分片与 `sha256`，流式 `gunzip` + 纯 JS POSIX/PAX/GNU-LongName ustar 解析；拒绝符号链接/硬链接/设备节点/路径穿越、仅放行白名单顶层条目并严禁触碰 `.studio/` 与 `.lock`、防压缩炸弹，校验归档内为合法 v2 项目后再于 `.lock` 内原子替换并保留 `.studio/auth.json` 与当前登录会话；若归档不含 `.git/` 则自动补写默认 `.gitignore`/`.gitattributes` 并新建 Git 首提交，同时在后台补全缺失的派生图） |
 
-### 6.3 `server` 模式下显式禁用的 5 类桌面专属路由
+### 6.3 `server` 模式下显式禁用的桌面专属路由
 
-在 `runtimeMode === 'server'` 时，以下 5 类仅属于本机桌面的路由在鉴权通过后、业务分发前明确拦截（返回 `403 { ok: false, errorKind: 'precondition', reason: 'desktop-only' }` 或 `404`）：
+在 `runtimeMode === 'server'` 时，以下仅属于本机桌面的路由在鉴权通过后、业务分发前明确拦截（返回 `403 { ok: false, errorKind: 'precondition', reason: 'desktop-only' }` 或 `404`）：
 
 1. `POST /api/open`
 2. `POST /api/migration/*`（`plan` / `apply` / `inspect` / `recover`）
 3. `POST /api/import/scan`
 4. `POST /api/import/apply`
 5. `GET /api/import/thumb/:sha`
+6. `POST /api/mcp/apply`
+7. `GET / POST /api/deploy/*`（第 2 期桌面端多平台一键同步接口，见 §7）
 
 ### 6.4 HEIC 与相机 RAW 轻量上传及预览约定（ADR-0098 / D-295～D-296）
 
 - 桌面扫描导入、自托管 3 步断点分片上传与前端文件选择框同步放行 `HEIC`（`.heic`/`.heif` → `image/heic`）与 8 种相机 `RAW`（`.dng`/`.cr2`/`.cr3`/`.nef`/`.arw`/`.raf`/`.orf`/`.rw2` → `image/x-*`），同时在 `/api/asset/:id/image` 缺少派生图且原件 `mime` 为浏览器不可直渲格式（`image/heic`、`image/tiff`、`image/x-*`）时按需生成临时 WebP 回退返回，确保缩略图与详情大图可读。
+
+## 7. 第 2 期桌面端多平台一键同步上线接口（ADR-0106 / D-307）
+
+仅在 `runtimeMode === 'desktop'` 开放（`server` 模式一律 `403 desktop-only`），全部响应遵循 `{ ok, value } / Failure` 信封与 `x-psb-token` + 同源校验；服务层严禁落盘任何接口入参中的 `credentials`，报错文本须脱敏：
+
+| 方法 | 路径 | 请求 | 成功载荷 / 语义 |
+| --- | --- | --- | --- |
+| `GET` | `/api/deploy/overview` | — | `{ targets, ledger, snapshots }`（只读聚合 `.studio/deploy-targets.json`、`.studio/deployments.json` 与 `.studio/deploy-snapshots/` 最近 `K=3` 快照摘要，绝不含密钥） |
+| `POST` | `/api/deploy/targets` | `{ target }` | `{ targets }`（校验非敏感目标参数并拒绝疑似密钥/令牌写入后原子保存至 `.studio/deploy-targets.json`） |
+| `POST` | `/api/deploy/preflight` | `{ target, credentials }` | `DeployPreflightResult`（核对 `dist/` 就绪度与远端平台权限/配置，只读不写盘） |
+| `POST` | `/api/deploy/plan` | `{ target, credentials }` | `DeploySyncPlan`（计算受管文件 `added / updated / deleted / unchangedCount` 差量预览） |
+| `POST` | `/api/deploy/sync` | `{ target, credentials, editionTag?, note? }` | `202 { taskId }`（占用 `TaskRunner` `'deploy-sync'` 槽位，与 `build`/`publish` 互斥；通过 `/api/events` 推送 `task.progress` 与 `task.done`，任务结果可通过 `GET /api/deploy/status/:taskId` 查询） |
+| `POST` | `/api/deploy/rollback` | `{ target, credentials, remoteDeploymentId?, commitSha?, snapshotId?, editionTag? }` | `202 { taskId }`（同样走 `TaskRunner` `'deploy-sync'` 与 SSE，按平台原子恢复历史版本并执行公网巡检写回档案单） |
+| `GET` | `/api/deploy/status/:taskId` | — | `{ taskId, status: 'running' \| 'done', kind: 'sync' \| 'rollback', result? }`（返回无密钥同步/恢复执行摘要；未命中给 `precondition / not-found`） |
+| `POST` | `/api/deploy/snapshots/clear` | `{}` | `{ clearedCount, freedBytes }`（清理项目内 `.studio/deploy-snapshots/` 全部本地恢复快照） |

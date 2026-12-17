@@ -1,0 +1,559 @@
+import {
+  CLOUDFLARE_DIRECT_UPLOAD_MAX_FILES,
+  CLOUDFLARE_MAX_FILE_BYTES,
+} from '../../commands/deploy-check.js';
+import type { CommandContext } from '../../types.js';
+import { cloudflareAssetHash } from '../blake3.js';
+import { collectDeployReadyBundle } from '../manifest.js';
+import {
+  sanitizeSecretText,
+  type CloudflarePagesCredentials,
+  type CloudflarePagesTarget,
+  type DeployBundleFile,
+  type DeployBundleSummary,
+  type DeploySyncNotice,
+  type DeploySyncPlan,
+  type DeploySyncProgress,
+} from '../types.js';
+
+const DEFAULT_CF_API = 'https://api.cloudflare.com/client/v4';
+const CHECK_MISSING_BATCH = 1000;
+const UPLOAD_MAX_BATCH_BYTES = 20 * 1024 * 1024;
+const UPLOAD_MAX_BATCH_COUNT = 200;
+
+export interface CloudflareProviderOptions {
+  readonly fetchImpl?: typeof fetch;
+  readonly apiBaseUrl?: string;
+  readonly pollIntervalMs?: number;
+  readonly maxPollAttempts?: number;
+}
+
+interface CfEnvelope<T> {
+  readonly success?: boolean;
+  readonly result?: T;
+  readonly errors?: readonly { readonly message?: string; readonly code?: number }[];
+}
+
+function findDoubleWildcardRule(headersText: string): string | null {
+  for (const rawLine of headersText.split(/\r?\n/u)) {
+    const line = rawLine.trim();
+    if (
+      line === '' ||
+      line.startsWith('#') ||
+      rawLine.startsWith(' ') ||
+      rawLine.startsWith('\t')
+    ) {
+      continue;
+    }
+    if ((line.match(/\*/gu)?.length ?? 0) > 1) {
+      return line;
+    }
+  }
+  return null;
+}
+
+async function cfJson<T>(
+  fetchImpl: typeof fetch,
+  url: string,
+  bearer: string,
+  secrets: readonly string[],
+  init?: RequestInit,
+): Promise<T> {
+  const headers = new Headers(init?.headers);
+  headers.set('authorization', `Bearer ${bearer}`);
+  if (init?.body !== undefined && typeof init.body === 'string' && !headers.has('content-type')) {
+    headers.set('content-type', 'application/json');
+  }
+  const res = await fetchImpl(url, {
+    ...init,
+    headers,
+  });
+  let parsed: CfEnvelope<T>;
+  try {
+    parsed = (await res.json()) as CfEnvelope<T>;
+  } catch (err) {
+    const msg = sanitizeSecretText(err instanceof Error ? err.message : String(err), secrets);
+    throw new Error(`Cloudflare 接口返回非 JSON 响应（HTTP ${String(res.status)}）：${msg}`, {
+      cause: err,
+    });
+  }
+  if (!res.ok || parsed.success !== true) {
+    const firstErr = parsed.errors?.[0]?.message ?? `HTTP ${String(res.status)}`;
+    throw new Error(`Cloudflare API 拒绝请求：${sanitizeSecretText(firstErr, secrets)}`);
+  }
+  return parsed.result as T;
+}
+
+function resolveProductionUrl(target: CloudflarePagesTarget, subdomain?: string): string {
+  if (target.customDomain !== undefined && target.customDomain.trim() !== '') {
+    return `https://${target.customDomain.trim().replace(/^https?:\/\//iu, '')}`;
+  }
+  if (subdomain !== undefined && subdomain.trim() !== '') {
+    return subdomain.includes('.') ? `https://${subdomain}` : `https://${subdomain}.pages.dev`;
+  }
+  return `https://${target.projectName.trim()}.pages.dev`;
+}
+
+function validateCloudflareBundleNotices(
+  summary: DeployBundleSummary,
+  headersText: string,
+): DeploySyncNotice[] {
+  const notices: DeploySyncNotice[] = [];
+  if (summary.maxFileBytes > CLOUDFLARE_MAX_FILE_BYTES) {
+    notices.push({
+      code: 'cloudflare.max_file_bytes',
+      severity: 'error',
+      message: `单个文件超过 Cloudflare Pages 的 25 MiB 上限：${summary.maxFilePath}。`,
+    });
+  }
+  const badRule = findDoubleWildcardRule(headersText);
+  if (badRule !== null) {
+    notices.push({
+      code: 'cloudflare.headers_double_wildcard',
+      severity: 'error',
+      message: `_headers 中存在含多个星号的路径规则（${badRule}），会被 Cloudflare Pages 忽略。`,
+    });
+  }
+  if (summary.totalFiles > CLOUDFLARE_DIRECT_UPLOAD_MAX_FILES) {
+    notices.push({
+      code: 'cloudflare.over_web_drop_cap',
+      severity: 'info',
+      message: `当前站点共 ${String(summary.totalFiles)} 个文件，桌面直传通道会自动绕开网页拖拽的 1,000 文件限制。`,
+    });
+  }
+  return notices;
+}
+
+async function verifyProjectAndUrl(
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  options: CloudflareProviderOptions,
+): Promise<{ readonly resolvedUrl: string }> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const apiBase = (options.apiBaseUrl ?? DEFAULT_CF_API).replace(/\/+$/u, '');
+  const accountId = encodeURIComponent(target.accountId.trim());
+  const projectName = encodeURIComponent(target.projectName.trim());
+  const projectInfo = await cfJson<{ readonly subdomain?: string }>(
+    fetchImpl,
+    `${apiBase}/accounts/${accountId}/pages/projects/${projectName}`,
+    creds.apiToken,
+    [creds.apiToken],
+    { method: 'GET' },
+  );
+  return {
+    resolvedUrl: resolveProductionUrl(target, projectInfo?.subdomain),
+  };
+}
+
+export async function preflightCloudflarePages(
+  root: string,
+  ctx: CommandContext,
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  options: CloudflareProviderOptions = {},
+): Promise<{
+  readonly ok: boolean;
+  readonly resolvedUrl?: string;
+  readonly notices: readonly DeploySyncNotice[];
+  readonly bundle: DeployBundleSummary | null;
+}> {
+  const collected = await collectDeployReadyBundle(root, ctx);
+  if (!collected.ok) {
+    return {
+      ok: false,
+      notices: [
+        {
+          code: 'bundle.not_ready',
+          severity: 'error',
+          message: `导出产物尚未就绪（${collected.failure.errorKind}），请先构建正式站点。`,
+        },
+      ],
+      bundle: null,
+    };
+  }
+  const notices = validateCloudflareBundleNotices(collected.summary, collected.headersText);
+  const secrets = [creds.apiToken];
+  try {
+    const info = await verifyProjectAndUrl(target, creds, options);
+    const hasError = notices.some((n) => n.severity === 'error');
+    return {
+      ok: !hasError,
+      resolvedUrl: info.resolvedUrl,
+      notices,
+      bundle: collected.summary,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      notices: [
+        ...notices,
+        {
+          code: 'cloudflare.auth_or_project_error',
+          severity: 'error',
+          message: sanitizeSecretText(err instanceof Error ? err.message : String(err), secrets),
+        },
+      ],
+      bundle: collected.summary,
+    };
+  }
+}
+
+async function getUploadJwtAndMissing(
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  files: readonly DeployBundleFile[],
+  options: CloudflareProviderOptions,
+): Promise<{
+  readonly uploadJwt: string;
+  readonly resolvedUrl: string;
+  readonly manifest: Record<string, string>;
+  readonly hashByPath: Map<string, string>;
+  readonly missingHashes: Set<string>;
+}> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const apiBase = (options.apiBaseUrl ?? DEFAULT_CF_API).replace(/\/+$/u, '');
+  const accountId = encodeURIComponent(target.accountId.trim());
+  const projectName = encodeURIComponent(target.projectName.trim());
+  const secrets = [creds.apiToken];
+
+  const { resolvedUrl } = await verifyProjectAndUrl(target, creds, options);
+  const tokenResp = await cfJson<{ readonly jwt?: string }>(
+    fetchImpl,
+    `${apiBase}/accounts/${accountId}/pages/projects/${projectName}/upload-token`,
+    creds.apiToken,
+    secrets,
+    { method: 'GET' },
+  );
+  const uploadJwt = tokenResp?.jwt?.trim() ?? '';
+  if (uploadJwt === '') {
+    throw new Error('Cloudflare 未返回有效的 upload-token JWT。');
+  }
+  const allSecrets = [...secrets, uploadJwt];
+
+  const manifest: Record<string, string> = {};
+  const hashByPath = new Map<string, string>();
+  const uniqueHashes: string[] = [];
+  const seen = new Set<string>();
+
+  for (const file of files) {
+    const h = cloudflareAssetHash(file.bytes, file.path);
+    const manifestKey = `/${file.path}`;
+    manifest[manifestKey] = h;
+    hashByPath.set(file.path, h);
+    if (!seen.has(h)) {
+      seen.add(h);
+      uniqueHashes.push(h);
+    }
+  }
+
+  const missingHashes = new Set<string>();
+  for (let i = 0; i < uniqueHashes.length; i += CHECK_MISSING_BATCH) {
+    const batch = uniqueHashes.slice(i, i + CHECK_MISSING_BATCH);
+    const missing = await cfJson<readonly string[]>(
+      fetchImpl,
+      `${apiBase}/pages/assets/check-missing`,
+      uploadJwt,
+      allSecrets,
+      {
+        method: 'POST',
+        body: JSON.stringify({ hashes: batch }),
+      },
+    );
+    for (const h of missing ?? []) {
+      missingHashes.add(h);
+    }
+  }
+
+  return { uploadJwt, resolvedUrl, manifest, hashByPath, missingHashes };
+}
+
+export async function planCloudflarePages(
+  root: string,
+  ctx: CommandContext,
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  options: CloudflareProviderOptions = {},
+): Promise<DeploySyncPlan> {
+  const collected = await collectDeployReadyBundle(root, ctx);
+  if (!collected.ok) {
+    throw new Error(`导出产物未就绪（${collected.failure.errorKind}），请先构建正式站点。`);
+  }
+  const notices = validateCloudflareBundleNotices(collected.summary, collected.headersText);
+  const blocking = notices.find((n) => n.severity === 'error');
+  if (blocking !== undefined) {
+    throw new Error(blocking.message);
+  }
+
+  const { resolvedUrl, hashByPath, missingHashes } = await getUploadJwtAndMissing(
+    target,
+    creds,
+    collected.files,
+    options,
+  );
+
+  const added: string[] = [];
+  let unchangedCount = 0;
+  for (const file of collected.files) {
+    const h = hashByPath.get(file.path)!;
+    if (missingHashes.has(h)) {
+      added.push(file.path);
+    } else {
+      unchangedCount += 1;
+    }
+  }
+
+  return {
+    platform: 'cloudflare-pages',
+    bundle: collected.summary,
+    diff: {
+      added,
+      updated: [],
+      deleted: [],
+      unchangedCount,
+    },
+    notices: [
+      ...notices,
+      {
+        code: 'cloudflare.atomic_snapshot',
+        severity: 'info',
+        message:
+          'Cloudflare Pages 每次发布均为全量声明式快照，未包含的文件会自动从新版失效，不会残留旧版本。',
+      },
+    ],
+    managedManifestFound: true,
+    resolvedUrl,
+  };
+}
+
+async function pollCloudflareDeployment(
+  fetchImpl: typeof fetch,
+  apiBase: string,
+  accountId: string,
+  projectName: string,
+  deploymentId: string,
+  bearer: string,
+  secrets: readonly string[],
+  pollIntervalMs: number,
+  maxPollAttempts: number,
+): Promise<{ readonly url?: string }> {
+  for (let attempt = 0; attempt < maxPollAttempts; attempt += 1) {
+    const statusObj = await cfJson<{
+      readonly url?: string;
+      readonly latest_stage?: { readonly name?: string; readonly status?: string };
+    }>(
+      fetchImpl,
+      `${apiBase}/accounts/${accountId}/pages/projects/${projectName}/deployments/${encodeURIComponent(deploymentId)}`,
+      bearer,
+      secrets,
+      { method: 'GET' },
+    );
+    const stageStatus = statusObj?.latest_stage?.status;
+    if (stageStatus === 'success') {
+      return { ...(statusObj.url === undefined ? {} : { url: statusObj.url }) };
+    }
+    if (stageStatus === 'failure' || stageStatus === 'canceled') {
+      throw new Error(`Cloudflare 部署构建失败（阶段状态：${stageStatus}）`);
+    }
+    if (pollIntervalMs > 0 && attempt + 1 < maxPollAttempts) {
+      await new Promise((r) => setTimeout(r, pollIntervalMs));
+    }
+  }
+  throw new Error('等待 Cloudflare Pages 发布生效超时，请稍后检查后台状态。');
+}
+
+export async function syncCloudflarePages(
+  root: string,
+  ctx: CommandContext,
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  options: CloudflareProviderOptions = {},
+  onProgress?: (p: DeploySyncProgress) => void,
+): Promise<{
+  readonly url: string;
+  readonly remoteDeploymentId: string;
+  readonly uploadedCount: number;
+  readonly deletedCount: number;
+  readonly skippedCount: number;
+  readonly filesCount: number;
+}> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const apiBase = (options.apiBaseUrl ?? DEFAULT_CF_API).replace(/\/+$/u, '');
+  const accountId = encodeURIComponent(target.accountId.trim());
+  const projectName = encodeURIComponent(target.projectName.trim());
+  const pollIntervalMs = options.pollIntervalMs ?? 2000;
+  const maxPollAttempts = options.maxPollAttempts ?? 30;
+  const secrets = [creds.apiToken];
+
+  onProgress?.({ phase: 'preflight', done: 0, total: 1 });
+  const collected = await collectDeployReadyBundle(root, ctx);
+  if (!collected.ok) {
+    throw new Error(`导出产物未就绪（${collected.failure.errorKind}），请先构建正式站点。`);
+  }
+  const notices = validateCloudflareBundleNotices(collected.summary, collected.headersText);
+  const blocking = notices.find((n) => n.severity === 'error');
+  if (blocking !== undefined) {
+    throw new Error(blocking.message);
+  }
+
+  onProgress?.({ phase: 'diff', done: 0, total: collected.files.length });
+  const { uploadJwt, resolvedUrl, manifest, hashByPath, missingHashes } =
+    await getUploadJwtAndMissing(target, creds, collected.files, options);
+  const allSecrets = [...secrets, uploadJwt];
+
+  const toUpload: { readonly hash: string; readonly file: DeployBundleFile }[] = [];
+  const uploadedSeen = new Set<string>();
+  let skippedCount = 0;
+
+  for (const file of collected.files) {
+    const h = hashByPath.get(file.path)!;
+    if (missingHashes.has(h)) {
+      if (!uploadedSeen.has(h)) {
+        uploadedSeen.add(h);
+        toUpload.push({ hash: h, file });
+      }
+    } else {
+      skippedCount += 1;
+    }
+  }
+
+  const allHashes = [...new Set(Object.values(manifest))];
+  if (toUpload.length > 0) {
+    let uploadedBytesDone = 0;
+    let index = 0;
+    while (index < toUpload.length) {
+      const payload: {
+        key: string;
+        value: string;
+        metadata: { contentType: string };
+        base64: true;
+      }[] = [];
+      let batchBytes = 0;
+      while (
+        index < toUpload.length &&
+        payload.length < UPLOAD_MAX_BATCH_COUNT &&
+        (payload.length === 0 ||
+          batchBytes + toUpload[index]!.file.bytes.byteLength <= UPLOAD_MAX_BATCH_BYTES)
+      ) {
+        const item = toUpload[index]!;
+        payload.push({
+          key: item.hash,
+          value: Buffer.from(item.file.bytes).toString('base64'),
+          metadata: { contentType: item.file.contentType },
+          base64: true,
+        });
+        batchBytes += item.file.bytes.byteLength;
+        index += 1;
+      }
+      await cfJson(fetchImpl, `${apiBase}/pages/assets/upload`, uploadJwt, allSecrets, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      uploadedBytesDone += payload.length;
+      onProgress?.({
+        phase: 'upload',
+        done: uploadedBytesDone,
+        total: toUpload.length,
+      });
+    }
+  }
+
+  if (allHashes.length > 0) {
+    await cfJson(fetchImpl, `${apiBase}/pages/assets/upsert-hashes`, uploadJwt, allSecrets, {
+      method: 'POST',
+      body: JSON.stringify({ hashes: allHashes }),
+    });
+  }
+
+  onProgress?.({ phase: 'poll', done: 0, total: 1 });
+  const form = new FormData();
+  form.set('manifest', JSON.stringify(manifest));
+  if (target.environment === 'preview' && target.branch.trim() !== '') {
+    form.set('branch', target.branch.trim());
+  }
+
+  const created = await cfJson<{ readonly id?: string; readonly url?: string }>(
+    fetchImpl,
+    `${apiBase}/accounts/${accountId}/pages/projects/${projectName}/deployments`,
+    creds.apiToken,
+    allSecrets,
+    {
+      method: 'POST',
+      body: form,
+    },
+  );
+  const deploymentId = created?.id?.trim() ?? '';
+  if (deploymentId === '') {
+    throw new Error('Cloudflare 未返回有效的部署编号。');
+  }
+
+  const polled = await pollCloudflareDeployment(
+    fetchImpl,
+    apiBase,
+    accountId,
+    projectName,
+    deploymentId,
+    creds.apiToken,
+    allSecrets,
+    pollIntervalMs,
+    maxPollAttempts,
+  );
+  onProgress?.({ phase: 'poll', done: 1, total: 1 });
+
+  const finalUrl =
+    target.environment === 'preview' && (polled.url ?? created.url) !== undefined
+      ? (polled.url ?? created.url)!
+      : resolvedUrl;
+
+  return {
+    url: finalUrl,
+    remoteDeploymentId: deploymentId,
+    uploadedCount: toUpload.length,
+    deletedCount: 0,
+    skippedCount,
+    filesCount: collected.files.length,
+  };
+}
+
+export async function rollbackCloudflarePages(
+  target: CloudflarePagesTarget,
+  creds: CloudflarePagesCredentials,
+  deploymentId: string,
+  options: CloudflareProviderOptions = {},
+  onProgress?: (p: DeploySyncProgress) => void,
+): Promise<{ readonly url: string; readonly remoteDeploymentId: string }> {
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const apiBase = (options.apiBaseUrl ?? DEFAULT_CF_API).replace(/\/+$/u, '');
+  const accountId = encodeURIComponent(target.accountId.trim());
+  const projectName = encodeURIComponent(target.projectName.trim());
+  const pollIntervalMs = options.pollIntervalMs ?? 2000;
+  const maxPollAttempts = options.maxPollAttempts ?? 30;
+  const secrets = [creds.apiToken];
+
+  onProgress?.({ phase: 'poll', done: 0, total: 1 });
+  const result = await cfJson<{ readonly id?: string; readonly url?: string }>(
+    fetchImpl,
+    `${apiBase}/accounts/${accountId}/pages/projects/${projectName}/deployments/${encodeURIComponent(deploymentId.trim())}/rollback`,
+    creds.apiToken,
+    secrets,
+    { method: 'POST' },
+  );
+  const activeId = result?.id?.trim() || deploymentId.trim();
+  await pollCloudflareDeployment(
+    fetchImpl,
+    apiBase,
+    accountId,
+    projectName,
+    activeId,
+    creds.apiToken,
+    secrets,
+    pollIntervalMs,
+    maxPollAttempts,
+  );
+  const projectInfo = await verifyProjectAndUrl(target, creds, options);
+  onProgress?.({ phase: 'poll', done: 1, total: 1 });
+
+  return {
+    url: projectInfo.resolvedUrl,
+    remoteDeploymentId: activeId,
+  };
+}

@@ -58,6 +58,10 @@ import type {
   CollectionIdPayload,
   CreatePageRequest,
   CreateWorkRequest,
+  DeployClearSnapshotsPayload,
+  DeployOverviewPayload,
+  DeploySyncTargetView,
+  DeployTaskStatusPayload,
   ExportPayload,
   ExportSiteCheckPayload,
   HealthPayload,
@@ -371,6 +375,16 @@ export interface StudioClient {
   mcpPresets(): Promise<ApiResult<McpPresetsPayload>>;
   /** 仅桌面端：自动备份并写入指定白名单 AI 客户端配置（POST /api/mcp/apply）。 */
   mcpApply(clientId: McpClientId): Promise<ApiResult<McpApplyPayload>>;
+  /** 第 2 期桌面端：读取非敏感目标配置、上线档案单与本地恢复快照摘要（GET /api/deploy/overview）。 */
+  deployOverview(): Promise<ApiResult<DeployOverviewPayload>>;
+  /** 第 2 期桌面端：保存平台非敏感目标参数（POST /api/deploy/targets）。 */
+  saveDeployTarget(
+    target: DeploySyncTargetView,
+  ): Promise<ApiResult<{ readonly targets: DeployOverviewPayload['targets'] }>>;
+  /** 第 2 期桌面端：查询同步或版本恢复后台任务最终结果（GET /api/deploy/status/:taskId）。 */
+  deployTaskStatus(taskId: string): Promise<ApiResult<DeployTaskStatusPayload>>;
+  /** 第 2 期桌面端：一键清理本地 OSS 恢复快照缓存（POST /api/deploy/snapshots/clear）。 */
+  clearDeploySnapshots(): Promise<ApiResult<DeployClearSnapshotsPayload>>;
 }
 
 export function createStudioClient(): StudioClient {
@@ -671,6 +685,15 @@ export function createHttpClient(options: HttpClientOptions = {}): StudioClient 
     timeline: () => request<TimelinePayload>('/api/timeline'),
     mcpPresets: () => request<McpPresetsPayload>('/api/mcp/presets'),
     mcpApply: (clientId) => post<McpApplyPayload>('/api/mcp/apply', { clientId }),
+    deployOverview: () => request<DeployOverviewPayload>('/api/deploy/overview'),
+    saveDeployTarget: (target) =>
+      post<{ readonly targets: DeployOverviewPayload['targets'] }>('/api/deploy/targets', {
+        target,
+      }),
+    deployTaskStatus: (taskId) =>
+      request<DeployTaskStatusPayload>(`/api/deploy/status/${encodeURIComponent(taskId)}`),
+    clearDeploySnapshots: () =>
+      post<DeployClearSnapshotsPayload>('/api/deploy/snapshots/clear', {}),
     async probePreview(locale, address?): Promise<PreviewProbe> {
       const headers = new Headers();
       if (token !== undefined) {
