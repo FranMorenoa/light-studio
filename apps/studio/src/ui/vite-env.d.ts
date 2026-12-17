@@ -61,6 +61,47 @@ interface PsbDesktopBridge {
   openUpdatePage(url: string): Promise<boolean>;
   /** AI 协作说明（ADR-0089）：本机生成的纯文本；没有打开的站点时为空串。 */
   getAiInstructions(): Promise<string>;
+  /** 桌面端发布凭证保险箱只读脱敏状态（ADR-0106；浏览器端不存在）。 */
+  deployVaultStatus?: () => Promise<DesktopDeployVaultStatus>;
+  /** 向桌面端系统保险箱加密写入平台凭证，绝不返回明文或密文。 */
+  deployVaultSave?: (payload: DesktopDeployVaultSaveInput) => Promise<DesktopDeployVaultSaveResult>;
+  /** 从系统保险箱删除指定条目的凭证。 */
+  deployVaultDelete?: (profileKey: string) => Promise<{ readonly ok: boolean }>;
+  /** 由 Electron 主进程取出凭证并直接请求本机 Studio `/api/deploy/*` 接口。 */
+  deployRunWithSecret?: (payload: DesktopDeployRunRequest) => Promise<unknown>;
+}
+
+type DesktopDeployVaultPlatform = 'cloudflare-pages' | 'github-pages' | 'alibaba-oss';
+
+interface DesktopDeployVaultProfileSummary {
+  readonly profileKey: string;
+  readonly platform: DesktopDeployVaultPlatform;
+  readonly maskedHint: string;
+  readonly updatedAt: string;
+}
+
+interface DesktopDeployVaultStatus {
+  readonly encryptionAvailable: boolean;
+  readonly profiles: Readonly<Record<string, DesktopDeployVaultProfileSummary>>;
+}
+
+interface DesktopDeployVaultSaveInput {
+  readonly profileKey: string;
+  readonly platform: DesktopDeployVaultPlatform;
+  readonly credentials: Readonly<Record<string, string>>;
+}
+
+type DesktopDeployVaultSaveResult =
+  | { readonly ok: true; readonly summary: DesktopDeployVaultProfileSummary }
+  | {
+      readonly ok: false;
+      readonly reason: 'bad-input' | 'invalid-credentials' | 'encryption-unavailable' | 'io-error';
+    };
+
+interface DesktopDeployRunRequest {
+  readonly action: 'preflight' | 'plan' | 'sync' | 'rollback';
+  readonly profileKey: string;
+  readonly payload: Readonly<Record<string, unknown>>;
 }
 
 /** 检查更新失败的固定形态（文案查表键；同形于壳侧 update.ts）。 */

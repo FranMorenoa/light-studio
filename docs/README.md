@@ -148,6 +148,7 @@ status: living
 - [ADR-0103 内置零依赖 MCP 服务与 Studio AI 建站连接中心](adr/0103-builtin-mcp-server-and-ai-hub.md) —— 登记 D-304：在 packages/skill-cli 新增零重型第三方依赖的 stdio JSON-RPC 2.0 内置 MCP 服务（psb mcp），在 Studio 服务端提供带 .bak 备份的白名单客户端配置写入与 server 模式 403 隔离接口，并在工作台侧栏新增 #/ai「AI 建站助手」图形连接中心
 - [ADR-0104 无损 90° 旋转、构图焦点、双色氛围渐变、双格式自适应与公开站灯箱架构](adr/0104-nondestructive-media-adjustments-dual-format-and-lightbox.md) —— 登记 D-305：落实 11111 五项架构决策——默认 AVIF+WebP 双格式响应图、图像旋正后上下双色柔和渐变氛围底、板块 clickAction='lightbox' 叠加站点 settings.defaultLightbox 默认便捷开关、跟随照片全局生效的原片只读无损 90° 顺时针旋转与归一化构图焦点 focalPoint，打通媒体派生与 Studio 服务端读写接口
 - [ADR-0105 可配置四态语言切换器与开箱即部署静态导出包](adr/0105-configurable-locale-switcher-and-deploy-ready-export.md) —— 冻结站点级四态语言切换器（header-dropdown / header-inline / footer / hidden）、零内联脚本外置渐进增强与单/多语言开箱即部署 ZIP 导出根布局，并校准 hosting-exits 托管路径指南。
+- [ADR-0106 桌面端多平台一键同步上线与系统安全凭证保险箱](adr/0106-desktop-multi-platform-sync-and-vault.md) —— 新增 @psb/skill-cli/deploy-sync 三平台（Cloudflare Pages / GitHub Pages / 阿里云 OSS）增量同步与受管防误删核心、Electron safeStorage 主进程隔离凭证保险箱与安全中继、Studio 桌面专属 /api/deploy/* 接口及发布面板「一键同步上线」四语图形界面。
 
 ## 开发与发布（dev/）
 

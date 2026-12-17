@@ -99,8 +99,8 @@ export type BuildExecution =
     }
   | { readonly ok: false; readonly errorKind: string; readonly publish?: boolean };
 
-/** 执行槽里正在跑的任务种类（同槽互斥是产品口径：构建与发布都独占 dist）。 */
-export type TaskKind = 'build' | 'publish';
+/** 执行槽里正在跑的任务种类（同槽互斥是产品口径：构建、发布与同步都独占 dist）。 */
+export type TaskKind = 'build' | 'publish' | 'deploy-sync';
 
 export class TaskRunner {
   private busy = false;
@@ -171,6 +171,56 @@ export class TaskRunner {
         }
       } catch {
         // execute 里不该抛（runBuild/runPublish 自己返回值化失败）；抛了就是程序 bug（§3.4 internal）。
+        this.hub.broadcast({ type: 'task.done', taskId, ok: false, errorKind: 'internal' });
+      } finally {
+        this.busy = false;
+        this.active = null;
+      }
+    })();
+    return true;
+  }
+
+  /**
+   * 提交通用后台任务（如第 2 期多平台同步上线），复用与 build/publish 同一独占锁与 SSE 通道。
+   * 不会发送 `preview.ready`。
+   */
+  submitCustom(
+    taskId: string,
+    kind: TaskKind,
+    execute: (report: (phase: string, done: number, total: number) => void) => Promise<{
+      readonly ok: boolean;
+      readonly artifacts?: readonly string[];
+      readonly errorKind?: string;
+    }>,
+  ): boolean {
+    if (this.busy) {
+      return false;
+    }
+    this.busy = true;
+    this.active = kind;
+    this.hub.broadcast({ type: 'task.progress', taskId, phase: 'queued', done: 0, total: 1 });
+    const report = (phase: string, done: number, total: number): void => {
+      this.hub.broadcast({ type: 'task.progress', taskId, phase, done, total });
+    };
+    void (async () => {
+      try {
+        const outcome = await execute(report);
+        if (outcome.ok) {
+          this.hub.broadcast({
+            type: 'task.done',
+            taskId,
+            ok: true,
+            artifacts: [...(outcome.artifacts ?? [])],
+          });
+        } else {
+          this.hub.broadcast({
+            type: 'task.done',
+            taskId,
+            ok: false,
+            errorKind: outcome.errorKind ?? 'env',
+          });
+        }
+      } catch {
         this.hub.broadcast({ type: 'task.done', taskId, ok: false, errorKind: 'internal' });
       } finally {
         this.busy = false;

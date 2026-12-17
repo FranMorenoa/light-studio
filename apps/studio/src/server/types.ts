@@ -287,6 +287,8 @@ export interface StudioServerOptions {
   readonly maxRestoreExtractedBytes?: number;
   /** 可注入 MCP 客户端配置探测与写入环境（单测隔离用）。 */
   readonly mcpConfigEnv?: McpConfigEnv;
+  /** 第 2 期多平台同步上线可注入 fetch（测试模拟云平台用）。 */
+  readonly deployFetchImpl?: typeof fetch;
 }
 
 export interface StudioServer {

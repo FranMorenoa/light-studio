@@ -25,6 +25,8 @@ import type {
   BatchUpdateAssetsPayload,
   CheckPayload,
   CreateWorkRequest,
+  DeployClearSnapshotsPayload,
+  DeployOverviewPayload,
   ImportApplyPayload,
   ImportScanPayload,
   LibraryPayload,
@@ -1970,6 +1972,40 @@ export function createClientFixture(options?: ClientFixtureOptions): StudioClien
           serverName: 'light-studio',
           appliedAt: new Date().toISOString(),
         } satisfies McpApplyPayload,
+      });
+    },
+    deployOverview() {
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          targets: { schemaVersion: 1 as const, targets: {} },
+          ledger: { schemaVersion: 1 as const, updatedAt: null, latest: null, history: [] },
+          snapshots: { snapshots: [], totalBytes: 0 },
+        } satisfies DeployOverviewPayload,
+      });
+    },
+    saveDeployTarget(target) {
+      return Promise.resolve({
+        ok: true as const,
+        value: {
+          targets: {
+            schemaVersion: 1 as const,
+            targets: { [target.platform]: target },
+          },
+        },
+      });
+    },
+    deployTaskStatus(taskId) {
+      return Promise.resolve({
+        ok: false as const,
+        errorKind: 'precondition' as const,
+        precondition: { reason: 'not-found', target: taskId },
+      });
+    },
+    clearDeploySnapshots() {
+      return Promise.resolve({
+        ok: true as const,
+        value: { clearedCount: 0, freedBytes: 0 } satisfies DeployClearSnapshotsPayload,
       });
     },
   };

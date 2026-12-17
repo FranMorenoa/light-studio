@@ -76,7 +76,7 @@ import {
 } from '@psb/skill-cli';
 import { fromZodIssues, type ZodIssueLike } from '@psb/validation';
 
-import type { TaskRunner } from './tasks.js';
+import type { TaskKind, TaskRunner } from './tasks.js';
 import type { StudioFailure } from './types.js';
 import { readProductionCatalog, withProjectBlocks, type StudioCatalogValue } from './catalog.js';
 
@@ -380,9 +380,14 @@ export class StudioService {
     return this.options.backgroundDerivation !== false;
   }
 
-  /** 当前任务队列正在跑的任务类型（`build` / `publish` / `null`）。 */
-  get runningTaskKind(): 'build' | 'publish' | null {
+  /** 当前任务队列正在跑的任务类型（`build` / `publish` / `deploy-sync` / `null`）。 */
+  get runningTaskKind(): TaskKind | null {
     return this.options.runner.runningKind;
+  }
+
+  /** 只读任务队列句柄，供 `/api/deploy/*` 共享同槽互斥与 SSE 通道。 */
+  get taskRunner(): TaskRunner {
+    return this.options.runner;
   }
 
   /** —— POST /api/open —— */

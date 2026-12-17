@@ -42,6 +42,17 @@ import {
 import { exportSiteZip } from './export.js';
 import { checkExportedSiteForStudio } from './export-check.js';
 import {
+  clearDeploySnapshotsForStudio,
+  DeployTaskRegistry,
+  planDeployForStudio,
+  preflightDeployForStudio,
+  readDeployOverviewForStudio,
+  readDeployTaskStatusForStudio,
+  saveDeployTargetForStudio,
+  startDeployRollbackForStudio,
+  startDeploySyncForStudio,
+} from './deploy-sync.js';
+import {
   isRecord,
   notFound,
   readJsonBody,
@@ -132,6 +143,8 @@ export interface RouterDeps {
   readonly webRoot?: string;
   readonly releaseLinkAdapter?: ReleaseLinkAdapter;
   readonly mcpConfigEnv?: McpConfigEnv;
+  readonly deployFetchImpl?: typeof fetch;
+  readonly deployTaskRegistry?: DeployTaskRegistry;
 }
 
 function isDesktopOnlyRoute(pathname: string): boolean {
@@ -140,11 +153,14 @@ function isDesktopOnlyRoute(pathname: string): boolean {
     pathname === '/api/import/scan' ||
     pathname === '/api/import/apply' ||
     pathname === '/api/mcp/apply' ||
+    pathname === '/api/deploy' ||
+    pathname.startsWith('/api/deploy/') ||
     /^\/api\/import\/thumb\/[^/]+$/u.test(pathname)
   );
 }
 
 const fallbackBlockPreviewAssets = new BlockPreviewAssetStore();
+const fallbackDeployTasks = new DeployTaskRegistry();
 
 function hasEncodedTraversal(rawPathname: string): boolean {
   return /(?:%2e|%2f|%5c|\.\.|\\)/iu.test(rawPathname);
@@ -425,6 +441,27 @@ export async function handleRequest(
         return;
       }
       sendBinary(res, result.value);
+    });
+    return;
+  }
+
+  // GET /api/deploy/status/:taskId（第 2 期一键同步上线任务结果查询）
+  const deployStatusMatch = /^\/api\/deploy\/status\/([^/]+)$/u.exec(pathname);
+  if (deployStatusMatch !== null) {
+    await respondRead(res, method, pathname, () => {
+      if (deps.service.root === null) {
+        sendEnvelope(res, notOpen());
+        return;
+      }
+      let taskId: string;
+      try {
+        taskId = decodeURIComponent(deployStatusMatch[1] ?? '');
+      } catch {
+        sendTransportFailure(res, notFound(`${method} ${pathname}`));
+        return;
+      }
+      const registry = deps.deployTaskRegistry ?? fallbackDeployTasks;
+      sendEnvelope(res, readDeployTaskStatusForStudio(registry, taskId));
     });
     return;
   }
@@ -1186,7 +1223,11 @@ export async function handleRequest(
             await restoreManager.initRestore({
               root: targetRoot,
               hasProject: deps.service.root !== null,
-              runningTaskKind: deps.service.runningTaskKind,
+              runningTaskKind:
+                deps.service.runningTaskKind === 'build' ||
+                deps.service.runningTaskKind === 'publish'
+                  ? deps.service.runningTaskKind
+                  : null,
               body,
             }),
           );
@@ -1342,6 +1383,9 @@ export async function handleRequest(
               : {
                   productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
                 }),
+            ...(deps.service.runtimeVendorRoots.length === 0
+              ? {}
+              : { runtimeVendorRoots: deps.service.runtimeVendorRoots }),
           }),
         );
       });
@@ -1367,6 +1411,9 @@ export async function handleRequest(
             ...(deps.service.productionStyleFamilyRoots.length === 0
               ? {}
               : { productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots }),
+            ...(deps.service.runtimeVendorRoots.length === 0
+              ? {}
+              : { runtimeVendorRoots: deps.service.runtimeVendorRoots }),
           }),
         );
       });
@@ -2029,6 +2076,131 @@ export async function handleRequest(
             env,
           }),
         );
+      });
+      return;
+    case '/api/deploy/overview':
+      await respondRead(res, method, pathname, async () => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(res, await readDeployOverviewForStudio(deps.service.root));
+      });
+      return;
+    case '/api/deploy/targets':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(res, await saveDeployTargetForStudio(deps.service.root, body));
+      });
+      return;
+    case '/api/deploy/preflight':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(
+          res,
+          await preflightDeployForStudio(
+            deps.service.root,
+            {
+              appVersion: deps.service.appVersion,
+              now: deps.service.importDeps.now,
+              newId: deps.service.importDeps.newId,
+              productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+              runtimeVendorRoots: deps.service.runtimeVendorRoots,
+              ...(deps.deployFetchImpl === undefined ? {} : { fetchImpl: deps.deployFetchImpl }),
+            },
+            body,
+          ),
+        );
+      });
+      return;
+    case '/api/deploy/plan':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        sendEnvelope(
+          res,
+          await planDeployForStudio(
+            deps.service.root,
+            {
+              appVersion: deps.service.appVersion,
+              now: deps.service.importDeps.now,
+              newId: deps.service.importDeps.newId,
+              productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+              runtimeVendorRoots: deps.service.runtimeVendorRoots,
+              ...(deps.deployFetchImpl === undefined ? {} : { fetchImpl: deps.deployFetchImpl }),
+            },
+            body,
+          ),
+        );
+      });
+      return;
+    case '/api/deploy/sync':
+      await respondWrite(res, req, method, pathname, (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const registry = deps.deployTaskRegistry ?? fallbackDeployTasks;
+        const envelope = startDeploySyncForStudio(
+          deps.service.root,
+          deps.service.taskRunner,
+          registry,
+          {
+            appVersion: deps.service.appVersion,
+            now: deps.service.importDeps.now,
+            newId: deps.service.importDeps.newId,
+            productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+            runtimeVendorRoots: deps.service.runtimeVendorRoots,
+            ...(deps.deployFetchImpl === undefined ? {} : { fetchImpl: deps.deployFetchImpl }),
+          },
+          body,
+        );
+        sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/deploy/rollback':
+      await respondWrite(res, req, method, pathname, (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        const registry = deps.deployTaskRegistry ?? fallbackDeployTasks;
+        const envelope = startDeployRollbackForStudio(
+          deps.service.root,
+          deps.service.taskRunner,
+          registry,
+          {
+            appVersion: deps.service.appVersion,
+            now: deps.service.importDeps.now,
+            newId: deps.service.importDeps.newId,
+            productionStyleFamilyRoots: deps.service.productionStyleFamilyRoots,
+            runtimeVendorRoots: deps.service.runtimeVendorRoots,
+            ...(deps.deployFetchImpl === undefined ? {} : { fetchImpl: deps.deployFetchImpl }),
+          },
+          body,
+        );
+        sendEnvelope(res, envelope, envelope.ok ? 202 : 200);
+      });
+      return;
+    case '/api/deploy/snapshots/clear':
+      await respondWrite(res, req, method, pathname, async (body) => {
+        if (deps.service.root === null) {
+          sendEnvelope(res, notOpen());
+          return;
+        }
+        if (body !== undefined && (!isRecord(body) || Object.keys(body).length > 0)) {
+          sendEnvelope(res, usageFailure('body', '{} 或省略', describeType(body)));
+          return;
+        }
+        sendEnvelope(res, await clearDeploySnapshotsForStudio(deps.service.root));
       });
       return;
     default:

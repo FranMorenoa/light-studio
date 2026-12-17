@@ -1213,3 +1213,150 @@ export interface McpApplyPayload {
   readonly serverName: string;
   readonly appliedAt: string;
 }
+
+/** 第 2 期桌面端多平台一键同步上线（ADR-0106 / D-307，纯无密钥投影）。 */
+export type DeploySyncPlatformView = 'cloudflare-pages' | 'github-pages' | 'alibaba-oss';
+
+export interface CloudflareTargetView {
+  readonly platform: 'cloudflare-pages';
+  readonly accountId: string;
+  readonly projectName: string;
+  readonly branch: string;
+  readonly environment: 'production' | 'preview';
+  readonly customDomain?: string;
+}
+
+export interface GitHubTargetView {
+  readonly platform: 'github-pages';
+  readonly owner: string;
+  readonly repo: string;
+  readonly branch: string;
+  readonly publishDir: '/' | '/docs';
+  readonly customDomain?: string;
+}
+
+export interface AlibabaOssTargetView {
+  readonly platform: 'alibaba-oss';
+  readonly region: string;
+  readonly bucket: string;
+  readonly prefix?: string;
+  readonly customDomain?: string;
+}
+
+export type DeploySyncTargetView = CloudflareTargetView | GitHubTargetView | AlibabaOssTargetView;
+
+export interface DeployLedgerEntryView {
+  readonly id: string;
+  readonly platform: string;
+  readonly url: string;
+  readonly customDomain?: string;
+  readonly basePath: string;
+  readonly projectOrBucket: string;
+  readonly editionTag?: string;
+  readonly publishedAt: string;
+  readonly verifyStatus: 'passed' | 'warnings' | 'failed' | 'unverified';
+  readonly filesCount?: number;
+  readonly note?: string;
+  readonly remoteDeploymentId?: string;
+  readonly commitSha?: string;
+  readonly snapshotId?: string;
+}
+
+export interface DeploySnapshotEntryView {
+  readonly snapshotId: string;
+  readonly platform: DeploySyncPlatformView;
+  readonly targetKey: string;
+  readonly editionTag?: string;
+  readonly createdAt: string;
+  readonly fileCount: number;
+  readonly totalBytes: number;
+}
+
+export interface DeployOverviewPayload {
+  readonly targets: {
+    readonly schemaVersion: 1;
+    readonly targets: Readonly<Partial<Record<DeploySyncPlatformView, DeploySyncTargetView>>>;
+  };
+  readonly ledger: {
+    readonly schemaVersion: 1;
+    readonly updatedAt: string | null;
+    readonly latest: DeployLedgerEntryView | null;
+    readonly history: readonly DeployLedgerEntryView[];
+  };
+  readonly snapshots: {
+    readonly snapshots: readonly DeploySnapshotEntryView[];
+    readonly totalBytes: number;
+  };
+}
+
+export interface DeployBundleSummaryView {
+  readonly layout: 'single-flat' | 'multi-locale';
+  readonly locales: readonly string[];
+  readonly basePath: string;
+  readonly totalFiles: number;
+  readonly totalBytes: number;
+  readonly maxFileBytes: number;
+  readonly maxFilePath: string;
+  readonly hasNoJekyll: boolean;
+  readonly hasHeaders: boolean;
+  readonly hasRootGateway: boolean;
+}
+
+export interface DeploySyncNoticeView {
+  readonly code: string;
+  readonly severity: 'error' | 'warning' | 'info';
+  readonly message: string;
+}
+
+export interface DeployPreflightPayload {
+  readonly ok: boolean;
+  readonly platform: DeploySyncPlatformView;
+  readonly resolvedUrl?: string;
+  readonly notices: readonly DeploySyncNoticeView[];
+  readonly bundle: DeployBundleSummaryView | null;
+}
+
+export interface DeploySyncPlanPayload {
+  readonly platform: DeploySyncPlatformView;
+  readonly bundle: DeployBundleSummaryView;
+  readonly diff: {
+    readonly added: readonly string[];
+    readonly updated: readonly string[];
+    readonly deleted: readonly string[];
+    readonly unchangedCount: number;
+  };
+  readonly notices: readonly DeploySyncNoticeView[];
+  readonly managedManifestFound: boolean;
+  readonly resolvedUrl?: string;
+}
+
+export interface DeploySyncExecutionResultView {
+  readonly ok: boolean;
+  readonly platform: DeploySyncPlatformView;
+  readonly url?: string;
+  readonly uploadedCount: number;
+  readonly deletedCount: number;
+  readonly skippedCount?: number;
+  readonly remoteDeploymentId?: string;
+  readonly commitSha?: string;
+  readonly snapshotId?: string;
+  readonly error?: string;
+}
+
+export type DeployTaskStatusPayload =
+  | {
+      readonly taskId: string;
+      readonly kind: 'sync' | 'rollback';
+      readonly status: 'running';
+    }
+  | {
+      readonly taskId: string;
+      readonly kind: 'sync' | 'rollback';
+      readonly status: 'done';
+      readonly result: DeploySyncExecutionResultView;
+    };
+
+export interface DeployClearSnapshotsPayload {
+  readonly clearedCount: number;
+  readonly freedBytes: number;
+}

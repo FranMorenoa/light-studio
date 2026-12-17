@@ -44,6 +44,9 @@ export interface DeployLedgerEntry {
   readonly verifyStatus: DeployVerifyStatus;
   readonly filesCount?: number;
   readonly note?: string;
+  readonly remoteDeploymentId?: string;
+  readonly commitSha?: string;
+  readonly snapshotId?: string;
 }
 
 export interface DeployLedger {
@@ -63,6 +66,9 @@ export interface RecordDeployEntryInput {
   readonly verifyStatus?: DeployVerifyStatus;
   readonly filesCount?: number;
   readonly note?: string;
+  readonly remoteDeploymentId?: string;
+  readonly commitSha?: string;
+  readonly snapshotId?: string;
 }
 
 export type ReadDeployLedgerResult =
@@ -211,6 +217,15 @@ function parseLedgerEntry(raw: unknown): DeployLedgerEntry | null {
   if (raw['note'] !== undefined && typeof raw['note'] !== 'string') {
     return null;
   }
+  if (raw['remoteDeploymentId'] !== undefined && typeof raw['remoteDeploymentId'] !== 'string') {
+    return null;
+  }
+  if (raw['commitSha'] !== undefined && typeof raw['commitSha'] !== 'string') {
+    return null;
+  }
+  if (raw['snapshotId'] !== undefined && typeof raw['snapshotId'] !== 'string') {
+    return null;
+  }
   if (
     raw['filesCount'] !== undefined &&
     (typeof raw['filesCount'] !== 'number' ||
@@ -231,6 +246,11 @@ function parseLedgerEntry(raw: unknown): DeployLedgerEntry | null {
     verifyStatus: raw['verifyStatus'],
     ...(raw['filesCount'] === undefined ? {} : { filesCount: raw['filesCount'] }),
     ...(raw['note'] === undefined ? {} : { note: raw['note'] }),
+    ...(raw['remoteDeploymentId'] === undefined
+      ? {}
+      : { remoteDeploymentId: raw['remoteDeploymentId'] }),
+    ...(raw['commitSha'] === undefined ? {} : { commitSha: raw['commitSha'] }),
+    ...(raw['snapshotId'] === undefined ? {} : { snapshotId: raw['snapshotId'] }),
   };
 }
 
@@ -357,6 +377,25 @@ export async function recordDeployLedgerEntry(
     return { ok: false, path: ledgerPath, error: noteCheck.error };
   }
 
+  const remoteDeploymentIdCheck = validateOptionalText(
+    'remoteDeploymentId',
+    input.remoteDeploymentId,
+    120,
+  );
+  if (!remoteDeploymentIdCheck.ok) {
+    return { ok: false, path: ledgerPath, error: remoteDeploymentIdCheck.error };
+  }
+
+  const commitShaCheck = validateOptionalText('commitSha', input.commitSha, 80);
+  if (!commitShaCheck.ok) {
+    return { ok: false, path: ledgerPath, error: commitShaCheck.error };
+  }
+
+  const snapshotIdCheck = validateOptionalText('snapshotId', input.snapshotId, 80);
+  if (!snapshotIdCheck.ok) {
+    return { ok: false, path: ledgerPath, error: snapshotIdCheck.error };
+  }
+
   const verifyStatus = input.verifyStatus ?? 'unverified';
   if (!isDeployVerifyStatus(verifyStatus)) {
     return {
@@ -394,6 +433,11 @@ export async function recordDeployLedgerEntry(
     verifyStatus,
     ...(filesCount === undefined ? {} : { filesCount }),
     ...(noteCheck.value === undefined ? {} : { note: noteCheck.value }),
+    ...(remoteDeploymentIdCheck.value === undefined
+      ? {}
+      : { remoteDeploymentId: remoteDeploymentIdCheck.value }),
+    ...(commitShaCheck.value === undefined ? {} : { commitSha: commitShaCheck.value }),
+    ...(snapshotIdCheck.value === undefined ? {} : { snapshotId: snapshotIdCheck.value }),
   };
 
   const history = [entry, ...existing.ledger.history].slice(0, MAX_DEPLOY_HISTORY);
