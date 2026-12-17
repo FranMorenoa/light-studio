@@ -16,7 +16,11 @@ export interface GitQueue {
 }
 
 /**
- * 建一条进程内队列。
+ * 创建一个进程内串行化的 git 队列。
+ *
+ * 同一 key（项目根路径）上的任务按提交顺序串行执行；不同 key 之间可以并行。
+ * 前一个任务的成功或失败都不会阻塞后一个任务。队尾 promise 永不 reject，
+ * 防止未处理的 rejection 警告。
  *
  * 注意：这是**同进程**串行化。跨进程互斥靠 `.git/index.lock` 与项目 `.lock`
  * （project-io 的 `withProjectLock`），本模块不假装能解决跨进程竞态。
@@ -29,10 +33,7 @@ export function createGitQueue(): GitQueue {
     // 前一个任务失败不能卡住后一个：成功与失败两条分支都接同一个 task。
     const started = previous.then(task, task);
     // 队尾永远是一条「不会 reject」的 promise，避免未处理的拒绝。
-    const tail = started.then(
-      () => undefined,
-      () => undefined,
-    );
+    const tail = started.finally(() => undefined);
     tails.set(key, tail);
     // 队尾还是自己时才清理，防止 Map 随项目数无界增长。
     void tail.then(() => {
