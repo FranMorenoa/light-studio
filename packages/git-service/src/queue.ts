@@ -33,7 +33,10 @@ export function createGitQueue(): GitQueue {
     // 前一个任务失败不能卡住后一个：成功与失败两条分支都接同一个 task。
     const started = previous.then(task, task);
     // 队尾永远是一条「不会 reject」的 promise，避免未处理的拒绝。
-    const tail = started.finally(() => undefined);
+    const tail = started.then(
+      () => undefined,
+      () => undefined,
+    );
     tails.set(key, tail);
     // 队尾还是自己时才清理，防止 Map 随项目数无界增长。
     void tail.then(() => {
